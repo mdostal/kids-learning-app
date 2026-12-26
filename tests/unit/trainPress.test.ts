@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../src/core/activities/rules';
 import { dirs, edges, fit, isTrack, joined, journey, LEVELS, looseEnds, neighbour, parseTrain, pieces, TrainTable, type Board, type SavedPiece } from '../../src/core/lantern/train';
-import { clickTogether, endPath, hands, layPath, openTable, press, rubPath, specials, sweep, tablePieces, undo, UNDO_STEPS, walkable, type Changed, type FreeTable, type Hand, type UndoStep } from '../../src/core/lantern/trainPress';
+import { clickTogether, endPath, endRub, hands, layPath, openTable, press, rubPath, specials, sweep, tablePieces, undo, UNDO_STEPS, walkable, type Changed, type FreeTable, type Hand, type UndoStep } from '../../src/core/lantern/trainPress';
+import { standsAt, TrainRide } from '../../src/core/lantern/trainRide';
 
 /** A square of the free table (8 by 5): column x, row y, both from 0. */
 const sq = (x: number, y: number) => y * 8 + x;
@@ -81,6 +82,43 @@ function round(x: number, y: number, wide: number, high: number): number[] {
   return out;
 }
 const taps = (t: FreeTable, squares: number[]) => squares.forEach((at) => press(t, 'track', at));
+/** True when these squares all hold track and are one joined track together (other squares may be joined on too). */
+function together(b: Board, squares: number[]): boolean {
+  if (squares.some((at) => !b.tiles[at])) return false;
+  const seen = new Set([squares[0]]);
+  const todo = [squares[0]];
+  while (todo.length) {
+    const at = todo.pop()!;
+    for (const d of edges(b.tiles[at]!)) {
+      const next = neighbour(b, at, d);
+      if (next !== undefined && joined(b, at, d) && !seen.has(next)) {
+        seen.add(next);
+        todo.push(next);
+      }
+    }
+  }
+  return squares.every((at) => seen.has(at));
+}
+/** True when the squares of `round(...)` are a closed ring: each joined to the one before and the one after. */
+function closed(b: Board, squares: number[]): boolean {
+  return squares.every((at, i) => {
+    const next = squares[(i + 1) % squares.length];
+    const d = dirs.find((side) => neighbour(b, at, side) === next);
+    return !!b.tiles[at] && d !== undefined && joined(b, at, d);
+  });
+}
+/** A copy of the table as it lies, marks and all, with an empty Undo list. */
+function copy(t: FreeTable): FreeTable {
+  const byHand = new Set(t.byHand);
+  return { board: { ...t.board, tiles: t.board.tiles.map((c) => c && { ...c }), byHand }, byHand, steps: [] };
+}
+/** A tap whose finger slips into the next square before it lifts, as the screen will call it. */
+function slip(t: FreeTable, at: number, to: number) {
+  const land = press(t, 'track', at);
+  const step = layPath(t, [at, to], land.step).step ?? land.step;
+  endPath(t, [at, to], step);
+  return land;
+}
 /** Draw as the screen will: a call for each square the finger enters, the whole path so far, then the lift. */
 function slide(t: FreeTable, path: number[]): UndoStep | undefined {
   let step: UndoStep | undefined;
@@ -287,15 +325,20 @@ describe('the square under a moving engine (ruling R11)', () => {
     }
   });
 
-  it('refuses every other change to that square the same way: a special piece pressed onto it, a flip', () => {
+  it('refuses every other change to that square the same way (a special piece pressed onto it), but a switch there may be flipped (ruling R22)', () => {
     const t = openTable([piece(X, 'straight'), piece(X + 1, 'straight')]);
     const before = whole(t);
     for (const kind of specials) expect(press(t, kind, X, engine)).toMatchObject({ did: 'answer', answer: 'wobble', changes: [] });
     expect(whole(t)).toBe(before);
+    // A flip changes no rail the engine is on: the ride rules allow it, and so do these.
     const s = openTable([piece(X, 'switch', 0, 0), piece(X + 1, 'straight')]);
-    expect(press(s, 'track', X, engine)).toMatchObject({ did: 'answer', answer: 'wobble', changes: [] });
-    expect(press(s, 'switch', X, engine)).toMatchObject({ did: 'answer', answer: 'wobble', changes: [] });
-    expect(s.board.tiles[X]!.to).toBe(0);
+    expect(press(s, 'track', X, engine)).toMatchObject({ did: 'answer', answer: 'flip', changes: [{ at: X, how: 'flipped' }] });
+    expect(s.board.tiles[X]).toEqual({ kind: 'switch', rot: 0, to: 1 });
+    expect(press(s, 'switch', X, engine)).toMatchObject({ did: 'answer', answer: 'flip' });
+    expect(s.board.tiles[X]).toEqual({ kind: 'switch', rot: 0, to: 0 });
+    // But it is not turned, lifted or replaced, and a cottage in hand still only wobbles it.
+    for (const hand of ['turn', 'rubber', 'bridge', 'chime', 'cottage'] as const) expect(press(s, hand, X, engine)).toMatchObject({ did: 'answer', answer: 'wobble', changes: [] });
+    expect(s.board.tiles[X]).toEqual({ kind: 'switch', rot: 0, to: 0 });
     // An answer that changes nothing is still given: a chime under the engine rings.
     const c = openTable([piece(X, 'chime')]);
     expect(press(c, 'track', X, engine)).toMatchObject({ did: 'answer', answer: 'ring' });
@@ -459,6 +502,21 @@ describe('the game gives track its shape (AC3, ruling R2)', () => {
     for (const kind of specials) press(t, kind, sq(4, 2));
     expect(look(t, row(1, 2, 4))).toEqual(before);
     expect(journey(t.board)!.path).toEqual(row(1, 1, 5));
+    // And when the new piece points straight at it: a lone piece above pulls the new piece upright, so its
+    // other end points down at the middle of her line. The line's piece has two joins and stays.
+    for (const hand of ['track', 'bridge', 'tunnel', 'chime'] as const) {
+      const o = openTable([piece(sq(3, 0), 'straight', 0), ...row(2, 1, 5).map((at) => piece(at, 'straight'))]);
+      press(o, hand, sq(3, 1));
+      expect(edges(o.board.tiles[sq(3, 1)]!).slice().sort()).toEqual(['n', 's']);
+      expect(joined(o.board, sq(3, 1), 'n')).toBe(true);
+      expect(look(o, row(2, 1, 5))).toEqual(Array(5).fill('straight0'));
+      expect(bits(o.board)).toEqual([5, 2]);
+    }
+    // The same from the side of a column, by a line drawn up to it and lifted.
+    const c = openTable(column(4, 0, 4).map((at) => piece(at, 'straight', 1)));
+    slide(c, row(2, 1, 3));
+    expect(look(c, column(4))).toEqual(Array(5).fill('straight1'));
+    expect(bits(c.board)).toEqual([5, 3]);
   });
 
   it('special pieces never bend, and a piece she turned by hand does not bend', () => {
@@ -857,17 +915,24 @@ describe('a drawn line: laying along a finger\'s path (AC6, ruling R15)', () => 
   });
 
   it('a one-square stretch lies along the finger\'s way even where it cannot join', () => {
-    // Two tapped rows; a line drawn straight down across both.
+    // Two tapped rows; a line drawn straight down across both. The squares between and below stand upright.
+    // The first square is the landing piece: it lies as a tap lays it, and does not turn toward the row,
+    // which can take no line (ruling R19).
     const t = openTable();
     taps(t, [...row(1), ...row(3)]);
     slide(t, column(4));
     expect(picture(t)).toEqual([
-      '····│···',
+      '····─···',
       '────────',
       '····│···',
       '────────',
       '····│···',
     ]);
+    // Begun on the row itself, every square of the line stands upright.
+    const on = openTable();
+    taps(on, [...row(1), ...row(3)]);
+    slide(on, column(4, 1, 4));
+    expect(picture(on).slice(2, 5)).toEqual(['····│···', '────────', '····│···']);
     // Round a corner between two pieces it cannot join: in by the side it came, out by the side it goes.
     const o = openTable([piece(sq(3, 1), 'cottage'), piece(sq(5, 2), 'cottage')]);
     slide(o, [sq(3, 1), sq(3, 2), sq(4, 2), sq(4, 3), sq(4, 4)]);
@@ -1062,6 +1127,14 @@ describe('a drawn line: laying along a finger\'s path (AC6, ruling R15)', () => 
     expect(t.steps[0].kind).toBe('line');
     undo(t);
     expect(count(t)).toBe(0);
+    // The piece the landing press laid lies flat. When the finger goes down from it, it stands up and carries the line.
+    const down = openTable();
+    let s: UndoStep | undefined = press(down, 'track', sq(1, 0)).step;
+    expect(down.board.tiles[sq(1, 0)]).toEqual({ kind: 'straight', rot: 0 });
+    for (let n = 2; n <= 3; n++) s = layPath(down, column(1, 0, 2).slice(0, n), s).step ?? s;
+    expect(look(down, column(1, 0, 2))).toEqual(['straight1', 'straight1', 'straight1']);
+    expect(journey(down.board)).toEqual({ path: column(1, 0, 2), loop: false });
+    expect(down.steps).toHaveLength(1);
   });
 
   it('two fingers drawing at once keep their own lines, and Undo takes each back whole', () => {
@@ -1159,6 +1232,133 @@ describe('a drawn line: laying along a finger\'s path (AC6, ruling R15)', () => 
   });
 });
 
+describe('a tap that slips a square before it lifts: the landing piece (ruling R19)', () => {
+  it('a tap that fills a gap in a row and slips up or down leaves the row whole', () => {
+    const t = openTable();
+    taps(t, [sq(0, 1), sq(1, 1), sq(3, 1), sq(4, 1)]);
+    const land = slip(t, sq(2, 1), sq(2, 2));
+    // The gap piece has two joins: it is unchanged, and the line breaks there. The slip leaves a lone piece below.
+    expect(picture(t).slice(1, 3)).toEqual(['─────···', '··│·····']);
+    expect(bits(t.board)).toEqual([5, 1]);
+    // One step: Undo takes back the tap and its slip.
+    expect(t.steps.at(-1)).toBe(land.step);
+    undo(t);
+    expect(picture(t).slice(1, 3)).toEqual(['──·──···', '········']);
+    // Seeded: any row of three to seven with a gap inside it, slipping up and down. Never in two.
+    const rng = seededRng(20261226);
+    let rows = 0, broken = 0;
+    for (let n = 0; n < 300; n++) {
+      const y = Math.floor(rng() * 5), len = 3 + Math.floor(rng() * 5), x0 = Math.floor(rng() * (8 - len + 1)), gap = x0 + 1 + Math.floor(rng() * (len - 2));
+      for (const d of ['n', 's'] as const) {
+        const o = openTable();
+        const squares = row(y, x0, x0 + len - 1);
+        taps(o, squares.filter((at) => at !== sq(gap, y)));
+        const to = neighbour(o.board, sq(gap, y), d);
+        if (to === undefined) continue;
+        slip(o, sq(gap, y), to);
+        rows++;
+        if (!together(o.board, squares) || look(o, squares).some((p) => p !== 'straight0')) broken++;
+      }
+    }
+    expect(rows).toBeGreaterThan(400);
+    expect(broken).toBe(0);
+  });
+
+  it('a ring\'s closing tap that slips one square, any way, leaves the ring closed', () => {
+    const rng = seededRng(20261226);
+    let tries = 0, open = 0;
+    for (let n = 0; n < 400; n++) {
+      const w = 2 + Math.floor(rng() * 3), h = 2 + Math.floor(rng() * 2);
+      const x0 = Math.floor(rng() * (8 - w + 1)), y0 = Math.floor(rng() * (5 - h + 1));
+      // A ring two squares high is left out here: tapped round, it does not always close (ruling R23).
+      if ((w > 2 && h === 2) || (h > 2 && w === 2)) continue;
+      const squares = round(x0, y0, w, h);
+      const k = Math.floor(rng() * squares.length);
+      const order = [...squares.slice(k), ...squares.slice(0, k)];
+      const last = order.at(-1)!;
+      for (const d of dirs) {
+        const t = openTable();
+        taps(t, order.slice(0, -1));
+        const to = neighbour(t.board, last, d);
+        if (to === undefined) continue;
+        slip(t, last, to);
+        tries++;
+        if (!closed(t.board, squares)) open++;
+      }
+    }
+    expect(tries).toBeGreaterThan(400);
+    expect(open).toBe(0);
+  });
+
+  it('a slip toward a square that can take no line gives up nothing', () => {
+    // A row with a gap and a cottage below the gap.
+    const t = openTable([piece(sq(2, 2), 'cottage')]);
+    taps(t, [sq(0, 1), sq(1, 1), sq(3, 1), sq(4, 1)]);
+    press(t, 'track', sq(2, 1));
+    const before = whole(t);
+    const land = t.steps.at(-1);
+    expect(layPath(t, [sq(2, 1), sq(2, 2)], land).changes).toEqual([]);
+    expect(endPath(t, [sq(2, 1), sq(2, 2)], land).changes).toEqual([]);
+    expect(whole(t)).toBe(before);
+    // The new end of a row (one join) slipping toward a cottage, and toward the side of another line.
+    const o = openTable([piece(sq(2, 2), 'cottage'), ...[...row(0, 1, 3), sq(0, 1), sq(1, 1)].map((at) => piece(at, 'straight'))]);
+    for (const to of [sq(2, 2), sq(2, 0)]) {
+      const p = copy(o);
+      slip(p, sq(2, 1), to);
+      expect(picture(p).slice(0, 3)).toEqual(['·───····', '───·····', '··⌂·····']);
+    }
+    // A landing piece that joins nothing is not turned toward it either: it lies as the tap laid it.
+    const lone = openTable([piece(sq(2, 2), 'cottage')]);
+    slip(lone, sq(2, 1), sq(2, 2));
+    expect(picture(lone).slice(1, 3)).toEqual(['··─·····', '··⌂·····']);
+    // And the same for a loose piece that lay there before.
+    const old = openTable([piece(sq(2, 2), 'cottage'), piece(sq(2, 1), 'straight', 0)]);
+    slide(old, [sq(2, 1), sq(2, 2)]);
+    expect(picture(old).slice(1, 3)).toEqual(['··─·····', '··⌂·····']);
+  });
+
+  it('the landing piece follows the finger while it has fewer than two joins, by a shape that keeps the join it has', () => {
+    // No join: it is laid flat and stands up to follow the finger down.
+    const lone = openTable();
+    slip(lone, sq(1, 1), sq(1, 2));
+    expect(picture(lone).slice(1, 3)).toEqual(['·│······', '·│······']);
+    expect(bits(lone.board)).toEqual([2]);
+    // One join: it bends, keeping the join, and the line goes on from it.
+    const end = openTable();
+    taps(end, [sq(0, 1), sq(1, 1)]);
+    let step: UndoStep | undefined = press(end, 'track', sq(2, 1)).step;
+    for (const path of [[sq(2, 1), sq(2, 2)], [sq(2, 1), sq(2, 2), sq(2, 3)]]) step = layPath(end, path, step).step ?? step;
+    expect(picture(end).slice(1, 4)).toEqual(['──┐·····', '··│·····', '··│·····']);
+    expect(bits(end.board)).toEqual([5]);
+    // Two joins: unchanged. A line that goes on from it starts on the next square.
+    const two = openTable();
+    taps(two, [sq(0, 1), sq(1, 1), sq(3, 1), sq(4, 1)]);
+    step = press(two, 'track', sq(2, 1)).step;
+    for (const path of [[sq(2, 1), sq(2, 2)], [sq(2, 1), sq(2, 2), sq(2, 3)], [sq(2, 1), sq(2, 2), sq(2, 3), sq(3, 3)]]) step = layPath(two, path, step).step ?? step;
+    expect(picture(two).slice(1, 4)).toEqual(['─────···', '··│·····', '··└─····']);
+    expect(bits(two.board)).toEqual([5, 3]);
+    expect(two.steps).toHaveLength(5);
+    // Two joins and already an end the way the finger goes: the line starts from it, joined.
+    const along = openTable();
+    taps(along, [sq(0, 1), sq(1, 1)]);
+    press(along, 'track', sq(3, 1));
+    slip(along, sq(2, 1), sq(3, 1));
+    expect(picture(along)[1]).toBe('────····');
+  });
+
+  it('a piece in the middle of the line still follows the finger, though it has two joins', () => {
+    // A line drawn along a row up to a piece that faces it; then the finger turns down.
+    const t = openTable([piece(sq(3, 2), 'straight'), piece(sq(4, 2), 'straight')]);
+    let step: UndoStep | undefined = press(t, 'track', sq(1, 2)).step;
+    step = layPath(t, [sq(1, 2), sq(2, 2)], step).step ?? step;
+    expect(joins(t.board, sq(2, 2))).toBe(2);
+    step = layPath(t, [sq(1, 2), sq(2, 2), sq(2, 3)], step).step ?? step;
+    endPath(t, [sq(1, 2), sq(2, 2), sq(2, 3)], step);
+    expect(picture(t).slice(2, 4)).toEqual(['·─┐──···', '··│·····']);
+    expect(bits(t.board)).toEqual([3, 2]);
+  });
+});
+
 describe('the finger lifts: endPath (ruling R15)', () => {
   it('a line drawn toward a lone piece and lifted beside it joins it', () => {
     // Straight ahead of the last square.
@@ -1201,12 +1401,38 @@ describe('the finger lifts: endPath (ruling R15)', () => {
     expect(t.steps.map((s) => s.kind)).toEqual(['line', 'line']);
   });
 
-  it('keeps the join the line gave its last piece, and changes nothing when nothing is beside it', () => {
+  it('keeps the join the line gave its last piece, and changes nothing when nothing is beside it (ruling R20)', () => {
     const t = openTable();
     const drawn = layPath(t, row(2, 1, 4));
     const before = whole(t);
-    expect(endPath(t, row(2, 1, 4), drawn.step).changes).toEqual([]);
+    expect(endPath(t, row(2, 1, 4), drawn.step)).toMatchObject({ changes: [], ended: true });
     expect(whole(t)).toBe(before);
+    // A line drawn up into a gap in a row. Lying flat it would join both halves of the row and let go of
+    // its own line. It keeps its line and joins one half.
+    const gap = openTable();
+    taps(gap, [sq(0, 0), sq(1, 0), sq(3, 0), sq(4, 0)]);
+    const up = column(2, 0, 3).reverse();
+    let step: UndoStep | undefined = press(gap, 'track', up[0]).step;
+    for (let n = 2; n <= up.length; n++) step = layPath(gap, up.slice(0, n), step).step ?? step;
+    expect(picture(gap).slice(0, 2)).toEqual(['──│──···', '··│·····']);
+    endPath(gap, up, step);
+    expect(picture(gap).slice(0, 4)).toEqual(['──┌──···', '··│·····', '··│·····', '··│·····']);
+    expect(joined(gap.board, sq(2, 0), 's')).toBe(true);
+    expect(bits(gap.board)).toEqual([6, 2]);
+    // Seeded, anywhere on the top two rows: the last piece never lets go of its line.
+    const rng = seededRng(20261226);
+    let lost = 0;
+    for (let n = 0; n < 300; n++) {
+      const y = Math.floor(rng() * 2), x = 1 + Math.floor(rng() * 6);
+      const o = openTable();
+      taps(o, [sq(x - 1, y), sq(x + 1, y)]);
+      const path = [sq(x, y + 3), sq(x, y + 2), sq(x, y + 1), sq(x, y)];
+      let into: UndoStep | undefined = press(o, 'track', path[0]).step;
+      for (let i = 2; i <= path.length; i++) into = layPath(o, path.slice(0, i), into).step ?? into;
+      endPath(o, path, into);
+      if (!joined(o.board, sq(x, y), 's') || joins(o.board, sq(x, y)) !== 2) lost++;
+    }
+    expect(lost).toBe(0);
     // Two ends it could reach, one straight on and one beside: it stays straight, and stays joined to its line.
     const o = openTable([piece(sq(5, 2), 'straight', 1), piece(sq(4, 3), 'straight', 0)]);
     slide(o, row(2, 1, 4));
@@ -1223,6 +1449,97 @@ describe('the finger lifts: endPath (ruling R15)', () => {
     expect(whole(b)).toBe(whole(a));
     expect(ended.laid).toEqual(row(2, 1, 4));
     expect(b.steps).toHaveLength(1);
+  });
+
+  it('a tap that lifts where it landed changes nothing more: the piece was laid as a press lays it', () => {
+    let changed = 0, tried = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const rng = seededRng(seed);
+      const t = anyTable(rng);
+      const at = t.board.tiles.findIndex((tile, i) => !tile && i >= Math.floor(rng() * 40));
+      if (at < 0) continue;
+      const land = press(t, 'track', at);
+      const before = whole(t);
+      tried++;
+      const ended = endPath(t, [at], land.step);
+      if (whole(t) !== before || ended.changes.length || !ended.ended || t.steps.length !== 1) changed++;
+    }
+    expect(tried).toBeGreaterThan(250);
+    expect(changed).toBe(0);
+  });
+
+  it('given a shorter path it meets at the last square given, and given no path it closes the line and says so', () => {
+    // A lone flat piece lies below the fourth square of the line; the line goes on to a fifth.
+    const t = openTable([piece(sq(4, 3), 'straight', 0)]);
+    const step = layPath(t, row(2, 1, 5)).step;
+    // The other finger rubs the fifth square out; then the lift comes with the path up to the fourth.
+    press(t, 'rubber', sq(5, 2));
+    expect(endPath(t, row(2, 1, 4), step)).toMatchObject({ ended: true, laid: [] });
+    expect(picture(t).slice(2, 4)).toEqual(['·───┐···', '····│···']);
+    expect(step!.line!.done).toBe(true);
+    // One short of what was laid, with the line still whole: the piece there has its two joins and stays.
+    const o = openTable([piece(sq(5, 2), 'straight', 1)]);
+    const drawn = layPath(o, row(2, 1, 4)).step;
+    expect(endPath(o, row(2, 1, 3), drawn)).toMatchObject({ changes: [], ended: true });
+    expect(picture(o)[2]).toBe('·────│··');
+    // The shorter path ends on a piece that lay there before and that the line did not change: not settled,
+    // as at the end of a whole path. (A lone flat piece lies below it.)
+    const old = openTable([piece(sq(3, 2), 'straight', 0), piece(sq(3, 3), 'straight', 0)]);
+    const over = layPath(old, row(2, 1, 5)).step;
+    press(old, 'rubber', sq(4, 2));
+    expect(endPath(old, row(2, 1, 3), over)).toMatchObject({ changes: [], ended: true });
+    expect(look(old, [sq(3, 2), sq(3, 3)])).toEqual(['straight0', 'straight0']);
+    // No path at all: nothing changes, the line is closed, and the answer says so.
+    const e = openTable([piece(sq(5, 2), 'straight', 1)]);
+    const line = layPath(e, row(2, 1, 4)).step;
+    expect(endPath(e, [], line)).toEqual({ changes: [], step: line, laid: [], ended: true });
+    expect(picture(e)[2]).toBe('·────│··');
+    expect(layPath(e, row(2, 1, 5), line).step).not.toBe(line);
+    // With no line to close it says that too.
+    expect(endPath(openTable(), [])).toEqual({ changes: [], step: undefined, laid: [], ended: false });
+    // A landing press whose finger lifts without a path: its step is closed, and is not drawn into later.
+    const p = openTable();
+    const land = press(p, 'track', sq(1, 1)).step;
+    expect(endPath(p, [], land)).toMatchObject({ ended: true });
+    expect(layPath(p, [sq(1, 1), sq(2, 1)], land).step).not.toBe(land);
+    expect(p.steps.map((s) => s.kind)).toEqual(['press', 'line']);
+    // While the finger is down, layPath says the line is not ended.
+    expect(layPath(openTable(), row(2, 1, 3)).ended).toBe(false);
+  });
+
+  it('at the lift an end that bends is chosen before a loose piece that turns (ruling R2\'s rank)', () => {
+    // Above the line's last square a lone piece; below it the end of a row of two.
+    const t = openTable([piece(sq(4, 1), 'straight', 0), piece(sq(4, 3), 'straight', 0), piece(sq(5, 3), 'straight', 0)]);
+    slide(t, row(2, 1, 4));
+    expect(picture(t).slice(1, 4)).toEqual(['····─···', '·───┐···', '····└─··']);
+    expect(bits(t.board)).toEqual([6, 1]);
+  });
+
+  it('the lift leaves a last piece she turned by hand, and a last piece the moving engine has reached', () => {
+    // A lone piece lies below the line's last square: the lift would bend the last piece down to it.
+    const lone = piece(sq(4, 3), 'straight', 0);
+    const bent = openTable([lone]);
+    slide(bent, row(2, 1, 4));
+    expect(bent.board.tiles[sq(4, 2)]).toEqual({ kind: 'curve', rot: 2 });
+    // Another finger turns the last piece twice with the Turn tool, so it lies as it did: it is hers now.
+    const t = openTable([lone]);
+    const step = layPath(t, row(2, 1, 4)).step;
+    press(t, 'turn', sq(4, 2));
+    press(t, 'turn', sq(4, 2));
+    const before = whole(t);
+    expect(endPath(t, row(2, 1, 4), step)).toMatchObject({ changes: [], ended: true });
+    expect(whole(t)).toBe(before);
+    // The train rolls onto the last piece while her finger is still down: the lift leaves that square alone.
+    const e = openTable([lone]);
+    const drawn = layPath(e, row(2, 1, 4)).step;
+    const was = whole(e);
+    expect(endPath(e, row(2, 1, 4), drawn, { at: sq(4, 2), moving: true })).toMatchObject({ changes: [], ended: true });
+    expect(whole(e)).toBe(was);
+    // A standing engine does not stop the lift.
+    const s = openTable([lone]);
+    const line = layPath(s, row(2, 1, 4)).step;
+    endPath(s, row(2, 1, 4), line, { at: sq(4, 2), moving: false });
+    expect(s.board.tiles[sq(4, 2)]).toEqual({ kind: 'curve', rot: 2 });
   });
 
   it('a path that ends on a piece that lay there before has no last piece to settle', () => {
@@ -1368,6 +1685,55 @@ describe('rubbing along a finger\'s path (AC6)', () => {
     rubPath(t, [sq(1, 3)], swept);
     expect(swept.kind).toBe('sweep');
     expect(t.steps.map((s) => s.kind)).toEqual(['line', 'sweep', 'press', 'rub']);
+    // Nor any other press: not one that laid a piece, and not one that put a bridge where the Rubber now starts.
+    const o = openTable(row(1, 1, 4).map((at) => piece(at, 'straight')));
+    const laid = press(o, 'track', sq(6, 3)).step!;
+    expect(rubPath(o, [sq(1, 1)], laid).step).not.toBe(laid);
+    expect(laid.kind).toBe('press');
+    const bridge = press(o, 'bridge', sq(2, 1)).step!;
+    press(o, 'rubber', sq(2, 1));
+    expect(rubPath(o, [sq(2, 1), sq(3, 1)], bridge).step).not.toBe(bridge);
+    expect(bridge.kind).toBe('press');
+    expect(o.steps.map((s) => s.kind)).toEqual(['press', 'rub', 'press', 'press', 'rub']);
+    // Undo takes each back on its own.
+    undo(o);
+    expect(look(o, row(1, 1, 4))).toEqual(['-', '-', 'straight0', 'straight0']);
+    undo(o);
+    expect(look(o, row(1, 1, 4))).toEqual(['-', 'bridge0', 'straight0', 'straight0']);
+    // Nor a rubbed line's step that Undo has taken off the list: what is rubbed next can be taken back.
+    const u = openTable(row(1, 1, 4).map((at) => piece(at, 'straight')));
+    const gone = rubPath(u, row(1, 1, 2), press(u, 'rubber', sq(1, 1)).step).step!;
+    undo(u);
+    expect(u.steps).toHaveLength(0);
+    // Rubbing an empty square changes nothing and hands back no step, not the one that is gone.
+    expect(rubPath(u, [sq(6, 4)], gone).step).toBeUndefined();
+    const again = rubPath(u, row(1, 1, 3), gone);
+    expect(again.step).not.toBe(gone);
+    expect(u.steps).toEqual([again.step]);
+    undo(u);
+    expect(look(u, row(1, 1, 4))).toEqual(Array(4).fill('straight0'));
+  });
+
+  it('the Rubber lifts: endRub closes the rubbed line, and a closed one is never rubbed into again', () => {
+    const t = openTable([...row(1, 1, 5), ...row(3, 1, 5)].map((at) => piece(at, 'straight')));
+    // Land with a press, slide, lift: one step.
+    let step = press(t, 'rubber', sq(1, 1)).step;
+    step = rubPath(t, row(1, 1, 3), step).step ?? step;
+    expect(rubPath(t, row(1, 1, 3), step).ended).toBe(false);
+    const end = endRub(t, row(1, 1, 5), step);
+    expect(end).toMatchObject({ lifted: [sq(4, 1), sq(5, 1)], ended: true, step });
+    expect(t.steps.map((s) => s.kind)).toEqual(['rub']);
+    // The same step handed in again by mistake: the next rubbed line is a step of its own.
+    const next = rubPath(t, row(3, 1, 2), step);
+    expect(next.step).not.toBe(step);
+    expect(t.steps.map((s) => s.kind)).toEqual(['rub', 'rub']);
+    undo(t);
+    expect(look(t, [...row(1, 1, 5), ...row(3, 1, 5)])).toEqual([...Array(5).fill('-'), ...Array(5).fill('straight0')]);
+    // A landing lift whose finger lifts at once: closed too. With nothing to close it says so.
+    const land = press(t, 'rubber', sq(1, 3)).step;
+    expect(endRub(t, [sq(1, 3)], land)).toMatchObject({ lifted: [], ended: true });
+    expect(rubPath(t, [sq(1, 3), sq(2, 3)], land).step).not.toBe(land);
+    expect(endRub(openTable(), [])).toEqual({ changes: [], step: undefined, lifted: [], skipped: [], ended: false });
   });
 
   it('a rubbed line passes over the square the moving engine is on, and says so', () => {
@@ -1651,6 +2017,162 @@ describe('Undo\'s list (AC8)', () => {
   });
 });
 
+describe('Undo while the train is moving (ruling R21)', () => {
+  it('a step that would change the square under the moving engine is refused whole: nothing changes and the step stays', () => {
+    const t = openTable();
+    taps(t, [8, 9, 10, 11]);
+    press(t, 'turn', 9);
+    const before = whole(t);
+    // The engine is on the piece she turned.
+    expect(undo(t, { at: 9, moving: true })).toEqual({ kind: 'turn', changes: [], refused: true });
+    expect(whole(t)).toBe(before);
+    expect(t.steps).toHaveLength(5);
+    // Asked again it is refused again; once the engine has moved on it is done.
+    expect(undo(t, { at: 9, moving: true })).toMatchObject({ refused: true });
+    expect(undo(t, { at: 10, moving: true })).toMatchObject({ kind: 'turn', refused: false, changes: [{ at: 9, how: 'turned' }] });
+    expect(t.steps).toHaveLength(4);
+    // The piece laid last, with the engine on it: it is not lifted from under the engine.
+    expect(undo(t, { at: 11, moving: true })).toMatchObject({ kind: 'press', refused: true, changes: [] });
+    expect(t.board.tiles[11]).not.toBeNull();
+    // A standing engine refuses nothing, and neither does Undo given no engine.
+    expect(undo(t, { at: 11, moving: false })).toMatchObject({ refused: false });
+    expect(t.board.tiles[11]).toBeNull();
+    expect(undo(t)).toMatchObject({ refused: false });
+    expect(t.board.tiles[10]).toBeNull();
+  });
+
+  it('is refused whole: no other square of the step changes either', () => {
+    // A drawn line of five; the engine is on its third square.
+    const t = openTable([piece(sq(6, 4), 'chime')]);
+    slide(t, row(2, 1, 5));
+    const before = whole(t);
+    expect(undo(t, { at: sq(3, 2), moving: true })).toEqual({ kind: 'line', changes: [], refused: true });
+    expect(whole(t)).toBe(before);
+    // A step that only bent the engine's piece as a neighbour is refused too.
+    const o = openTable();
+    taps(o, row(1, 1, 3));
+    press(o, 'track', sq(3, 2));
+    expect(o.board.tiles[sq(3, 1)]).toEqual({ kind: 'curve', rot: 2 });
+    expect(undo(o, { at: sq(3, 1), moving: true })).toMatchObject({ refused: true });
+    expect(o.board.tiles[sq(3, 2)]).not.toBeNull();
+    // A click-together and a rubbed line are steps like any other.
+    const c = openTable(row(2, 0, 2).map((at) => piece(at, 'straight', 1)));
+    clickTogether(c);
+    expect(undo(c, { at: sq(1, 2), moving: true })).toMatchObject({ kind: 'click', refused: true });
+    expect(look(c, row(2, 0, 2))).toEqual(['straight0', 'straight0', 'straight0']);
+  });
+
+  it('a step that would not change that square is done, and a flip may be taken back under the engine', () => {
+    const t = openTable([piece(X, 'switch', 0, 0)]);
+    taps(t, [X - 1, X + 1]);
+    press(t, 'track', sq(6, 4));
+    // Her last press was elsewhere.
+    expect(undo(t, { at: X, moving: true })).toMatchObject({ kind: 'press', refused: false });
+    expect(t.board.tiles[sq(6, 4)]).toBeNull();
+    // A flip changes no rail the engine is on (ruling R22), so taking a flip back is allowed as the flip is.
+    press(t, 'track', X, { at: X, moving: true });
+    expect(t.board.tiles[X]!.to).toBe(1);
+    expect(undo(t, { at: X, moving: true })).toMatchObject({ kind: 'flip', refused: false, changes: [{ at: X, how: 'flipped' }] });
+    expect(t.board.tiles[X]!.to).toBe(0);
+  });
+
+  it('New table is not refused: it ends the ride, which is the screen\'s to do', () => {
+    const t = openTable();
+    taps(t, row(2, 0, 4));
+    expect(sweep(t).changes).toHaveLength(5);
+    expect(count(t)).toBe(0);
+    // Its Undo is a step like any other: refused if it would put a piece back under an engine that moves again.
+    taps(t, [sq(6, 4), sq(7, 4)]);
+    expect(undo(t, { at: sq(7, 4), moving: true })).toMatchObject({ kind: 'press', refused: true });
+    undo(t);
+    undo(t);
+    taps(t, [sq(2, 2), sq(3, 2)]);
+    undo(t);
+    undo(t);
+    expect(undo(t, { at: sq(7, 4), moving: true })).toMatchObject({ kind: 'sweep', refused: false });
+    expect(count(t)).toBe(5);
+  });
+});
+
+describe('the laying rules and the ride agree about the square under the engine (ruling R22)', () => {
+  /**
+   * The ride's canChange() is the source of truth: it says no for the square under the engine while the
+   * ride runs, and yes everywhere else. The laying rules are given that square as `engine` and must
+   * refuse exactly there, and nowhere else. A flip is the one thing both allow on that square.
+   */
+  it('for every hand and every square, with a ride in progress, a press is refused exactly where canChange says no', () => {
+    const tables: FreeTable[] = [];
+    {
+      // A ring with a switch, a chime, a bridge and a tunnel in it, a spur off the switch, a cottage beside it, loose pieces about.
+      const t = openTable([piece(sq(0, 4), 'curve', 1), piece(sq(7, 0), 'straight', 1), piece(sq(6, 2), 'chime', 1)]);
+      slide(t, [...round(1, 0, 5, 4), sq(1, 0)]);
+      press(t, 'switch', sq(3, 0));
+      press(t, 'chime', sq(5, 2));
+      press(t, 'bridge', sq(2, 3));
+      press(t, 'tunnel', sq(1, 1));
+      press(t, 'cottage', sq(0, 2));
+      press(t, 'turn', sq(7, 0));
+      tables.push(t);
+    }
+    {
+      // A line with a switch in it and a hand-turned piece beside it.
+      const t = openTable([piece(sq(3, 0), 'straight', 0), piece(sq(5, 4), 'curve', 2)]);
+      taps(t, row(2, 0, 7));
+      press(t, 'switch', sq(4, 2));
+      press(t, 'track', sq(4, 2));
+      press(t, 'turn', sq(3, 0));
+      tables.push(t);
+    }
+    {
+      // Two rows hooked on at both ends, with every special piece, from a seeded hand.
+      const rng = seededRng(20261226);
+      const t = openTable();
+      taps(t, [...row(1), ...row(2)]);
+      for (const kind of ['switch', 'switch', 'bridge', 'tunnel', 'chime'] as const) press(t, kind, sq(1 + Math.floor(rng() * 6), 1 + Math.floor(rng() * 2)));
+      for (let n = 0; n < 6; n++) press(t, n % 2 ? 'track' : 'cottage', [...row(0), ...row(3), ...row(4)][Math.floor(rng() * 24)]);
+      tables.push(t);
+    }
+    let refused = 0, flipped = 0, places = 0;
+    const faults: string[] = [];
+    tables.forEach((t, n) => {
+      const ride = new TrainRide(t.board, standsAt(t.board));
+      expect(ride.state, `table ${n}`).toBe('running');
+      const start = whole(t);
+      for (let step = 0; step < 60 && ride.state === 'running'; step++) {
+        const engine = { at: ride.at, moving: true };
+        places++;
+        for (const hand of hands) {
+          for (let at = 0; at < 40; at++) {
+            const free = copy(t), held = copy(t);
+            const a = press(free, hand, at);
+            const b = press(held, hand, at, engine);
+            const where = `table ${n}, engine on ${engine.at}, ${hand} on ${at}`;
+            // Nothing the ride forbids is changed, whichever square was pressed.
+            for (const c of b.changes) if (!ride.canChange(c.at) && c.how !== 'flipped') faults.push(`${where}: square ${c.at} was ${c.how}`);
+            if (ride.canChange(at)) {
+              // Not refused: the press does what it does with no train about.
+              if (b.did !== a.did || b.answer !== a.answer) faults.push(`${where}: did ${b.did} ${b.answer ?? ''}, with no train ${a.did} ${a.answer ?? ''}`);
+            } else if (a.changes.some((c) => c.how !== 'flipped')) {
+              refused++;
+              if (b.did !== 'answer' || b.answer !== 'wobble' || b.changes.length || whole(held) !== start) faults.push(`${where}: not refused`);
+            } else {
+              if (a.changes.length) flipped++;
+              if (b.did !== a.did || b.answer !== a.answer || whole(held) !== whole(free)) faults.push(`${where}: refused, though it changes no rail`);
+            }
+          }
+        }
+        ride.advance(0.5);
+      }
+      expect(whole(t), `table ${n}`).toBe(start);
+    });
+    expect(faults.slice(0, 10)).toEqual([]);
+    expect(places).toBeGreaterThan(60);
+    // The engine stood on plain track, on special pieces and on a switch along the way.
+    expect(refused).toBeGreaterThan(300);
+    expect(flipped).toBeGreaterThan(0);
+  });
+});
+
 describe('clickTogether, for GO when nothing can run (AC9, ruling R16)', () => {
   const fence = () => openTable(row(2).map((at) => piece(at, 'straight', 1)));
 
@@ -1830,6 +2352,35 @@ describe('beside today\'s rules, with no screen (AC11)', () => {
     }
     expect(JSON.stringify(LEVELS)).toBe(levels);
   });
+
+  it('a lesson\'s stop is never turned, bent, clicked or carried, with or without its fixed mark', () => {
+    for (const fixed of [true, false]) {
+      // A cabin standing upright, joined to nothing, with loose track about.
+      const make = () => {
+        const t = openTable([piece(sq(1, 2), 'straight', 1)]);
+        t.board.tiles[sq(3, 2)] = fixed ? { kind: 'cabin', rot: 1, fixed: true } : { kind: 'cabin', rot: 1 };
+        return t;
+      };
+      const cabin = (t: FreeTable) => JSON.stringify(t.board.tiles[sq(3, 2)]);
+      const was = cabin(make());
+      // Track tapped beside it lies as a lone piece lies: the cabin is not counted on to turn.
+      const tap = make();
+      press(tap, 'track', sq(4, 2));
+      expect(cabin(tap)).toBe(was);
+      expect(tap.board.tiles[sq(4, 2)]).toEqual({ kind: 'straight', rot: 0 });
+      // A line drawn across it and lifted beside it.
+      const line = make();
+      slide(line, row(2, 2, 5));
+      slide(line, [sq(3, 0), sq(3, 1)]);
+      expect(cabin(line)).toBe(was);
+      // Click-together: only her own pieces turn.
+      const click = make();
+      click.board.tiles[sq(2, 2)] = { kind: 'straight', rot: 1 };
+      expect(clickTogether(click).turned).toEqual([sq(1, 2), sq(2, 2)]);
+      expect(cabin(click)).toBe(was);
+      expect(tablePieces(click).map((p) => p.at)).toEqual([sq(1, 2), sq(2, 2)]);
+    }
+  });
 });
 
 describe('300 random press sequences (the story\'s risk)', () => {
@@ -1849,6 +2400,8 @@ describe('300 random press sequences (the story\'s risk)', () => {
       for (let n = 0; n < 60; n++) {
         const where = `seed ${seed}, action ${n}`;
         const before = t.board.tiles.map((tile) => (tile ? tile.kind + tile.rot + (tile.to ?? '') : '-'));
+        /** A square's piece and its turn, without the way a switch is set: a flip is allowed under the engine. */
+        const rails = (at: number) => { const tile = t.board.tiles[at]; return tile ? tile.kind + tile.rot : '-'; };
         const firm = new Set<number>();
         t.board.tiles.forEach((tile, at) => { if (tile && joins(t.board, at) >= 2) firm.add(at); });
         const marked = new Set(t.byHand);
@@ -1857,6 +2410,7 @@ describe('300 random press sequences (the story\'s risk)', () => {
         let all = false;
         const r = rng();
         const engine = r < 0.1 ? { at: int(40), moving: false } : r < 0.3 ? { at: int(40), moving: true } : undefined;
+        const under = engine?.moving ? rails(engine.at) : '';
         const roll = rng();
         let what = '';
         try {
@@ -1874,8 +2428,15 @@ describe('300 random press sequences (the story\'s risk)', () => {
             const path = carry ? [...carry.path, ...more.map((at) => neighbour(t.board, carry.path.at(-1)!, dirs[at % 4]) ?? carry.path.at(-1)!)] : more;
             const lift = rng() < 0.4;
             what = `${lift ? 'endPath' : 'layPath'} ${path.join()}${carry ? ' carried on' : ''}`;
-            // A line still being drawn may re-shape its own last piece.
-            if (carry?.step.line?.tip !== undefined) hers.add(carry.step.line.tip);
+            // A line still being drawn may re-shape its own last piece, when that piece is in the middle of
+            // the line: the finger came onto it from the square beside it. Its landing piece has no such leave
+            // (ruling R19): with two joins it must stay.
+            const tip = carry?.step.line?.tip;
+            if (carry && tip !== undefined) {
+              const walked = carry.path.filter((at, i, list) => at >= 0 && at < 40 && at !== list[i - 1]);
+              const i = walked.lastIndexOf(tip);
+              if (i > 0 && dirs.some((d) => neighbour(t.board, tip, d) === walked[i - 1])) hers.add(tip);
+            }
             const drawn = (lift ? endPath : layPath)(t, path, carry?.step, engine);
             line = drawn.step && !lift ? { step: drawn.step, path } : undefined;
           } else if (roll < 0.78) {
@@ -1890,7 +2451,10 @@ describe('300 random press sequences (the story\'s risk)', () => {
           } else if (roll < 0.94) {
             what = 'undo';
             all = true;
-            undo(t);
+            const steps = t.steps.length;
+            const undone = undo(t, engine);
+            if (undone?.refused && (t.steps.length !== steps || undone.changes.length)) faults.push(`${where}: a refused Undo changed something`);
+            if (undone && !undone.refused && t.steps.length !== steps - 1) faults.push(`${where}: Undo did not take its step off the list`);
           } else {
             what = 'clickTogether';
             const had = t.board.tiles.some((tile, at) => tile && joins(t.board, at) > 0);
@@ -1916,8 +2480,10 @@ describe('300 random press sequences (the story\'s risk)', () => {
         if (!all) {
           for (const at of firm) if (!hers.has(at) && now[at] !== before[at]) say(`square ${at} had two joins and changed from ${before[at]} to ${now[at]}`);
           for (const at of marked) if (!hers.has(at) && now[at] !== before[at]) say(`square ${at} was turned by her hand and changed from ${before[at]} to ${now[at]}`);
-          if (engine?.moving && now[engine.at] !== before[engine.at]) say(`square ${engine.at} is under the moving engine and changed from ${before[engine.at]} to ${now[engine.at]}`);
         }
+        // Only New table may change the square under a moving engine (and a flip, which changes no rail). Undo may
+        // not. (GO's click-together is called only when no train can run, so it is given no engine.)
+        if (engine?.moving && what !== 'sweep' && what !== 'clickTogether' && rails(engine.at) !== under) say(`square ${engine.at} is under the moving engine and changed from ${before[engine.at]} to ${now[engine.at]}`);
         // One piece a square, in today's save form.
         const saved = tablePieces(t);
         if (new Set(saved.map((p) => p.at)).size !== saved.length) say('two pieces on one square');
@@ -2046,7 +2612,33 @@ describe('a child at the table: what joins up (seeded; the numbers are printed f
       }
       lines.push(`12 random taps, 300 tries (seed ${SEED + 20}): ${mean(count)} separate bits; the biggest is ${mean(biggest)}; ${mean(alone)} pieces joined to nothing`);
     }
+    // Rings two squares high (ruling R23). Printed, not asserted. Tapped round, the first four squares of such
+    // a ring are themselves a ring of four, and the game closes that; the rest then lie as a short line beside
+    // it. The taps do not say which ring she meant. A drawn line closes every one of these.
+    const low: [number, number][] = [[3, 2], [4, 2], [5, 2], [2, 3]];
+    low.forEach(([wide, high], n) => {
+      const squares = round(1, 1, wide, high);
+      let inOrder = 0, orders = 0;
+      for (let from = 0; from < squares.length; from++) {
+        for (const way of [squares, squares.slice().reverse()]) {
+          const t = openTable();
+          taps(t, [...way.slice(from), ...way.slice(0, from)]);
+          orders++;
+          if (ring(t.board, squares.length)) inOrder++;
+        }
+      }
+      const rng = seededRng(SEED + 30 + n);
+      let scrambled = 0;
+      for (let i = 0; i < 200; i++) {
+        const t = openTable();
+        taps(t, shuffled(squares, rng));
+        if (ring(t.board, squares.length)) scrambled++;
+      }
+      const drawn = openTable();
+      slide(drawn, squares);
+      lines.push(`a ring ${wide} by ${high}: tapped round from each square, each way, ${inOrder} of ${orders} close; scrambled, 200 tries (seed ${SEED + 30 + n}), ${scrambled} close; drawn, it ${ring(drawn.board, squares.length) ? 'closes' : 'does not close'}`);
+    });
     console.log(lines.join('\n'));
-    expect(lines).toHaveLength(6);
+    expect(lines).toHaveLength(10);
   });
 });
