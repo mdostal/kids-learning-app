@@ -9,9 +9,9 @@ depends_on:
 description: |
   The same holes are in letters: an oval passes as V and as small v, a closed O passes as C, a blind zigzag passes as S, z, e and m. In free-letters, my-name and write-words three scribbles earn the letter and "all by yourself". In cursive-joins and letter-partners the no-model turn has no way on after junk lines.
 
-  This story carries checks 1 to 5 to print letters and numerals, adds check 6, and fixes the no-model judge. Cursive gets no corner check: its sharp turns (158 to 169 degrees) and its going-back turns (174 to 180) are too close to tell apart.
+  This story carries checks 1 to 5 to print letters and numerals, adds check 6, and fixes the no-model judge. Cursive gets no corner check: some of its sharp turns and its going-back turns are 5 degrees or less apart (168 to 174 in docs/audit/probes/turns.txt). Its 31 plainly sharp turns get no check in this epic either; measuring cursive is a backlog entry.
 
-  The six checks, with starting values as shares of the side (the model's line between two corners):
+  The six checks, with starting values as shares of the side (the model's line between two corners). No distance in checks 1 and 3 is ever smaller than half the touch size at that level (40 px at L2 of trace-shapes, 32 at L3): the floor is about how far a finger may stray and still pass. On a short side the floor leaves checks 1 and 3 loose and the turn check carries the corner.
   1. Corner reached: the line passes within 0.11 of the side from each marked corner.
   2. Turn: across the corner the line's direction changes by at least 60% of the model's turn, measured between two stretches of 0.2 of the side.
   3. Straight sides: between two corners the line stays within 0.10 of the side from the straight line joining them.
@@ -30,7 +30,7 @@ acceptance_criteria:
 - id: AC4
   text: The four cursive games get check 5 (forward only) and the fix for the S that a zigzag passes; no corner checks. Their other fail-list lines stay on the known-failures list with the reason "cursive, not measured" and a backlog entry.
 - id: AC5
-  text: 'Scribble sweep: the pass list passes 20 in 20 for every model; every fail-list line for print letters and numerals leaves the known-failures list (oval on V and v, closed O on C, zigzag on S, z, e and m, the scribble). A model no setting can serve keeps today''s judge and is named.'
+  text: 'Scribble sweep: the pass list passes 20 in 20 for every model; every fail-list line for print letters and numerals leaves the known-failures list (oval on V and v, closed O on C, zigzag on S, z, e and m, the scribble). A model no setting can serve keeps today''s judge and is named; with the floor, letters with short arms are the likely ones, and the story reports how many.'
 - id: AC6
   text: '"All by yourself" (free-letters, my-name, write-words) needs some likeness: the no-model judge (freeMatch) tells a circle from a square, and three scribbles no longer earn a letter.'
 - id: AC7
@@ -74,7 +74,9 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -299,5 +301,5 @@ references:
   relevant_excerpt: 'Strokes meet: where two strokes of a model meet, the drawn ones come within 0.15 of the letter''s height. The judge is given the strokes already accepted, which it is not given today.'
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

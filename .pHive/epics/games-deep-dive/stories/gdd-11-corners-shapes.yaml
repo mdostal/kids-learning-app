@@ -11,7 +11,7 @@ description: |
 
   Today a line passes when it starts near the dot, stays mostly inside a band round the model and gets most of the way round. Nothing looks at corners, straight sides or whether the shape closes. In Play any 12 px line anywhere counts. A drawn line is a list of points with no times, so nothing here can depend on speed or on stopping.
 
-  The six checks, with starting values as shares of the side (the model's line between two corners):
+  The six checks, with starting values as shares of the side (the model's line between two corners). No distance in checks 1 and 3 is ever smaller than half the touch size at that level (40 px at L2 of trace-shapes, 32 at L3): the floor is about how far a finger may stray and still pass. On a short side the floor leaves checks 1 and 3 loose and the turn check carries the corner.
   1. Corner reached: the line passes within 0.11 of the side from each marked corner.
   2. Turn: across the corner the line's direction changes by at least 60% of the model's turn, measured between two stretches of 0.2 of the side.
   3. Straight sides: between two corners the line stays within 0.10 of the side from the straight line joining them.
@@ -19,7 +19,7 @@ description: |
   5. Forward only: progress along the model never goes back by more than 0.15 of the stroke.
   6. Strokes meet (letters, story 12): where two strokes of a model meet, the drawn ones come within 0.15 of the letter's height.
 
-  Worked for the first triangle (300 px, band 42 px): a corner rounded by a quarter of the side misses the corner by about 43 px and fails check 1; rounded by an eighth, about 22 px, and passes. A circle on the triangle bows out from each side by 0.29 of the side and fails check 3.
+  Worked for the first triangle (geometry.ts 129 at size 300: base 300 px, slanted sides 309 px; band 42 px; check 1 allows 40 px, the floor). "Rounded by a quarter" means the line leaves each side a quarter of the side before the corner and joins the next side by an arc that touches both: it misses the corner by 43 to 45 px and fails check 1; by an eighth, about 22 px, and passes. The circles the audit found passing, 1.2 to 1.4 times the inner circle, bow out only 0.06 to 0.12 of the side and miss each corner by 60 to 69 px, so check 1 is what fails them. A circle of 1.7 times comes within 26 px of each corner and must be failed by checks 2 and 3.
 
   This story builds checks 1 to 5 for the shapes (trace-shapes and the shapes inside other games) and tunes the numbers until both lists of the scribble sweep pass.
 acceptance_criteria:
@@ -30,12 +30,14 @@ acceptance_criteria:
 - id: AC3
   text: The numbers are tuned until the scribble sweep's pass list passes 20 in 20 for every shape and every fail-list line for shapes leaves the known-failures list. The final numbers are written in docs/decisions.md. A shape for which no setting passes both lists keeps today's judge and is named in the story report.
 - id: AC4
-  text: Where the triangle is first drawn (L2 of trace-shapes) a corner rounded by a quarter of the side does not pass and one rounded by an eighth does; the same two cases are stated and tested for the square and for L3.
+  text: Where the triangle is first drawn (L2 of trace-shapes) a corner rounded by a quarter of the side, as defined above, does not pass and one rounded by an eighth does. A corner rounded by half passes at no level. For the square and for L3 the roundest corner that passes is stated and tested.
 - id: AC5
-  text: 'Teaching: the model shows a dot at each corner; a not-yet says what was missed ("Go right to the corner, then turn") in the game voice and that corner pulses; the model redraws on the second not-yet, slowly, pausing at each corner.'
+  text: 'No distance in checks 1 and 3 is smaller than half the touch size at that level: a unit test reads judge.json against content/writing/levels.json.'
 - id: AC6
-  text: 'Play: no wrong sound and no counted try, as today; but a mark anywhere no longer counts: a line must follow the stroke (widest band) and reach its corners (check 1 at twice the distance). After the model has drawn itself twice for one stroke, the stroke becomes "trace with me": a dot she pulls along the line.'
+  text: 'Teaching: the model shows a dot at each corner; a not-yet says what was missed ("Go right to the corner, then turn") in the game voice and that corner pulses; the model redraws on the second not-yet, slowly, pausing at each corner.'
 - id: AC7
+  text: 'Play: no wrong sound and no counted try, as today; but a mark anywhere no longer counts: a line must follow the stroke (widest band) and reach its corners (check 1 at twice the distance). After the model has drawn itself twice for one stroke, the stroke becomes "trace with me": a dot she pulls along the line.'
+- id: AC8
   text: A browser test draws a clean and a wobbly circle on the triangle in Easy, Hard and Play and neither passes; then draws the triangle with a wobble and it does. The same is drawn by finger on the Android emulator and noted.
 steps:
 - id: research
@@ -72,7 +74,9 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -156,5 +160,5 @@ references:
   relevant_excerpt: The drawn line is a list of points with no times, so nothing here depends on speed or stopping. The numbers are starting values as shares of the side.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

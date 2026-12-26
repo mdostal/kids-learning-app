@@ -16,18 +16,20 @@ description: |
   Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers and pairs per level (09), the bar (10), first rows for games marked too hard (10b), the drawing judge (11, 12).
 acceptance_criteria:
 - id: AC1
-  text: 'A checklist file (.pHive/epics/games-deep-dive/docs/verify/numbers-compare-count-checklist.md) marks every audit change of every game below: already done by a shared rule or an earlier story, done here, or declined with a reason. No change that goes against docs/decisions.md is made unless section 0 of the design discussion names it.'
+  text: 'A checklist file (.pHive/epics/games-deep-dive/docs/verify/numbers-compare-count-checklist.md) marks every audit change of every game below: already done by a shared rule or an earlier story, done here, or declined. A change may be declined only for a written decision (with its line number), for a missing picture (with a backlog entry), or because it would take away a help a child sees today (then it is listed for the founder). No change that goes against docs/decisions.md is made unless section 0 of the design discussion names it.'
 - id: AC2
-  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason and a backlog entry.
+  text: 'firefly-numbers: the whole jar is one recorded round, written by story 03''s puzzle rule (unit test). Its glow on Play stays until the founder answers question 9.'
 - id: AC3
-  text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
+  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason and a backlog entry.
 - id: AC4
-  text: A changed first level changes its how-to sample and still passes story 10b's six points. Lines a first level can need are in the first download and the rest in the later download; the pull request states clips, bytes and the room left.
+  text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
 - id: AC5
-  text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
+  text: A changed first level changes its how-to sample and still passes the eight points of the design discussion, section 5 (its block in first-levels.md is filled in again). Lines a first level can need are in the first download and the rest in the later download; the pull request states clips, bytes and the room left.
 - id: AC6
-  text: A change to a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) is followed by a replay of one game of each family that uses it, noted in the verify file.
+  text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
 - id: AC7
+  text: A change to a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) is followed by a replay of one game of each family that uses it, noted in the verify file.
+- id: AC8
   text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
 steps:
 - id: grill
@@ -74,7 +76,9 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -255,5 +259,5 @@ references:
   relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists, or the line that stays has a reason; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

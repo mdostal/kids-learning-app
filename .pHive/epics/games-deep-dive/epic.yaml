@@ -19,7 +19,7 @@ planning_team:
   confidence: medium
   gate_decisions: {skip_sign_off: true, collaborative_review: off (single orchestrator), visual: off}
 owner: hive loop; the founder reviews the proposals in the design discussion
-status: planned (23 stories, draft 3 after two grill rounds, 2026-12-25); gdd-20 done; building not started
+status: planned (23 stories, draft 4 after three grill rounds, 2026-12-25); gdd-20 done; building not started
 source:
   triage: t-098
   holds: [t-091, t-092, t-095, t-096, t-097, t-099]
@@ -33,8 +33,8 @@ docs:
   audits: docs/audit/<family>.md and .json (six families, 118 games; docs/audit/families.json)
   baseline: docs/verify-baseline.md
   research: docs/research-brief.md
-  design: docs/design-discussion.md (draft 3; horizontal and vertical plans are its sections 6 and 7; section 0 lists the earlier decisions it keeps or changes)
-  grill: docs/grill-record.md (round 1, 37 findings) and docs/grill-record-2.md (round 2, 30 findings); each is answered in design-discussion section 11
+  design: docs/design-discussion.md (draft 4; horizontal and vertical plans are its sections 6 and 7; section 0 lists the earlier decisions it keeps or changes)
+  grill: docs/grill-record.md (round 1, 37 findings) docs/grill-record-2.md (round 2, 30 findings) and docs/grill-record-3.md (round 3, 22 findings); each is answered in design-discussion section 11
   probes: docs/audit/probes/ (the scripts and outputs behind the numbers in the design discussion)
   recognizers: docs/recognizers.md (story gdd-20; its answer is to stay with rules)
   verify: docs/verify/<family>-checklist.md and <family>.md, written by the family stories

@@ -20,12 +20,14 @@ acceptance_criteria:
 - id: AC2
   text: 'In pattern-quilt, jigsaw, calm-maze, calm-coloring and decorate one sitting writes one recorded round: a unit test plays a whole sitting and counts the entries added to the skill record.'
 - id: AC3
-  text: 'A child who was at level 2 or 3 in the four off-by-one games keeps the content she was playing: the story states, per game, which row she now opens and why.'
+  text: 'What that one round writes is stated and tested: "first" when the wrong tries are at most a quarter of the pieces (at least 1), "glow" when more than half, else "hint". Today the worst piece decides (ActivityScene.ts 1146 to 1149). With this rule a child who places a piece right 8 times in 10 moves up within 10 sittings in 78 to 97 runs of 100 by the size of the puzzle, and one right half the time in 12 or fewer (docs/audit/probes/pairs.txt); the story repeats that arithmetic for each game''s real piece counts and may tune the quarter. A level with no wrong try at all writes "first".'
 - id: AC4
-  text: 'my-room: what she placed is still there after a level change; a unit test moves the level up and reads the room back.'
+  text: 'A child who was at level 2 or 3 in the four off-by-one games keeps the content she was playing: the story states, per game, which row she now opens and why.'
 - id: AC5
-  text: The fixes are covered by tests that fail on the code before the fix (shown in the pull request).
+  text: 'my-room: what she placed is still there after a level change; a unit test moves the level up and reads the room back.'
 - id: AC6
+  text: The fixes are covered by tests that fail on the code before the fix (shown in the pull request).
+- id: AC7
   text: No change to how any game looks or sounds beyond these faults; motion sweep clean. decorate is a shared-view game of its own (DecorateView); the story replays it at each level.
 steps:
 - id: research
@@ -62,7 +64,9 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -183,5 +187,5 @@ references:
   relevant_excerpt: Levels that were skipped are played; a sound-bench sitting ends; hints stop pointing the wrong way.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

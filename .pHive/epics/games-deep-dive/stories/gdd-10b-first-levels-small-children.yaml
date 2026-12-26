@@ -16,22 +16,24 @@ description: |
   - fine control: the four cursive games, free-letters, coloring, big-blocks;
   - other: rhythm, look-find, kwanzaa-table (its only level with a right answer asks for seven Swahili names).
 
-  A first level passes when all six hold: (1) no reading is needed; (2) one thing is asked at a time; (3) numbers are 5 or less and can be counted on screen; (4) a sound question has picture help; (5) what she must touch is at least the touch size; (6) the question is said in eight words or fewer.
+  "A small child" is a child in band A on Easy, which is what a new child is; the game stores a band and a mode, not an age. A first level is the first row of a game's table.
 
-  A game that cannot meet this says "for older children" on its card and opens for a small child only from the Hard side.
+  A first level passes when all eight hold: (1) no reading is needed; (2) one thing is asked at a time; (3) numbers are 5 or less and can be counted on screen; (4) a sound question has picture help; (5) what she must touch is at least 96 px, band A's touch size; (6) the question is said in eight words or fewer; (7) the line or drop her hand must make is as wide as the widest band the game has; (8) nothing has to be done on a beat or inside a time limit.
+
+  No game is closed. A game that cannot meet the eight points keeps opening exactly as it does today, for every child, and its card carries a "for older children" mark: a picture mark and a spoken line.
 acceptance_criteria:
 - id: AC1
-  text: A checklist file (.pHive/epics/games-deep-dive/docs/verify/first-levels.md) has one block per game below with the six points, each marked by play on the Vercel preview at the first level, with what was seen and heard.
+  text: A checklist file (.pHive/epics/games-deep-dive/docs/verify/first-levels.md) (started by story 07) has one block per game below with the eight points, each marked by play on the Vercel preview at the first level, with what was seen and heard.
 - id: AC2
-  text: Each of the 26 games either passes all six points at its first level, or its card says "for older children" in the recorded voice and with a picture mark, and the game opens at its present first level only when Hard is her mode or the button is pressed. The story states which games took which way, and why.
+  text: 'Each of the 26 games either passes all eight points at its first level, or its card carries the "for older children" mark (a picture mark, and a line in the recorded voice). A marked game opens exactly as it does today for a child on Easy in band A: a browser test opens each of the 26 that way. The story states which games took which way, and why, and that list is a question for the founder on the review page (question 8).'
 - id: AC3
-  text: 'New first rows: skip-count, missing-number, order-numbers and shop-change get a row in front with dots beside the numerals, drawn by code. First sounds get picture help at the first level. kwanzaa-table gets a naming level before it asks for seven names. Other games as the checklist requires.'
+  text: 'New first rows: skip-count, missing-number, order-numbers and shop-change get a row in front with dots beside the numerals, drawn by code. First sounds get picture help at the first level. kwanzaa-table gets a naming level between L2 and L3, before it asks for seven names; L1 and L2 stay free (line 38). The cursive games, free-letters, coloring and big-blocks are judged on point 7, rhythm on point 8. Other games as the checklist requires.'
 - id: AC4
-  text: Where a row is added in front of a level table, her saved level for that game moves up by one in this story, and a mark saved per game stops it happening twice. A unit test loads a save made by 1.1.2 and one made after story 09, and reads each level back.
+  text: Where a row is added in front of a level table or inside it, a saved level at or above the new row moves up by one in this story, and a mark saved per game stops it happening twice. A unit test loads a save made by 1.1.2 and one made after story 09, and reads each level back.
 - id: AC5
   text: Every new first row obeys Rule 4 (at most 1 in 3, or a named doing level) and has a how-to sample.
 - id: AC6
-  text: No new painted picture is made. A first level that needs one is listed, the game takes the "for older children" way for now, and a backlog entry is written.
+  text: No new painted picture is made. A first level that needs one is listed, the game carries the mark for now, and a backlog entry is written.
 - id: AC7
   text: Guess sweep checks pass for the new rows; lines a first level can need are in the first download; the pull request states clips, bytes and the room left.
 steps:
@@ -69,7 +71,9 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -82,7 +86,9 @@ context:
   - path: .pHive/epics/games-deep-dive/docs/audit/*.md
     purpose: why each game was marked too hard
   - path: src/scenes/askCard.ts
-    purpose: 'the card shown before a game opens: where "for older children" goes'
+    purpose: 'the card shown before a game opens: where the "for older children" mark goes'
+  - path: src/core/progress.ts 258, 1435 to 1440; src/core/skills.ts 277 to 282
+    purpose: a new child is Easy and band A; where each band opens a new game
 files_to_modify:
 - file: level tables, rules and views of the games below
   change: first rows
@@ -318,18 +324,20 @@ design_decisions:
   rationale: A child who is "right 8 times in 10" by definition says nothing about whether a 3-year-old can do the level (grill 2, on round 1's U7).
 - decision: Before the families
   rationale: It is what the founder asked for his daughter; it must not be in the part that could slip (grill 2, P3).
+- decision: No game is closed
+  rationale: Closing a game to a child on Easy would take away something she can play today without the founder's yes; and the Hard side opens a game at its top row, not its first (grill 3, P1 and U4).
 - decision: The level move lives with the rows
   rationale: Moving saved levels in an earlier story would test rows that do not exist yet (grill 2, U6).
 risks:
 - severity: high
   description: Several games cannot get an easy first level without new pictures.
-  mitigation: They take the "for older children" way honestly, with a backlog entry; nothing is drawn as a placeholder.
+  mitigation: They carry the mark honestly and stay open, with a backlog entry; nothing is drawn as a placeholder.
 - severity: medium
   description: A child who already plays a game finds it changed under her.
   mitigation: Saved levels move with the rows; the test loads real saves.
 metric:
   applies: true
-  name: too_hard_games_without_a_small_child_first_level_or_a_plain_label
+  name: too_hard_games_with_no_first_level_for_a_small_child_and_no_mark
   direction: down
   unit: games
   baseline: 26
@@ -354,8 +362,8 @@ checks:
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 5 A first level a small child can do
-  relevant_excerpt: 'A first level passes when: no reading is needed; one thing is asked at a time; numbers are 5 or less and can be counted on screen; a sound question has picture help; what she must touch is at least the touch size; and the question is said in eight words or fewer.'
+  relevant_excerpt: No game is closed. A game that cannot meet the eight points keeps opening exactly as it does today, and its card carries a "for older children" mark
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

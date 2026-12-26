@@ -23,10 +23,12 @@ acceptance_criteria:
 - id: AC4
   text: If at least 2 MB of such lines exist, enough of them go to the later download to leave 2 MB of room. A unit test fails if any line a first level, a doing level, the opening, the map or a card can say is outside the first download.
 - id: AC5
-  text: If fewer than 2 MB exist, the story moves nothing, reports the figure, and the question goes to the founder (design discussion, question 5). The plan does not raise the limit.
+  text: If fewer than 2 MB exist, the story moves what there is, reports the figure against the room each later story is owed (design discussion, section 6, "Room, by story"), and the question goes to the founder at once (question 5). The stories go on in order while the room lasts. The plan does not raise the limit.
 - id: AC6
-  text: The fly-in still plays on a Rich and on a Lite device (tests/e2e/arrival-offline.spec.ts passes unchanged), and no picture file changed (the story shows the list of changed files).
+  text: 'Older bands: a child in band B opens a new game at its middle row and one in bands C to E at its top row (docs/decisions.md line 51), so she can meet a moved line in her first sitting. On a fresh web install with the child set to band C and the connection held to 10 Mbit/s, the story measures how long after first paint the later download is complete, and lists the moved lines she could hear in the device''s voice before that. The later download fetches the lines of games on the home map first. If it is complete within 60 seconds the move stands; if not, no line of a game on the home map is moved and the figure goes to the founder.'
 - id: AC7
+  text: The fly-in still plays on a Rich and on a Lite device (tests/e2e/arrival-offline.spec.ts passes unchanged), and no picture file changed (the story shows the list of changed files).
+- id: AC8
   text: A fresh install played offline on the preview says every first-level line of ten games in the recorded voice (named in the story report).
 steps:
 - id: research
@@ -63,7 +65,9 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -100,10 +104,10 @@ design_decisions:
 risks:
 - severity: high
   description: There are fewer than 2 MB of upper-level-only lines.
-  mitigation: Then nothing is moved and the founder is asked; stories 03 and 04 need almost no room and can go on.
-- severity: medium
-  description: A child presses Hard on a fresh install and hears device speech for a few seconds.
-  mitigation: The later download starts at once; the report states how long it takes on the preview.
+  mitigation: What there is is moved, the founder is asked at once, and stories go on in order while the room lasts; 03, 01, 02, 06 and 10 add no spoken line.
+- severity: high
+  description: A child set to an older band, or one who presses Hard, hears a moved line in the device's voice before the later download lands.
+  mitigation: Measured at 10 Mbit/s; home-map lines are fetched first; over 60 seconds nothing on the home map is moved.
 metric:
   applies: true
   name: first_download_room_mb
@@ -137,5 +141,5 @@ references:
   relevant_excerpt: about 150 lines a first level can need, about 1.5 MB
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

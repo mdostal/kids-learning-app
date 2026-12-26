@@ -26,18 +26,20 @@ acceptance_criteria:
 - id: AC2
   text: npm run guess:sweep runs the four made-up children over every game and level that asks a question and writes report.json and a short table. The rules part finishes in under 60 seconds.
 - id: AC3
-  text: 'It checks, per game and level: (a) a sitting ends within a fixed number of rounds asked; (b) a recorded round is right first time for the blind child and for the one-side child at most 1 time in 3 (measured over the 300); (c) fewer than 20 blind and fewer than 20 one-side players in 100 move up within 24 recorded rounds; (d) the child who knows it 8 in 10 moves up within 10 recorded rounds at least 8 times in 10; (e) the game has a teaching card or is on the show-again list (no card exists yet, so every game that asks a question fails (e) today).'
+  text: 'It checks, per game and level: (a) a sitting ends within a fixed number of questions asked, warm-ups included; (b) a recorded round is right first time for the blind child and for the one-side child in at most 40 of 100 rounds (the true share is 33 with three answers and 50 with two; the line sits about four times the scatter of 300 children above the first); (c) fewer than 25 blind and fewer than 25 one-side players in 100 move up within 24 recorded rounds (true figure 16.2 with three answers and the bar of story 10); (d) at least 75 in 100 children who know it 8 in 10 on each question move up within 10 recorded rounds, or within 15 on a pair level (true figures 86.3 and 89.6); (e) the game has a teaching card or is on the show-again list (no card exists yet, so every game that asks a question fails (e) today).'
 - id: AC4
   text: 'tools/guess/known-failures.json lists today''s failures, one line per game, level and check. The sweep exits 0 only when the failures found are exactly that list: a new failure fails it, and a listed line that now passes fails it too ("remove the line"). The counts in this first list are the baselines of stories 05 to 10.'
 - id: AC5
-  text: 'tools/guess/exempt.json names the doing levels (no wrong answer), by level L1 to L3, a reason beside each. To check against the code: every level of the three colouring games, free-draw, sticker-scene, breathing, hush-song and read-reveal; the free levels of xylophone; the first levels of trim-tree, gingerbread, season-tree, snow-friend, build-house, make-ten and hanukkah-window; kwanzaa-table L1 and L2; pattern-quilt L1 and L3. A level with a goal or a right answer is never exempt.'
+  text: 'tools/guess/exempt.json names the doing levels, by level L1 to L3, each with its kind and a reason. Free (nothing is wrong), to check against the code: every level of the three colouring games, free-draw, sticker-scene, breathing, hush-song and read-reveal; the free levels of xylophone; the first levels of trim-tree, gingerbread, season-tree, build-house and hanukkah-window; make-ten L1 and L2 (drag levels, docs/decisions.md line 100); coins L1 (line 105); kwanzaa-table L1 and L2 (line 38); pattern-quilt L1 and L3; the first levels of calm-maze and rhythm if nothing there is wrong. Shown (the next thing glows from the start and anything else is refused): snow-friend L1 (line 39), kinara on Easy (line 17), latkes on Easy. A free or shown level writes each finished round "first", as today. Free levels are exempt from checks (b), (c) and (d); shown levels also from the waiting child. A game''s top level is never exempt.'
 - id: AC6
-  text: A game whose rules cannot be driven without the scene is listed in the report as "browser only"; it is never skipped silently. The report counts how many games each child could play.
+  text: 'A puzzle child is added for games whose round is the whole piece: she places a piece right 8 times in 10, or half the time. The report gives how often each moves up within 10 sittings under story 03''s rule.'
 - id: AC7
-  text: 'The browser part (--browser, --only <ids>): the child who waits 15 seconds at the first level with sound on (fails if anything points at the answer), and the child who taps before the question ends, at the first and the top level with sound on and off (fails if that tap is judged). Its failures go in the same list. The time a full run takes at two workers is measured and written in docs/dev.md; if it is over one hour the story says which part is sampled.'
+  text: A game whose rules cannot be driven without the scene is listed in the report as "browser only"; it is never skipped silently. The report counts how many games each child could play.
 - id: AC8
-  text: The method of the planning scripts in docs/audit/probes/ (bars3.mjs) is reused or replaced by the sweep; nothing the sweep needs is left in scratch.
+  text: 'The browser part (--browser, --only <ids>): the child who waits 15 seconds at the first level with sound on (fails if anything points at the answer), and the child who taps before the question ends, at the first and the top level with sound on and off (fails if that tap is judged). Its failures go in the same list. The time a full run takes at two workers is measured and written in docs/dev.md; if it is over one hour the story says which part is sampled.'
 - id: AC9
+  text: The method of the planning scripts in docs/audit/probes/ (bars3.mjs) is reused or replaced by the sweep; nothing the sweep needs is left in scratch.
+- id: AC10
   text: 'docs/dev.md has "The guess sweep": what each child does, how to read the report, how to remove a known failure.'
 steps:
 - id: research
@@ -74,12 +76,14 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: src/scenes/activities/ActivityScene.ts
-    purpose: feedback, the record written per round (near line 917), the quiet ring (962 to 982)
+    purpose: feedback; the record written per round (noteRound 1146, endRound 1156, called from 888, 901, 939, 945); the quiet ring (974 to 1010, its 8-second timer at 1009 and 745)
   - path: src/core/skills.ts
     purpose: record values and the up and down rules (265, 294 to 300)
   - path: src/core/activities/rules.ts
@@ -90,8 +94,8 @@ context:
     purpose: 'test hooks under window.__klaTapSweep: __klaGames(), __klaOpenGame(world, activity), __klaGame'
   - path: .pHive/epics/games-deep-dive/docs/audit/*.json
     purpose: 'per game: rules file, view file, answers per level, whether a wrong answer is taken away (eliminates), random taps to finish'
-  - path: .pHive/epics/games-deep-dive/docs/audit/probes/bars3.mjs
-    purpose: the exact bar arithmetic behind Rule 5
+  - path: .pHive/epics/games-deep-dive/docs/audit/probes/bars3.mjs, bars-check.mjs, pairs.mjs, puzzle-check.mjs
+    purpose: the exact arithmetic behind Rule 5, worked twice independently, with pairs and puzzle rounds
 files_to_modify:
 - file: src/core/sitting.ts
   change: new
@@ -107,7 +111,9 @@ design_decisions:
 - decision: The known-failures list is exact
   rationale: A list that only allows failures rots. Exact means a fixed game must be taken off, so the list always says what is still wrong.
 - decision: Counted in recorded rounds
-  rationale: Sittings are 1 to 6 rounds long; a target in sittings cannot hold for all of them (grill 2, U1).
+  rationale: Sittings are 2 to 6 rounds long; a target in sittings cannot hold for all of them (grill 2, U1).
+- decision: The sweep's lines sit off the true figures
+  rationale: With exactly three answers the true share is exactly 1 in 3, so a line drawn there would fail half the levels by the seed alone (grill 3, H3).
 risks:
 - severity: high
   description: Many games keep round state in the view, not the rules, so the rules part covers fewer games than hoped.
@@ -148,5 +154,5 @@ references:
   relevant_excerpt: '5 of the last 6: knows it 8 in 10 up within 10 rounds 86.3%; blind, three answers, up within 24 rounds 16.2%; four answers or a pair 5.1%.'
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

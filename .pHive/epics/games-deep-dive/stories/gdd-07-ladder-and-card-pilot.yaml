@@ -27,22 +27,26 @@ acceptance_criteria:
 - id: AC2
   text: 'The ladder runs as described for any game on the shared path: unit tests for each step, including the card before the next question after a round right on the third tap, and the answer lit with its reason on the fourth wrong try, after which other answers only bob.'
 - id: AC3
-  text: 'The shared panel can show a teaching card: new src/core/teach.ts (which card, which example, full or short; plain, unit-tested) and src/scenes/activities/TeachCard.ts (drawing). Taps on the game wait while it plays; the bar works; with sound off it plays in full as pictures. First showing per child is saved; later showings are the short form and close on a tap after one second. With the card included, from one tap to the moment a tap counts again is never more than 12 seconds (unit test on the full card after a long try-again line).'
+  text: 'The shared panel can show a teaching card: new src/core/teach.ts (which card, which example, full or short; plain, unit-tested) and src/scenes/activities/TeachCard.ts (drawing). Taps on the game wait while it plays; the bar works; with sound off it plays in full as pictures. First showing per child is saved; later showings are the short form and close on a tap after one second; with the sound off any card closes on a tap after one second. On the third wrong try the card stands in for the try-again line. A card''s script is 8 seconds at most and the question after it 3, so within a question no wait passes 12 seconds; after a round won on the third tap the praise is the one-second kind. A unit test on the real clip lengths holds each part.'
 - id: AC4
-  text: more-or-less asks about three nets ("which has the fewest?", "which has the most?"), after two warm-up questions with two nets at the first level. Warm-ups are not recorded, count towards nothing, and come before the level's rounds. A warm-up miss gets the reason on those nets and a new warm-up question. The right net's place is spread evenly over the three.
+  text: more-or-less L1 asks "which has the most?" of three nets with 1 to 5 fish that can be counted on screen. L2 asks most and fewest of three nets, to 9. L3 shows four nets and keeps the one "the same" round it has today. The right net's place is spread evenly. This story owns every level of the game.
 - id: AC5
-  text: 'more-or-less: the comparing card shows other groups, counts each aloud with dots lighting, and says which has the most or the fewest; it never shows this question''s things. A child who misses three times on a question meets the card before any answer is lit (browser test with the listening wait on).'
+  text: 'Warm-ups: in her first two sittings at L1, two questions with two nets come before the level''s rounds. A missed warm-up gets the reason on those nets and is not asked again. Warm-ups are not rounds and write nothing. One sitting of L1 is therefore 3 to 5 questions; a unit test counts them for a blind child.'
 - id: AC6
-  text: 'more-or-less: each try-again line says what is wanted and what she picked ("That one has five. We want the one with fewer."), built from the number clips.'
+  text: 'The new first level has its block in .pHive/epics/games-deep-dive/docs/verify/first-levels.md (this story starts the file): the eight points of the design discussion, section 5, each marked by play on the preview.'
 - id: AC7
-  text: 'The audit change "finish needs three rounds right first time" for more-or-less is declined: a sitting is a fixed number of rounds asked.'
+  text: 'more-or-less: the comparing card shows other groups, counts each aloud with dots lighting, and says which has the most or the fewest; it never shows this question''s things. A child who misses three times on a question meets the card before any answer is lit (browser test with the listening wait on).'
 - id: AC8
-  text: Eight new praise lines join the four every game shares, with their own kind for a right answer after a wrong try ("You fixed it!", "You kept trying!"). New lines a first level can need are in the first download; the pull request states clips, bytes and the room left.
+  text: 'more-or-less: each try-again line says what is wanted and what she picked ("That one has five. We want the one with fewer."), built from the number clips.'
 - id: AC9
-  text: Play runs the same ladder and card; nothing is recorded.
+  text: 'The audit change "finish needs three rounds right first time" for more-or-less is declined: a sitting is a fixed number of rounds asked.'
 - id: AC10
-  text: 'Guess sweep on more-or-less: checks (a) to (e) pass for the blind, one-side and knows-it children; its lines leave the known-failures list. The each-in-turn child meets the card in every sitting in which she has a round with two wrong tries.'
+  text: Eight new praise lines join the four every game shares, with their own kind for a right answer after a wrong try ("You fixed it!", "You kept trying!"). New lines a first level can need are in the first download; the pull request states clips, bytes and the room left.
 - id: AC11
+  text: 'Play says the same lines; a card there is always the short form and closes on a tap at once; there is no growing wait; nothing is recorded. Today Play has no card: this is question 10 for the founder, and the review page shows it.'
+- id: AC12
+  text: 'Guess sweep on more-or-less: checks (a), (b), (d) and (e) pass for the blind, one-side and knows-it children and those lines leave the known-failures list. Check (c) cannot pass before the bar changes in story 10 (with 4 of 5 a blind child moves up in 37 runs of 100); its line stays, with that reason. The each-in-turn child meets the card in every sitting in which she has a round with two wrong tries.'
+- id: AC13
   text: docs/decisions.md records the change to the 12-25 rule in the founder's words of that evening.
 steps:
 - id: research
@@ -79,7 +83,9 @@ context:
   - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
   - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
-  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -119,25 +125,25 @@ design_decisions:
   rationale: 'His two sentences of 12-25 are both kept: three wrong before the hint, and the hint is the walk-through that comes before the answer.'
 - decision: The count starts again with every question
   rationale: Carried across questions, two cards in three landed on a question she had only just met (grill 2, U2). The spin games, leaf-sort, picture-word and dot-to-dot already ask for a fresh count per item.
-- decision: Three nets, not "the same"
-  rationale: '"The same" is a hard answer at 3 and goes against the Hungry Fish decision (line 99). "Which has the fewest?" of three is the same idea with one more thing to look at.'
+- decision: Three nets, not a new "the same" answer
+  rationale: '"The same" is a hard answer at 3. "Which has the most?" of three is today''s question with one more thing to look at; "fewest" is asked from L2, as "fewer" is asked only at the top today. The one "the same" round L3 has today is kept.'
 - decision: No early look
   rationale: The founder is shown this at the end with the rest (rule of 2026-12-05), on a review page.
 risks:
 - severity: high
   description: Three nets make the first level too hard at 3.
-  mitigation: Two warm-up questions with two nets; first recorded rounds use 1 to 5 with countable fish; story 10b's checklist is filled in by play.
+  mitigation: Warm-ups with two nets; 1 to 5 countable fish and only "most" at L1 (a criterion); the eight points filled in by play in this story.
 - severity: medium
   description: The card is ignored like any pop-up.
   mitigation: Short, moving, counted aloud; it closes itself; story 21 watches a real sitting on the tablet build.
 metric:
   applies: true
-  name: more_or_less_blind_players_moving_up
+  name: more_or_less_rounds_a_blind_child_gets_right_first_time
   direction: down
-  unit: per 100 within 24 recorded rounds
-  baseline: set by story 01's first run (the audit measured 71 per 100 within six sittings)
+  unit: per 100 recorded rounds at L1
+  baseline: 'set by story 01''s first run (two nets: about 50)'
   baseline_source: the sweep
-  target: 20
+  target: 40
   window: this story
   source:
     kind: manual
@@ -163,5 +169,5 @@ references:
   relevant_excerpt: At most one card per round. The first time this child meets a card it plays in full and cannot be closed. After that it is the short form, and a tap closes it after one second.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
-- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
-  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'
