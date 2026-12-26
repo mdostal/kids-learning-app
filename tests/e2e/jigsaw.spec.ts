@@ -25,6 +25,7 @@ type Hooks = {
           pictures: { save(activity: string, scene: Record<string, string>, pieces: unknown[]): Promise<unknown> };
         };
         children: { list: Thing[] };
+        view: { game: { cut: { edge(id: number, side: string): { x: number; y: number }[] } } };
       };
     };
   };
@@ -188,6 +189,37 @@ async function fingerDrag(page: Page, from: { x: number; y: number }, to: { x: n
   await cdp.detach();
 }
 
+/**
+ * How light the screen is at each of some design points (0 black to 255 white): the lightest of the
+ * four pixels that meet at the point, from a picture of the page as a child sees it.
+ */
+async function lightAt(page: Page, pts: { x: number; y: number }[]): Promise<number[]> {
+  const box = (await page.locator('#game canvas').boundingBox())!;
+  const shot = (await page.screenshot()).toString('base64');
+  return page.evaluate(
+    async ({ shot, box, pts, design }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${shot}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      const k = img.width / window.innerWidth;
+      return pts.map((p) => {
+        const x = Math.round((box.x + (p.x / design.width) * box.width) * k);
+        const y = Math.round((box.y + (p.y / design.height) * box.height) * k);
+        const d = ctx.getImageData(x - 1, y - 1, 2, 2).data;
+        let light = 0;
+        for (let i = 0; i < d.length; i += 4) light = Math.max(light, 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        return light;
+      });
+    },
+    { shot, box, pts, design: DESIGN },
+  );
+}
+
 const skill = (page: Page): Promise<{ level: number; rounds: string[] } | undefined> =>
   page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children?.[0]?.skills?.['calm/jigsaw'] ?? undefined);
 
@@ -274,6 +306,15 @@ test.describe('the jigsaw is a true jigsaw', () => {
     }
     // Flush: exactly one cell apart at full size, so the shared cut is one line with no gap.
     expect(Math.abs(after.pieces[piece!.id].x - after.pieces[next].x) + Math.abs(after.pieces[piece!.id].y - after.pieces[next].y)).toBe(after.cell);
+    // One line where they meet, knob and all: nowhere along the cut between them does the board show
+    // through (two outlines with a light thread between them read as a doubled line). The cut's two
+    // ends are left out: there the line meets the frame and the places that are still empty.
+    const between = await page.evaluate(() => (window as unknown as Hooks).__klaGame.scene.getScene('activity').view.game.cut.edge(0, 'e'));
+    const ends = [between[0], between[between.length - 1]];
+    const along = between.filter((p) => ends.every((e) => Math.hypot(p.x - e.x, p.y - e.y) > 8)).map((p) => ({ x: JIGSAW_BOARD.x + p.x, y: JIGSAW_BOARD.y + p.y }));
+    expect(along.length).toBeGreaterThan(20);
+    const light = await lightAt(page, along);
+    expect(Math.max(...light), `the lightest point on the line between two placed pieces (dark ink is about 57): ${light.map((v) => Math.round(v)).join(' ')}`).toBeLessThan(100);
     // The rest still lie loose, smaller, with their shadows.
     for (const p of after.pieces.filter((q) => q.id !== piece!.id && q.id !== next)) {
       expect(p.scale).toBeLessThan(1);

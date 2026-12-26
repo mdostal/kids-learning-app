@@ -16,10 +16,11 @@ import { makePiece } from '../maker/pieces';
  * Four textures, all removed with `dropArt`:
  * - `<key>`: the finished picture (the button's small picture and the big one it opens).
  * - `<key>-board`: the board, with the faint picture (levels 1 and 2) and the cut as faint lines.
- * - `<key>-face`: one frame a piece: its part of the picture, knobs and all, with the inner half
- *   of its outline. Two placed pieces meet in one line, with no gap and no doubled outline.
- * - `<key>-under`: one frame a piece: a soft shadow and the outer half of the outline, drawn under
- *   a loose piece so its shape reads against the panel. A placed piece does not show it.
+ * - `<key>-face`: one frame a piece: its part of the picture, knobs and all, with its outline
+ *   drawn across the cut (half inside the piece, half outside). Two placed pieces overlap by that
+ *   half line, so they meet in one solid line: no gap, no board showing through, no doubled outline.
+ * - `<key>-under`: one frame a piece: a soft shadow and a slightly wider rim, drawn under a loose
+ *   piece so its shape reads against the panel. A placed piece does not show it.
  */
 
 /** What a puzzle is cut from: a scene and the things standing on it, in stage design pixels. */
@@ -40,7 +41,7 @@ export interface JigsawArt {
 /** Room round a piece's cell in its frame, past the knobs: for the shadow and the outline. */
 const MARGIN = 14;
 /** The outline's width on a piece; half of it lies inside the piece and half outside. */
-const EDGE = 4;
+const EDGE = 3;
 const RIM = 5;
 const SHADOW = { blur: 7, drop: 5, alpha: 0.35 } as const;
 /** The picture under the board's lines on levels 1 and 2. */
@@ -85,7 +86,9 @@ export function cutArt(scene: Phaser.Scene, key: string, cut: JigsawCut, res: nu
     if (!(shot instanceof HTMLImageElement) || !scene.textures.exists(key)) return done(null);
     const art: JigsawArt = { picture: key, board: `${key}-board`, face: `${key}-face`, under: `${key}-under`, res };
     const size = cut.grid * cut.cell;
-    const slot = Math.ceil((cut.cell * (1 + 2 * TAB_DEPTH) + 2 * MARGIN) * res);
+    // An even number of pixels: a frame is shown from its middle, and an odd one would put every
+    // pixel of the piece half a pixel off the screen's and blur its outline.
+    const slot = 2 * Math.ceil(((cut.cell * (1 + 2 * TAB_DEPTH) + 2 * MARGIN) * res) / 2);
     const board = createCanvasTexture(scene, art.board, Math.round(size * res), Math.round(size * res));
     const face = createCanvasTexture(scene, art.face, slot * cut.grid, slot * cut.grid);
     const under = createCanvasTexture(scene, art.under, slot * cut.grid, slot * cut.grid);
@@ -127,6 +130,7 @@ export function cutArt(scene: Phaser.Scene, key: string, cut: JigsawCut, res: nu
       f.save();
       f.translate(x + slot / 2, y + slot / 2);
       f.scale(res, res);
+      f.save();
       f.beginPath();
       trace(f, outline, true);
       f.clip();
@@ -134,9 +138,12 @@ export function cutArt(scene: Phaser.Scene, key: string, cut: JigsawCut, res: nu
       f.fillStyle = css(Palette.cream);
       f.fillRect(corner.x, corner.y, size, size);
       f.drawImage(shot, corner.x, corner.y, size, size);
+      f.restore();
+      // The outline is not cut off at the piece's edge: a soft-edged cut would let the board show
+      // as a light thread between two placed pieces.
       f.beginPath();
       trace(f, outline, true);
-      f.strokeStyle = css(Palette.ink, 0.85);
+      f.strokeStyle = css(Palette.ink);
       f.lineWidth = EDGE;
       f.lineJoin = 'round';
       f.stroke();

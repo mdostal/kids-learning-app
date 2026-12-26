@@ -65,7 +65,7 @@ interface PieceView {
   piece: JigsawPiece;
   /** The piece itself: its part of the picture, cut to its outline. */
   view: Phaser.GameObjects.Container;
-  /** Its shadow and the outer half of its outline, under every loose piece; gone once it is placed. */
+  /** Its soft shadow and a dark rim, under every loose piece so its shape reads against the panel; gone once it is placed. */
   under: Phaser.GameObjects.Image;
 }
 
