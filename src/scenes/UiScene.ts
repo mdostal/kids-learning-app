@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { JARS } from '../core/economy/earn';
-import { GROWN_UP_CORNER, HUD, HUD_CHIP, HUD_SIZE, hudChipBox, type HudButton } from '../core/layout';
+import { GROWN_UP_CORNER, HUD, HUD_CHIP, HUD_SIZE, hudChipBox, MUTE_LOCK_BADGE, type HudButton } from '../core/layout';
 import { reducedMotion } from '../core/motion';
 import { Palette, PaletteHex } from '../core/palette';
 import { Tones } from '../core/sound';
@@ -9,7 +9,7 @@ import { markState, services } from '../services';
 import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
 import { HudTex } from './hudArt';
-import { thereAndBack } from './steady';
+import { thereAndBack, wiggle } from './steady';
 import { Tex } from './textures';
 
 /**
@@ -123,11 +123,30 @@ export class UiScene extends Phaser.Scene {
       .fillRoundedRect(g.left, g.top, g.right - g.left, g.bottom - g.top, g.radius);
 
     const mute = hudImage(this, 'mute', sound.muted ? HudTex.SpeakerOff : HudTex.Speaker, 'mute');
+    // A grown-up's sound lock (src/core/sound.ts MUTE_LOCK_KEY): the grown-ups' own padlock, small, on the speaker's corner.
+    const muteLock = this.add.image(HUD.mute.x + MUTE_LOCK_BADGE.dx, HUD.mute.y + MUTE_LOCK_BADGE.dy, HudTex.GrownUp).setName('mute-lock');
+    muteLock.setScale(MUTE_LOCK_BADGE.size / Math.max(muteLock.width, muteLock.height));
     mute.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (sound.locked) {
+        // Locked: the press changes nothing and makes no sound. The speaker shakes its head, and the
+        // grown-ups' padlock beside it nods, which is where the lock is taken off.
+        sound.toggleMute();
+        markState('muteRefused', String(sound.refusals));
+        if (!reducedMotion(services(this).progress.child.calm)) wiggle(this, [mute, muteLock], 6);
+        bounce(this, lock);
+        return;
+      }
       bounce(this, mute);
       sound.toggleMute();
       sound.play(Tones.tap);
     });
+    const showMuteLock = (locked: boolean) => {
+      muteLock.setVisible(locked);
+      markState('muteLock', locked ? '1' : '0');
+    };
+    const offMuteLock = sound.onLockChange(showMuteLock);
+    showMuteLock(sound.locked);
+    markState('muteRefused', String(sound.refusals));
     // data-mute-icon says which picture the button shows, so the tests can hold it to data-muted on every screen.
     const showMute = (muted: boolean) => {
       mute.setTexture(muted ? HudTex.SpeakerOff : HudTex.Speaker);
@@ -243,7 +262,7 @@ export class UiScene extends Phaser.Scene {
     mirror(this, book, { label: 'Sticker book', order: FOCUS.hudKid });
     mirror(this, map, { label: 'Map', order: FOCUS.hudKid });
     mirror(this, lock, { label: 'Grown-ups', order: FOCUS.hudGrownUp });
-    mirror(this, mute, { label: 'Sound', order: FOCUS.hudGrownUp, pressed: () => !sound.muted });
+    mirror(this, mute, { label: () => (sound.locked ? 'Sound, locked by a grown-up' : 'Sound'), order: FOCUS.hudGrownUp, pressed: () => !sound.muted });
 
     // Parental area lock (PANT-2430): hide Picture Map & Sticker Book overlays while locked;
     // keep sound, the star and heart jars, and the grown-ups padlock always reachable.
@@ -261,6 +280,7 @@ export class UiScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offMute();
+      offMuteLock();
       offProgress();
       offAreaLock();
     });
