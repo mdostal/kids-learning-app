@@ -111,4 +111,4 @@ A new build on the internal testing track (done for every version so far): Test 
 
 ## Icons and launch screen
 
-`node scripts/make-native-icons.mjs` re-renders the launcher icons (legacy, round, and the adaptive foreground of Nubbin on sky blue `#BFE8FF`) and the launch screens from `public/icons/icon.svg`, for Android and iOS.
+`python3 scripts/build_brand_icons.py` makes the launcher icons (the old square and round ones, and the adaptive foreground: the brand guide with its two lanterns on navy `#1A2F4E`) and the launch screens from the brand art `docs/brand/icon-4.jpg`, for Android and iOS, together with the web icons. It is the only icon script. Versions up to 1.1.1 shipped on Android with the first guide (a green leaf on sky blue) as the icon, and both apps with that launch screen, because an older script (`make-native-icons.mjs`, now removed) drew them from `public/icons/icon.svg` (also removed). The founder saw it on his tablet on 2026-12-25; fixed in 1.1.2.

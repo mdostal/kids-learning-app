@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ARRIVAL, arrivalPath, clampCentre, clipStuck, landingCapture, LITE_LAYERS, liteLayerAt, panPath, tapAction } from '../../src/core/lantern/arrival';
+import { ARRIVAL, ARRIVAL_FILM, arrivalPath, clampCentre, filmAsked, clipStuck, landingCapture, LITE_LAYERS, liteLayerAt, panPath, tapAction } from '../../src/core/lantern/arrival';
 import { playClip, releaseClip, type ClipClock, type ClipVideo } from '../../src/scenes/lantern/arrivalClip';
 
 const VIEW = { width: 1180, height: 820 };
@@ -59,9 +59,17 @@ function run(video: ClipVideo, clock = fakeClock()) {
 
 describe('arrival path', () => {
   it('rich plays the clip, lite the layers, and reduced motion wins over both', () => {
-    expect(arrivalPath('rich', false)).toBe('3d');
-    expect(arrivalPath('lite', false)).toBe('lite');
+    // The film is off until the real 3D fly-in lands (ARRIVAL_FILM): the map fades in and the camera glides.
+    expect(ARRIVAL_FILM).toBe(false);
+    expect(arrivalPath('rich', false)).toBe('plain');
+    expect(arrivalPath('lite', false)).toBe('plain');
     expect(arrivalPath('rich', true)).toBe('reduced');
+    // Asked for (`?arrival=film`), it plays as before.
+    expect(filmAsked('?arrival=film')).toBe(true);
+    expect(filmAsked('?arrival=landing')).toBe(false);
+    expect(arrivalPath('rich', false, true)).toBe('3d');
+    expect(arrivalPath('lite', false, true)).toBe('lite');
+    expect(arrivalPath('rich', true, true)).toBe('reduced');
     expect(arrivalPath('lite', true)).toBe('reduced');
   });
 

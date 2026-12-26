@@ -41,6 +41,9 @@ export class LatkesView implements ActivityView {
   private latkes: Phaser.GameObjects.Image[] = [];
   /** Golden latkes waiting for a flip bounce a little: "tap me". */
   private readonly bounces = new Map<number, Phaser.Tweens.Tween>();
+  /** The rocking of the potato and of the bowl, kept so a new tap ends the one still going (both rest at angle 0). */
+  private potatoRock?: Phaser.Tweens.Tween;
+  private bowlRock?: Phaser.Tweens.Tween;
   private readonly sizzle: Phaser.GameObjects.Arc[] = [];
   private lastStep: LatkeStep;
 
@@ -97,9 +100,19 @@ export class LatkesView implements ActivityView {
     if (tool === 'grate') {
       // The potato gets smaller with each tap; the shreds land in the bowl.
       this.potato.setScale(1 - this.rules.grated * 0.18);
-      this.host.tweens.add({ targets: this.potato, angle: { from: -10, to: 10 }, duration: 70, yoyo: true, repeat: 1, onComplete: () => this.potato.setAngle(0) });
+      this.potatoRock?.stop();
+      this.potato.setAngle(0);
+      // steady-ok: guarded by hand, the rest value is angle 0 (the old rock is stopped above; both ends are fixed from/to)
+      this.potatoRock = this.host.tweens.add({ targets: this.potato, angle: { from: -10, to: 10 }, duration: 70, yoyo: true, repeat: 1, onComplete: () => this.potato.setAngle(0) });
     } else if (tool === 'mix') {
-      this.host.tweens.add({ targets: [this.bowl, this.shreds], angle: { from: -8, to: 8 }, duration: 110, yoyo: true, repeat: 2, onComplete: () => this.bowl.setAngle(0) });
+      this.bowlRock?.stop();
+      const level = (): void => {
+        this.bowl.setAngle(0);
+        this.shreds.setAngle(0);
+      };
+      level();
+      // steady-ok: guarded by hand, the rest value is angle 0 for the bowl and the shreds in it (the old rock is stopped above; both ends are fixed from/to)
+      this.bowlRock = this.host.tweens.add({ targets: [this.bowl, this.shreds], angle: { from: -8, to: 8 }, duration: 110, yoyo: true, repeat: 2, onComplete: level });
     } else this.host.pop(this.spoon);
     this.refresh();
   }
@@ -109,6 +122,7 @@ export class LatkesView implements ActivityView {
     const fb = this.host.react(this.rules.flip(i), (h) => HINT[h], img);
     if (fb.kind !== 'right') return;
     // A flip: squash flat, swap sides, pop back.
+    // steady-ok: a latke flips once (the rules ignore a second flip), and onYoyo swaps its side while it is flat
     this.host.tweens.add({ targets: img, scaleY: 0, duration: 120, yoyo: true, onYoyo: () => this.refresh() });
   }
 

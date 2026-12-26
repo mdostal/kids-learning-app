@@ -19,7 +19,7 @@ const MISS_MS = 1300;
 /**
  * Sight word memory (SP-13): word cards face down; turn two at a time. A
  * pair stays up and its word is read. Two cards that do not match just flip
- * back: no hint sound and no hint line. After two misses in a row, the
+ * back: no hint sound and no hint line. After three misses in a row, the
  * partner of the next first card glows, silently.
  */
 export class SightMemoryView implements ActivityView {
@@ -112,7 +112,7 @@ export class SightMemoryView implements ActivityView {
       this.s.svc.sound.play(Tones.tap);
       this.sync();
       if (this.game.config.speak) this.s.say(sightLine(card.word));
-      // After two misses in a row, the partner of this first card glows (no sound).
+      // After three misses in a row, the partner of this first card glows (no sound).
       const glow = this.game.glow;
       if (glow !== undefined) {
         const at = memoryCardAt(glow, this.game.cards.length);

@@ -7,6 +7,7 @@ import type { Prop, PropArt } from '../core/worlds';
 import { lineGroup } from '../content';
 import { markScene, markState, services, type Services } from '../services';
 import { Tex } from './textures';
+import { thereAndBack } from './steady';
 import { guideScale, paintGuide } from './lantern/guidePortrait';
 
 const WALK_SPEED = 360; // design px per second
@@ -235,16 +236,11 @@ export abstract class WalkScene extends Phaser.Scene {
 
   /** Nubbin's happy dance: two hops and a wiggle. */
   protected dance(): void {
-    const y = this.guide.y;
-    this.tweens.chain({
-      targets: this.guide,
-      tweens: [
-        { y: y - 50, duration: 180, ease: 'Quad.easeOut', yoyo: true },
-        { angle: -12, duration: 120, yoyo: true },
-        { angle: 12, duration: 120, yoyo: true },
-        { y: y - 50, duration: 180, ease: 'Quad.easeOut', yoyo: true },
-      ],
-    });
+    const guide = this.guide;
+    // Each step is a there-and-back of its own (steady.ts): a tap on Nubbin or a second dance in the middle cannot leave Nubbin off the ground.
+    const hop = (then?: () => void) => thereAndBack(this, guide, { y: (rest) => rest - 50 }, { duration: 180, ease: 'Quad.easeOut', onComplete: then });
+    const lean = (angle: number, then: () => void) => thereAndBack(this, guide, { angle }, { duration: 120, onComplete: then });
+    hop(() => lean(-12, () => lean(12, () => hop())));
   }
 
   /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */
@@ -264,7 +260,7 @@ export abstract class WalkScene extends Phaser.Scene {
       if (this.leaving) return;
       if (this.tapUnderGuide(pointer)) return;
       this.svc.lines.sayOneOf(lineGroup('guide.hello.'));
-      this.tweens.add({ targets: this.guide, y: this.guide.y - 30, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+      thereAndBack(this, this.guide, { y: (rest) => rest - 30 }, { duration: 160, ease: 'Quad.easeOut' });
     });
 
     this.showTalking(this.svc.lines.speaking !== null);
@@ -367,7 +363,7 @@ export abstract class WalkScene extends Phaser.Scene {
     img.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (this.leaving) return;
       this.svc.sound.play(Tones.tap);
-      this.tweens.add({ targets: img, scale: img.scale * 1.08, duration: 90, yoyo: true });
+      thereAndBack(this, img, { scale: (rest) => rest * 1.08 }, { duration: 90 });
       const here = { x: this.guide.x, y: this.guide.y };
       const stand = clampToArea(standAt, this.walkArea);
       if (distance(here, stand) < 4) action();

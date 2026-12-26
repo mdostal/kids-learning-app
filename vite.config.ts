@@ -86,7 +86,6 @@ export default defineConfig({
       injectRegister: false, // registered in src/pwa.ts
       includeAssets: [
         'favicon.ico',
-        'icons/icon.svg',
         'icons/favicon-16.png',
         'icons/favicon-32.png',
         'icons/apple-touch-icon.png',

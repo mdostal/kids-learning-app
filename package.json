@@ -33,6 +33,7 @@
     "feedback:import": "node tools/feedback/import.mjs",
     "taps:sweep": "node tools/taps/sweep.mjs",
     "layout:sweep": "node tools/layout/sweep.mjs",
+    "motion:sweep": "node tools/motion/sweep.mjs",
     "howto:sweep": "node tools/howto/sweep.mjs",
     "story:capture": "node tools/story/capture.mjs",
     "story:then": "node tools/story/then-and-now.mjs",

@@ -50,7 +50,7 @@ In Play Console, open **Policy and programs, App content**:
 **Store listing** (Grow, Store presence):
 
 - [ ] App name (30 characters max), short description (80), full description (4000). Say it is free with no ads or purchases, works offline and collects nothing.
-- [ ] App icon 512 x 512 PNG: render `public/icons/icon.svg` at 512 px (`scripts/make-icons.mjs` already writes `public/icons/icon-512.png`).
+- [ ] App icon 512 x 512 PNG: `public/icons/icon-512.png` (made by `python3 scripts/build_brand_icons.py` from the brand art).
 - [ ] Feature graphic 1024 x 500.
 - [ ] Tablet screenshots (7-inch and 10-inch sections): landscape captures from `npm run screenshots` (1180x820). Play takes 16:9 or 9:16 up to 2:1 at 320 to 3840 px a side, so crop or pad them to 16:9 (for example 1920 x 1080) before uploading. Phone screenshots are required too: the app is built for tablets, so use the same landscape images.
 - [ ] Category: Education (or Games, Educational). Tags: kids, learning.

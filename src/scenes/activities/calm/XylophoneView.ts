@@ -8,6 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { Points, roundBox } from '../letters/kit';
 import { drawDots, isCalm } from '../numbers/kit';
+import { thereAndBack } from '../../steady';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, XYLO, XYLO_LISTEN, barAt, barHeight } from './layout';
 
@@ -85,7 +86,7 @@ export class XylophoneView implements ActivityView {
   private dip(i: number): void {
     const bar = this.bars[i];
     if (isCalm(this.s)) return;
-    this.s.tweens.add({ targets: bar, y: barAt(i).y + 10, duration: 90, yoyo: true });
+    thereAndBack(this.s, bar, { y: barAt(i).y + 10 }, { duration: 90 });
   }
 
   private markTarget(): void {
@@ -103,7 +104,7 @@ export class XylophoneView implements ActivityView {
     const out = this.game.tap(i);
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'wrong') {
-      // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the second miss, the glow).
+      // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the third miss, the glow).
       this.s.noteRound(out.hint === 'show' ? 'glow' : 'hint');
       markState('hint', out.hint);
       this.s.say(line('calm.music.again'));

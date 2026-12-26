@@ -99,8 +99,9 @@ describe('CollectGame: in turn', () => {
     expect(g.collect(2).verdict).toBe('ignored');
   });
 
-  it('a wrong item stays in the field: a hint first, then "show me"; no points lost', () => {
+  it('a wrong item stays in the field: a hint twice, then "show me" on the third; no points lost', () => {
     const g = game();
+    expect(g.collect(3)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(3)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(3)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.isTaken(3)).toBe(false);
@@ -139,11 +140,12 @@ describe('CollectGame: sort', () => {
     finds: [{ kind: 'fruit' }, { kind: 'vegetable' }],
   };
 
-  it('pick up, then the right basket keeps it; the wrong basket gets a hint and Nubbin keeps holding it', () => {
+  it('pick up, then the right basket keeps it; the wrong basket gets a hint (twice, then the glow) and Nubbin keeps holding it', () => {
     const g = new CollectGame('hard', setup, seededRng(2));
     expect(g.drop(0).verdict).toBe('ignored');
     expect(g.pick(1)).toBe(true);
     expect(g.next()).toEqual({ bin: 1 });
+    expect(g.drop(0)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.drop(0)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.drop(0)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.held?.id).toBe(1);

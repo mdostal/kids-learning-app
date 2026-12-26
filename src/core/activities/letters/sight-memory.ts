@@ -13,7 +13,7 @@
  */
 
 import type { Mode } from '../../progress';
-import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
+import { Activity, IGNORED, shuffle, type Outcome, type Rng, WRONGS_BEFORE_SHOW } from '../rules';
 import { SIGHT_PICTURES, sightWords, soundsAlike, type SightList } from './sight';
 import { levelFor } from './words';
 
@@ -73,9 +73,9 @@ export class SightMemory extends Activity {
     return this.cards.findIndex((c, j) => j !== i && c.word === this.cards[i].word);
   }
 
-  /** After two misses in a row: the card to glow (the open card's partner), silently. */
+  /** After three misses in a row (WRONGS_BEFORE_SHOW, as everywhere): the card to glow (the open card's partner), silently. */
   get glow(): number | undefined {
-    if (this.misses < 2 || this.open.length !== 1) return undefined;
+    if (this.misses < WRONGS_BEFORE_SHOW || this.open.length !== 1) return undefined;
     return this.partner(this.open[0]);
   }
 

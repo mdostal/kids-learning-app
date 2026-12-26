@@ -218,7 +218,7 @@ export class CompoundWordsView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.compound.first.word;
-        if (next) this.s.say(wordLine(next));
+        if (next) this.s.hear([wordLine(next)]);
       });
     });
   }

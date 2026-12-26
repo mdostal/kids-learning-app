@@ -9,7 +9,7 @@ import { screenAt } from '../../hiDpi';
 import type { ActivityScene } from '../ActivityScene';
 import { numberStyle } from '../common';
 import { drawLetter, drawWord } from './draw';
-import { roundBox } from './kit';
+import { roundBox, sayThenRun } from './kit';
 import type { Pt } from './layout';
 
 /*
@@ -102,6 +102,74 @@ export function drawGrapheme(s: ActivityScene, g: Phaser.GameObjects.Graphics, i
   else if (/^[a-z]+$/.test(shown)) drawWord(g, shown, 0, 0, size / (110 * shown.length));
   else return s.add.text(g.x, g.y, shown, numberStyle(Math.round(size * 0.5))).setOrigin(0.5);
   return undefined;
+}
+
+/** A reminder of how to play ("slide under the sounds") is said at most this often, and never over a sound. */
+export const REMIND_EVERY_MS = 8000;
+
+/**
+ * What a slide game says as the finger moves (founder, 2026-12-25: "it just goes slide, slide, slide,
+ * slide. Good job"). Each sound is said in full, one after another, in the order the tiles were
+ * passed: a fast finger makes the line of sounds longer, it never cuts a sound off with the next one
+ * or with an instruction. The word at the end goes on the same line, so a child who races the track
+ * still hears "p, i, t. Pit." before anything else happens.
+ */
+export class SlideVoice {
+  private readonly queue: string[] = [];
+  private running = false;
+  private token = 0;
+  private after: (() => void) | null = null;
+
+  constructor(private readonly s: ActivityScene) {}
+
+  /** Something is being said, or waits to be. */
+  get busy(): boolean {
+    return this.running || this.queue.length > 0;
+  }
+
+  /** Say these after whatever is already waiting. */
+  add(ids: readonly string[]): void {
+    this.queue.push(...ids);
+    markState('slideQueue', this.queue.length);
+    if (!this.running) this.next();
+  }
+
+  /**
+   * The last tile was reached: say `ids` (the word) after the sounds still waiting, and hold the
+   * game's taps until all of it has been said. `then` runs when it has.
+   */
+  finish(ids: readonly string[], then?: () => void): void {
+    const waiting = [...this.queue, ...ids];
+    this.after = then ?? null;
+    this.add(ids);
+    this.s.listen(this.s.sayingTimeOf(waiting) + 1500);
+  }
+
+  /** Forget what is waiting (a new round, the game closing). What is being said now ends by itself. */
+  clear(): void {
+    this.queue.length = 0;
+    this.token++;
+    this.running = false;
+    this.after = null;
+    markState('slideQueue', 0);
+  }
+
+  private next(): void {
+    const id = this.queue.shift();
+    markState('slideQueue', this.queue.length);
+    if (id === undefined) {
+      this.running = false;
+      const then = this.after;
+      this.after = null;
+      then?.();
+      return;
+    }
+    this.running = true;
+    const token = this.token;
+    sayThenRun(this.s, [id], () => {
+      if (token === this.token) this.next();
+    });
+  }
 }
 
 export interface SlideRowOptions {

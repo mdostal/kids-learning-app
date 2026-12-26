@@ -8,6 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { addPicture, roundBox, wordLine } from '../letters/kit';
 import { TraceRunner } from './kit';
 import { WORD_PICTURE } from './layout';
+import { thereAndBack } from '../../steady';
 
 
 /**
@@ -84,8 +85,7 @@ export class WriteWordsView implements ActivityView {
         pic.setVisible(true).setAlpha(0);
         s.tweens.add({ targets: pic, alpha: 1, duration: 300 });
       }
-      const k = pic.scale;
-      s.tweens.add({ targets: pic, scale: k * 1.2, angle: 8, duration: 260, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+      thereAndBack(s, pic, { scale: (rest) => rest * 1.2, angle: 8 }, { duration: 260, repeat: 1, ease: 'Sine.easeInOut' });
       // A free word already got the shine line; a traced one hears its word again.
       if (item.kind === 'trace') s.sayChain([wordLine(item.label)]);
     }

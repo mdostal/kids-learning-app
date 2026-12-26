@@ -21,6 +21,7 @@ import { HudTex } from './hudArt';
 import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
 import { addPlacePicture } from './placePicture';
+import { thereAndBack } from './steady';
 import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
 
@@ -859,7 +860,7 @@ export class MapScene extends Phaser.Scene {
     this.caption = bubble;
     markState('mapCaption', words);
     // The button breathes while it speaks, so a child who can't hear still sees it is talking.
-    if (!this.still()) this.tweens.add({ targets: btn, scale: 1.12, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!this.still()) thereAndBack(this, btn, { scale: 1.12 }, { duration: 260, repeat: -1, ease: 'Sine.easeInOut' });
     const shownAt = this.time.now;
     let done = false;
     const end = () => {

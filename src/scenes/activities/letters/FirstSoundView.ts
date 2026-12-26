@@ -95,7 +95,7 @@ export class FirstSoundView implements ActivityView {
           this.s.locked = false;
           this.showRound();
           const next = this.game.current;
-          if (next) this.s.say(wordLine(next.word.word));
+          if (next) this.s.hear([wordLine(next.word.word)]);
         });
       }),
     );

@@ -79,7 +79,7 @@ test.describe('the arrival in airplane mode', () => {
     }, ARRIVAL.clip);
     await context.setOffline(true);
     await watchArrival(page);
-    await page.goto('./?look=lantern&quality=rich&swoop=1');
+    await page.goto('./?look=lantern&quality=rich&swoop=1&arrival=film');
     await expectScene(page, 'home');
     const game = page.locator('#game');
     await expect(game).toHaveAttribute('data-fly-in', 'done', { timeout: waitFor(10_000) });
@@ -115,6 +115,23 @@ test.describe('the arrival in airplane mode', () => {
     await context.setOffline(false);
   });
 
+  test('with no film asked for, a cold start offline fades the map in and glides: no clip, no layers', async ({ page, context }) => {
+    test.slow();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await install(page);
+    await context.setOffline(true);
+    await watchArrival(page);
+    await page.goto('./?look=lantern&quality=rich&swoop=1');
+    await expectScene(page, 'home');
+    await expect(page.locator('#game')).toHaveAttribute('data-fly-in', 'done', { timeout: waitFor(10_000) });
+    const log = await arrivalLog(page);
+    expect(log.states.map(([s]) => s)).toEqual(['plain', 'done']);
+    expect(log.clipShown).toBeUndefined();
+    expect(errors).toEqual([]);
+    await context.setOffline(false);
+  });
+
   test('a Lite cold start offline plays the Lite arrival and lands', async ({ page, context }) => {
     test.slow();
     const errors: string[] = [];
@@ -122,7 +139,7 @@ test.describe('the arrival in airplane mode', () => {
     await install(page);
     await context.setOffline(true);
     await watchArrival(page);
-    await page.goto('./?look=lantern&quality=lite&swoop=1');
+    await page.goto('./?look=lantern&quality=lite&swoop=1&arrival=film');
     await expectScene(page, 'home');
     await expect(page.locator('#game')).toHaveAttribute('data-fly-in', 'done', { timeout: waitFor(10_000) });
     const log = await arrivalLog(page);
