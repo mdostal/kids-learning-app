@@ -183,6 +183,14 @@ Checked on 2026-12-24: the signed build is `app.ramblehollow` 1.1.1 (1), passed 
 - What 1.1.2 changes for the iPad is the same as on the web: pictures and buttons no longer grow under fast taps, listening comes first and the answer shows on the third wrong try, slide games say every sound and then the word, and the launch screen shows the brand guide.
 - Not looked at on an iPad or in the simulator. The same sources were run as the signed Android app in an emulator (opens, the fly-in plays, lands on the village).
 
+## Version 1.1.3 on TestFlight (2026-12-26)
+
+- **Build 1.1.3 (1)** was built by path C from main `c18969f6` and uploaded (`altool --validate-app` and `--upload-app`: no errors, the one known warning ITMS-90725). Apple processed it as valid and it is in the "Ramble Hollow family" group. The next upload of 1.1.3 would need build number 2.
+- It is the first iPad build without the voice pack folders: `scripts/ios-release.sh` runs `scripts/store-web.mjs`, which took four pack folders (26.63 MB) out of the app's web files. The signed `.ipa` is 100.2 MB (1.0.0 was 125.2 MB). Looked inside it: version 1.1.3, build 1, build id `c18969f6dc79`, single clips for all three voices (founder 56, kore 22, leda 2582) and no `*.packs` folder.
+- 1.1.0 (1) is still waiting for Apple's review and was not touched. When Apple approves it, the version to make and submit is now **1.1.3** with build 1.1.3 (1), following the four steps above; 1.1.1 and 1.1.2 are then skipped.
+- What 1.1.3 changes for the iPad besides the size: in a room, a game's name card stays open when a finger rests on the game's sign for a moment (1.1.2 opened it and closed it again when the finger lifted).
+- Not looked at on an iPad or in the simulator. The same sources were run as the signed Android app in an emulator (opens on the home map; the name card stays open after a 200 ms press).
+
 ### An iPad held upright
 
 Nothing to fix in the app. From iPadOS 26 the system shows a landscape-only app upright, as a band with black bars, when the iPad is held upright, and fills the screen when it is turned. Before iPadOS 26 the same app showed sideways until the iPad was turned. The game is a landscape game on every device. Apple says `UIRequiresFullScreen` will be ignored in a later release; when that happens the app's window can be any size, which the game already handles in a browser (it scales to fit and keeps its shape).
