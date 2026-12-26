@@ -232,7 +232,11 @@ export class SoundGate {
   setLocked(locked: boolean): void {
     if (locked === this._locked) return;
     this._locked = locked;
-    this.store?.setItem(MUTE_LOCK_KEY, locked ? '1' : '0');
+    try {
+      this.store?.setItem(MUTE_LOCK_KEY, locked ? '1' : '0');
+    } catch {
+      // A full or blocked store: the lock still holds until the app is closed, and the screen still shows it.
+    }
     this.lockListeners.forEach((fn) => fn(locked));
   }
 

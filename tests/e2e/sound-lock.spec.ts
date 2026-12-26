@@ -50,11 +50,18 @@ test.describe('a grown-up locks the sound', () => {
     await holdDesign(page, SPOTS.mute.x, SPOTS.mute.y, 400);
     await expect(game).toHaveAttribute('data-mute-refused', '2');
     await expect(game).toHaveAttribute('data-muted', '0');
+    // A keyboard or a screen reader reaches the same button through the page: the same lock, and its name says so.
+    const mirror = page.locator('#a11y-mirrors button[aria-label="Sound, locked by a grown-up"]');
+    await expect(mirror).toHaveCount(1, { timeout: waitFor(10_000) });
+    await expect(page.locator('#a11y-mirrors button[aria-label="Sound"]')).toHaveCount(0);
+    await mirror.evaluate((b: HTMLButtonElement) => b.click());
+    await expect(game).toHaveAttribute('data-mute-refused', '3');
+    await expect(game).toHaveAttribute('data-muted', '0');
     // Over the open sticker book too, where the speaker stays on top.
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
     await tapSpot(page, SPOTS.mute);
-    await expect(game).toHaveAttribute('data-mute-refused', '3');
+    await expect(game).toHaveAttribute('data-mute-refused', '4');
     await expect(game).toHaveAttribute('data-muted', '0');
     await tapSpot(page, SPOTS.bookClose);
     await expect(game).toHaveAttribute('data-book', 'closed');
