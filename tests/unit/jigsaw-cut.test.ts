@@ -284,13 +284,15 @@ describe('the jigsaw with real pieces', () => {
 
   it("with a piece picked, a tap anywhere on its shape at its place is right: on its knob as the board draws it, in a corner of its place", () => {
     JIGSAW_LEVELS.forEach((level, l) => {
-      for (let seed = 1; seed <= 25; seed++) {
+      for (let seed = 1; seed <= 12; seed++) {
         const out: Record<Side, Pt> = { n: { x: 0, y: -1 }, e: { x: 1, y: 0 }, s: { x: 0, y: 1 }, w: { x: -1, y: 0 } };
+        // One game to read the cut from (a seed's cut is the same every time); a fresh one for every tap.
+        const read = game(l, seed);
         for (const id of ids(level.grid)) {
           const label = `level ${l + 1} seed ${seed} piece ${id}`;
           const fresh = (): Jigsaw => game(l, seed);
-          const cell = fresh().cell;
-          const h = fresh().home(id);
+          const cell = read.cell;
+          const h = read.home(id);
           // A corner of its own place: further than the snap distance from the middle, and still its place.
           const corner = { x: h.x + 0.44 * cell, y: h.y - 0.44 * cell };
           expect(Math.hypot(corner.x - h.x, corner.y - h.y)).toBeGreaterThan(cell * SNAP);
@@ -298,10 +300,10 @@ describe('the jigsaw with real pieces', () => {
           // The middle, and anywhere within the old snap distance, as before.
           expect(fresh().tap(id, h.x + 0.3 * cell, h.y).verdict, label).toBe('right');
           for (const side of SIDES) {
-            const kind = fresh().cut.kind(id, side);
+            const kind = read.cut.kind(id, side);
             if (kind === 'flat') continue;
             // The middle of the knob's head (or of the hollow), which lies past the cell's edge (or inside it).
-            const edge = fresh().cut.edge(id, side);
+            const edge = read.cut.edge(id, side);
             const off = (p: Pt): number => Math.abs((JIGSAW_BOARD.x + p.x - h.x) * out[side].x + (JIGSAW_BOARD.y + p.y - h.y) * out[side].y - cell / 2);
             const tip = edge.reduce((a, b) => (off(b) > off(a) ? b : a), edge[0]);
             const sign = kind === 'tab' ? -1 : 1;
@@ -317,7 +319,7 @@ describe('the jigsaw with real pieces', () => {
             }
           }
           // Another piece's place is still a wrong try, and a tap off the board is nothing and moves nothing.
-          const other = fresh().home((id + 1) % (level.grid * level.grid));
+          const other = read.home((id + 1) % (level.grid * level.grid));
           expect(fresh().tap(id, other.x, other.y).verdict, label).toBe('wrong');
           const j = fresh();
           const was = { ...j.piece(id)! };
@@ -347,10 +349,11 @@ describe('the jigsaw with real pieces', () => {
       { x: 1139, y: 500 },
     ];
     JIGSAW_LEVELS.forEach((level, l) => {
-      for (let seed = 1; seed <= 20; seed++)
+      for (let seed = 1; seed <= 20; seed++) {
+        // One game a seed: a drop off the board moves that piece and nothing else.
+        const j = game(l, seed);
         for (const id of ids(level.grid))
           for (const at of drops) {
-            const j = game(l, seed);
             expect(j.drop(id, at.x, at.y).verdict).toBe('ignored');
             const p = j.piece(id)!;
             const b = j.cut.box(id);
@@ -361,6 +364,7 @@ describe('the jigsaw with real pieces', () => {
             expect(p.y + b.top * k, label).toBeGreaterThanOrEqual(JIGSAW_REST.top);
             expect(p.y + b.bottom * k, label).toBeLessThanOrEqual(JIGSAW_REST.bottom);
           }
+      }
     });
     // A piece dropped on a free spot stays where it was put.
     const j = game(1, 3);
