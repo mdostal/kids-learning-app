@@ -16,7 +16,8 @@
  * Dropped near its place: it snaps in (a point; the last piece is the star).
  * Dropped on the board in another piece's place: a gentle hint and it goes
  * back; from the third miss its place glows. Dropped off the board: it just
- * stays where it was put (nothing to judge).
+ * stays where it was put (nothing to judge), kept clear of the bar's buttons.
+ * A picked piece goes in with a tap anywhere on its shape at its place.
  *
  * Plain TypeScript, no Phaser. Coordinates are game design pixels.
  */
@@ -45,6 +46,11 @@ export const JIGSAW_FRAME = 14;
  * knob's depth inside its top and bottom.
  */
 export const LOOSE_AREA = { left: 614, top: 236, right: 1120, bottom: 786 } as const;
+/**
+ * Where a loose piece may rest, its whole outline, knobs included: under the bar row (the bar's
+ * buttons, the X and the picture button stay free and keep their taps) and inside the panel.
+ */
+export const JIGSAW_REST = { left: 60, top: LOOSE_AREA.top, right: LOOSE_AREA.right, bottom: LOOSE_AREA.bottom } as const;
 /** Loose pieces' cells lie at least this far apart (and from the board), README: 24 px between targets. */
 export const LOOSE_GAP = 24;
 /** A loose piece's knob stays at least this far from the piece beside it. */
@@ -55,9 +61,26 @@ export const SNAP = 0.4;
 
 /**
  * The button that shows the finished picture (a small framed picture in the bar row, under the
- * game's name plate), and how long the picture stays up when nobody taps.
+ * game's name plate). `ms`: how long the picture stays up when nobody taps. `graceMs`: for this
+ * long after it opens a tap does not put it away, so a double tap on the button does not flash it.
  */
-export const JIGSAW_PEEK = { x: 628, y: 178, size: 88, ms: 4000 } as const;
+export const JIGSAW_PEEK = { x: 628, y: 178, size: 88, ms: 6000, graceMs: 600 } as const;
+
+/**
+ * Whether the finished picture goes away by itself: at the later of "`ms` since it opened" and
+ * "the finger that opened it lifted". A keyboard or a switch has no finger: a plain `ms`.
+ */
+export function peekTimeUp(sinceOpenMs: number, openerDown: boolean): boolean {
+  return sinceOpenMs >= JIGSAW_PEEK.ms && !openerDown;
+}
+
+/**
+ * Whether a press puts the finished picture away. A press on a loose piece she can see beside the
+ * picture always does (and picks the piece up); any other press does once the first moment is over.
+ */
+export function peekPressCloses(sinceOpenMs: number, onLoosePiece: boolean): boolean {
+  return onLoosePiece || sinceOpenMs >= JIGSAW_PEEK.graceMs;
+}
 
 export interface Pt {
   x: number;
@@ -74,8 +97,8 @@ export type EdgeKind = 'flat' | 'tab' | 'blank';
  * A knob, in shares of a cell: a round head of `radius` whose middle stands `lift` out from the
  * edge, joined to the edge by a neck with a small rounded corner (`fillet`) on each side. The neck
  * is where the head's circle pinches in, about two thirds of the head's width, so it reads as a knob and
- * not a bump. `shift` is how far a knob may sit off the middle of its edge, in `steps` each way, so
- * no two pieces of a puzzle have the same outline.
+ * not a bump. `shift` is how far a knob may sit off the middle of its edge, in `steps` each way: it is
+ * for looks only (a few pixels), and never what tells two pieces apart (`JigsawCut.pattern`).
  */
 export const KNOB = { radius: 0.095, lift: 0.125, fillet: 0.03, shift: 0.06, steps: 3 } as const;
 /** How far a knob stands out from its piece's cell, as a share of the cell. */
@@ -128,11 +151,20 @@ export interface PieceBox {
   bottom: number;
 }
 
+/** A cut is dealt again, from the same seeded source, until no two pieces look alike; this many deals at most. */
+const DEALS = 400;
+
 /**
  * How a picture is cut into `grid` x `grid` pieces of `cell` px. Each inside edge is drawn once, so
  * the knob on one piece and the hollow on its neighbour are the very same points and placed pieces
  * meet with no gap. Which piece gets the knob, and where along the edge it sits, come from `rng`:
  * the same seed cuts the same puzzle.
+ *
+ * No coin flips (founder): no two pieces of a puzzle have the same flat, knob and hollow sides in
+ * the same order (`pattern`), so a piece that looks as if it fits, fits. A 2 x 2 and a 3 x 3 are
+ * so by their flat sides alone; a 4 x 4 has two pieces on each border and four inside, and about
+ * four deals in ten come out with no two alike, so the cut is dealt again from the same source
+ * until one does (the chance that `DEALS` deals all fail is nil; the last deal would be used).
  */
 export class JigsawCut {
   /** across[r][c]: the cut between piece (r, c - 1) and piece (r, c), top to bottom. */
@@ -147,10 +179,9 @@ export class JigsawCut {
     readonly cell: number,
     rng: Rng,
   ) {
-    // Dealt again in the rare case two pieces come out with the same outline.
-    for (let tries = 0; tries < 50; tries++) {
+    for (let deals = 0; deals < DEALS; deals++) {
       this.deal(rng);
-      if (new Set(Array.from({ length: grid * grid }, (_, id) => this.key(id))).size === grid * grid) break;
+      if (new Set(Array.from({ length: grid * grid }, (_, id) => this.pattern(id))).size === grid * grid) break;
     }
     for (let r = 0; r < grid; r++) {
       this.across.push([]);
@@ -191,7 +222,12 @@ export class JigsawCut {
     return !on ? 'flat' : on.out ? 'tab' : 'blank';
   }
 
-  /** What makes a piece's outline its own: each side's kind and where its knob or hollow sits. */
+  /** What a piece looks like at a glance: flat, knob or hollow on each side, clockwise from the top. No two pieces of a puzzle share it. */
+  pattern(id: number): string {
+    return SIDES.map((side) => this.kind(id, side)).join(',');
+  }
+
+  /** A piece's whole outline in a word: each side's kind and where its knob or hollow sits. */
   key(id: number): string {
     return SIDES.map((side) => {
       const on = this.cutOn(id, side);
@@ -397,21 +433,44 @@ export class Jigsaw extends Activity {
     return this.pieces.filter((p) => !p.placed);
   }
 
-  /** Drop a piece at (x, y). */
+  private near(id: number, x: number, y: number): boolean {
+    const h = this.home(id);
+    return Math.hypot(x - h.x, y - h.y) <= this.cell * SNAP;
+  }
+
+  private snap(p: JigsawPiece): Outcome {
+    const h = this.home(p.id);
+    p.placed = true;
+    p.x = h.x;
+    p.y = h.y;
+    return this.right(true, this.left.length === 0);
+  }
+
+  /** Drop a piece with its middle at (x, y). */
   drop(id: number, x: number, y: number): Outcome {
     const p = this.piece(id);
     if (this.done || !p || p.placed) return IGNORED;
-    const h = this.home(id);
-    if (Math.hypot(x - h.x, y - h.y) <= this.cell * SNAP) {
-      p.placed = true;
-      p.x = h.x;
-      p.y = h.y;
-      return this.right(true, this.left.length === 0);
-    }
+    if (this.near(id, x, y)) return this.snap(p);
     if (this.onBoard(x, y)) return this.wrong();
-    // Off the board: it stays where it was dropped (kept inside the panel).
-    p.x = Math.round(Math.min(LOOSE_AREA.right, Math.max(40, x)));
-    p.y = Math.round(Math.min(LOOSE_AREA.bottom, Math.max(LOOSE_AREA.top, y)));
+    // Off the board: it stays where it was dropped, its whole outline inside the resting area.
+    const b = this.cut.box(id);
+    const k = this.looseScale;
+    const r = JIGSAW_REST;
+    p.x = Math.min(Math.floor(r.right - b.right * k), Math.max(Math.ceil(r.left - b.left * k), Math.round(x)));
+    p.y = Math.min(Math.floor(r.bottom - b.bottom * k), Math.max(Math.ceil(r.top - b.top * k), Math.round(y)));
     return IGNORED;
+  }
+
+  /**
+   * A tap at (x, y) with a piece picked. Anywhere on the piece's shape at its place is right: its
+   * knob as the board draws it (in the next place's square), a corner of its own square. So is the
+   * old distance from the middle. Anywhere else on the board is a wrong try; off the board, nothing.
+   */
+  tap(id: number, x: number, y: number): Outcome {
+    const p = this.piece(id);
+    if (this.done || !p || p.placed) return IGNORED;
+    const h = this.home(id);
+    if (this.near(id, x, y) || this.cut.covers(id, x - h.x, y - h.y)) return this.snap(p);
+    return this.onBoard(x, y) ? this.wrong() : IGNORED;
   }
 }

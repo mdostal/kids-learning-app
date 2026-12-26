@@ -5,10 +5,14 @@ import {
   JIGSAW_BOARD,
   JIGSAW_LEVELS,
   JIGSAW_PEEK,
+  JIGSAW_REST,
   JigsawCut,
   KNOB,
   LOOSE_GAP,
+  peekPressCloses,
+  peekTimeUp,
   SIDES,
+  SNAP,
   TAB_CLEAR,
   TAB_DEPTH,
   type Pt,
@@ -86,14 +90,22 @@ describe("the jigsaw's cut", () => {
     expect([...kinds].sort()).toEqual(['blank', 'tab']);
   });
 
-  it('every piece of a grid has a different outline', () => {
-    for (const grid of GRIDS)
-      for (const seed of SEEDS) {
+  it('no coin flips: no two pieces of a puzzle have the same flat, knob and hollow sides in the same order (2,000 cuts a size)', () => {
+    // Where a knob sits along its side differs by a few pixels at most: too little to tell two pieces
+    // apart by, on a level with no faint picture. So the kinds of the four sides alone must do it.
+    for (const grid of GRIDS) {
+      let pairs = 0;
+      const patterns = new Set<string>();
+      for (let seed = 1; seed <= 2000; seed++) {
         const cut = cutOf(grid, seed);
-        const outlines = new Set(ids(grid).map((id) => JSON.stringify(cut.outline(id))));
-        expect(outlines.size, `grid ${grid} seed ${seed}`).toBe(grid * grid);
-        expect(new Set(ids(grid).map((id) => cut.key(id))).size).toBe(grid * grid);
+        const seen = ids(grid).map((id) => SIDES.map((side) => cut.kind(id, side)).join());
+        pairs += seen.length - new Set(seen).size;
+        patterns.add(seen.join(' '));
       }
+      expect(pairs, `grid ${grid}: pieces that look like another piece of their puzzle`).toBe(0);
+      // Still dealt, not one fixed cut: nearly every seed of a 3 x 3 or 4 x 4 is its own puzzle (a 2 x 2 has 16 in all).
+      expect(patterns.size, `grid ${grid}`).toBeGreaterThan(grid === 2 ? 12 : 1500);
+    }
   });
 
   it("an outline goes once round the piece from its top left corner, and its box is the cell plus its knobs", () => {
@@ -270,14 +282,110 @@ describe('the jigsaw with real pieces', () => {
     });
   });
 
-  it('the finished-picture button sits in the bar row, big enough for a small finger and clear of the other buttons', () => {
-    expect(JIGSAW_PEEK.size).toBeGreaterThanOrEqual(88);
-    expect(JIGSAW_PEEK.y).toBe(ACTIVITY_BAR.play.y);
-    // 24 px from Play's 88 px button on its left; the points star is far to the right.
-    expect(JIGSAW_PEEK.x - JIGSAW_PEEK.size / 2 - (ACTIVITY_BAR.play.x + 44)).toBeGreaterThanOrEqual(24);
-    expect(JIGSAW_PEEK.x + JIGSAW_PEEK.size / 2).toBeLessThan(860);
-    // It shows for about four seconds.
-    expect(JIGSAW_PEEK.ms).toBeGreaterThanOrEqual(3500);
-    expect(JIGSAW_PEEK.ms).toBeLessThanOrEqual(4500);
+  it("with a piece picked, a tap anywhere on its shape at its place is right: on its knob as the board draws it, in a corner of its place", () => {
+    JIGSAW_LEVELS.forEach((level, l) => {
+      for (let seed = 1; seed <= 25; seed++) {
+        const out: Record<Side, Pt> = { n: { x: 0, y: -1 }, e: { x: 1, y: 0 }, s: { x: 0, y: 1 }, w: { x: -1, y: 0 } };
+        for (const id of ids(level.grid)) {
+          const label = `level ${l + 1} seed ${seed} piece ${id}`;
+          const fresh = (): Jigsaw => game(l, seed);
+          const cell = fresh().cell;
+          const h = fresh().home(id);
+          // A corner of its own place: further than the snap distance from the middle, and still its place.
+          const corner = { x: h.x + 0.44 * cell, y: h.y - 0.44 * cell };
+          expect(Math.hypot(corner.x - h.x, corner.y - h.y)).toBeGreaterThan(cell * SNAP);
+          expect(fresh().tap(id, corner.x, corner.y).verdict, `${label} corner`).toBe('right');
+          // The middle, and anywhere within the old snap distance, as before.
+          expect(fresh().tap(id, h.x + 0.3 * cell, h.y).verdict, label).toBe('right');
+          for (const side of SIDES) {
+            const kind = fresh().cut.kind(id, side);
+            if (kind === 'flat') continue;
+            // The middle of the knob's head (or of the hollow), which lies past the cell's edge (or inside it).
+            const edge = fresh().cut.edge(id, side);
+            const off = (p: Pt): number => Math.abs((JIGSAW_BOARD.x + p.x - h.x) * out[side].x + (JIGSAW_BOARD.y + p.y - h.y) * out[side].y - cell / 2);
+            const tip = edge.reduce((a, b) => (off(b) > off(a) ? b : a), edge[0]);
+            const sign = kind === 'tab' ? -1 : 1;
+            const head = { x: JIGSAW_BOARD.x + tip.x + sign * out[side].x * KNOB.radius * cell, y: JIGSAW_BOARD.y + tip.y + sign * out[side].y * KNOB.radius * cell };
+            if (kind === 'tab') {
+              // Its own knob, drawn in the neighbour's cell: right for this piece, and a wrong try for no one.
+              const j = fresh();
+              expect(j.tap(id, head.x, head.y).verdict, `${label} knob ${side}`).toBe('right');
+              expect(j.piece(id)).toMatchObject({ placed: true, ...h });
+            } else if (Math.hypot(head.x - h.x, head.y - h.y) > cell * SNAP) {
+              // A neighbour's knob in this piece's cell is not this piece's place.
+              expect(fresh().tap(id, head.x, head.y).verdict, `${label} hollow ${side}`).toBe('wrong');
+            }
+          }
+          // Another piece's place is still a wrong try, and a tap off the board is nothing and moves nothing.
+          const other = fresh().home((id + 1) % (level.grid * level.grid));
+          expect(fresh().tap(id, other.x, other.y).verdict, label).toBe('wrong');
+          const j = fresh();
+          const was = { ...j.piece(id)! };
+          expect(j.tap(id, 900, 500).verdict, label).toBe('ignored');
+          expect(j.piece(id)).toEqual(was);
+        }
+      }
+    });
+  });
+
+  it('a dropped piece never rests on the bar row, on the X, on the picture button or off the screen: its whole outline stays in the resting area', () => {
+    // Clear of the bar's buttons (88 px across, the X's ring 56 px) and of the picture button, and inside the panel's play area.
+    expect(JIGSAW_REST.top).toBeGreaterThanOrEqual(ACTIVITY_BAR.close.y + 56);
+    expect(JIGSAW_REST.top).toBeGreaterThanOrEqual(JIGSAW_PEEK.y + JIGSAW_PEEK.size / 2 + 8);
+    expect(JIGSAW_REST.left).toBeGreaterThanOrEqual(ACTIVITY_AREA.left);
+    expect(JIGSAW_REST.right).toBeLessThanOrEqual(ACTIVITY_AREA.right);
+    expect(JIGSAW_REST.bottom).toBeLessThanOrEqual(ACTIVITY_AREA.bottom);
+    const drops = [
+      { x: JIGSAW_PEEK.x, y: JIGSAW_PEEK.y },
+      { x: ACTIVITY_BAR.close.x, y: ACTIVITY_BAR.close.y },
+      { x: ACTIVITY_BAR.guide.x, y: ACTIVITY_BAR.guide.y },
+      { x: 5, y: 600 },
+      { x: 1180, y: 820 },
+      { x: 1180, y: 0 },
+      { x: 0, y: 0 },
+      { x: 850, y: 800 },
+      { x: 1139, y: 500 },
+    ];
+    JIGSAW_LEVELS.forEach((level, l) => {
+      for (let seed = 1; seed <= 20; seed++)
+        for (const id of ids(level.grid))
+          for (const at of drops) {
+            const j = game(l, seed);
+            expect(j.drop(id, at.x, at.y).verdict).toBe('ignored');
+            const p = j.piece(id)!;
+            const b = j.cut.box(id);
+            const k = j.looseScale;
+            const label = `level ${l + 1} seed ${seed} piece ${id} dropped at ${at.x}, ${at.y}: rests at ${p.x}, ${p.y}`;
+            expect(p.x + b.left * k, label).toBeGreaterThanOrEqual(JIGSAW_REST.left);
+            expect(p.x + b.right * k, label).toBeLessThanOrEqual(JIGSAW_REST.right);
+            expect(p.y + b.top * k, label).toBeGreaterThanOrEqual(JIGSAW_REST.top);
+            expect(p.y + b.bottom * k, label).toBeLessThanOrEqual(JIGSAW_REST.bottom);
+          }
+    });
+    // A piece dropped on a free spot stays where it was put.
+    const j = game(1, 3);
+    j.drop(0, 870, 520);
+    expect(j.piece(0)).toMatchObject({ x: 870, y: 520 });
+  });
+
+  it('the finished picture stays up six seconds, and for as long as the finger that opened it stays down', () => {
+    expect(JIGSAW_PEEK.ms).toBe(6000);
+    // It goes at the later of "six seconds since it opened" and "the opening finger lifted".
+    expect(peekTimeUp(5999, false)).toBe(false);
+    expect(peekTimeUp(6000, false)).toBe(true);
+    expect(peekTimeUp(6000, true)).toBe(false);
+    expect(peekTimeUp(60_000, true)).toBe(false);
+    expect(peekTimeUp(60_000, false)).toBe(true);
+    expect(peekTimeUp(200, false)).toBe(false);
+  });
+
+  it('a tap puts the picture away, but not in its first 0.6 s (a double tap must not flash it); a press on a loose piece always does', () => {
+    expect(JIGSAW_PEEK.graceMs).toBe(600);
+    expect(peekPressCloses(100, false)).toBe(false);
+    expect(peekPressCloses(599, false)).toBe(false);
+    expect(peekPressCloses(600, false)).toBe(true);
+    expect(peekPressCloses(3000, false)).toBe(true);
+    expect(peekPressCloses(100, true)).toBe(true);
+    expect(peekPressCloses(3000, true)).toBe(true);
   });
 });
