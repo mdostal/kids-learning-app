@@ -21,7 +21,7 @@ const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,|WebGL warning: gener
  * - the game drew with the renderer the run claims (`metadata.renderer`, Canvas when unset), so a
  *   run of a few specs cannot quietly fall back to the other renderer.
  */
-export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinVoice: 'device' | null; voicePin: void; pinTutorials: 'off' | null; tutorialPin: void; rendererWatch: void }>({
+export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinVoice: 'device' | null; voicePin: void; pinTutorials: 'off' | null; tutorialPin: void; pinListen: 'off' | null; listenPin: void; rendererWatch: void }>({
   /**
    * A game's first-time "how to play" card. The app shows it on a game's first open, over the game,
    * and it takes every tap until it is closed. Almost every spec is about a game, not its card, and
@@ -37,6 +37,25 @@ export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinV
         await page.addInitScript((pin) => {
           (window as unknown as Record<string, unknown>).__klaTestTutorials = pin;
         }, pinTutorials);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
+  /**
+   * Listening first (src/core/listen.ts): the app holds a game's taps while the guide explains it,
+   * while a sound to find is said, and after a wrong tap. Almost every spec taps straight into a game
+   * the moment it opens and is about something else, so the wait is off unless a spec says otherwise
+   * (`test.use({ pinListen: null })`: listen.spec.ts). The pin is a page global only the specs set
+   * (TEST_LISTEN_GLOBAL), gone with the page.
+   */
+  pinListen: ['off', { option: true }],
+  listenPin: [
+    async ({ page, pinListen }, use) => {
+      if (pinListen) {
+        await page.addInitScript((pin) => {
+          (window as unknown as Record<string, unknown>).__klaTestListen = pin;
+        }, pinListen);
       }
       await use();
     },

@@ -19,6 +19,8 @@ import { BANDS, isBigKid, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { BUILD } from '../core/update';
+import { shopBuys } from '../core/economy/catalog';
+import { tokensExplained } from '../core/economy/earn';
 import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
 import { CREDITS, creditsFor } from './credits';
 import { applyCopy, checkCopy, copyFileName, copyText, holdsWords, makeCopy, REFUSAL_WORDS, savedWords, summarize, undoCopy, type CopyStore, type CopySummary, type ProgressCopy, type Replaced } from '../core/progressCopy';
@@ -977,6 +979,7 @@ export class ParentArea {
         el('h2', { textContent: 'Progress' }),
         el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
         el('p', { className: 'p-help p-wallet', textContent: walletText(progress.hearts, progress.starJar, progress.shopCount) }),
+        tokensHelp(),
         el('div', { className: 'p-row' }, seeProgress, reset),
         el('p', {
           className: 'p-help',
@@ -1984,6 +1987,19 @@ function downloadImage(url: string, file: string): void {
 }
 
 const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+/** What the stars and hearts mean, how each is earned and what each buys: closed until a grown-up asks (founder, 2026-12-25). */
+function tokensHelp(): HTMLElement {
+  const t = tokensExplained(shopBuys());
+  return el(
+    'details',
+    { className: 'p-tokens' },
+    el('summary', { textContent: 'What the stars and hearts mean' }),
+    el('p', { className: 'p-help', textContent: t.stars }),
+    el('p', { className: 'p-help', textContent: t.hearts }),
+    el('p', { className: 'p-help', textContent: t.spend }),
+  );
+}
 
 /** The Cozy Shop wallet, for grown-ups (the child only ever sees pictures, PANT-2640). */
 export function walletText(hearts: number, starJar: number, owned: number): string {

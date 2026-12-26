@@ -3,6 +3,7 @@ import { line, lineGroup } from '../../../content';
 import { SentenceBuilder, sentenceLineId as sentenceId, type Motion, type Sentence } from '../../../core/activities/letters/sentence-builder';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawWord, wordWidth } from './draw';
 import { addPicture, Points, roundBox, sayThenRun } from './kit';
@@ -200,7 +201,7 @@ export class SentenceBuilderView implements ActivityView {
       this.s.time.delayedCall(700, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.sentence());
+        this.s.hear(this.sentence());
       });
     });
   }
@@ -208,22 +209,21 @@ export class SentenceBuilderView implements ActivityView {
   /** The picture acts out the sentence. */
   private move(pic: Phaser.GameObjects.Image, motion: Motion): void {
     const t = this.s.tweens;
-    const k = pic.scale;
     switch (motion) {
       case 'hop':
-        return void t.add({ targets: pic, y: pic.y - 40, duration: 220, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
+        return void thereAndBack(this.s, pic, { y: (rest) => rest - 40 }, { duration: 220, repeat: 2, ease: 'Quad.easeOut' });
       case 'run':
-        return void t.add({ targets: pic, x: pic.x + 60, duration: 300, yoyo: true, repeat: 1 });
+        return void thereAndBack(this.s, pic, { x: (rest) => rest + 60 }, { duration: 300, repeat: 1 });
       case 'spin':
         return void t.add({ targets: pic, angle: 360, duration: 900 });
       case 'wiggle':
-        return void t.add({ targets: pic, angle: 10, duration: 120, yoyo: true, repeat: 4 });
+        return void thereAndBack(this.s, pic, { angle: 10 }, { duration: 120, repeat: 4 });
       case 'grow':
-        return void t.add({ targets: pic, scale: k * 1.25, duration: 400, yoyo: true });
+        return void thereAndBack(this.s, pic, { scale: (rest) => rest * 1.25 }, { duration: 400 });
       case 'float':
-        return void t.add({ targets: pic, y: pic.y - 20, duration: 500, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+        return void thereAndBack(this.s, pic, { y: (rest) => rest - 20 }, { duration: 500, repeat: 1, ease: 'Sine.easeInOut' });
       case 'nap':
-        return void t.add({ targets: pic, scaleY: k * 0.9, duration: 700, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+        return void thereAndBack(this.s, pic, { scaleY: (rest) => rest * 0.9 }, { duration: 700, repeat: 1, ease: 'Sine.easeInOut' });
     }
   }
 }

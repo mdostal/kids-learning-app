@@ -10,6 +10,7 @@ import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { isCalm, numberLine } from './kit';
 import { BALL, ballAt, SEAL, slotAt, type Pt } from './layout';
 import { pointerTravel } from '../../hiDpi';
+import { thereAndBack } from '../../steady';
 
 interface Ball {
   n: number;
@@ -161,7 +162,7 @@ export class OrderNumbersView implements ActivityView {
   /** The seals bob up and down. */
   private clap(): void {
     if (isCalm(this.s)) return;
-    this.seals.forEach((seal, i) => this.s.tweens.add({ targets: seal, y: seal.y - 24, duration: 160, yoyo: true, repeat: 2, delay: i * 60 }));
+    this.seals.forEach((seal, i) => thereAndBack(this.s, seal, { y: (rest) => rest - 24 }, { duration: 160, repeat: 2, delay: i * 60 }));
   }
 
   /** For the e2e tests: the ball that goes next (a tap sends it to the row). */

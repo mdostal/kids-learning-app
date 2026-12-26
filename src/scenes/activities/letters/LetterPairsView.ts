@@ -137,7 +137,7 @@ export class LetterPairsView implements ActivityView {
     this.s.time.delayedCall(1300, () => {
       this.s.locked = false;
       this.showRound();
-      this.s.sayChain(this.ask());
+      this.s.hear(this.ask());
     });
   }
 }

@@ -24,11 +24,12 @@ import { reducedMotion } from '../../../core/motion';
 import { Palette } from '../../../core/palette';
 import { Tones } from '../../../core/sound';
 import { markState } from '../../../services';
+import { bounce } from '../../steady';
 import { tapNudge } from '../../tapNudge';
 import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { CabinLadder, cabinSoundLine, drawGrapheme, drawMouth, mouthOf, SlideRow } from './cabin';
+import { CabinLadder, cabinSoundLine, drawGrapheme, drawMouth, mouthOf, REMIND_EVERY_MS, SlideRow, SlideVoice } from './cabin';
 import { addPicture, nameLine, Points, roundBox, sayThenRun, wordLine } from './kit';
 import { PathWordsPlay } from './pathWordsView';
 import { BENCH_CX, MOUTH, MOUTH_CARD, SLED_CARD, SLED_TRACK_Y, sledChoiceAt, SLIDE_TILE, slideTileAt, SOUND_CARD, soundCardAt } from './layout';
@@ -86,8 +87,13 @@ export class SoundBenchView implements ActivityView {
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private readonly boardObjects: Phaser.GameObjects.GameObject[] = [];
   private readonly mouth: Phaser.GameObjects.Graphics;
+  /** Which sound each queued line is, for the mouth card. */
+  private readonly mouthFor = new Map<string, string>();
   private mouthZone?: Phaser.GameObjects.Zone;
   private row?: SlideRow;
+  private readonly voice: SlideVoice;
+  private toldBlend = false;
+  private remindedAt = -Infinity;
   private at = new Map<string, { x: number; y: number }>();
   /** The stone's stars and the open stones when the sitting began, to tell what changed. */
   private before = { stars: 0, open: new Set<string>() };
@@ -95,6 +101,11 @@ export class SoundBenchView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.ladder = new CabinLadder(s);
+    this.voice = new SlideVoice(s, (id) => {
+      // The mouth card follows the sound being said, not the finger (a fast finger is three tiles ahead).
+      const sound = this.mouthFor.get(id);
+      if (sound && this.mouth.scene) drawMouth(this.mouth, mouthOf(sound), MOUTH_CARD.width, MOUTH_CARD.height);
+    });
     this.still = reducedMotion(s.svc.progress.child.calm);
     // Sounds mastered since the last visit (as wins, or in another sitting) fill their stones' stars now.
     refreshStars(this.ladder.rec);
@@ -216,6 +227,7 @@ export class SoundBenchView implements ActivityView {
       this.boardObjects.push(star);
       const delay = 300 + (k - from) * 450;
       this.s.time.delayedCall(delay, () => this.s.svc.sound.play(Tones.sparkle));
+      // steady-ok: the star is made here and pops in once; it is put at its size when the pop ends
       if (!this.still) this.s.tweens.add({ targets: star, scale: STAR_SCALE * 1.6, duration: 260, delay, yoyo: true, ease: 'Back.easeOut', onComplete: () => star.setScale(STAR_SCALE) });
     }
   }
@@ -259,7 +271,7 @@ export class SoundBenchView implements ActivityView {
     this.mouthZone = tapZone(this.s, MOUTH.x, MOUTH.y, MOUTH_CARD.width, MOUTH_CARD.height, () => this.replay()).setName('mouth');
     this.showRound();
     const opening = fresh ? line('letters.path.new') : third ? line('letters.path.third') : line('letters.path.again');
-    this.s.sayChain([opening, ...this.ask()]);
+    this.s.hear([opening, ...this.asked()]);
   }
 
   /** Play a Blend or Words stone (pathWordsView.ts); the sitting is counted as it starts. */
@@ -312,6 +324,19 @@ export class SoundBenchView implements ActivityView {
     return [...(fresh ? [line('letters.bench.new')] : []), line('letters.bench.find'), cabinSoundLine(r.answer)];
   }
 
+  /**
+   * What is said as a round begins. A sound to find is a question, asked every time. How to play the
+   * blend step is said once a sitting, not before every word (see PathWordsPlay.asked).
+   */
+  private asked(): string[] {
+    const r = this.game?.current;
+    if (!r) return [];
+    if (r.step !== 'blend') return this.ask();
+    if (this.toldBlend) return [];
+    this.toldBlend = true;
+    return this.ask();
+  }
+
   private replay(): void {
     const r = this.game?.current;
     if (!r || this.s.locked) return;
@@ -320,6 +345,7 @@ export class SoundBenchView implements ActivityView {
   }
 
   private clear(): void {
+    this.voice.clear();
     this.row?.destroy();
     this.row = undefined;
     this.roundObjects.forEach((o) => o.destroy());
@@ -379,19 +405,21 @@ export class SoundBenchView implements ActivityView {
         const said = game.slide(i);
         if (said.length === 0) return;
         this.row?.light(game.track.passed);
-        // The mouth card follows the sound being said.
-        drawMouth(this.mouth, mouthOf(said[said.length - 1]), MOUTH_CARD.width, MOUTH_CARD.height);
-        const ids = said.map(cabinSoundLine);
+        // Each sound is said in full, in turn, however fast the finger goes (SlideVoice); the mouth card
+        // changes as each one is said.
+        for (const sound of said) this.mouthFor.set(cabinSoundLine(sound), sound);
+        this.voice.add(said.map(cabinSoundLine));
         if (game.track.complete) {
-          ids.push(wordLine(r.answer));
           const target = this.at.get(r.answer)!;
           this.s.setTarget(target.x, target.y);
+          // The sounds still waiting, then the whole word, and the pictures wait until it has been said
+          // (founder, 2026-12-25).
+          this.voice.finish([wordLine(r.answer)]);
         } else {
           // The next tile to slide over (a child who taps tile by tile, and the tests, follow it).
           const next = slideTileAt(game.track.passed, n, BENCH_CX, SLED_TRACK_Y);
           this.s.setTarget(next.x, next.y);
         }
-        this.s.sayChain(ids);
       },
       name: 'slide-track',
     });
@@ -416,11 +444,17 @@ export class SoundBenchView implements ActivityView {
     if (r.step === 'blend' && !game.track.complete) {
       // A picture before the slide is not wrong: it answers, and points at the slide.
       tapNudge(this.s, obj, `bench-${choice}`);
-      this.s.say(line('letters.bench.blend'));
+      // The reminder never cuts a sound off, and is not said over and over.
+      if (!this.voice.busy && this.s.time.now - this.remindedAt > REMIND_EVERY_MS) {
+        this.remindedAt = this.s.time.now;
+        this.s.say(line('letters.bench.blend'));
+      }
       const next = slideTileAt(game.track.passed, r.sounds.length, BENCH_CX, SLED_TRACK_Y);
       this.s.glow(next.x, next.y, SLIDE_TILE.width / 2 + 20);
       return;
     }
+    // The sounds and the word are still being said (the wait can end early if something else spoke).
+    if (this.voice.busy) return;
     const out = game.answer(choice);
     this.ladder.save();
     const again = r.step === 'find' ? [cabinSoundLine(r.answer)] : [...r.sounds.map(cabinSoundLine), wordLine(r.answer)];
@@ -437,7 +471,8 @@ export class SoundBenchView implements ActivityView {
     this.points.set(game.points);
     this.s.locked = true;
     this.s.clearTarget();
-    this.s.tweens.add({ targets: obj, scale: obj.scale * 1.25, duration: 160, yoyo: true });
+    this.voice.clear();
+    bounce(this.s, obj, 1.25, { duration: 160 });
     // A found sound is said again with its letter's name: "Sss. S."
     const echo = r.step === 'find' ? [cabinSoundLine(r.answer), ...(r.answer.length === 1 ? [nameLine(r.answer)] : [])] : [wordLine(r.answer)];
     sayThenRun(this.s, echo, () => {
@@ -450,7 +485,7 @@ export class SoundBenchView implements ActivityView {
       this.s.time.delayedCall(700, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.ask());
+        this.s.hear(this.asked());
       });
     });
   }

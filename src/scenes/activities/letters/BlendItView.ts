@@ -4,6 +4,7 @@ import { BlendIt } from '../../../core/activities/letters/blend-it';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, phonemeLine, Points, roundBox, sayThenRun, wordLine } from './kit';
@@ -80,7 +81,7 @@ export class BlendItView implements ActivityView {
     this.s.locked = true;
     this.s.clearTarget();
     this.s.pop(pic);
-    this.s.tweens.add({ targets: this.robot, angle: 8, duration: 120, yoyo: true, repeat: 2 });
+    thereAndBack(this.s, this.robot, { angle: 8 }, { duration: 120, repeat: 2 });
     // The sounds, then the whole word: "Kuh. Aah. Tuh. Cat."
     sayThenRun(this.s, [...r.sounds.map(phonemeLine), wordLine(r.answer)], () => {
       if (out.done) {
@@ -91,7 +92,7 @@ export class BlendItView implements ActivityView {
       this.s.time.delayedCall(700, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.sounds());
+        this.s.hear(this.sounds());
       });
     });
   }

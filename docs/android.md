@@ -18,7 +18,7 @@ The script:
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.1 / 5. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24. The next upload after it needs 6). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.2 / 6. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24 and 1.1.2 / 6 the build of 2026-12-25. The next upload after it needs 7). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
@@ -107,4 +107,4 @@ The founder does this from his own Play Console account. See docs/store.md for t
 
 ## Icons and launch screen
 
-`node scripts/make-native-icons.mjs` re-renders the launcher icons (legacy, round, and the adaptive foreground of Nubbin on sky blue `#BFE8FF`) and the launch screens from `public/icons/icon.svg`, for Android and iOS.
+`python3 scripts/build_brand_icons.py` makes the launcher icons (the old square and round ones, and the adaptive foreground: the brand guide with its two lanterns on navy `#1A2F4E`) and the launch screens from the brand art `docs/brand/icon-4.jpg`, for Android and iOS, together with the web icons. It is the only icon script. Versions up to 1.1.1 shipped on Android with the first guide (a green leaf on sky blue) as the icon, and both apps with that launch screen, because an older script (`make-native-icons.mjs`, now removed) drew them from `public/icons/icon.svg` (also removed). The founder saw it on his tablet on 2026-12-25; fixed in 1.1.2.

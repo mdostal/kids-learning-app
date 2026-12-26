@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { reducedMotion } from '../core/motion';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
+import { bounce } from './steady';
 
 let nudges = 0;
 
@@ -23,18 +24,5 @@ export function tapNudge(scene: Phaser.Scene, target: Bouncy | readonly Bouncy[]
   markState('tapNudge', `${name || targets[0]?.name || 'thing'}:${++nudges}`);
   // `bounce: false` for a thing that moves on its own answer (a puppet's hop): the sound and the marker only.
   if (opts.bounce === false || reducedMotion(progress.child.calm)) return;
-  for (const t of targets) {
-    if (scene.tweens.isTweening(t)) continue;
-    const sx = t.scaleX;
-    const sy = t.scaleY;
-    scene.tweens.add({
-      targets: t,
-      scaleX: sx * 1.08,
-      scaleY: sy * 1.08,
-      duration: 90,
-      yoyo: true,
-      ease: 'Quad.easeOut',
-      onComplete: () => t.setScale(sx, sy),
-    });
-  }
+  bounce(scene, targets, 1.08, { duration: 90, ease: 'Quad.easeOut' });
 }

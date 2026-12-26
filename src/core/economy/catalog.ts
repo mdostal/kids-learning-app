@@ -72,3 +72,12 @@ export function ownedColor(slot: 'hat' | 'scarf', color: unknown, owned: readonl
   if (typeof color !== 'string') return undefined;
   return owned.some((id) => byId.get(id)?.slot === slot && byId.get(id)?.color === color) ? color : undefined;
 }
+
+/** What a grown-up would call each shelf of the shop. */
+const SLOT_WORDS: Record<ShopSlot, string> = { hat: 'hats', scarf: 'scarves', ribbon: 'sled ribbons', topping: 'cocoa toppings', decor: 'things for My room', treat: 'treats', chime: 'sled chimes' };
+
+/** What hearts buy and what stars buy, in words, from the shop's own list (for tokensExplained in earn.ts). */
+export function shopBuys(items: readonly ShopItem[] = CATALOG): { hearts: string[]; stars: string[] } {
+  const of = (pay: Pay): string[] => SHOP_SLOTS.filter((slot) => items.some((i) => i.slot === slot && i.pay === pay)).map((slot) => SLOT_WORDS[slot]);
+  return { hearts: of('hearts'), stars: of('stars') };
+}

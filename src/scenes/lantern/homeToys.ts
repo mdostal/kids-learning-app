@@ -373,6 +373,7 @@ export class HomeToys {
     this.scene.tweens.killTweensOf(beaver);
     const rest = restAngle(beaver);
     beaver.setY(this.beaverY + 18).setAlpha(0).setAngle(rest);
+    // steady-ok: guarded by hand, killTweensOf and the reset to restAngle(beaver) just above; a step of a tweens.chain
     const nod = { angle: rest + (calm ? 8 : 0), duration: 260, yoyo: true, ease: 'Sine.easeInOut' };
     this.scene.tweens.chain({
       targets: beaver,
@@ -638,6 +639,7 @@ export class HomeToys {
         y: rec.baseY - (calm ? 4 : 9),
         angle: rest + (degree % 2 === 0 ? -5 : 5),
         duration: 120,
+        // steady-ok: guarded by hand, killTweensOf and the reset to rec.baseY and restAngle(rec.sprite) just above
         yoyo: true,
         ease: 'Sine.easeOut',
         onComplete: () => rec.sprite.setAngle(rest),

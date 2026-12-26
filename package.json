@@ -1,6 +1,6 @@
 {
   "name": "kids-learning-app",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "type": "module",
   "description": "Tablet learning app for little kids: hub world, doors to worlds, learning activities. See README.md.",
@@ -33,6 +33,7 @@
     "feedback:import": "node tools/feedback/import.mjs",
     "taps:sweep": "node tools/taps/sweep.mjs",
     "layout:sweep": "node tools/layout/sweep.mjs",
+    "motion:sweep": "node tools/motion/sweep.mjs",
     "howto:sweep": "node tools/howto/sweep.mjs",
     "story:capture": "node tools/story/capture.mjs",
     "story:then": "node tools/story/then-and-now.mjs",

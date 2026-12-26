@@ -111,8 +111,15 @@ test.describe('Counting Cove', () => {
     await page.waitForTimeout(400);
     await tapDesign(page, 1180 - tx, ty);
     await expect(game).toHaveAttribute('data-hint', 'say');
-    await expect(game).toHaveAttribute('data-guide-ring', tx + ',' + ty);
     expect(await spoken(page)).toContain(said('cove.hungry-fish.again'));
+    // The ring that points at the answer waits for the third wrong try (WRONGS_BEFORE_SHOW).
+    await expect(game).not.toHaveAttribute('data-guide-ring', /\d/);
+    await page.waitForTimeout(400);
+    await tapDesign(page, 1180 - tx, ty);
+    await expect(game).not.toHaveAttribute('data-guide-ring', /\d/);
+    await page.waitForTimeout(400);
+    await tapDesign(page, 1180 - tx, ty);
+    await expect(game).toHaveAttribute('data-guide-ring', tx + ',' + ty);
     await tapDesign(page, tx, ty);
     await expect(game).toHaveAttribute('data-points', '1');
     await expect(game).toHaveAttribute('data-guide-ring', '');

@@ -25,12 +25,12 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
 | Tap every button on every screen and list the taps that do nothing (`tools/taps`) | `npm run taps:sweep -- --build` |
+| Tap everything fast, many times, and list what did not come back to its size or place (`tools/motion`) | `npm run motion:sweep -- --build` |
 | Measure every screen for things off-centre, cut off, overlapping or under the top bar (`tools/layout`) | `npm run layout:sweep -- --build` |
 | Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
 | Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
 | Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
-| Re-render PWA icons from `public/icons/icon.svg` | `node scripts/make-icons.mjs` |
-| Re-render Android and iOS icons and launch screens | `node scripts/make-native-icons.mjs` |
+| Re-make every icon and launch screen (web, Android, iPad, the share card) from the brand art in `docs/brand` | `python3 scripts/build_brand_icons.py` |
 | Android debug APK (`build/android/`) | `bash scripts/android-build.sh` |
 | Android signed release AAB + APK | `bash scripts/android-build.sh release` (docs/android.md) |
 | The 3D turn proof (dev only, not in the build; PANT-1808) | `npm run dev`, then `/proof/turn.html` (docs/lantern/turn-3d-decision.md) |
@@ -106,6 +106,31 @@ It writes `report.json`, `index.html` (counts per screen, then a card with a bef
 **How it gets at the game.** `tools/taps/probe.mjs` is installed in the page before the app starts. It sets the page global `__klaTapSweep`, and only then does `src/main.ts` put the Phaser game on `window.__klaGame` (`TEST_GAME_GLOBAL` in `src/core/look.ts`); a child's device never has it. The browser never installs the service worker (`serviceWorkers: 'block'`), the same as `scripts/founders-eye.mjs`: with it, every fresh visit would download the whole install copy, and the sweep makes hundreds of visits. The sweep serves `dist/` itself and lets the browser keep the pictures between visits, so a visit costs seconds, not a full download.
 
 **A fix found this way** gets a browser test in `tests/e2e/taps.spec.ts`. Something with nothing else to do (the tab of the page already open) answers with `tapNudge` (`src/scenes/tapNudge.ts`): the tap sound and a small bounce, and `data-tap-nudge` for the tests.
+
+## The motion sweep (things that do not come back)
+
+`npm run motion:sweep` (`tools/motion/sweep.mjs`) opens every game and the screens round them, taps each thing six times in a row faster than its bounce lasts, drags a finger across the play area, and then asks the game what did not come back to where it began. It was made for the founder's note "the stone keeps increasing in size slowly as she plays" (2026-12-25). Run it before a release and after adding or changing any bounce, wiggle, hop or pulse. It exits 1 when anything is found.
+
+```sh
+export TMPDIR=/pantheon/scratch/tmp PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright
+npm run motion:sweep -- --build                          # build, then every game and every screen (about 20 minutes)
+npm run motion:sweep -- --games sound-bench,slide-sled --screens none   # only some games (`--list` names them)
+npm run motion:sweep -- --dist <old build> --out <dir>   # sweep another build, to compare
+```
+
+**The rule it checks.** A bounce, a wiggle or a hop is a move *there and back*: the thing must end exactly where it began, however fast a child taps. The fault it was made for: a there-and-back tween made by hand (`yoyo: true`) returns to whatever value the thing had when the tween began, so a second tap in the middle of a bounce starts from the grown size, and that becomes the thing's size. Six fast taps left the reading path's stone at 1.53 times its size.
+
+**Three layers hold the rule**, from the cheapest up:
+
+1. **The helpers** (`src/scenes/steady.ts`): `bounce`, `wiggle`, `hop` and the general `thereAndBack`. They remember where a thing rests while it moves; a new move ends the old one, puts the thing back, then starts; the end always lands on rest. Use them for every there-and-back move. `ActivityScene.pop()` and `shake()` and `tapNudge` are built on them.
+2. **The lint** (`tests/unit/steadyMotion.test.ts`, in the unit run): no file in `src/` may make its own there-and-back tween (`yoyo` with an end). A never-ending one (`repeat: -1`, a pulse) is allowed; a one-off that is safe for a stated reason carries `// steady-ok: <why>` on the line above. The how-to samples (`tutorialClock.ts`, `tutorialDemos.ts`) are exempt.
+3. **The motion watch** (`src/core/motionWatch.ts`, wired in `src/ui/motionWatch.ts`): in a test browser only (`navigator.webdriver`), every tween that moves a thing's place, size, turn or fade is noted. When the last of a set of overlapping moves on one value ends, and every one of them was there-and-back, the thing must be back where the first began; if not it is a **drift**. A second never-ending move started on a value that already has one is a **stacked-loop** (a pulse on a pulse). `window.__klaMotion.faults()` lists them and `.reset()` clears the list. Moves that go one way (a card dealt to its place) are not judged.
+
+**What the sweep does to each game:** it opens it over the home map and hammers the middle of the screen while the guide is still explaining (taps wait then, and the guide bobs: `src/core/listen.ts`); then it opens it again with the waiting off, which is what a tablet with the sound off does, lists every tappable thing (the tap sweep's probe), and taps each six times 45 ms apart, then drags three fast lines across the play area. When the taps finish the game it opens it again and carries on with what it has not hammered. The bar's close and Easy / Hard buttons are left alone. The screens (home map and its stops, the map, each place, the sticker book, today's path, the gate) are reached the way the tap sweep reaches them and hammered the same way, going wherever the taps lead.
+
+**Reading it.** Each line names the scene, the thing, the value, where it rested and where it is now. A real fault is a thing left bigger, shifted or tilted. A move that is *meant* to land somewhere new should not be a there-and-back tween at all: write it as two one-way moves (up, then down to the new place). `tests/e2e/motion.spec.ts` checks in the browser run that the watch does catch a hand-made creeping bounce, and that the reading path's stone stays its size.
+
+**How it gets at the game.** The page global `__klaTapSweep` (set by the probe) makes `src/main.ts` put the game on `window.__klaGame`, list every game (`__klaGames()`) and open one over the home map (`__klaOpenGame(worldId, activityId)`); a child's device has none of them.
 
 ## The layout sweep (off-centre, cut off, overlapping)
 
