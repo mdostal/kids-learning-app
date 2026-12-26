@@ -485,7 +485,7 @@
                   <li><strong>Days 1–2 (Nov 28–29):</strong> Locked the founder spec, scaffolded Vite + Phaser 3 + PWA, and landed the CI zero-network privacy test before building any world.</li>
                   <li><strong>Days 3–6 (Nov 30 – Dec 3):</strong> Shipped all 10 learning worlds and 113 voice-guided activities spanning phonics, math, print &amp; school cursive, art, music, maker crafts, winter holidays, and nature.</li>
                   <li><strong>Days 7–13 (Dec 4–10):</strong> Recorded 1,839 voice clips, added native tablet wrappers, and rejected flat 2D placeholders in favor of a painted isometric winter village.</li>
-                  <li><strong>Days 14–18 (Dec 12–16):</strong> Ran Ariadne UI audits, built universal animated `?` tutorials, packed 16 offline voice bundles, finished 12 cohesive 3D plushies across 9 species, shipped Three.js 3D Fly-In &amp; `?devmap=1`, and launched Free Fall OSS Drop #1.</li>
+                  <li><strong>Days 14–18 (Dec 12–16):</strong> Ran Ariadne UI audits, built universal animated `?` tutorials, packed 16 offline voice bundles, finished 12 cohesive 3D plushies across 9 species, shipped the opening fly-in &amp; `?devmap=1`, and launched Free Fall OSS Drop #1.</li>
                 </ul>
               </details>
             </li>
@@ -520,7 +520,7 @@
               </details>
             </li>
 
-            <!-- STORY 4: THREE.JS FLY-IN + DEVMAP -->
+            <!-- STORY 4: OPENING FLY-IN + DEVMAP -->
             <li id="hybrid-3d-devmap" class="story-card" data-categories="engineering">
               <div class="story-meta">
                 <div class="story-meta-left">
@@ -529,19 +529,19 @@
                 </div>
                 <button type="button" class="copy-link-btn" data-anchor="hybrid-3d-devmap">Copy link</button>
               </div>
-              <h2>Three.js 3D Village Fly-In → 60 fps Phaser 3 + Building a Live <code>?devmap=1</code> Editor Inside the Game</h2>
+              <h2>The Village Fly-In → 60 fps Phaser 3 + Building a Live <code>?devmap=1</code> Editor Inside the Game</h2>
               <p class="story-lead">
-                Opening Ramble Hollow swoops a 3D Three.js camera over snowy pines before handing off seamlessly to 60 fps Phaser 3 gameplay—while a built-in dev-only map editor lets creators drag cottages, signs, and plushies right inside the live canvas.
+                Opening Ramble Hollow swoops a camera over snowy pines and lands on the exact frame the game starts on, then 60 fps Phaser 3 gameplay takes over—while a built-in dev-only map editor lets creators drag cottages, signs, and plushies right inside the live canvas.
               </p>
               <ul class="story-kpis">
-                <li>Three.js → Phaser 3 zero-flash handoff</li>
-                <li>3 adaptive tiers: High · Balanced · Lite</li>
+                <li>Opening film → Phaser 3 zero-flash handoff</li>
+                <li>2 quality levels: Rich · Lite</li>
                 <li>?devmap=1 drag, path-trace, annotate &amp; export</li>
               </ul>
               <details class="story-details">
                 <summary>Inspect the hybrid rendering &amp; map editor details</summary>
                 <p>
-                  Instead of choosing between heavy full-3D web bundles and static 2D menus, PR #180 renders a lightweight Three.js perspective swoop-in over the painted cobblestone ground plane and upright plushie sprites, then hands control to Phaser 3 with adaptive quality detection (<code>?quality=high|balanced|lite</code>) for older family iPads.
+                  The first version (PR #180, December 15) drew the swoop live with Three.js: a small 3D scene of the valley, loaded only when it was needed. The same week it was replaced by a short film rendered ahead of time in Blender, where the village painting is projected onto simple 3D shapes and the pines stand up as real cones. The film's last frame is the exact frame the map shows, so the cut to Phaser 3 is a 150 ms fade. The game itself no longer loads Three.js. The game picks a quality level for the device (<code>?quality=rich|lite|auto</code>): Rich plays the film; Lite, for older family iPads, zooms four painted layers instead. A real-time 3D fly-in over a real 3D village is planned and not built yet (see story 7).
                 </p>
                 <p>
                   To end blind coordinate tweaking in TypeScript, PR #187 added <code>?devmap=1</code>: a dev/preview-only overlay for dragging props, tracing walkable paths, dropping review pins, sketching art notes on the canvas, and exporting JSON or annotated PNGs—with zero production gameplay overhead.
