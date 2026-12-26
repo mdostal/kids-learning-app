@@ -44,6 +44,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { ROW_FIX_KINDS } from './activities/calm/levels';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
 import { onPage, PAGE_CAP, PLAY_PAGES, parsePlacements, pageSpot, pageTilt, findPlaySticker, SAVED_CAP, type Placement } from './stickerPlay';
 import { EQUIP_SLOTS, isShopItemId, ownedColor, shopItem, type EquipSlot } from './economy/catalog';
@@ -100,6 +101,12 @@ export interface SkillRecord {
   since: number;
   /** Day last played, "YYYY-MM-DD" on the device clock (day only, no time). */
   day: string;
+  /**
+   * Only on the four calm games that read their level one row too low until 2026-12-26
+   * (ROW_FIX_KINDS): the level here names its own row of the level table. A record without the mark
+   * was saved before the fix and is moved down one level when it is read, once.
+   */
+  ownRow?: true;
 }
 
 /** Hearts and stars to spend, and what the Cozy Shop sold this child (PANT-2640 plan section 2). */
@@ -415,7 +422,25 @@ function parseSkill(v: unknown): SkillRecord | null {
   const best = Math.max(level, int(o.best, 20) ?? 0);
   const since = Math.min(rounds.length, int(o.since, KEEP_ROUNDS) ?? 0);
   const day = typeof o.day === 'string' && DAY_RE.test(o.day) ? o.day : '';
-  return { level, best, rounds, since, day };
+  return { level, best, rounds, since, day, ...(o.ownRow === true ? { ownRow: true as const } : {}) };
+}
+
+/**
+ * A record of one of the four calm games that read their level one row too low: saved levels 1 and
+ * 2 both played row 1, and level 3 played row 2. Moved down one, the number names the row she was
+ * playing, so she opens what she had. Her rounds stay (they were played on that row) and so does
+ * the best level she reached, which other games of the same skill start from. The mark stops a
+ * second move.
+ */
+function toOwnRow(key: string, rec: SkillRecord): SkillRecord {
+  const kind = kindByKey().get(key);
+  if (!kind || !ROW_FIX_KINDS.includes(kind)) {
+    delete rec.ownRow;
+    return rec;
+  }
+  if (!rec.ownRow) rec.level = Math.max(0, rec.level - 1);
+  rec.ownRow = true;
+  return rec;
 }
 
 function parseChild(v: unknown): Child | null {
@@ -501,7 +526,7 @@ function parseChild(v: unknown): Child | null {
   const skills = obj(o.skills) ?? {};
   for (const [k, s] of Object.entries(skills)) {
     const rec = KEY_RE.test(k) ? parseSkill(s) : null;
-    if (rec) child.skills[k] = rec;
+    if (rec) child.skills[k] = toOwnRow(k, rec);
   }
   return child;
 }
@@ -1492,6 +1517,8 @@ export class Progress {
     if (!rec) {
       const level = this.levelOf(worldId, activityId, kind);
       rec = this.me.skills[key] = { level, best: level, rounds: [], since: 0, day: dayOf(this.now()) };
+      // A record made now names its own row (the calm games that once read one row too low).
+      if (ROW_FIX_KINDS.includes(kind)) rec.ownRow = true;
     }
     return rec;
   }
