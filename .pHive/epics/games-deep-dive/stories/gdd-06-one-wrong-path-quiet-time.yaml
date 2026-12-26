@@ -1,0 +1,179 @@
+id: gdd-06-one-wrong-path-quiet-time
+epic: games-deep-dive
+title: One way of answering a wrong tap; waiting gives nothing
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-05-question-heard
+description: |
+  Two faults in the shared panel, and the Hard button's leak.
+
+  The quiet ring: in the numbers, woods, shore and maker worlds a ring pulses on the right answer after 8 quiet seconds with no wrong try, and a round answered by following it is recorded as right first time.
+
+  Two paths: menorah, dreidel, latkes and the candle step of hanukkah-window answer a wrong tap through an older path: no wait, nothing ever shown, and the level can go up but never down.
+
+  The Hard button does two things (ActivityScene.ts 604 to 613): it sets this game to its top level, and it saves Hard as her mode, so that every game never played opens at its top (progress.ts levelOf, 1435 to 1440; docs/decisions.md line 51). Separately, a level reached in one game opens other games of the same skill at that level (bestInSkill).
+acceptance_criteria:
+- id: AC1
+  text: 'Nothing points at the answer while a child is quiet, in any level that asks a question: the guess sweep''s waiting child passes everywhere but the shown levels of tools/guess/exempt.json, which keep their glow by written decision (the whole browser part runs on this pull request), and its lines leave the known-failures list.'
+- id: AC2
+  text: 'After 12 quiet seconds the question is said again, and once more 20 seconds later; then the guide only bobs. A repeat is held back while her finger is on the screen. It is not a wait: a tap during it counts. Quiet time never changes what is recorded.'
+- id: AC3
+  text: 'menorah, dreidel, latkes and the candle step of hanukkah-window answer a wrong tap through the shared path: the wait, the try-again line and the record (so the level can go down) work as in other games.'
+- id: AC4
+  text: hanukkah-coloring has no right answer; its only change is that a tap outside the picture is not a wrong try.
+- id: AC5
+  text: 'A level set by the Easy or Hard button is not counted by bestInSkill for other games; a level earned by play still is. Everything else in line 51 is unchanged: the band''s level, and Hard as her mode opening new games at the top. A unit test covers a child in band A, B and C, with and without Hard as her mode.'
+- id: AC6
+  text: The table of Play rules that no view reads (src/core/play.ts 40 to 78) says what the game does, or is removed; a unit test ties it to the behaviour.
+- id: AC7
+  text: 'docs/decisions.md: the 12-25 entry (line 164) says the ring "follows the same count"; the story adds that waiting alone shows nothing and that quiet time repeats the question twice. Line 51 gains the button sentence.'
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/scenes/activities/ActivityScene.ts
+    purpose: the quiet ring (974 to 1010; its timer at 1009 and 745), feedback, the older react path, the Easy and Hard buttons (603 to 615)
+  - path: src/core/progress.ts
+    purpose: levelOf (1435 to 1440), bestInSkill, setLevel, setMode
+  - path: src/core/skills.ts
+    purpose: bandLevel (277 to 282)
+  - path: src/core/play.ts
+    purpose: the Play table
+  - path: docs/decisions.md
+    purpose: lines 51 and 164
+files_to_modify:
+- file: src/scenes/activities/ActivityScene.ts
+  change: remove the ring, add the two repeats, retire react
+- file: the four Hanukkah views
+  change: shared path
+- file: src/core/progress.ts
+  change: button-set levels and bestInSkill
+- file: src/core/play.ts
+  change: in line with the game
+games_note: Only the wrong-tap path of these games belongs to this story; their other audit changes belong to story 19.
+games:
+- id: menorah
+  verdict: slow
+  rules: src/core/hanukkah/menorah.ts
+  view: src/scenes/activities/MenorahView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Wrong taps get no wait and nothing is ever pointed at (react path): move menorah, dreidel, latkes and the window''s candle step to the shared wait and show rules'
+  - '[M] The count is said for her and placing stops by itself: in Hard let her say when tonight''s candles are all in, one short or over is a wrong try'
+- id: dreidel
+  verdict: choices
+  rules: src/core/hanukkah/dreidel.ts
+  view: src/scenes/activities/DreidelView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Easy shows two cards and says which to tap: show all four cards, keep the spoken meaning'
+  - '[S] Hold the letter''s name and meaning before the cards take a tap'
+  - '[M] Wrong taps get no wait and no shown answer (react path): move menorah, dreidel, latkes and the window''s candle step to the shared wait and show rules'
+- id: latkes
+  verdict: rework
+  rules: src/core/hanukkah/latkes.ts
+  view: src/scenes/activities/LatkesView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The menu promises counting and no number is ever said: count the latkes aloud as they go in the pan and as they flip'
+  - '[S] Easy glows the next tool at every step: show the glow only after a wrong tap or a wait'
+  - '[M] Wrong taps get no wait and no shown answer: shared wait and show rules (same work as menorah)'
+- id: hanukkah-window
+  verdict: slow
+  rules: src/core/hanukkah/menorah.ts
+  view: src/scenes/activities/maker/HanukkahWindowView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Candle step: wrong taps get no wait and no shown answer; use the shared wait and show rules (same work as menorah)'
+  - '[S] Hold the night''s line and show tonight''s number as dots'
+  - '[S] L2 accepts candles at the left end though the menorah game teaches right to left: accept from the right only, or say so'
+- id: hanukkah-coloring
+  verdict: good
+  rules: src/core/hanukkah/coloring.ts
+  view: src/scenes/activities/HanukkahColoringView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] A tap outside the picture is a wrong try with a soft wrong sound and stops the game counting as clean: say nothing and count nothing'
+design_decisions:
+- decision: The ring follows the count, as line 164 says
+  rationale: The written entry already ties the ring to the count of wrong tries; the code shows it after 8 quiet seconds. Until story 07 moves it to the fourth, the answer is lit on the third wrong try as in 1.1.2.
+- decision: Line 51 stays
+  rationale: Where a new game opens is a written decision; only the button's leak into other games is closed (grill 2, C3).
+risks:
+- severity: medium
+  description: A child who is stuck and silent gets no help until she taps.
+  mitigation: Two repeats of the question; the "say it again" button; story 21 watches for a stuck child on the tablet.
+metric:
+  applies: true
+  name: games_where_waiting_shows_the_answer
+  direction: down
+  unit: known-failures lines of the waiting child
+  baseline: 'set by story 01''s first run (from reading: about 60 games)'
+  baseline_source: the sweep
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: guess sweep, waiting child
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 3
+  relevant_excerpt: After 12 quiet seconds the question is said again, and once more 20 seconds later. Then the guide only bobs.
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 5, The Hard button
+  relevant_excerpt: A level reached by a button no longer counts as reached for other games. Her default mode is untouched (line 51).
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

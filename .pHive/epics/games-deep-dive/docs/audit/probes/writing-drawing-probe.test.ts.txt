@@ -1,0 +1,792 @@
+/**
+ * Throwaway probe for the games-deep-dive audit (family writing-drawing). Not a test of the app:
+ * it feeds the writing judge wrong-but-plausible child drawings and writes the verdicts to
+ * /pantheon/scratch/kids-learning-app/games-deep-dive/writing-drawing-probe.txt.
+ *
+ * Every verdict comes from the game's own classes (TraceShapes, PrintLetters, TraceNumbers,
+ * CursiveJoins, FreeLetters, WarmUpLines, DotToDot ...), with the item under test swapped in, so
+ * Play, Easy and Hard are measured, not re-implemented.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { calmLevel } from '../../src/core/activities/calm/levels';
+import { DotToDot } from '../../src/core/activities/calm/dots';
+import { seededRng, type Outcome } from '../../src/core/activities/rules';
+import { LETTER_AT, NUMBER_AT, SHAPE_AGAIN_AT, SHAPE_AT, glyphStrokes, shapeStrokes, type PathName, type ShapeName } from '../../src/core/activities/writing/geometry';
+import { writingLevel } from '../../src/core/activities/writing/levels';
+import { dist, isClosed, pathLength, pointAt, resample, type Point } from '../../src/core/activities/writing/trace';
+import {
+  CursiveJoins,
+  FreeLetters,
+  LetterPartners,
+  PrintLetters,
+  TraceNumbers,
+  TraceShapes,
+  letterItem,
+  type ItemKind,
+  type LetterSet,
+  type ModelLook,
+  type TraceActivity,
+  type TraceItem,
+} from '../../src/core/activities/writing/tracing';
+import { CursiveWarmUp, WarmUpLines } from '../../src/core/activities/writing/warmup';
+import { GreetingCard, MyName, WriteWords } from '../../src/core/activities/writing/words';
+import type { Mode } from '../../src/core/progress';
+
+const OUT = '/pantheon/scratch/kids-learning-app/games-deep-dive/writing-drawing-probe.txt';
+const MODES: Mode[] = ['easy', 'hard', 'play'];
+const LEVELS = [1, 2, 3] as const;
+const out: string[] = [];
+const say = (s = ''): void => void out.push(s);
+
+// Geometry helpers ---------------------------------------------------------------------------
+
+type Drawing = Point[][];
+const box = (strokes: readonly (readonly Point[])[]) => {
+  const all = strokes.flat();
+  const xs = all.map((p) => p.x);
+  const ys = all.map((p) => p.y);
+  const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return { l, r, t, b, w: r - l, h: b - t, cx: (l + r) / 2, cy: (t + b) / 2, size: Math.max(r - l, b - t) };
+};
+
+/** A closed oval, begun at the point of it nearest `from` (the green dot), going `dir` (1 clockwise on screen, -1 the other way). */
+function oval(cx: number, cy: number, rx: number, ry: number, from: Point, dir: 1 | -1, fromDot = true): Point[] {
+  const n = 72;
+  const ring = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * 2 * Math.PI;
+    return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) };
+  });
+  let k = 0;
+  ring.forEach((p, i) => {
+    if (dist(p, from) < dist(ring[k], from)) k = i;
+  });
+  const line = Array.from({ length: n + 1 }, (_, j) => ring[(((k + dir * j) % n) + n) % n]);
+  // The child puts the finger on the green dot, as told, then goes round.
+  return fromDot && dist(line[0], from) > 10 ? [from, ...line] : line;
+}
+
+/** An oval that fills the model's box (a narrow model still gets a round shape a quarter of its size wide). */
+function ovalOver(model: Drawing, scale: number, dir: 1 | -1, fromDot = true): Drawing {
+  const b = box(model);
+  return [oval(b.cx, b.cy, Math.max(b.w / 2, b.size / 4) * scale, Math.max(b.h / 2, b.size / 4) * scale, model[0][0], dir, fromDot)];
+}
+
+const turnAt = (a: Point, c: Point, b: Point): number => {
+  const [ux, uy, vx, vy] = [c.x - a.x, c.y - a.y, b.x - c.x, b.y - c.y];
+  const d = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+  return d === 0 ? 0 : (Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / d))) * 180) / Math.PI;
+};
+
+/** A stroke without points that repeat the one before (an arc that begins where a line ended). */
+const tidy = (st: readonly Point[]): Point[] => st.filter((p, i) => i === 0 || dist(p, st[i - 1]) > 1);
+
+/** The sharp turns of a tidy stroke (more than 30 degrees at one point): indices, and for a closed stroke the start corner as index 0. */
+function cornersOf(st: readonly Point[]): number[] {
+  const idx: number[] = [];
+  const closed = isClosed(st);
+  if (closed && turnAt(st[st.length - 2], st[0], st[1]) > 30) idx.push(0);
+  for (let i = 1; i < st.length - 1; i++) if (turnAt(st[i - 1], st[i], st[i + 1]) > 30) idx.push(i);
+  return idx;
+}
+
+/** Each corner cut back by `frac` of its shorter side and joined by a smooth curve. A closed stroke starts at its rounded start corner. */
+function rounded(raw: readonly Point[], frac: number, fromDot = false): Point[] {
+  const st = tidy(raw);
+  const corners = new Set(cornersOf(st));
+  if (corners.size === 0) return [...st];
+  const closed = isClosed(st);
+  const bez = (p: Point, c: Point, n: Point): Point[] => {
+    const d = frac * Math.min(dist(p, c), dist(c, n));
+    const a = { x: c.x + ((p.x - c.x) * d) / dist(p, c), y: c.y + ((p.y - c.y) * d) / dist(p, c) };
+    const b = { x: c.x + ((n.x - c.x) * d) / dist(n, c), y: c.y + ((n.y - c.y) * d) / dist(n, c) };
+    return Array.from({ length: 9 }, (_, i) => {
+      const t = i / 8;
+      const u = 1 - t;
+      return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };
+    });
+  };
+  const line: Point[] = [];
+  let tail: Point[] = [];
+  for (let i = 0; i < st.length; i++) {
+    if (i === 0 && closed && corners.has(0)) {
+      const curve = bez(st[st.length - 2], st[0], st[1]);
+      line.push(...curve.slice(4));
+      tail = curve.slice(0, 5);
+    } else if (i === st.length - 1 && closed && corners.has(0)) line.push(...tail);
+    else if (corners.has(i)) line.push(...bez(st[i - 1], st[i], st[i + 1]));
+    else line.push(st[i]);
+  }
+  // Tracing: the child puts the finger on the green dot first.
+  return fromDot && dist(line[0], st[0]) > 10 ? [st[0], ...line] : line;
+}
+
+/** Along the stroke, 80 px on and 40 px back, swinging to each side by `side` px. Starts on the dot, ends at the end. */
+function scribbleAlong(st: readonly Point[], side: number): Point[] {
+  const total = pathLength(st);
+  const line: Point[] = [st[0]];
+  let s = 0;
+  let k = 0;
+  const at = (d: number, off: number): Point => {
+    const p = pointAt(st, Math.max(0, Math.min(total, d)));
+    const a = pointAt(st, Math.max(0, d - 2));
+    const b = pointAt(st, Math.min(total, d + 2));
+    const len = dist(a, b) || 1;
+    return { x: p.x + (-(b.y - a.y) / len) * off, y: p.y + ((b.x - a.x) / len) * off };
+  };
+  while (s < total) {
+    s = Math.min(total, s + 80);
+    line.push(at(s, k++ % 2 === 0 ? side : -side));
+    if (s >= total) break;
+    s -= 40;
+    line.push(at(s, k % 2 === 0 ? side : -side));
+  }
+  line.push(st[st.length - 1]);
+  return line;
+}
+
+/** One line from the green dot, then to and fro across the model's whole box, top to bottom. */
+function scribbleBox(model: Drawing): Drawing {
+  const b = box(model);
+  const half = Math.max(b.w / 2, b.size / 4);
+  const line: Point[] = [model[0][0]];
+  let left = true;
+  for (let y = b.t; y <= b.b + 1; y += 30) {
+    line.push({ x: left ? b.cx - half : b.cx + half, y }, { x: left ? b.cx + half : b.cx - half, y: y + 15 });
+    left = !left;
+  }
+  return [line];
+}
+
+const lineAcross = (model: Drawing): Drawing => {
+  const b = box(model);
+  const half = Math.max(b.w / 2, b.size / 4) + 10;
+  return [resample([{ x: b.cx - half, y: b.cy }, { x: b.cx + half, y: b.cy }], 30)];
+};
+const lineFromDot = (model: Drawing): Drawing => {
+  const b = box(model);
+  const d = model[0][0];
+  const c = dist(d, { x: b.cx, y: b.cy }) < 20 ? { x: b.cx, y: b.b } : { x: b.cx, y: b.cy };
+  return [resample([d, { x: 2 * c.x - d.x, y: 2 * c.y - d.y }], 30)];
+};
+const scaled = (model: Drawing, k: number, about: Point): Drawing => model.map((st) => st.map((p) => ({ x: about.x + (p.x - about.x) * k, y: about.y + (p.y - about.y) * k })));
+const reversedAll = (model: Drawing): Drawing => model.map((st) => [...st].reverse());
+/** The first `share` of a stroke. */
+const partOf = (st: readonly Point[], share: number): Point[] => {
+  const fine = resample(st, 200);
+  return fine.slice(0, Math.max(2, Math.round(200 * share)));
+};
+
+/** Points every 24 px along each stroke, each pushed `lo` to `hi` px in a random direction: a careful but wobbly hand. */
+function jittered(model: Drawing, seed: number, lo: number, hi: number): Drawing {
+  const rng = seededRng(seed);
+  return model.map((st) => {
+    const len = pathLength(st);
+    if (len < 12) return st.map((p) => ({ ...p }));
+    return resample(st, Math.max(2, Math.round(len / 24) + 1)).map((p) => {
+      const a = rng() * 2 * Math.PI;
+      const r = lo + rng() * (hi - lo);
+      return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+    });
+  });
+}
+
+// The models under test ----------------------------------------------------------------------
+
+interface Spec {
+  name: string;
+  /** A real activity of the game at this mode and level, and the item to judge. */
+  make(mode: Mode, level: number, kind: ItemKind): { a: TraceActivity; item: TraceItem };
+  /** Levels at which the game really asks for this item (others are measured anyway and marked). */
+  asked: readonly number[];
+  /** Levels at which the game asks for it with no model. */
+  free: readonly number[];
+}
+
+const shape = (name: ShapeName): Spec => ({
+  name: `shape ${name}`,
+  asked: name === 'circle' || name === 'cross' ? [1, 3] : [2, 3],
+  free: [3],
+  make(mode, level, kind) {
+    const a = new TraceShapes(mode, seededRng(1), level);
+    const at = kind === 'free' ? SHAPE_AGAIN_AT : SHAPE_AT;
+    return { a, item: { label: name, kind, strokes: shapeStrokes(name, at, a.config.size), model: 'solid', at } };
+  },
+});
+
+const letter = (ch: string, set: LetterSet): Spec => ({
+  name: `${set.startsWith('cursive') ? 'cursive' : 'print'} ${ch === ch.toLowerCase() && /[a-z]/.test(ch) ? 'small' : 'capital'} ${ch}`,
+  asked: [1, 2, 3],
+  free: [3],
+  make(mode, level, kind) {
+    const a = new PrintLetters(set, mode, seededRng(1), level);
+    const lined = /[a-z]/.test(ch) || a.style === 'cursive';
+    return { a, item: letterItem(ch, kind, LETTER_AT, a.config.scale, a.config.model as ModelLook, lined, a.style) };
+  },
+});
+
+const numeral = (d: string): Spec => ({
+  name: `numeral ${d}`,
+  asked: '012345'.includes(d) ? [1, 2, 3] : [2, 3],
+  free: [3],
+  make(mode, level, kind) {
+    const a = new TraceNumbers(mode, seededRng(1), level);
+    return { a, item: { label: d, kind, strokes: glyphStrokes(d, NUMBER_AT, a.config.scale), model: a.config.model as ModelLook, at: NUMBER_AT } };
+  },
+});
+
+const joined = (word: string, level: number): Spec => ({
+  name: `joined word ${word}`,
+  asked: [level],
+  free: level === 3 ? [3] : [],
+  make(mode, lvl, kind) {
+    const a = new CursiveJoins(mode, seededRng(1), lvl);
+    return { a, item: letterItem(word, kind, LETTER_AT, a.config.scale, a.config.model as ModelLook, true, 'cursive') };
+  },
+});
+
+function put(a: TraceActivity, item: TraceItem, stroke = 0): void {
+  a.items.splice(0, a.items.length, item);
+  a.round = 0;
+  a.stroke = stroke;
+}
+
+/**
+ * A drawing against a traced item. A drawing with as many lines as the model has strokes is fed
+ * line i for stroke i. A one-line drawing is fed again for every stroke (a child who repeats it).
+ * Returns "k/n" (model strokes that took a line) and the first reason for a refusal.
+ */
+function traceVerdict(spec: Spec, mode: Mode, level: number, draw: Draw): string {
+  const n = spec.make(mode, level, 'trace').item.strokes.length;
+  let okCount = 0;
+  let why = '';
+  for (let i = 0; i < n; i++) {
+    const { a, item } = spec.make(mode, level, 'trace');
+    put(a, item, i);
+    const lines = draw(item.strokes, a.tolerance.corridor, 'trace');
+    const line = lines.length === n ? lines[i] : lines[0];
+    const res: Outcome = a.trace(line);
+    if (res.verdict === 'right') okCount++;
+    else if (!why) why = res.verdict === 'ignored' ? 'ignored' : String(a.why);
+  }
+  return `${okCount}/${n}${why ? ` ${why}` : ''}`;
+}
+
+function freeVerdict(spec: Spec, mode: Mode, level: number, draw: Draw): string {
+  const { a, item } = spec.make(mode, level, 'free');
+  put(a, item);
+  const res = a.write(draw(item.strokes, a.tolerance.corridor, 'free'));
+  return res.verdict === 'right' ? 'ok' : res.verdict === 'ignored' ? 'ignored' : String(a.why);
+}
+
+/** A child's drawing for a model. Traced, the line begins on the green dot; with no model there is no dot to begin on. */
+type Draw = (model: Drawing, corridor: number, kind: ItemKind) => Drawing;
+interface Row {
+  what: string;
+  draw: Draw;
+  /** Only for models where it means something. */
+  when?: (model: Drawing) => boolean;
+}
+
+const hasCorner = (m: Drawing): boolean => m.some((st) => cornersOf(tidy(st)).length > 0);
+const hasClosed = (m: Drawing): boolean => m.some((st) => isClosed(st));
+
+const WRONG: Row[] = [
+  { what: 'oval over the model, with the arrows', draw: (m, _c, k) => ovalOver(m, 1, -1, k === 'trace') },
+  { what: 'oval over the model, against the arrows', draw: (m, _c, k) => ovalOver(m, 1, 1, k === 'trace') },
+  { what: 'oval, 80% of the size, with the arrows', draw: (m, _c, k) => ovalOver(m, 0.8, -1, k === 'trace') },
+  { what: 'oval, 80% of the size, against the arrows', draw: (m, _c, k) => ovalOver(m, 0.8, 1, k === 'trace') },
+  { what: 'corners rounded (cut 1/4 of the side)', draw: (m, _c, k) => m.map((st) => rounded(st, 0.25, k === 'trace')), when: hasCorner },
+  { what: 'corners rounded right off (cut 1/2 of the side)', draw: (m, _c, k) => m.map((st) => rounded(st, 0.5, k === 'trace')), when: hasCorner },
+  { what: 'scribble to and fro along each stroke', draw: (m, c) => m.map((st) => (pathLength(st) < 12 ? st : scribbleAlong(st, c * 0.5))) },
+  { what: 'scribble across the whole box, one line from the dot', draw: (m) => scribbleBox(m) },
+  { what: 'one straight line across the middle', draw: (m) => lineAcross(m) },
+  { what: 'one straight line from the dot through the middle', draw: (m) => lineFromDot(m) },
+  { what: 'right shape, half size, begun on the dot', draw: (m) => scaled(m, 0.5, m[0][0]) },
+  { what: 'right shape, half size, in the middle', draw: (m) => scaled(m, 0.5, { x: box(m).cx, y: box(m).cy }) },
+  { what: 'right shape, every stroke the wrong way round', draw: (m) => reversedAll(m) },
+  { what: 'right shape, strokes in the opposite order', draw: (m) => [...m].reverse(), when: (m) => m.length > 1 },
+  { what: 'mirror image (flipped left to right)', draw: (m) => m.map((st) => st.map((p) => ({ x: 2 * box(m).cx - p.x, y: p.y }))) },
+  { what: 'closed shape left open (3/4 drawn)', draw: (m) => m.map((st) => (isClosed(st) ? partOf(st, 0.75) : st)), when: hasClosed },
+  { what: 'closed shape left open (9/10 drawn)', draw: (m) => m.map((st) => (isClosed(st) ? partOf(st, 0.9) : st)), when: hasClosed },
+];
+
+const SEEDS = 20;
+
+function section(title: string, specs: Spec[], rows: Row[] = WRONG): void {
+  say(`## ${title}`);
+  say();
+  say('Trace cells: strokes of the model that took the line / strokes in the model, then the reason for the first refusal (start, direction, order, off, short).');
+  say('Easy and Hard gave the same verdict at every level in every row (checked below), so they share a column. "free" is the item drawn with no model, scored (Easy/Hard).');
+  say('A level in brackets is one where the game does not ask for this item; its tolerance was measured all the same.');
+  say();
+  say('| model | drawing | L1 easy/hard | L2 easy/hard | L3 easy/hard | Play L1/L2/L3 | free, scored | free, Play |');
+  say('|---|---|---|---|---|---|---|---|');
+  let differ = 0;
+  for (const spec of specs) {
+    const model = spec.make('easy', 2, 'trace').item.strokes;
+    const cell = (level: number, v: string): string => (spec.asked.includes(level) ? v : `(${v})`);
+    for (const row of rows) {
+      if (row.when && !row.when(model)) continue;
+      const scored = LEVELS.map((lv) => {
+        const e = traceVerdict(spec, 'easy', lv, row.draw);
+        const h = traceVerdict(spec, 'hard', lv, row.draw);
+        if (e !== h) differ++;
+        return cell(lv, e === h ? e : `${e} | hard ${h}`);
+      });
+      const play = LEVELS.map((lv) => traceVerdict(spec, 'play', lv, row.draw));
+      const playCell = play.every((p) => p === play[0]) ? play[0] : play.join(' ; ');
+      const fe = freeVerdict(spec, 'easy', 3, row.draw);
+      const fh = freeVerdict(spec, 'hard', 3, row.draw);
+      if (fe !== fh) differ++;
+      const fp = freeVerdict(spec, 'play', 3, row.draw);
+      say(`| ${spec.name} | ${row.what} | ${scored.join(' | ')} | ${playCell} | ${fe} | ${fp} |`);
+    }
+    // The right drawing, by a careful but wobbly hand: how many of SEEDS drawings are taken whole.
+    for (const [lo, hi] of [
+      [0, 0],
+      [10, 15],
+      [20, 25],
+    ] as const) {
+      const whole = (mode: Mode, lv: number): number => {
+        let n = 0;
+        for (let seed = 1; seed <= SEEDS; seed++) {
+          const v = traceVerdict(spec, mode, lv, (m) => (hi === 0 ? m : jittered(m, seed * 7 + lv, lo, hi)));
+          const [k, total] = v.split(' ')[0].split('/').map(Number);
+          if (k === total) n++;
+        }
+        return n;
+      };
+      const free = (mode: Mode): number => {
+        let n = 0;
+        for (let seed = 1; seed <= SEEDS; seed++) if (freeVerdict(spec, mode, 3, (m) => (hi === 0 ? m : jittered(m, seed * 7, lo, hi))) === 'ok') n++;
+        return n;
+      };
+      const what = hi === 0 ? 'RIGHT: the model itself' : `RIGHT: careful but wobbly, points pushed ${lo} to ${hi} px (${SEEDS} tries)`;
+      const scored = LEVELS.map((lv) => {
+        const e = whole('easy', lv);
+        const h = whole('hard', lv);
+        if (e !== h) differ++;
+        return cell(lv, `${e}/${SEEDS} whole`);
+      });
+      say(`| ${spec.name} | ${what} | ${scored.join(' | ')} | ${LEVELS.map((lv) => whole('play', lv)).join(' ; ')} of ${SEEDS} | ${free('easy')}/${SEEDS} ok | ${free('play')}/${SEEDS} ok |`);
+    }
+  }
+  say();
+  say(`Rows where Easy and Hard differed at the same level: ${differ}.`);
+  say();
+}
+
+// Warm-ups -----------------------------------------------------------------------------------
+
+function warmUp(activity: 'warm-up-lines' | 'cursive-warm-up', level: number, name: PathName, mode: Mode): WarmUpLines | null {
+  for (let seed = 1; seed < 400; seed++) {
+    const a = activity === 'cursive-warm-up' ? new CursiveWarmUp(mode, seededRng(seed), level) : new WarmUpLines(mode, seededRng(seed), level);
+    if (a.names[0] === name) return a;
+  }
+  return null;
+}
+
+/** Drag a finger along `line` on the first path; did the flier get home, and how far did it get. */
+function drag(a: WarmUpLines, line: Point[]): string {
+  let res = a.down(line[0]);
+  const first = res.verdict;
+  let home = false;
+  for (const p of line.slice(1)) {
+    res = a.move(p);
+    if (res.verdict === 'right') {
+      home = true;
+      break;
+    }
+  }
+  a.up();
+  return `${home ? 'HOME' : `${Math.round(a.follower.share * 100)}%`}${first === 'wrong' ? ' (start hint)' : ''}`;
+}
+
+function warmUps(): void {
+  say('## Warm-ups (warm-up-lines, cursive-warm-up): does the flier get home?');
+  say();
+  say('HOME = the round is finished by this one drag. A percentage = how far along the path the flier got. Easy, Hard and Play are the same code here; all three were run.');
+  say();
+  say('| game | level | path | exact | wobbly 10-15 px (20) | wobbly 20-25 px (20) | corners cut 1/4 | corners cut 1/2 | straight line start to home | scribble along | scribble across the box | finger starts on the home, drags back to the bug | modes agree |');
+  say('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const activity of ['warm-up-lines', 'cursive-warm-up'] as const)
+    for (const level of LEVELS) {
+      const names = writingLevel(activity, 'easy', level).paths as PathName[];
+      for (const name of names) {
+        const cells = (mode: Mode): string[] => {
+          const get = (): WarmUpLines => warmUp(activity, level, name, mode)!;
+          const path = get().path;
+          const wob = (lo: number, hi: number): string => {
+            let n = 0;
+            for (let seed = 1; seed <= SEEDS; seed++) if (drag(get(), jittered([path], seed * 5, lo, hi)[0]).startsWith('HOME')) n++;
+            return `${n}/${SEEDS}`;
+          };
+          const corner = cornersOf(path).length > 0;
+          return [
+            drag(get(), path),
+            wob(10, 15),
+            wob(20, 25),
+            corner ? drag(get(), rounded(path, 0.25)) : '-',
+            corner ? drag(get(), rounded(path, 0.5)) : '-',
+            drag(get(), resample([path[0], path[path.length - 1]], 40)),
+            drag(get(), scribbleAlong(path, get().config.corridor * 0.5)),
+            drag(get(), scribbleBox([path])[0]),
+            drag(get(), [...resample(path, 80)].reverse()),
+          ];
+        };
+        const e = cells('easy');
+        const same = JSON.stringify(e) === JSON.stringify(cells('hard')) && JSON.stringify(e) === JSON.stringify(cells('play'));
+        say(`| ${activity} | L${level} | ${name} | ${e.join(' | ')} | ${same ? 'yes' : 'NO'} |`);
+      }
+    }
+  say();
+}
+
+// Know-nothing finishing ---------------------------------------------------------------------
+
+/** A 14 px dash far from anything, top left of the panel. */
+const dash = (i = 0): Point[] => [
+  { x: 120 + i, y: 300 },
+  { x: 134 + i, y: 300 },
+];
+/** A scribble in the middle of the page. */
+function mess(): Point[] {
+  return messPoints();
+}
+const messPoints = (): Point[] => Array.from({ length: 30 }, (_, i) => ({ x: 400 + (i % 2) * 260, y: 420 + i * 8 }));
+
+/** Play a whole game feeding the same junk line for every stroke and every free attempt. Returns lines fed, or -1 if stuck after `cap`. */
+function junkToFinish(a: TraceActivity, junk: () => Point[], cap = 200): number {
+  let fed = 0;
+  while (!a.done && fed < cap) {
+    const res = a.item.kind === 'free' ? a.write([junk()]) : a.trace(junk());
+    fed++;
+    if (res.roundDone && !res.done) a.nextItem();
+  }
+  return a.done ? fed : -1;
+}
+
+function knowNothing(): void {
+  say('## Finishing with junk lines');
+  say();
+  say('The same junk line is fed for every stroke and every no-model attempt until the star, over 30 deals of each game. "dash" is a 14 px mark in an empty corner; "mess" is a big zigzag in the middle. A range is fewest to most lines over the deals; "stuck" means 200 lines did not finish it.');
+  say();
+  say('| game | level | Play, dash | Play, mess | Easy, mess | Hard, mess |');
+  say('|---|---|---|---|---|---|');
+  const games: [string, (mode: Mode, seed: number, level: number) => TraceActivity][] = [
+    ['trace-shapes', (m, s, l) => new TraceShapes(m, seededRng(s), l)],
+    ['print-upper-lines', (m, s, l) => new PrintLetters('print-upper-lines', m, seededRng(s), l)],
+    ['print-upper-slants', (m, s, l) => new PrintLetters('print-upper-slants', m, seededRng(s), l)],
+    ['print-upper-curves', (m, s, l) => new PrintLetters('print-upper-curves', m, seededRng(s), l)],
+    ['print-lower-c', (m, s, l) => new PrintLetters('print-lower-c', m, seededRng(s), l)],
+    ['print-lower-down', (m, s, l) => new PrintLetters('print-lower-down', m, seededRng(s), l)],
+    ['print-lower-humps', (m, s, l) => new PrintLetters('print-lower-humps', m, seededRng(s), l)],
+    ['print-lower-rest', (m, s, l) => new PrintLetters('print-lower-rest', m, seededRng(s), l)],
+    ['trace-numbers', (m, s, l) => new TraceNumbers(m, seededRng(s), l)],
+    ['letter-partners', (m, s, l) => new LetterPartners(m, seededRng(s), l)],
+    ['free-letters', (m, s, l) => new FreeLetters(m, seededRng(s), l)],
+    ['cursive-lower-1', (m, s, l) => new PrintLetters('cursive-lower-1', m, seededRng(s), l)],
+    ['cursive-lower-2', (m, s, l) => new PrintLetters('cursive-lower-2', m, seededRng(s), l)],
+    ['cursive-upper', (m, s, l) => new PrintLetters('cursive-upper', m, seededRng(s), l)],
+    ['cursive-joins', (m, s, l) => new CursiveJoins(m, seededRng(s), l)],
+    ['write-words', (m, s, l) => new WriteWords(m, seededRng(s), l)],
+    ['my-name (name "Sam", after the L1 letter pick)', (m, s, l) => {
+      const a = new MyName(m, seededRng(s), l, 'Sam');
+      if (a.finding) a.pick('S');
+      return a;
+    }],
+    ['greeting-card (front and word "love" picked)', (m, _s, l) => {
+      const a = new GreetingCard(m, l, 'Sam');
+      a.pickFront('winter');
+      a.pickWord('love');
+      return a;
+    }],
+  ];
+  for (const [name, make] of games)
+    for (const level of LEVELS) {
+      const range = (mode: Mode, junk: () => Point[]): string => {
+        const ns = Array.from({ length: 30 }, (_, i) => junkToFinish(make(mode, i + 1, level), junk));
+        if (ns.every((n) => n === -1)) return 'stuck';
+        if (ns.some((n) => n === -1)) return `stuck in ${ns.filter((n) => n === -1).length}/30, else ${Math.min(...ns.filter((n) => n > 0))}-${Math.max(...ns)}`;
+        const [lo, hi] = [Math.min(...ns), Math.max(...ns)];
+        return lo === hi ? `${lo}` : `${lo}-${hi}`;
+      };
+      say(`| ${name} | L${level} | ${range('play', () => dash())} | ${range('play', mess)} | ${range('easy', mess)} | ${range('hard', mess)} |`);
+    }
+  say();
+
+  // My name L1: the letter pick.
+  say('### my-name L1: finding the first letter among three');
+  say();
+  for (const mode of MODES) {
+    let total = 0;
+    let worst = 0;
+    const N = 2000;
+    const rng = seededRng(99);
+    let shown = 0;
+    for (let i = 0; i < N; i++) {
+      const a = new MyName(mode, seededRng(i + 1), 1, 'Sam');
+      let taps = 0;
+      let glow = false;
+      while (a.finding) {
+        const pick = glow ? 'S' : a.choices[Math.floor(rng() * a.choices.length)];
+        const res = a.pick(pick);
+        taps++;
+        if (res.hint === 'show') {
+          glow = true;
+          shown++;
+        }
+      }
+      total += taps;
+      worst = Math.max(worst, taps);
+    }
+    say(`- ${mode}: ${new MyName(mode, seededRng(1), 1, 'Sam').choices.length} cards; random taps (a wrong card stays), following the glow once it shows: mean ${(total / N).toFixed(2)} taps, most ${worst}; glow shown in ${shown} of ${N} plays.`);
+  }
+  say();
+
+  // Dot to dot.
+  say('### dot-to-dot');
+  say();
+  say('Which table each level number picks (the view passes the scene level 0, 1, 2 straight in: src/scenes/activities/calm/DotToDotView.ts:29):');
+  for (const sceneLevel of [0, 1, 2]) {
+    const c = calmLevel('dot-to-dot', 'easy', sceneLevel);
+    say(`- scene level ${sceneLevel} (shown to the child as level ${sceneLevel + 1}): target ${c.target} px, rounds ${JSON.stringify(c.rounds)}`);
+  }
+  say(`- the top table (target ${calmLevel('dot-to-dot', 'hard').target} px, rounds ${JSON.stringify(calmLevel('dot-to-dot', 'hard').rounds)}) is picked only by level number 3 or by no level number.`);
+  say();
+  say('| level number passed | dots | taps if every dot is known | random taps on dots not yet joined, taking the glowing dot when it shows: mean | most | wrong taps before the first glow | glows per game (mean) |');
+  say('|---|---|---|---|---|---|---|');
+  for (const lv of [1, 2, 3]) {
+    const N = 500;
+    let total = 0;
+    let worst = 0;
+    let glows = 0;
+    let firstGlow = 0;
+    let dots = '';
+    const rng = seededRng(7 + lv);
+    for (let i = 0; i < N; i++) {
+      const g = new DotToDot('easy', seededRng(i + 1), lv);
+      dots = g.rounds.map((r) => r.dots.length).join(' + ');
+      let taps = 0;
+      let glow = false;
+      let wrongs = 0;
+      let seen = false;
+      while (!g.done) {
+        const r = g.current!;
+        const left = r.dots.length - g.joined;
+        const pick = glow ? g.next : g.joined + Math.floor(rng() * left);
+        const res = g.tap(pick);
+        taps++;
+        glow = false;
+        if (res.verdict === 'wrong') {
+          wrongs++;
+          if (res.hint === 'show') {
+            glow = true;
+            glows++;
+            if (!seen) {
+              seen = true;
+              firstGlow += wrongs;
+            }
+          }
+        }
+        if (res.roundDone && !res.done) g.nextRound();
+      }
+      total += taps;
+      worst = Math.max(worst, taps);
+    }
+    const known = dots.split(' + ').reduce((n, d) => n + Number(d), 0);
+    say(`| ${lv} | ${dots} | ${known} | ${(total / N).toFixed(1)} | ${worst} | ${(firstGlow / N).toFixed(1)} | ${(glows / N).toFixed(1)} |`);
+  }
+  say();
+  {
+    // Does the count of wrong tries start again at each dot?
+    const g = new DotToDot('easy', seededRng(1), 1);
+    const far = (): number => g.current!.dots.length - 1;
+    const hints = [g.tap(far()).hint, g.tap(far()).hint, g.tap(far()).hint];
+    g.tap(g.next);
+    const after = g.tap(far()).hint;
+    say(`Three wrong taps on dot 1 give hints ${hints.join(', ')}; after dot 1 is then joined, the very next wrong tap gives "${after}" (the count of wrong tries is kept for the whole picture, not per dot).`);
+    const same = new DotToDot('easy', seededRng(1), 1);
+    let t = 0;
+    for (; t < 60 && !same.done; t++) same.tap(0);
+    say(`Tapping dot 1 sixty times: joined ${same.joined} of ${same.current!.dots.length}, done ${same.done}.`);
+  }
+  say();
+}
+
+// What a judge of corners would need to know ----------------------------------------------------
+
+function modelFacts(): void {
+  say('## The models: sharp turns, closed strokes');
+  say();
+  say('A sharp turn is more than 30 degrees at one point of a stroke (a turn near 180 is the pen going back over its own line, not a corner to look at). A closed stroke ends where it began. "Where two strokes meet" counts stroke ends that touch: corners a one-stroke check cannot see. Sizes at level 2.');
+  say();
+  say('| model | strokes | sharp turns inside each stroke (angle turned) | closed strokes | corners made where two strokes meet | box at L2 (px) |');
+  say('|---|---|---|---|---|---|');
+  const specs: Spec[] = [
+    ...(['circle', 'cross', 'square', 'triangle'] as const).map(shape),
+    ...'LTIEFH'.split('').map((c) => letter(c, 'print-upper-lines')),
+    ...'AKMNVWXYZ'.split('').map((c) => letter(c, 'print-upper-slants')),
+    ...'BCDGJOPQRSU'.split('').map((c) => letter(c, 'print-upper-curves')),
+    ...'0123456789'.split('').map(numeral),
+    ...'cadgoq'.split('').map((c) => letter(c, 'print-lower-c')),
+    ...'litjuykf'.split('').map((c) => letter(c, 'print-lower-down')),
+    ...'hnmrbp'.split('').map((c) => letter(c, 'print-lower-humps')),
+    ...'esvwxz'.split('').map((c) => letter(c, 'print-lower-rest')),
+    ...'ituwelbhfkrsjp'.split('').map((c) => letter(c, 'cursive-lower-1')),
+    ...'acdgoqmnvxyz'.split('').map((c) => letter(c, 'cursive-lower-2')),
+    ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c) => letter(c, 'cursive-upper')),
+    ...['in', 'it', 'on', 'ow', 'we', 'the', 'and', 'cat', 'sun', 'win'].map((w) => joined(w, 2)),
+  ];
+  for (const spec of specs) {
+    const m = spec.make('easy', 2, 'trace').item.strokes.map(tidy);
+    const turns = m.map((st) => {
+      const idx = cornersOf(st);
+      return idx.length === 0 ? '0' : `${idx.length} (${idx.map((i) => Math.round(i === 0 ? turnAt(st[st.length - 2], st[0], st[1]) : turnAt(st[i - 1], st[i], st[i + 1]))).join(', ')})`;
+    });
+    const closed = m.map((st, i) => (isClosed(st) ? `stroke ${i + 1}` : '')).filter(Boolean);
+    // Ends of different strokes that touch (within 6 px): a corner or a T made by two strokes.
+    let meets = 0;
+    for (let i = 0; i < m.length; i++)
+      for (let j = i + 1; j < m.length; j++)
+        for (const p of [m[i][0], m[i][m[i].length - 1]]) for (const q of [m[j][0], m[j][m[j].length - 1]]) if (dist(p, q) <= 6) meets++;
+    const b = box(m);
+    say(`| ${spec.name} | ${m.length} | ${turns.join(' ; ')} | ${closed.join(', ') || 'none'} | ${meets} | ${Math.round(b.w)} x ${Math.round(b.h)} |`);
+  }
+  say();
+  say('Warm-up paths (the same count):');
+  say();
+  say('| game | level | path | sharp turns (angle turned) |');
+  say('|---|---|---|---|');
+  for (const activity of ['warm-up-lines', 'cursive-warm-up'] as const)
+    for (const level of LEVELS)
+      for (const name of writingLevel(activity, 'easy', level).paths as PathName[]) {
+        const st = tidy(warmUp(activity, level, name, 'easy')!.path);
+        const idx = cornersOf(st);
+        say(`| ${activity} | L${level} | ${name} | ${idx.length === 0 ? '0' : `${idx.length} (${idx.map((i) => Math.round(turnAt(st[i - 1], st[i], st[i + 1]))).join(', ')})`} |`);
+      }
+  say();
+}
+
+/** What the child is told and shown, try by try. */
+function hintLadder(): void {
+  say('## The help ladder, try by try');
+  say();
+  const wrongLine = (a: TraceActivity): Point[] => a.due!.map((p) => ({ x: p.x + 300, y: p.y }));
+  {
+    const a = new PrintLetters('print-upper-lines', 'easy', seededRng(1), 1);
+    put(a, letterItem('E', 'trace', LETTER_AT, a.config.scale, 'solid', false));
+    const seq: string[] = [];
+    const feed = (line: Point[], label: string): void => {
+      const r = a.trace(line);
+      seq.push(`${label}: ${r.verdict}${r.verdict === 'wrong' ? ` (${a.why}, help "${r.hint}")` : ''}`);
+    };
+    feed(wrongLine(a), 'stroke 1, line far away');
+    feed(wrongLine(a), 'stroke 1, again');
+    feed(wrongLine(a), 'stroke 1, a third time');
+    feed(a.due!, 'stroke 1, right');
+    feed(wrongLine(a), 'stroke 2, line far away');
+    feed([...a.due!].reverse(), 'stroke 2, backwards');
+    say(`- Traced capital E (4 strokes), Easy L1: ${seq.join('; ')}. The count of wrong tries runs for the whole letter, not for each stroke.`);
+  }
+  for (const [name, make] of [
+    ['free-letters L2 (tries 3)', (): TraceActivity => new FreeLetters('easy', seededRng(1), 2)],
+    ['print-upper-lines L3, the no-model turn', (): TraceActivity => {
+      const a = new PrintLetters('print-upper-lines', 'hard', seededRng(1), 3);
+      put(a, letterItem('E', 'free', LETTER_AT, a.config.scale, 'dotted', false));
+      return a;
+    }],
+    ['trace-shapes L3, "draw it again"', (): TraceActivity => {
+      const a = new TraceShapes('hard', seededRng(1), 3);
+      put(a, { label: 'triangle', kind: 'free', strokes: shapeStrokes('triangle', SHAPE_AGAIN_AT, a.config.size), model: 'solid', at: SHAPE_AGAIN_AT });
+      return a;
+    }],
+  ] as const) {
+    const a = make();
+    const seq: string[] = [];
+    for (let i = 1; i <= 5 && !a.done; i++) {
+      const before = a.round;
+      const r = a.write([mess()]);
+      seq.push(`try ${i}: ${r.verdict}${r.verdict === 'wrong' ? ` (${a.why}, help "${r.hint}")` : a.modelled ? ' (counted after the model drew itself)' : ''}`);
+      if (r.roundDone || a.round !== before) break;
+    }
+    say(`- ${name}, a scribble each time: ${seq.join('; ')}.`);
+  }
+  say();
+}
+
+/** How rounded can a cornered shape get before it is refused? */
+function roundingSweep(): void {
+  say('## How much rounding is taken (single-stroke cornered models)');
+  say();
+  say('The corner cut as a share of the shorter side: 0 = sharp, 0.5 = the sides are all curve. Trace cells k/n as above; free is the no-model verdict.');
+  say();
+  say('| model | cut | L1 | L2 | L3 | free |');
+  say('|---|---|---|---|---|---|');
+  const specs = [shape('square'), shape('triangle'), letter('L', 'print-upper-lines'), letter('V', 'print-upper-slants'), letter('M', 'print-upper-slants'), letter('Z', 'print-upper-slants'), numeral('7'), numeral('1')];
+  for (const spec of specs)
+    for (const cut of [0.1, 0.25, 0.4, 0.5]) {
+      const draw: Draw = (m, _c, k) => m.map((st) => rounded(st, cut, k === 'trace'));
+      say(`| ${spec.name} | ${cut} | ${LEVELS.map((lv) => traceVerdict(spec, 'easy', lv, draw)).join(' | ')} | ${freeVerdict(spec, 'easy', 3, draw)} |`);
+    }
+  say();
+  say('### A circle where the triangle or the square is asked for (the founder\'s example)');
+  say();
+  say('A true circle centred where the shape\'s own inner circle is (the biggest circle that fits inside it). Size 1 just touches every side from inside; bigger sizes bulge out past the sides and cut the corners off. Traced, the finger starts on the green dot and then goes round, with / against the arrows. With no model the circle alone is drawn.');
+  say();
+  say('| model | circle size | L1 trace | L2 trace | L3 trace | L3 no model | Play, any level |');
+  say('|---|---|---|---|---|---|---|');
+  for (const name of ['triangle', 'square'] as const)
+    for (const r of [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.7]) {
+      const spec = shape(name);
+      const circ = (dir: 1 | -1): Draw => (m, _c, k) => {
+        const b = box(m);
+        // Triangle (0,-h) (-h,0.8h) (h,0.8h): inner circle 2*area/perimeter, sitting on the bottom side. Square: half its side.
+        const h = b.w / 2;
+        const inner = name === 'triangle' ? (2 * (h * 1.8 * h)) / (2 * h + 2 * Math.hypot(h, 1.8 * h)) : h;
+        const c = name === 'triangle' ? { x: b.cx, y: b.b - inner } : { x: b.cx, y: b.cy };
+        return [oval(c.x, c.y, inner * r, inner * r, m[0][0], dir, k === 'trace')];
+      };
+      const both = (f: (d: Draw) => string): string => `${f(circ(-1))} / ${f(circ(1))}`;
+      const playAll = LEVELS.map((lv) => both((d) => traceVerdict(spec, 'play', lv, d)));
+      say(`| shape ${name} | ${r} | (${both((d) => traceVerdict(spec, 'easy', 1, d))}) | ${both((d) => traceVerdict(spec, 'easy', 2, d))} | ${both((d) => traceVerdict(spec, 'hard', 3, d))} | ${freeVerdict(spec, 'hard', 3, circ(-1))} | ${playAll.every((x) => x === playAll[0]) ? playAll[0] : playAll.join(' ; ')} |`);
+    }
+  say();
+  say('### One clean shape drawn where another is asked for, no model (trace-shapes L3 "draw it again")');
+  say();
+  say('| asked | drawn | verdict |');
+  say('|---|---|---|');
+  const names = ['circle', 'cross', 'square', 'triangle'] as const;
+  for (const asked of names)
+    for (const drawn of names) {
+      const spec = shape(asked);
+      const v = freeVerdict(spec, 'hard', 3, () => shapeStrokes(drawn, SHAPE_AGAIN_AT, 280));
+      say(`| ${asked} | ${drawn} | ${v} |`);
+    }
+  say();
+}
+
+describe('writing-drawing probe (audit, throwaway)', () => {
+  it('measures the judge and writes the numbers', () => {
+    say('# writing-drawing probe');
+    say();
+    say('Written by tests/unit/zz-writing-drawing-probe.test.ts (a throwaway). Every verdict is what the game\'s own rules returned.');
+    say();
+    section('Shapes (trace-shapes)', (['circle', 'cross', 'square', 'triangle'] as const).map(shape));
+    section('Capitals with corners (print-upper-lines: E, L; print-upper-slants: A, M, V, Z)', [letter('A', 'print-upper-slants'), letter('E', 'print-upper-lines'), letter('L', 'print-upper-lines'), letter('M', 'print-upper-slants'), letter('V', 'print-upper-slants'), letter('Z', 'print-upper-slants')]);
+    section('Round capitals (print-upper-curves: C, O, S)', [letter('C', 'print-upper-curves'), letter('O', 'print-upper-curves'), letter('S', 'print-upper-curves')]);
+    section('Numerals (trace-numbers: 1, 4, 7, 8)', ['1', '4', '7', '8'].map(numeral));
+    const few: Row[] = WRONG.filter((r) => ['oval over the model, with the arrows', 'scribble to and fro along each stroke', 'scribble across the whole box, one line from the dot', 'one straight line from the dot through the middle', 'right shape, half size, begun on the dot', 'right shape, every stroke the wrong way round', 'corners rounded (cut 1/4 of the side)'].includes(r.what));
+    section('Small print letters, a sample (o, a, n, v, z, i)', [letter('o', 'print-lower-c'), letter('a', 'print-lower-c'), letter('n', 'print-lower-humps'), letter('v', 'print-lower-rest'), letter('z', 'print-lower-rest'), letter('i', 'print-lower-down')], few);
+    section('Cursive, a sample (small l, e, a, m; capitals B, S; joined in, on, the)', [letter('l', 'cursive-lower-1'), letter('e', 'cursive-lower-1'), letter('a', 'cursive-lower-2'), letter('m', 'cursive-lower-2'), letter('B', 'cursive-upper'), letter('S', 'cursive-upper'), joined('in', 1), joined('on', 2), joined('the', 3)], few.filter((r) => !r.what.startsWith('corners')));
+    hintLadder();
+    roundingSweep();
+    warmUps();
+    knowNothing();
+    modelFacts();
+    mkdirSync('/pantheon/scratch/kids-learning-app/games-deep-dive', { recursive: true });
+    writeFileSync(OUT, out.join('\n') + '\n');
+    expect(out.length).toBeGreaterThan(50);
+  }, 240_000);
+});

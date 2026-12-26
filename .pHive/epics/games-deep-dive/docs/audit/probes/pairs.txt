@@ -1,0 +1,38 @@
+
+bar 4 of the last 5
+  pair, knows it 0.8 a question (0.64 a pair): within 10 74.7%, 15 89.6%, 24 97.9%
+  pair, knows it 0.9 a question (0.81 a pair): within 10 96.4%, 15 99.5%, 24 100.0%
+  pair, blind (0.25 a pair): within 10 5.7%, 15 9.6%, 24 16.3%
+  one question, knows it (0.8): within 10 95.8%, 15 99.4%, 24 100.0%
+  one question of three, blind (0.333): within 10 14.5%, 15 23.5%, 24 37.3%
+
+bar 5 of the last 6
+  pair, knows it 0.8 a question (0.64 a pair): within 10 53.7%, 15 73.9%, 24 90.5%
+  pair, knows it 0.9 a question (0.81 a pair): within 10 87.8%, 15 97.4%, 24 99.8%
+  pair, blind (0.25 a pair): within 10 1.5%, 15 2.8%, 24 5.1%
+  one question, knows it (0.8): within 10 86.3%, 15 96.8%, 24 99.8%
+  one question of three, blind (0.333): within 10 5.2%, 15 9.3%, 24 16.2%
+
+bar 3 of the last 4
+  pair, knows it 0.8 a question (0.64 a pair): within 10 91.7%, 15 98.1%, 24 99.9%
+  pair, knows it 0.9 a question (0.81 a pair): within 10 99.4%, 15 100.0%, 24 100.0%
+  pair, blind (0.25 a pair): within 10 19.3%, 15 29.6%, 24 44.8%
+  one question, knows it (0.8): within 10 99.3%, 15 100.0%, 24 100.0%
+  one question of three, blind (0.333): within 10 36.4%, 15 51.9%, 24 70.9%
+
+puzzle round: first when wrong tries <= pieces/4 (at least 1); bar 4 of 5; one round a sitting
+  4 pieces, allow 1, piece right 0.9: round first 94.8%; up within 10 rounds 100.0%, within 24 100.0%
+  4 pieces, allow 1, piece right 0.8: round first 81.9%; up within 10 rounds 97.0%, within 24 100.0%
+  4 pieces, allow 1, piece right 0.5: round first 31.3%; up within 10 rounds 11.9%, within 24 31.4%
+  6 pieces, allow 1, piece right 0.9: round first 88.6%; up within 10 rounds 99.4%, within 24 100.0%
+  6 pieces, allow 1, piece right 0.8: round first 65.5%; up within 10 rounds 77.5%, within 24 98.5%
+  6 pieces, allow 1, piece right 0.5: round first 10.9%; up within 10 rounds 0.3%, within 24 0.9%
+  9 pieces, allow 2, piece right 0.9: round first 94.7%; up within 10 rounds 100.0%, within 24 100.0%
+  9 pieces, allow 2, piece right 0.8: round first 73.8%; up within 10 rounds 89.9%, within 24 99.8%
+  9 pieces, allow 2, piece right 0.5: round first 9.0%; up within 10 rounds 0.1%, within 24 0.4%
+  12 pieces, allow 3, piece right 0.9: round first 97.4%; up within 10 rounds 100.0%, within 24 100.0%
+  12 pieces, allow 3, piece right 0.8: round first 79.5%; up within 10 rounds 95.4%, within 24 100.0%
+  12 pieces, allow 3, piece right 0.5: round first 7.3%; up within 10 rounds 0.1%, within 24 0.2%
+  16 pieces, allow 4, piece right 0.9: round first 98.3%; up within 10 rounds 100.0%, within 24 100.0%
+  16 pieces, allow 4, piece right 0.8: round first 79.8%; up within 10 rounds 95.6%, within 24 100.0%
+  16 pieces, allow 4, piece right 0.5: round first 3.8%; up within 10 rounds 0.0%, within 24 0.0%

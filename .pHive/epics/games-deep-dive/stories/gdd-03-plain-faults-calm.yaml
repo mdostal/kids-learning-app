@@ -1,0 +1,191 @@
+id: gdd-03-plain-faults-calm
+epic: games-deep-dive
+title: 'Plain faults: calm games and puzzles'
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-00-room
+description: |
+  Faults the audit found that need no new rule. They can ship as a small fix release.
+
+  1. The level is read off by one in calm-maze, memory, calm-coloring and dot-to-dot: level 2 repeats level 1 and the hardest level is never played.
+  2. Every piece is recorded as a finished round in pattern-quilt, jigsaw, calm-maze, calm-coloring and decorate, so one sitting can jump levels. After this story one sitting of these games is one recorded round (a "puzzle round"; story 10 keeps today's bar of 4 of 5 for them).
+  3. my-room: her room is overwritten after she moves up.
+
+  The recording changed here still lives in the scene; story 01 moves it into the sitting book as it then is.
+acceptance_criteria:
+- id: AC1
+  text: 'In calm-maze, memory, calm-coloring and dot-to-dot each saved level opens its own row of the level table: a unit test per game sets each level and checks the row used, and the hardest row is reachable.'
+- id: AC2
+  text: 'In pattern-quilt, jigsaw, calm-maze, calm-coloring and decorate one sitting writes one recorded round: a unit test plays a whole sitting and counts the entries added to the skill record.'
+- id: AC3
+  text: 'What that one round writes is stated and tested: "first" when the wrong tries are at most a quarter of the pieces (at least 1), "glow" when more than half, else "hint". Today the worst piece decides (ActivityScene.ts 1146 to 1149). With this rule a child who places a piece right 8 times in 10 moves up within 10 sittings in 78 to 97 runs of 100 by the size of the puzzle, and one right half the time in 12 or fewer (docs/audit/probes/pairs.txt); the story repeats that arithmetic for each game''s real piece counts and may tune the quarter. A level with no wrong try at all writes "first".'
+- id: AC4
+  text: 'A child who was at level 2 or 3 in the four off-by-one games keeps the content she was playing: the story states, per game, which row she now opens and why.'
+- id: AC5
+  text: 'my-room: what she placed is still there after a level change; a unit test moves the level up and reads the room back.'
+- id: AC6
+  text: The fixes are covered by tests that fail on the code before the fix (shown in the pull request).
+- id: AC7
+  text: No change to how any game looks or sounds beyond these faults; motion sweep clean. decorate is a shared-view game of its own (DecorateView); the story replays it at each level.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/progress.ts
+    purpose: setLevel, the level a game opens at (lines near 1435 and 1500)
+  - path: src/core/skills.ts
+    purpose: 'the skill record: values first, hint, glow; KEEP_ROUNDS 10; up and down rules at 294 to 300'
+  - path: .pHive/epics/games-deep-dive/docs/audit/calm-make-sort.md
+    purpose: the audit of each of these games, with file and line for each fault
+  - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.md
+    purpose: dot-to-dot
+files_to_modify:
+- file: the rules and view files named in the games list below
+  change: level lookup and round recording
+- file: tests/unit
+  change: one test per fault
+games_note: Only the level and recording faults named above belong to this story; the other changes of these games belong to stories 17 and 18.
+games:
+- id: calm-maze
+  verdict: choices
+  rules: src/core/activities/calm/trace.ts
+  view: src/scenes/activities/calm/MazeTraceView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Pass s.level + 1 at MazeTraceView.ts:37 so the generated mazes with real turnings are played (measured: the hardest row never is)'
+  - '[S] Give each first-row maze one short dead end; the mazes a child can reach are corridors with no wrong turn'
+  - '[S] Count a finished maze as the round, not each square (measured: 8 clean squares move a child two levels)'
+- id: memory
+  verdict: judge
+  rules: src/core/activities/calm/memory.ts
+  view: src/scenes/activities/calm/MemoryView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Count a miss as a wrong try only when the first card''s partner had already been seen (measured: a perfect-memory player has 37% of pairs scored as misses)'
+  - '[S] Pass s.level + 1 at MemoryView.ts:30 so the levels are 6, 12, 16 cards (measured: now 6, 6, 12)'
+- id: calm-coloring
+  verdict: good
+  rules: src/core/activities/calm/coloring.ts
+  view: src/scenes/activities/calm/CalmColoringView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Pass s.level + 1 at CalmColoringView.ts:29 so the 6 hardest pages can be reached (measured: levels 1 and 2 show the same pages, level 3 pages never show)'
+- id: dot-to-dot
+  verdict: choices
+  rules: src/core/activities/calm/dots.ts
+  view: src/scenes/activities/calm/DotToDotView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Level is off by one (view passes 0, 1, 2 to a loader that counts from 1): levels play 10, 10, 20 dots and the top row (count by twos, a to z) is never reached. Pass level + 1 and test that the top row is reachable'
+  - '[S] Wrong tries are counted for the whole picture: after three, every wrong tap lights the next dot (38 random taps finish 20 dots). Count them for each dot'
+  - '[M] The hint never says the number: say ''You joined three. What comes after three?'' before any dot is lit'
+- id: pattern-quilt
+  verdict: judge
+  rules: src/core/activities/maker/quilt.ts
+  view: src/scenes/activities/maker/QuiltView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Count a finished quilt as the round (measured: 8 squares of a free quilt jump a child from level 1 to level 3, past the only level that asks anything)'
+  - '[M] At level 3 have her paint one side to match the other, judged; now the game paints the mirror square itself and nothing can be wrong'
+- id: jigsaw
+  verdict: good
+  rules: src/core/activities/calm/jigsaw.ts
+  view: src/scenes/activities/calm/JigsawView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Count a finished puzzle as the round, not each piece (measured: 8 clean pieces lead to the 16-piece puzzle with no outline)'
+- id: decorate
+  verdict: slow
+  rules: src/core/activities/decorate.ts
+  view: src/scenes/activities/DecorateView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Ask each ornament with hear; in Hard the colour is only spoken and only the first ask is held'
+  - '[S] Add a middle step: 3 ornaments by name with no coloured ring, before 5 (measured: Hard comes after 4 clean ornaments)'
+- id: my-room
+  verdict: judge
+  rules: src/core/activities/maker/room.ts
+  view: src/scenes/activities/maker/MyRoomView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Load the saved room at every level; now levels 2 and 3 start from the bare bed and done saves over the room she made (measured: four free visits reach level 2)'
+  - '[S] Accept a rug that overlaps the bed for ''under the bed'' (measured: refused; only 11% of the room counts as right)'
+  - '[S] Do not let free visits move the level; move it on directions followed'
+design_decisions:
+- decision: One owner per fault
+  rationale: These faults appear in the family audits too; this story owns them and the family stories skip them.
+risks:
+- severity: low
+  description: A child already at the top saved level of an off-by-one game now meets a harder row.
+  mitigation: State per game what she opens; where the jump is large, map the saved number once.
+metric:
+  applies: true
+  name: levels_never_played
+  direction: down
+  unit: level rows
+  baseline: 4
+  baseline_source: from reading the code (audit)
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: the four unit tests on level rows
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 7 Stories, slice A
+  relevant_excerpt: Levels that were skipped are played; a sound-bench sitting ends; hints stop pointing the wrong way.
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

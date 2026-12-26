@@ -1,0 +1,132 @@
+id: gdd-02-scribble-sweep
+epic: games-deep-dive
+title: The scribble sweep
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-01-sitting-book-and-guess-sweep
+description: |
+  Nothing visible changes. The drawing judge's faults become failing checks.
+
+  Found by the audit: a true circle 1.2 to 1.4 times the triangle's inner circle is accepted as the triangle at L2 and L3 of trace-shapes; a to-and-fro scribble along the grey line passes for every model; an oval passes as V and v, a closed O as C, a blind zigzag as S, z, e and m; with no model a circle and a square are the same. Careful children are not refused at 10 to 15 px of wobble; some are at 20 to 25.
+
+  The judge is not changed here, and this story sets no thresholds. Story 11 tunes the corner rule against these two lists.
+acceptance_criteria:
+- id: AC1
+  text: npm run scribble:sweep runs two lists against every model in every tracing and writing game, at each level's size, with no browser.
+- id: AC2
+  text: 'The pass list (must pass): each model drawn as a child draws it: the stroke resampled every 24 px, moved by a slow wobble of up to 15 px (wavelength 80 to 160 px) and a jitter of 3 px, 20 seeded tries; the same at 0.9 and 1.1 times the size; each stroke a little short and a little long, as the bands allow today. A wobble of 20 and 25 px is run and reported, not required.'
+- id: AC3
+  text: 'The fail list (must not pass): a clean circle and a wobbly circle (the same wobble) on the triangle and on the square at 0.8, 1.0, 1.2, 1.4 and 1.7 times the inner circle; each cornered shape with corners rounded by a quarter and by half of the side; the to-and-fro scribble along the line; an oval on V and v; a closed O on C; a blind zigzag on S, z, e and m; three scribbles for a letter with no model; a 12 px mark anywhere, in Play.'
+- id: AC4
+  text: For the triangle as first drawn (L2 of trace-shapes) the report gives the roundest corner that still passes today, as a share of the side.
+- id: AC5
+  text: tools/scribble/known-failures.json lists today's failures, exact as in the guess sweep. Its counts are the baselines of stories 11 and 12.
+- id: AC6
+  text: A report table lists, per model, its marked sharp turns and their angles (from the model's own points; method in docs/audit/probes/turns.mjs). Turns of 90 to 153 degrees are corners in print; 174 to 180 is the pen going back; cursive turns of 158 to 169 are named and counted.
+- id: AC7
+  text: docs/dev.md has "The scribble sweep".
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/activities/writing/trace.ts
+    purpose: a drawn line is {x, y} points with no time (22 to 27); the band check (220 to 248); the no-model judge freeMatch (329 to 335)
+  - path: src/core/activities/writing/tracing.ts
+    purpose: Play accepts any 12 px line (103); the rule class keeps the index of the stroke due, not the lines drawn (98 to 113)
+  - path: src/core/activities/writing/geometry.ts
+    purpose: model points; the square and the triangle are 5 and 4 points (126 to 129)
+  - path: content/writing/levels.json
+    purpose: 'sizes and bands per level: bands 34 to 50 px, letters 112 to 350 px tall'
+  - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.md
+    purpose: the measured tables
+  - path: .pHive/epics/games-deep-dive/docs/audit/probe-circle-on-triangle.txt
+    purpose: the circle probe
+  - path: .pHive/epics/games-deep-dive/docs/audit/probes/writing-drawing-probe.test.ts.txt
+    purpose: the probe used in the audit
+  - path: .pHive/epics/games-deep-dive/docs/audit/probes/turns.mjs
+    purpose: the turn at every corner of every model
+files_to_modify:
+- file: tools/scribble/
+  change: sweep, lists, known-failures.json
+- file: package.json
+  change: scribble:sweep
+- file: docs/dev.md
+  change: the scribble sweep
+design_decisions:
+- decision: The lists hold a child's line
+  rationale: A model of four points pushed point by point is still sharp and straight; the lists use a resampled line with a slow wobble, and a wobbly circle (grill 2, H6).
+risks:
+- severity: medium
+  description: The lists are too kind or too harsh a picture of a real small child's line.
+  mitigation: One file with a reason per entry, so story 21's tablet look can add to it.
+metric:
+  applies: true
+  name: scribble_sweep_known_failures
+  direction: down
+  unit: lines
+  baseline: set by this story's first run
+  baseline_source: the sweep
+  target: 0
+  window: the epic
+  source:
+    kind: manual
+    ref: tools/scribble/known-failures.json
+  verify_at: gdd-21-proof-review-page
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 6, The two lists
+  relevant_excerpt: 'Pass: each model drawn with a slow wobble of up to 15 px and a jitter of 3 px ... Fail: a clean and a wobbly circle on each cornered shape'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

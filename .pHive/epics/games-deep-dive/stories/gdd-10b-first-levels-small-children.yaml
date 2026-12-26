@@ -1,0 +1,369 @@
+id: gdd-10b-first-levels-small-children
+epic: games-deep-dive
+title: A first level a small child can do
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-10-moving-up
+description: |
+  Founder: his daughter "wants to play a lot of them but there are some that are tough."
+
+  The audit marked 26 games too hard at their first level for a child of 3 or 4:
+  - needs reading: sentence-builder, sight-pop, spelling-bee, word-family, missing-letter, letter-wheel;
+  - bare numerals or adding: skip-count (by tens to 100), missing-number, order-numbers, shop-change;
+  - sounds with no picture help: first-sound, first-sound-hunt, letter-leaves, letter-sounds, sound-bee, syllable-clap;
+  - fine control: the four cursive games, free-letters, coloring, big-blocks;
+  - other: rhythm, look-find, kwanzaa-table (its only level with a right answer asks for seven Swahili names).
+
+  "A small child" is a child in band A on Easy, which is what a new child is; the game stores a band and a mode, not an age. A first level is the first row of a game's table.
+
+  A first level passes when all eight hold: (1) no reading is needed; (2) one thing is asked at a time; (3) numbers are 5 or less and can be counted on screen; (4) a sound question has picture help; (5) what she must touch is at least 96 px, band A's touch size; (6) the question is said in eight words or fewer; (7) the line or drop her hand must make is as wide as the widest band the game has; (8) nothing has to be done on a beat or inside a time limit.
+
+  No game is closed. A game that cannot meet the eight points keeps opening exactly as it does today, for every child, and its card carries a "for older children" mark: a picture mark and a spoken line.
+acceptance_criteria:
+- id: AC1
+  text: A checklist file (.pHive/epics/games-deep-dive/docs/verify/first-levels.md) (started by story 07) has one block per game below with the eight points, each marked by play on the Vercel preview at the first level, with what was seen and heard.
+- id: AC2
+  text: 'Each of the 26 games either passes all eight points at its first level, or its card carries the "for older children" mark (a picture mark, and a line in the recorded voice). A marked game opens exactly as it does today for a child on Easy in band A: a browser test opens each of the 26 that way. The story states which games took which way, and why, and that list is a question for the founder on the review page (question 8).'
+- id: AC3
+  text: 'New first rows: skip-count, missing-number, order-numbers and shop-change get a row in front with dots beside the numerals, drawn by code. First sounds get picture help at the first level. kwanzaa-table gets a naming level between L2 and L3, before it asks for seven names; L1 and L2 stay free (line 38). The cursive games, free-letters, coloring and big-blocks are judged on point 7, rhythm on point 8. Other games as the checklist requires.'
+- id: AC4
+  text: Where a row is added in front of a level table or inside it, a saved level at or above the new row moves up by one in this story, and a mark saved per game stops it happening twice. A unit test loads a save made by 1.1.2 and one made after story 09, and reads each level back.
+- id: AC5
+  text: Every new first row obeys Rule 4 (at most 1 in 3, or a named doing level) and has a how-to sample.
+- id: AC6
+  text: No new painted picture is made. A first level that needs one is listed, the game carries the mark for now, and a backlog entry is written.
+- id: AC7
+  text: Guess sweep checks pass for the new rows; lines a first level can need are in the first download; the pull request states clips, bytes and the room left.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: content/**/levels.json
+    purpose: level rows
+  - path: src/core/progress.ts
+    purpose: saved levels; levelOf
+  - path: src/core/tutorials.ts
+    purpose: how-to samples
+  - path: .pHive/epics/games-deep-dive/docs/audit/*.md
+    purpose: why each game was marked too hard
+  - path: src/scenes/askCard.ts
+    purpose: 'the card shown before a game opens: where the "for older children" mark goes'
+  - path: src/core/progress.ts 258, 1435 to 1440; src/core/skills.ts 277 to 282
+    purpose: a new child is Easy and band A; where each band opens a new game
+files_to_modify:
+- file: level tables, rules and views of the games below
+  change: first rows
+- file: src/core/progress.ts
+  change: the per-game level move and its mark
+- file: src/scenes/askCard.ts
+  change: '"for older children"'
+- file: .pHive/epics/games-deep-dive/docs/verify/first-levels.md
+  change: the checklist
+games_note: Only the first-level changes of these games belong to this story; their other audit changes belong to the family stories.
+games:
+- id: first-sound
+  verdict: choices
+  rules: src/core/activities/letters/first-sound.ts
+  view: src/scenes/activities/letters/FirstSoundView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L1 shows 3 letters, not 2'
+  - '[S] The first wrong try says the word slowly only; the bare first sound comes on the second'
+- id: first-sound-hunt
+  verdict: slow
+  rules: src/core/activities/finds/walks.ts
+  view: src/scenes/activities/WalksViews.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] No idle pointer in a learning walk until the third wrong try; today a ring shows the answer after 8 idle seconds'
+  - '[S] Ask and hint with the bare sound as well as the letter name'
+  - '[M] Tapping a picture says its word first and a second tap picks it'
+- id: letter-leaves
+  verdict: easier
+  rules: src/core/activities/finds/walks.ts
+  view: src/scenes/activities/WalksViews.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L1 writes the word faintly on the sign so she matches each leaf to it; L2 keeps today''s L1'
+  - '[S] The hint says the bare sound before the letter name'
+  - '[S] No idle pointer before the third wrong try'
+- id: letter-sounds
+  verdict: good
+  rules: src/core/activities/letters/letter-sounds.ts
+  view: src/scenes/activities/letters/LetterSoundsView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L2 and L3 show 4 cards, as sound-bee does'
+- id: letter-wheel
+  verdict: easier
+  rules: src/core/activities/letters/letter-wheel.ts
+  view: src/scenes/activities/letters/LetterWheelView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] L1''s wheel shows 8 letters, L2 13, L3 all 26'
+  - '[S] Take cake, tree, ship, fish and duck out of this game''s four-letter words, or change the L3 hint so it does not say to listen for each sound'
+- id: missing-letter
+  verdict: choices
+  rules: src/core/activities/letters/missing-letter.ts
+  view: src/scenes/activities/letters/MissingLetterView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] 4 bubbles at L2, 5 at L3, and 4 rounds a game'
+  - '[M] The first hint says the word slowly again, sound by sound, with the gap''s sound left as a pause'
+- id: sound-bee
+  verdict: good
+  rules: src/core/activities/letters/letter-sounds.ts
+  view: src/scenes/activities/letters/LetterSoundsView.ts
+  too_hard_at_3: true
+  changes: []
+- id: syllable-clap
+  verdict: judge
+  rules: src/core/activities/letters/syllable-clap.ts
+  view: src/scenes/activities/letters/SyllableClapView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Check the count 2 seconds after the last tap, not 1; a slow tapper is judged mid-word today'
+  - '[S] On the third wrong try, say the beats and light one dot for each, then let her copy; today the third try only lights the drum'
+  - '[M] The first word of a game is clapped for her once before she tries'
+- id: sentence-builder
+  verdict: easier
+  rules: src/core/activities/letters/sentence-builder.ts
+  view: src/scenes/activities/letters/SentenceBuilderView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] A first level where a touched tile says its word (nine sentence words have no spoken line yet)'
+  - '[S] On the second miss, say the word that comes next'
+- id: sight-pop
+  verdict: choices
+  rules: src/core/activities/letters/sight-pop.ts
+  view: src/scenes/activities/letters/SightPopView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Three bubbles at L1'
+  - '[S] A hint that points into the word: its first letter''s name and sound, then the word'
+- id: spelling-bee
+  verdict: good
+  rules: src/core/activities/letters/spelling-bee.ts
+  view: src/scenes/activities/letters/SpellingBeeView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] On the second miss, say the word sound by sound and stop on the one that is due'
+- id: word-family
+  verdict: judge
+  rules: src/core/activities/letters/word-family.ts
+  view: src/scenes/activities/letters/WordFamilyView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Win the round only when she stops on the asked word; passing it must not win (same change as holiday-words)'
+  - '[S] More letters on the L1 block (it has 3, one of them the letter it starts on)'
+  - '[S] Say the word the blocks spell at each stop'
+- id: missing-number
+  verdict: easier
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/MissingNumberView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Everything is a bare numeral up to 10 on L1: add a first level 1 to 5 with dots under each numeral'
+  - '[S] A tap on a buoy is already the answer: let the first tap say the buoy''s number and the second send it'
+  - '[S] The count-along names the planks but nothing moves: light each plank as its number is said'
+- id: order-numbers
+  verdict: easier
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/OrderNumbersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L1 is three bare numerals from 1 to 10: add a first level 1 to 5 with dots on each ball'
+  - '[S] A tap on a ball is already the answer: let the first tap say its number and the second send it'
+  - '[M] L3 ''biggest first'' is only said, once, as the game opens: show on screen which end of the row comes first, and say it each round'
+- id: shop-change
+  verdict: easier
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/ShopChangeView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] L1 is adding two numerals: show each price as that many coins beside the numeral, so a small child can count them all'
+  - '[M] The hint is ''use your fingers'' and then the answer lit: count on aloud across the coins on the second wrong try'
+  - '[S] Hold taps while each round''s two prices and question are said'
+- id: skip-count
+  verdict: easier
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/SkipCountView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L1 is counting by tens to 100, ten stones a round, two rounds: add a first level that counts by ones to 5, then by twos to 10'
+  - '[S] Later rounds say nothing: say the first stones again at each new river'
+  - '[S] With no stone crossed the hint has nothing to count on from: name the first stone'
+- id: cursive-joins
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/CursiveJoinsView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L3 no-model turn has no way on (200 junk lines never finish): give it the tries rule the word games have'
+  - '[S] Careful wobbly lines are refused on long words (''the'' 18 of 20 at L3): widen the corridor with stroke length, then re-measure'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: cursive-lower-1
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-lower-2
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-upper
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Cursive capital S is passed by a blind zigzag at every level: check the line follows the stroke in order, or raise cover for long winding strokes'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: free-letters
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/FreeLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Three scribbles earn each letter and the ''all by yourself'' finish (9 junk lines at L1): a counted third try should need some likeness and get a different closing line'
+  - '[S] No-model ''not yet'' always says ''Almost! Watch how it goes'': say the order or direction line when that was the fault (a good letter in another stroke order is refused as ''shape'')'
+  - '[S] No-model allowance refuses careful wobbly small letters (o 6 of 20 at 20 to 25 px): loosen the radius for small letters in the level table'
+- id: coloring
+  verdict: easier
+  rules: src/core/activities/coloring.ts
+  view: src/scenes/activities/ColoringView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Count a finished picture as the round, not each part (measured: the Hard page comes after 4 filled parts and the level cannot come back down)'
+  - '[S] Give the small Hard parts (ornaments about 38 px, ribbon about 21 px, candles about 34 px) a tap area of at least 64 px'
+- id: rhythm
+  verdict: easier
+  rules: src/core/activities/calm/rhythm.ts
+  view: src/scenes/activities/calm/RhythmView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] On the second miss flash the drum on each beat and accept tapping along; on the third accept the right number of taps (now nothing is ever shown and a child who cannot keep time never ends a round)'
+  - '[S] Make Play mode a free drum, as play.ts says it is (measured: it is not)'
+  - '[S] At level 2 judge the count and a loose pace only (measured: it passes only with gaps of 450 to 950 ms)'
+- id: big-blocks
+  verdict: rework
+  rules: src/core/activities/letters/big-blocks.ts
+  view: src/scenes/activities/letters/SpinBlocksView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Do not lock a block by itself on the right letter; judge when she rests or rings a bell (measured: mashing spells all 3 words in 24 taps with no wrong try)'
+  - '[S] A block turned past its right letter counts as a wrong try for the level, so mashing does not move her up'
+- id: kwanzaa-table
+  verdict: easier
+  rules: src/core/activities/maker/steps.ts
+  view: src/scenes/activities/maker/KwanzaaTableView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] L1 and L2 are free play and L3 is seven Swahili names from seven buttons: make L2 a first naming level with three symbols'
+  - '[S] The hint is the ask again: say what she tapped and what it is for, then the ask'
+  - '[S] A symbol already set out is only faded and a second tap counts as wrong: stop it taking taps'
+- id: look-find
+  verdict: slow
+  rules: src/core/activities/letters/look-find.ts
+  view: src/scenes/activities/letters/LookFindView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Only the first thing is asked for aloud; after each find the next name is set as text and never said: say it and hold it with hear'
+  - '[S] The whole game is one round, so the wrong count never starts again and the level can hardly move: make each ask its own round'
+design_decisions:
+- decision: The check looks at the level, not at a made-up child
+  rationale: A child who is "right 8 times in 10" by definition says nothing about whether a 3-year-old can do the level (grill 2, on round 1's U7).
+- decision: Before the families
+  rationale: It is what the founder asked for his daughter; it must not be in the part that could slip (grill 2, P3).
+- decision: No game is closed
+  rationale: Closing a game to a child on Easy would take away something she can play today without the founder's yes; and the Hard side opens a game at its top row, not its first (grill 3, P1 and U4).
+- decision: The level move lives with the rows
+  rationale: Moving saved levels in an earlier story would test rows that do not exist yet (grill 2, U6).
+risks:
+- severity: high
+  description: Several games cannot get an easy first level without new pictures.
+  mitigation: They carry the mark honestly and stay open, with a backlog entry; nothing is drawn as a placeholder.
+- severity: medium
+  description: A child who already plays a game finds it changed under her.
+  mitigation: Saved levels move with the rows; the test loads real saves.
+metric:
+  applies: true
+  name: too_hard_games_with_no_first_level_for_a_small_child_and_no_mark
+  direction: down
+  unit: games
+  baseline: 26
+  baseline_source: the audit (tooHardFor3)
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: .pHive/epics/games-deep-dive/docs/verify/first-levels.md
+  verify_at: integrate
+  owner: tester
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 5 A first level a small child can do
+  relevant_excerpt: No game is closed. A game that cannot meet the eight points keeps opening exactly as it does today, and its card carries a "for older children" mark
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

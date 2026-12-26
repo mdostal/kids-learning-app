@@ -1,0 +1,454 @@
+[
+  {
+    "id": "blend-it",
+    "rules": "src/core/activities/letters/blend-it.ts",
+    "view": "src/scenes/activities/letters/BlendItView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 2,
+      "L2": 3,
+      "L3": 3
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 7.9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      {
+        "what": "Three pictures at L1, still with different first sounds",
+        "size": "S"
+      },
+      {
+        "what": "Make the second-wrong hint blend for her: first sound, then the rest, then the word",
+        "size": "M"
+      },
+      {
+        "what": "More four-sound words at L3: it has three words for three rounds",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "compound-words",
+    "rules": "src/core/activities/letters/compound-words.ts",
+    "view": "src/scenes/activities/letters/CompoundWordsView.ts",
+    "kind": "drag",
+    "choices": {
+      "L1": 2,
+      "L2": 3,
+      "L3": 3
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 5.9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      {
+        "what": "Three pieces at L1",
+        "size": "S"
+      },
+      {
+        "what": "On a wrong piece, say the join she made so she hears it is not a word",
+        "size": "S"
+      },
+      {
+        "what": "Say the whole question each round, not only the first half of the word",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "holiday-words",
+    "rules": "src/core/activities/letters/holiday-words.ts",
+    "view": "src/scenes/activities/letters/SpinBlocksView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 3,
+      "L2": 4,
+      "L3": 4
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 27.7,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      {
+        "what": "Lock a block only when she stops on the right letter; passing it must not lock it (shared with spin-blocks, big-blocks, word-family)",
+        "size": "M"
+      },
+      {
+        "what": "Until then, do not record a round as first-try when a block was turned past its letter",
+        "size": "S"
+      },
+      {
+        "what": "More letters on a block at L2 (it has 4)",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "picture-word",
+    "rules": "src/core/activities/letters/picture-word.ts",
+    "view": "src/scenes/activities/letters/PictureWordView.ts",
+    "kind": "drag",
+    "choices": {
+      "L1": 3,
+      "L2": 3,
+      "L3": 3
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 35.6,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      {
+        "what": "Hold taps while a picked card's word is said at L1",
+        "size": "S"
+      },
+      {
+        "what": "Count wrong tries per card, not per round: the second card's first miss lights its answer",
+        "size": "S"
+      },
+      {
+        "what": "Make the hint say the card's first sound and the word, not ask a question",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "read-reveal",
+    "rules": "src/core/activities/letters/read-reveal.ts",
+    "view": "src/scenes/activities/letters/ReadRevealView.ts",
+    "kind": "trace",
+    "choices": {
+      "L1": 0,
+      "L2": 0,
+      "L3": null
+    },
+    "eliminates": false,
+    "sameTapFinishes": true,
+    "randomTapsToFinish": 3,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": null,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      {
+        "what": "Let a touch read at most the next tile and one skipped tile, so one touch on the last tile no longer reads the word",
+        "size": "S"
+      },
+      {
+        "what": "Record each page as a round so the level can move",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "rhyme-basket",
+    "rules": "src/core/activities/finds/walks.ts",
+    "view": "src/scenes/activities/WalksViews.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 4,
+      "L2": 6,
+      "L3": 2
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 4.9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      {
+        "what": "More things that do not rhyme at L1, and a third rhyme family from pictured words already in the lists",
+        "size": "S"
+      },
+      {
+        "what": "Do not ring or light a right thing before she has tried (the 8 s ring; the glow at opening in Play)",
+        "size": "S"
+      },
+      {
+        "what": "At L3, say the contrast on a wrong basket and hold taps while the picked thing is named",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "rhyme-time",
+    "rules": "src/core/activities/letters/rhyme-time.ts",
+    "view": "src/scenes/activities/letters/RhymeTimeView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 2,
+      "L2": 3,
+      "L3": 3
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 7.9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      {
+        "what": "Three pictures at L1",
+        "size": "S"
+      },
+      {
+        "what": "Say both pairs on the first miss: the one she made and the right one",
+        "size": "S"
+      },
+      {
+        "what": "More rhyme groups: five groups for four rounds a sitting",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "sentence-builder",
+    "rules": "src/core/activities/letters/sentence-builder.ts",
+    "view": "src/scenes/activities/letters/SentenceBuilderView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 3,
+      "L2": 4,
+      "L3": 6
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 18.0,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      {
+        "what": "A first level where a touched tile says its word (nine sentence words have no spoken line yet)",
+        "size": "M"
+      },
+      {
+        "what": "On the second miss, say the word that comes next",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "sight-memory",
+    "rules": "src/core/activities/letters/sight-memory.ts",
+    "view": "src/scenes/activities/letters/SightMemoryView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 8,
+      "L2": 12,
+      "L3": 12
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 31.6,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      {
+        "what": "Record a pair by how it was found (misses, glow), not always as first-try: one sitting of random turning moves her up",
+        "size": "S"
+      },
+      {
+        "what": "Hold the next turn while a card's word is said at L1",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "sight-pop",
+    "rules": "src/core/activities/letters/sight-pop.ts",
+    "view": "src/scenes/activities/letters/SightPopView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 2,
+      "L2": 4,
+      "L3": 4
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 7.9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "choices",
+    "changes": [
+      {
+        "what": "Three bubbles at L1",
+        "size": "S"
+      },
+      {
+        "what": "A hint that points into the word: its first letter's name and sound, then the word",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "slide-sled",
+    "rules": "src/core/activities/letters/slide-blend.ts",
+    "view": "src/scenes/activities/letters/SlideSledView.ts",
+    "kind": "drag",
+    "choices": {
+      "L1": 2,
+      "L2": 3,
+      "L3": null
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 12.0,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      {
+        "what": "Let a touch read at most the next tile and one skipped tile (same change as read-reveal)",
+        "size": "S"
+      },
+      {
+        "what": "Top a new child's ride up from Unit 1 words first: only 34% are now",
+        "size": "S"
+      },
+      {
+        "what": "Let a second ride say the sounds again, or change the hint that asks for one",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "spelling-bee",
+    "rules": "src/core/activities/letters/spelling-bee.ts",
+    "view": "src/scenes/activities/letters/SpellingBeeView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 5,
+      "L2": 26,
+      "L3": 26
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 45.1,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "good",
+    "changes": [
+      {
+        "what": "On the second miss, say the word sound by sound and stop on the one that is due",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "word-family",
+    "rules": "src/core/activities/letters/word-family.ts",
+    "view": "src/scenes/activities/letters/WordFamilyView.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 3,
+      "L2": 26,
+      "L3": 26
+    },
+    "eliminates": true,
+    "sameTapFinishes": true,
+    "randomTapsToFinish": 4.5,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "judge",
+    "changes": [
+      {
+        "what": "Win the round only when she stops on the asked word; passing it must not win (same change as holiday-words)",
+        "size": "M"
+      },
+      {
+        "what": "More letters on the L1 block (it has 3, one of them the letter it starts on)",
+        "size": "S"
+      },
+      {
+        "what": "Say the word the blocks spell at each stop",
+        "size": "S"
+      }
+    ]
+  },
+  {
+    "id": "dreidel-letters",
+    "rules": "src/core/activities/finds/holiday.ts",
+    "view": "src/scenes/activities/FindsViews.ts",
+    "kind": "tap",
+    "choices": {
+      "L1": 4,
+      "L2": 4,
+      "L3": 4
+    },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 10.1,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      {
+        "what": "Ask each next letter with hear in CollectView so taps wait for the name (serves every walk-and-collect game)",
+        "size": "S"
+      },
+      {
+        "what": "Keep found letters on the field as wrong choices, so every ask has four and the last is not a gift",
+        "size": "M"
+      },
+      {
+        "what": "In Play, do not light the answer as the game opens",
+        "size": "S"
+      }
+    ]
+  }
+]

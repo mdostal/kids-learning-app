@@ -1,0 +1,145 @@
+id: gdd-00-room
+epic: games-deep-dive
+title: Room in the first download
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: []
+description: |
+  The first download is 54.97 MB of a 55 MB limit (scripts/budget.mjs sums every file in the service worker's list and fails the build over it). The epic's first-level teaching lines are about 150 clips, about 1.5 MB, and code counts too. This story makes 2 MB of room and makes the build say where the size goes.
+
+  What is not a source, by written decision: the limit stays at 55 MB (docs/decisions.md lines 154 and 156); the large map tiles are already at the lowest quality that passes their check (line 151) and no map picture is saved again; the fly-in and its files stay (founder, 2026-12-25).
+
+  Measured on the 1.1.2 build (540 files): voice packs 18.05 MB (1,844 clips at about 9 KB, Opus 32 kbit/s mono; 6 clips, 0.05 MB, have words that are in no line any more); place pictures 11.06 MB; map tiles 9.04 MB; plush 3.78 MB; code and other assets 3.73 MB; signs 1.89; sticker pages 1.53; music 1.49; the fly-in 1.37; icons 1.00. A later download already exists for voice (content/voice-later.json, 738 clips, 8.4 MB): the saved game fetches it after install, and until then the device speaks those lines. The far villages' lines went there on 2026-12-22. Outer map tiles are not in a later download; they are left out of the build.
+
+  The one source: voice lines no child can hear in her first sitting, which are lines used only above a first level.
+acceptance_criteria:
+- id: AC1
+  text: 'Before any line is moved, docs/dev.md records what is inside the Android APK and the iOS app for the later voice download (audio/voice/leda-later.packs): whether it is in the store builds, and what a later line does on a tablet with no service worker. If a later line is spoken by the device in a store build, the story stops there and reports: moving lines would break the voice rule on tablets.'
+- id: AC2
+  text: npm run build prints the first download by kind (voice, place pictures, map tiles, code, music, icons, other), the total and the room left under the limit.
+- id: AC3
+  text: A tool lists every voice line with the lowest level at which any game can say it (from the rules and level tables, not by hand). Its report gives the count and bytes of lines used only above a first level. The 6 clips whose words are in no line are removed.
+- id: AC4
+  text: If at least 2 MB of such lines exist, enough of them go to the later download to leave 2 MB of room. A unit test fails if any line a first level, a doing level, the opening, the map or a card can say is outside the first download.
+- id: AC5
+  text: If fewer than 2 MB exist, the story moves what there is, reports the figure against the room each later story is owed (design discussion, section 6, "Room, by story"), and the question goes to the founder at once (question 5). The stories go on in order while the room lasts. The plan does not raise the limit.
+- id: AC6
+  text: 'Older bands: a child in band B opens a new game at its middle row and one in bands C to E at its top row (docs/decisions.md line 51), so she can meet a moved line in her first sitting. On a fresh web install with the child set to band C and the connection held to 10 Mbit/s, the story measures how long after first paint the later download is complete, and lists the moved lines she could hear in the device''s voice before that. The later download fetches the lines of games on the home map first. If it is complete within 60 seconds the move stands; if not, no line of a game on the home map is moved and the figure goes to the founder.'
+- id: AC7
+  text: The fly-in still plays on a Rich and on a Lite device (tests/e2e/arrival-offline.spec.ts passes unchanged), and no picture file changed (the story shows the list of changed files).
+- id: AC8
+  text: A fresh install played offline on the preview says every first-level line of ten games in the recorded voice (named in the story report).
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: scripts/budget.mjs
+    purpose: sums the first download and fails the build over the limit
+  - path: vite.config.ts
+    purpose: globPatterns and globIgnores (line 117 to 125) decide what is in the first download
+  - path: content/voice-later.json, tools/voice/pack.py (--later), scripts/pack-voice.mjs
+    purpose: how a clip is sent with the later download
+  - path: src/core/voicePack.ts
+    purpose: a clip is found by the hash of the line's words (FNV-1a 32)
+  - path: public/sw-update.js
+    purpose: fetches the later download and cuts each clip out of its pack
+  - path: docs/decisions.md
+    purpose: 'lines 151, 154, 156: the limit stays; tiles are at their floor'
+  - path: docs/android.md, docs/ios.md
+    purpose: how the store builds are made; they have no service worker
+files_to_modify:
+- file: scripts/budget.mjs
+  change: print by kind and the room left
+- file: tools/voice/
+  change: a tool that lists the lowest level of each line
+- file: content/voice-later.json and the packs
+  change: lines moved
+- file: docs/dev.md
+  change: store builds and the later download
+- file: tests/unit
+  change: the first-level line test
+design_decisions:
+- decision: One source only
+  rationale: Every other source goes against a written decision or the founder's word on the fly-in.
+- decision: Measure before moving
+  rationale: Grill 2 found the first plan named three sources and had measured none.
+risks:
+- severity: high
+  description: There are fewer than 2 MB of upper-level-only lines.
+  mitigation: What there is is moved, the founder is asked at once, and stories go on in order while the room lasts; 03, 01, 02, 06 and 10 add no spoken line.
+- severity: high
+  description: A child set to an older band, or one who presses Hard, hears a moved line in the device's voice before the later download lands.
+  mitigation: Measured at 10 Mbit/s; home-map lines are fetched first; over 60 seconds nothing on the home map is moved.
+metric:
+  applies: true
+  name: first_download_room_mb
+  direction: up
+  unit: MB under the 55 MB limit
+  baseline: 0.03
+  baseline_source: 'measured: npm run build on 1.1.2'
+  target: 2.0
+  window: this story
+  source:
+    kind: manual
+    ref: npm run build output
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 9 Risks, row 5
+  relevant_excerpt: Its only source is voice lines no child can hear in her first sitting ... It measures before it moves anything. If 2 MB is not there, it stops and the question goes to the founder.
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 6 Spoken lines, counted
+  relevant_excerpt: about 150 lines a first level can need, about 1.5 MB
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

@@ -1,0 +1,319 @@
+[
+  {
+    "id": "abc-train",
+    "rules": "src/core/activities/letters/abc-train.ts",
+    "view": "src/scenes/activities/letters/AbcTrainView.ts",
+    "kind": "drag",
+    "choices": { "L1": 1, "L2": 2, "L3": 5 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 3,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 gets two or three loose letters for its one empty car; today no wrong move exists at L1 (measured)", "size": "S" },
+      { "what": "On the second wrong try, say the run aloud up to the gap and light each car as it is said", "size": "M" },
+      { "what": "The hint asks about the car she just tried, not always the first empty one", "size": "S" }
+    ]
+  },
+  {
+    "id": "find-letter",
+    "rules": "src/core/activities/letters/find-letter.ts",
+    "view": "src/scenes/activities/letters/FindLetterView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": 6 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 12,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "The L2 and L3 hint says \"Listen again\" but does not say the letter again; say its name, as letter-dice does", "size": "S" }
+    ]
+  },
+  {
+    "id": "first-sound",
+    "rules": "src/core/activities/letters/first-sound.ts",
+    "view": "src/scenes/activities/letters/FirstSoundView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 shows 3 letters, not 2", "size": "S" },
+      { "what": "The first wrong try says the word slowly only; the bare first sound comes on the second", "size": "S" }
+    ]
+  },
+  {
+    "id": "first-sound-hunt",
+    "rules": "src/core/activities/finds/walks.ts",
+    "view": "src/scenes/activities/WalksViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 6, "L2": 6, "L3": 6 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "slow",
+    "changes": [
+      { "what": "No idle pointer in a learning walk until the third wrong try; today a ring shows the answer after 8 idle seconds", "size": "S" },
+      { "what": "Ask and hint with the bare sound as well as the letter name", "size": "S" },
+      { "what": "Tapping a picture says its word first and a second tap picks it", "size": "M" }
+    ]
+  },
+  {
+    "id": "hush-song",
+    "rules": "src/core/activities/letters/hush-song.ts",
+    "view": "src/scenes/activities/letters/HushSongView.ts",
+    "kind": "tap",
+    "choices": { "L1": null, "L2": null, "L3": null },
+    "eliminates": false,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 30,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": null,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "The second tap on a landmark waits until its sound has been said; today a fast double tap cuts the sound off", "size": "S" },
+      { "what": "On later visits, play the hunt again with the next three sounds instead of only the lullaby", "size": "L" }
+    ]
+  },
+  {
+    "id": "letter-dice",
+    "rules": "src/core/activities/letters/letter-dice.ts",
+    "view": "src/scenes/activities/letters/LetterDiceView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": 6 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 15,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": []
+  },
+  {
+    "id": "letter-leaves",
+    "rules": "src/core/activities/finds/walks.ts",
+    "view": "src/scenes/activities/WalksViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 5, "L3": 6 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 6,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      { "what": "L1 writes the word faintly on the sign so she matches each leaf to it; L2 keeps today's L1", "size": "S" },
+      { "what": "The hint says the bare sound before the letter name", "size": "S" },
+      { "what": "No idle pointer before the third wrong try", "size": "S" }
+    ]
+  },
+  {
+    "id": "letter-pairs",
+    "rules": "src/core/activities/letters/letter-pairs.ts",
+    "view": "src/scenes/activities/letters/LetterPairsView.ts",
+    "kind": "drag",
+    "choices": { "L1": 2, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 shows 3 pots, not 2", "size": "S" },
+      { "what": "On the third wrong try, show the capital and the small letter side by side and say the name, then let her place it", "size": "M" }
+    ]
+  },
+  {
+    "id": "letter-sounds",
+    "rules": "src/core/activities/letters/letter-sounds.ts",
+    "view": "src/scenes/activities/letters/LetterSoundsView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 3, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 12,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "good",
+    "changes": [
+      { "what": "L2 and L3 show 4 cards, as sound-bee does", "size": "S" }
+    ]
+  },
+  {
+    "id": "letter-tiles",
+    "rules": "src/core/activities/letters/letter-tiles.ts",
+    "view": "src/scenes/activities/letters/LetterTilesView.ts",
+    "kind": "drag",
+    "choices": { "L1": 3, "L2": 5, "L3": 7 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      { "what": "A tapped tile is right only when it is the next letter, left to right; today a tap puts any tile of the word in its own slot, so L1 cannot be got wrong (measured)", "size": "S" },
+      { "what": "L1 writes the word faintly in the slots as a model to copy", "size": "S" }
+    ]
+  },
+  {
+    "id": "letter-wheel",
+    "rules": "src/core/activities/letters/letter-wheel.ts",
+    "view": "src/scenes/activities/letters/LetterWheelView.ts",
+    "kind": "tap",
+    "choices": { "L1": 26, "L2": 26, "L3": 26 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 236,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      { "what": "L1's wheel shows 8 letters, L2 13, L3 all 26", "size": "M" },
+      { "what": "Take cake, tree, ship, fish and duck out of this game's four-letter words, or change the L3 hint so it does not say to listen for each sound", "size": "S" }
+    ]
+  },
+  {
+    "id": "missing-letter",
+    "rules": "src/core/activities/letters/missing-letter.ts",
+    "view": "src/scenes/activities/letters/MissingLetterView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 3, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "choices",
+    "changes": [
+      { "what": "4 bubbles at L2, 5 at L3, and 4 rounds a game", "size": "S" },
+      { "what": "The first hint says the word slowly again, sound by sound, with the gap's sound left as a pause", "size": "M" }
+    ]
+  },
+  {
+    "id": "sound-bee",
+    "rules": "src/core/activities/letters/letter-sounds.ts",
+    "view": "src/scenes/activities/letters/LetterSoundsView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": null },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 15,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "good",
+    "changes": []
+  },
+  {
+    "id": "sound-bench",
+    "rules": "src/core/activities/letters/sound-bench.ts",
+    "view": "src/scenes/activities/letters/SoundBenchView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 3, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 39,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      { "what": "A sitting ends after a fixed number of rounds whatever was missed; today a child who misses once each round never reaches the end (measured: 0 of 400 sittings ended in 400 taps)", "size": "S" },
+      { "what": "Stars count how a sound went lately, not first-try right answers ever; today random tapping opens the Blend stone by the fourth sitting (measured)", "size": "M" },
+      { "what": "Take the Easy and Hard buttons off the bench, since they change nothing", "size": "S" }
+    ]
+  },
+  {
+    "id": "sound-match",
+    "rules": "src/core/activities/calm/soundMatch.ts",
+    "view": "src/scenes/activities/calm/SoundMatchView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 4, "L3": 6 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 10,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 shows 3 pictures, not 2", "size": "S" },
+      { "what": "Taps wait while the sound plays, at the opening and each round; the sounds are tones, which the wait does not watch", "size": "S" }
+    ]
+  },
+  {
+    "id": "syllable-clap",
+    "rules": "src/core/activities/letters/syllable-clap.ts",
+    "view": "src/scenes/activities/letters/SyllableClapView.ts",
+    "kind": "tap",
+    "choices": { "L1": 6, "L2": 6, "L3": 6 },
+    "eliminates": false,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 40,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "judge",
+    "changes": [
+      { "what": "Check the count 2 seconds after the last tap, not 1; a slow tapper is judged mid-word today", "size": "S" },
+      { "what": "On the third wrong try, say the beats and light one dot for each, then let her copy; today the third try only lights the drum", "size": "S" },
+      { "what": "The first word of a game is clapped for her once before she tries", "size": "M" }
+    ]
+  }
+]
