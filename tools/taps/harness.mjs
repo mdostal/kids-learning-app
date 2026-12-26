@@ -51,11 +51,23 @@ export function serveDist(dir, port) {
   });
 }
 
+/**
+ * The environment a build is started with: this process's, without NODE_ENV. A sweep that has loaded
+ * the game's TypeScript through Vite (the guess sweep's rules part) runs with NODE_ENV=development
+ * from then on, and a build that inherits it is not the build families get: its service worker is
+ * not minified and the budget check cannot read its list.
+ */
+export function buildEnv(env = process.env) {
+  const rest = { ...env };
+  delete rest.NODE_ENV;
+  return rest;
+}
+
 /** `npm run build` in `root`. */
 export async function build(root) {
   console.log('building (npm run build)...');
   await new Promise((ok, fail) => {
-    const p = spawn('npm', ['run', 'build'], { cwd: root, stdio: 'inherit' });
+    const p = spawn('npm', ['run', 'build'], { cwd: root, stdio: 'inherit', env: buildEnv() });
     p.on('exit', (code) => (code === 0 ? ok() : fail(new Error(`build failed (${code})`))));
   });
 }
