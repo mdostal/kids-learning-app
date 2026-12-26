@@ -340,6 +340,17 @@ describe('AC4 on a line: to the end ahead, back to the other end, and it parks',
     expect(ride.at).toBe(sq(1, 1));
   });
 
+  it('a ride begun where no track goes on is parked at once and says nothing', () => {
+    const b = emptyTable();
+    put(b, 3, 3, 'straight');
+    for (const start of [{ at: sq(3, 3), heading: 'e' }, { at: sq(0, 2), heading: 'e' }] as Standing[]) {
+      const ride = new TrainRide(b, start);
+      expect(ride.state).toBe('parked');
+      expect(ride.advance(5)).toEqual([]);
+      expect(ride.standing).toEqual(start);
+    }
+  });
+
   it('a stop at the end of a lesson line turns the train without a knock', () => {
     const b = emptyTable();
     put(b, 0, 1, 'bakery');
@@ -437,11 +448,23 @@ describe('AC6 the table is read at every step', () => {
 
     const b = junction(0);
     const ride = new TrainRide(b, { at: sq(0, 2), heading: 'e' });
-    ride.advance(0.7);
+    const events = ride.advance(0.7);
     b.tiles[sq(2, 2)]!.to = 1;
-    const events = ride.advance(3.3);
+    events.push(...ride.advance(3.3));
     expect(of(events, 'entered').map((e) => e.at)).toEqual([sq(1, 2), sq(2, 2), sq(2, 1), sq(2, 0)]);
     expect(of(events, 'bend')).toEqual([{ kind: 'bend', at: sq(2, 2), along: 2, heading: 'n' }]);
+  });
+
+  it('a switch flipped when the engine is already leaving for it is too late: it runs on through', () => {
+    // Coming back along the straight-on branch, half a square from the switch.
+    const b = junction(0);
+    const ride = new TrainRide(b, { at: sq(4, 2), heading: 'w' });
+    ride.advance(1.2);
+    expect(ride.at).toBe(sq(3, 2));
+    b.tiles[sq(2, 2)]!.to = 1;
+    const events = ride.advance(3);
+    expect(of(events, 'entered').map((e) => e.at)).toEqual([sq(2, 2), sq(1, 2), sq(0, 2)]);
+    expect(of(events, 'knock').map((e) => e.at)).toEqual([sq(0, 2)]);
   });
 
   it('a switch set against the train is a loose end until she flips it', () => {
@@ -467,6 +490,16 @@ describe('AC6 the table is read at every step', () => {
     expect(ride.state).toBe('parked');
     expect(ride.at).toBe(sq(2, 0));
     expect(of(events, 'entered')).toEqual([]);
+  });
+
+  it('a table swept from under the engine ends the ride where it is', () => {
+    const b = row(emptyTable(), 0, 0, 4);
+    const ride = new TrainRide(b, standsAt(b));
+    ride.advance(1.7);
+    b.tiles.fill(null);
+    expect(ride.advance(3)).toEqual([{ kind: 'stopped', at: sq(2, 0), along: 2, heading: 'e' }]);
+    expect(ride.state).toBe('stopped');
+    expect(ride.advance(3)).toEqual([]);
   });
 
   it('the square under a moving engine cannot be lifted; every other square can', () => {
@@ -683,6 +716,17 @@ describe('AC10 Calm: the places the engine shows at', () => {
     ]);
   });
 
+  it('asked half way out of a square whose next piece has just gone, it lists what the ride will then do', () => {
+    const b = row(emptyTable(), 1, 1, 6);
+    const ride = new TrainRide(b, standsAt(b));
+    ride.advance(2.2);
+    b.tiles[sq(4, 1)] = null;
+    expect(stops(ride)).toEqual([{ at: sq(1, 1), heading: 'w', why: 'end' }]);
+    // The ride itself then does the same.
+    const events = runOut(ride);
+    expect(of(events, 'knock').map((e) => e.at)).toEqual([sq(3, 1), sq(1, 1)]);
+  });
+
   it('from the middle of a ride it lists what is left of it', () => {
     const b = row(emptyTable(), 1, 1, 6);
     const ride = new TrainRide(b, standsAt(b));
@@ -827,7 +871,7 @@ describe('AC11 300 random tables', () => {
 
 describe('AC12 plain rules', () => {
   it('imports nothing but the train rules: no Phaser, no DOM, no timers', () => {
-    const src = readFileSync(new URL('../../src/core/lantern/trainRide.ts', import.meta.url), 'utf8');
+    const src = readFileSync('src/core/lantern/trainRide.ts', 'utf8');
     const imports = [...src.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
     expect(imports).toEqual(['./train']);
     expect(src).not.toMatch(/phaser/i);
