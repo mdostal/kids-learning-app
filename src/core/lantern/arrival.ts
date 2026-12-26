@@ -51,8 +51,6 @@ export const ARRIVAL = {
   liteShiftPx: 40,
   /** Reduced motion: a fade in on the landing frame, then a cut to the saved spot. */
   reducedFadeMs: 200,
-  /** Plain: the map fades in from white on the landing frame, then the camera glides to the saved spot. */
-  plainFadeMs: 450,
 } as const;
 
 /** Lite layers, back to front. `k` is how much nearer than the village plane each one sits. */
@@ -63,26 +61,12 @@ export const LITE_LAYERS: readonly { readonly key: string; readonly file: string
   { key: 'arrival-bokeh', file: `${DIR}lite-4-bokeh.webp`, k: 0.34 },
 ];
 
-/**
- * The film and the Lite zoom are switched off (founder, 2026-12-25, on the tablet app: "the old crappy
- * 3D zoom in for the main map ... needs to be cleaned up"; and earlier: the fly-in should use real 3D,
- * not a twist of the flat painting). Until the real 3D fly-in lands (the New Year version), the game
- * opens `plain`: the map fades in and the camera glides to the guide. `?arrival=film` plays the film
- * (or the Lite zoom on a Lite device) for a look, and for the tests that keep it working.
- */
-export const ARRIVAL_FILM = false;
-
-export function filmAsked(search: string): boolean {
-  return new URLSearchParams(search).get('arrival') === 'film';
-}
-
-/** `3d` the clip; `lite` the layered zoom; `plain` a fade in and a glide; `reduced` a fade and a cut. `lite-fallback` is Lite after a stuck clip. */
-export type ArrivalPath = '3d' | 'lite' | 'plain' | 'reduced';
+/** `3d` the clip; `lite` the layered zoom; `reduced` a fade and a cut. `lite-fallback` is Lite after a stuck clip. */
+export type ArrivalPath = '3d' | 'lite' | 'reduced';
 export type ArrivalState = ArrivalPath | 'lite-fallback' | 'done';
 
-export function arrivalPath(tier: QualityTier, reducedMotion: boolean, film: boolean = ARRIVAL_FILM): ArrivalPath {
+export function arrivalPath(tier: QualityTier, reducedMotion: boolean): ArrivalPath {
   if (reducedMotion) return 'reduced';
-  if (!film) return 'plain';
   return tier === 'rich' ? '3d' : 'lite';
 }
 
