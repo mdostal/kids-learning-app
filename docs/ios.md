@@ -173,6 +173,13 @@ If Apple sends 1.1.0 back for the wording instead, take 1.1.0 out of review, rai
 
 Checked on 2026-12-24: the signed build is `app.ramblehollow` 1.1.1 (1), passed `altool --validate-app`, and its web files hold the iPad wording. The same sources were run as the Android app in an emulator, where the grown-ups area showed the Android wording. The iPad wording itself was not looked at on a device or in the simulator (nothing there can press through the gate); it is covered by the unit tests in `tests/unit/installHelp.test.ts` and `privacy.test.ts`.
 
+## Version 1.1.2 on TestFlight (2026-12-26)
+
+- **Build 1.1.2 (1)** was built by path C from main `e5bc1f93` and uploaded (`altool --validate-app` and `--upload-app`: no errors, the one known warning ITMS-90725). Apple processed it as valid and it is in the "Ramble Hollow family" group, so it shows in TestFlight on the founder's iPad. The next upload of 1.1.2 would need build number 2.
+- 1.1.0 (1) is still waiting for Apple's review and was not touched. When Apple approves it, the version to make and submit is **1.1.2** with build 1.1.2 (1), following the four steps above; 1.1.1 is then skipped.
+- What 1.1.2 changes for the iPad is the same as on the web: pictures and buttons no longer grow under fast taps, listening comes first and the answer shows on the third wrong try, slide games say every sound and then the word, and the launch screen shows the brand guide.
+- Not looked at on an iPad or in the simulator. The same sources were run as the signed Android app in an emulator (opens, the fly-in plays, lands on the village).
+
 ### An iPad held upright
 
 Nothing to fix in the app. From iPadOS 26 the system shows a landscape-only app upright, as a band with black bars, when the iPad is held upright, and fills the screen when it is turned. Before iPadOS 26 the same app showed sideways until the iPad was turned. The game is a landscape game on every device. Apple says `UIRequiresFullScreen` will be ignored in a later release; when that happens the app's window can be any size, which the game already handles in a browser (it scales to fit and keeps its shape).

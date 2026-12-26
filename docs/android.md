@@ -18,7 +18,7 @@ The script:
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.2 / 6. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. On 2026-12-24 the internal testing track got 1.1.1 / 5, built from main `669056e2`. 1.1.2 / 6 is built from main `e5bc1f93`. The next upload after it needs 7). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.2 / 6. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. On 2026-12-24 the internal testing track got 1.1.1 / 5, built from main `669056e2`. On 2026-12-26 the internal testing track got 1.1.2 / 6, built from main `e5bc1f93`, and the same build was sent to Google for review as the production update. The next upload after it needs 7). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
@@ -104,6 +104,12 @@ The founder does this from his own Play Console account. See docs/store.md for t
 4. Fill in the App content section (docs/store.md), then apply for production access and roll out.
 
 A new build on the internal testing track (done for every version so far): Test and release, Internal testing, **Create new release**, upload the bundle, release notes, **Next**, **Save and publish**, then **Save and publish** once more in the box "Publish change on Google Play?". It goes to the testers at once and does not touch a production review that is running. In the T3 browser the second button is inside a `material-dialog`; the first button with that name on the page is not it.
+
+**Google approved the app.** Production release 2 (1.0.0), sent on 2026-12-23 at 2:01 PM Central, was published on 2026-12-25 at 3:20 AM Central (Publishing overview, Submission activity). The listing is public: `https://play.google.com/store/apps/details?id=app.ramblehollow`.
+
+**A production update** (first done on 2026-12-26 for 1.1.2): on the internal testing track, **Promote release**, **Production**; the bundle and its notes come along. The release notes here are public ("What's new" on the listing), so write them for parents, covering everything since the version that is live. **Next**, **Save** (full roll-out), then on Publishing overview **Submit 1 change for review** and **Send changes for review**. Managed publishing is off, so the update goes live by itself when Google approves it. Google quotes up to 7 days; the first review took a day and a half.
+
+**When the T3 browser tab is not on anyone's screen** it draws no frames, and Play Console's boxes and menus then open empty (the page waits for a frame before it fills them). What worked on 2026-12-26: load the console page inside an `iframe` made in a console tab (same site, so it is allowed), and before the page's own code runs give the frame's window a `requestAnimationFrame` that is a 16 ms timer. Boxes and menus then fill, and every click can be made from the outer page. Screenshots and snapshots of such a tab time out; read the page text instead.
 
 ## Changing the app id or name
 

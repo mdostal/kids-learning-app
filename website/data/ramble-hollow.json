@@ -22,7 +22,7 @@
       "stories": "https://ramblehollow.com/stories.html",
       "playProduction": "https://ramblehollow.app",
       "googlePlay": "https://play.google.com/store/apps/details?id=app.ramblehollow",
-      "googlePlayStatus": "in review since 2026-12-23",
+      "googlePlayStatus": "live since 2026-12-25 (version 1.0.0); version 1.1.2 in review since 2026-12-26",
       "appStoreStatus": "in review at Apple since 2026-12-23",
       "playDevPreview": "https://ramblehollow.dev",
       "devMapPreview": "https://ramblehollow.dev/?devmap=1",
@@ -846,7 +846,7 @@
       "date": "2026-11-28 – 2026-12-25",
       "category": "Build History",
       "url": "https://ramblehollow.com/stories.html#ship-look-fix",
-      "summary": "The whole build told as iteration: a flat world of doors the founder did not want, a painted village where 9 of 12 map joins were found damaged and repainted, 3D plush characters baked into sprites, a sled fixed three times, 56 letter sounds recorded by the founder, versions 1.0.0 to 1.1.1 in two days, and the fixes that came from watching a child play. On 2026-12-25 both store listings were still in review, version 1.1.2 was in testing, and the real 3D fly-in did not exist yet."
+      "summary": "The whole build told as iteration: a flat world of doors the founder did not want, a painted village where 9 of 12 map joins were found damaged and repainted, 3D plush characters baked into sprites, a sled fixed three times, 56 letter sounds recorded by the founder, versions 1.0.0 to 1.1.1 in two days, and the fixes that came from watching a child play. Google Play approved the Android app on 2026-12-25 (the iPad app is still in review at Apple), version 1.1.2 came out on 2026-12-26, and the real 3D fly-in did not exist yet."
     },
     {
       "id": "ariadne-cleanup",
