@@ -498,6 +498,14 @@ export const PLACE_CARD = {
   /** The round green go button, in the bottom middle of the room's picture: this far across (the sign card's is 164; that would hide half of this picture). */
   go: { size: 124 },
   sign: 96,
+  /** The cream band across the top of the room's picture (the place's sign, name and skill): this far in from the picture's edge, this tall. */
+  band: { inset: 8, height: 104 },
+  /**
+   * A studio of the room (the train table, the band jam: src/core/lantern/studioList.ts), as a tile on the
+   * room's picture between the band and the go button: this big (a game's tile is as tall), this far apart,
+   * and at most this many (two rows of two).
+   */
+  studio: { size: 120, gap: 6, max: 4 },
 } as const;
 
 export interface Box {
@@ -507,8 +515,8 @@ export interface Box {
   bottom: number;
 }
 
-/** Where everything on the place card goes for a child's hand, `rooms` room tabs and `games` tiles. */
-export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: number) {
+/** Where everything on the place card goes for a child's hand, `rooms` room tabs, `games` tiles and `studios` studio tiles. */
+export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: number, studios = 0) {
   const C = PLACE_CARD;
   const paper = BOOK.paper;
   const close = BOOK.close[hand];
@@ -544,7 +552,31 @@ export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: nu
     const play: Box = { left: tile.left, right: hear.left - C.hear.gap, top: tile.top, bottom: tile.bottom };
     return { tile, play, hear };
   });
-  return { card, inner, panel, go, rooms: roomBoxes, tiles, close, area };
+  return { card, inner, panel, go, rooms: roomBoxes, tiles, close, area, studios: placeCardStudios(panel, go, studios) };
+}
+
+/**
+ * The studio tiles on the room's picture: in the room left between the cream band and the go button,
+ * one row for one or two, two rows for three or four, each row centred.
+ */
+function placeCardStudios(panel: Box, go: Box, count: number): Box[] {
+  const { size, gap, max } = PLACE_CARD.studio;
+  const n = Math.min(Math.max(0, count), max);
+  if (!n) return [];
+  const top = panel.top + PLACE_CARD.band.inset + PLACE_CARD.band.height + gap;
+  const bottom = go.top - gap;
+  const rows = n > 2 ? 2 : 1;
+  const firstRow = Math.ceil(n / rows);
+  const midX = (panel.left + panel.right) / 2;
+  const rowsTop = (top + bottom) / 2 - (rows * size + (rows - 1) * gap) / 2;
+  return Array.from({ length: n }, (_, i) => {
+    const row = i < firstRow ? 0 : 1;
+    const inRow = row === 0 ? firstRow : n - firstRow;
+    const col = row === 0 ? i : i - firstRow;
+    const left = midX - (inRow * size + (inRow - 1) * gap) / 2 + col * (size + gap);
+    const y = rowsTop + row * (size + gap);
+    return { left, right: left + size, top: y, bottom: y + size };
+  });
 }
 
 /** The middle of a box. */

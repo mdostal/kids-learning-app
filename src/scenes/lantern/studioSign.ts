@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import type { StudioDef } from '../../core/lantern/studioList';
 import type { Point } from '../../core/walk';
 import { SceneKey } from '../../core/worlds';
 import { Tones } from '../../core/sound';
@@ -7,7 +8,11 @@ import { createCanvasTexture } from '../canvasTexture';
 
 export type AddSpot = (img: Phaser.GameObjects.Image, standAt: Point, action: () => void) => void;
 
-/** One studio's sign in a Lantern place: how it looks, where it stands and what it opens. */
+/**
+ * One studio's sign in a Lantern place: how it looks, where it stands and what it opens. Which
+ * studio it is, its sign's name and the place it stands in are in the one list of studios
+ * (src/core/lantern/studioList.ts); the signs themselves are in studioSigns.ts.
+ */
 export interface StudioSign {
   /** The texture key, drawn once per game. */
   key: string;
@@ -19,10 +24,6 @@ export interface StudioSign {
   at: Point;
   standY: number;
   standX?: number;
-  /** The image's name (e2e and debug tools find signs by it). */
-  name: string;
-  /** The `data-studio` value while the studio is open. */
-  studio: string;
   /** Open the studio; it calls `resume` once closed and returns a function that closes it. */
   open: (svc: Services, resume: () => void) => () => void;
 }
@@ -58,12 +59,9 @@ export function emoji(g: CanvasRenderingContext2D, text: string, size: number, x
   g.fillText(text, x, y);
 }
 
-/**
- * Put up a studio sign. Tapping it walks there, pauses the world and opens the studio over it;
- * closing the studio (or leaving the scene) resumes the world.
- */
-export function addStudioSign(scene: Phaser.Scene, svc: Services, addSpot: AddSpot, s: StudioSign): void {
-  const { key, w = 170, h = 130, at } = s;
+/** The sign's picture, drawn the first time it is asked for (the place and the map's card both show it). */
+export function studioSignTexture(scene: Phaser.Scene, s: StudioSign): string {
+  const { key, w = 170, h = 130 } = s;
   if (!scene.textures.exists(key)) {
     const tex = createCanvasTexture(scene, key, w, h);
     if (tex) {
@@ -71,15 +69,26 @@ export function addStudioSign(scene: Phaser.Scene, svc: Services, addSpot: AddSp
       tex.refresh();
     }
   }
-  const sign = scene.add.image(at.x, at.y, key).setDepth(1).setName(s.name);
-  addSpot(sign, { x: s.standX ?? at.x, y: s.standY }, () => {
+  return key;
+}
+
+/**
+ * Put up a studio sign. Tapping it walks there, pauses the world and opens the studio over it;
+ * closing the studio (or leaving the scene) resumes the world.
+ *
+ * Returns what the sign does once the walker is there, so a child sent straight to the studio (the
+ * map's card, the grown-ups' Jump list) gets it opened, and closed again, by the very same steps.
+ */
+export function addStudioSign(scene: Phaser.Scene, svc: Services, addSpot: AddSpot, studio: Pick<StudioDef, 'id' | 'sign'>, s: StudioSign): () => void {
+  const sign = scene.add.image(s.at.x, s.at.y, studioSignTexture(scene, s)).setDepth(1).setName(studio.sign);
+  const open = (): void => {
     // The HUD runs in its own scene; keep its buttons from answering taps through the studio.
     const hud = scene.scene.manager.getScene(SceneKey.Ui)?.input;
     const enabled = hud?.enabled ?? false;
     if (hud) hud.enabled = false;
     svc.sound.play(Tones.tap);
     scene.scene.pause();
-    markState('studio', s.studio);
+    markState('studio', studio.id);
     const dismiss = s.open(svc, () => {
       scene.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
       markState('studio', 'none');
@@ -87,5 +96,7 @@ export function addStudioSign(scene: Phaser.Scene, svc: Services, addSpot: AddSp
       if (scene.scene.isPaused()) scene.scene.resume();
     });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-  });
+  };
+  addSpot(sign, { x: s.standX ?? s.at.x, y: s.standY }, open);
+  return open;
 }

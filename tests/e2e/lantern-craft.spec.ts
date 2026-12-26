@@ -3,7 +3,7 @@ import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } fr
 import { answerCard } from './lantern-helpers';
 import { paintedPlace } from '../../src/core/lantern/places';
 
-/** The lantern sign in Firefly Glen (src/scenes/lantern/WorldScene.ts addLanternCraftSign). */
+/** The lantern sign in Firefly Glen (src/scenes/lantern/studioSigns.ts, `lantern-craft`). */
 const SIGN = { x: 1060, y: 250 };
 
 test.describe('Lantern Workshop (PANT-2836)', () => {

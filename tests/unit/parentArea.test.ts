@@ -5,6 +5,7 @@ import { AreaLockStore } from '../../src/core/areaLock';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { gameName } from '../../src/core/gameList';
 import { isOpen, PLACES } from '../../src/core/places';
+import { findStudio, openStudios, studioRoom } from '../../src/core/lantern/studioList';
 import { allActivities, findWorld } from '../../src/core/worlds';
 import { ParentArea, walletText } from '../../src/parent/parentArea';
 import { memoryBackend, Pictures, type SavedPicture } from '../../src/core/pictures';
@@ -739,6 +740,96 @@ describe('ParentArea: jump to a place', () => {
     act.click();
     expect(s.area.isOpen).toBe(false);
     expect(s.jump.activity).toHaveBeenCalledWith('letters', id);
+  });
+});
+
+describe('ParentArea: studios in the Jump list (triage t-110)', () => {
+  function withStudios(canOpen = true) {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const studio = vi.fn();
+    const jump = { place: vi.fn(), activity: vi.fn(), ...(canOpen ? { studio } : {}) };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, jump });
+    unlock({ area, clock });
+    q('[data-tab="jump"]')!.click();
+    const search = (typed: string) => {
+      const box = q<HTMLInputElement>('.p-jump-search')!;
+      box.value = typed;
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const shown = () => [...document.querySelectorAll<HTMLButtonElement>('#parent .p-jump-studio')].filter((b) => !b.hidden && !b.closest<HTMLElement>('.p-jump-world')!.hidden);
+    return { host, clock, area, jump, studio, search, shown };
+  }
+
+  it('lists every open studio under its place, beside the games, and no closed one', () => {
+    withStudios();
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-jump-studio')];
+    expect(buttons.map((b) => b.dataset.studio).sort()).toEqual(openStudios().map((s) => s.id).sort());
+    for (const b of buttons) {
+      const studio = findStudio(b.dataset.studio!)!;
+      expect(b.textContent).toBe(studio.name);
+      expect(b.dataset.place).toBe(studioRoom(studio)!.worldId);
+      // In its place's fold, in the same row of buttons as the place's games.
+      const fold = b.closest<HTMLElement>('details.p-jump-world')!;
+      expect(fold.dataset.place).toBe(b.dataset.place);
+      expect(b.parentElement!.classList.contains('p-jump-acts')).toBe(true);
+      expect(b.parentElement!.querySelector('.p-jump-act')).not.toBeNull();
+    }
+    const calm = q<HTMLElement>('details.p-jump-world[data-place="calm"]')!;
+    expect([...calm.querySelectorAll<HTMLElement>('.p-jump-studio')].map((b) => b.textContent)).toEqual(['Train Table', 'Band Jam']);
+    expect(calm.querySelector('.p-jump-count')!.textContent).toMatch(/^\d+ games, 2 studios$/);
+    // A place with no studio says only its games.
+    expect(q('details.p-jump-world[data-place="shore"] .p-jump-count')!.textContent).toMatch(/^\d+ games?$/);
+  });
+
+  it('search finds the train table by "train" and by "choo", and opens its place', () => {
+    const s = withStudios();
+    s.search('train');
+    expect(s.shown().map((b) => b.dataset.studio)).toEqual(['train']);
+    const calm = q<HTMLDetailsElement>('details.p-jump-world[data-place="calm"]')!;
+    expect(calm.hidden).toBe(false);
+    expect(calm.open).toBe(true);
+    // The letters game with "train" in its id is still found too.
+    expect(q<HTMLElement>('.p-jump-act[data-activity="abc-train"]')!.hidden).toBe(false);
+
+    for (const typed of ['choo', 'Choo Choo', 'choo-choo', 'railway', 'tracks']) {
+      s.search(typed);
+      expect(s.shown().map((b) => b.dataset.studio), typed).toEqual(['train']);
+      // Only Cloud Meadow is left, and only the train in it.
+      const places = [...document.querySelectorAll<HTMLElement>('#parent .p-jump-world')].filter((d) => !d.hidden);
+      expect(places.map((d) => d.dataset.place), typed).toEqual(['calm']);
+      expect([...calm.querySelectorAll<HTMLElement>('.p-jump-act')].every((b) => b.hidden), typed).toBe(true);
+    }
+    expect(q('.p-jump-empty')!.hidden).toBe(true);
+
+    s.search('band jam');
+    expect(s.shown().map((b) => b.dataset.studio)).toEqual(['band']);
+    // A closed studio is not found.
+    s.search('kite workshop');
+    expect(s.shown()).toEqual([]);
+    expect(q('.p-jump-empty')!.hidden).toBe(false);
+  });
+
+  it('tapping a studio closes the area and asks for that studio', () => {
+    const s = withStudios();
+    s.search('choo');
+    s.shown()[0]!.click();
+    expect(s.area.isOpen).toBe(false);
+    expect(s.host.dataset.parent).toBe('closed');
+    expect(s.studio).toHaveBeenCalledExactlyOnceWith('train');
+    expect(s.jump.place).not.toHaveBeenCalled();
+    expect(s.jump.activity).not.toHaveBeenCalled();
+  });
+
+  it('shows no studios when the host cannot open them (the flat look has none)', () => {
+    const s = withStudios(false);
+    expect(document.querySelectorAll('#parent .p-jump-studio')).toHaveLength(0);
+    expect(q('details.p-jump-world[data-place="calm"] .p-jump-count')!.textContent).toMatch(/^\d+ games$/);
+    s.search('choo');
+    expect(q('.p-jump-empty')!.hidden).toBe(false);
   });
 });
 
