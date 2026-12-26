@@ -67,6 +67,13 @@ export const HUD_SIZE = {
 
 export type HudButton = keyof typeof HUD_SIZE;
 
+/**
+ * The small padlock on the speaker's lower-right corner while a grown-up has locked the sound: where its
+ * middle sits from the speaker's middle, and how big it is drawn, in design pixels. It only shows; a tap
+ * on it reaches the speaker under it.
+ */
+export const MUTE_LOCK_BADGE = { dx: 30, dy: 28, size: 44 } as const;
+
 /** The top bar's tappable buttons (the jars are chips on them, not buttons). */
 export const HUD_BUTTONS = ['book', 'map', 'grownUp', 'mute'] as const satisfies readonly HudButton[];
 

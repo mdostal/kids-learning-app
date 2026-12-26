@@ -58,7 +58,7 @@ async function start(page: Page): Promise<void> {
 }
 
 type Hooks = {
-  __klaGame: { registry: { get(k: string): { sound: { setMuted(m: boolean): void; unlock(): void }; progress: { setLevel(w: string, a: string, k: string, l: number): void } } } };
+  __klaGame: { registry: { get(k: string): { sound: { setMuted(m: boolean): void; setLocked(l: boolean): void; unlock(): void }; progress: { setLevel(w: string, a: string, k: string, l: number): void } } } };
   __klaGames(): { worldId: string; activityId: string; kind: string }[];
   __klaOpenGame(w: string, a: string): boolean;
 };
@@ -314,6 +314,14 @@ test.describe('the question is heard', () => {
     await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(10_000) });
     const speaker = (await things(page, 'listen-speaker'))[0]!;
     expect(speaker, 'the speaker picture is on the panel').toBeTruthy();
+    // A grown-up has locked the sound off: a finger on the speaker changes nothing, and nothing is said.
+    await page.evaluate(() => (window as unknown as Hooks).__klaGame.registry.get('services').sound.setLocked(true));
+    await holdDesign(page, speaker.x, speaker.y, 200);
+    await expect(game).toHaveAttribute('data-mute-refused', '1');
+    await expect(game).toHaveAttribute('data-muted', '1');
+    await expect(game).toHaveAttribute('data-speaker', 'shown');
+    expect((await spoken(page)).length, 'nothing is said while the sound is locked off').toBe(said);
+    await page.evaluate(() => (window as unknown as Hooks).__klaGame.registry.get('services').sound.setLocked(false));
     // A finger on the speaker turns the sound on, and the question is asked.
     await holdDesign(page, speaker.x, speaker.y, 200);
     await expect(game).toHaveAttribute('data-speaker', 'none');

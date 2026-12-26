@@ -1037,7 +1037,10 @@ export class ActivityScene extends Phaser.Scene {
     this.beginHold('other', this.sayingTimeOf(ids));
   }
 
-  /** The speaker picture: this question is only a sound, and the sound is off. A tap on it turns the sound on. */
+  /**
+   * The speaker picture: this question is only a sound, and the sound is off. A tap on it turns the sound on,
+   * unless a grown-up has locked the sound: then it shakes its head and changes nothing, like the top bar's speaker.
+   */
   private showSpeaker(): void {
     if (!this.soundless) {
       this.soundless = true;
@@ -1046,6 +1049,12 @@ export class ActivityScene extends Phaser.Scene {
     if (this.speakerMark) return;
     const mark = this.add.image(SPEAKER_AT.x, SPEAKER_AT.y, Tex.SpeakerOff).setScale(0.75).setDepth(91).setName('listen-speaker');
     mark.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (this.svc.sound.locked) {
+        this.svc.sound.toggleMute();
+        markState('muteRefused', String(this.svc.sound.refusals));
+        if (!reducedMotion(this.svc.progress.child.calm)) wiggle(this, mark, 6);
+        return;
+      }
       this.svc.sound.unlock();
       this.svc.sound.setMuted(false);
       this.svc.sound.play(Tones.tap);
