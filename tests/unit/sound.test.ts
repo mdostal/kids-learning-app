@@ -78,9 +78,11 @@ describe('SoundGate', () => {
     // Locked with the sound on: the child's button changes nothing.
     gate.setLocked(true);
     expect(store.data[MUTE_LOCK_KEY]).toBe('1');
+    expect(gate.refusals).toBe(0);
     expect(gate.toggleMute()).toBe(false);
     expect(gate.muted).toBe(false);
     expect(seenMute).toEqual([]);
+    expect(gate.refusals).toBe(1);
 
     // The grown-up's own switch still works while it is locked.
     gate.setMuted(true);
@@ -100,6 +102,25 @@ describe('SoundGate', () => {
     expect(gate.toggleMute()).toBe(false);
     expect(seenLock).toEqual([true, false]);
     expect(new SoundGate(fakeContext, store).locked).toBe(false);
+  });
+
+  it('the lock holds for the sitting when the device will not save it, and with no store at all', () => {
+    const full: KeyValueStore = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    };
+    for (const store of [full, null]) {
+      const gate = new SoundGate(fakeContext, store);
+      const seen: boolean[] = [];
+      gate.onLockChange((l) => seen.push(l));
+      gate.setLocked(true);
+      expect(gate.locked).toBe(true);
+      expect(seen).toEqual([true]);
+      expect(gate.toggleMute()).toBe(false);
+      expect(gate.muted).toBe(false);
+    }
   });
 
   it('copes with no audio support', () => {
