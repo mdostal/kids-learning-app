@@ -1,0 +1,128 @@
+id: gdd-00-room
+epic: games-deep-dive
+title: Room in the first download
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: []
+description: |
+  The first download is 54.97 MB of a 55 MB limit (scripts/budget.mjs sums every file in the service worker's list and fails the build over it). A voice clip is about 10 KB and code counts too, so the epic cannot add its teaching lines until room is made. This story frees at least 1.5 MB without taking out anything a child meets, and makes the build say where the size goes.
+
+  The fly-in stays (founder, 2026-12-26: "why is the 3D fly-in disappearing? ... the story of flying in ... is expected to increase and improve"). Its files (public/assets/lantern/arrival/, 1.37 MB) are not the room.
+
+  Measured on the 1.1.2 build: map art (assets/lantern) 30.63 MB, voice 18.23 MB, other assets 3.73 MB of which the code is 3.23 MB, music 1.49 MB, icons 0.50 MB, ui 0.36 MB; 532 files.
+acceptance_criteria:
+- id: AC1
+  text: npm run build prints the first download by kind (map art, voice, code, music, icons, ui, other), the total, and the room left under the limit.
+- id: AC2
+  text: The first download is at most 53.5 MB with the fly-in still playing on a Rich and on a Lite device (tests/e2e/arrival-offline.spec.ts passes unchanged).
+- id: AC3
+  text: 'Room comes from these places, tried in this order and each measured in the story report: (1) files in the list that no code path loads; (2) voice lines only heard in places outside the first nine map tiles, moved to the later pack the way outer tiles already are; (3) the largest map pictures saved again, only where a side-by-side at twice the size shows no difference (pictures kept in the report).'
+- id: AC4
+  text: 'Nothing said in the first nine tiles, in any game reachable from them, or in the opening is moved to the later pack: a unit test lists every voice line id a first-nine-tiles game can say and fails if one is outside the first download.'
+- id: AC5
+  text: If 1.5 MB cannot be freed without a visible or audible loss, the story stops at what is safe, raises the limit in scripts/budget.mjs to at most 58 MB, and records that in docs/decisions.md as a decision made for the founder to overrule.
+- id: AC6
+  text: 'docs/dev.md records what is inside the Android APK and the iOS app for the later voice pack (audio/voice/leda-later.packs): whether it is in the store builds, and what a later line does on a tablet with no service worker. If a later line falls back to device speech in a store build, that is written as a fault for story 08 to respect: teaching lines must be first-download clips.'
+- id: AC7
+  text: 'The epic''s allowance is written into scripts/budget.mjs output: 120 new clips, about 1.2 MB, and each later story reports what it added.'
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: scripts/budget.mjs
+    purpose: sums the first download and fails the build over the limit
+  - path: vite.config.ts
+    purpose: globPatterns and globIgnores (line 117 to 125) decide what is in the first download; LATER_SUFFIX and outerTiles show how files are left for later
+  - path: content/voice-later.json
+    purpose: the lines that already come later
+  - path: public/sw-update.js
+    purpose: cuts each clip out of its pack
+  - path: docs/android.md, docs/ios.md
+    purpose: how the store builds are made; they have no service worker
+files_to_modify:
+- file: scripts/budget.mjs
+  change: print by kind, the room left and the allowance
+- file: vite.config.ts
+  change: the first-download list
+- file: content/voice-later.json
+  change: lines moved to the later pack, if that is where the room is
+- file: docs/dev.md
+  change: store builds and the later pack
+- file: docs/decisions.md
+  change: the limit, if raised
+design_decisions:
+- decision: The fly-in film is not taken out
+  rationale: Founder, 2026-12-26. It plays at the opening in 1.1.1 and stays until the New Year 3D work replaces it.
+- decision: Room first, teaching lines after
+  rationale: A teaching line read by device speech until a pack arrives would break the voice rule, so the lines must fit in the first download.
+risks:
+- severity: medium
+  description: A voice line moved to the later pack is said in the first sitting on a fresh install.
+  mitigation: The unit test on first-nine-tiles line ids; play a fresh install offline on the preview.
+- severity: medium
+  description: Saving map pictures again softens them; the founder has complained about fuzzy tiles before.
+  mitigation: Only with a side-by-side at twice the size in the report; otherwise leave them.
+metric:
+  applies: true
+  name: first_download_mb
+  direction: down
+  unit: MB
+  baseline: 54.97
+  target: 53.5
+  window: this story
+  source:
+    kind: manual
+    ref: npm run build output
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 9 Risks
+  relevant_excerpt: Story 00 goes first and frees at least 1.5 MB without taking out anything a child meets. The fly-in stays.
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 10 Open questions, 5
+  relevant_excerpt: If story 00 cannot free 1.5 MB without a visible loss ... the plan raises the limit to 58 MB
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

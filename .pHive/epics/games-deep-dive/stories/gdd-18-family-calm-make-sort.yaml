@@ -1,0 +1,337 @@
+id: gdd-18-family-calm-make-sort
+epic: games-deep-dive
+title: 'Calm, make and sort: every game'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-17-family-writing-drawing
+description: |
+  Founder, 2026-12-25: "for the post-New Year's release, I would really like us to have deep dived basically every game ... to try to figure out what we can better do on each and every one."
+
+  Each game below is its own unit of work: grilled against the shared rules as built, changed, and verified by itself. The changes listed per game are the audit's proposals (.pHive/epics/games-deep-dive/docs/audit/calm-make-sort.md has the reasoning with file and line); the grill step marks each one already done, still needed, or declined with a reason.
+
+  Own work beyond the shared rules: rhythm L3 never passes with even tapping and has no way out; coloring and big-blocks are hard for small fingers; season-tree gets its two small changes. Making games keep no wrong place and colouring keeps no wrong colour. This story owns the decorate engine.
+
+  Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers per level (09), the bar (10), the drawing judge (11, 12).
+acceptance_criteria:
+- id: AC1
+  text: 'A checklist file per family (.pHive/epics/games-deep-dive/docs/verify/calm-make-sort-checklist.md) marks every audit change of every game below: done by a shared rule, done here, or declined with a reason.'
+- id: AC2
+  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason written beside it.
+- id: AC3
+  text: Each game marked too hard at 3 has a first level a child of 3 or 4 can do (the knows-it child of the sweep moves up within two sittings and the first recorded rounds need no reading), or the game says plainly on its card that it is for older children.
+- id: AC4
+  text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
+- id: AC5
+  text: A changed first level changes its how-to sample. New lines are in the game voice and inside the first download; the pull request states clips and bytes.
+- id: AC6
+  text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
+- id: AC7
+  text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
+- id: AC8
+  text: 'Engine changes are made once, here, for every game that uses the engine: the decorate engine (decorate, trim-tree, gingerbread, snow-friend, sticker-scene). Games of other families that use it are replayed.'
+steps:
+- id: grill
+  agent: tpm
+  description: 'Read every change listed under games in this story against the shared rules as they are now built (stories 05 to 12). Mark each change: already done by a shared rule, still needed, or declined with a reason. Write the result to .pHive/epics/games-deep-dive/docs/verify/<family>-checklist.md, one block per game. Changes that need a painted picture the game does not have are listed and left for the art backlog.'
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+  depends_on:
+  - grill
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: verify
+  agent: tester
+  depends_on:
+  - review
+  description: 'One block per game in .pHive/epics/games-deep-dive/docs/verify/<family>.md: the game''s lines are gone from both known-failures lists; each audit change is done or declined with a reason; the game was played on the Vercel preview at its first and its top level (what was tapped, what was seen and heard).'
+- id: integrate
+  agent: developer
+  depends_on:
+  - verify
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: .pHive/epics/games-deep-dive/docs/audit/calm-make-sort.md
+    purpose: 'the audit: what was read and measured for each game'
+  - path: .pHive/epics/games-deep-dive/docs/audit/calm-make-sort.json
+    purpose: the same as data
+  - path: .pHive/epics/games-deep-dive/docs/audit/RUBRIC.md
+    purpose: what each verdict means
+  - path: tools/guess/cards.json
+    purpose: which card each game has
+  - path: src/core/tutorials.ts
+    purpose: how-to samples
+  - path: src/main.ts
+    purpose: __klaOpenGame(world, activity) opens a game in a test browser
+files_to_modify:
+- file: the rules and view files named per game below
+  change: the game's own checklist
+- file: content/**/levels.json, content/lines, content/voice
+  change: levels and lines
+- file: .pHive/epics/games-deep-dive/docs/verify/
+  change: checklist and evidence
+owns_engines:
+- the decorate engine (decorate, trim-tree, gingerbread, snow-friend, sticker-scene)
+games:
+- id: breathing
+  verdict: good
+  rules: src/core/activities/calm/breathing.ts
+  view: src/scenes/activities/calm/BreathingView.ts
+  too_hard_at_3: false
+  changes: []
+- id: calm-coloring
+  verdict: good
+  rules: src/core/activities/calm/coloring.ts
+  view: src/scenes/activities/calm/CalmColoringView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Pass s.level + 1 at CalmColoringView.ts:29 so the 6 hardest pages can be reached (measured: levels 1 and 2 show the same pages, level 3 pages never show)'
+- id: calm-maze
+  verdict: choices
+  rules: src/core/activities/calm/trace.ts
+  view: src/scenes/activities/calm/MazeTraceView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Pass s.level + 1 at MazeTraceView.ts:37 so the generated mazes with real turnings are played (measured: the hardest row never is)'
+  - '[S] Give each first-row maze one short dead end; the mazes a child can reach are corridors with no wrong turn'
+  - '[S] Count a finished maze as the round, not each square (measured: 8 clean squares move a child two levels)'
+- id: coloring
+  verdict: easier
+  rules: src/core/activities/coloring.ts
+  view: src/scenes/activities/ColoringView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Count a finished picture as the round, not each part (measured: the Hard page comes after 4 filled parts and the level cannot come back down)'
+  - '[S] Give the small Hard parts (ornaments about 38 px, ribbon about 21 px, candles about 34 px) a tap area of at least 64 px'
+- id: jigsaw
+  verdict: good
+  rules: src/core/activities/calm/jigsaw.ts
+  view: src/scenes/activities/calm/JigsawView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Count a finished puzzle as the round, not each piece (measured: 8 clean pieces lead to the 16-piece puzzle with no outline)'
+- id: maze
+  verdict: judge
+  rules: src/core/activities/maze.ts
+  view: src/scenes/activities/MazeView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Count reaching the present as the round, right first time only if the sled never entered the dead end (now every step, even backwards, is a clean round; measured: Hard after 4 steps)'
+  - '[S] On the third wrong tap light the whole way to the present for a moment, not one square'
+- id: memory
+  verdict: judge
+  rules: src/core/activities/calm/memory.ts
+  view: src/scenes/activities/calm/MemoryView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Count a miss as a wrong try only when the first card''s partner had already been seen (measured: a perfect-memory player has 37% of pairs scored as misses)'
+  - '[S] Pass s.level + 1 at MemoryView.ts:30 so the levels are 6, 12, 16 cards (measured: now 6, 6, 12)'
+- id: rhythm
+  verdict: easier
+  rules: src/core/activities/calm/rhythm.ts
+  view: src/scenes/activities/calm/RhythmView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] On the second miss flash the drum on each beat and accept tapping along; on the third accept the right number of taps (now nothing is ever shown and a child who cannot keep time never ends a round)'
+  - '[S] Make Play mode a free drum, as play.ts says it is (measured: it is not)'
+  - '[S] At level 2 judge the count and a loose pace only (measured: it passes only with gaps of 450 to 950 ms)'
+- id: xylophone
+  verdict: slow
+  rules: src/core/activities/calm/xylophone.ts
+  view: src/scenes/activities/calm/XylophoneView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] After a wrong note hold the bars for the hint line, as other games do (the view skips the shared wrong-answer hold)'
+  - '[S] On the first wrong note play the tune again with each bar lighting, before lighting the answer'
+- id: build-house
+  verdict: slow
+  rules: src/core/activities/maker/house.ts
+  view: src/scenes/activities/maker/BlockHouseView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Ask each block and each place with hear, so the name is heard before a tap counts'
+  - '[S] On the first wrong block use the teaching lines the gingerbread house already has (a square has four sides, all the same length)'
+  - '[S] Do not start the 8-second idle ring on the answer until she has tried once (shared by eight games)'
+- id: big-blocks
+  verdict: rework
+  rules: src/core/activities/letters/big-blocks.ts
+  view: src/scenes/activities/letters/SpinBlocksView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Do not lock a block by itself on the right letter; judge when she rests or rings a bell (measured: mashing spells all 3 words in 24 taps with no wrong try)'
+  - '[S] A block turned past its right letter counts as a wrong try for the level, so mashing does not move her up'
+- id: spin-blocks
+  verdict: rework
+  rules: src/core/activities/letters/spin-blocks.ts
+  view: src/scenes/activities/letters/SpinBlocksView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Do not lock a block by itself on the right letter; judge when she rests or rings a bell (measured: mashing spells all 3 words in 13.5 taps and reaches the top level after 8 words)'
+  - '[S] At levels 2 and 3 put 5 or 6 letters on a block, not 26 (measured: 117 taps a game)'
+- id: my-room
+  verdict: judge
+  rules: src/core/activities/maker/room.ts
+  view: src/scenes/activities/maker/MyRoomView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Load the saved room at every level; now levels 2 and 3 start from the bare bed and done saves over the room she made (measured: four free visits reach level 2)'
+  - '[S] Accept a rug that overlaps the bed for ''under the bed'' (measured: refused; only 11% of the room counts as right)'
+  - '[S] Do not let free visits move the level; move it on directions followed'
+- id: sticker-scene
+  verdict: good
+  rules: src/core/activities/maker/board.ts
+  view: src/scenes/activities/maker/StickerSceneView.ts
+  too_hard_at_3: false
+  changes: []
+- id: pattern
+  verdict: good
+  rules: src/core/activities/pattern.ts
+  view: src/scenes/activities/PatternView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Say the row aloud on the first wrong try, not the third (the first two hints say ''Say the colors with me'' and then say none)'
+  - '[S] Give Hard a fourth bead colour; it has the same 3 choices as Easy'
+- id: pattern-quilt
+  verdict: judge
+  rules: src/core/activities/maker/quilt.ts
+  view: src/scenes/activities/maker/QuiltView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Count a finished quilt as the round (measured: 8 squares of a free quilt jump a child from level 1 to level 3, past the only level that asks anything)'
+  - '[M] At level 3 have her paint one side to match the other, judged; now the game paints the mirror square itself and nothing can be wrong'
+- id: patterns
+  verdict: slow
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/PatternsView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Make the hint do what it says: name the beads in order up to the gap, as the Kwanzaa pattern game does'
+  - '[S] Ask rounds two and three with hear'
+  - '[S] Give the level 3 sound round 3 choices, not 2'
+- id: leaf-sort
+  verdict: choices
+  rules: src/core/activities/finds/collect.ts
+  view: src/scenes/activities/CollectView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Start level 1 with 3 baskets; two is a coin flip a leaf'
+  - '[S] Start the hint ladder again for each leaf (measured: the third wrong drop of the game lights the basket on a leaf''s first try)'
+  - '[S] Do not start the 8-second idle ring on the answer until she has tried once'
+- id: season-sort
+  verdict: choices
+  rules: src/core/activities/finds/collect.ts
+  view: src/scenes/activities/CollectView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Start level 1 with 3 trees, not 2'
+  - '[S] Start the hint ladder again for each thing (one engine with leaf-sort and shell-sort)'
+  - '[S] Fix the do.season-sort line, which describes a different game'
+- id: shape-sort
+  verdict: good
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/ShapeSortView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Do not start the 8-second idle ring on the answer until she has tried once'
+- id: shell-sort
+  verdict: choices
+  rules: src/core/activities/finds/collect.ts
+  view: src/scenes/activities/CollectView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Start level 1 with 3 buckets and make level 2 an ordering of 3'
+  - '[S] Start the hint ladder again for each shell (one engine with leaf-sort)'
+- id: snow-friend
+  verdict: choices
+  rules: src/core/activities/maker/steps.ts
+  view: src/scenes/activities/maker/SnowFriendView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] From level 2 use 4 or 5 snowballs, so the first choice is not one in three (measured: 6 random taps finish the stack)'
+  - '[M] Ask ''which is taller'' among 3 friends, or have her build the taller one; a 2-way question is a coin flip'
+  - '[S] Ask the next-ball line and the taller question with hear'
+- id: decorate
+  verdict: slow
+  rules: src/core/activities/decorate.ts
+  view: src/scenes/activities/DecorateView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Ask each ornament with hear; in Hard the colour is only spoken and only the first ask is held'
+  - '[S] Add a middle step: 3 ornaments by name with no coloured ring, before 5 (measured: Hard comes after 4 clean ornaments)'
+- id: season-tree
+  verdict: good
+  rules: src/core/activities/maker/season.ts
+  view: src/scenes/activities/maker/SeasonTreeView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Hard''s refused piece gets one fixed line for the season: say what she picked and its season (''Mittens are for winter''), then the ask'
+  - '[S] Hard has one piece from another season among five: put in two, so the season is looked at more than once'
+design_decisions:
+- decision: One game at a time inside one story
+  rationale: The founder asked for the loop per game. Per-game checklists and evidence give that without 118 pull requests.
+- decision: Family stories run one after another
+  rationale: They share engines and single files (tutorials.ts, the voice lists, the known-failures lists).
+risks:
+- severity: medium
+  description: The audit read code; some proposals are wrong once the shared rules exist.
+  mitigation: The grill step at the start of the story; declined changes carry a reason.
+- severity: medium
+  description: A change to one game breaks another that shares its rules file.
+  mitigation: The full unit suite and the family's browser specs on every commit; engine owners are named.
+metric:
+  applies: true
+  name: calm-make-sort_audit_changes_open
+  direction: down
+  unit: changes
+  baseline: 49
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: .pHive/epics/games-deep-dive/docs/verify/calm-make-sort-checklist.md
+  verify_at: verify
+  owner: tester
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 5 What each family needs
+  relevant_excerpt: 'Own work beyond the shared rules: rhythm L3 never passes with even tapping and has no way out; coloring and big-blocks are hard for small fingers; season-tree gets its two small changes. Making games '
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 8 How it is checked, game by game
+  relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

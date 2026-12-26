@@ -1,0 +1,111 @@
+id: gdd-21-proof-review-page
+epic: games-deep-dive
+title: Proof, and a page to play
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-19-family-finds-holidays
+description: |
+  The whole epic is checked the way the founder looks, and he is shown it once, when it is fit to play-test (his rule of 2026-12-05).
+acceptance_criteria:
+- id: AC1
+  text: npm run guess:sweep (rules and the full browser part, sound on and off) and npm run scribble:sweep exit 0 with both known-failures lists empty, or each line left has a reason and a backlog entry.
+- id: AC2
+  text: npm run motion:sweep is clean; the full unit and browser suites pass; the first download is inside the limit, with the bytes the epic added stated.
+- id: AC3
+  text: Every one of the 118 games has its verify block (played at first and top level on the deployed preview).
+- id: AC4
+  text: 'On the Android emulator (-gpu host) and on the tablet builds: ten games chosen across the families are played with sound on and off; the opening wait, a miss, the card and a drawn triangle are timed and recorded. A real finger on the triangle and on three letters is tried on the tablet build where one is at hand; if not, that is said plainly.'
+- id: AC5
+  text: 'A review page (kept in the repo and published like the earlier ones) has: the rules in the founder''s words with what was built for each; a short clip of the ladder and of each of the nine cards with what to listen for; the circle on the triangle before and after; the sweep numbers before and after per game; the list of what was declined and why; the open questions with the answer the plan followed.'
+- id: AC6
+  text: Triage t-098 and the items it holds (t-091, t-092, t-095, t-096, t-097) are closed or re-scoped with what shipped.
+- id: AC7
+  text: docs/decisions.md has each rule with its numbers.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: tools/guess, tools/scribble, tools/motion
+    purpose: the three sweeps
+  - path: .pHive/epics/games-deep-dive/docs/verify/
+    purpose: per-game evidence
+  - path: docs/android.md, docs/ios.md
+    purpose: tablet builds
+  - path: /pantheon/scratch/kids-learning-app/emu-check/evidence/scripts/
+    purpose: emulator scripts (emu.sh)
+files_to_modify:
+- file: the review page folder
+  change: new page
+- file: .pHive/epics/games-deep-dive/docs/verify/proof.md
+  change: the proof
+- file: docs/decisions.md
+  change: rules and numbers
+design_decisions:
+- decision: One look at the end
+  rationale: No pilot is shown early; things judged by ear go on the page as clips with what to listen for (rule of 2026-12-22).
+risks:
+- severity: medium
+  description: Nothing in the epic was measured on a real tablet until here.
+  mitigation: Stories 05 and 11 already time things on the emulator; this story is the last check, not the first.
+metric:
+  applies: true
+  name: known_failures_left
+  direction: down
+  unit: lines in both lists
+  baseline: set by stories 01 and 02
+  target: 0
+  window: the epic
+  source:
+    kind: manual
+    ref: tools/guess/known-failures.json, tools/scribble/known-failures.json
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 8 How it is checked, game by game
+  relevant_excerpt: Stories 05 and 21 time the real voice in the browser and on the Android emulator, with sound on and off.
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

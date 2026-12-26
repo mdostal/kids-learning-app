@@ -1,0 +1,280 @@
+id: gdd-12-corners-letters
+epic: games-deep-dive
+title: 'Corners and joins: letters and numerals'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-11-corners-shapes
+description: |
+  The same holes are in letters: an oval passes as V and as small v, a closed O passes as C, a blind zigzag passes as S and z. In free-letters, my-name and write-words three scribbles earn the letter and "all by yourself". In cursive-joins and letter-partners the no-model turn has no way on after junk lines.
+
+  This story carries the corner rule to print letters and numerals, adds "strokes meet", and fixes the no-model judge. Cursive gets no corner check: its sharp turns (158 to 169 degrees) and its going-back turns (174 to 180) are too close to tell apart.
+acceptance_criteria:
+- id: AC1
+  text: content/letters/corners.json covers every print letter and numeral model; pictures of each with its corner dots are in the pull request.
+- id: AC2
+  text: Print letters and numerals pass only with their corners (as in story 11) and, where two strokes of a model meet (the point of A, the corners of E, F, T, H, K, the top of 5), the drawn strokes meet there within the band.
+- id: AC3
+  text: The four cursive games get forward-only and the fix for the S that a zigzag passes; no corner counting. Their other fail-list lines stay on the known-failures list with the reason "cursive, not measured".
+- id: AC4
+  text: 'Scribble sweep: the pass list passes 20 in 20 for every model; every fail-list line for print letters and numerals leaves the known-failures list (oval on V and v, closed O on C, zigzag on S and z, the scribble). A model no setting can serve keeps today''s judge and is named.'
+- id: AC5
+  text: '"All by yourself" (free-letters, my-name, write-words) needs some likeness: the no-model judge tells a circle from a square and three scribbles no longer earn a letter.'
+- id: AC6
+  text: 'The no-model turns in cursive-joins and letter-partners have a way on: after two not-yets the model returns, and after two redraws "trace with me".'
+- id: AC7
+  text: 'Teaching and Play follow story 11 in every writing game: corner dots, the not-yet line, the pulse, the slow redraw, "trace with me".'
+- id: AC8
+  text: Small letters are fixed by the corner and forward-only checks; the band's touch-size floor stays.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/activities/writing/trace.ts
+    purpose: the judge and the no-model judge (329 to 335)
+  - path: src/core/activities/writing/words.ts, levels.ts
+    purpose: models and sizes
+  - path: content/letters/corners.json
+    purpose: from story 11
+  - path: tools/scribble/
+    purpose: the lists
+  - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.md
+    purpose: per-letter findings
+files_to_modify:
+- file: content/letters/corners.json
+  change: letters and numerals
+- file: src/core/activities/writing/trace.ts
+  change: strokes meet, no-model judge, forward-only
+- file: the writing views
+  change: way on for no-model turns
+- file: tools/scribble/known-failures.json
+  change: lines removed
+games_note: Only the judging changes of these games belong to this story; their other audit changes belong to story 17.
+games:
+- id: print-upper-lines
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Judge straight sides and L''s corner; E and F need their strokes to meet (shared corner judge)'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take) (7 marks finish L1)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test; no-model ''not yet'' always says ''Almost! Watch how it goes'': say the order or direction line when that was the fault'
+- id: print-upper-slants
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Count the sharp turns of M (3), N (2), V (1), W (3), Z (2) and check the sides between are straight; A''s two slants must meet at the top. Today rounded corners pass at every level and an 80% oval passes as V at L1 and L2'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: print-upper-curves
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] C must stay open and O must close (a closed oval passes as C at every level); bowls of B, D, P, R must meet their stems'
+  - '[M] Capital S is passed by a blind zigzag at L1 and L2: raise cover or check the line follows the stroke in order'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: print-lower-c
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] No-model allowance is too tight for small letters while the traced one is too loose: set both from the same share of the letter''s size'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: print-lower-down
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Every letter here starts with a straight down line: judge that it is straight (part of the shared corner judge)'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: print-lower-humps
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: print-lower-rest
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Count the sharp turns of v (1), w (3), z (2): today an oval passes as v and a blind zigzag as z at every level'
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: trace-numbers
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/TraceNumbersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Corners of 1, 2, 4, 5, 7 (rounded ones pass at every level); 0 and 8 must close (shared corner judge)'
+  - '[S] Play at L3 leaves the numeral on screen, so ''count the fish and write how many'' becomes ''make a mark'''
+  - '[S] L3: count the fish aloud before the child writes, and say why a try was ''not yet'''
+- id: free-letters
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/FreeLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Three scribbles earn each letter and the ''all by yourself'' finish (9 junk lines at L1): a counted third try should need some likeness and get a different closing line'
+  - '[S] No-model ''not yet'' always says ''Almost! Watch how it goes'': say the order or direction line when that was the fault (a good letter in another stroke order is refused as ''shape'')'
+  - '[S] No-model allowance refuses careful wobbly small letters (o 6 of 20 at 20 to 25 px): loosen the radius for small letters in the level table'
+- id: my-name
+  verdict: judge
+  rules: src/core/activities/writing/words.ts
+  view: src/scenes/activities/writing/MyNameView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] In Play, L1 is one tap on a card and one mark anywhere: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[M] L3: nine scribbles earn ''You wrote your name!'': a counted third try should need some likeness and a different closing line'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: write-words
+  verdict: judge
+  rules: src/core/activities/writing/words.ts
+  view: src/scenes/activities/writing/WriteWordsView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] L3 finishes on 6 scribbles in Easy or Hard and 2 marks in Play: a counted third try should need some likeness and should not move the level up'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[M] Traced letters are 112 px tall in a 48 px corridor: size the corridor as a share of the letter'
+- id: letter-partners
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/LetterPartnersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] L2 and L3 no-model turns have no way on: give them the tries rule the word games have'
+  - '[S] No-model ''not yet'' always says ''Almost! Watch how it goes'': say the order or direction line when that was the fault'
+  - '[L] Corner judge and Play rule shared with the letter games (see print-upper-slants, print-lower-rest)'
+- id: cursive-joins
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/CursiveJoinsView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L3 no-model turn has no way on (200 junk lines never finish): give it the tries rule the word games have'
+  - '[S] Careful wobbly lines are refused on long words (''the'' 18 of 20 at L3): widen the corridor with stroke length, then re-measure'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: cursive-lower-1
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-lower-2
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-upper
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Cursive capital S is passed by a blind zigzag at every level: check the line follows the stroke in order, or raise cover for long winding strokes'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-warm-up
+  verdict: good
+  rules: src/core/activities/writing/warmup.ts
+  view: src/scenes/activities/writing/WarmUpLinesView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The drag does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: warm-up-lines
+  verdict: good
+  rules: src/core/activities/writing/warmup.ts
+  view: src/scenes/activities/writing/WarmUpLinesView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The drag does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+  - '[M] L3 zigzag and spring are finished with every corner cut off: if corners are to matter before letters, make the finger pass each corner point (only with the shared corner judge)'
+design_decisions:
+- decision: Print first, cursive later
+  rationale: Cursive needs its own measuring; the four cursive games are also marked too hard at 3, so they are not where a small child meets the judge.
+risks:
+- severity: high
+  description: Letters refuse a child who writes them her own way (stroke order, a lifted pen).
+  mitigation: The pass list gains each model drawn with its strokes in another order where the game allows that today; nothing becomes stricter about order.
+metric:
+  applies: true
+  name: letter_fail_list_lines_that_pass
+  direction: down
+  unit: lines
+  baseline: set by story 02
+  target: only the cursive lines left
+  window: this story
+  source:
+    kind: manual
+    ref: npm run scribble:sweep
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 6
+  relevant_excerpt: Cursive gets no corner check. Its sharp turns and its going-back turns are 9 degrees apart.
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

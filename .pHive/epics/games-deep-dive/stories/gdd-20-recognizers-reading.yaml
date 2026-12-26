@@ -1,0 +1,77 @@
+id: gdd-20-recognizers-reading
+epic: games-deep-dive
+title: 'On-device recognizers: a reading note'
+status: pending
+complexity: low
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: read-only
+description: |
+  Founder, 2026-12-25: tablets' AI libraries or Gemma may help judge drawing, "but most of it I think we can do it heuristically."
+
+  A reading task beside the release (triage t-099). Nothing depends on it and it changes no code. It answers: is there an on-device way to recognise a drawn shape or letter that is worth trying after this epic, given that nothing a child draws may leave the device?
+acceptance_criteria:
+- id: AC1
+  text: 'A note at .pHive/epics/games-deep-dive/docs/recognizers.md covers: ML Kit Digital Ink Recognition (Android and iOS, on device), what a web build can use (none of the store kits; a small model in the browser), Gemma or Gemini Nano on device where a tablet offers it, and a plain template matcher ($1 / $P family).'
+- id: AC2
+  text: 'For each: does it run with no network, what it costs in download size, which tablets it covers, how it is reached from a Capacitor app, and whether it can say "this has corners" or only "this is a triangle".'
+- id: AC3
+  text: 'A recommendation in one paragraph: try one after the epic, or stay with rules. Facts are checked against current documentation, with links in the note.'
+- id: AC4
+  text: No code, no dependency, no change to the game.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: implement
+  agent: developer
+  depends_on:
+  - research
+  description: Write the note.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev with the note only.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/activities/writing/trace.ts
+    purpose: what the judge does today
+  - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.md
+    purpose: what it gets wrong
+files_to_modify:
+- file: .pHive/epics/games-deep-dive/docs/recognizers.md
+  change: new
+design_decisions:
+- decision: Rules first
+  rationale: His own steer. The corner rule is measurable and runs everywhere, including the web build.
+risks:
+- severity: low
+  description: The note goes stale.
+  mitigation: Dated, with links.
+metric:
+  applies: false
+  justification: A reading note that changes no code and no behaviour; its use is the recommendation it ends with, which the next plan reads.
+checks:
+- facts checked against current documentation, links in the note
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 6, last point
+  relevant_excerpt: On-device recognizers (t-099) are a reading task beside the release. Nothing depends on them.
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

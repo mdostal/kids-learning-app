@@ -1,0 +1,333 @@
+id: gdd-17-family-writing-drawing
+epic: games-deep-dive
+title: 'Writing and drawing: the rest'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-12-corners-letters
+- gdd-16-family-numbers-add-order-shop
+description: |
+  Founder, 2026-12-25: "for the post-New Year's release, I would really like us to have deep dived basically every game ... to try to figure out what we can better do on each and every one."
+
+  Each game below is its own unit of work: grilled against the shared rules as built, changed, and verified by itself. The changes listed per game are the audit's proposals (.pHive/epics/games-deep-dive/docs/audit/writing-drawing.md has the reasoning with file and line); the grill step marks each one already done, still needed, or declined with a reason.
+
+  Own work beyond the corner rule (stories 11 and 12): trace-numbers L3 counts the fish aloud; dot-to-dot says the number; greeting-card says its words; the cursive games and free-letters are marked too hard at 3.
+
+  Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers per level (09), the bar (10), the drawing judge (11, 12).
+acceptance_criteria:
+- id: AC1
+  text: 'A checklist file per family (.pHive/epics/games-deep-dive/docs/verify/writing-drawing-checklist.md) marks every audit change of every game below: done by a shared rule, done here, or declined with a reason.'
+- id: AC2
+  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason written beside it.
+- id: AC3
+  text: Each game marked too hard at 3 has a first level a child of 3 or 4 can do (the knows-it child of the sweep moves up within two sittings and the first recorded rounds need no reading), or the game says plainly on its card that it is for older children.
+- id: AC4
+  text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
+- id: AC5
+  text: A changed first level changes its how-to sample. New lines are in the game voice and inside the first download; the pull request states clips and bytes.
+- id: AC6
+  text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
+- id: AC7
+  text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
+steps:
+- id: grill
+  agent: tpm
+  description: 'Read every change listed under games in this story against the shared rules as they are now built (stories 05 to 12). Mark each change: already done by a shared rule, still needed, or declined with a reason. Write the result to .pHive/epics/games-deep-dive/docs/verify/<family>-checklist.md, one block per game. Changes that need a painted picture the game does not have are listed and left for the art backlog.'
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+  depends_on:
+  - grill
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: verify
+  agent: tester
+  depends_on:
+  - review
+  description: 'One block per game in .pHive/epics/games-deep-dive/docs/verify/<family>.md: the game''s lines are gone from both known-failures lists; each audit change is done or declined with a reason; the game was played on the Vercel preview at its first and its top level (what was tapped, what was seen and heard).'
+- id: integrate
+  agent: developer
+  depends_on:
+  - verify
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.md
+    purpose: 'the audit: what was read and measured for each game'
+  - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.json
+    purpose: the same as data
+  - path: .pHive/epics/games-deep-dive/docs/audit/RUBRIC.md
+    purpose: what each verdict means
+  - path: tools/guess/cards.json
+    purpose: which card each game has
+  - path: src/core/tutorials.ts
+    purpose: how-to samples
+  - path: src/main.ts
+    purpose: __klaOpenGame(world, activity) opens a game in a test browser
+files_to_modify:
+- file: the rules and view files named per game below
+  change: the game's own checklist
+- file: content/**/levels.json, content/lines, content/voice
+  change: levels and lines
+- file: .pHive/epics/games-deep-dive/docs/verify/
+  change: checklist and evidence
+games:
+- id: cursive-joins
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/CursiveJoinsView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L3 no-model turn has no way on (200 junk lines never finish): give it the tries rule the word games have'
+  - '[S] Careful wobbly lines are refused on long words (''the'' 18 of 20 at L3): widen the corridor with stroke length, then re-measure'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: cursive-lower-1
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-lower-2
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-upper
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Cursive capital S is passed by a blind zigzag at every level: check the line follows the stroke in order, or raise cover for long winding strokes'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: cursive-warm-up
+  verdict: good
+  rules: src/core/activities/writing/warmup.ts
+  view: src/scenes/activities/writing/WarmUpLinesView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The drag does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: free-draw
+  verdict: good
+  rules: src/core/activities/calm/draw.ts
+  view: src/scenes/activities/calm/FreeDrawView.ts
+  too_hard_at_3: false
+  changes: []
+- id: free-letters
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/FreeLettersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Three scribbles earn each letter and the ''all by yourself'' finish (9 junk lines at L1): a counted third try should need some likeness and get a different closing line'
+  - '[S] No-model ''not yet'' always says ''Almost! Watch how it goes'': say the order or direction line when that was the fault (a good letter in another stroke order is refused as ''shape'')'
+  - '[S] No-model allowance refuses careful wobbly small letters (o 6 of 20 at 20 to 25 px): loosen the radius for small letters in the level table'
+- id: greeting-card
+  verdict: judge
+  rules: src/core/activities/writing/words.ts
+  view: src/scenes/activities/writing/GreetingCardView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Word buttons show only the written word and a tap picks at once: say the word on a first tap, pick on the second'
+  - '[S] ''...and wrote on it yourself!'' is said after three scribbles (L2, L3): use another closing line when the word was counted, not written'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: letter-partners
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/LetterPartnersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] L2 and L3 no-model turns have no way on: give them the tries rule the word games have'
+  - '[S] No-model ''not yet'' always says ''Almost! Watch how it goes'': say the order or direction line when that was the fault'
+  - '[L] Corner judge and Play rule shared with the letter games (see print-upper-slants, print-lower-rest)'
+- id: my-name
+  verdict: judge
+  rules: src/core/activities/writing/words.ts
+  view: src/scenes/activities/writing/MyNameView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] In Play, L1 is one tap on a card and one mark anywhere: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[M] L3: nine scribbles earn ''You wrote your name!'': a counted third try should need some likeness and a different closing line'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: print-lower-c
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] No-model allowance is too tight for small letters while the traced one is too loose: set both from the same share of the letter''s size'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: print-lower-down
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Every letter here starts with a straight down line: judge that it is straight (part of the shared corner judge)'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: print-lower-humps
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: print-lower-rest
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Count the sharp turns of v (1), w (3), z (2): today an oval passes as v and a blind zigzag as z at every level'
+  - '[M] Corridor is 48 px on a 140 px letter: size it as a share of the letter so an oval is not a v and a blind zigzag is not a z, e or m'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: print-upper-curves
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] C must stay open and O must close (a closed oval passes as C at every level); bowls of B, D, P, R must meet their stems'
+  - '[M] Capital S is passed by a blind zigzag at L1 and L2: raise cover or check the line follows the stroke in order'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+- id: print-upper-lines
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Judge straight sides and L''s corner; E and F need their strokes to meet (shared corner judge)'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take) (7 marks finish L1)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test; no-model ''not yet'' always says ''Almost! Watch how it goes'': say the order or direction line when that was the fault'
+- id: print-upper-slants
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/PrintLettersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Count the sharp turns of M (3), N (2), V (1), W (3), Z (2) and check the sides between are straight; A''s two slants must meet at the top. Today rounded corners pass at every level and an 80% oval passes as V at L1 and L2'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[S] The pen does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+- id: trace-numbers
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/TraceNumbersView.ts
+  too_hard_at_3: false
+  changes:
+  - '[L] Corners of 1, 2, 4, 5, 7 (rounded ones pass at every level); 0 and 8 must close (shared corner judge)'
+  - '[S] Play at L3 leaves the numeral on screen, so ''count the fish and write how many'' becomes ''make a mark'''
+  - '[S] L3: count the fish aloud before the child writes, and say why a try was ''not yet'''
+- id: trace-shapes
+  verdict: judge
+  rules: src/core/activities/writing/tracing.ts
+  view: src/scenes/activities/writing/TraceShapesView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Check corners, straight sides and closedness for square and triangle, traced and with no model: today a circle 1.1 to 1.5 times the triangle''s inner circle passes at L2, rounded corners pass at every level, and with no model a circle is a square'
+  - '[S] L3 ''draw it again'' leaves an empty page and does not name the shape: keep the picture and say the shape''s name'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take) (2 marks show the sailboat)'
+- id: warm-up-lines
+  verdict: good
+  rules: src/core/activities/writing/warmup.ts
+  view: src/scenes/activities/writing/WarmUpLinesView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The drag does not wait while the guide speaks or after a wrong line: make PenInput check the listening shield, with a browser test'
+  - '[M] L3 zigzag and spring are finished with every corner cut off: if corners are to matter before letters, make the finger pass each corner point (only with the shared corner judge)'
+- id: write-words
+  verdict: judge
+  rules: src/core/activities/writing/words.ts
+  view: src/scenes/activities/writing/WriteWordsView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] L3 finishes on 6 scribbles in Easy or Hard and 2 marks in Play: a counted third try should need some likeness and should not move the level up'
+  - '[S] Play counts any mark of 12 px anywhere as the stroke: require the line to start near the stroke and run along half of it (founder to decide what Play should take)'
+  - '[M] Traced letters are 112 px tall in a 48 px corridor: size the corridor as a share of the letter'
+- id: dot-to-dot
+  verdict: choices
+  rules: src/core/activities/calm/dots.ts
+  view: src/scenes/activities/calm/DotToDotView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Level is off by one (view passes 0, 1, 2 to a loader that counts from 1): levels play 10, 10, 20 dots and the top row (count by twos, a to z) is never reached. Pass level + 1 and test that the top row is reachable'
+  - '[S] Wrong tries are counted for the whole picture: after three, every wrong tap lights the next dot (38 random taps finish 20 dots). Count them for each dot'
+  - '[M] The hint never says the number: say ''You joined three. What comes after three?'' before any dot is lit'
+design_decisions:
+- decision: One game at a time inside one story
+  rationale: The founder asked for the loop per game. Per-game checklists and evidence give that without 118 pull requests.
+- decision: Family stories run one after another
+  rationale: They share engines and single files (tutorials.ts, the voice lists, the known-failures lists).
+risks:
+- severity: medium
+  description: The audit read code; some proposals are wrong once the shared rules exist.
+  mitigation: The grill step at the start of the story; declined changes carry a reason.
+- severity: medium
+  description: A change to one game breaks another that shares its rules file.
+  mitigation: The full unit suite and the family's browser specs on every commit; engine owners are named.
+metric:
+  applies: true
+  name: writing-drawing_audit_changes_open
+  direction: down
+  unit: changes
+  baseline: 60
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: .pHive/epics/games-deep-dive/docs/verify/writing-drawing-checklist.md
+  verify_at: verify
+  owner: tester
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 5 What each family needs
+  relevant_excerpt: 'Own work beyond the corner rule (stories 11 and 12): trace-numbers L3 counts the fish aloud; dot-to-dot says the number; greeting-card says its words; the cursive games and free-letters are marked too'
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 8 How it is checked, game by game
+  relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

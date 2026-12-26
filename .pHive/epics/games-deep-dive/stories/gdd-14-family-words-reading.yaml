@@ -1,0 +1,265 @@
+id: gdd-14-family-words-reading
+epic: games-deep-dive
+title: 'Words and reading: every game'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-13-family-letters-sounds
+description: |
+  Founder, 2026-12-25: "for the post-New Year's release, I would really like us to have deep dived basically every game ... to try to figure out what we can better do on each and every one."
+
+  Each game below is its own unit of work: grilled against the shared rules as built, changed, and verified by itself. The changes listed per game are the audit's proposals (.pHive/epics/games-deep-dive/docs/audit/words-reading.md has the reasoning with file and line); the grill step marks each one already done, still needed, or declined with a reason.
+
+  Own work beyond the shared rules: blind tapping must not finish word-family and holiday-words, or move her up; reading games say a word on the first tap and pick on the second; sentence-builder, sight-pop, spelling-bee and word-family need reading at the first level. This story owns the spin and slide engines: changes to them for any game are made here.
+
+  Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers per level (09), the bar (10), the drawing judge (11, 12).
+acceptance_criteria:
+- id: AC1
+  text: 'A checklist file per family (.pHive/epics/games-deep-dive/docs/verify/words-reading-checklist.md) marks every audit change of every game below: done by a shared rule, done here, or declined with a reason.'
+- id: AC2
+  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason written beside it.
+- id: AC3
+  text: Each game marked too hard at 3 has a first level a child of 3 or 4 can do (the knows-it child of the sweep moves up within two sittings and the first recorded rounds need no reading), or the game says plainly on its card that it is for older children.
+- id: AC4
+  text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
+- id: AC5
+  text: A changed first level changes its how-to sample. New lines are in the game voice and inside the first download; the pull request states clips and bytes.
+- id: AC6
+  text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
+- id: AC7
+  text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
+- id: AC8
+  text: 'Engine changes are made once, here, for every game that uses the engine: the spin engine (spin-blocks, big-blocks, letter-dice, dreidel-letters); the slide engine (slide-sled, read-reveal, the reading path). Games of other families that use it are replayed.'
+steps:
+- id: grill
+  agent: tpm
+  description: 'Read every change listed under games in this story against the shared rules as they are now built (stories 05 to 12). Mark each change: already done by a shared rule, still needed, or declined with a reason. Write the result to .pHive/epics/games-deep-dive/docs/verify/<family>-checklist.md, one block per game. Changes that need a painted picture the game does not have are listed and left for the art backlog.'
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+  depends_on:
+  - grill
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: verify
+  agent: tester
+  depends_on:
+  - review
+  description: 'One block per game in .pHive/epics/games-deep-dive/docs/verify/<family>.md: the game''s lines are gone from both known-failures lists; each audit change is done or declined with a reason; the game was played on the Vercel preview at its first and its top level (what was tapped, what was seen and heard).'
+- id: integrate
+  agent: developer
+  depends_on:
+  - verify
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: .pHive/epics/games-deep-dive/docs/audit/words-reading.md
+    purpose: 'the audit: what was read and measured for each game'
+  - path: .pHive/epics/games-deep-dive/docs/audit/words-reading.json
+    purpose: the same as data
+  - path: .pHive/epics/games-deep-dive/docs/audit/RUBRIC.md
+    purpose: what each verdict means
+  - path: tools/guess/cards.json
+    purpose: which card each game has
+  - path: src/core/tutorials.ts
+    purpose: how-to samples
+  - path: src/main.ts
+    purpose: __klaOpenGame(world, activity) opens a game in a test browser
+files_to_modify:
+- file: the rules and view files named per game below
+  change: the game's own checklist
+- file: content/**/levels.json, content/lines, content/voice
+  change: levels and lines
+- file: .pHive/epics/games-deep-dive/docs/verify/
+  change: checklist and evidence
+owns_engines:
+- the spin engine (spin-blocks, big-blocks, letter-dice, dreidel-letters)
+- the slide engine (slide-sled, read-reveal, the reading path)
+games:
+- id: blend-it
+  verdict: choices
+  rules: src/core/activities/letters/blend-it.ts
+  view: src/scenes/activities/letters/BlendItView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Three pictures at L1, still with different first sounds'
+  - '[M] Make the second-wrong hint blend for her: first sound, then the rest, then the word'
+  - '[S] More four-sound words at L3: it has three words for three rounds'
+- id: compound-words
+  verdict: choices
+  rules: src/core/activities/letters/compound-words.ts
+  view: src/scenes/activities/letters/CompoundWordsView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Three pieces at L1'
+  - '[S] On a wrong piece, say the join she made so she hears it is not a word'
+  - '[S] Say the whole question each round, not only the first half of the word'
+- id: holiday-words
+  verdict: judge
+  rules: src/core/activities/letters/holiday-words.ts
+  view: src/scenes/activities/letters/SpinBlocksView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Lock a block only when she stops on the right letter; passing it must not lock it (shared with spin-blocks, big-blocks, word-family)'
+  - '[S] Until then, do not record a round as first-try when a block was turned past its letter'
+  - '[S] More letters on a block at L2 (it has 4)'
+- id: picture-word
+  verdict: slow
+  rules: src/core/activities/letters/picture-word.ts
+  view: src/scenes/activities/letters/PictureWordView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Hold taps while a picked card''s word is said at L1'
+  - '[S] Count wrong tries per card, not per round: the second card''s first miss lights its answer'
+  - '[S] Make the hint say the card''s first sound and the word, not ask a question'
+- id: read-reveal
+  verdict: judge
+  rules: src/core/activities/letters/read-reveal.ts
+  view: src/scenes/activities/letters/ReadRevealView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Let a touch read at most the next tile and one skipped tile, so one touch on the last tile no longer reads the word'
+  - '[S] Record each page as a round so the level can move'
+- id: rhyme-basket
+  verdict: choices
+  rules: src/core/activities/finds/walks.ts
+  view: src/scenes/activities/WalksViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] More things that do not rhyme at L1, and a third rhyme family from pictured words already in the lists'
+  - '[S] Do not ring or light a right thing before she has tried (the 8 s ring; the glow at opening in Play)'
+  - '[S] At L3, say the contrast on a wrong basket and hold taps while the picked thing is named'
+- id: rhyme-time
+  verdict: choices
+  rules: src/core/activities/letters/rhyme-time.ts
+  view: src/scenes/activities/letters/RhymeTimeView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Three pictures at L1'
+  - '[S] Say both pairs on the first miss: the one she made and the right one'
+  - '[S] More rhyme groups: five groups for four rounds a sitting'
+- id: sentence-builder
+  verdict: easier
+  rules: src/core/activities/letters/sentence-builder.ts
+  view: src/scenes/activities/letters/SentenceBuilderView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] A first level where a touched tile says its word (nine sentence words have no spoken line yet)'
+  - '[S] On the second miss, say the word that comes next'
+- id: sight-memory
+  verdict: judge
+  rules: src/core/activities/letters/sight-memory.ts
+  view: src/scenes/activities/letters/SightMemoryView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Record a pair by how it was found (misses, glow), not always as first-try: one sitting of random turning moves her up'
+  - '[S] Hold the next turn while a card''s word is said at L1'
+- id: sight-pop
+  verdict: choices
+  rules: src/core/activities/letters/sight-pop.ts
+  view: src/scenes/activities/letters/SightPopView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Three bubbles at L1'
+  - '[S] A hint that points into the word: its first letter''s name and sound, then the word'
+- id: slide-sled
+  verdict: judge
+  rules: src/core/activities/letters/slide-blend.ts
+  view: src/scenes/activities/letters/SlideSledView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Let a touch read at most the next tile and one skipped tile (same change as read-reveal)'
+  - '[S] Top a new child''s ride up from Unit 1 words first: only 34% are now'
+  - '[S] Let a second ride say the sounds again, or change the hint that asks for one'
+- id: spelling-bee
+  verdict: good
+  rules: src/core/activities/letters/spelling-bee.ts
+  view: src/scenes/activities/letters/SpellingBeeView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] On the second miss, say the word sound by sound and stop on the one that is due'
+- id: word-family
+  verdict: judge
+  rules: src/core/activities/letters/word-family.ts
+  view: src/scenes/activities/letters/WordFamilyView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] Win the round only when she stops on the asked word; passing it must not win (same change as holiday-words)'
+  - '[S] More letters on the L1 block (it has 3, one of them the letter it starts on)'
+  - '[S] Say the word the blocks spell at each stop'
+- id: dreidel-letters
+  verdict: slow
+  rules: src/core/activities/finds/holiday.ts
+  view: src/scenes/activities/FindsViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Ask each next letter with hear in CollectView so taps wait for the name (serves every walk-and-collect game)'
+  - '[M] Keep found letters on the field as wrong choices, so every ask has four and the last is not a gift'
+  - '[S] In Play, do not light the answer as the game opens'
+design_decisions:
+- decision: One game at a time inside one story
+  rationale: The founder asked for the loop per game. Per-game checklists and evidence give that without 118 pull requests.
+- decision: Family stories run one after another
+  rationale: They share engines and single files (tutorials.ts, the voice lists, the known-failures lists).
+risks:
+- severity: medium
+  description: The audit read code; some proposals are wrong once the shared rules exist.
+  mitigation: The grill step at the start of the story; declined changes carry a reason.
+- severity: medium
+  description: A change to one game breaks another that shares its rules file.
+  mitigation: The full unit suite and the family's browser specs on every commit; engine owners are named.
+metric:
+  applies: true
+  name: words-reading_audit_changes_open
+  direction: down
+  unit: changes
+  baseline: 36
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: .pHive/epics/games-deep-dive/docs/verify/words-reading-checklist.md
+  verify_at: verify
+  owner: tester
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 5 What each family needs
+  relevant_excerpt: 'Own work beyond the shared rules: blind tapping must not finish word-family and holiday-words, or move her up; reading games say a word on the first tap and pick on the second; sentence-builder, sight'
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 8 How it is checked, game by game
+  relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

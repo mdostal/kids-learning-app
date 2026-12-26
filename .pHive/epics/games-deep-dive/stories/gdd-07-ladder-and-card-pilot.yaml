@@ -1,0 +1,152 @@
+id: gdd-07-ladder-and-card-pilot
+epic: games-deep-dive
+title: The ladder and the teaching card, on More or Less
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-06-one-wrong-path-quiet-time
+description: |
+  Founder, 2026-12-25, on the game that asks which of two numbers is less: "it's a coin flip ... locks you out a little bit ... the hint, instead of just giving them the answer, should be popping up the little hint that kind of walks through it and shows it with a different sample ... before we start to give them the answer."
+
+  This story builds the ladder and the card in the shared panel and proves them on more-or-less, his example.
+
+  The ladder. Misses are counted across rounds and go back to nothing after a round right first time or after the card.
+  - Four or more answers: miss 1 and 2, a try-again line that names what she picked and what is wanted; miss 3, the card, then the question again; miss 4, the answer lit with its reason said.
+  - Three answers: the same, but the round is won by the third try, so the count carries into the next round.
+  - Two answers (warm-up only): a miss gives the reason on this round's things ("This net has five. That one has two. Two is fewer.") and a new round is dealt.
+
+  The card: a panel over the game, about 670 x 520 of 1180 x 820, 5 to 8 seconds. It shows a worked example with other things than this round's, pictures first, voice second, then closes.
+
+  This changes the morning rule of 2026-12-25 (answer on the third wrong try) to: card on the third, answer on the fourth.
+acceptance_criteria:
+- id: AC1
+  text: The sitting book counts misses across rounds; the count resets after a round right first time and after the card. Unit tests cover two, three and four answers.
+- id: AC2
+  text: A recorded round is "first" (right, no miss, no card), "hint" (right after one miss) or "glow" (two or more misses, the card played, the answer shown, or a two-answer miss). Three "glow" in five still moves a child down.
+- id: AC3
+  text: 'The shared panel can show a teaching card: new src/core/teach.ts (which card, which example; plain, unit-tested) and src/scenes/activities/TeachCard.ts (drawing). Taps on the game wait while it plays; the bar works; with sound off it plays in full as pictures.'
+- id: AC4
+  text: 'more-or-less: "the same" is a third answer; a first level opens with two warm-up rounds of two answers that are not recorded, then three-answer rounds.'
+- id: AC5
+  text: 'more-or-less: the comparing card shows two other groups, counts each aloud with dots lighting, and says which is more or fewer; it never shows this round''s things. A child who misses three times meets the card before any answer is lit (browser test with the listening wait on).'
+- id: AC6
+  text: 'more-or-less: each try-again line names what she picked ("That one has five. We want fewer.").'
+- id: AC7
+  text: Eight new praise lines join the four every game shares, with their own kind for a right answer after a miss ("You fixed it!", "You kept trying!"). All new lines are recorded in the game voice and are inside the first download; bytes stated.
+- id: AC8
+  text: 'Guess sweep on more-or-less: fewer than 20 blind players in 100 move up within six sittings (today 71); its lines leave the known-failures list. The each-in-turn child meets the card.'
+- id: AC9
+  text: docs/decisions.md records the change to the 12-25 rule in the founder's words of that evening.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/scenes/activities/ActivityScene.ts
+    purpose: 'feedback: say, say, show today'
+  - path: src/core/activities/rules.ts
+    purpose: WRONGS_BEFORE_SHOW 3, WRONGS_THAT_COUNT_AS_SHOWN 2
+  - path: src/scenes/askCard.ts
+    purpose: 'the dot card that pictures the question: the drawing to build the card from'
+  - path: src/scenes/activities/numbers/MoreOrLessView.ts
+    purpose: the pilot game
+  - path: src/core/sitting.ts
+    purpose: from story 01
+  - path: tools/guess/cards.json
+    purpose: the card map the sweep reads
+files_to_modify:
+- file: src/core/teach.ts, src/scenes/activities/TeachCard.ts
+  change: new
+- file: src/core/sitting.ts, src/scenes/activities/ActivityScene.ts
+  change: the ladder
+- file: the more-or-less rules, view and levels
+  change: '"the same", warm-ups'
+- file: content/lines, content/voice
+  change: card, try-again and praise lines
+games:
+- id: more-or-less
+  verdict: choices
+  rules: src/core/activities/numbers/games.ts
+  view: src/scenes/activities/numbers/MoreOrLessView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] A wrong try costs nothing and the round stays: after a wrong try line the fish up, then deal a new pair; finish needs three rounds right first time'
+  - '[S] Show the line-up on the first wrong try without lighting the answer, and give ''fewer'' and ''the same'' their own hint lines'
+  - '[S] Hold taps while each round''s question is said, and mix ''more'' and ''fewer'' within a level so the picture card has to be read'
+design_decisions:
+- decision: Card on the third miss, answer on the fourth
+  rationale: 'His two sentences of 12-25 are both kept: three wrong before the hint, and the hint is the walk-through that comes before the answer.'
+- decision: A different sample
+  rationale: The card never uses this round's things, so it teaches the way without handing over the answer.
+- decision: No early look
+  rationale: The founder is shown this at the end with the rest (rule of 2026-12-05), on a review page.
+risks:
+- severity: high
+  description: '"The same" as a third answer makes the first level too hard at 3.'
+  mitigation: Warm-up rounds stay two-sided; first recorded rounds use 1 to 5 with dots; the knows-it child must still move up within two sittings.
+- severity: medium
+  description: The card is ignored like any pop-up.
+  mitigation: Short, moving, counted aloud; it closes itself; story 21 watches a real sitting on the tablet build.
+metric:
+  applies: true
+  name: more_or_less_blind_players_moving_up
+  direction: down
+  unit: per 100 within six sittings
+  baseline: 71
+  target: 20
+  window: this story
+  source:
+    kind: manual
+    ref: npm run guess:sweep -- --only more-or-less
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 2 Words, with a picture
+  relevant_excerpt: miss 3 -> THE CARD, then the question; miss 4 -> the answer, with its reason
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 2
+  relevant_excerpt: A fact card teaches the thing she picked ... which is another example and does not hand over the answer.
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

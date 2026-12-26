@@ -1,0 +1,119 @@
+id: gdd-02-scribble-sweep
+epic: games-deep-dive
+title: The scribble sweep
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-00-room
+description: |
+  Nothing visible changes. The drawing judge's faults become failing checks, and the measurements the corner rule needs are made.
+
+  Found by the audit: a true circle 1.2 to 1.4 times the triangle's inner circle is accepted as the triangle at L2 and L3 of trace-shapes; a to-and-fro scribble along the grey line passes for every model; an oval passes as V and v, a closed O as C, a blind zigzag as S and z; with no model a circle and a square are the same. Careful children are not refused: the model with every point pushed 10 to 15 px sideways passed 20 times in 20.
+acceptance_criteria:
+- id: AC1
+  text: npm run scribble:sweep runs two lists against every model in every tracing and writing game, at each level's size, with no browser.
+- id: AC2
+  text: 'The pass list (must pass): the model itself; the model with every point pushed up to 15 px sideways (20 seeded tries); the model drawn at 0.9 and 1.1 times its size; each stroke drawn a little short and a little long, as the bands allow today.'
+- id: AC3
+  text: 'The fail list (must not pass): a circle on the triangle and on the square at 0.8, 1.0, 1.2, 1.4 and 1.7 times the inner circle; each cornered shape with corners rounded by a quarter and by half of the side; the to-and-fro scribble along the line; an oval on V and v; a closed O on C; a blind zigzag on S and z; a 12 px mark anywhere, in Play.'
+- id: AC4
+  text: For the triangle as first drawn (L2 of trace-shapes) the report gives the roundest corner that still passes today, as a share of the side.
+- id: AC5
+  text: tools/scribble/known-failures.json lists today's failures, exact as in the guess sweep. The judge is not changed in this story.
+- id: AC6
+  text: A report table says, per model, whether a corner check could tell the pass list from the fail list (corner positions and turn angles come from the model's own points). Turns between 90 and 153 degrees are corners in print; 174 to 180 is the pen going back; cursive turns of 158 to 169 are named and counted.
+- id: AC7
+  text: docs/dev.md has "The scribble sweep".
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/activities/writing/trace.ts
+    purpose: the band check (220 to 234) and the no-model judge (329 to 335)
+  - path: src/core/activities/writing/tracing.ts
+    purpose: Play accepts any 12 px line (103)
+  - path: src/core/activities/writing/geometry.ts
+    purpose: model points and helpers
+  - path: src/core/activities/writing/levels.ts
+    purpose: sizes and bands per level; the band is never narrower than half the touch size
+  - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.md
+    purpose: the measured tables
+  - path: .pHive/epics/games-deep-dive/docs/audit/probe-circle-on-triangle.txt
+    purpose: the circle probe
+  - path: /pantheon/scratch/kids-learning-app/games-deep-dive/zz-writing-drawing-probe.test.ts
+    purpose: the probe used in the audit
+files_to_modify:
+- file: tools/scribble/
+  change: sweep, lists, known-failures.json
+- file: package.json
+  change: scribble:sweep
+- file: docs/dev.md
+  change: the scribble sweep
+design_decisions:
+- decision: Measure before changing the judge
+  rationale: The audit's two probe files tried different circle sizes and no file measured rounded corners. The corner rule's numbers come from this story.
+risks:
+- severity: medium
+  description: The pass list is too kind or too harsh a picture of a real small child's line.
+  mitigation: Keep the lists in one file with a reason per entry so story 21's tablet look can add to them.
+metric:
+  applies: true
+  name: scribble_sweep_known_failures
+  direction: down
+  unit: lines
+  baseline: set by this story
+  target: 0
+  window: the epic
+  source:
+    kind: manual
+    ref: tools/scribble/known-failures.json
+  verify_at: gdd-21-proof-review-page
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 6, How strict
+  relevant_excerpt: 'Story 02 makes the measurements that do not exist yet: a pass list ... and a fail list'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

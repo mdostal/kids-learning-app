@@ -1,0 +1,319 @@
+id: gdd-19-family-finds-holidays
+epic: games-deep-dive
+title: 'Hunts and holidays: every game'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-18-family-calm-make-sort
+description: |
+  Founder, 2026-12-25: "for the post-New Year's release, I would really like us to have deep dived basically every game ... to try to figure out what we can better do on each and every one."
+
+  Each game below is its own unit of work: grilled against the shared rules as built, changed, and verified by itself. The changes listed per game are the audit's proposals (.pHive/epics/games-deep-dive/docs/audit/finds-holidays.md has the reasoning with file and line); the grill step marks each one already done, still needed, or declined with a reason.
+
+  Own work beyond the shared rules: kinara and latkes are reworked so the child does the counting (today Easy keeps a glow on the next step all game and the counting the sign promises is never said); hunts put unwanted things on the field; kwanzaa-table gets a naming level before it asks for seven Swahili names. This story owns the collect engine for every walk game whatever its family. color-hunt's top level froze the game on main; that is fixed in 1.1.2 (commit 6861d723, tests/e2e/color-hunt-hard.spec.ts) and is not this story's.
+
+  Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers per level (09), the bar (10), the drawing judge (11, 12).
+acceptance_criteria:
+- id: AC1
+  text: 'A checklist file per family (.pHive/epics/games-deep-dive/docs/verify/finds-holidays-checklist.md) marks every audit change of every game below: done by a shared rule, done here, or declined with a reason.'
+- id: AC2
+  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason written beside it.
+- id: AC3
+  text: Each game marked too hard at 3 has a first level a child of 3 or 4 can do (the knows-it child of the sweep moves up within two sittings and the first recorded rounds need no reading), or the game says plainly on its card that it is for older children.
+- id: AC4
+  text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
+- id: AC5
+  text: A changed first level changes its how-to sample. New lines are in the game voice and inside the first download; the pull request states clips and bytes.
+- id: AC6
+  text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
+- id: AC7
+  text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
+- id: AC8
+  text: 'Engine changes are made once, here, for every game that uses the engine: the collect engine (src/scenes/activities/CollectView.ts and src/core/activities/finds), used by the hunts and the walk games. Games of other families that use it are replayed.'
+steps:
+- id: grill
+  agent: tpm
+  description: 'Read every change listed under games in this story against the shared rules as they are now built (stories 05 to 12). Mark each change: already done by a shared rule, still needed, or declined with a reason. Write the result to .pHive/epics/games-deep-dive/docs/verify/<family>-checklist.md, one block per game. Changes that need a painted picture the game does not have are listed and left for the art backlog.'
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+  depends_on:
+  - grill
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: verify
+  agent: tester
+  depends_on:
+  - review
+  description: 'One block per game in .pHive/epics/games-deep-dive/docs/verify/<family>.md: the game''s lines are gone from both known-failures lists; each audit change is done or declined with a reason; the game was played on the Vercel preview at its first and its top level (what was tapped, what was seen and heard).'
+- id: integrate
+  agent: developer
+  depends_on:
+  - verify
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: .pHive/epics/games-deep-dive/docs/audit/finds-holidays.md
+    purpose: 'the audit: what was read and measured for each game'
+  - path: .pHive/epics/games-deep-dive/docs/audit/finds-holidays.json
+    purpose: the same as data
+  - path: .pHive/epics/games-deep-dive/docs/audit/RUBRIC.md
+    purpose: what each verdict means
+  - path: tools/guess/cards.json
+    purpose: which card each game has
+  - path: src/core/tutorials.ts
+    purpose: how-to samples
+  - path: src/main.ts
+    purpose: __klaOpenGame(world, activity) opens a game in a test browser
+files_to_modify:
+- file: the rules and view files named per game below
+  change: the game's own checklist
+- file: content/**/levels.json, content/lines, content/voice
+  change: levels and lines
+- file: .pHive/epics/games-deep-dive/docs/verify/
+  change: checklist and evidence
+owns_engines:
+- the collect engine (src/scenes/activities/CollectView.ts and src/core/activities/finds), used by the hunts and the walk games
+games:
+- id: color-hunt
+  verdict: judge
+  rules: src/core/activities/finds/shore.ts
+  view: src/scenes/activities/WoodsShoreViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] L3: two toys in every game belong in no bucket; picked up, the hint names a bucket that is not there and the view reads a missing card (likely freeze, read not run). Give every toy a bucket or let it be put down, and make nextPoint safe'
+  - '[S] Do not ring the answer after 8 quiet seconds, or count it as help'
+  - '[S] On a wrong toy say its own colour, then the colour wanted'
+- id: dreidel
+  verdict: choices
+  rules: src/core/hanukkah/dreidel.ts
+  view: src/scenes/activities/DreidelView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Easy shows two cards and says which to tap: show all four cards, keep the spoken meaning'
+  - '[S] Hold the letter''s name and meaning before the cards take a tap'
+  - '[M] Wrong taps get no wait and no shown answer (react path): move menorah, dreidel, latkes and the window''s candle step to the shared wait and show rules'
+- id: gelt-hunt
+  verdict: choices
+  rules: src/core/activities/finds/holiday.ts
+  view: src/scenes/activities/FindsViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Only 1 thing in 6 is wrong at L1 (2 in 14 at L3): add more things that are not coins'
+  - '[M] The count is said for her and the pouch closes itself: ask how many at the end so the counting is checked'
+- id: gingerbread
+  verdict: good
+  rules: src/core/activities/maker/steps.ts
+  view: src/scenes/activities/maker/GingerbreadView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] A used shape is only faded and a second tap on it counts as a wrong try: stop it taking taps'
+  - '[S] Hold the roof and door asks before a tap counts'
+- id: hanukkah-coloring
+  verdict: good
+  rules: src/core/hanukkah/coloring.ts
+  view: src/scenes/activities/HanukkahColoringView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] A tap outside the picture is a wrong try with a soft wrong sound and stops the game counting as clean: say nothing and count nothing'
+- id: hanukkah-window
+  verdict: slow
+  rules: src/core/hanukkah/menorah.ts
+  view: src/scenes/activities/maker/HanukkahWindowView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Candle step: wrong taps get no wait and no shown answer; use the shared wait and show rules (same work as menorah)'
+  - '[S] Hold the night''s line and show tonight''s number as dots'
+  - '[S] L2 accepts candles at the left end though the menorah game teaches right to left: accept from the right only, or say so'
+- id: harvest
+  verdict: slow
+  rules: src/core/activities/harvest.ts
+  view: src/scenes/activities/HarvestView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Rounds 2 and 3 take taps 0.7 s before their question starts: ask each round with hear'
+  - '[S] Count aloud on the first wrong try, not the third; the 8-second ring should start the count-along, not point at the number'
+  - '[M] Easy to Hard drops the dots, adds a card, goes to 8 and adds things to leave out all at once: add a middle step'
+- id: harvest-walk
+  verdict: judge
+  rules: src/core/activities/finds/holiday.ts
+  view: src/scenes/activities/FindsViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] L2 and L3 say the kind and the basket as she picks a thing up, before she chooses: say only its name, keep the rest for after a wrong basket'
+  - '[S] Do not ring the answer after 8 quiet seconds'
+- id: kinara
+  verdict: rework
+  rules: src/core/activities/kinara.ts
+  view: src/scenes/activities/KinaraView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Each day''s line (the principle) is cut by the next tap after 0.7 s: hold it'
+  - '[S] Easy keeps a glow on the next candle all game and the promised counting is absent: show the glow only after a wrong try or a wait, and count the candles aloud'
+  - '[S] One glow-led Easy game (7 clean rounds) moves her to Hard: count an Easy candle as clean only when the glow was off'
+- id: kwanzaa-table
+  verdict: easier
+  rules: src/core/activities/maker/steps.ts
+  view: src/scenes/activities/maker/KwanzaaTableView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] L1 and L2 are free play and L3 is seven Swahili names from seven buttons: make L2 a first naming level with three symbols'
+  - '[S] The hint is the ask again: say what she tapped and what it is for, then the ask'
+  - '[S] A symbol already set out is only faded and a second tap counts as wrong: stop it taking taps'
+- id: latkes
+  verdict: rework
+  rules: src/core/hanukkah/latkes.ts
+  view: src/scenes/activities/LatkesView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The menu promises counting and no number is ever said: count the latkes aloud as they go in the pan and as they flip'
+  - '[S] Easy glows the next tool at every step: show the glow only after a wrong tap or a wait'
+  - '[M] Wrong taps get no wait and no shown answer: shared wait and show rules (same work as menorah)'
+- id: look-find
+  verdict: slow
+  rules: src/core/activities/letters/look-find.ts
+  view: src/scenes/activities/letters/LookFindView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Only the first thing is asked for aloud; after each find the next name is set as text and never said: say it and hold it with hear'
+  - '[S] The whole game is one round, so the wrong count never starts again and the level can hardly move: make each ask its own round'
+- id: menorah
+  verdict: slow
+  rules: src/core/hanukkah/menorah.ts
+  view: src/scenes/activities/MenorahView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Wrong taps get no wait and nothing is ever pointed at (react path): move menorah, dreidel, latkes and the window''s candle step to the shared wait and show rules'
+  - '[M] The count is said for her and placing stops by itself: in Hard let her say when tonight''s candles are all in, one short or over is a wrong try'
+- id: ornament-hunt
+  verdict: judge
+  rules: src/core/activities/finds/holiday.ts
+  view: src/scenes/activities/FindsViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] L3 asks for three or four and the basket closes itself at the number, so stopping is never tested: leave it open until she taps it to say that''s enough'
+  - '[S] Hold the second basket''s ask with hear'
+- id: presents
+  verdict: good
+  rules: src/core/activities/presents.ts
+  view: src/scenes/activities/PresentsView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Optional: three presents at Easy is thin; add a fourth after her first clean game'
+- id: scavenger-list
+  verdict: choices
+  rules: src/core/activities/finds/walks.ts
+  view: src/scenes/activities/WalksViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] L1 has 5 things and 4 are on the list, so tapping everything finishes with one wrong try: show 7 or 8 things for a list of 4'
+  - '[S] Do not ring the answer after 8 quiet seconds'
+  - '[S] L3 hides the list after 9 s (six things, four screens): keep it up for a child who keeps tapping it'
+- id: shape-hunt
+  verdict: slow
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/ShapeHuntView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Rounds 2 on say the shape after taps are open: ask each round with hear'
+  - '[S] Do not ring the answer after 8 quiet seconds'
+  - '[S] The sign shows the wanted outline at every level, so the name is never needed: at L2 and L3 leave it off until the first wrong try'
+- id: shape-walk
+  verdict: slow
+  rules: src/core/activities/finds/walks.ts
+  view: src/scenes/activities/WalksViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Do not ring the answer after 8 quiet seconds'
+  - '[S] L3 has two signs, so each thing is a coin flip settled on the second tap: after a wrong sign say why (sides, corners)'
+- id: treasure-map
+  verdict: choices
+  rules: src/core/activities/finds/walks.ts
+  view: src/scenes/activities/WalksViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] L1 is one dig among four mounds (a first tap wins 1 game in 4): play three maps in a row before the star'
+  - '[S] Do not ring the answer after 8 quiet seconds'
+  - '[S] Hold the second clue with hear'
+- id: trim-tree
+  verdict: good
+  rules: src/core/activities/maker/board.ts
+  view: src/scenes/activities/maker/TrimTreeView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] Any five pieces give the star; the spoken wishes (star on top, red low, a garland pattern) are praised but not needed. If top, bottom and pattern are meant to be taught, hold the done button at L2 and L3 until the wish is met'
+- id: wreath-walk
+  verdict: choices
+  rules: src/core/activities/finds/holiday.ts
+  view: src/scenes/activities/FindsViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] L1 and L3 have nothing wrong on screen (random play finishes in exactly 4 and 5 taps): put unwanted things on the field at every level'
+  - '[M] The count (and counting by twos) is said for her and the wreath closes itself: ask the number at the end or let her stop the wreath'
+design_decisions:
+- decision: One game at a time inside one story
+  rationale: The founder asked for the loop per game. Per-game checklists and evidence give that without 118 pull requests.
+- decision: Family stories run one after another
+  rationale: They share engines and single files (tutorials.ts, the voice lists, the known-failures lists).
+risks:
+- severity: medium
+  description: The audit read code; some proposals are wrong once the shared rules exist.
+  mitigation: The grill step at the start of the story; declined changes carry a reason.
+- severity: medium
+  description: A change to one game breaks another that shares its rules file.
+  mitigation: The full unit suite and the family's browser specs on every commit; engine owners are named.
+metric:
+  applies: true
+  name: finds-holidays_audit_changes_open
+  direction: down
+  unit: changes
+  baseline: 49
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: .pHive/epics/games-deep-dive/docs/verify/finds-holidays-checklist.md
+  verify_at: verify
+  owner: tester
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 5 What each family needs
+  relevant_excerpt: 'Own work beyond the shared rules: kinara and latkes are reworked so the child does the counting (today Easy keeps a glow on the next step all game and the counting the sign promises is never said); hu'
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 8 How it is checked, game by game
+  relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

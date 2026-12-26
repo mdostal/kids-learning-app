@@ -1,0 +1,183 @@
+id: gdd-04-plain-faults-reading-numbers-hunts
+epic: games-deep-dive
+title: 'Plain faults: reading, numbers and hunts'
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-00-room
+description: |
+  Faults the audit found that need no new rule.
+
+  1. sound-bench: a child who misses once in every round never finishes a sitting. Two misses in a row add two rounds and nothing caps the length (0 of 400 made-up sittings ended).
+  2. sound-bench: stars count first-try right answers ever, so blind play opens the Blend stone by the fourth sitting.
+  3. Three hint lines point the wrong way: more-or-less on "fewer", measure on "shorter", balance on "lighter" (and balance's first-level picture card copies the real tilt, so its hand sits on the answer's side).
+  4. read-reveal and slide-sled: one touch on the last letter counts as sliding the whole word.
+  5. look-find: only the first thing to find is said; the rest are words she cannot read.
+acceptance_criteria:
+- id: AC1
+  text: 'sound-bench: a sitting is a fixed number of rounds asked; a made-up child who misses once in every round finishes 400 of 400 sittings (unit test, seeded).'
+- id: AC2
+  text: 'sound-bench: the Blend stone opens on sounds she has shown she knows (right first time in two different sittings), not on a running total; a blind player does not open it within six sittings in 95 of 100 runs.'
+- id: AC3
+  text: 'more-or-less, measure and balance say a line that fits the word asked: "fewer", "shorter" and "lighter" each have their own line, recorded in the game voice and inside the first download.'
+- id: AC4
+  text: 'balance first level: the little balance on the picture card is drawn one fixed way and no longer shows which side is the answer.'
+- id: AC5
+  text: 'read-reveal and slide-sled: a slide counts only when it crossed every letter in order; a touch on the last letter alone does nothing but a soft bob. Browser test for each.'
+- id: AC6
+  text: 'look-find: each thing to find is said when it becomes the one wanted, and said again on a tap of its picture in the list.'
+- id: AC7
+  text: New lines stay inside the allowance from story 00; the pull request states the bytes added.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/activities/letters/sound-bench.ts
+    purpose: sitting length and stars
+  - path: src/core/activities/letters/cabin.ts
+    purpose: 'SlideVoice: the queue that says each sound in full'
+  - path: src/core/activities/letters/read-reveal.ts, slide-blend.ts
+    purpose: what counts as a slide
+  - path: src/core/activities/letters/look-find.ts
+    purpose: the list of things to find
+  - path: src/scenes/activities/numbers/MoreOrLessView.ts, BalanceView.ts
+    purpose: hint lines and the picture card (askCard.ts)
+  - path: content/lines
+    purpose: spoken lines by game
+files_to_modify:
+- file: the rules and views above
+  change: the five faults
+- file: content/lines/*.json, content/voice/*.json
+  change: three new hint lines and the look-find names if not recorded
+- file: tests/unit, tests/e2e
+  change: a test per fault
+games:
+- id: sound-bench
+  verdict: judge
+  rules: src/core/activities/letters/sound-bench.ts
+  view: src/scenes/activities/letters/SoundBenchView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] A sitting ends after a fixed number of rounds whatever was missed; today a child who misses once each round never reaches the end (measured: 0 of 400 sittings ended in 400 taps)'
+  - '[M] Stars count how a sound went lately, not first-try right answers ever; today random tapping opens the Blend stone by the fourth sitting (measured)'
+  - '[S] Take the Easy and Hard buttons off the bench, since they change nothing'
+- id: more-or-less
+  verdict: choices
+  rules: src/core/activities/numbers/games.ts
+  view: src/scenes/activities/numbers/MoreOrLessView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] A wrong try costs nothing and the round stays: after a wrong try line the fish up, then deal a new pair; finish needs three rounds right first time'
+  - '[S] Show the line-up on the first wrong try without lighting the answer, and give ''fewer'' and ''the same'' their own hint lines'
+  - '[S] Hold taps while each round''s question is said, and mix ''more'' and ''fewer'' within a level so the picture card has to be read'
+- id: measure
+  verdict: choices
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/MeasureView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] L1 has two ribbons: after a wrong try deal a new pair (or show three ribbons), and count the round only when right first time'
+  - '[S] The one hint line (''Which one goes farther?'') points at the wrong ribbon when ''shorter'' is asked, and fits neither plants nor blocks: one line per question'
+  - '[S] Hold taps while each round''s ''longer'' or ''shorter'' is said: it changes from round to round'
+- id: balance
+  verdict: choices
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/BalanceView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] L1 picture card copies the real tilt, so its hand sits on the answer''s side: draw the little balance one fixed way'
+  - '[M] L1 has two answers: after a wrong try deal a new pair, and count the round only when right first time'
+  - '[S] One hint line fits ''heavier'' only: give ''lighter'', the order level and the number weights their own lines'
+- id: read-reveal
+  verdict: judge
+  rules: src/core/activities/letters/read-reveal.ts
+  view: src/scenes/activities/letters/ReadRevealView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Let a touch read at most the next tile and one skipped tile, so one touch on the last tile no longer reads the word'
+  - '[S] Record each page as a round so the level can move'
+- id: slide-sled
+  verdict: judge
+  rules: src/core/activities/letters/slide-blend.ts
+  view: src/scenes/activities/letters/SlideSledView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Let a touch read at most the next tile and one skipped tile (same change as read-reveal)'
+  - '[S] Top a new child''s ride up from Unit 1 words first: only 34% are now'
+  - '[S] Let a second ride say the sounds again, or change the hint that asks for one'
+- id: look-find
+  verdict: slow
+  rules: src/core/activities/letters/look-find.ts
+  view: src/scenes/activities/letters/LookFindView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Only the first thing is asked for aloud; after each find the next name is set as text and never said: say it and hold it with hear'
+  - '[S] The whole game is one round, so the wrong count never starts again and the level can hardly move: make each ask its own round'
+design_decisions:
+- decision: A slide game still says its instruction once
+  rationale: Decision of 2026-12-25; this story only changes what counts as a slide.
+risks:
+- severity: medium
+  description: Requiring every letter makes slide games hard for small fingers.
+  mitigation: Keep today's touch size per tile; the test drives a wobbly slide that must still pass.
+metric:
+  applies: true
+  name: sound_bench_sittings_that_end
+  direction: up
+  unit: of 400 made-up sittings
+  baseline: 0
+  target: 400
+  window: this story
+  source:
+    kind: manual
+    ref: the seeded unit test
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 7 Stories, slice A
+  relevant_excerpt: '04: sound-bench sitting and stars, the three wrong-way lines, the last-letter slide.'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

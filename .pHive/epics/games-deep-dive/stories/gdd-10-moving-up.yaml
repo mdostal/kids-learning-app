@@ -1,0 +1,113 @@
+id: gdd-10-moving-up
+epic: games-deep-dive
+title: Moving up needs more than luck
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-09-three-answers-warm-ups
+description: |
+  A child moves up when 4 of her last 5 rounds were right first time (src/core/skills.ts 294 to 300) and down when 3 of the last 5 needed the answer shown. With three answers everywhere (story 09) the bar can be one rule for every game.
+
+  Targets, both measured by the guess sweep: a child who knows the answer 8 times in 10 moves up within two sittings at least 8 times in 10; fewer than 20 blind players in 100 move up within six sittings (today 54 to 100). A blind player who does move up comes back down, because with three answers trying each in turn makes two misses, which is a "glow".
+acceptance_criteria:
+- id: AC1
+  text: 'The bar is one rule: 5 of the last 6 recorded rounds right first time. If the sweep shows another count meets both targets better, the story uses it and says why; the number lives in one place.'
+- id: AC2
+  text: Guess sweep checks (c) and (d) pass for every game and level; the known-failures list has no (c) or (d) lines left.
+- id: AC3
+  text: Of blind players who moved up, at least 9 in 10 are back down within three more sittings (sweep report).
+- id: AC4
+  text: Saved levels are kept. Where stories 09 or 13 to 19 add a new first row in front of a level table, saved numbers for that game move up by one, once, so she stays on the same content; a unit test loads a save from 1.1.2 and reads the level back.
+- id: AC5
+  text: The record still keeps ten rounds; nothing a child has earned is taken away by the update.
+- id: AC6
+  text: docs/dev.md and docs/decisions.md state the bar, the two targets and the measured result.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/skills.ts
+    purpose: SkillRecord, KEEP_ROUNDS 10, up and down rules
+  - path: src/core/progress.ts
+    purpose: saved levels and loading
+  - path: tools/guess/
+    purpose: checks (c) and (d)
+  - path: /pantheon/scratch/kids-learning-app/games-deep-dive/grill/bars.txt
+    purpose: what each bar gives for two, three and four answers
+files_to_modify:
+- file: src/core/skills.ts
+  change: the bar
+- file: src/core/progress.ts
+  change: the one-time level move
+- file: tools/guess/known-failures.json
+  change: lines removed
+- file: docs
+  change: the rule
+design_decisions:
+- decision: Two targets, not one
+  rationale: The first draft asked for 5 blind players in 100; no count of recent rounds meets that without holding back children who know the answer.
+risks:
+- severity: medium
+  description: A higher bar slows a child who knows it.
+  mitigation: Check (d) is a hard check; sittings are about five recorded rounds, so two sittings can meet 5 of 6.
+metric:
+  applies: true
+  name: worst_game_blind_players_moving_up
+  direction: down
+  unit: per 100 within six sittings
+  baseline: 100
+  target: 20
+  window: this story
+  source:
+    kind: manual
+    ref: npm run guess:sweep
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 5
+  relevant_excerpt: 'The bar is one rule for every game: 5 of the last 6 recorded rounds right first time (today 4 of 5).'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

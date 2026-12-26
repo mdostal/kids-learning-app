@@ -1,0 +1,128 @@
+id: gdd-05-question-heard
+epic: games-deep-dive
+title: The question is heard
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-01-sitting-book-and-guess-sweep
+description: |
+  Founder, 2026-12-25: "the first time through, the instructions need to be fully listened to ... once you've heard the instructions, we can interrupt it."
+
+  1.1.2 holds taps while a game explains itself as it opens. Later rounds are different: hear (say it, then let taps in) is called only by the letters games. In 55 games the question of round 2 onward is spoken but a tap can land before it or cut it off; in 13 more it is not spoken at all after the opening. The wait after a wrong try ends at 2.2 s even when the hint line is longer.
+acceptance_criteria:
+- id: AC1
+  text: In every game whose question changes from round to round, each round's question is said and taps on answers wait until it has been said. Games whose one instruction covers every round (the slide games, read-reveal, "find everything red" hunts) keep saying it once. The story lists which games are which.
+- id: AC2
+  text: The 13 games that ask nothing aloud after the opening say each round's question (count, quick-look, hungry-fish, match-amount, look-find, sight-memory and the others the audit names), from clips that exist where they can be.
+- id: AC3
+  text: 'First hearing: the first time this child opens a game the spoken opening is heard in full; the wait lasts as long as the lines take (from the real clip lengths plus a margin), not a fixed 12 or 25 seconds.'
+- id: AC4
+  text: '"Heard" is saved per child and game when the voice reaches the end. A hearing cut off by leaving is said in full next time.'
+- id: AC5
+  text: 'Later sittings: the explanation is said again and a tap may cut it short; that tap is not judged. The short question is still heard before a tap counts.'
+- id: AC6
+  text: After a miss the wait lasts as long as what is being said. It grows by 2 seconds, to a cap of 8, with the line "Slow down. Listen first.", when a wrong tap comes within 1.5 seconds of taps opening or lands on the same wrong answer again.
+- id: AC7
+  text: 'With the sound off nothing is said: the question''s picture carries it and taps wait one second after each round is drawn.'
+- id: AC8
+  text: The bar keeps working during every wait (say it again, how to play, close), and a tap that waits is answered by a soft bob.
+- id: AC9
+  text: The guess sweep's early-tap child passes for every game this story covers, sound on and off; their lines are removed from the known-failures list. Times are measured in the browser and on the Android emulator and written in the pull request.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/listen.ts
+    purpose: QUIET_MS 300, WRONG_HOLD_MS 2200, LONGEST_HOLD_MS 25000, OPENING_HOLD_MS 12000
+  - path: src/scenes/activities/ActivityScene.ts
+    purpose: listen and hear; markers data-listen, data-held-taps, data-hint
+  - path: src/core/activities/letters/kit.ts
+    purpose: sayThenRun and its fallback timer; the pattern the letters games use
+  - path: src/scenes/activities/numbers/MoreOrLessView.ts
+    purpose: 'the lock lifts as the next question starts (133 to 139): the fault in small'
+  - path: tests/e2e/helpers.ts, tests/e2e/test.ts
+    purpose: 'tests pin listening off by default (pinListen); test.use({ pinListen: null }) turns it on'
+  - path: src/core/progress.ts
+    purpose: where a per-child, per-game mark is saved
+files_to_modify:
+- file: src/core/listen.ts, src/scenes/activities/ActivityScene.ts
+  change: hold by clip length, heard mark, growing wait, sound-off pause
+- file: every view whose question changes
+  change: call hear for each round
+- file: content/lines, content/voice
+  change: '"Slow down. Listen first." and missing questions'
+- file: tools/guess/known-failures.json
+  change: lines removed
+design_decisions:
+- decision: The how-to card is not changed
+  rationale: The silent how-to film stays as it is (decision of 2026-12-22). "Instructions" here means the spoken opening.
+- decision: Heard means the voice finished
+  rationale: A cap or a closed game is not a hearing.
+risks:
+- severity: high
+  description: More waiting makes games feel slow, and a child who knows the game is held.
+  mitigation: Waits end when the voice ends; later sittings skip the explanation; quiet thinking is never interrupted.
+- severity: medium
+  description: A clip that fails to load holds taps for the whole cap.
+  mitigation: The fallback timer stays; a unit test drives a clip that never ends.
+metric:
+  applies: true
+  name: games_where_a_tap_can_beat_the_question
+  direction: down
+  unit: games
+  baseline: 68
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: guess sweep, early-tap child
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 1
+  relevant_excerpt: The first time this child opens a game, the spoken opening is heard in full ... "Heard" is saved for the child and the game when the voice reaches the end
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'

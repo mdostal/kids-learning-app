@@ -15,6 +15,7 @@ Collaborative review is off (one planner). The horizontal and vertical plans are
 | 2026-12-22 | A how-to sample shows the real way to play. | Kept. The silent how-to card is not changed by this epic. |
 | 2026-12-22 | Spoken lines use the recorded voice, not device speech. Letter sounds are the founder's own voice, never a machine's. | Kept. A teaching line the app has no clip for is not said by the device: the card plays with pictures and sounds only. |
 | 2026-12-20 | The founder's hint card for sounds: "This letter makes a /h/ sound like in hat, happy, or heart", with pictures that light as he reads. The 130 lines exist; the card was "coming later". | **This epic builds it.** It is the card for letter and sound questions. |
+| 2026-12-26 | "Why is the 3D fly-in disappearing? ... the story of flying in ... is expected to increase and improve." | The fly-in stays as it is in 1.1.1 until the New Year 3D work replaces it. This epic does not touch it and does not take its film out of the first download. |
 | 2026-12-05 | The founder does not look until the backlog is dry and the game is fit to play-test. | Kept. No pilot is shown early. |
 | 2026-12-02 and standing | Making games have no wrong place. Colouring has no wrong colour. A wrong try takes nothing away; no failure screens. Nothing a child draws or taps leaves the device. | Kept. |
 | Writing levels | A band round a stroke is never narrower than half the touch size. | Kept. Draft 1's "band as a share of the letter" is dropped. |
@@ -175,7 +176,7 @@ Any change that needs a painted picture the game does not have is listed in the 
 
 | Layer | Files | Change |
 |---|---|---|
-| Install list | `vite.config.ts`, `scripts/budget.mjs` | The switched-off arrival film leaves the first download; the build prints sizes by kind |
+| Install list | `vite.config.ts`, `scripts/budget.mjs`, the voice packs | Room is made in the first download without taking out anything a child meets (the fly-in stays); the build prints sizes by kind |
 | Sitting book | new `src/core/sitting.ts`; `src/scenes/activities/ActivityScene.ts`, `src/core/skills.ts`, `src/core/progress.ts` | Record values, misses across rounds, `heard`, the bar, the Hard button and carry-over, the one-time level move |
 | Listening | `ActivityScene.ts`, `src/core/listen.ts`, every view whose question changes | `hear` for each question, first hearing in full, growing wait, sound-off pause, quiet time |
 | The card | new `src/core/teach.ts`, new `src/scenes/activities/TeachCard.ts`, `src/core/soundHints.ts` | Nine cards, the card map, an example picker |
@@ -248,7 +249,7 @@ graph LR
 | A stricter judge refuses a careful small child. | The pass list is checked beside the fail list. A model that cannot pass both keeps today's judge and is reported. "Trace with me" means nobody is stuck. |
 | More waiting makes games feel slow. | Waits end when the voice ends. Later sittings can skip the explanation. Quiet thinking is never interrupted by a wait. |
 | A third answer makes a first level too hard at 3. | The warm-up rounds stay two-sided and teach. The first recorded rounds use small numbers and pictures. Story 09 runs the "knows it 8 in 10" child through every first level. |
-| The first download is full: about 31 KB of room, and code counts. | Story 00 goes first and frees 1.37 MB by taking the switched-off arrival film out of the first download. The epic's allowance is 120 new clips (about 1.2 MB) and the code. Lines are built from clips that exist where they can be. |
+| The first download is full: about 31 KB of room, and code counts. | Story 00 goes first and frees at least 1.5 MB without taking out anything a child meets. The fly-in stays (founder, 2026-12-26), so its 1.37 MB is not the room. Story 00 measures three places in this order: files in the first download that nothing loads; voice lines for places outside the first nine map tiles, which can come with the later pack as the outer tiles already do; the largest map pictures saved again where no difference shows at twice the size. The epic's allowance is 120 new clips (about 1.2 MB) and the code. Lines are built from clips that exist where they can be. |
 | His hint lines are not all recorded. | The card plays his take where there is one, and otherwise the pictures with his recorded sound. The lines still to record go on the Voice Studio's list. Nothing waits. |
 | The Play and App Store builds may not carry the later voice packs. | Story 00 checks what is inside both builds and records it. |
 | Many stories edit the same shared files. | Stories run one after another; each engine has one owner. |
@@ -260,7 +261,7 @@ graph LR
 2. **Does a guessing child still get the star at the end of a sitting?** Plan: yes. Nothing is withheld; her level does not rise and every miss teaches.
 3. **Play in writing games.** Plan: no wrong sound and no count, but a line must follow the stroke and turn at corners; "trace with me" after two redraws.
 4. **Reset saved levels?** Plan: no.
-5. **First-download size.** Plan: stay inside 55 MB with the room story 00 frees. If the cards need more than 120 new clips, the founder decides between a bigger first download and fewer spoken lines.
+5. **First-download size.** Plan: stay inside 55 MB with the room story 00 frees. The 55 MB limit is our own. If story 00 cannot free 1.5 MB without a visible loss, or the cards need more than 120 new clips, the plan raises the limit to 58 MB and says so in the release notes, on the founder's earlier word that a small first download matters and the total size does not; he can say no.
 6. **How sharp is a corner where the triangle is first drawn?** Plan: an eighth of the side passes, a quarter does not.
 7. **Easy and Hard buttons.** Plan: they stay where they are and stop leaking a level into other games. Moving them behind the grown-ups' gate is a separate backlog item.
 

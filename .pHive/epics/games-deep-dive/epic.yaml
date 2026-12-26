@@ -19,7 +19,7 @@ planning_team:
   confidence: medium
   gate_decisions: {skip_sign_off: true, collaborative_review: off (single orchestrator), visual: off}
 owner: hive loop; the founder reviews the proposals in the design discussion
-status: planning (design discussion draft 2 after grill round 1, 2026-12-25)
+status: planned (22 stories, 2026-12-26); not started
 source:
   triage: t-098
   holds: [t-091, t-092, t-095, t-096, t-097, t-099]
@@ -32,7 +32,97 @@ docs:
   rubric: docs/audit/RUBRIC.md
   audits: docs/audit/<family>.md and .json (six families, 118 games; docs/audit/families.json)
   baseline: docs/verify-baseline.md
-  research: docs/research-brief.md (to write from the audits)
-  design: docs/design-discussion.md (to write)
-  grill: docs/grill-record.md (to write)
-stories: []
+  research: docs/research-brief.md
+  design: docs/design-discussion.md (draft 2; horizontal and vertical plans are its sections 6 and 7)
+  grill: docs/grill-record.md (round 1, 37 findings; answered in design-discussion section 11)
+  verify: docs/verify/<family>-checklist.md and <family>.md, written by the family stories
+execution: one story after another, in the order listed; only gdd-20 may run beside the others
+stories:
+  - id: gdd-00-room
+    title: "Room in the first download"
+    complexity: medium
+    depends_on: []
+  - id: gdd-03-plain-faults-calm
+    title: "Plain faults: calm games and puzzles"
+    complexity: medium
+    depends_on: [gdd-00-room]
+  - id: gdd-04-plain-faults-reading-numbers-hunts
+    title: "Plain faults: reading, numbers and hunts"
+    complexity: medium
+    depends_on: [gdd-00-room]
+  - id: gdd-01-sitting-book-and-guess-sweep
+    title: "The sitting book and the guess sweep"
+    complexity: high
+    depends_on: [gdd-03-plain-faults-calm, gdd-04-plain-faults-reading-numbers-hunts]
+  - id: gdd-02-scribble-sweep
+    title: "The scribble sweep"
+    complexity: medium
+    depends_on: [gdd-00-room]
+  - id: gdd-05-question-heard
+    title: "The question is heard"
+    complexity: high
+    depends_on: [gdd-01-sitting-book-and-guess-sweep]
+  - id: gdd-06-one-wrong-path-quiet-time
+    title: "One way of answering a wrong tap; waiting gives nothing"
+    complexity: medium
+    depends_on: [gdd-05-question-heard]
+  - id: gdd-07-ladder-and-card-pilot
+    title: "The ladder and the teaching card, on More or Less"
+    complexity: high
+    depends_on: [gdd-06-one-wrong-path-quiet-time]
+  - id: gdd-08-cards-every-kind
+    title: "A card for every kind of question"
+    complexity: high
+    depends_on: [gdd-07-ladder-and-card-pilot]
+  - id: gdd-09-three-answers-warm-ups
+    title: "Three answers, and warm-ups"
+    complexity: high
+    depends_on: [gdd-08-cards-every-kind]
+  - id: gdd-10-moving-up
+    title: "Moving up needs more than luck"
+    complexity: medium
+    depends_on: [gdd-09-three-answers-warm-ups]
+  - id: gdd-11-corners-shapes
+    title: "Corners count: shapes"
+    complexity: high
+    depends_on: [gdd-02-scribble-sweep]
+  - id: gdd-12-corners-letters
+    title: "Corners and joins: letters and numerals"
+    complexity: high
+    depends_on: [gdd-11-corners-shapes]
+  - id: gdd-13-family-letters-sounds
+    title: "Letters and sounds: every game"
+    complexity: high
+    depends_on: [gdd-10-moving-up]
+  - id: gdd-14-family-words-reading
+    title: "Words and reading: every game"
+    complexity: high
+    depends_on: [gdd-13-family-letters-sounds]
+  - id: gdd-15-family-numbers-compare-count
+    title: "Numbers: comparing and counting"
+    complexity: high
+    depends_on: [gdd-14-family-words-reading]
+  - id: gdd-16-family-numbers-add-order-shop
+    title: "Numbers: adding, order and the shop"
+    complexity: high
+    depends_on: [gdd-15-family-numbers-compare-count]
+  - id: gdd-17-family-writing-drawing
+    title: "Writing and drawing: the rest"
+    complexity: high
+    depends_on: [gdd-12-corners-letters, gdd-16-family-numbers-add-order-shop]
+  - id: gdd-18-family-calm-make-sort
+    title: "Calm, make and sort: every game"
+    complexity: high
+    depends_on: [gdd-17-family-writing-drawing]
+  - id: gdd-19-family-finds-holidays
+    title: "Hunts and holidays: every game"
+    complexity: high
+    depends_on: [gdd-18-family-calm-make-sort]
+  - id: gdd-20-recognizers-reading
+    title: "On-device recognizers: a reading note"
+    complexity: low
+    depends_on: []
+  - id: gdd-21-proof-review-page
+    title: "Proof, and a page to play"
+    complexity: medium
+    depends_on: [gdd-19-family-finds-holidays]
