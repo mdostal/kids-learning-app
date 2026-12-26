@@ -1,9 +1,21 @@
 /*
  * The states the train table is opened in for the check, each as the child's save that gives it
- * (src/core/lantern/train.ts TrainSave). Used by all three parts.
+ * (src/core/lantern/train.ts TrainSave), and the numbers its rules are asked with. Used by all
+ * three parts, so nothing here needs a page or the game's build.
  */
-import type { TrainSave } from '../../../src/core/lantern/train';
+import { FREE_ROWS, type TrainSave } from '../../../src/core/lantern/train';
 import type { Start } from '../core/adapter';
+import { NUMBERS, type Numbers } from '../core/rules';
+
+/** The name the known list goes by (tools/table/known/train.json). */
+export const NAME = 'train';
+
+/**
+ * The numbers the rules are asked with here. One differs from the core's: a child who covers the
+ * table column by column lays lines as long as the table is tall, so "a ride after the coverer"
+ * is a whole line of this table, not eight squares.
+ */
+export const TRAIN_NUMBERS: Numbers = { ...NUMBERS, rideAfterCover: FREE_ROWS };
 
 export const STARTS: readonly Start[] = [
   { id: 'lesson-1', mode: 'lesson', empty: false },

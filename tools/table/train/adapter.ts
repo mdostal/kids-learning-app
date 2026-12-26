@@ -3,12 +3,11 @@
  * that knows this game's rules. `rules` is how a made-up child presses the rules alone
  * (src/core/lantern/train.ts); the dialog is in dialog.ts.
  */
-import { FREE_ROWS, journey, pieces, TrainTable, type Piece } from '../../../src/core/lantern/train';
+import { journey, pieces, TrainTable, type Piece } from '../../../src/core/lantern/train';
 import type { Action, DialogTable, RulesTable, TableAdapter } from '../core/adapter';
-import { NUMBERS } from '../core/rules';
 import type { TableState, Thing } from '../core/types';
 import { openDialog } from './dialog';
-import { saveFor, STARTS } from './starts';
+import { NAME, saveFor, STARTS, TRAIN_NUMBERS } from './starts';
 import { joinsAlong, keptSquares, rackTags, squareOf } from './table';
 
 type Tool = Piece | 'rubber';
@@ -103,11 +102,9 @@ const ACTIONS: readonly Action[] = [
 ];
 
 export const train: TableAdapter = {
-  name: 'train',
+  name: NAME,
   starts: STARTS,
-  // A child who covers the table column by column lays lines of five, the table's short side: that is
-  // a whole line, and a ride of five is the train going somewhere. (The research's first guess was 8.)
-  numbers: { ...NUMBERS, rideAfterCover: FREE_ROWS },
+  numbers: TRAIN_NUMBERS,
   // The seven lesson cues, the free-play line and the Help line.
   instructions: [...CUES, 'free', 'help'].map((key) => 'train.' + key),
   lineSort: (id) => (CUES.some((key) => id === 'train.' + key) ? 'a lesson cue' : id),
