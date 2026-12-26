@@ -5,18 +5,21 @@
  * small plain padlock that opens the grown-ups' gate, where the switch is turned off.
  *
  * It also keeps asking the tablet whether the screen is still pinned: when the app comes back to the
- * front, and every `STAY_CHECK_MS` while the switch is on, because a tablet tells an app nothing when
- * someone unpins it with the tablet's own buttons.
+ * front, and on a timer while the switch is on, because a tablet tells an app nothing when someone
+ * unpins it with the tablet's own buttons, or answers its question.
  */
 
-/** How often the tablet is asked whether the screen is still pinned while the switch is on. */
-export const STAY_CHECK_MS = 2000;
+/** The timer's beat. While the game waits the tablet is asked on every beat, so the cover goes soon after "Got it". */
+export const STAY_TICK_MS = 500;
+/** While pinned, the tablet is asked every this many beats (2 seconds). */
+export const STAY_PINNED_TICKS = 4;
 
 /** What the cover needs of the switch (src/core/stayLock.ts StayLock). */
 export interface StayState {
   readonly wanted: boolean;
   readonly pinned: boolean;
   readonly waiting: boolean;
+  readonly failed: boolean;
   pin(): Promise<void>;
   refresh(): Promise<void>;
   onChange(fn: () => void): () => void;
@@ -28,6 +31,8 @@ export interface StayCoverDeps {
   padlockUrl: string;
   /** Open the grown-ups' gate. */
   openGrownUps(): void;
+  /** False while the game is still loading: the grown-ups' area opens only over a game that is there. */
+  ready?(): boolean;
   /** The cover came or went: the game's presses are held while it shows (src/core/inputHold.ts). */
   onShowing?(showing: boolean): void;
   /** Timers, for the tests. */
@@ -40,9 +45,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
   return node;
 }
 
+const HELP = 'A grown-up asked for this tablet to stay on Ramble Hollow. Tap the padlock, then tap "Got it" when the tablet asks. To turn this off, tap Grown-ups.';
+const HELP_FAILED = 'The tablet would not pin the game just now. Close anything else on the screen and tap the padlock again, or tap Grown-ups to turn this off.';
+
 export class StayCover {
   private readonly root: HTMLElement;
+  private readonly help: HTMLElement;
   private busy = false;
+  private beat = 0;
 
   constructor(
     private readonly host: HTMLElement,
@@ -53,20 +63,18 @@ export class StayCover {
     pin.addEventListener('click', () => void this.ask());
     const grownUps = el('button', { type: 'button', className: 's-grown-ups', textContent: 'Grown-ups' });
     grownUps.dataset.stayGrownUps = '1';
-    grownUps.addEventListener('click', () => deps.openGrownUps());
-    this.root = el(
-      'div',
-      { id: 'stay-cover', hidden: true },
-      el(
-        'div',
-        { className: 's-card' },
-        pin,
-        el('p', { className: 's-help', textContent: 'A grown-up asked for this tablet to stay on Ramble Hollow. Tap the padlock, then say yes when the tablet asks.' }),
-        grownUps,
-      ),
-    );
+    grownUps.addEventListener('click', () => {
+      if (deps.ready?.() ?? true) deps.openGrownUps();
+    });
+    this.help = el('p', { className: 's-help', textContent: HELP });
+    this.root = el('div', { id: 'stay-cover', hidden: true }, el('div', { className: 's-card' }, pin, this.help, grownUps));
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-label', 'Pin Ramble Hollow to play');
+    // The game also hears presses that land outside its canvas (src/core/inputHold.ts): none on the cover reach it.
+    // The same list as the grown-ups' sheet.
+    for (const type of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove']) {
+      this.root.addEventListener(type, (e) => e.stopPropagation());
+    }
     host.append(this.root);
 
     deps.stay.onChange(() => this.sync());
@@ -75,7 +83,10 @@ export class StayCover {
     };
     document.addEventListener('visibilitychange', check);
     window.addEventListener('focus', check);
-    (deps.setInterval ?? ((fn, ms) => window.setInterval(fn, ms)))(check, STAY_CHECK_MS);
+    (deps.setInterval ?? ((fn, ms) => window.setInterval(fn, ms)))(() => {
+      this.beat = (this.beat + 1) % STAY_PINNED_TICKS;
+      if (deps.stay.waiting || this.beat === 0) check();
+    }, STAY_TICK_MS);
     this.sync();
     check();
   }
@@ -98,6 +109,7 @@ export class StayCover {
   private sync(): void {
     const { stay } = this.deps;
     const show = stay.waiting;
+    this.help.textContent = stay.failed ? HELP_FAILED : HELP;
     if (show === this.root.hidden) {
       this.root.hidden = !show;
       this.deps.onShowing?.(show);

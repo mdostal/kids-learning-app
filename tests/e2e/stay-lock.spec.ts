@@ -53,12 +53,14 @@ test.describe('keep the tablet on Ramble Hollow', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-stay', 'off');
 
-    // The grown-up turns it on: the tablet is asked at once and says yes.
+    // The grown-up turns it on: the tablet is asked at once and says yes a moment later, as a real one does.
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);
     await page.locator('#parent [data-tab="lock"]').click();
     await page.locator('#parent [data-stay-lock="on"]').click();
+    await expect(page.locator('#parent [data-stay-lock="on"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(game).toHaveAttribute('data-stay', 'pinned');
+    // The Lock tab follows the tablet's answer without being opened again.
     await expect(page.locator('#parent .p-stay-now')).toContainText('pinned now');
     await page.getByRole('button', { name: 'Back to play' }).click();
     await expect(game).toHaveAttribute('data-parent', 'closed');
@@ -79,10 +81,37 @@ test.describe('keep the tablet on Ramble Hollow', () => {
     await page.waitForTimeout(600);
     await expect(game).toHaveAttribute('data-book', 'closed');
 
+    // Nor does a hard press on the cover itself, or one that stays down as a finger does.
+    await page.mouse.move(640, 400);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+    await expect(game).toHaveAttribute('data-book', 'closed');
+    await expectScene(page, 'home');
+    // The cover lies over everything in the game, today's path included.
+    expect(
+      await page.evaluate(() => {
+        const cover = document.getElementById('stay-cover')!;
+        const z = (id: string) => Number(getComputedStyle(document.getElementById(id) ?? cover).zIndex);
+        const top = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+        return { coverOnTop: cover.contains(top), overTrail: z('stay-cover') > z('learning-trail'), underParent: z('stay-cover') < z('parent') };
+      }),
+    ).toEqual({ coverOnTop: true, overTrail: true, underParent: true });
+
+    // A grown-up who opens the gate from the cover and leaves again without turning it off: still covered, still nothing plays.
+    await page.locator('#stay-cover [data-stay-grown-ups]').click();
+    await passGate(page);
+    await page.getByRole('button', { name: 'Back to play' }).click();
+    await expect(game).toHaveAttribute('data-parent', 'closed');
+    await expect(cover).toBeVisible();
+    await tapSpot(page, SPOTS.book);
+    await page.waitForTimeout(600);
+    await expect(game).toHaveAttribute('data-book', 'closed');
+
     // "No thanks" on the tablet's question keeps the cover; yes takes it away.
     await setTablet(page, { answer: 'no' });
     await page.locator('#stay-cover [data-stay-pin]').click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(900);
     await expect(cover).toBeVisible();
     await setTablet(page, { answer: 'yes' });
     await page.locator('#stay-cover [data-stay-pin]').click();

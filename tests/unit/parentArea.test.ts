@@ -980,7 +980,7 @@ describe('ParentArea: keep the tablet on Ramble Hollow (t-107)', () => {
         setting!.pinned = false;
       }),
     };
-    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, appPlatform: platform, stay: setting });
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, appPlatform: platform, stay: setting, pinStore: new PinStore(memoryStore()) });
     const s = { host, clock, area, stay: setting };
     unlock(s);
     q('[data-tab="lock"]')!.click();
@@ -1035,8 +1035,28 @@ describe('ParentArea: keep the tablet on Ramble Hollow (t-107)', () => {
     expect(q('.p-stay-now')!.textContent).toContain('pinned now');
     // On another tab nothing is drawn again.
     q('[data-tab="kids"]')!.click();
+    const kids = q('[data-panel="kids"]');
     s.area.refreshLock();
     expect(s.host.dataset.parentTab).toBe('kids');
+    expect(q('[data-panel="kids"]')).toBe(kids);
+  });
+
+  it('says how the hand-over goes, and never that the tablet asks by itself', () => {
+    withStay('android', { available: true, wanted: true, pinned: true, failed: false, answer: 'yes' });
+    expect(text()).toContain('waits behind a padlock until it is pinned');
+    expect(text()).toContain('before you hand the tablet over');
+    expect(text()).not.toContain('the tablet asks to pin it');
+  });
+
+  it('a change on the tablet does not wipe a PIN being typed', () => {
+    const s = withStay('android', { available: true, wanted: true, pinned: false, failed: false, answer: 'yes' });
+    [...document.querySelectorAll<HTMLButtonElement>('#parent button')].find((b) => b.textContent === 'Set a PIN')!.click();
+    const pad = q('.p-pin-pad');
+    expect(pad).not.toBeNull();
+    expect(q('[data-panel="lock"]')).toBeNull();
+    s.stay!.pinned = true;
+    s.area.refreshLock();
+    expect(q('.p-pin-pad')).toBe(pad);
   });
 
   it('on an iPad there is no switch: the steps for Guided Access, with its passcode', () => {

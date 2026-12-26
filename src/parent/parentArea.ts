@@ -1211,7 +1211,8 @@ export class ParentArea {
 
   /** Draw the Lock tab again after something outside it changed (the tablet was pinned or unpinned). */
   refreshLock(): void {
-    if (this.isOpen && this.gate.isOpen && this.activeTab === 'lock') this.renderSettings();
+    // Only while the tab itself is on screen: a PIN being typed (which replaces the sheet) is left alone.
+    if (this.isOpen && this.gate.isOpen && this.activeTab === 'lock' && this.root.querySelector('.p-tab-panel[data-panel="lock"]')) this.renderSettings();
   }
 
   /**
@@ -1232,13 +1233,17 @@ export class ParentArea {
         this.toggles('stayLock', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), stay.wanted ? 'on' : 'off', (v) => void (v === 'on' ? stay.turnOn() : stay.turnOff()).then(redraw, redraw)),
         el('p', {
           className: 'p-help p-stay-now',
-          textContent: stay.failed
-            ? 'This tablet would not pin the game, so this is off.'
-            : !stay.wanted
-              ? 'On: the tablet pins the game to the screen. Home, other apps and notifications stay closed, so a child cannot wander off into another app.'
-              : stay.pinned
-                ? 'On, and the game is pinned now. Each time the game opens, the tablet asks to pin it, and the game waits until it is.'
-                : 'On, but not pinned yet. Close this and tap the padlock, then say yes when the tablet asks.',
+          textContent: !stay.wanted
+            ? stay.failed
+              ? 'This tablet would not pin the game, so this is off.'
+              : 'On: the tablet pins the game to the screen. Home, other apps and notifications stay closed, so a child cannot wander off into another app.'
+            : stay.pinned
+              ? 'On, and the game is pinned now.'
+              : 'On, but not pinned yet. Close this and tap the padlock, then tap "Got it" when the tablet asks.',
+        }),
+        el('p', {
+          className: 'p-help',
+          textContent: 'Each time the game is opened it waits behind a padlock until it is pinned: tap the padlock, then "Got it", before you hand the tablet over.',
         }),
         el('p', { className: 'p-help', textContent: 'To leave: turn this off here, or hold Back and Overview together (on a tablet with no buttons, swipe up from the bottom and hold).' }),
         el('p', {

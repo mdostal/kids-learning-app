@@ -113,31 +113,102 @@ describe('StayLock: keep the tablet on the game', () => {
     expect(new StayLock(store, t).wanted).toBe(false);
   });
 
-  it('a tablet held by its owner (managed, fully locked) counts as pinned and is not unpinned by the game', async () => {
+  it('turning it off always asks the tablet to unpin, even when it was last heard as not pinned', async () => {
+    // "No thanks" was the last thing heard; then the grown-up said yes on the tablet and went straight to the switch.
+    const t = tablet({ answer: 'no' });
+    const lock = new StayLock(memoryStore(), t);
+    await lock.turnOn();
+    expect(lock.pinned).toBe(false);
+    t.mode = 'pinned';
+    await lock.turnOff();
+    expect(t.stop).toHaveBeenCalledTimes(1);
+    expect(t.mode).toBe('none');
+    expect(lock.waiting).toBe(false);
+  });
+
+  it('a tablet held by its owner (managed, fully locked) counts as pinned, and stays so when the switch goes off', async () => {
     const t = tablet({ state: 'locked' });
+    t.stop.mockImplementation(async () => {}); // the app's own unpin leaves a managed lock alone (StayLockPlugin.java)
     const lock = new StayLock(memoryStore({ [STAY_KEY]: '1' }), t);
     await lock.refresh();
     expect(lock.pinned).toBe(true);
     expect(lock.waiting).toBe(false);
     await lock.turnOff();
-    expect(t.stop).not.toHaveBeenCalled();
+    expect(lock.wanted).toBe(false);
+    expect(lock.pinned).toBe(true);
   });
 
-  it('a tablet that cannot pin says so and never leaves the game waiting', async () => {
+  it('a tablet that refuses when the grown-up turns the switch on leaves it off and says so', async () => {
+    const store = memoryStore();
     const t = tablet({ answer: 'broken' });
-    const lock = new StayLock(memoryStore(), t);
+    const lock = new StayLock(store, t);
     await lock.turnOn();
     expect(lock.failed).toBe(true);
     expect(lock.wanted).toBe(false);
     expect(lock.waiting).toBe(false);
+    expect(store.data[STAY_KEY]).toBe('0');
+    // Trying again on a tablet that now agrees clears the note.
+    t.answer = 'yes';
+    await lock.turnOn();
+    expect(lock.failed).toBe(false);
+    expect(lock.pinned).toBe(true);
+  });
 
-    // A tablet that stops answering at all (the question itself fails) does not hold the game either.
+  it('a refusal at the cover never turns the switch off: the game keeps waiting until a grown-up decides', async () => {
+    const store = memoryStore({ [STAY_KEY]: '1' });
+    const t = tablet({ answer: 'broken' });
+    const lock = new StayLock(store, t);
+    const changes = vi.fn();
+    lock.onChange(changes);
+    await lock.pin();
+    expect(lock.failed).toBe(true);
+    expect(lock.wanted).toBe(true);
+    expect(lock.waiting).toBe(true);
+    expect(store.data[STAY_KEY]).toBe('1');
+    expect(changes).toHaveBeenCalledTimes(1);
+    t.answer = 'yes';
+    await lock.pin();
+    expect(lock.failed).toBe(false);
+    expect(lock.waiting).toBe(false);
+  });
+
+  it('a tablet that stops answering holds the game too; only the grown-ups switch lets it go', async () => {
     const dead: ScreenPinner = { state: () => Promise.reject(new Error('gone')), start: () => Promise.reject(new Error('gone')), stop: () => Promise.reject(new Error('gone')) };
-    const held = new StayLock(memoryStore({ [STAY_KEY]: '1' }), dead);
+    const store = memoryStore({ [STAY_KEY]: '1' });
+    const held = new StayLock(store, dead);
     expect(held.waiting).toBe(true);
     await held.refresh();
+    expect(held.waiting).toBe(true); // no answer: what was last heard stands
+    expect(held.failed).toBe(false);
+    await held.pin();
     expect(held.failed).toBe(true);
+    expect(held.waiting).toBe(true);
+    await held.turnOff();
+    expect(held.wanted).toBe(false);
     expect(held.waiting).toBe(false);
+    expect(held.failed).toBe(false);
+    expect(store.data[STAY_KEY]).toBe('0');
+  });
+
+  it('one missed answer while pinned does not cover the game', async () => {
+    const t = tablet();
+    const lock = new StayLock(memoryStore(), t);
+    await lock.turnOn();
+    t.state.mockRejectedValueOnce(new Error('busy'));
+    await lock.refresh();
+    expect(lock.pinned).toBe(true);
+    expect(lock.waiting).toBe(false);
+  });
+
+  it('the tablet answers its question a moment after it is asked: the next check hears it', async () => {
+    const t = tablet({ answer: 'no' }); // start() returns with the question still on screen
+    const lock = new StayLock(memoryStore(), t);
+    await lock.turnOn();
+    expect(lock.waiting).toBe(true);
+    t.mode = 'pinned'; // "Got it"
+    await lock.refresh();
+    expect(lock.waiting).toBe(false);
+    expect(lock.wanted).toBe(true);
   });
 
   it('copes with a device that will not save the switch', async () => {
