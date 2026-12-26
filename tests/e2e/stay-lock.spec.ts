@@ -82,7 +82,8 @@ test.describe('keep the tablet on Ramble Hollow', () => {
     await expect(game).toHaveAttribute('data-book', 'closed');
 
     // Nor does a hard press on the cover itself, or one that stays down as a finger does.
-    await page.mouse.move(640, 400);
+    // (Beside the card: a press on the big padlock is a real answer, it asks the tablet to pin.)
+    await page.mouse.move(60, 700);
     await page.mouse.down();
     await page.waitForTimeout(400);
     await page.mouse.up();
