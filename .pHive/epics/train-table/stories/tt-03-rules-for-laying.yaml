@@ -1,0 +1,144 @@
+id: tt-03-rules-for-laying
+epic: train-table
+title: Rules for laying, turning, rubbing out and undo
+status: pending
+complexity: high
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: bounded-slice
+description: 'The plain rules behind every press in free play, as functions with no screen: what a press does by what is in her hand and what is on the square (design 3.2), laying along a finger''s path, the Turn and Rubber tools, the ground, Undo''s list, and the click-together that GO uses when nothing can run.
+
+
+  They are added beside today''s rules. Today''s screen keeps calling what it calls today and every existing test keeps passing; story tt-05 switches the screen over. The save form does not change.'
+scope:
+  do:
+  - add src/core/lantern/trainPress.ts and its tests
+  - export from train.ts only what trainPress needs
+  do_not:
+  - change any function today's screen calls
+  - touch src/ui/
+  - change the save form or add a saved field
+  - change the lessons' rules
+  - work on the ride (story tt-04)
+acceptance_criteria:
+- id: AC1
+  text: 'press(table, hand, square) returns what happens, for every cell of the table in design 3.2: four things in her hand (Track, a special piece, Turn, Rubber) by four states of the square (nothing, plain track, a special piece, the standing engine). One unit test per cell, named by the cell.'
+- id: AC2
+  text: 'Own answers: a switch flips; a chime rings; a cottage''s door; a bridge and a tunnel wobble. Track in hand on a special piece gives its own answer and never replaces it. A cottage in hand on plain track changes nothing (the track wobbles). Any other special piece on plain track takes its place.'
+- id: AC3
+  text: 'The fit is first aid''s, unchanged: a new piece joins ends beside it, a real join beats a loose neighbour, a loose piece beside it turns to meet it, a piece with two joins is never changed. First aid''s tests pass unchanged.'
+- id: AC4
+  text: A straight special piece laid on a curve keeps the join that is a real join, and the neighbour left loose turns to meet it if it can.
+- id: AC5
+  text: 'Turn: a quarter turn of any piece with ends; a cottage gives its own answer. A piece turned by hand is left alone by the fit for the rest of the visit; the mark goes when the piece is lifted, replaced or swept, and comes back if that is undone.'
+- id: AC6
+  text: 'layPath(table, squares): track on each empty square of a path, joined along the path; squares that hold something are unchanged. rubPath lifts each piece on a path. Each is one Undo step.'
+- id: AC7
+  text: 'The ground refuses nothing: any plain track may lie on a river or hill square, and it is still a straight or a curve in the save.'
+- id: AC8
+  text: Undo keeps 20 steps (one press, one drawn line, one rubbed line, one turn, one flip, one sweep). The last sweep is never pushed off the list. Undoing a sweep brings the old table back and keeps a piece laid since only where the old table had an empty square. The list is never saved.
+- id: AC9
+  text: 'clickTogether(table): when no track is two squares long and the table has two or more pieces, loose plain pieces turn to meet a neighbour, in reading order; hand-turned pieces are not changed. A row of eight upright, unjoined straights becomes one line of eight.'
+- id: AC10
+  text: 'The save form is unchanged: any table these functions can make serialises to a string today''s parseTrain reads, and a fixture of strings saved by today''s build loads piece for piece.'
+- id: AC11
+  text: The two lessons' rules are untouched, and no new function imports Phaser or the DOM.
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into the epic branch feat/train-table-floor: types, lint, unit tests, the build and its size, the train browser tests, the check with a known list that only shrinks. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: src/core/lantern/train.ts
+    purpose: 'today''s rules after first aid: pieces, joins, fit, settle, journey, the two lessons as data, the free mat (8 by 5; river squares 3,11,19,27,35; hill 32,33), parseTrain and the save form'
+  - path: tests/unit/train.test.ts
+    purpose: rules tests (53 with trainUi after first aid); lesson tests must keep passing
+  - path: src/ui/train.ts
+    purpose: 'read only: what today''s screen calls, so nothing it calls changes'
+files_to_modify:
+- file: src/core/lantern/trainPress.ts
+  change: 'new: press, layPath, rubPath, the tools, Undo''s list, clickTogether'
+- file: src/core/lantern/train.ts
+  change: small additions only (for example exporting what trainPress needs); nothing today's screen calls changes
+- file: tests/unit/trainPress.test.ts
+  change: new
+design_decisions:
+- decision: New functions beside the old, not a rewrite in place
+  rationale: today's screen and its tests keep working until tt-05 switches, so the epic branch always has a table a child can play
+- decision: A tap never turns a piece; only the Turn tool does
+  rationale: round 2 of the grill showed slow repeat taps turning and breaking her line under any timing rule
+- decision: Undo is not saved
+  rationale: the save is one value that older builds rewrite from the fields they know; a saved list would vanish silently
+risks:
+- severity: medium
+  description: The fit and the hand-turn marks interact in ways the cell tests miss
+  mitigation: 'A seeded property test: 300 random press sequences never throw, never leave two pieces on one square, and never change a piece with two joins except by the Turn tool, the Rubber or a replacement'
+- severity: medium
+  description: clickTogether makes a mess of a table she arranged on purpose
+  mitigation: It runs only when nothing at all can be ridden, and never touches a hand-turned piece
+metric:
+  applies: false
+  justification: This story adds plain rule functions that no player meets until story tt-05 switches the screen to them; its proof is its unit tests.
+checks:
+- 'npx tsc --noEmit: clean'
+- 'npx eslint .: clean'
+- 'npx vitest run: all pass'
+- 'npm run build: first download at or under 54.90 MB, number reported'
+- 'npx playwright test on the train spec files: all pass'
+- 'npm run table:check: no new failure, no listed line that now passes left on the list'
+- independent review of the diff
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.2'
+  relevant_excerpt: A press on the table acts when the finger lands. What it does depends on what is in her hand and what is on the square, and on nothing else. There are no timers.
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.3'
+  relevant_excerpt: The last sweep is never pushed off the list, so a swept table can be brought back at any time before she leaves the table

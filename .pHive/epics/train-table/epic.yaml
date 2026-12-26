@@ -1,0 +1,150 @@
+name: train-table
+title: 'The train table, redone: a three-year-old covers it in track and a train runs on it'
+target_codebase: /pantheon/code/worktrees/kids-learning-app/train-dive
+methodology: tdd
+version_bump: minor
+sidecar_retention: committed
+git_flow:
+  base_branch: dev
+  branch_strategy: per-epic
+  epic_branch: feat/train-table-floor
+  note: stories tt-01 and tt-02 change nothing a player sees and go into dev; tt-03 to tt-08 go into the epic branch, which reaches dev whole, with the founder's yes
+planning_team:
+  matched_tags:
+  - game-rules
+  - child-interaction
+  - ui-layout
+  - art-look
+  - test-tooling
+  - kid-safety
+  roster:
+  - researcher x5 (track building, the leading apps, learning value, art and neat things, a toddler at a screen)
+  - 30 made-up players (the panel)
+  - technical-writer
+  - tpm (two grill rounds, separate runs)
+  - ui-designer (the look stills)
+  per_tag_reasoning:
+    game-rules: what a press does, how track fits, how the train runs
+    child-interaction: 'a three-year-old''s finger: landing, sliding, resting'
+    ui-layout: the rack, the bar and the square sizes at three windows
+    art-look: the code-drawn look and the painted one
+    test-tooling: the child-at-the-table check, kept in the repo and made liftable for t-109
+    kid-safety: nothing leaves the device; recorded voice only
+  confidence: medium
+  gate_decisions:
+    skip_sign_off: true
+    collaborative_review: off (--lite)
+    visual: 'off'
+    grill_rounds: 2
+owner: hive loop; the founder says yes to the look and the nine moves before the floor reaches dev
+status: planned 2026-12-26 (design draft 3 after two grill rounds); tt-02 built; first aid and the findable train merge first
+source:
+  triage: t-108
+  related:
+  - t-109 (the tools lifted out)
+  - t-110 (finding the train; done apart)
+  - t-111 (the big release; a train place)
+  - t-113 (riding the train)
+  founder: '2026-12-26: "We need a deep dive of the train one with a full set of agents ... there is nothing on there that lets you know that tapping again will turn the piece ... firing the train off and everything else, the whole thing just really needs a good cleanup ... I am an adult and I''m having trouble playing this game. My little one just covered the thing in train tracks. She really wants to build trains."'
+dates:
+  floor_whole_and_review_page_out: '2027-01-04'
+  founders_yes_and_merge_into_dev: '2027-01-08'
+  release: the week of 2027-01-11
+  if_missed: the release takes first aid's table; the redo follows as its own small release
+docs:
+  brief: docs/brief.md
+  findings: docs/findings.md
+  research: docs/research/ (five reports)
+  panel: docs/panel/
+  design: docs/design-discussion.md (draft 3)
+  grill: docs/grill-record-1.md (35 findings) and docs/grill-record-2.md (27 new)
+stories:
+- id: tt-01-the-check
+  title: The child-at-the-table check
+  complexity: high
+  depends_on: []
+  status: pending
+- id: tt-02-look-stills
+  title: The look, as stills
+  complexity: low
+  depends_on: []
+  status: built, needs its pull request
+- id: tt-03-rules-for-laying
+  title: Rules for laying, turning, rubbing out and undo
+  complexity: high
+  depends_on: []
+  status: pending
+- id: tt-04-rules-for-the-ride
+  title: Rules for the ride
+  complexity: high
+  depends_on: []
+  status: pending
+- id: tt-05-the-screen
+  title: 'The screen: layout, look, fingers and buttons'
+  complexity: high
+  depends_on:
+  - tt-01-the-check
+  - tt-02-look-stills
+  - tt-03-rules-for-laying
+  status: pending
+- id: tt-06-the-train-on-the-table
+  title: The train on the table
+  complexity: high
+  depends_on:
+  - tt-04-rules-for-the-ride
+  - tt-05-the-screen
+  status: pending
+- id: tt-07-lessons-and-speech
+  title: Lessons by the house rules, and what is said
+  complexity: high
+  depends_on:
+  - tt-05-the-screen
+  status: pending
+- id: tt-08-the-proof
+  title: The proof, the review page and the merge
+  complexity: medium
+  depends_on:
+  - tt-01-the-check
+  - tt-02-look-stills
+  - tt-03-rules-for-laying
+  - tt-04-rules-for-the-ride
+  - tt-05-the-screen
+  - tt-06-the-train-on-the-table
+  - tt-07-lessons-and-speech
+  status: pending
+- id: tt-09-shared-bar-four-studios
+  title: The shared bar for the four other open studios
+  complexity: medium
+  depends_on:
+  - tt-08-the-proof
+  status: after the floor
+- id: tt-10-goals-design
+  title: 'New goals as a game: its design'
+  complexity: medium
+  depends_on:
+  - tt-08-the-proof
+  status: after the floor
+- id: tt-11-goals-build
+  title: 'New goals as a game: the build'
+  complexity: high
+  depends_on:
+  - tt-10-goals-design
+  status: after the floor
+- id: tt-12-phone
+  title: The phone's own design
+  complexity: medium
+  depends_on:
+  - tt-08-the-proof
+  status: after the floor
+- id: tt-13-painted-set
+  title: The painted look
+  complexity: medium
+  depends_on:
+  - tt-08-the-proof
+  status: blocked on the founder (look, room)
+- id: tt-14-ride-the-train
+  title: 'Riding the train: three views'
+  complexity: high
+  depends_on:
+  - tt-08-the-proof
+  status: backlog, after the floor
