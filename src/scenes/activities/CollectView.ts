@@ -422,8 +422,9 @@ export class CollectView<K extends string> implements ActivityView {
     const n = this.game.next();
     if (!n) return undefined;
     if ('bin' in n) {
+      // Nothing to point at when the thing in hand has no basket (the rules say -1): never read past the cards.
       const r = this.cards[n.bin];
-      return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+      return r && { x: r.x + r.w / 2, y: r.y + r.h / 2 };
     }
     return n.find.at;
   }

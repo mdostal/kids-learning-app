@@ -7,16 +7,13 @@
  * - `lite`: 4 precached WebP layers zoom in with parallax over 0.9 s and end on the same frame. This
  *   is also where a clip that cannot start in 300 ms goes (`lite-fallback`), from frame 0.
  * - `reduced` (prefers-reduced-motion): a short fade in on the landing frame.
- * - `plain`: what plays today. The film and the Lite zoom are off (`ARRIVAL_FILM` in core/lantern/arrival.ts)
- *   until the real 3D fly-in lands; the map fades in on the landing frame and the camera glides to the guide.
- *   `?arrival=film` plays the film or the Lite zoom.
  *
  * All three then move the camera from the landing frame to the guide's saved spot (a 0.4 s pan, or a
  * cut under reduced motion) and only then call `onLand`. Characters are never in the clip, so one clip
  * serves every save. No Three.js: the clip was rendered offline (tools/arrival/).
  */
 import Phaser from 'phaser';
-import { ARRIVAL, ARRIVAL_FILM, arrivalPath, clampCentre, filmAsked, LITE_LAYERS, liteLayerAt, panPath, type ArrivalState, type Pt } from '../../core/lantern/arrival';
+import { ARRIVAL, arrivalPath, clampCentre, LITE_LAYERS, liteLayerAt, panPath, type ArrivalState, type Pt } from '../../core/lantern/arrival';
 import type { QualityTier } from '../../core/lantern/quality';
 import { markState } from '../../services';
 import { playClip, releaseClip, type ClipControl } from './arrivalClip';
@@ -177,16 +174,9 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     });
   };
 
-  const film = ARRIVAL_FILM || (typeof location !== 'undefined' && filmAsked(location.search));
-  const path = arrivalPath(opts.tier, opts.reducedMotion ?? prefersReducedMotion(), film);
+  const path = arrivalPath(opts.tier, opts.reducedMotion ?? prefersReducedMotion());
 
-  if (path === 'plain') {
-    // No film (see ARRIVAL_FILM): the map itself fades in, then the camera glides to the guide.
-    mark('plain');
-    cam.fadeIn(ARRIVAL.plainFadeMs, 255, 255, 255);
-    const t = scene.time.delayedCall(ARRIVAL.plainFadeMs, () => pan(false));
-    later(() => t.remove());
-  } else if (path === 'reduced') {
+  if (path === 'reduced') {
     mark('reduced');
     cam.fadeIn(ARRIVAL.reducedFadeMs, 255, 255, 255);
     const t = scene.time.delayedCall(ARRIVAL.reducedFadeMs, () => pan(true));

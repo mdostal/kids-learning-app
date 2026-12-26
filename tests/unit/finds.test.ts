@@ -290,6 +290,19 @@ describe('the "My finds" shelf', () => {
     ['season-sort', SEASON_SORT_LEVELS.length, (l, s) => seasonSetup(l, seededRng(s))],
   ];
 
+  // Color hunt's two-bucket level once laid out two toys with no bucket. Picked up, there was nowhere to
+  // point, and the screen stopped for good (found 2026-12-25).
+  it('in a sorting level every thing on the field has a basket to go in', () => {
+    for (const [activity, levels, make] of games)
+      for (let l = 0; l < levels; l++)
+        for (let seed = 1; seed <= 20; seed++) {
+          const setup = make(l, seed);
+          if (setup.style !== 'sort') continue;
+          const wanted = new Set(setup.bins.map((b) => b.kind));
+          for (const f of setup.finds) expect(wanted.has(f.kind), `${activity} level ${l + 1}: a ${String(f.kind)} with no basket`).toBe(true);
+        }
+  });
+
   it('has one shelf per holiday world, and each item once', () => {
     for (const row of SHELF) expect(WORLDS.map((w) => w.id)).toContain(row.worldId);
     expect(new Set(FIND_IDS).size).toBe(FIND_IDS.length);
