@@ -427,3 +427,17 @@ After the floor come the things in 3.9: the shared bar for four studios, the goa
 | 12 | Stations, riders, ground | The cottage as a stop; friends in a wagon; the ground refuses nothing | 3.2, 3.4, 3.5 |
 | 13 | The learning graph | Not at the floor; through the goals game | 3.9 |
 | 14 | Tests and how wide | The check first; the shared bar for the train, then four studios | 3.1, 3.9 |
+
+## 11. Rulings made while the first stories were built (2026-12-26)
+
+These settle places where the stories' builders found the text open. Where one differs from a table above, this section wins.
+
+| # | Question | Ruling | Why |
+|---|---|---|---|
+| R1 | A train arrives at a switch from the branch the switch is not set to (story 4 made it a loose end: knock and turn back) | It runs through to the trunk, as today. Coming back from the trunk it takes the branch the switch is set to. A track's length is still counted the way the switch is set | Today's table lets it through; changing that would be a tenth move the founder was not shown. A train that bounces off her own switch reads as broken |
+| R2 | She taps along a row, then taps below its last piece (story 3: the last piece stays straight and the new piece lies alone) | The end of a line may bend. A plain piece with exactly one real join, not turned by hand, may change between straight and curve, keeping its join, to meet a piece laid beside it. For a tap and for a drawn line. A piece with two joins is never changed; special pieces never bend | "Along, then down" is how a small child makes a corner. Without it only a corner tapped last, or a drawn line, joins |
+| R3 | A cottage pressed onto a bridge or other special piece (the press table: it takes the piece's place and cuts her line) | A cottage is laid only on an empty square. On any piece with track on it the piece wobbles and nothing changes; on a cottage the door answers | The rule for plain track exists so a cottage cannot cut her line; a bridge is part of her line too |
+| R4 | Click-together and loose special pieces | It turns loose special pieces too (a bridge, a tunnel, a chime, a switch), not only plain track | An old row with a bridge in it should become one line |
+| R5 | A loose piece lying on a drawn path | It is turned to meet the line and never replaced | A line drawn across an old upright piece would break there |
+| R6 | The wagon on the home mark | The engine stands alone on the home mark; the wagon joins when the engine is on track | The mark is in the first column; there is no room behind an engine that faces into the table |
+| R7 | Calm Mode's "one pass" on a line | There and back, the same ride as without Calm, shown as fades | One rule for a line's ride |
