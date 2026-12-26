@@ -4,8 +4,9 @@
  * Pure data + helpers (no Phaser, no DOM) so unit tests can guarantee 100%
  * coverage across every ActivityKind in GAME_LIST.
  *
- * Every tutorial shows a 3-step live visual walkthrough with concrete sample
- * pieces and ends with earning a star.
+ * Every tutorial shows a live visual walkthrough with concrete sample pieces:
+ * two steps (three for the jigsaw, which has a button of its own to show) and
+ * then earning a star.
  *
  * The rule (founder, 2026-12-22): the sample shows the real way to play the
  * game, not a simpler game. A game played by walking the guide to a thing gets
@@ -67,6 +68,19 @@ export const TUTORIAL_CARD = {
     play: { x: 795, width: 220 },
   },
 } as const;
+
+/**
+ * Where the step dots sit along the controls row: one a step, between the two arrows, about the
+ * same middle. Three for almost every game; four where a game's card has a step more.
+ */
+export function tutorialDots(count: number): number[] {
+  const dots = TUTORIAL_CARD.controls.dots;
+  if (count === dots.length) return [...dots];
+  const middle = dots[1];
+  // The arrows leave 72 px between the first dot's middle and the last one's.
+  const gap = Math.min(dots[1] - dots[0], (dots[2] - dots[0] + 16) / (count - 1));
+  return Array.from({ length: count }, (_, i) => middle + (i - (count - 1) / 2) * gap);
+}
 
 /**
  * A page global the browser specs set before the app starts (tests/e2e/test.ts): with 'off', a game's
@@ -321,7 +335,8 @@ export interface TutorialSpec {
   summary: string;
   demo: DemoKind;
   sample: TutorialSample;
-  steps: readonly [TutorialStep, TutorialStep, TutorialStep];
+  /** Two steps and the star; three and the star where a game has a help button of its own to show (the jigsaw's framed picture). */
+  steps: readonly [TutorialStep, TutorialStep, TutorialStep] | readonly [TutorialStep, TutorialStep, TutorialStep, TutorialStep];
 }
 
 type Sample = Omit<TutorialSpec, 'kind' | 'title' | 'summary'>;
@@ -334,8 +349,10 @@ export interface CustomSpec extends Sample {
   levels?: Readonly<Partial<Record<number, Sample>>>;
 }
 
-function steps(first: string, second: string, finish = 'Finish the round to earn a star!'): TutorialSpec['steps'] {
-  return [{ badge: 'Step 1', caption: first }, { badge: 'Step 2', caption: second }, { badge: 'Star!', caption: finish }];
+function steps(first: string, second: string, finish = 'Finish the round to earn a star!', third?: string): TutorialSpec['steps'] {
+  const star = { badge: 'Star!', caption: finish };
+  if (third) return [{ badge: 'Step 1', caption: first }, { badge: 'Step 2', caption: second }, { badge: 'Step 3', caption: third }, star];
+  return [{ badge: 'Step 1', caption: first }, { badge: 'Step 2', caption: second }, star];
 }
 
 function holiday(board: HolidayBoard, first: string, second: string, finish: string): Sample {
@@ -426,7 +443,12 @@ export const TUTORIALS: Record<ActivityKind, CustomSpec> = {
     },
     steps: steps('Count the shells. Drag the 1 flag to the bucket with one shell.', 'Drag the 2 flag to the bucket with two shells.', 'Match every number to its shells to earn a star!'),
   },
-  jigsaw: place(tex('flower'), [tex('flower'), tex('flower')], [[-0.25, -0.25], [0.25, 0.25]], 'Tap a puzzle piece. Then tap the place where it fits.', 'Or drag a piece into its place.', 'Finish the whole picture to earn a star!', { jigsaw: true }),
+  // A step more than the other games: the little framed picture is a button, and nothing else says so.
+  jigsaw: {
+    demo: 'build-place',
+    sample: { build: { scene: tex('flower'), pieces: [tex('flower'), tex('flower')], spots: [[-0.25, -0.25], [0.25, 0.25]], jigsaw: true } },
+    steps: steps('Tap a puzzle piece. Then tap the place where it fits.', 'Press the little framed picture to see the whole picture.', 'Finish the whole picture to earn a star!', 'You can drag a piece into its place, too.'),
+  },
   decorate: holiday('tree', 'The ring on the tree shows a color. Tap the ornament of that color.', 'It hops onto the tree! Tap the next color.', 'Fill every ring on the tree to earn a star!'),
   presents: holiday('presents', 'Look at the present on the table. Tap the one below that looks just the same.', 'Same paper, same bow! Now find the next twin.', 'Match all the presents to earn a star!'),
 
@@ -991,7 +1013,7 @@ export const TUTORIALS: Record<ActivityKind, CustomSpec> = {
 const CACHE = new Map<string, TutorialSpec>();
 
 /**
- * Get the complete 3-step animated tutorial specification for any activity kind, at the level being
+ * Get the complete animated tutorial specification (two or three steps, then the star) for any activity kind, at the level being
  * played (0-based). A level with its own way to play has its own sample; the others share the game's.
  */
 export function tutorialFor(kind: ActivityKind, level = 0): TutorialSpec {
@@ -1000,8 +1022,8 @@ export function tutorialFor(kind: ActivityKind, level = 0): TutorialSpec {
   const cached = CACHE.get(key);
   if (cached) return cached;
   const card = gameCard(kind);
-  const { demo, sample, steps: three } = own ?? TUTORIALS[kind];
-  const spec: TutorialSpec = { kind, title: card.name, summary: card.does, demo, sample, steps: three };
+  const { demo, sample, steps: all } = own ?? TUTORIALS[kind];
+  const spec: TutorialSpec = { kind, title: card.name, summary: card.does, demo, sample, steps: all };
   CACHE.set(key, spec);
   return spec;
 }

@@ -343,6 +343,8 @@ export class ActivityScene extends Phaser.Scene {
   private heldTaps = 0;
   /** The name plate's box, one of the places the shield leaves free. */
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
+  /** A view's own help buttons, which the shield leaves free as it does the bar's (keepFree). */
+  private freeSpots: Phaser.Geom.Rectangle[] = [];
   /**
    * For a game whose round is the whole thing made (a jigsaw, a maze, a quilt, a page, the tree):
    * the count of this sitting, which gives the book its one round when the game is done
@@ -391,6 +393,7 @@ export class ActivityScene extends Phaser.Scene {
     this.shield = undefined;
     this.heldTaps = 0;
     this.voiceBusy = null;
+    this.freeSpots = [];
   }
 
   create(): void {
@@ -434,7 +437,8 @@ export class ActivityScene extends Phaser.Scene {
     markState('hint', 'none');
     markState('tutorial', 'none');
     markState('heldTaps', 0);
-    // Show the animated 3-step sample tutorial once on a child's first open of each game.
+    markState('cannotLoad', 'none');
+    // Show the animated sample tutorial once on a child's first open of each game.
     if (!this.launch.switched && firstTimeTutorialsOn() && !this.svc.progress.hasSeenTutorial(this.launch.kind)) {
       this.svc.progress.markTutorialSeen(this.launch.kind);
       this.openTutorial('auto');
@@ -522,7 +526,7 @@ export class ActivityScene extends Phaser.Scene {
     markState('gameAsk', ask.text);
   }
 
-  /** Round "?" button beside the name plate: replays the animated 3-step tutorial anytime. */
+  /** Round "?" button beside the name plate: replays the animated tutorial anytime. */
   private addHelpButton(): void {
     const at = ACTIVITY_BAR.help;
     const g = this.add.graphics().setDepth(3).setName('activity-help-mark');
@@ -546,7 +550,7 @@ export class ActivityScene extends Phaser.Scene {
     mirror(this, zone, { label: 'Show me how', order: FOCUS.sheet + 1 });
   }
 
-  /** Open the animated 3-step "how to play" card: 'auto' on a game's first open, 'replay' from the "?" button. */
+  /** Open the animated "how to play" card: 'auto' on a game's first open, 'replay' from the "?" button. */
   openTutorial(mode: TutorialMode): void {
     this.tutorial?.dismiss();
     this.tutorial = new TutorialOverlay(this, this.launch.kind, mode, {
@@ -676,17 +680,47 @@ export class ActivityScene extends Phaser.Scene {
     return sayingTime(ids.map((id) => this.svc.lines.get(id).text.split(/\s+/).length));
   }
 
+  /** Whether a point is on one of the bar's own buttons: say it again, the way of playing, "?", the name plate, close. */
+  onBar(x: number, y: number): boolean {
+    const b = ACTIVITY_BAR;
+    const near = (at: { x: number; y: number }, r: number) => Math.hypot(x - at.x, y - at.y) <= r;
+    return near(b.guide, 62) || near(b.easy, 50) || near(b.hard, 50) || near(b.play, 50) || near(b.close, 56) || near(b.help, 44) || this.plateBox.contains(x, y);
+  }
+
+  /**
+   * A view's own help button (the jigsaw's finished picture): free like "say it again", while the
+   * guide talks and in the wait after a wrong try. Only for help that changes nothing in the game,
+   * is never a try, and says nothing (so it cannot cut the line being said).
+   */
+  keepFree(x: number, y: number, width: number, height: number): void {
+    this.freeSpots.push(new Phaser.Geom.Rectangle(x - width / 2, y - height / 2, width, height));
+  }
+
+  /** True while the "how to play" card is up. */
+  get howToUp(): boolean {
+    return this.tutorial !== null;
+  }
+
+  /**
+   * A game that could not make what it needs (the jigsaw's picture, with the screen's GPU gone):
+   * back to where she came from, as the X would take her, with nothing earned and nothing saved.
+   * Never a panel that waits for ever. Locked to this one game, it opens again in a moment.
+   */
+  cannotLoad(): void {
+    if (this.finished) return;
+    markState('cannotLoad', this.launch.kind);
+    this.svc.lines.stop();
+    if (this.svc.areaLock.allowsActivityClose()) this.closePanel(false);
+    else this.time.delayedCall(2000, () => this.scene.restart({ ...this.launch }));
+  }
+
   /**
    * The sheet that takes the taps while the guide is heard out. It lies over the game (above every
    * view's things, under the first-time "how to play" card, the "all done" banner and the star) and
-   * leaves the bar's own buttons free: say it again, the way of playing, "?", the name plate, close.
+   * leaves the bar's own buttons free (onBar), and a view's own help button (keepFree).
    */
   private addShield(): void {
-    const free = (x: number, y: number): boolean => {
-      const b = ACTIVITY_BAR;
-      const near = (at: { x: number; y: number }, r: number) => Math.hypot(x - at.x, y - at.y) <= r;
-      return near(b.guide, 62) || near(b.easy, 50) || near(b.hard, 50) || near(b.play, 50) || near(b.close, 56) || near(b.help, 44) || this.plateBox.contains(x, y);
-    };
+    const free = (x: number, y: number): boolean => this.onBar(x, y) || this.freeSpots.some((spot) => spot.contains(x, y));
     this.shield = this.add
       .zone(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT)
       .setDepth(90)

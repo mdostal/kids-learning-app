@@ -1,8 +1,19 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
-import { Jigsaw, JIGSAW_BOARD, JIGSAW_FRAME, JIGSAW_LEVELS, JIGSAW_PEEK, type JigsawPiece } from '../../../core/activities/calm/jigsaw';
+import {
+  Jigsaw,
+  JIGSAW_BOARD,
+  JIGSAW_FRAME,
+  JIGSAW_LEVELS,
+  JIGSAW_PEEK,
+  JIGSAW_REST,
+  peekPressCloses,
+  peekTimeUp,
+  type JigsawPiece,
+} from '../../../core/activities/calm/jigsaw';
 import { PUZZLE_PICTURES, puzzlePieces } from '../../../core/activities/calm/jigsawPictures';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../../core/layout';
+import type { Outcome } from '../../../core/activities/rules';
 import { BACKDROPS, type Backdrop } from '../../../core/activities/maker/levels';
 import { SEASONS, type Season } from '../../../core/activities/maker/season';
 import { FOCUS } from '../../../core/mirrorLayout';
@@ -16,7 +27,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { Points } from '../letters/kit';
 import { isCalm } from '../numbers/kit';
-import { cutArt, dropArt, paintPicture, pieceFrame, type JigsawArt, type PuzzleSource } from './jigsawArt';
+import { dropArt, makeJigsawArt, pieceFrame, type JigsawArt, type PuzzleSource } from './jigsawArt';
 import { drawPuzzleScene } from './puzzleScenes';
 import {
   drawBackdrop,
@@ -26,6 +37,7 @@ import {
   drawTreeStage,
 } from '../maker/stages';
 import { DPR, screenAt } from '../../hiDpi';
+import { thereAndBack } from '../../steady';
 
 type Draw = (g: Phaser.GameObjects.Graphics) => void;
 /** What a puzzle is cut from: a scene and the pieces on it. */
@@ -59,6 +71,10 @@ const DRAG_START = 14;
 const FINGER = 6;
 /** A piece in the hand casts its shadow a little further down. */
 const LIFT = 4;
+/** The sheet under the finished picture's taps: above the listening shield (90), so a tap puts the picture away whoever is talking. */
+const CATCHER_DEPTH = 92;
+/** How long the steady ring round the picture button shows, where nothing may wiggle. */
+const HINT_RING_MS = 1200;
 let textureCount = 0;
 
 interface PieceView {
@@ -69,12 +85,41 @@ interface PieceView {
   under: Phaser.GameObjects.Image;
 }
 
+/** A piece under a finger: it belongs to the pointer that pressed it, and to no other. */
+interface Press {
+  pv: PieceView;
+  /** The pointer that picked it up (Phaser's pointer id). */
+  pointer: number;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  moved: boolean;
+  /** This press also put the finished picture away: a tap that ends it picks the piece, and never un-picks it. */
+  fromPeek: boolean;
+}
+
+/** The finished picture while it is up. */
+interface Peek {
+  things: Phaser.GameObjects.GameObject[];
+  /** The scene's clock when it opened. */
+  openedAt: number;
+  /** The pointer that opened it, while that finger is still down; null once it lifted (or a keyboard opened it). */
+  opener: number | null;
+  /** Its time is up: it goes as soon as the opening finger lifts. */
+  due: boolean;
+  timer: Phaser.Time.TimerEvent;
+}
+
 /**
  * CA-10 Jigsaw (Cloud Meadow). The picture is drawn once into a texture and cut into real jigsaw
  * pieces when the puzzle opens (jigsawArt.ts): knobs and hollows inside, flat sides on the border.
  * Drag a piece to its place, or tap a piece and then tap its place; it snaps in when close. The
  * board shows the cut as faint lines, and on L1 and L2 a faint picture to fill. The small framed
  * picture in the bar shows the finished picture for a moment, as often as she likes.
+ *
+ * Fingers: a piece belongs to the pointer that picked it up. Another finger's moves and lifts never
+ * move, drop, place or un-pick it, and one piece is in the air at a time.
  */
 export class JigsawView implements ActivityView {
   private readonly game: Jigsaw;
@@ -83,11 +128,21 @@ export class JigsawView implements ActivityView {
   private readonly views: PieceView[] = [];
   private readonly ring: Phaser.GameObjects.Graphics;
   private selected: PieceView | null = null;
-  private pressed: { pv: PieceView; x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
+  private pressed: Press | null = null;
   private art: JigsawArt | null = null;
-  /** The finished picture while it is up, with the catcher that takes the next tap. */
-  private peeking: { things: Phaser.GameObjects.GameObject[]; timer: Phaser.Time.TimerEvent } | null = null;
+  private peeking: Peek | null = null;
+  /** The picture button's look (its frame and small picture), which gives the hint that it is a button. */
+  private peekLook: Phaser.GameObjects.Container | null = null;
+  /** Wrong tries a piece has had, for the hint after the second. */
+  private readonly misses = new Map<number, number>();
+  private hints = 0;
   private ready = false;
+  /**
+   * The panel closed or began again. The scene object lives on and is active again after a restart,
+   * so a view asks this, never the scene, before it builds anything late (the picture is cut a
+   * moment after the puzzle opens).
+   */
+  private dead = false;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new Jigsaw(s.mode, s.rng, JIGSAW_LEVELS[s.level]);
@@ -99,20 +154,29 @@ export class JigsawView implements ActivityView {
     const f = JIGSAW_FRAME;
     s.add.graphics().fillStyle(Palette.woodDark, 1).fillRoundedRect(b.x - f, b.y - f, b.size + 2 * f, b.size + 2 * f, 18).fillStyle(Palette.cream, 1).fillRect(b.x, b.y, b.size, b.size);
     tapZone(s, b.x + b.size / 2, b.y + b.size / 2, b.size, b.size, (p) => this.tapBoard(p)).setDepth(2).setName('jigsaw-board');
-    s.input.on(Phaser.Input.Events.POINTER_MOVE, this.onMove, this);
-    s.input.on(Phaser.Input.Events.POINTER_UP, this.onUp, this);
+    const E = Phaser.Input.Events;
+    s.input.on(E.POINTER_DOWN, this.onDown, this);
+    s.input.on(E.POINTER_MOVE, this.onMove, this);
+    s.input.on(E.POINTER_UP, this.onUp, this);
+    s.input.on(E.POINTER_UP_OUTSIDE, this.onUp, this);
     s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      s.input.off(Phaser.Input.Events.POINTER_MOVE, this.onMove, this);
-      s.input.off(Phaser.Input.Events.POINTER_UP, this.onUp, this);
+      this.dead = true;
+      s.input.off(E.POINTER_DOWN, this.onDown, this);
+      s.input.off(E.POINTER_MOVE, this.onMove, this);
+      s.input.off(E.POINTER_UP, this.onUp, this);
+      s.input.off(E.POINTER_UP_OUTSIDE, this.onUp, this);
+      // The scene removes its own things; only the clock and the textures are this view's to end.
+      this.peeking?.timer.remove();
+      this.peeking = null;
       dropArt(s, this.key);
     });
     markState('jigsaw', 'loading');
     markState('jigsawPicture', 'none');
     markState('jigsawPeek', 'closed');
+    markState('jigsawPeekHint', 0);
     markState('placed', 0);
     void this.choose().then((pic) => {
-      if (!s.scene.isActive()) return;
-      this.build(pic);
+      if (!this.dead) this.build(pic);
     });
   }
 
@@ -137,13 +201,17 @@ export class JigsawView implements ActivityView {
     return { id: own.id, draw: (g) => drawPuzzleScene(g, own.scene), pieces: puzzlePieces(own) };
   }
 
-  /** Draw the picture once, at the screen's own resolution, and cut it; the pieces come when the cut is done. */
+  /**
+   * Draw the picture once, at the screen's own resolution, and cut it; the pieces come when the cut
+   * is done. No picture (the GPU's context is lost, and a second try was empty too): the game ends
+   * as one that cannot load, never a board that waits for ever.
+   */
   private build(pic: Picture): void {
     const s = this.s;
-    if (!paintPicture(s, this.key, JIGSAW_BOARD.size, DPR, pic)) return;
-    cutArt(s, this.key, this.game.cut, DPR, this.game.level.outline, (art) => {
-      // No art: the panel was closed while the picture was being read (its textures went with it).
+    makeJigsawArt(s, { key: this.key, pic, cut: this.game.cut, res: DPR, faint: this.game.level.outline, alive: () => !this.dead }, (art) => {
+      if (this.dead) return;
       if (art) this.show(pic, art);
+      else s.cannotLoad();
     });
   }
 
@@ -161,12 +229,14 @@ export class JigsawView implements ActivityView {
       const pv = { piece, view, under };
       // Picked up anywhere on its shape, knobs included (and not through a hollow). The hit area is the
       // box round the shape, for the tools that read boxes; Phaser hands the callback the point from the
-      // container's top left corner, the rules want it from the middle.
+      // container's top left corner, the rules want it from the middle. Never in the bar row: a press
+      // on a bar button always goes to the button.
       const box = cut.box(piece.id);
       view
         .setInteractive({
           hitArea: new Phaser.Geom.Rectangle(box.left + cell / 2, box.top + cell / 2, box.right - box.left, box.bottom - box.top),
-          hitAreaCallback: (_area: Phaser.Geom.Rectangle, x: number, y: number) => cut.covers(piece.id, x - cell / 2, y - cell / 2, FINGER / view.scaleX),
+          hitAreaCallback: (_area: Phaser.Geom.Rectangle, x: number, y: number) =>
+            view.y + (y - cell / 2) * view.scaleY >= JIGSAW_REST.top && cut.covers(piece.id, x - cell / 2, y - cell / 2, FINGER / view.scaleX),
           useHandCursor: true,
         })
         .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => this.press(pv, p));
@@ -176,8 +246,11 @@ export class JigsawView implements ActivityView {
     this.ready = true;
     markState('jigsaw', pic.saved ? 'mine' : 'world');
     markState('jigsawPicture', pic.id);
+    // Another with every puzzle built: the tests wait for this one, not for the last puzzle's marks.
+    markState('jigsawKey', this.key);
     if (pic.saved) s.say(line('calm.jigsaw.mine'));
     this.aim();
+    this.afterOpening();
   }
 
   /** The button with the finished picture on it, small, in a frame: no reading needed. */
@@ -185,31 +258,97 @@ export class JigsawView implements ActivityView {
     const s = this.s;
     const at = JIGSAW_PEEK;
     const half = at.size / 2;
-    const g = s.add.graphics().setDepth(3).setName('jigsaw-peek-frame');
-    g.fillStyle(Palette.wood, 1).fillRoundedRect(at.x - half, at.y - half, at.size, at.size, 18);
-    g.fillStyle(Palette.sun, 1).fillRoundedRect(at.x - half + 5, at.y - half + 5, at.size - 10, at.size - 10, 13);
+    const g = s.add.graphics();
+    g.fillStyle(Palette.wood, 1).fillRoundedRect(-half, -half, at.size, at.size, 18);
+    g.fillStyle(Palette.sun, 1).fillRoundedRect(-half + 5, -half + 5, at.size - 10, at.size - 10, 13);
     const inner = at.size - 24;
-    g.fillStyle(Palette.ink, 1).fillRect(at.x - inner / 2 - 2, at.y - inner / 2 - 2, inner + 4, inner + 4);
-    s.add.image(at.x, at.y, art.picture, '__BASE').setDisplaySize(inner, inner).setDepth(4).setName('jigsaw-peek-picture');
+    g.fillStyle(Palette.ink, 1).fillRect(-inner / 2 - 2, -inner / 2 - 2, inner + 4, inner + 4);
+    const small = s.add.image(0, 0, art.picture, '__BASE').setDisplaySize(inner, inner).setName('jigsaw-peek-picture');
+    this.peekLook = s.add.container(at.x, at.y, [g, small]).setDepth(3).setName('jigsaw-peek-look');
     const zone = s.add.zone(at.x, at.y, at.size, at.size).setDepth(5).setName('jigsaw-peek').setInteractive({ useHandCursor: true });
-    // It opens on the press, so a finger that rests on the button has the picture already; the lift does nothing.
-    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.peek());
+    // It opens on the press, so a finger that rests on the button has the picture already.
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => this.peek(p));
+    // A help button like "say it again": free while the guide talks and in the wait after a wrong try.
+    s.keepFree(at.x, at.y, at.size, at.size);
     mirror(s, zone, {
       label: 'See the finished picture',
       order: FOCUS.sheet + 4,
       pressed: () => this.peeking !== null,
-      activate: () => (this.peeking ? this.endPeek() : this.peek()),
+      activate: () => (this.peeking ? this.endPeek() : this.peek(null)),
     });
   }
 
   /**
-   * Show the whole finished picture, large, over the board. It goes at the next tap anywhere in the
-   * panel (that tap does nothing else) or by itself after about four seconds. Looking costs nothing
-   * and is never a wrong try: nothing in the puzzle changes.
+   * Nothing tells her the framed picture is a button, so it says so itself, with no word: once when
+   * the opening line has been said, and once after a piece's second wrong try.
    */
-  private peek(): void {
+  private afterOpening(): void {
     const s = this.s;
-    if (!this.art || !this.ready || this.peeking || this.pressed || s.locked || this.game.done) return;
+    const check = (): void => {
+      if (this.dead) return;
+      // Still being said, or the how-to card is over the game: look again in a moment.
+      if (s.svc.lines.speaking || s.listening || s.howToUp) s.time.delayedCall(250, check);
+      else this.hintPeek();
+    };
+    s.time.delayedCall(400, check);
+  }
+
+  /** One soft wiggle of the picture button; where nothing may wiggle (Calm, reduced motion), a steady ring round it for a moment. */
+  private hintPeek(): void {
+    const s = this.s;
+    const look = this.peekLook;
+    if (this.dead || !look || this.peeking || this.game.done) return;
+    markState('jigsawPeekHint', ++this.hints);
+    if (!this.still) {
+      thereAndBack(s, look, { angle: 7 }, { duration: 120, repeat: 1, ease: 'Sine.easeInOut' });
+      return;
+    }
+    const at = JIGSAW_PEEK;
+    const r = at.size / 2 + 7;
+    const ring = s.add.graphics().setDepth(3).setName('jigsaw-peek-glow');
+    ring.lineStyle(6, Palette.sunDark, 1).strokeRoundedRect(at.x - r, at.y - r, 2 * r, 2 * r, 24);
+    s.time.delayedCall(HINT_RING_MS, () => ring.destroy());
+  }
+
+  /** The big picture's box on the panel, frame and all. */
+  private inBig(x: number, y: number): boolean {
+    const b = JIGSAW_BOARD;
+    const out = JIGSAW_FRAME + 6;
+    return x >= b.x - out && x <= b.x + b.size + out && y >= b.y - out && y <= b.y + b.size + out;
+  }
+
+  /** Whether a loose piece lies under a point, as a finger finds it. */
+  private looseAt(x: number, y: number): boolean {
+    if (y < JIGSAW_REST.top) return false;
+    return this.views.some(({ piece, view }) => !piece.placed && this.game.cut.covers(piece.id, (x - view.x) / view.scaleX, (y - view.y) / view.scaleY, FINGER / view.scaleX));
+  }
+
+  /**
+   * What the sheet under the finished picture takes. Not the bar's buttons: the X and the others
+   * act at once. Not a loose piece she can see beside the picture: that press goes to the piece,
+   * which puts the picture away and is picked up. Everything else, the picture itself and any
+   * piece lying under it included, only puts the picture away. While the guide is being heard out
+   * the game's taps wait, so a piece is not picked then either.
+   */
+  private caught(x: number, y: number): boolean {
+    if (this.s.onBar(x, y)) return false;
+    if (this.inBig(x, y) || this.s.listening) return true;
+    return !this.looseAt(x, y);
+  }
+
+  /**
+   * Show the whole finished picture, large, over the board, so she can look and go back to the
+   * puzzle. It stays for six seconds from the press that opened it, and for as long as that finger
+   * stays down: it goes at the later of the two (peekTimeUp). A tap puts it away sooner, except in
+   * its first 0.6 s, when a double tap on the button would only flash it (peekPressCloses). A press
+   * on a loose piece beside it puts it away and picks that piece up in the same press. Looking costs
+   * nothing and is never a wrong try: nothing in the puzzle changes, and nothing is said, so the
+   * line the guide is saying is neither cut nor begun again. `by` is the finger that opened it;
+   * a keyboard or a switch has none.
+   */
+  private peek(by: Phaser.Input.Pointer | null): void {
+    const s = this.s;
+    if (!this.art || !this.ready || this.dead || this.peeking || this.pressed || s.locked || this.game.done) return;
     s.svc.sound.play(Tones.tap);
     const b = JIGSAW_BOARD;
     const f = JIGSAW_FRAME;
@@ -220,15 +359,38 @@ export class JigsawView implements ActivityView {
     frame.fillStyle(Palette.ink, 1).fillRect(-b.size / 2 - 3, -b.size / 2 - 3, b.size + 6, b.size + 6);
     const picture = s.add.image(0, 0, this.art.picture, '__BASE').setDisplaySize(b.size, b.size);
     const big = s.add.container(b.x + b.size / 2, b.y + b.size / 2, [frame, picture]).setDepth(61).setName('jigsaw-peek-big');
-    // The next tap anywhere only puts the picture away: this takes it before a piece or a button can.
-    const catcher = s.add.zone(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT).setDepth(62).setName('jigsaw-peek-close').setInteractive();
-    catcher.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.endPeek());
-    this.peeking = { things: [big, catcher], timer: s.time.delayedCall(JIGSAW_PEEK.ms, () => this.endPeek()) };
+    const catcher = s.add
+      .zone(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT)
+      .setDepth(CATCHER_DEPTH)
+      .setName('jigsaw-peek-close')
+      .setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT), hitAreaCallback: (_area: Phaser.Geom.Rectangle, x: number, y: number) => this.caught(x, y) });
+    const up: Peek = {
+      things: [big, catcher],
+      openedAt: s.time.now,
+      opener: by ? by.id : null,
+      due: false,
+      timer: s.time.delayedCall(JIGSAW_PEEK.ms, () => {
+        up.due = true;
+        this.settlePeek();
+      }),
+    };
+    catcher.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (peekPressCloses(s.time.now - up.openedAt, false)) this.endPeek();
+    });
+    this.peeking = up;
     if (!this.still) {
       big.setAlpha(0);
       s.tweens.add({ targets: big, alpha: 1, duration: 140, ease: 'Sine.easeOut' });
     }
     markState('jigsawPeek', 'open');
+  }
+
+  /** The picture goes by itself once its time is up and the finger that opened it has lifted. */
+  private settlePeek(): void {
+    const up = this.peeking;
+    if (!up) return;
+    const since = up.due ? JIGSAW_PEEK.ms : this.s.time.now - up.openedAt;
+    if (peekTimeUp(since, up.opener !== null)) this.endPeek();
   }
 
   private endPeek(): void {
@@ -254,17 +416,28 @@ export class JigsawView implements ActivityView {
     pv.under.setScale(scale / (this.art?.res ?? 1));
   }
 
-  private press(pv: PieceView, p: Phaser.Input.Pointer): void {
-    if (this.s.locked || !this.ready || pv.piece.placed) return;
+  /** Any press: one on a bar button acts at once, and the finished picture, if it is up, goes. */
+  private onDown(p: Phaser.Input.Pointer): void {
+    if (!this.peeking) return;
     const pt = screenAt(p);
-    this.pressed = { pv, x: pt.x, y: pt.y, dx: pv.view.x - pt.x, dy: pv.view.y - pt.y, moved: false };
+    if (this.s.onBar(pt.x, pt.y)) this.endPeek();
+  }
+
+  private press(pv: PieceView, p: Phaser.Input.Pointer): void {
+    // One piece in the air at a time: a second finger on another piece is not heard.
+    if (this.dead || this.s.locked || !this.ready || pv.piece.placed || this.pressed) return;
+    // The finished picture is up and she pressed a piece beside it: the picture goes, the piece is hers.
+    const fromPeek = this.peeking !== null;
+    this.endPeek();
+    const pt = screenAt(p);
+    this.pressed = { pv, pointer: p.id, x: pt.x, y: pt.y, dx: pv.view.x - pt.x, dy: pv.view.y - pt.y, moved: false, fromPeek };
     pv.view.setDepth(30);
     pv.under.setDepth(29);
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
     const d = this.pressed;
-    if (!d || !p.isDown) return;
+    if (!d || p.id !== d.pointer || !p.isDown) return;
     const pt = screenAt(p);
     if (!d.moved) {
       if (Phaser.Math.Distance.Between(pt.x, pt.y, d.x, d.y) < DRAG_START) return;
@@ -280,22 +453,30 @@ export class JigsawView implements ActivityView {
     this.ring.clear();
   }
 
+  /** A finger lifted, or its touch was cancelled. Only the finger that holds the piece lets it go. */
   private onUp(p: Phaser.Input.Pointer): void {
+    const up = this.peeking;
+    if (up && up.opener === p.id) {
+      // The finger that opened the picture: its lift only ends the hold, and touches no piece.
+      up.opener = null;
+      this.settlePeek();
+    }
     const d = this.pressed;
-    if (!d) return;
+    if (!d || p.id !== d.pointer) return;
     this.pressed = null;
     d.pv.view.setDepth(10);
     d.pv.under.setDepth(9);
     if (!d.moved) {
-      // A tap picks the piece up; the next tap on the board puts it down.
-      this.selected = this.selected === d.pv ? null : d.pv;
+      // A tap picks the piece up; the next tap on the board puts it down. A tap on the picked piece
+      // puts it back, unless that tap was the one that put the finished picture away.
+      this.selected = this.selected === d.pv && !d.fromPeek ? null : d.pv;
       this.drawRing();
       this.aim();
       return;
     }
     this.selected = null;
     const pt = screenAt(p);
-    this.drop(d.pv, pt.x + d.dx, pt.y + d.dy);
+    this.judge(d.pv, this.game.drop(d.pv.piece.id, pt.x + d.dx, pt.y + d.dy));
   }
 
   private tapBoard(p: Phaser.Input.Pointer): void {
@@ -303,12 +484,12 @@ export class JigsawView implements ActivityView {
     if (!pv || this.s.locked || this.pressed) return;
     this.selected = null;
     const pt = screenAt(p);
-    this.drop(pv, pt.x, pt.y);
+    this.judge(pv, this.game.tap(pv.piece.id, pt.x, pt.y));
   }
 
-  private drop(pv: PieceView, x: number, y: number): void {
+  /** What the rules said of a drop or a tap: the piece goes in, goes back, or rests where it was put. */
+  private judge(pv: PieceView, out: Outcome): void {
     const game = this.game;
-    const out = game.drop(pv.piece.id, x, y);
     const calm = this.still;
     this.s.feedback(out, {
       say: line('calm.jigsaw.again'),
@@ -318,6 +499,12 @@ export class JigsawView implements ActivityView {
         this.s.glow(h.x, h.y, game.cell / 2, game.cut.outline(pv.piece.id));
       },
     });
+    if (out.verdict === 'wrong') {
+      const tries = (this.misses.get(pv.piece.id) ?? 0) + 1;
+      this.misses.set(pv.piece.id, tries);
+      // Twice wrong with one piece: the picture button reminds her it is there.
+      if (tries === 2) this.hintPeek();
+    }
     const to = { x: pv.piece.x, y: pv.piece.y };
     // Full size once placed (set at once, so the pop below starts from it); a loose piece is smaller again.
     this.size(pv, pv.piece.placed ? 1 : this.game.looseScale);
@@ -335,6 +522,7 @@ export class JigsawView implements ActivityView {
     this.drawRing();
     markState('placed', game.pieces.length - game.left.length);
     if (out.done) {
+      this.endPeek();
       this.s.finish(line('calm.jigsaw.done'));
       return;
     }

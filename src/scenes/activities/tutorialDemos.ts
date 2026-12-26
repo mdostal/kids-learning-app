@@ -23,7 +23,7 @@ import type { ClockTween, TutorialClock } from '../../core/tutorialClock';
 import type { SampleArt, TutorialSpec } from '../../core/tutorials';
 import { DPR } from '../hiDpi';
 import { Tex } from '../textures';
-import { cutArt, dropArt, paintPicture, pieceFrame, type JigsawArt } from './calm/jigsawArt';
+import { dropArt, makeJigsawArt, pieceFrame, type JigsawArt } from './calm/jigsawArt';
 import { drawPuzzleScene } from './calm/puzzleScenes';
 import { FONT } from './common';
 import { movePicture } from './DreidelView';
@@ -47,7 +47,7 @@ const HOW_TO_JIGSAW = (() => {
 let howToArt: { art: JigsawArt | null; waiting: ((art: JigsawArt) => void)[] } | null = null;
 
 function howToJigsawArt(scene: Phaser.Scene, then: (art: JigsawArt) => void): void {
-  const { cut, size, key } = HOW_TO_JIGSAW;
+  const { cut, key } = HOW_TO_JIGSAW;
   if (howToArt?.art && scene.textures.exists(howToArt.art.face)) return then(howToArt.art);
   if (howToArt && !howToArt.art) {
     howToArt.waiting.push(then);
@@ -56,11 +56,8 @@ function howToJigsawArt(scene: Phaser.Scene, then: (art: JigsawArt) => void): vo
   const picture = PUZZLE_PICTURES[0];
   dropArt(scene, key);
   const made = (howToArt = { art: null as JigsawArt | null, waiting: [then] });
-  if (!paintPicture(scene, key, size, DPR, { draw: (g) => drawPuzzleScene(g, picture.scene), pieces: puzzlePieces(picture) })) {
-    howToArt = null;
-    return;
-  }
-  cutArt(scene, key, cut, DPR, true, (art) => {
+  // Kept for the next time the card opens, so it is made whoever is still looking.
+  makeJigsawArt(scene, { key, pic: { draw: (g) => drawPuzzleScene(g, picture.scene), pieces: puzzlePieces(picture) }, cut, res: DPR, faint: true, alive: () => true }, (art) => {
     if (!art) {
       howToArt = null;
       return;
@@ -143,7 +140,7 @@ export class TutorialDemo {
     }
   }
 
-  /** Step 3: the star, over the finished sample. */
+  /** The last step: the star, over the finished sample. */
   star(): void {
     const veil = this.gfx();
     veil.fillStyle(Palette.white, 0.72).fillRoundedRect(-286, -99, 572, 198, 20);
@@ -270,8 +267,9 @@ export class TutorialDemo {
     });
   }
 
-  private hide(hand: Hand): void {
-    this.after(this.S * 2 - 120, () => hand.setAlpha(0));
+  /** The hand goes just before the star: after two steps, or after `steps` of them on a card with more. */
+  private hide(hand: Hand, steps = 2): void {
+    this.after(this.S * steps - 120, () => hand.setAlpha(0));
   }
 
   /** Move one hand through a list of taps. */
@@ -897,7 +895,10 @@ export class TutorialDemo {
   /**
    * The jigsaw, as the game shows it: one of its own pictures cut into four real pieces (the game's
    * own cut and the game's own way of painting it, jigsawArt.ts), the cut drawn on the board, two
-   * pieces already in and two waiting. Step 1 taps a piece and then its place; step 2 drags the other.
+   * pieces already in and two waiting, and the finished picture small in its frame beside the board.
+   * Step 1 taps a piece and then its place. Step 2 presses the framed picture: the finished picture
+   * comes up big over the board, which still has a hole in it, and goes again as step 3 begins.
+   * Step 3 drags the last piece in.
    */
   private demoJigsaw(mid: Point, slots: readonly Point[], hand: Hand): void {
     const S = this.S;
@@ -913,8 +914,22 @@ export class TutorialDemo {
       return this.add(this.scene.add.container(at.x, at.y).setScale(loose ? k : 1));
     });
     const unders: (Phaser.GameObjects.Image | null)[] = [null, null, null, null];
+    // The game's picture button: wood, yellow and a dark edge round the finished picture.
+    const framed = (inner: number, edge: number): Graphics => {
+      const g = this.scene.add.graphics();
+      const h = inner / 2 + edge;
+      g.fillStyle(Palette.wood, 1).fillRoundedRect(-h - 3, -h - 3, 2 * h + 6, 2 * h + 6, edge + 5);
+      g.fillStyle(Palette.sun, 1).fillRoundedRect(-h, -h, 2 * h, 2 * h, edge + 2);
+      g.fillStyle(Palette.ink, 1).fillRect(-inner / 2 - 2, -inner / 2 - 2, inner + 4, inner + 4);
+      return g;
+    };
+    const peek = { x: -222, y: -52, inner: 40 };
+    const button = this.add(this.scene.add.container(peek.x, peek.y, [framed(peek.inner, 6)]));
+    let made: JigsawArt | null = null;
     howToJigsawArt(this.scene, (art) => {
       if (!board.scene) return; // the film was put away while the picture was being cut
+      made = art;
+      button.add(this.scene.add.image(0, 0, art.picture, '__BASE').setDisplaySize(peek.inner, peek.inner).setName('how-to-peek-button'));
       board.add(this.scene.add.image(0, 0, art.board).setScale(1 / art.res));
       boxes.forEach((box, id) => {
         if (!box.scene) return;
@@ -945,8 +960,23 @@ export class TutorialDemo {
       ring.setVisible(false);
       place(0, 380, 'Cubic.easeOut', () => tick(0));
     }, 420);
-    // Step 2: or drag one there.
-    this.after(S + 160, () => {
+    // Step 2: not sure what goes where? Press the framed picture, and the finished one comes up big.
+    let big: Phaser.GameObjects.Container | null = null;
+    this.tap(hand, S + 220, peek.x, peek.y, () => {
+      if (!made) return;
+      big = this.add(this.scene.add.container(mid.x, mid.y, [framed(size, 5), this.scene.add.image(0, 0, made.picture, '__BASE').setDisplaySize(size, size).setName('how-to-peek-big')]));
+      if (!this.calm) {
+        big.setAlpha(0);
+        this.tween({ targets: big, alpha: 1, duration: 140, ease: 'Sine.easeOut' });
+      }
+    }, 420);
+    // Then back to the puzzle: the picture goes as the next step begins.
+    this.after(S * 2 + 40, () => {
+      big?.destroy();
+      big = null;
+    });
+    // Step 3: a piece can be dragged to its place, too.
+    this.after(S * 2 + 160, () => {
       this.tween({
         targets: hand, x: slots[1].x + 6, y: slots[1].y + 10, duration: 280, ease: 'Sine.easeInOut',
         onComplete: () => {
@@ -957,7 +987,7 @@ export class TutorialDemo {
         },
       });
     });
-    this.hide(hand);
+    this.hide(hand, 3);
   }
 
   // ---- Pick a color, then tap a part of the picture (or draw) ----
