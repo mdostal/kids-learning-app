@@ -66,6 +66,12 @@ export interface TutorialOverlayHost {
   mayClose?: () => boolean;
   /** A tap that wanted to close the card and has to wait: the host answers it (a soft sound). */
   onWait?: () => void;
+  /**
+   * While the card waits: a tap at (x, y) beside it. True when it was on the game's own close button
+   * and the host has left the game: a child is never kept in a game, and a hearing cut off by leaving
+   * is said in full next time.
+   */
+  leaveAt?: (x: number, y: number) => boolean;
   onDismiss?: () => void;
 }
 
@@ -114,8 +120,10 @@ export class TutorialOverlay {
     // The game goes dim behind the card, and a shield over everything takes every tap (see the top of this file).
     const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.48).setOrigin(0).setDepth(DEPTH).setName('tutorial-scrim');
     this.shield = scene.add.zone(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT).setDepth(DEPTH).setName('tutorial-shield').setInteractive();
-    this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => {
+    this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer, _x: unknown, _y: unknown, e: Stop) => {
       e?.stopPropagation();
+      // The card has to wait for the voice, and the tap is on the game's X: the game closes.
+      if (!(this.host.mayClose?.() ?? true) && this.host.leaveAt?.(p.x, p.y)) return;
       // Beside the card: the instructions close. Nothing under them hears the tap.
       this.wantClose();
     });

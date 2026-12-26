@@ -360,7 +360,7 @@ export class ActivityScene extends Phaser.Scene {
    * `skip`: a later sitting's opening, which a tap may cut short. `later`: the hint, said once the
    * growth after a hasty wrong tap is over.
    */
-  private hold: { rule: Hold; kind: HoldKind; skip: boolean; later?: { at: number; run: () => void } } | null = null;
+  private hold: { rule: Hold; kind: HoldKind; skip: boolean; from: number; later?: { at: number; run: () => void } } | null = null;
   /** The panel's own clock for the waits (ms played since it opened): it stops with the scene, as its timers do. */
   private clockMs = 0;
   /** When taps last opened, on that clock (null: they have not been held yet). */
@@ -644,6 +644,12 @@ export class ActivityScene extends Phaser.Scene {
         markState('heldTaps', ++this.heldTaps);
         this.svc.sound.play(Tones.tap);
       },
+      leaveAt: (x, y) => {
+        const at = ACTIVITY_BAR.close;
+        if (Math.hypot(x - at.x, y - at.y) > 56) return false;
+        this.leave();
+        return true;
+      },
       onDismiss: () => {
         this.tutorial = null;
       },
@@ -714,15 +720,18 @@ export class ActivityScene extends Phaser.Scene {
     markState('activityClose', allowsClose ? 'shown' : 'hidden');
     if (allowsClose) {
       const close = this.add.image(b.close.x, b.close.y, Tex.Close).setName('activity-close').setInteractive({ useHandCursor: true }); // 88x88
-      close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        this.svc.sound.play(Tones.tap);
-        this.svc.lines.stop();
-        // Once the game has said "all done" the star is earned, even if the child closes before the last words.
-        if (this.cuedAt !== null) this.endRound();
-        this.closePanel(this.cuedAt !== null);
-      });
+      close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.leave());
       mirror(this, close, { label: 'Close the game', order: FOCUS.back });
     }
+  }
+
+  /** The X: leave the game. */
+  private leave(): void {
+    this.svc.sound.play(Tones.tap);
+    this.svc.lines.stop();
+    // Once the game has said "all done" the star is earned, even if the child closes before the last words.
+    if (this.cuedAt !== null) this.endRound();
+    this.closePanel(this.cuedAt !== null);
   }
 
   /** A kite: Play's own picture, not a count of stars. */
@@ -934,7 +943,7 @@ export class ActivityScene extends Phaser.Scene {
     if (said) rule.began(this.clockMs, lineMs(said, CLIP_MS));
     // A question asked while the opening is still held belongs to the opening: it ends as one wait.
     const opening = this.hold?.kind === 'opening' && kind !== 'opening' && kind !== 'wrong';
-    this.hold = { rule, kind: opening ? 'opening' : kind, skip: opening ? this.hold!.skip : kind === 'opening' && !this.firstHearing };
+    this.hold = { rule, kind: opening ? 'opening' : kind, skip: opening ? this.hold!.skip : kind === 'opening' && !this.firstHearing, from: opening ? this.hold!.from : this.clockMs };
     this.shield.setInteractive();
     markState('listen', 'hold');
     markState('holdKind', this.hold.kind);
@@ -969,6 +978,8 @@ export class ActivityScene extends Phaser.Scene {
     if (this.shield?.scene) this.shield.disableInteractive();
     markState('listen', 'open');
     markState('holdEnd', why);
+    // How long this wait lasted on the panel's clock, for the browser tests and the sweep's measures.
+    markState('holdMs', Math.round(this.clockMs - hold.from));
     this.openedAt = this.clockMs;
     // "Heard" is saved when the voice reaches the end: not a cap, not a cut, not a closed game.
     if (hold.kind === 'opening' && this.firstHearing && why === 'heard' && !this.openingCut && (this.openingIds === null || this.openingDone)) {
