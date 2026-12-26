@@ -142,6 +142,31 @@ test.describe('the question is heard', () => {
     });
   });
 
+  test('an opening of several lines is held to the end of its last line, not its first', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openSign(page, SPOTS.star1, 'find-letter');
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    // "Letters are growing on the flowers! ..." ends; "Can you find the letter" begins, and then the letter.
+    const intro = 'Letters are growing on the flowers! Tap the letter I ask for.';
+    await expect.poll(async () => (await spoken(page)).lastIndexOf(intro), { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(0);
+    const first = (await spoken(page)).lastIndexOf(intro);
+    expect((await spoken(page)).length, 'the first line is the one being said').toBe(first + 1);
+    await endSpeech(page);
+    await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(10_000) }).toBe(first + 2);
+    // Longer than the quiet moment that ends a wait: the second line is still being said, so taps still wait.
+    await page.waitForTimeout(900);
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    await expect(game).toHaveAttribute('data-heard', '');
+    const answer = await target(page);
+    await tapDesign(page, answer.x, answer.y);
+    await expect(game).toHaveAttribute('data-held-taps', '1');
+    await expect(game).toHaveAttribute('data-points', '0');
+    await letItFinish(page);
+    expect((await spoken(page)).length).toBeGreaterThanOrEqual(first + 3);
+    await expect(game).toHaveAttribute('data-heard', 'find-letter');
+  });
+
   test('a later sitting: a tap cuts the explanation short, is not judged, and the short question is still heard', async ({ page }) => {
     await start(page);
     const game = page.locator('#game');

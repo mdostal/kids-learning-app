@@ -476,6 +476,13 @@ export class ActivityScene extends Phaser.Scene {
     markState('speaker', 'none');
     markState('slowDown', 0);
     markState('openingCut', 0);
+    // Before anything is said: a chain says its next line from inside this same event, and the wait
+    // has to hear "line one ended" before "line two began", not after.
+    const off = this.svc.lines.onSpeak((spoken, speaking) => {
+      if (speaking) this.linesBegun++;
+      if (!speaking && this.then?.id === spoken.id) this.flushThen();
+      this.heard(speaking ? spoken : null);
+    });
     this.view = VIEWS[this.launch.kind](this);
     const modeLine = this.mode === 'play' ? line('activity.mode.play') : this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
     const start = this.view.start?.bind(this.view);
@@ -492,11 +499,6 @@ export class ActivityScene extends Phaser.Scene {
       this.openingAsk = intro.length > 1 ? intro.slice(1) : [this.shortAsk];
       this.sayOpening(this.launch.switched ? [modeLine, ...intro] : intro);
     }
-    const off = this.svc.lines.onSpeak((spoken, speaking) => {
-      if (speaking) this.linesBegun++;
-      if (!speaking && this.then?.id === spoken.id) this.flushThen();
-      this.heard(speaking ? spoken : null);
-    });
     // The sound came back on while a question that is only a sound was waiting: it is asked now.
     const offMute = this.svc.sound.onMuteChange((muted) => {
       if (muted || !this.speakerMark) return;
@@ -955,7 +957,8 @@ export class ActivityScene extends Phaser.Scene {
     const hold = this.hold;
     if (!hold) return;
     if (said) hold.rule.began(this.clockMs, lineMs(said, CLIP_MS));
-    else hold.rule.ended(this.clockMs);
+    // An end that arrives after the next line has begun (see create) is not a silence.
+    else if (!this.svc.lines.speaking) hold.rule.ended(this.clockMs);
   }
 
   /** Every frame: is the wait over? */
