@@ -16,9 +16,11 @@ import { ACTIVITY_AREA, ACTIVITY_BAR } from '../../src/core/layout';
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levels = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
-function checkLadder(first: Outcome, second: Outcome): void {
+/** The shared hint ladder: the 1st and 2nd wrong tries say a hint, the 3rd also shows the answer. */
+function checkLadder(first: Outcome, second: Outcome, third: Outcome): void {
   expect(first).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
-  expect(second).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
+  expect(second).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+  expect(third).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
 }
 
 describe('Cloud Meadow levels', () => {
@@ -247,11 +249,13 @@ describe('CA-03 mazes', () => {
     }
   });
 
-  it('a wall stops the line gently: hint, then the next cell glows; going back shrinks the line', () => {
+  it('a wall stops the line gently: hint twice, then the next cell glows on the third; going back shrinks the line', () => {
     const g = new MazeTrace('easy', seededRng(1));
     const start = g.grid.start;
     const wall = [{ col: start.col, row: start.row + 1 }, { col: start.col + 1, row: start.row }].find((c) => g.grid.inside(c) && !g.grid.open(c))!;
-    checkLadder(g.enter(wall), g.enter(g.grid.goal));
+    checkLadder(g.enter(wall), g.enter(g.grid.goal), g.enter(wall));
+    expect(g.line).toHaveLength(1);
+    expect(g.points).toBe(0);
     expect(g.nextStep).toEqual(g.grid.path(start)[1]);
     expect(g.enter(g.nextStep!)).toMatchObject({ verdict: 'right' });
     expect(g.line).toHaveLength(2);
@@ -299,9 +303,9 @@ describe('CA-04 dot to dot', () => {
     expect(new DotToDot('hard', seededRng(1)).rounds.map((r) => r.labels)).toEqual(['twos', 'letters']);
   });
 
-  it('the next dot joins; another dot gets a hint, then the next dot glows; the last picture earns the star', () => {
+  it('the next dot joins; another dot gets a hint twice, then the next dot glows on the third; the last picture earns the star', () => {
     const g = new DotToDot('easy', seededRng(2));
-    checkLadder(g.tap(3), g.tap(5));
+    checkLadder(g.tap(3), g.tap(5), g.tap(7));
     expect(g.next).toBe(0);
     expect(g.tap(0)).toMatchObject({ verdict: 'right', roundDone: false, done: false });
     expect(g.tap(0).verdict).toBe('ignored');
@@ -334,7 +338,7 @@ describe('CA-09 memory match', () => {
     expect(new Set(CARD_FACES).size).toBe(CARD_FACES.length);
   });
 
-  it('a pair is a point; a miss is a hint, then the partner glows; the last pair earns the star', () => {
+  it('a pair is a point; a miss is a hint twice, then the partner glows on the third; the last pair earns the star', () => {
     const g = new MemoryMatch('easy', seededRng(4));
     const a = 0;
     const miss = g.cards.findIndex((f) => f !== g.cards[a]);
@@ -346,8 +350,12 @@ describe('CA-09 memory match', () => {
     g.hideMiss();
     expect(g.faceUp(a)).toBe(false);
     g.turn(a);
+    expect(g.turn(miss)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    g.hideMiss();
+    g.turn(a);
     expect(g.turn(miss)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     g.hideMiss();
+    expect(g.points).toBe(0);
     g.turn(a);
     expect(g.hint).toEqual([g.partner(a)]);
     expect(g.turn(g.partner(a))).toMatchObject({ verdict: 'right', done: false });

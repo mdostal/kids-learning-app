@@ -5,10 +5,11 @@ import { PathWordsGame, pictureOf, type BlendWordRound, type ReadWordRound, type
 import type { PathStep } from '../../../core/activities/letters/readingPath';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
+import { bounce } from '../../steady';
 import { tapNudge } from '../../tapNudge';
 import type { ActivityScene } from '../ActivityScene';
 import { tapZone } from '../common';
-import { cabinSoundLine, drawGrapheme, SlideRow } from './cabin';
+import { cabinSoundLine, drawGrapheme, REMIND_EVERY_MS, SlideRow, SlideVoice } from './cabin';
 import { drawWord, wordWidth } from './draw';
 import { addPicture, roundBox, sayThenRun, sightLine, wordLine } from './kit';
 import {
@@ -42,6 +43,10 @@ export class PathWordsPlay {
   /** The first tricky word of the sitting says what a tricky word is (set when its round is shown). */
   private trickySeen = false;
   private explainTricky = false;
+  private readonly voice: SlideVoice;
+  /** The how-to-play lines already said on this stone. */
+  private readonly told = new Set<string>();
+  private remindedAt = -Infinity;
 
   constructor(
     private readonly s: ActivityScene,
@@ -50,13 +55,14 @@ export class PathWordsPlay {
     private readonly hooks: { points: (n: number) => void; save: () => void; done: () => void },
   ) {
     this.game = new PathWordsGame(s.mode, s.rng, rec, step);
+    this.voice = new SlideVoice(s);
     hooks.save();
   }
 
   /** Show the first round and say the stone's opening, then what to do. */
   start(opening: string): void {
     this.showRound();
-    this.s.sayChain([opening, ...this.ask()]);
+    this.s.hear([opening, ...this.asked()]);
   }
 
   /** What the guide says to ask the current round. */
@@ -68,11 +74,28 @@ export class PathWordsPlay {
     return [...(this.explainTricky ? [line('letters.path.tricky')] : []), line('letters.path.findword'), sightLine(r.word)];
   }
 
+  /**
+   * What is said as a round begins. A tricky word is a question, asked every time. How to play a blend or
+   * a read round is said once a stone, not before every word: said each time, a child who is already
+   * sliding cuts it off, and all she hears is "slide, slide, slide" (founder, 2026-12-25). The guide
+   * button says it again (`ask`), and so does a picture tapped before the slide.
+   */
+  private asked(): string[] {
+    const r = this.game.current;
+    if (!r) return [];
+    const ask = this.ask();
+    if (r.kind === 'tricky') return ask;
+    const how = ask.filter((id) => !this.told.has(id));
+    how.forEach((id) => this.told.add(id));
+    return how;
+  }
+
   destroy(): void {
     this.clear();
   }
 
   private clear(): void {
+    this.voice.clear();
     this.row?.destroy();
     this.row = undefined;
     this.objects.forEach((o) => o.destroy());
@@ -119,25 +142,27 @@ export class PathWordsPlay {
     const said = this.game.slide(i);
     if (said.length === 0) return;
     this.row?.light(this.game.track.passed);
-    const ids = said.map(cabinSoundLine);
+    // Each sound is said in full, in turn, however fast the finger goes (SlideVoice).
+    this.voice.add(said.map(cabinSoundLine));
     if (!this.game.track.complete) {
       // The next tile to slide over (a child who taps tile by tile, and the tests, follow it).
       const next = slideTileAt(this.game.track.passed, r.sounds.length, SLED_CX, y);
       this.s.setTarget(next.x, next.y);
-      this.s.sayChain(ids);
       return;
     }
-    ids.push(wordLine(r.word));
+    // The end of the word: the sounds still waiting, then the whole word, so a child in a hurry still
+    // hears "p, a, n. Pan." (founder, 2026-12-25).
     if (r.choices.length > 0) {
       const target = this.at.get(r.word)!;
       this.s.setTarget(target.x, target.y);
-      this.s.sayChain(ids);
+      // The pictures wait until it has been said.
+      this.voice.finish([wordLine(r.word)]);
       return;
     }
     // Nothing to pick: reading the word to the end is the round.
     this.s.locked = true;
     this.s.clearTarget();
-    sayThenRun(this.s, ids, () => this.afterRight(this.game.slideDone()));
+    this.voice.finish([wordLine(r.word)], () => this.afterRight(this.game.slideDone()));
   }
 
   /** Picture cards to choose from (a blend or a read round). */
@@ -209,7 +234,11 @@ export class PathWordsPlay {
     if (r.kind === 'blend' && !this.game.track.complete) {
       // A picture before the slide is not wrong: it answers, and points at the slide.
       tapNudge(this.s, obj, `path-${choice}`);
-      this.s.say(line('letters.bench.blend'));
+      // The reminder never cuts a sound off, and is not said over and over.
+      if (!this.voice.busy && this.s.time.now - this.remindedAt > REMIND_EVERY_MS) {
+        this.remindedAt = this.s.time.now;
+        this.s.say(line('letters.bench.blend'));
+      }
       const next = slideTileAt(this.game.track.passed, r.sounds.length, SLED_CX, SLED_TRACK_Y);
       this.s.glow(next.x, next.y, SLIDE_TILE.width / 2 + 20);
       return;
@@ -229,7 +258,8 @@ export class PathWordsPlay {
     if (out.verdict !== 'right') return;
     this.s.locked = true;
     this.s.clearTarget();
-    this.s.tweens.add({ targets: obj, scale: obj.scale * 1.25, duration: 160, yoyo: true });
+    this.voice.clear();
+    bounce(this.s, obj, 1.25, { duration: 160 });
     sayThenRun(this.s, [r.kind === 'tricky' ? sightLine(r.word) : wordLine(r.word)], () => this.afterRight(out));
   }
 
@@ -247,7 +277,7 @@ export class PathWordsPlay {
     this.s.time.delayedCall(700, () => {
       this.s.locked = false;
       this.showRound();
-      this.s.sayChain(this.ask());
+      this.s.hear(this.asked());
     });
   }
 }

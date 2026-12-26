@@ -231,6 +231,20 @@ describe('ParentArea: settings', () => {
     expect(walletText(0, 1, 1)).toBe('In the jar: 0 hearts and 1 star to spend. Cozy Shop: 1 thing bought.');
   });
 
+  it('says what the stars and hearts mean, how each is earned and what each buys, when a grown-up asks', () => {
+    const t = setup();
+    unlock(t);
+    const help = q('details.p-tokens')!;
+    expect(help.hasAttribute('open')).toBe(false); // closed until asked
+    expect(help.querySelector('summary')!.textContent).toBe('What the stars and hearts mean');
+    const words = [...help.querySelectorAll('p')].map((p) => p.textContent);
+    expect(words).toEqual([
+      'A star is for learning: one for each game finished for the first time, and one the first time each friend gets a cocoa delivery.',
+      "A heart is for kindness and for coming back: 1 heart for playing a finished game again, 1 heart for meeting a new friend, 1 heart for each step of a story (2 more the first time its keepsake is earned), 3 hearts for bringing a friend cocoa and 2 hearts for finishing a chapter of today's path. The jar holds up to 99.",
+      'Both are spent at the Cozy Shop inside the house: hearts on scarves, sled ribbons, cocoa toppings, treats and sled chimes; stars on hats and things for My room. Nothing costs money, and a wrong answer never takes one away.',
+    ]);
+  });
+
   it('counts treats in the pocket as shop things bought', () => {
     const t = setup();
     t.progress.earn('activity-replay', 3);

@@ -5,6 +5,7 @@ import { FindLetter } from '../../../core/activities/letters/find-letter';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { drawLetter } from './draw';
@@ -88,7 +89,7 @@ export class FindLetterView implements ActivityView {
     if (out.verdict === 'wrong') this.s.shake(flower);
     if (out.verdict !== 'right') return;
     this.points.set(this.game.points);
-    this.s.tweens.add({ targets: flower, scale: 1.3, angle: 20, duration: 180, yoyo: true });
+    thereAndBack(this.s, flower, { scale: 1.3, angle: 20 }, { duration: 180 });
     if (out.done) {
       this.s.finish(line('letters.find.done'));
       return;
@@ -98,7 +99,7 @@ export class FindLetterView implements ActivityView {
     this.s.time.delayedCall(1000, () => {
       this.s.locked = false;
       this.showRound();
-      this.s.sayChain(this.ask());
+      this.s.hear(this.ask());
     });
   }
 }

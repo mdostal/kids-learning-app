@@ -103,9 +103,10 @@ describe('spin the blocks', () => {
     expect(g.points).toBe(1);
   });
 
-  it('resting on a wrong letter says the sound, then shows it in the word; it costs nothing', () => {
+  it('resting on a wrong letter says the sound twice, then shows it in the word on the third; it costs nothing', () => {
     const g = new SpinBlocks('easy', seededRng(5));
     // Blocks never start on their letter.
+    expect(g.settle(1)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.settle(1)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.settle(1)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.points).toBe(0);
@@ -113,6 +114,8 @@ describe('spin the blocks', () => {
     // The next letter starts with a fresh ladder.
     spinToLock(g, 1);
     expect(g.settle(0)).toMatchObject({ hint: 'say' });
+    expect(g.settle(0)).toMatchObject({ hint: 'say' });
+    expect(g.settle(0)).toMatchObject({ hint: 'show' });
     // Resting on the right letter, or on a locked block, is no mistake.
     expect(g.settle(1).verdict).toBe('ignored');
   });
@@ -179,9 +182,10 @@ describe('letter wheel', () => {
     expect(hard.rounds.every((r) => r.word.word.length === 4)).toBe(true);
   });
 
-  it('a wrong letter never fills a block: hint, then show-me', () => {
+  it('a wrong letter never fills a block: hint twice, then show-me on the third', () => {
     const g = new LetterWheel('easy', seededRng(2));
     const wrong = ALPHABET.find((l) => l !== g.next)!;
+    expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.current!.filled).toBe(0);
@@ -234,12 +238,16 @@ describe('find the letter', () => {
     }
   });
 
-  it.each(MODES)('%s: wrong flower hints, right flower moves on, last earns the star', (mode) => {
+  // The same in every way of playing (Play too): a hint twice, then the glow on the third wrong try.
+  it.each(MODES)('%s: wrong flower hints twice and glows on the third, right flower moves on, last earns the star', (mode) => {
     const g = new FindLetter(mode, seededRng(9));
     const r = g.current!;
     const wrong = r.choices.find((c) => c !== r.answer)!;
-    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.points).toBe(0);
+    expect(g.current).toBe(r);
     expect(g.answer('not-there').verdict).toBe('ignored');
     while (!g.done) expect(g.answer(g.current!.answer).verdict).toBe('right');
     expect(g.points).toBe(g.rounds.length);
@@ -270,13 +278,14 @@ describe('missing letter', () => {
         }
   });
 
-  it.each(MODES)('%s: plays to the star with a hint on a wrong bubble', (mode) => {
+  it.each(MODES)('%s: plays to the star with a hint on a wrong bubble (twice, then the glow on the third)', (mode) => {
     const g = new MissingLetter(mode, seededRng(2));
     const r = g.current!;
-    expect(g.answer(r.choices.find((c) => c !== r.answer)!)).toMatchObject({
-      verdict: 'wrong',
-      hint: mode === 'play' ? 'show' : 'say',
-    });
+    const wrong = r.choices.find((c) => c !== r.answer)!;
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.points).toBe(0);
     while (!g.done) g.answer(g.current!.answer);
     expect(g.star).toBe(true);
   });
@@ -295,17 +304,22 @@ describe('picture and word', () => {
     expect(new PictureWord('hard', seededRng(1)).spoken).toBe(false);
   });
 
-  it.each(MODES)('%s: a card on the wrong picture hints; matching all three finishes the round', (mode) => {
+  it.each(MODES)('%s: a card on the wrong picture hints twice, then glows on the third; matching all three finishes the round', (mode) => {
     const g = new PictureWord(mode, seededRng(6));
     const [a, b] = g.current!.cards;
     expect(g.place(a.word, b.word)).toMatchObject({
       verdict: 'wrong',
-      hint: mode === 'play' ? 'show' : 'say',
+      hint: 'say',
+    });
+    expect(g.place(a.word, b.word)).toMatchObject({
+      verdict: 'wrong',
+      hint: 'say',
     });
     expect(g.place(a.word, b.word)).toMatchObject({
       verdict: 'wrong',
       hint: 'show',
     });
+    expect(g.points).toBe(0);
     let n = 0;
     while (!g.done) {
       const r = g.current!;

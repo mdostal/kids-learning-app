@@ -5,6 +5,7 @@ import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { guideScale } from '../../lantern/guidePortrait';
 import { Tex } from '../../textures';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, Points, roundBox, sayThenRun, wordLine } from './kit';
@@ -81,7 +82,7 @@ export class RhymeTimeView implements ActivityView {
     this.points.set(this.game.points);
     this.s.locked = true;
     this.s.clearTarget();
-    this.s.tweens.add({ targets: pic, angle: 12, duration: 140, yoyo: true, repeat: 1 });
+    thereAndBack(this.s, pic, { angle: 12 }, { duration: 140, repeat: 1 });
     sayThenRun(this.s, [wordLine(r.prompt.word), wordLine(r.answer)], () => {
       if (out.done) {
         this.s.finish(line('letters.rhyme.done'));
@@ -91,7 +92,7 @@ export class RhymeTimeView implements ActivityView {
       this.s.time.delayedCall(700, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.ask());
+        this.s.hear(this.ask());
       });
     });
   }

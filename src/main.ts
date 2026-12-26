@@ -14,7 +14,7 @@ import { ParentArea } from './parent/parentArea';
 import { appPlatform } from './parent/privacy';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
-import { findWorld, SceneKey, zonesOf } from './core/worlds';
+import { allActivities, findWorld, SceneKey, WORLDS, zonesOf } from './core/worlds';
 import { installSource, keepInstallOffer, registerServiceWorker } from './pwa';
 import { isNativeApp, nativeBackupStore, nativePlatform, nativeSpeaker } from './native';
 import { BackupMirror, launchAfterRestore, watched } from './core/backupMirror';
@@ -66,6 +66,7 @@ import { isDevMapAllowed } from './core/lantern/devMapEditor';
 import { mirrors } from './ui/a11yMirrors';
 import { CaptionBar } from './ui/captionBar';
 import { motionProbe } from './ui/motionProbe';
+import { watchMotion } from './ui/motionWatch';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
@@ -169,7 +170,24 @@ function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
 });
 
 // The tap sweep (tools/taps/sweep.mjs) reads the game's tappable objects; only its test browser sets the global.
-if ((window as unknown as Record<string, unknown>)[TEST_GAME_GLOBAL]) (window as unknown as Record<string, unknown>).__klaGame = game;
+// The motion sweep (tools/motion/sweep.mjs) opens every game in turn the same way: it lists them and starts one
+// over the home map, which waits under it as it does when a sign opens a game.
+if ((window as unknown as Record<string, unknown>)[TEST_GAME_GLOBAL]) {
+  const w = window as unknown as Record<string, unknown>;
+  w.__klaGame = game;
+  w.__klaGames = () => WORLDS.flatMap((world) => allActivities(world).filter((spot) => spot.kind).map((spot) => ({ worldId: world.id, activityId: spot.id, kind: spot.kind })));
+  w.__klaOpenGame = (worldId: string, activityId: string): boolean => {
+    const world = findWorld(worldId);
+    const spot = world && allActivities(world).find((s) => s.id === activityId);
+    if (!spot?.kind) return false;
+    game.scene.stop(SceneKey.Activity);
+    const hub = game.scene.getScene(SceneKey.Hub);
+    hub.scene.launch(SceneKey.Activity, { worldId, activityId, kind: spot.kind, from: SceneKey.Hub, noCloud: true });
+    hub.scene.pause();
+    game.scene.bringToTop(SceneKey.Ui);
+    return true;
+  };
+}
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
 game.events.once(Phaser.Core.Events.READY, () => {
@@ -569,6 +587,8 @@ progress.onChange(markCalm);
 
 // Browser tests only (navigator.webdriver): which tweens still run, so the reduced-motion check can see the interface settle.
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTweens = () => motionProbe(game);
+// The motion watch (src/ui/motionWatch.ts): the tools and the browser tests ask it what did not come back to rest.
+if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaMotion = watchMotion(game);
 // Browser tests only: say a line by its id through the game's own player, so a test can hear which voice speaks it.
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaSay = (id: string) => lines.say(id);
 

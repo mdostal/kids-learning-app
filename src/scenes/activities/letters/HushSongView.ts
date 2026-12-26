@@ -6,6 +6,7 @@ import { Palette } from '../../../core/palette';
 import { tuneMs } from '../../../core/tune';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { drawLetter, drawWord } from './draw';
@@ -238,7 +239,7 @@ export class HushSongView implements ActivityView {
   private bob(): void {
     this.s.tweens.killTweensOf(this.owlet);
     this.owlet.setY(OWLET.y);
-    this.s.tweens.add({ targets: this.owlet, y: OWLET.y - 10, duration: 160, yoyo: true, repeat: 1 });
+    thereAndBack(this.s, this.owlet, { y: OWLET.y - 10 }, { duration: 160, repeat: 1 });
   }
 
   /** A freed note: a gold disc with a music note on it. */
@@ -330,9 +331,9 @@ export class HushSongView implements ActivityView {
   private wiggle(id: LandmarkId, art: Phaser.GameObjects.Container): void {
     this.s.tweens.killTweensOf(art);
     art.setAngle(0).setScale(1);
-    if (id === 'pines') this.s.tweens.add({ targets: art, angle: 4, duration: 320, yoyo: true, repeat: 2, ease: 'Sine.easeInOut' });
-    else if (id === 'chime') this.s.tweens.add({ targets: art, angle: -7, duration: 180, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
-    else this.s.tweens.add({ targets: art, scaleX: 1.06, scaleY: 0.94, duration: 140, yoyo: true, repeat: 3 });
+    if (id === 'pines') thereAndBack(this.s, art, { angle: 4 }, { duration: 320, repeat: 2, ease: 'Sine.easeInOut' });
+    else if (id === 'chime') thereAndBack(this.s, art, { angle: -7 }, { duration: 180, repeat: 3, ease: 'Sine.easeInOut' });
+    else thereAndBack(this.s, art, { scaleX: 1.06, scaleY: 0.94 }, { duration: 140, repeat: 3 });
   }
 
   private tapDecoy(c: Phaser.GameObjects.Container): void {
@@ -340,7 +341,7 @@ export class HushSongView implements ActivityView {
     this.s.svc.sound.play(BOOP);
     this.s.tweens.killTweensOf(c);
     c.setScale(1);
-    this.s.tweens.add({ targets: c, scaleX: 1.12, scaleY: 0.88, duration: 110, yoyo: true });
+    thereAndBack(this.s, c, { scaleX: 1.12, scaleY: 0.88 }, { duration: 110 });
   }
 
   /** Beat 3: the notes go home. Each one hops, plays its note and sound, and shows its letters. */
@@ -354,7 +355,7 @@ export class HushSongView implements ActivityView {
     const l = LANDMARKS[i];
     const note = this.notes.get(l.id)!;
     this.s.svc.sound.play(noteStem(l));
-    this.s.tweens.add({ targets: note, y: note.y - 18, scale: 1.2, duration: 200, yoyo: true });
+    thereAndBack(this.s, note, { y: (rest) => rest - 18, scale: 1.2 }, { duration: 200 });
     // The letter preview: the sound's letters, on a little cream tag under the note.
     const tag = this.s.add.graphics().setDepth(9);
     const y = SLOTS[l.id].y + NOTE_R + 26;
@@ -391,7 +392,7 @@ export class HushSongView implements ActivityView {
     const hearts = Math.floor(ms / 900);
     for (let i = 0; i < hearts; i++) this.s.time.delayedCall(i * 900, () => this.heart(i));
     for (const note of this.notes.values())
-      this.s.tweens.add({ targets: note, scale: 1.1, duration: 500, yoyo: true, repeat: Math.floor(ms / 1000) - 1 });
+      thereAndBack(this.s, note, { scale: 1.1 }, { duration: 500, repeat: Math.floor(ms / 1000) - 1 });
     this.s.time.delayedCall(ms, () => {
       this.singing = false;
       markState('lullaby', 'done');
@@ -408,6 +409,7 @@ export class HushSongView implements ActivityView {
     g.fillCircle(-11, -6, 13).fillCircle(11, -6, 13).fillTriangle(-23, -1, 23, -1, 0, 24);
     g.setPosition(x, OWLET.y - 20);
     this.s.tweens.add({ targets: g, y: OWLET.y - 280, alpha: 0, duration: 3000, ease: 'Sine.easeOut', onComplete: () => g.destroy() });
+    // steady-ok: the heart is made here for this one float and destroyed when it ends
     if (!this.calm) this.s.tweens.add({ targets: g, x: x + 24, duration: 750, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
   }
 
@@ -418,8 +420,9 @@ export class HushSongView implements ActivityView {
     const wings = this.s.add.graphics().setDepth(5);
     wings.fillStyle(Palette.earthDark, 1).fillEllipse(-62, 0, 44, 90).fillEllipse(62, 0, 44, 90);
     wings.setPosition(OWLET.x, OWLET.y).setScale(0.2, 1);
+    // steady-ok: the wings are made here for this one hug and destroyed when it ends
     this.s.tweens.add({ targets: wings, scaleX: 1, duration: 300, yoyo: true, hold: 900, onComplete: () => wings.destroy() });
-    this.s.tweens.add({ targets: this.owlet, scaleX: 1.42, scaleY: 1.2, duration: 300, yoyo: true, hold: 900 });
+    thereAndBack(this.s, this.owlet, { scaleX: 1.42, scaleY: 1.2 }, { duration: 300, hold: 900 });
   }
 
   /** Later visits: a tap on the nest sings the hush-song again. */

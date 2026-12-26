@@ -122,6 +122,7 @@ export class WordFamilyView implements ActivityView {
     this.s.tweens.killTweensOf(box);
     box.setScale(1);
     const shown = word[at];
+    // steady-ok: guarded by hand, the two lines above end the old flip and put the block back at size 1
     this.s.tweens.add({
       targets: box,
       scaleY: 0,
@@ -192,7 +193,7 @@ export class WordFamilyView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.target;
-        if (next) this.s.sayChain([line('letters.family.make'), wordLine(next)]);
+        if (next) this.s.hear([line('letters.family.make'), wordLine(next)]);
       }),
     );
   }

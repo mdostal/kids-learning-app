@@ -13,6 +13,7 @@ import { badgeTexture, emptyStar, signTexture } from './spotSign';
 import { addSkillLabel, labelList, moveSkillLabel, SKILL_LABEL_DEPTH, skillLabelBox, type SkillLabelSpot } from './skillLabel';
 import { kindSkillLabel } from '../core/skills';
 import { WalkScene } from './WalkScene';
+import { thereAndBack } from './steady';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
@@ -380,7 +381,7 @@ export class WorldScene extends WalkScene {
     const kind = spot.kind;
     this.addSpot(sign, standAt, () => {
       // The star pin squishes with its sign (addSpot squishes the sign); no spin, so the picture stays readable.
-      this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });
+      thereAndBack(this, pin, { scale: SPOT_SIGN.pin.scale * 1.2 }, { duration: 90 });
       if (!kind) return this.reward(spot);
       this.askGame(spot, kind);
     }, SEEN_THROUGH_GUIDE);

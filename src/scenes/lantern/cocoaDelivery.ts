@@ -36,6 +36,7 @@ import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState, type Services } from '../../services';
 import { mirror } from '../../ui/a11yMirrors';
+import { restOf, thereAndBack } from '../steady';
 
 /**
  * The tandem sled cocoa delivery on the home map (PANT-2641, plan
@@ -118,11 +119,15 @@ interface Toy {
   readonly baseScaleY: number;
   at: Pt;
   popped: boolean;
+  /** A bell's swing, kept so a new tap ends the one still going (it rests at angle 0). */
+  swing?: Phaser.Tweens.Tween;
 }
 
 export class CocoaDelivery {
   private readonly tow = new Tow(ROPE_LEN * HOME_MAP.scale);
   private kettleView: Phaser.GameObjects.Container | null = null;
+  /** The kettle's "one at a time" jiggle, kept so a new tap ends the one still going (it rests at angle 0). */
+  private kettleShake?: Phaser.Tweens.Tween;
   private kettleZone: Phaser.GameObjects.Zone | null = null;
   private kettleAt: Pt = { ...COCOA_KETTLE.at };
   private sled: Phaser.GameObjects.Container | null = null;
@@ -227,11 +232,12 @@ export class CocoaDelivery {
     const ring = this.ring;
     const bubble = this.bubble;
     if (this.still) {
-      if (bubble) scene.tweens.add({ targets: bubble, alpha: 0.55, duration: 160, yoyo: true });
+      if (bubble) thereAndBack(scene, bubble, { alpha: 0.55 }, { duration: 160 });
       return;
     }
-    if (ring) scene.tweens.add({ targets: ring, scale: ring.scale * 1.35, duration: 260, yoyo: true, ease: 'Sine.easeOut' });
-    if (bubble) scene.tweens.add({ targets: bubble, scale: 1.25, duration: 200, yoyo: true, ease: 'Sine.easeOut' });
+    // The ring is wider than it is tall and `scale` is the middle of the two: both go out to that size, as they always have.
+    if (ring) thereAndBack(scene, ring, { scale: ((restOf(ring, 'scaleX') + restOf(ring, 'scaleY')) / 2) * 1.35 }, { duration: 260, ease: 'Sine.easeOut' });
+    if (bubble) thereAndBack(scene, bubble, { scale: 1.25 }, { duration: 200, ease: 'Sine.easeOut' });
   }
 
   /**
@@ -336,7 +342,12 @@ export class CocoaDelivery {
       svc.sound.play(Tones.tap);
       this.host.say(line('lantern.sled.cocoa-waiting'));
       const kettle = this.kettleView;
-      if (kettle && !this.still) this.host.scene.tweens.add({ targets: kettle, angle: { from: -6, to: 6 }, duration: 90, yoyo: true, repeat: 1, onComplete: () => kettle.setAngle(0) });
+      if (kettle && !this.still) {
+        this.kettleShake?.stop();
+        kettle.setAngle(0);
+        // steady-ok: guarded by hand, the rest value is angle 0 (the old jiggle is stopped above; both ends are fixed from/to)
+        this.kettleShake = this.host.scene.tweens.add({ targets: kettle, angle: { from: -6, to: 6 }, duration: 90, yoyo: true, repeat: 1, onComplete: () => kettle.setAngle(0) });
+      }
       this.pointToFriend();
       this.mark('carrying');
       return;
@@ -798,7 +809,7 @@ export class CocoaDelivery {
     // 2. The friend's scarf wraps on (400 ms), 3. the mugs clink.
     scene.time.delayedCall(500 * k, () => {
       dressWorn(scene, friend.puppet, { ...svc.progress.outfitOf(friend.puppet.skin), scarf: true });
-      if (!calm) scene.tweens.add({ targets: friend, scaleX: friend.scaleX * 1.06, duration: 200 * k, yoyo: true });
+      if (!calm) thereAndBack(scene, friend, { scaleX: (rest) => rest * 1.06 }, { duration: 200 * k });
       scene.time.delayedCall(400 * k, () => svc.sound.play(Tones.clink));
     });
     // 4. A group hug (900 ms): the three squeeze together and cheer.
@@ -806,7 +817,7 @@ export class CocoaDelivery {
       for (const v of [hero, friend, rider]) {
         if (!v) continue;
         v.puppet.play('cheer');
-        if (!calm) scene.tweens.add({ targets: v, scaleY: v.scaleY * 0.94, duration: 220, yoyo: true, repeat: 1 });
+        if (!calm) thereAndBack(scene, v, { scaleY: (rest) => rest * 0.94 }, { duration: 220, repeat: 1 });
       }
     });
     // 5. The hearts (and a star the first time for this friend), then the delivery is done.
@@ -1045,7 +1056,12 @@ export class CocoaDelivery {
     const { toy, view } = entry;
     if (toy.kind === 'bell') {
       svc.sound.play(bellTone(toy, svc.progress.equipped('chime')));
-      if (!this.host.calm()) scene.tweens.add({ targets: view, angle: { from: -14, to: 14 }, duration: 120, yoyo: true, repeat: 1, onComplete: () => view.setAngle(0) });
+      if (!this.host.calm()) {
+        entry.swing?.stop();
+        view.setAngle(0);
+        // steady-ok: guarded by hand, the rest value is angle 0 (the old swing is stopped above; both ends are fixed from/to)
+        entry.swing = scene.tweens.add({ targets: view, angle: { from: -14, to: 14 }, duration: 120, yoyo: true, repeat: 1, onComplete: () => view.setAngle(0) });
+      }
       return;
     }
     if (entry.popped) {

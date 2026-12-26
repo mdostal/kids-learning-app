@@ -4,6 +4,7 @@ import { LetterSounds, type LetterSoundsKind } from '../../../core/activities/le
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { drawLetter } from './draw';
@@ -87,10 +88,10 @@ export class LetterSoundsView implements ActivityView {
     this.points.set(this.game.points);
     this.s.locked = true;
     this.s.clearTarget();
-    this.s.tweens.add({ targets: card, scale: 1.25, duration: 160, yoyo: true });
+    thereAndBack(this.s, card, { scale: 1.25 }, { duration: 160 });
     // The bee flies to the letter and back.
     const at = this.at.get(r.answer)!;
-    this.s.tweens.add({ targets: this.bee, x: at.x - 60, duration: 380, yoyo: true, ease: 'Sine.easeInOut' });
+    thereAndBack(this.s, this.bee, { x: at.x - 60 }, { duration: 380, ease: 'Sine.easeInOut' });
     this.s.time.delayedCall(250, () =>
       sayThenRun(this.s, [nameLine(r.answer), phonemeLine(r.answer)], () => {
         if (out.done) {
@@ -102,7 +103,7 @@ export class LetterSoundsView implements ActivityView {
           this.s.locked = false;
           this.showRound();
           const next = this.game.current;
-          if (next) this.s.say(phonemeLine(next.answer));
+          if (next) this.s.hear([phonemeLine(next.answer)]);
         });
       }),
     );

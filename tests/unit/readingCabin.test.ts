@@ -85,13 +85,15 @@ describe('Sound Bench', () => {
     }
   });
 
-  it('a wrong tile hints and never moves on; the ladder records the miss', () => {
+  it('a wrong tile hints (twice, then the glow on the third) and never moves on; the ladder records the miss', () => {
     const rec = masterUnit1();
     const b = new SoundBench('easy', seededRng(7), rec);
     const r = b.current!;
     expect(r.choices).toHaveLength(BENCH_TILES);
     const wrongTile = r.choices.find((c) => c !== r.answer)!;
     expect(b.answer(wrongTile)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(b.answer(wrongTile)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(b.current).toBe(r);
     expect(b.answer(wrongTile)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(b.current).toBe(r);
     expect(b.answer('zz')).toBe(IGNORED);
@@ -108,8 +110,9 @@ describe('Sound Bench', () => {
     expect(r.step).toBe('find');
     const missed = r.answer;
     const wrongTile = r.choices.find((c) => c !== missed)!;
-    b.answer(wrongTile);
-    b.answer(wrongTile);
+    // The step-down is its own rule (phonemeLadder): it still comes after two misses, before the glow on the third.
+    expect(b.answer(wrongTile).hint).toBe('say');
+    expect(b.answer(wrongTile).hint).toBe('say');
     b.answer(missed);
     const next = b.current!;
     expect(next.step === 'find' && next.prompt.kind).toBe('confidence');

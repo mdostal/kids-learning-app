@@ -8,6 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { isCalm, numberLine } from './kit';
+import { thereAndBack } from '../../steady';
 import { JUMP_CARD, PIER_FROG, PLANK, plankAt, type Pt } from './layout';
 
 // "Jump three forward." and "Jump two back." for every jump size (the lines test reads these prefixes).
@@ -148,7 +149,7 @@ export class NumberLineView implements ActivityView {
       this.s.time.delayedCall(i * HOP_MS, () => {
         if (!frog.active) return;
         this.s.tweens.add({ targets: frog, x: to.x, duration: HOP_MS - 20 });
-        this.s.tweens.add({ targets: frog, y: to.y - 50, duration: (HOP_MS - 20) / 2, yoyo: true, ease: 'Sine.easeOut' });
+        thereAndBack(this.s, frog, { y: to.y - 50 }, { duration: (HOP_MS - 20) / 2, ease: 'Sine.easeOut' });
       });
     });
     const after = calm ? 0 : hops.length * HOP_MS;

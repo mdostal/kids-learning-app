@@ -33,6 +33,7 @@ import type { ActivityKind } from '../../core/worlds';
 import { markState } from '../../services';
 import { mirror } from '../../ui/a11yMirrors';
 import { FONT } from './common';
+import { thereAndBack } from '../steady';
 import { TutorialDemo } from './tutorialDemos';
 
 export type TutorialMode = 'auto' | 'replay';
@@ -318,8 +319,8 @@ export class TutorialOverlay {
 
   /** A tap on the card that hit no control: "Let's play!" gives a little hop, to say "this is the way on". */
   private nudge(): void {
-    if (this.destroyed || this.host.calm || this.scene.tweens.isTweening(this.play.look)) return;
-    this.scene.tweens.add({ targets: this.play.look, scale: 1.08, duration: 130, yoyo: true, ease: 'Sine.easeOut' });
+    if (this.destroyed || this.host.calm) return;
+    thereAndBack(this.scene, this.play.look, { scale: 1.08 }, { duration: 130, ease: 'Sine.easeOut' });
   }
 
   /** Close the instructions (the scene calls this when it shuts down or opens them again). */

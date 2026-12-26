@@ -7,6 +7,7 @@ import { Palette } from '../../core/palette';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { tapZone } from './common';
+import { thereAndBack } from '../steady';
 
 export const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -276,7 +277,7 @@ export class CollectView<K extends string> implements ActivityView {
       },
     });
     // A little bounce in the step.
-    this.s.tweens.add({ targets: this.nubbin, scaleY: NUBBIN_SCALE * guideScale(this.s) * 0.94, duration: 110, yoyo: true, repeat: Math.max(0, Math.round(d / 120) - 1) });
+    thereAndBack(this.s, this.nubbin, { scaleY: NUBBIN_SCALE * guideScale(this.s) * 0.94 }, { duration: 110, repeat: Math.max(0, Math.round(d / 120) - 1) });
   }
 
   private tapFind(f: Find<K>): void {

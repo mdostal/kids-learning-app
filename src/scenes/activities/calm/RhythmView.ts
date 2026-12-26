@@ -9,6 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, Points, roundBox } from '../letters/kit';
 import { isCalm } from '../numbers/kit';
+import { thereAndBack } from '../../steady';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, DRUM_AT, DRUM_R, FROG_AT, RHYTHM_LISTEN, beatDotAt } from './layout';
 
@@ -90,7 +91,7 @@ export class RhythmView implements ActivityView {
 
   private bounce(): void {
     if (isCalm(this.s)) return;
-    this.s.tweens.add({ targets: this.frog, y: FROG_AT.y - 40, duration: 140, yoyo: true, ease: 'Sine.easeOut' });
+    thereAndBack(this.s, this.frog, { y: FROG_AT.y - 40 }, { duration: 140, ease: 'Sine.easeOut' });
   }
 
   /** The beat dots of the rhythm; dot `lit` is the one sounding now (-1: none). */
@@ -137,7 +138,7 @@ export class RhythmView implements ActivityView {
   /** The drum skin dips a little on a hit. */
   private hit(): void {
     if (isCalm(this.s)) return;
-    this.s.tweens.add({ targets: this.drum, scaleY: 0.94, duration: 70, yoyo: true });
+    thereAndBack(this.s, this.drum, { scaleY: 0.94 }, { duration: 70 });
   }
 
   private markTarget(): void {

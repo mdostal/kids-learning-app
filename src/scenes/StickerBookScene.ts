@@ -31,6 +31,7 @@ import { addStickerImage, ensureLoaded, hasStickerPicture, PlayPages } from './s
 import { sheetsFor, themedSticker } from '../core/stickerPlay';
 import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
+import { thereAndBack } from './steady';
 
 /** A find's or keepsake's id as a few spoken-style words for its mirror ("leaf-oak" reads "leaf oak"). */
 function idWords(id: string): string {
@@ -616,8 +617,9 @@ export class StickerBookScene extends Phaser.Scene {
       // Say what the sticker is for: its game's name (home stickers say the sticker line).
       lines.say(nameLine ?? line('guide.sticker.tap'));
       if (this.still() || this.tweens.isTweening(sticker)) return;
+      // steady-ok: the isTweening check above keeps a second one from starting; the angle's ends are fixed and onComplete puts angle and size back
       if (earned) this.tweens.add({ targets: sticker, angle: { from: -12, to: 12 }, scale: 1.15, duration: 120, yoyo: true, repeat: 1, onComplete: () => sticker.setAngle(col % 2 ? 5 : -5).setScale(1) });
-      else this.tweens.add({ targets: sticker, x: x + 6, duration: 60, yoyo: true, repeat: 2, onComplete: () => sticker.setX(x) });
+      else thereAndBack(this, sticker, { x: x + 6 }, { duration: 60, repeat: 2 });
     });
     c.add(sticker);
     const nameId = stickerNameLine(slot, (id) => lines.has(id));
@@ -680,6 +682,7 @@ export class StickerBookScene extends Phaser.Scene {
         y: y - 30,
         angle: { from: -8, to: 8 },
         duration: 160,
+        // steady-ok: the isTweening check above keeps a second one from starting; the angle's ends are fixed and it lands on 0
         yoyo: true,
         ease: 'Quad.easeOut',
         onComplete: () => item.setAngle(0),
@@ -760,6 +763,7 @@ export class StickerBookScene extends Phaser.Scene {
             y: y - 30,
             angle: { from: -8, to: 8 },
             duration: 160,
+            // steady-ok: the isTweening check above keeps a second one from starting; the angle's ends are fixed and it lands on 0
             yoyo: true,
             ease: 'Quad.easeOut',
             onComplete: () => item.setAngle(0),
@@ -827,13 +831,16 @@ export class StickerBookScene extends Phaser.Scene {
         }
         lines.say(line('guide.sticker.tap'));
         if (this.still() || this.tweens.isTweening(sticker)) return;
+        const tilt = sticker.angle;
         this.tweens.add({
           targets: sticker,
           angle: { from: -12, to: 12 },
           scale: 1.15,
           duration: 120,
+          // steady-ok: the isTweening check above keeps a second one from starting; the sticker goes back to its own tilt at the end
           yoyo: true,
           repeat: 1,
+          onComplete: () => sticker.setAngle(tilt),
         });
       });
       c.add(sticker);

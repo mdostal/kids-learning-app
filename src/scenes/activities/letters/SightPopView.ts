@@ -129,7 +129,7 @@ export class SightPopView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.answer;
-        if (next) this.s.sayChain([line('letters.sightpop.find'), sightLine(next)]);
+        if (next) this.s.hear([line('letters.sightpop.find'), sightLine(next)]);
       }),
     );
   }

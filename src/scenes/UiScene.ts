@@ -9,6 +9,7 @@ import { markState, services } from '../services';
 import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
 import { HudTex } from './hudArt';
+import { thereAndBack } from './steady';
 import { Tex } from './textures';
 
 /**
@@ -39,8 +40,7 @@ function hudImage(scene: Phaser.Scene, key: HudButton, tex: string, name: string
  */
 function bounce(scene: Phaser.Scene, img: Phaser.GameObjects.Image): void {
   if (scene.tweens.isTweening(img) || reducedMotion(services(scene).progress.child.calm)) return;
-  const rest = img.scale;
-  scene.tweens.add({ targets: img, scale: rest * 0.9, duration: 70, ease: 'Quad.easeOut', yoyo: true, onComplete: () => img.setScale(rest) });
+  thereAndBack(scene, img, { scale: (rest) => rest * 0.9 }, { duration: 70, ease: 'Quad.easeOut' });
 }
 
 /**
@@ -212,7 +212,7 @@ export class UiScene extends Phaser.Scene {
       if (first) {
         chip.container.setScale(0.2);
         this.tweens.add({ targets: chip.container, scale: 1, duration: 320, ease: 'Back.easeOut' });
-      } else this.tweens.add({ targets: chip.container, scale: 1.18, duration: 140, yoyo: true, onComplete: () => chip.container.setScale(1) });
+      } else thereAndBack(this, chip.container, { scale: 1.18 }, { duration: 140 });
     };
     const offProgress = progress.onChange((p) => {
       const n = jar(p);

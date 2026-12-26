@@ -24,7 +24,7 @@
  */
 
 import type { Mode } from '../../progress';
-import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
+import { Activity, IGNORED, shuffle, type Outcome, type Rng, WRITING_TRIES_BEFORE_SHOW } from '../rules';
 import { warmUpPath, type PathName } from './geometry';
 import { toleranceOf, writingLevel } from './levels';
 import { dist, PathFollower, type Point, type Tolerance } from './trace';
@@ -65,7 +65,7 @@ export class WarmUpLines extends Activity {
   private wander = 0;
 
   constructor(mode: Mode, rng: Rng, level?: number, activity: WarmUpActivity = 'warm-up-lines') {
-    super(mode);
+    super(mode, WRITING_TRIES_BEFORE_SHOW);
     const c = (this.config = writingLevel(activity, mode, level) as ReturnType<typeof writingLevel<'warm-up-lines'>>);
     this.tolerance = toleranceOf(c);
     this.flier = Math.max(FLIER_MIN, c.target);

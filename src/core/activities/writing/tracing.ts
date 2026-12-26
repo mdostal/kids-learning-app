@@ -28,7 +28,7 @@
 
 import { DIGITS, LOWER, UPPER, type LetterStyle } from '../../letters/strokes';
 import type { Mode } from '../../progress';
-import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng } from '../rules';
+import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng, WRITING_TRIES_BEFORE_SHOW } from '../rules';
 import { glyphStrokes, LETTER_AT, linesUnder, NUMBER_AT, PARTNER_AT, SHAPE_AGAIN_AT, SHAPE_AT, shapeStrokes, type ShapeName, type WritingLines } from './geometry';
 import { freeOf, toleranceOf, writingLevel } from './levels';
 import { checkTrace, dist, freeMatch, isDot, pathLength, type FreeTolerance, type FreeVerdict, type Point, type Stroke, type Tolerance, type TraceVerdict } from './trace';
@@ -70,7 +70,7 @@ export abstract class TraceActivity extends Activity {
   modelled = false;
 
   protected constructor(mode: Mode, c: { corridor: number; start: number; cover?: number }, items: TraceItem[]) {
-    super(mode);
+    super(mode, WRITING_TRIES_BEFORE_SHOW);
     this.tolerance = toleranceOf(c);
     this.free = freeOf(c) ?? { radius: 0.14, fit: 0.8 };
     this.items = items;

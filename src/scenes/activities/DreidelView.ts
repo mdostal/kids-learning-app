@@ -96,7 +96,8 @@ export class DreidelView implements ActivityView {
         this.letter.setScale(0.4 + (i % 2) * 0.6, 1);
       },
     });
-    scene.tweens.add({ targets: this.dreidel, angle: { from: -14, to: 14 }, duration: 110, yoyo: true, repeat: Math.floor(SPIN_MS / 220) - 1 });
+    // steady-ok: one spin at a time (`spinning`), both ends are fixed (from/to), and the spin ends upright
+    scene.tweens.add({ targets: this.dreidel, angle: { from: -14, to: 14 }, duration: 110, yoyo: true, repeat: Math.floor(SPIN_MS / 220) - 1, onComplete: () => this.dreidel.setAngle(0) });
     scene.time.delayedCall(SPIN_MS, () => {
       flick.remove();
       this.dreidel.setAngle(0);

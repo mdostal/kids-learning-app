@@ -10,6 +10,7 @@ import { drawLetter, drawWord, wordWidth } from '../letters/draw';
 import { nameLine, roundBox } from '../letters/kit';
 import { drawLine, glyphLines, TraceRunner } from './kit';
 import { NAME_CARD, nameCardAt } from './layout';
+import { thereAndBack } from '../../steady';
 
 
 /**
@@ -160,6 +161,6 @@ export class MyNameView implements ActivityView {
     drawWord(g, name, 0, 0, k);
     const sign = s.add.container(LETTER_AT.x, LETTER_AT.y + 20, [g]).setName('door-sign').setScale(0);
     s.tweens.add({ targets: sign, scale: 1, duration: 420, ease: 'Back.easeOut' });
-    s.tweens.add({ targets: sign, angle: 3, duration: 500, delay: 420, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+    thereAndBack(s, sign, { angle: 3 }, { duration: 500, delay: 420, repeat: 1, ease: 'Sine.easeInOut' });
   }
 }
