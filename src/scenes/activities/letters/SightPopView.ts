@@ -3,6 +3,7 @@ import { line } from '../../../content';
 import { SightPop } from '../../../core/activities/letters/sight-pop';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
+import { inFlight } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { drawWord, wordWidth } from './draw';
@@ -49,6 +50,9 @@ export class SightPopView implements ActivityView {
   update(deltaMs: number): void {
     if (this.held) return;
     for (const b of this.bubbles) {
+      // A bubble shaking its "no" holds its sway until it is back: two things moving its place at once
+      // would leave it beside where the shake began (the motion sweep found this under fast wrong taps).
+      if (inFlight(b.g)) continue;
       b.phase += deltaMs / 1400;
       b.g.setPosition(b.home.x + Math.sin(b.phase * 0.7) * SIGHT_DRIFT * 0.5, b.home.y + Math.sin(b.phase) * SIGHT_DRIFT);
     }
