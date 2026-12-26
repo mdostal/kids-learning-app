@@ -28,6 +28,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Tap everything fast, many times, and list what did not come back to its size or place (`tools/motion`) | `npm run motion:sweep -- --build` |
 | Measure every screen for things off-centre, cut off, overlapping or under the top bar (`tools/layout`) | `npm run layout:sweep -- --build` |
 | Made-up children guess their way through every game; fails on a failure that is not on the known list (`tools/guess`) | `npm run guess:sweep` |
+| A careful child's lines and a scribbler's against every model of the drawing judge; fails when what it finds is not the known list (`tools/scribble`) | `npm run scribble:sweep` |
 | Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
 | Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
 | Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
@@ -203,7 +204,7 @@ Checks c and d are also worked out exactly, without playing (`tools/guess/exact.
 
 **The doing levels** (`tools/guess/exempt.json`). Some levels ask nothing: she colours, builds or follows what glows. Each is named there by game and level, with a kind and a reason. `free`: nothing she does is wrong; not asked b, c and d. `shown`: the next thing glows from the start and anything else is refused (snow friend L1, the kinara and the latkes on Easy); not asked b, c, d or the waiting child. The sweep holds the list to the game: a level listed free where a made-up child had a wrong try is a PROBLEM and stops the sweep, and a top level may be listed only when it asks nothing at all.
 
-**What is not played on the rules.** The 20 tracing and writing games are judged by a stroke, not a pick ("strokes"); a game with nothing to answer is "free" (colouring, free draw, the sticker scene, trim the tree, read and reveal, the hush song). A game whose rules cannot be driven without its scene must be listed "browser only" in `tools/guess/games/index.ts`, with why; none is today. The table's second and third lines count them and say how many games each child could play; a new game kind with no driver and no entry fails the unit test.
+**What is not played on the rules.** The 20 tracing and writing games are judged by a stroke, not a pick ("strokes"; the scribble sweep below is for those); a game with nothing to answer is "free" (colouring, free draw, the sticker scene, trim the tree, read and reveal, the hush song). A game whose rules cannot be driven without its scene must be listed "browser only" in `tools/guess/games/index.ts`, with why; none is today. The table's second and third lines count them and say how many games each child could play; a new game kind with no driver and no entry fails the unit test.
 
 **Reading the report.** The table gives, per check, how many lines fail and the worst few, then the puzzle children (of 100, how many move up within 10 sittings), then the comparison with the known list. In `report.json`: `games[].rows[]` is one level, `children` in it holds each child's figures (`firstIn100`: recorded rounds right first time; `upIn100` and `downIn100`: children who moved within `within` recorded rounds; `roundsMin` and `roundsMax`: rounds one sitting wrote; `unended`: sittings that never finished; `tapsMean`, `tapsMax`; `faults`: times a driver named an answer right and the rules said wrong, which must be 0); `failures` is every failing line with what was found; `known` is the comparison (`fresh`, `gone`); `problems` are things wrong with the sweep's own lists; `played` counts the games per child; `browser` holds the browser part's rows.
 
@@ -219,6 +220,63 @@ Their failures go in the same known list. Without `--browser` the list's `wait` 
 **How long it takes.** A full browser run takes about 28 minutes at two pages on a busy dragon (measured 2026-12-26, three runs of all 118 games: 28.8, 28.4 and 27.6 minutes, about 14 seconds a game for one waiting child and four early taps). That is under an hour, so nothing is sampled: every game is played at its first and top level. Two full runs gave the same 204 browser lines. Keep it at two pages on a shared machine (`--pages`); `--only` with a handful of games takes a minute or two. Today's list: 38 games point at the answer while she waits, no early tap is let through with the sound on, and with the sound off every early tap is (166 lines, at every level that asks something), because the listening wait only holds taps while a voice is heard.
 
 **One game is opened another way.** The season tree has no sign in any world: it starts from the tree on the home map, so `__klaOpenGame` cannot open it. The browser part starts it the way the home map does (`HOME_GAMES` in `tools/guess/browser.mjs`); a new game that starts from the home map goes in that table.
+
+## The scribble sweep (does the judge take a careful line and refuse a scribble?)
+
+`npm run scribble:sweep` (`tools/scribble/sweep.mjs`) draws lines the way a small hand does and gives them to the drawing judge: every model in the 20 tracing and writing games, at each level's size. It was made for the games deep dive (2026-12-26): the audit found that a circle is taken where a triangle is asked for, and before the judge is changed there has to be a list of lines it must take and a list of lines it must not. It changes nothing in the game. Run it after any change to the judge (`src/core/activities/writing/trace.ts`, `tracing.ts`, `warmup.ts`, `words.ts`), to a model (`geometry.ts`, `src/core/letters/strokes.ts`) or to the bands and sizes (`content/writing/levels.json`). It needs no browser and no build, and takes under a minute (40 to 50 s on 8 workers on a busy dragon).
+
+```sh
+npm run scribble:sweep                                    # every game, every level, both lists
+npm run scribble:sweep -- --only trace-shapes,print-upper-slants   # only some games (by kind); the list is compared for those only
+npm run scribble:sweep -- --write-known                   # write what was found to tools/scribble/known-failures.json
+npm run scribble:sweep -- --out <dir>                     # where report.json and turns.md go
+```
+
+It prints a short table and writes `report.json` and `turns.md` to `/pantheon/scratch/kids-learning-app/scribble-sweep/<date-time>/` (`--out` to change). `--help` lists the rest: `--seed` (default 1; the known list is made with 1) and `--workers`. The same seed gives the same lines, so two runs print the same table.
+
+**How it judges.** Nothing is modelled twice. `tools/scribble/models.ts` opens each game with the game's own rules, puts the wanted shape, letter or word in front of it and hands the drawing to the same doors the panel uses (`TraceActivity.trace` and `.write`, `WarmUpLines.down`, `.move` and `.up`). So a change to the judge, a band or a model shows in the figures with no change to the sweep. No file under `src/` was changed to make it.
+
+**A model** is one thing a level can ask for, in one way: the game, the level, the name ("shape triangle", "print E", "number 13", "print word cat", "cursive e", "joined the", "path zigzag") and how it is asked: `trace` (the grey line is there), `free` (written with no model, "all by yourself") or `pull` (a warm-up path the ladybug or the kite is pulled along). Today there are 1,728: 889 traced, 819 written with no model and 20 paths. The five games that follow the child's letter setting are run in print and in cursive. My name is run on made-up names that hold each letter once, and the greeting card on its three words and the badge animals' names; no real name is in the tool.
+
+**The two lists** are in one file, `tools/scribble/lists.ts`, each entry with what is drawn, why it is there and which models it is asked of. The drawing tools are in `tools/scribble/hand.ts`.
+
+The pass list is what a careful child draws. The judge must take every try, 20 seeded tries in 20. The careful hand (`HAND`): the model's stroke taken a point every 24 px, moved to the side by a slow wave of 15 px with one wave every 80 to 160 px, and each point shaken by up to 3 px.
+
+| Entry | What is drawn |
+| --- | --- |
+| `wobble-15` | The model with the careful hand. |
+| `size-0.9`, `size-1.1` | The same, each letter a tenth smaller or bigger about its own middle. Not asked of a warm-up path: a path has no size, the finger pulls the ladybug until it is home. |
+| `short` | The same, each stroke stopped early by half of what the level's cover lets go, and by no more than half the band. |
+| `long` | The same, each stroke run straight on past its end by half the band. With no model the band is the no-model judge's radius times the letter's size. |
+| `wobble-20`, `wobble-25` | The model with a wave of 20 and of 25 px. Run and counted, never a failure. |
+
+The fail list is lines that are not the shape or the letter. The judge must take none.
+
+| Entry | What is drawn | Asked of |
+| --- | --- | --- |
+| `circle-0.8` to `circle-1.7` | A true circle 0.8, 1, 1.2, 1.4 and 1.7 times the shape's inner circle. | The triangle and the square, traced and with no model. |
+| `wobbly-circle-0.8` to `-1.7` | The same circles drawn with the careful hand, 20 tries; the line fails if one is taken. | The same. |
+| `rounded-quarter`, `rounded-half` | The model with every corner rounded: the line leaves each side a quarter (or half) of the side before the corner and joins the next side by an arc that touches both. | Every shape, print letter, numeral and print word with a corner inside a stroke. Not cursive. |
+| `scribble` | To and fro along each stroke from the green dot: 80 px on, 40 px back, swinging to each side by half the band. | Every traced and every written model. |
+| `oval`, `oval-small` | One round line over the letter's box, full size and 0.8 times. | V and v, print and cursive. |
+| `closed-o` | The same oval: on a C it is an O. | C, print and cursive. |
+| `zigzag` | One line to and fro across the letter's whole box, drawn without looking at the letter. | S, z, e and m, print and cursive. |
+| `three-scribbles` | The same scribble three times, as three tries. | Every model written with no model. |
+| `play-mark` | A 12 px mark in a corner of the page, in Play. | Every traced and every written model. |
+
+The warm-up paths are on the pass list only: there nothing she draws is wrong, by design.
+
+**Reading a line.** One line is one model and one entry: `trace-shapes L2 shape triangle trace circle-1.2` is the 1.2 circle drawn on the traced triangle of the shapes game at level 2. A pass-list line fails when the judge refused any of its 20 tries (`found`: "taken 14 of 20; first refused: short, stroke 2", the judge's own word for why). A fail-list line fails when the judge took the drawing (`found`: "taken", or "taken 5 of 20" for a wobbly one). The table gives, per entry, how many lines there are and how many fail today; `report.json` has every failing line in `failures`, the counts in `pass`, `reported` and `fail`, and for the two wobbles every model not taken 20 times in 20 (`reported[].refused`).
+
+**The known list** (`tools/scribble/known-failures.json`) works as the guess sweep's does: one line per failure that is there today, `found` is for the reader and is not compared, and the sweep exits 0 only when what it finds is exactly the list. A failure not on it prints `NEW` and exits 1: the change made the judge refuse a careful line or take a scribble it refused before. A listed line that now passes prints `GONE` and exits 1 too: **take the line off the list in the same pull request**, by hand or with `--write-known` (which rewrites the lines of the games that were run and keeps the rest; read the diff before committing it). A listed line whose model or entry no longer exists is a `PROBLEM` and stops the sweep. With `--only` the list is compared for those games only.
+
+**The roundest corner.** The table also says how far the corners of the traced triangle can be rounded before the judge refuses it, in steps of a hundredth of the side, at level 2 where the triangle is first drawn and at level 3. Today: 0.48 of the side at level 2 (the line passes 87 px from the corner) and 0.41 at level 3 (70 px). In `report.json`: `roundest` and `roundestTop`, with every step tried.
+
+**The sharp turns** (`tools/scribble/turns.ts`, written to `turns.md`): for every model, where the line changes direction by 25 degrees or more at one of its own points, and by how much. A turn of 60 to 157 degrees is a corner (in print every corner is 90 to 153); 170 to 180 is the pen going back over its line (in print 174 to 180); 158 to 169 is between the two and is found in cursive only (seven turns: B, b, E, p, R, S, W); 25 to 60 is a bend. The method is the audit's probe (`turns.mjs` in the epic's `docs/audit/probes`), run on the points the game draws, with the turn where a closed stroke meets its own start added, so a square has four corners.
+
+**What the counts are for.** This sweep sets no number in the judge. Stories 11 (corners in shapes) and 12 (corners in letters) of the games deep dive change the judge and use these counts as their baseline: the fail-list lines of their models must leave the known list, and no pass-list line of a traced model may join it. Today (2026-12-26, seed 1): 8,600 pass-list lines, 574 refused; 4,949 fail-list lines, 4,203 taken; 4,777 lines on the known list. Of the 574, 568 are letters written with no model, where the no-model judge refuses a careful small letter by its shape; the other six are print Q a tenth smaller (the short tail) and one long joined name a tenth smaller or bigger (the start dot). Every traced model and every path takes the 15, 20 and 25 px wobble, the short line and the long line 20 times in 20.
+
+**What it does not know.** The lists are a picture of a child's hand made from the audit and the design discussion; nobody has measured a real child's line on a tablet yet. When that is done, change or add an entry in `tools/scribble/lists.ts` with its reason and write the known list again. The unit tests are in `tests/unit/scribbleSweep.test.ts`.
 
 ## Layout
 
