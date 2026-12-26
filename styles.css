@@ -1308,6 +1308,8 @@ section.band-alt {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  /* Four buttons sit two by two, so the words beside them keep their room. */
+  max-width: 400px;
 }
 
 /* Subpage Grids (Engineering & Press) */
