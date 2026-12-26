@@ -421,6 +421,7 @@ export class SoundBenchView implements ActivityView {
           this.s.setTarget(next.x, next.y);
         }
       },
+      tooFar: (i) => this.game?.track.tooFar(i) ?? false,
       name: 'slide-track',
     });
     r.choices.forEach((w, i) => {
