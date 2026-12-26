@@ -1,0 +1,171 @@
+id: gdd-02b-hold-sweep
+epic: games-deep-dive
+title: The held-press sweep
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-01-sitting-book-and-guess-sweep
+parallel_allowed: true
+parallel_rationale: bounded-slice
+description: |
+  A finger stays on the glass for 50 to 200 ms. Every test and sweep taps with the press and the lift inside one frame, so none of them can see a thing that opens when the finger goes down and is closed, or answered, when the same finger lifts. The name card in a room had this in 1.1.2 (triage t-102, PR 354); no test saw it.
+
+  This story builds the tool that finds every such place and keeps finding them: a code check of every lift handler, and a browser sweep that presses each thing quick and held and compares where the game ends.
+
+  The design, with the answers to its review, is .pHive/epics/games-deep-dive/docs/hold-sweep-design.md (section 9 holds where it differs from the sections above it). Source: triage t-105.
+acceptance_criteria:
+- id: AC1
+  text: 'tools/hold/lifts.json lists every lift handler in src (pointerup / POINTER_UP on a scene''s input, and GAMEOBJECT_POINTER_UP), each with a kind (paired, drag-end, stroke-end, scroll-end, any-lift) and a reason. A unit test fails when src has a lift handler the list does not hold, when the list holds one src no longer has, and when an any-lift entry has no triage id. The way an entry names its handler survives lines moving (file, enclosing function or subject, ordinal), not a line number.'
+- id: AC2
+  text: 'npm run hold:sweep presses each thing three ways from a fresh open each time: quick (press and lift at once), held (press, 150 ms, lift, as two separate touch events), and, only where the quick try opened something that has a marker, again (close it the way a child would, then press the same thing held). It compares a signature of kinds 1 s and 3 s after the lift: the scene, whether a game is playing, which cards, sheets, panels and pages are open, whether a round was judged, whether the game ended. A scroll offset within 2 px is the same.'
+- id: AC3
+  text: It covers every screen the tap sweep reaches (tools/taps/screens.mjs) and the play screen of every game (opened as the motion sweep opens it, listening wait off). In a game every kind of thing is pressed (twelve letter tiles are one kind; the first and the last are pressed). The report says which things were sampled and which games could not be compared, with the reason.
+- id: AC4
+  text: 'A second pass at 400 ms runs on the screens only and lists anything that ends differently at 400 ms than at 150 ms. --desktop runs the screens with a mouse (down, wait, up).'
+- id: AC5
+  text: 'Proof on the real fault: against a build of 1.1.2 (main e5bc1f93, with --dist) the sweep reports the writing room''s game sign (the card opens under the finger and the lift closes it); against this branch it does not. Both runs are in the pull request.'
+- id: AC6
+  text: 'tools/hold/known.json lists every difference found, each with a verdict: fault (with its triage id), drag, or harmless (with a reason). The run exits 1 on a difference that is not listed and on a listed one that is gone; --write-known rewrites it. Flags as the other sweeps where they make sense: --build, --dist, --url (a deployed site, screens only; the Vercel bypass header from the environment), --games, --screens, --only, --out, --workers, --slow, --port, --list.'
+- id: AC7
+  text: 'Each difference is looked at and given its verdict in the pull request. At most five handlers of the name card''s shape (a catcher that acts on any lift) are fixed here, with the rule of CardPress in src/scenes/askCard.ts (a lift counts only on the thing the press began on) and a held-press test each (holdDesign in tests/e2e/helpers.ts). Anything more, or of another shape, is not fixed: it is listed as a fault in known.json and named in the report for a triage entry.'
+- id: AC8
+  text: docs/dev.md has "The held-press sweep" and a line in the table of sweeps. docs/decisions.md records the rule for new lift handlers.
+steps:
+- id: research
+  agent: researcher
+  description: 'Read the design note and the files under context.key_files. Classify the lift handlers by reading them. Check that two fresh opens of each game give the same signature after the same quick tap; list the games where they do not. Report anything in the design note that does not hold before work starts.'
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing unit tests from AC1, AC2 (the comparison and the signature, on made-up results) and AC6 (exactness of the known list). Tests state what a child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Build tools/hold (lifts.json and its reader, sweep.mjs, the comparison, known.json), the npm script and the docs. Share the harness, the probe and the screens with tools/taps; do not copy them.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/scenes/askCard.ts
+    purpose: CardPress, the rule that fixed the name card (a lift counts only on the thing the press began on)
+  - path: tests/e2e/helpers.ts
+    purpose: holdDesign(page, x, y, holdMs) sends touchStart, waits, sends touchEnd through CDP; tapDesign is the one-frame tap
+  - path: tests/e2e/writing.spec.ts
+    purpose: the held-press test written for the name card ("a finger that stays down a moment on a sign Nubbin already stands at")
+  - path: tools/taps/sweep.mjs
+    purpose: tapAndWatch says what a tap did (markers, tweens, pixels); freshPage; how a screen is swept
+  - path: tools/taps/harness.mjs
+    purpose: serveDist, build (starts the build without NODE_ENV), makeHelpers (tapPage, tapDesign, data, waitData), KID_HOST
+  - path: tools/taps/probe.mjs
+    purpose: lists what can be pressed on a screen, by name, and where it is
+  - path: tools/taps/screens.mjs
+    purpose: the screens and how each is reached
+  - path: tools/motion/sweep.mjs
+    purpose: openGame (window.__klaOpenGame, window.__klaTestListen = 'off'), LEAVES (bar buttons that leave the game), how every game is listed
+  - path: tools/guess/sweep.mjs
+    purpose: the exact known list (a new failure or a listed one gone exits 1; --write-known)
+  - path: src/main.ts
+    purpose: the test hooks on window (__klaOpenGame); there is no seed
+files_to_modify:
+- file: tools/hold/
+  change: lifts.json, sweep.mjs, the comparison, known.json
+- file: tests/unit/holdSweep.test.ts
+  change: the code check and the comparison
+- file: package.json
+  change: hold:sweep
+- file: docs/dev.md
+  change: the held-press sweep
+- file: docs/decisions.md
+  change: the rule for new lift handlers
+- file: tsconfig.json
+  change: include tools/hold if it holds TypeScript
+code_examples:
+- title: The rule a fix follows
+  file: src/scenes/askCard.ts
+  snippet: |
+    class CardPress {
+      private on: Phaser.GameObjects.GameObject | null = null;
+      tap(target: Phaser.GameObjects.GameObject, act: () => void): void {
+        target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => { this.on = target; });
+        target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+          const tapped = this.on === target;
+          this.on = null;
+          if (tapped) act();
+        });
+      }
+    }
+design_decisions:
+- decision: Read the code as well as press the screen
+  rationale: The name card's fault was visible in askCard.ts (a shade acting on any lift). A list of every lift handler is complete and takes seconds; the browser sweep takes hours and samples (grill H5, T1).
+- decision: Compare kinds, not values
+  rationale: There is no seed, so two opens of a game can ask different rounds. Whether a card is open or a round was judged is the same for both (grill H1).
+- decision: The tool lists; it fixes at most five
+  rationale: Stories 01 and 02 change nothing a child sees. A handful of one-line fixes of a proven shape is cheaper here than a story each; more than that needs its own review (grill T2).
+risks:
+- severity: medium
+  description: Three tries a thing on every screen and game takes many hours on a busy machine.
+  mitigation: Kinds of thing, not every thing, in games; runs by group with the time each took; the code check carries the completeness.
+- severity: medium
+  description: Games with timers or drags differ by themselves and drown the list.
+  mitigation: Verdicts drag and harmless with a reason; games that cannot be compared are listed, not guessed at.
+- severity: low
+  description: A held press on a real tablet differs from CDP touch events.
+  mitigation: AC5 proves the tool on the one fault a real tablet showed; story 21's tablet look adds to the list.
+metric:
+  applies: true
+  name: hold_sweep_faults
+  direction: down
+  unit: entries with verdict fault in tools/hold/known.json, plus any-lift entries in tools/hold/lifts.json
+  baseline: set by this story's first run
+  baseline_source: the sweep and the code check
+  target: 0
+  window: the epic
+  source:
+    kind: manual
+    ref: tools/hold/known.json
+  verify_at: gdd-21-proof-review-page
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/hold-sweep-design.md
+  section: 2 What "the same" means, 9 Answers to the grill
+  relevant_excerpt: 'quick: press and lift at once; held: press, wait 150 ms, lift; again: after the quick try, close what it opened, then press the same thing held. Any difference between quick and held is a finding.'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-hold-sweep.md
+  relevant_excerpt: 'Round 1: 9 findings; each is answered in section 9 of the design note.'
+- path: docs/decisions.md
+  relevant_excerpt: '2026-12-26 (backlog t-102): the name card acts only on a press that went down on the card itself (CardPress in src/scenes/askCard.ts). Before, its shade and its two buttons acted on any lift.'

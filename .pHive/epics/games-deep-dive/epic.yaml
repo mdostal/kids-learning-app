@@ -38,7 +38,7 @@ docs:
   probes: docs/audit/probes/ (the scripts and outputs behind the numbers in the design discussion)
   recognizers: docs/recognizers.md (story gdd-20; its answer is to stay with rules)
   verify: docs/verify/<family>-checklist.md and <family>.md, written by the family stories
-execution: one story after another, in the order listed; gdd-20 ran beside the others and is done
+execution: one story after another, in the order listed; gdd-20 ran beside the others and is done; gdd-02b (a tool, triage t-105, added 2026-12-26) runs beside gdd-02
 stories:
   - id: gdd-00-room
     title: "Room in the first download"
@@ -58,6 +58,10 @@ stories:
     depends_on: [gdd-03-plain-faults-calm, gdd-04-plain-faults-reading-numbers-hunts]
   - id: gdd-02-scribble-sweep
     title: "The scribble sweep"
+    complexity: medium
+    depends_on: [gdd-01-sitting-book-and-guess-sweep]
+  - id: gdd-02b-hold-sweep
+    title: "The held-press sweep"
     complexity: medium
     depends_on: [gdd-01-sitting-book-and-guess-sweep]
   - id: gdd-05-question-heard

@@ -1,7 +1,7 @@
 id: gdd-01-sitting-book-and-guess-sweep
 epic: games-deep-dive
 title: The sitting book and the guess sweep
-status: pending
+status: complete  # 2026-12-26: PR 356 merged into dev (4aafa13c)
 complexity: high
 methodology: tdd
 depends_on:
