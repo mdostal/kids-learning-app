@@ -279,11 +279,18 @@ Size: a clip costs about 10 KB (Leda on 2026-12-26: 2,576 clips, 738 of them in 
 
 **What is left to record.** The audit opens on **To record**: the takes to record again (`content/sound-audit/retakes.json`, each with the reason, from the import's flags; `listen` ones are to check by ear) and the sounds the library still needs. Alternates with `sameAs` in `phoneticGuide.ts` are another spelling of a recorded sound and need no take. A take made on or after the list's `since` date counts as done. After a new batch is in, update the list.
 
-**The open phonics library (CC0).** The founder's sounds are published for anyone to use (founder, 2026-12-20: "We'll build and just release the free library"). One file per English sound whatever its spelling (25 consonants, 21 vowels), plus blends and the Hush Song's stretched sounds, listed in `tools/voice/phonics-library-catalog.mjs` with their spellings and teaching order. To build it into the library's checkout:
+**The open phonics library (MIT).** The founder's sounds are published for anyone to use (founder, 2026-12-20: "We'll build and just release the free library"; 2026-12-25: "just an MIT license and just put my sounds out there"). Version 1.0.0 went out under CC0 1.0; from 1.1.0 the license is MIT, and the CC0 text stays in the library beside it because a public-domain release cannot be taken back. One file per English sound whatever its spelling (25 consonants, 21 vowels), plus blends and the Hush Song's stretched sounds, listed in `tools/voice/phonics-library-catalog.mjs` with their spellings and teaching order. To build it into the library's checkout:
 
     node tools/voice/build-phonics-library.mjs --clips <takes dir> [--new <re-takes dir>] --out <library checkout> --version <x.y.z>
 
-Each sound uses its first take that is not waiting on a re-take (a `--new` take always counts); one with only a flawed take ships marked `redo`, and one with no take is listed as still to record. The takes go through the import's `processClip` at the library loudness (-18 LUFS, peaks under -1 dBTP) into WAV masters, with Ogg Opus 64k and MP3 128k made from them. It writes `sounds.json` (IPA, spellings, examples, how to say it, what to avoid, order, status, files; the guide's words without the game's own references), `README.md`, a listen page `index.html` and `LICENSE` (CC0 1.0, `tools/voice/phonics-library/LICENSE-CC0.txt`). Unit tests: `tests/unit/phonicsLibrary.test.ts`.
+Each sound uses its first take that is not waiting on a re-take (a `--new` take always counts); one with only a flawed take ships marked `redo`, and one with no take is listed as still to record. The takes go through the import's `processClip` at the library loudness (-18 LUFS, peaks under -1 dBTP) into WAV masters, with Ogg Opus 64k and MP3 128k made from them. It writes `sounds.json` (IPA, spellings, examples, how to say it, what to avoid, order, status, files; the guide's words without the game's own references), `README.md`, a listen page `index.html`, `LICENSE` (MIT, `tools/voice/phonics-library/LICENSE-MIT.txt`) and `LICENSE-CC0-1.0.0.txt`. Unit tests: `tests/unit/phonicsLibrary.test.ts`.
+
+**Takes that are still in the browser.** The Sound Audit keeps takes in the browser until someone exports them. `tools/voice/firefox-takes.py` reads them straight from a Firefox profile, so the person recording does not have to download a zip after each sitting:
+
+    python3 tools/voice/firefox-takes.py list
+    python3 tools/voice/firefox-takes.py copy <site> <out dir>
+
+`list` shows each of the game's sites with its saved rows and the first and last write, which tells you whether there are new takes. `copy` writes one site's takes as `phoneme-<id>.<ogg|webm|wav|m4a>`, ready for `--clips` or `--new` above. It only reads: it opens a copy of each database, and nothing is sent anywhere. Set `TMPDIR` first if temp files must stay off the system temp folder.
 
 ## Background music
 

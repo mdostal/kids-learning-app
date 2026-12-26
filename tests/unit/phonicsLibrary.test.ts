@@ -1,9 +1,10 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SOUNDS as LADDER } from '../../src/core/activities/letters/phonemeLadder';
 import { ALTERNATE_PHONEMES, getPhoneticGuide } from '../../src/core/phoneticGuide';
 // @ts-expect-error: plain .mjs tool, no types
-import { chooseTakes, soundRecord } from '../../tools/voice/build-phonics-library.mjs';
+import { chooseTakes, LICENSE_ID, listenPage, readme, soundRecord } from '../../tools/voice/build-phonics-library.mjs';
 // @ts-expect-error: plain .mjs tool, no types
 import { LIBRARY, orderOf, publicText, SOUNDS, TEACHING_ORDER } from '../../tools/voice/phonics-library-catalog.mjs';
 
@@ -68,5 +69,22 @@ describe('which take a library sound uses', () => {
     const a = library.find((s) => s.key === 'short-a')!;
     expect(chooseTakes([a], have({ a: false }), new Set(), new Set(['a']))[0].status).toBe('listen');
     expect(chooseTakes([a], have({ a: true }), new Set(), new Set(['a']))[0].status).toBe('ok');
+  });
+
+  // The founder, 2026-12-25: "just an MIT license and just put my sounds out there". Version 1.0.0 went out as
+  // CC0, which cannot be taken back, so its text stays in the library and the page says which version it covers.
+  it('says MIT everywhere a reader looks, and keeps the first version\'s public-domain text', () => {
+    expect(LICENSE_ID).toBe('MIT');
+    const lib = { name: 'x', version: '1.1.0', license: LICENSE_ID, sounds: [] };
+    const page = readme(lib) as string;
+    expect(page).toContain('[MIT License](LICENSE)');
+    expect(page).toContain('Version 1.0.0 was released into the public domain');
+    expect(page).toContain('(LICENSE-CC0-1.0.0.txt)');
+    const listen = listenPage(lib) as string;
+    expect(listen).toContain('<a href="LICENSE">MIT License</a>');
+    expect(listen).not.toMatch(/CC0|public domain/i);
+    const texts = new URL('../../tools/voice/phonics-library/', import.meta.url);
+    expect(readFileSync(new URL('LICENSE-MIT.txt', texts), 'utf8')).toMatch(/^MIT License\n\nCopyright \(c\) 2026 /);
+    expect(readFileSync(new URL('LICENSE-CC0-1.0.0.txt', texts), 'utf8')).toContain('CC0 1.0 Universal');
   });
 });
