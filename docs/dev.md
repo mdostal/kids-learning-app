@@ -28,6 +28,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Tap everything fast, many times, and list what did not come back to its size or place (`tools/motion`) | `npm run motion:sweep -- --build` |
 | Measure every screen for things off-centre, cut off, overlapping or under the top bar (`tools/layout`) | `npm run layout:sweep -- --build` |
 | Made-up children guess their way through every game; fails on a failure that is not on the known list (`tools/guess`) | `npm run guess:sweep` |
+| Press everything quick and held (a finger stays down a moment) and fail on a thing that ends differently and is not on the known list (`tools/hold`) | `npm run hold:sweep -- --build` |
 | Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
 | Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
 | Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
@@ -219,6 +220,75 @@ Their failures go in the same known list. Without `--browser` the list's `wait` 
 **How long it takes.** A full browser run takes about 28 minutes at two pages on a busy dragon (measured 2026-12-26, three runs of all 118 games: 28.8, 28.4 and 27.6 minutes, about 14 seconds a game for one waiting child and four early taps). That is under an hour, so nothing is sampled: every game is played at its first and top level. Two full runs gave the same 204 browser lines. Keep it at two pages on a shared machine (`--pages`); `--only` with a handful of games takes a minute or two. Today's list: 38 games point at the answer while she waits, no early tap is let through with the sound on, and with the sound off every early tap is (166 lines, at every level that asks something), because the listening wait only holds taps while a voice is heard.
 
 **One game is opened another way.** The season tree has no sign in any world: it starts from the tree on the home map, so `__klaOpenGame` cannot open it. The browser part starts it the way the home map does (`HOME_GAMES` in `tools/guess/browser.mjs`); a new game that starts from the home map goes in that table.
+
+## The held-press sweep (a finger stays down a moment)
+
+A finger stays on the glass for 50 to 200 ms. A test's tap sends the press and the lift at once, inside one frame, so no test and no other sweep can see a thing that opens when the finger goes down and is closed, or answered, when the same finger lifts. The name card in a room did that in 1.1.2: his daughter could not open a game again from where the guide stood (backlog t-102). This is the tool that finds such places and keeps finding them (2026-12-26, backlog t-105). It has two parts: a code check that is complete and takes seconds, and a browser sweep that takes hours and is run by group.
+
+### The code check: every lift handler (`tools/hold/lifts.json`)
+
+`tools/hold/lifts.json` lists every place in `src` where code listens for a lift: `pointerup`, `pointerupoutside`, `gameobjectup`, `touchend` and `mouseup`, by name or by Phaser's constants, on a scene's input, on a thing or on the page. Each line has a kind and a reason written by reading the handler:
+
+| Kind | What the handler does |
+| --- | --- |
+| `paired` | The lift counts only for a press that began on the same thing. The code checks it: a note of what was pressed (`CardPress` in `src/scenes/askCard.ts`), or a lift within 12 px of where the finger went down (the reason says which). |
+| `drag-end` | Ends a carry or a slide that a press on a thing began; with none begun it does nothing. |
+| `stroke-end` | Ends a line being drawn; with none begun it does nothing. |
+| `scroll-end` | Ends a scroll, or the guide following a held finger. |
+| `swallow` | Only stops the lift from going further (a page over the game, a shield over a how-to); nothing acts on it. |
+| `any-lift` | Any lift over the thing acts, wherever the press began. Each names a triage entry. This is the kind that can be a fault. |
+
+`tests/unit/holdSweep.test.ts` reads `src` with the TypeScript parser (`tools/hold/lifts.mjs`) and holds the list to it. It fails when `src` has a lift handler the list does not hold, when the list holds one that is gone, when a line has no kind or no reason, and when an `any-lift` line names no triage entry. It also fails when there are more `any-lift` lines than today (32): that number only goes down.
+
+**When the test fails after your change.** A handler is named by its file, the function it is in (`in`), what it listens on (`on`), the event, and its number among those that share all four (`n`), so moving lines changes nothing. A new handler, or a renamed function, needs its line: the failure message names it the way the list does (`file#in#on.event#n`) with the line it is on today. Read the handler and give it its kind and a reason. **A new handler must not be `any-lift`** (docs/decisions.md, 2026-12-26): make the lift count only for a press that began on the same thing, as `CardPress` does. A handler you removed: take its line out.
+
+**What the check cannot see.** It says how a handler treats a lift; it does not say what is under a finger when a thing goes away. A button that acts when the finger goes down and takes its screen away leaves the lift to whatever is underneath; the browser sweep finds those.
+
+### The browser sweep (`npm run hold:sweep`)
+
+```sh
+export TMPDIR=/pantheon/scratch/tmp PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright
+npm run hold:sweep -- --build --screens place --games none      # build, then the rooms (run it by group; `--list` names the screens and games)
+npm run hold:sweep -- --screens none --games count-tap,memory   # only some games, by kind
+npm run hold:sweep -- --screens place:writing --only activity-  # only things whose name holds a word; `--things` prints the names
+npm run hold:sweep -- --desktop --screens book                  # the screens with a mouse (down, wait, up) in a 1413x893 window
+npm run hold:sweep -- --dist <old build> --out <dir>            # another build, e.g. one made before a fix
+npm run hold:sweep -- --from <dir>,<dir>,<dir>                  # no browser: judge the reports of earlier runs together
+npm run hold:sweep -- --from <dir>,<dir> --write-known          # write what those runs found to tools/hold/known.json
+```
+
+It writes `report.json` and a side-by-side picture of where each side of a difference ended to `/pantheon/scratch/kids-learning-app/hold-sweep/<date-time>/` (`--out` to change). `--help` lists the rest: `--no-long`, `--max`, `--url` (a deployed site, screens only; `VERCEL_AUTOMATION_BYPASS_SECRET` is sent for a preview), `--workers` (default 2; keep it at 2 on a shared machine), `--slow`, `--port` (default 4397), `--verbose`.
+
+**The tries.** For each thing, each try starts from a fresh open (a visit with nothing saved, the screen reached again, or the game opened again):
+
+| Try | What it does | Compared with |
+| --- | --- | --- |
+| quick | Press and lift at once, as the tests do. | |
+| held | Press, 150 ms, lift, as two separate touch events. | quick |
+| again | Only where the quick try opened something that has a marker, and did not leave the place: put it away the way a child would (Not now on a card, else the close button of what is on top), then press the same thing held, on the same visit. This is the try that shows the name card's fault: the guide then stands at the sign and the card opens under the finger. | quick |
+| long | Press, 400 ms, lift. On the screens only. | held |
+
+**What "the same" means** (`tools/hold/compare.mjs`). It reads where the game is 1 s and 3 s after the lift and compares kinds, not values, because there is no seed and two opens of a game can deal another round: the place (`data-scene`) and the running scenes, whether a game is playing, whether it ended, whether a round was judged (the game's sitting book, `src/core/sitting.ts`, has a round more, an answer in the round or a wrong try more; right and wrong are the same kind), and which cards, sheets, panels and pages are open (the markers the tap sweep calls modal). A scroll offset (`camX`, `camY`, `scroll`, `playTrayScroll`) is the same when it ends within 2 px of the other, or went the same distance from where it was before the press: two fresh opens of a room do not rest the camera on the same pixel. The "again" try starts where the quick one left the guide, so its scroll is not compared; everything else is. When the press sent the guide walking, the clock starts when the guide stands still, since what a sign does comes when it arrives.
+
+**A difference is made again before it is believed.** Both tries are made a second time, each from a fresh open. If the same kind of press then ends another way than it did the first time, the thing is listed as COULD NOT COMPARE with what differed, and is not a difference. Things that deal by chance end up there; read the list at the end of a run.
+
+**What it presses.** On the screens: everything the tap sweep's probe lists (`tools/taps/probe.mjs`) and every visible DOM button, on every screen of `tools/taps/screens.mjs` except the per-game start screens. The home map is pressed over its stops, each thing once. Skipped for the tap sweep's reasons (dev tools, whole-screen catchers, things under a page overlay). In a game (opened over the home map with `__klaOpenGame`, the listening wait off, as the motion sweep opens it; `tools/motion/games.mjs`): the first and the last of each kind of thing. Things are one kind when they are in one scene, of one type and size, and their names or pictures differ only in the last part, so twelve letter tiles are one kind. The summary says how many kinds were sampled; `report.json` (`results[].sampled`) names them. A game whose sitting book cannot be read is NOT RUN, with the reason. No 400 ms pass in games, and no games with `--desktop` or `--url`.
+
+**The known list** (`tools/hold/known.json`): one line per difference (`where`, `thing`, `try`, `view`: touch or mouse), with what was found when the line was written (`found` is for the reader; it is not compared) and a verdict:
+
+| Verdict | Means | Needs |
+| --- | --- | --- |
+| `fault` | A child meets it. | `triage`: the entry that will fix it. |
+| `drag` | A held press on it is the start of a carry or a stroke, as meant. | |
+| `harmless` | It differs and no child loses anything by it. | `reason`: why, in words a reader can check. |
+
+The sweep exits 0 only when what it finds is exactly the list. A difference not on it prints `NEW` and exits 1: look at the picture, then fix the thing, or give the line a verdict. A listed line that ends the same now prints `GONE` and exits 1 too: **take the line off the list in the same pull request**. A run of some screens or games judges only the lines of what it ran (`--only` and `--max`: only the things pressed). `--write-known` rewrites the lines of what was run, keeps a verdict already given, and leaves a new line's verdict empty, which the unit test and the next run refuse until you fill it in.
+
+**A fix found this way.** If the handler is `any-lift`, make it `paired` with the rule of `CardPress` (the press notes the thing; the lift acts only when the note is that thing), change its line in `lifts.json`, and add a browser test that presses with `holdDesign` (`tests/e2e/helpers.ts`), as `tests/e2e/writing.spec.ts` does for the name card. A test that taps with `tapDesign` cannot fail on these.
+
+**How long it takes.** @@TIMING@@
+
+**Proved on the real fault.** Against a build of 1.1.2 (`--dist`, main `e5bc1f93`) the sweep reports the writing room's first game sign on the "again" try ("gameCard is writing/warm-up-lines after the quick press, closed after the held one made again") and exits 1; against a build with the fix the same run finds nothing.
 
 ## Layout
 

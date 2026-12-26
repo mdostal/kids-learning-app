@@ -36,6 +36,7 @@
     "motion:sweep": "node tools/motion/sweep.mjs",
     "guess:sweep": "node tools/guess/sweep.mjs",
     "howto:sweep": "node tools/howto/sweep.mjs",
+    "hold:sweep": "node tools/hold/sweep.mjs",
     "story:capture": "node tools/story/capture.mjs",
     "story:then": "node tools/story/then-and-now.mjs",
     "story:add": "node tools/story/add-pictures.mjs",
