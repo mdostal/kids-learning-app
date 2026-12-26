@@ -20,8 +20,10 @@ Cloud Meadow; it is one more studio in the Icebox suite (PANT-2830).
   The free table is saved per child (bounded, validated, reset with progress).
 * Placing a piece turns it to join its neighbours, and turns a loose neighbour (one that
   joins nothing) to join it, so a row tapped from the table's edge lies as a line and a
-  three-year-old seldom has to rotate. A piece that already joins something, and a
-  lesson's piece, is never turned by the game. The piece just laid shows a round-arrow
+  three-year-old seldom has to rotate. A real join counts before any number of loose
+  neighbours, so a piece laid at the end of a line carries the line on. A piece that
+  already joins something, a lesson's piece, and a piece she turned by hand, is never
+  turned by the game. The piece just laid shows a round-arrow
   turn mark on its corner for four seconds; a tap on it while the mark shows turns it.
   Tapping a placed piece with the same piece in hand still turns it. A second tap on
   the square just laid, within 0.6 s, does nothing (a double tap). A wrong piece in a
@@ -30,15 +32,21 @@ Cloud Meadow; it is one more studio in the Icebox suite (PANT-2830).
   sentence: rubbing out and flipping a switch never speak, and the lines of the teddy,
   the engine, "the train stopped", "lay some track first" and the broom are each said
   once in an opening of the table, never over a line that is being said. After a
-  finished lesson the table stays locked until the celebration line has ended.
+  finished lesson the table stays locked until the celebration line has ended, for
+  three seconds at least and ten at most.
 * The top bar, left to right: Back, Again (says the instruction again: the piece the
   lesson wants, a speaker in free play), Build or Lessons (a piece of track leads to the
   free table, a clipboard to the lessons), Help, Go, Friend, Clear. Each has a short
   word under its picture for grown-ups; nothing depends on reading it. After Clear the
-  same button is Undo for eight seconds and brings the table back exactly.
+  same button is Undo for eight seconds and brings the old table back. Laying, turning
+  or rubbing out in that time keeps the offer; a piece laid since then stays only where
+  the old table had an empty square.
 * Controls are at least 88 CSS pixels. On a tablet the free table fits above the rack:
-  squares are 102 by 100 px at 1180 by 820 and 92 by 90 px at 1024 by 768. A phone in
-  landscape is not laid out for yet (the table spills under the rack there, as before).
+  squares are 105 by 102 px at 1180 by 820 and 95 by 92 px at 1024 by 768 (the rack's
+  pieces are capped at 88 px to give them the room). On screens between 600 and about
+  750 px high the squares are under 88 px (62 by 59 px at 960 by 600, all 40 reachable)
+  until the redo lays the table out again. A phone in landscape is not laid out for yet
+  (the table spills under the rack there, as before).
   The `?` button replays the cue and animates the right piece to its gap, and Calm Mode
   or reduced motion jumps the train instead of sliding it.
 * Flat canvas tiles and the existing emoji picture style (the Picnic Glade pattern). No

@@ -48,7 +48,11 @@
  * rack of two rows leave no room at all and the table would shrink to nothing, so a phone keeps
  * the old spill until the table is laid out again for it.
  */
-@media (min-height: 600px) { .train .stage { min-width: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } }
+@media (min-height: 600px) {
+  .train .stage { min-width: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  /* The rack's pieces are 88 px here, not the 100 px their pictures make them: the room goes to the table's squares. */
+  .train .train-rack button { flex-basis: 88px; height: 88px; }
+}
 .train .track {
   position: relative;
   display: grid;

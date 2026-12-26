@@ -150,7 +150,10 @@ test('the free table: every square can be reached, a row of track carries the tr
     const r = (await cell(col, row).boundingBox())!;
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
   };
-  /** Sweep the table, and wait out the moment in which a second tap on the broom is ignored. */
+  /**
+   * Sweep the table, and wait out the moment in which a second tap on the broom is ignored. For 8 s
+   * after a sweep the button is Undo, whatever is laid meanwhile: the tap waits until it is Clear again.
+   */
   const sweep = async () => {
     await button('Clear').tap();
     await expect.poll(pieces).toEqual([]);
@@ -162,8 +165,10 @@ test('the free table: every square can be reached, a row of track carries the tr
   await heard('Build your own railway');
   await expect(button('straight')).toHaveAttribute('aria-pressed', 'true');
 
-  for (const size of [{ width: 1180, height: 820 }, { width: 1024, height: 768 }]) {
-    await page.setViewportSize(size);
+  // On a short tablet (600 to about 750 px high) the squares are under 88 px until the redo lays the
+  // table out again (docs/decisions.md): there every square must still be reached, and not shrink further.
+  for (const size of [{ width: 1180, height: 820, least: 88 }, { width: 1024, height: 768, least: 88 }, { width: 960, height: 600, least: 59 }]) {
+    await page.setViewportSize({ width: size.width, height: size.height });
     const squares = await table.evaluate(el => {
       const rack = el.querySelector('.train-rack')!.getBoundingClientRect();
       return [...el.querySelectorAll('button.cell')].map(b => {
@@ -176,7 +181,9 @@ test('the free table: every square can be reached, a row of track carries the tr
     expect(squares.filter(c => !c.reached || !c.aboveRack), `squares under the rack or out of reach at ${size.width} by ${size.height}`).toEqual([]);
     const smallest = Math.min(...squares.map(c => Math.min(c.w, c.h)));
     console.log(`train table at ${size.width} by ${size.height}: squares ${squares[0].w.toFixed(1)} by ${squares[0].h.toFixed(1)} CSS px`);
-    expect(smallest).toBeGreaterThanOrEqual(88);
+    expect(smallest).toBeGreaterThanOrEqual(size.least);
+    // The rack's pieces are capped at 88 px, so the squares get the room.
+    expect(await table.locator('.train-rack button').evaluateAll(bs => bs.map(b => b.getBoundingClientRect().height))).toEqual(Array(8).fill(88));
     // A real tap at the middle of each of the forty squares lays a piece on that square.
     // The first tap needs no piece chosen: the straight piece is in hand.
     for (let row = 1; row <= 5; row++) {
@@ -254,11 +261,15 @@ test('the free table: every square can be reached, a row of track carries the tr
   await expect(cell(7, 1)).toHaveAttribute('aria-label', 'straight 7 1');
   await expect(cell(7, 1)).toHaveAttribute('data-rot', '0');
 
-  // Clear can be taken back.
+  // Clear can be taken back, and a tap on the clean table (the likeliest next move) does not end the offer:
+  // the piece it laid where the curve was makes way for the curve.
   const before = await pieces();
+  expect(before).toContain('curve 2 2');
   await button('Clear').tap();
   await expect.poll(pieces).toEqual([]);
   await page.waitForTimeout(700);
+  await cell(2, 2).tap();
+  await expect.poll(pieces).toEqual(['straight 2 2']);
   await button('Undo').tap();
   await expect.poll(pieces).toEqual(before);
   await expect(button('Clear')).toBeVisible();
