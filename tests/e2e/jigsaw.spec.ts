@@ -1004,8 +1004,9 @@ test.describe('the picture button is free while the guide talks', () => {
 });
 
 test.describe('the jigsaw when the GPU goes away', () => {
-  // Losing the context on purpose makes the browser say so; that is this test's doing, not a fault.
-  test.use({ gpuFaultsOk: /context[ _]lost|CONTEXT_LOST/i });
+  // Losing the context on purpose makes the browser and Phaser say so, when it goes and when it is
+  // back ("WebGL Context restored. Renderer running again."); that is this test's doing, not a fault.
+  test.use({ gpuFaultsOk: /context[ _](lost|restored)|CONTEXT_LOST/i });
   test.setTimeout(waitFor(240_000));
 
   test('a lost and restored GPU context keeps the finished picture; a puzzle opened while it is lost ends as a game that cannot load', async ({ page }, info) => {
