@@ -1,0 +1,188 @@
+/*
+ * The guess sweep, browser part (docs/dev.md "The guess sweep"). tools/guess/sweep.mjs runs it with --browser.
+ *
+ * Two made-up children the rules alone cannot play, because what they meet is the panel's timing:
+ *
+ *   the child who waits   opens a game at its first level with the sound on and does nothing for 15
+ *                         seconds. It fails when anything points at the answer meanwhile (the quiet
+ *                         ring, `data-guide-ring` on #game). Check `wait`.
+ *   the child who taps    opens a game and taps the answer one second later, while the guide would
+ *   early                 still be asking. At the first and the top level, with the sound on (check
+ *                         `early-on`) and off (check `early-off`). It fails when the tap is judged:
+ *                         it was not held by the listening wait (src/core/listen.ts) and the game
+ *                         answered it (the hint, the answer's place, the round or the end changed).
+ *
+ * The game is opened by the hooks the tap and motion sweeps use (src/main.ts: __klaGames, __klaOpenGame),
+ * the level is set in the child's own record, and the sound is turned on and off with the game's own
+ * sound switch (SoundGate.setMuted). Nothing is read but the #game data-* markers.
+ */
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { build, CANVAS_ARGS, KID_HOST, kidHostArgs, makeHelpers, serveDist, sleep, slowFactor } from '../taps/harness.mjs';
+import { installTapProbe } from '../taps/probe.mjs';
+
+/** How long the waiting child waits, in ms. */
+export const WAIT_MS = 15_000;
+/** How long after a game opens the early child taps, in ms. */
+export const EARLY_MS = 1000;
+const VIEW = { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true };
+/** Things on the game's bar: they leave the game, restart it or say it again, and are never an answer. */
+const BAR = /^(activity-|mode-|level-|listen-shield|help|say-again)/;
+
+/**
+ * @param {object} o
+ * @param {string} o.root        the repository
+ * @param {{kind: string, levels: number}[]} o.games  the games to play, in order
+ * @param {Map<string, string>} o.exempt  "game L1" to free or shown (tools/guess/exempt.json)
+ * @param {number} o.port        port for the built-in server
+ * @param {number} [o.workers]   pages working at once (default 2)
+ * @param {string} [o.dist]      the build to serve (default dist/)
+ * @param {boolean} [o.build]    run `npm run build` first
+ * @param {number} [o.slow]      stretch the waits that are not part of a check
+ * @param {(line: string) => void} [o.log]
+ * @returns {Promise<{rows: object[], failures: object[], problems: string[], ms: number, workers: number}>}
+ */
+export async function runBrowser(o) {
+  const started = Date.now();
+  const log = o.log ?? (() => undefined);
+  const workers = Math.max(1, o.workers ?? 2);
+  const slow = await slowFactor(o.slow ?? 0);
+  if (o.build) await build(o.root);
+  const dist = resolve(o.dist ?? join(o.root, 'dist'));
+  if (!existsSync(join(dist, 'index.html'))) throw new Error(`No build at ${dist}: run \`npm run build\` first, or pass --build.`);
+  const server = await serveDist(dist, o.port);
+  const baseUrl = `http://${KID_HOST}:${o.port}/`;
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch({ headless: true, args: [...CANVAS_ARGS, '--mute-audio', '--autoplay-policy=no-user-gesture-required', ...kidHostArgs(o.port)] });
+  const rows = [];
+  const problems = [];
+  try {
+    /** A fresh visit: nothing saved, a game's first-time "how to play" card kept away (it takes every tap). */
+    const freshPage = async () => {
+      const context = await browser.newContext({ ...VIEW, isMobile: false, serviceWorkers: 'block' });
+      await context.addInitScript(installTapProbe, {});
+      await context.addInitScript(() => {
+        window.__klaTestTutorials = 'off';
+      });
+      const page = await context.newPage();
+      const h = makeHelpers(page, { baseUrl, view: VIEW, slow });
+      await h.load('');
+      // The first tap of a visit turns the sound on, as a child's does.
+      await h.unlock();
+      return { context, page, h };
+    };
+    const first = await freshPage();
+    const spots = new Map();
+    for (const g of await first.page.evaluate(() => window.__klaGames())) if (!spots.has(g.kind)) spots.set(g.kind, g);
+    const queue = [...o.games];
+    let done = 0;
+
+    /** Open a game at a level (0-based) with the sound on or off; true once the panel shows it. */
+    const open = async (v, spot, level, sound) => {
+      const ok = await v.page.evaluate(
+        ([w, a, k, l, on]) => {
+          const svc = window.__klaGame.registry.get('services');
+          svc.sound.setMuted(!on);
+          if (on) svc.sound.unlock();
+          svc.progress.setLevel(w, a, k, l);
+          return window.__klaOpenGame(w, a);
+        },
+        [spot.worldId, spot.activityId, spot.kind, level, sound],
+      );
+      if (!ok) return false;
+      return (await v.h.waitData('activity', (x) => x === `${spot.kind}:play`, 20_000)) !== null;
+    };
+    const marks = (v) =>
+      v.page.evaluate(() => {
+        const d = document.getElementById('game')?.dataset ?? {};
+        return { listen: d.listen ?? '', held: Number(d.heldTaps ?? 0), hint: d.hint ?? '', target: d.target ?? '', round: d.round ?? '', ring: d.guideRing ?? '', activity: d.activity ?? '', level: d.level ?? '' };
+      });
+
+    /** The child who waits. */
+    const waits = async (v, spot) => {
+      if (!(await open(v, spot, 0, true))) return { error: 'the game did not open' };
+      const began = Date.now();
+      let heldMs = 0;
+      let ring = null;
+      while (Date.now() - began < WAIT_MS) {
+        const m = await marks(v);
+        if (m.listen === 'hold') heldMs = Date.now() - began;
+        if (m.ring && !ring) ring = { at: m.ring, afterMs: Date.now() - began };
+        if (m.activity !== `${spot.kind}:play`) return { error: `the game left by itself (${m.activity})` };
+        await sleep(250);
+      }
+      return { heldMs, ring };
+    };
+
+    /** Where to tap: the answer the game marks, or else the first thing in the game that takes a tap. */
+    const answerAt = async (v) => {
+      const m = await marks(v);
+      const box = await v.h.canvasBox();
+      if (m.target) {
+        const [x, y] = m.target.split(',').map(Number);
+        return { x: box.x + (x / 1180) * box.width, y: box.y + (y / 820) * box.height, what: 'the answer' };
+      }
+      const listing = await v.page.evaluate(() => window.__tapProbe.list()).catch(() => null);
+      const t = (listing?.targets ?? []).find((x) => x.scene === 'activity' && !x.catchAll && !BAR.test(x.name ?? ''));
+      if (!t) return null;
+      const at = await v.page.evaluate((id) => window.__tapProbe.whereIs(id), t.id).catch(() => null);
+      return at ? { x: at.x, y: at.y, what: t.name || t.texture || 'a thing in the game' } : null;
+    };
+
+    /** The child who taps early. */
+    const early = async (v, spot, level, sound) => {
+      if (!(await open(v, spot, level, sound))) return { error: 'the game did not open' };
+      const opened = Date.now();
+      const at = await answerAt(v);
+      if (!at) return { verdict: 'nothing to tap' };
+      await sleep(Math.max(0, EARLY_MS - (Date.now() - opened)));
+      const before = await marks(v);
+      await v.h.tapPage(at.x, at.y);
+      await sleep(700);
+      const after = await marks(v);
+      const changed = ['hint', 'target', 'round', 'activity'].filter((k) => before[k] !== after[k]);
+      const held = after.held > before.held;
+      return { tapped: at.what, afterMs: Date.now() - opened - 700, listen: before.listen, held, changed, verdict: held ? 'held' : changed.length ? 'judged' : 'taken' };
+    };
+
+    const play = async (v, game) => {
+      const spot = spots.get(game.kind);
+      const row = { game: game.kind, levels: game.levels, ms: 0, early: [] };
+      const began = Date.now();
+      if (!spot) row.error = 'no sign on the map opens this game';
+      else {
+        if (o.exempt.get(`${game.kind} L1`) === 'shown') row.wait = { skipped: 'shown from the start' };
+        else row.wait = await waits(v, spot);
+        for (const level of game.levels > 1 ? [0, game.levels - 1] : [0])
+          for (const sound of [true, false]) row.early.push({ level: level + 1, sound: sound ? 'on' : 'off', ...(await early(v, spot, level, sound)) });
+      }
+      row.ms = Date.now() - began;
+      return row;
+    };
+
+    const work = async (v) => {
+      for (let game = queue.shift(); game; game = queue.shift()) {
+        const row = await play(v, game).catch((e) => ({ game: game.kind, levels: game.levels, early: [], error: String(e?.message ?? e).split('\n')[0] }));
+        rows.push(row);
+        log(`  ${String(++done).padStart(3)}/${o.games.length} ${game.kind} ${Math.round((row.ms ?? 0) / 1000)} s${row.error ? ' ERROR ' + row.error : ''}`);
+      }
+    };
+    const pages = [first];
+    while (pages.length < Math.min(workers, queue.length)) pages.push(await freshPage());
+    await Promise.all(pages.map(work));
+  } finally {
+    await browser.close().catch(() => undefined);
+    await new Promise((ok) => server.close(ok));
+  }
+
+  const order = new Map(o.games.map((g, i) => [g.kind, i]));
+  rows.sort((a, b) => order.get(a.game) - order.get(b.game));
+  const failures = [];
+  for (const r of rows) {
+    const errors = [r.error, r.wait?.error, ...r.early.map((e) => e.error)].filter(Boolean);
+    if (errors.length) problems.push(`${r.game}: ${[...new Set(errors)].join('; ')}`);
+    if (r.wait?.ring) failures.push({ game: r.game, level: 'L1', check: 'wait', found: `a ring at ${r.wait.ring.at} after ${(r.wait.ring.afterMs / 1000).toFixed(1)} s` });
+    for (const e of r.early) if (e.verdict === 'judged') failures.push({ game: r.game, level: `L${e.level}`, check: `early-${e.sound}`, found: `tapped ${e.tapped} with taps ${e.listen === 'hold' ? 'held' : 'open'}; changed: ${e.changed.join(', ')}` });
+  }
+  return { rows, failures, problems, ms: Date.now() - started, workers };
+}

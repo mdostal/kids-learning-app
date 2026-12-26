@@ -1,0 +1,145 @@
+{
+  "about": "Which games teach before they ask (docs/dev.md \"The guess sweep\", check e). cards: card name to the games that have that teaching card today; none is built yet, so every game that asks a question fails check e until its story adds it here. showAgain: games that show the thing again instead of a card. planned: the card each game is to get (games deep dive, design discussion section 4); the sweep does not count it.",
+  "cards": {},
+  "showAgain": {
+    "strokes": [
+      "warm-up-lines",
+      "trace-shapes",
+      "print-upper-lines",
+      "print-upper-slants",
+      "print-upper-curves",
+      "trace-numbers",
+      "print-lower-c",
+      "print-lower-down",
+      "print-lower-humps",
+      "print-lower-rest",
+      "letter-partners",
+      "free-letters",
+      "cursive-warm-up",
+      "cursive-lower-1",
+      "cursive-lower-2",
+      "cursive-upper",
+      "cursive-joins",
+      "write-words",
+      "my-name",
+      "greeting-card"
+    ],
+    "pairs": [
+      "memory",
+      "sight-memory"
+    ],
+    "ways and pieces": [
+      "maze",
+      "calm-maze",
+      "treasure-map",
+      "jigsaw"
+    ],
+    "tunes and beats": [
+      "xylophone",
+      "rhythm",
+      "spin-blocks",
+      "big-blocks"
+    ]
+  },
+  "planned": {
+    "comparing": [
+      "more-or-less",
+      "hungry-fish",
+      "measure",
+      "balance",
+      "snow-friend",
+      "shell-sort"
+    ],
+    "counting": [
+      "count",
+      "count-tap",
+      "match-amount",
+      "quick-look",
+      "ten-frame",
+      "firefly-numbers",
+      "tide-pool-count",
+      "corn-for-each",
+      "harvest",
+      "presents",
+      "gelt-hunt",
+      "ornament-hunt",
+      "wreath-walk",
+      "menorah",
+      "kinara",
+      "latkes"
+    ],
+    "adding and taking away": [
+      "hop-in",
+      "fly-away",
+      "make-ten",
+      "number-line",
+      "coins",
+      "shop-change"
+    ],
+    "order and what comes next": [
+      "order-numbers",
+      "missing-number",
+      "skip-count",
+      "pattern",
+      "patterns",
+      "pattern-quilt",
+      "abc-train",
+      "dot-to-dot"
+    ],
+    "sorting by a rule": [
+      "leaf-sort",
+      "season-sort",
+      "shape-sort",
+      "harvest-walk",
+      "color-hunt",
+      "scavenger-list",
+      "season-tree"
+    ],
+    "sounds in words": [
+      "first-sound",
+      "first-sound-hunt",
+      "letter-leaves",
+      "rhyme-time",
+      "rhyme-basket",
+      "syllable-clap",
+      "blend-it",
+      "sound-match",
+      "slide-sled"
+    ],
+    "building a word": [
+      "spelling-bee",
+      "missing-letter",
+      "word-family",
+      "holiday-words",
+      "compound-words",
+      "sentence-builder",
+      "picture-word",
+      "letter-tiles"
+    ],
+    "letters and sounds": [
+      "sound-bench",
+      "sound-bee",
+      "letter-sounds",
+      "find-letter",
+      "letter-pairs",
+      "letter-wheel",
+      "letter-dice",
+      "dreidel",
+      "dreidel-letters"
+    ],
+    "names": [
+      "shape-hunt",
+      "shape-walk",
+      "color-hunt",
+      "build-house",
+      "kwanzaa-table",
+      "sight-pop",
+      "look-find",
+      "hanukkah-window",
+      "gingerbread",
+      "trim-tree",
+      "decorate",
+      "my-room"
+    ]
+  }
+}
