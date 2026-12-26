@@ -73,7 +73,7 @@ stories:
   title: Rules for laying, turning, rubbing out and undo
   complexity: high
   depends_on: []
-  status: pending
+  status: merged into feat/train-table-floor (pull request 369), reviewed twice and fixed; rulings R19 to R23
 - id: tt-04-rules-for-the-ride
   title: Rules for the ride
   complexity: high
