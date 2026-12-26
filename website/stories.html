@@ -10,14 +10,14 @@
     <title>Build History &amp; Ariadne UI Cleanup Stories — Ramble Hollow</title>
     <meta
       name="description"
-      content="Six build stories from 18 days of Ramble Hollow: 898 commits, two Ariadne UI complexity &amp; contrast cleanups, 12 plushies across 9 species, Three.js + Phaser 3, and 16 offline voice packs."
+      content="Seven build stories from Ramble Hollow: four weeks from a flat sticker world to a painted village a child tests, two Ariadne UI cleanups, 12 plushies across 9 species, and 16 offline voice packs."
     />
     <link rel="canonical" href="https://ramblehollow.com/stories.html" />
     <meta property="og:site_name" content="Ramble Hollow" />
     <meta property="og:title" content="Build History &amp; Ariadne UI Cleanup Stories — Ramble Hollow" />
     <meta
       property="og:description"
-      content="Six build stories from 18 days of Ramble Hollow: 898 commits, two Ariadne UI complexity &amp; contrast cleanups, 12 plushies across 9 species, Three.js + Phaser 3, and 16 offline voice packs."
+      content="Seven build stories from Ramble Hollow: four weeks from a flat sticker world to a painted village a child tests, two Ariadne UI cleanups, 12 plushies across 9 species, and 16 offline voice packs."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ramblehollow.com/stories.html" />
@@ -25,7 +25,7 @@
     <meta property="og:image:alt" content="The painted snow village of Ramble Hollow with its plushie friends" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Build History &amp; Ariadne UI Cleanup Stories — Ramble Hollow" />
-    <meta name="twitter:description" content="Six build stories from 18 days of Ramble Hollow: 898 commits, two Ariadne UI complexity &amp; contrast cleanups, 12 plushies across 9 species, Three.js + Phaser 3, and 16 offline voice packs." />
+    <meta name="twitter:description" content="Seven build stories from Ramble Hollow: four weeks from a flat sticker world to a painted village a child tests, two Ariadne UI cleanups, 12 plushies across 9 species, and 16 offline voice packs." />
     <meta name="twitter:image" content="https://ramblehollow.com/assets/og-share.jpg" />
     <link rel="icon" href="assets/favicon.ico" />
     <link rel="apple-touch-icon" href="assets/icon-512.png" />
@@ -91,21 +91,194 @@
       <section class="band" aria-labelledby="stories-feed-heading">
         <div class="container">
           <div class="section-header">
-            <span class="eyebrow">6 Field-Reported Stories</span>
+            <span class="eyebrow">7 Field-Reported Stories</span>
             <h2 id="stories-feed-heading">Filter by topic or drag the Before/After slider</h2>
-            <p>Each chapter links to verified commits, pull requests, and real Ariadne screenshots captured during the 18-day build.</p>
+            <p>The first story tells the whole build up to December 25. The six after it each tell one part, with verified commits, pull requests, and real Ariadne screenshots from the first 18 days.</p>
           </div>
 
           <div id="story-filters" class="filter-row" role="group" aria-label="Filter stories by topic">
-            <button type="button" class="chip" data-category="all" aria-pressed="true">All 6 Stories</button>
+            <button type="button" class="chip" data-category="all" aria-pressed="true">All 7 Stories</button>
             <button type="button" class="chip" data-category="ariadne" aria-pressed="false">Ariadne UI Cleanup</button>
             <button type="button" class="chip" data-category="art" aria-pressed="false">3D Plushies &amp; Species</button>
             <button type="button" class="chip" data-category="engineering" aria-pressed="false">Engineering &amp; Privacy</button>
             <button type="button" class="chip" data-category="launch" aria-pressed="false">History &amp; Free Fall OSS</button>
           </div>
-          <p id="story-status" class="sr-only" aria-live="polite">Showing 6 of 6 stories.</p>
+          <p id="story-status" class="sr-only" aria-live="polite">Showing 7 of 7 stories.</p>
 
           <ul id="story-stack" class="story-stack">
+            <!-- STORY 7: THE WHOLE BUILD, TOLD AS ITERATION -->
+            <li id="ship-look-fix" class="story-card" data-categories="launch">
+              <div class="story-meta">
+                <div class="story-meta-left">
+                  <span class="story-badge">Build History · The Whole Story</span>
+                  <span class="story-date">Nov 28 to Dec 25, 2026</span>
+                </div>
+                <button type="button" class="copy-link-btn" data-anchor="ship-look-fix">Copy link</button>
+              </div>
+              <h2>Ship, Look, Fix: Four Weeks From a Flat Sticker World to a Village a Child Tests</h2>
+              <p class="story-lead">
+                The other stories on this page each tell one part of the build. This one tells all of it, and it is not a list of wins. The same thing happened again and again: we shipped something, the founder looked at it or watched a child use it, something was wrong, and we fixed it.
+              </p>
+              <blockquote class="story-quote">
+                "this is NOT the game we want"
+              </blockquote>
+              <ul class="story-kpis">
+                <li>118 games in 10 worlds</li>
+                <li>9 of 12 map joins found damaged</li>
+                <li>56 letter sounds recorded by the founder</li>
+                <li>4 versions in 2 days (1.0.0 to 1.1.1)</li>
+                <li>Answer shows on the 3rd wrong try</li>
+                <li>Both store listings in review on Dec 25</li>
+              </ul>
+
+              <div class="evidence-grid">
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-flat-hub.jpg"
+                    alt="The first flat hub: three arched doors on a snowy hill under a string of lights, with a round green guide that has a sprout on its head"
+                    width="1180"
+                    height="820"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>1 · A flat world of doors (Nov 29)</strong>
+                    The first hub: a door for each world and a sprout-headed guide. The games worked. The founder did not want the look.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-painted-village.jpg"
+                    alt="The first painted village seen from above: snowy cabins, stone trails, wooden signposts with pictures, and a golden guide in a teal scarf"
+                    width="1180"
+                    height="820"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>2 · The painted village (Dec 2)</strong>
+                    The first version of the painted map, from the pull request that brought it in. The guide is still a flat puppet of painted parts.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-3d-proof.jpg"
+                    alt="A test page comparing three guides on the painted map: a flat puppet, a 3D model baked into sprites, and a live 3D model, with speed numbers in a corner box"
+                    width="1180"
+                    height="820"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>3 · The 3D proof (Dec 5)</strong>
+                    A proof page, not the game. Flat puppet, baked 3D and live 3D side by side. Baked 3D won: the live layer was 4 to 5 times slower.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-plush-cast.jpg"
+                    alt="The village with plush toy characters: two golden sprites with glowing antennae and a brown bunny in a teal scarf standing on the snow"
+                    width="1280"
+                    height="889"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>4 · The plush cast (Dec 15)</strong>
+                    The cast as soft 3D plush toys. This is the build of December 15, built again and captured on December 18; the buttons at the bottom belong to the test build.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-world-answers.jpg"
+                    alt="Warm light spills from a cabin door onto the snow as the guide steps out; a small wooden sled sits on the hill to the left"
+                    width="1180"
+                    height="820"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>5 · A world that answers back (Dec 16)</strong>
+                    Light spills out as the guide leaves a cabin. The small sled on the hill is the first one, before its three fixes.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-ui-before.jpg"
+                    alt="The village on December 18 before the interface redo: star and heart counters sit loose over the middle of the map and word labels float beside the houses"
+                    width="1280"
+                    height="889"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>6 · Before the interface redo (Dec 18)</strong>
+                    One of the screens the Ariadne audit judged: counters loose over the middle of the map, labels on the houses.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-ui-after.jpg"
+                    alt="The same village on December 19 after the interface redo: the star count sits on the sticker book button and the middle of the map is clear"
+                    width="1280"
+                    height="889"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>7 · After the interface redo (Dec 19)</strong>
+                    The first slices of the redo in the real game: the star count on its button, a clear middle, a corner for grown-ups.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/history-map-paths.jpg"
+                    alt="The village on December 20 with the founder's own layout: trails where he drew them, a red cocoa kettle on a stump, and a lantern button for today's path in the corner"
+                    width="1280"
+                    height="889"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>8 · The founder's map (Dec 20)</strong>
+                    Trails follow the lines the founder drew in Dev Mode. The lantern in the corner opens today's path.
+                  </figcaption>
+                </figure>
+              </div>
+
+              <details class="story-details">
+                <summary>Read the whole story, step by step (Nov 28 to Dec 25)</summary>
+                <p>
+                  Ramble Hollow is a free learning game for children aged 3 to 7. One founder has been building it with AI agents since November 28, 2026.
+                </p>
+                <p>
+                  <strong>1. A flat world of stickers and doors (Nov 28 to Dec 5).</strong> The first build was a flat hub: a door for each world, and a round guide with a sprout on its head. By December 4 a test walk of the live site opened 105 games on 26 screens, and most of those games had landed on one day, December 3. The games worked. The look did not hold up. On December 12 the founder opened the plain link, still saw the flat hub, and said: "this is NOT the game we want".
+                </p>
+                <p>
+                  <strong>2. A painted village (from Dec 2).</strong> The answer had already been started. A painted winter village, seen from above, arrived as an option on December 3 and became what opens on December 5. Small places stopped being separate screens: their games stand on the map as signs. The painted world went to production on December 12, and the founder looked closely at the map. "these show the lines and blockiness you told me we fixed", he said. Of the 12 joins between the nine launch tiles, 9 were damaged, and the check meant to catch that had passed them. The tiles were repainted across every join. A close-up sheet of the joins is now part of every release.
+                </p>
+                <p>
+                  <strong>3. 3D, the cheap way (Dec 5 to Dec 17).</strong> The guide was a flat puppet with a fake turn. A proof on December 5 compared three ways to do better. In that proof a live 3D layer ran 4 to 5 times slower than sprites, so the characters are modeled in 3D and baked into sprite sheets. On December 15 the cast became soft plush toys (<a href="#plushie-taxonomy">the plush cast story</a> has the cast). The flat look was not thrown away. It moved into its own app, Ramble Hollow Classic, so that children can choose, and on December 12 it left the main app.
+                </p>
+                <p>
+                  <strong>4. A world that answers back (from Dec 8).</strong> A painted village is only a picture until it reacts. First came small things: firs that shake off snow, lanterns that swing, a sled ride, a spin on the ice pond. On December 16 a larger wave followed: a real walk with footprints, moments at the doorways, a cocoa sled, a shop. Then the sled needed three more passes. The riders were a standing picture with the legs cut off, so on December 20 all 12 friends got painted seated art. On December 21 the founder said the sled "bumps up in size a bit too much". It became its own painted prop that grows 1.1 times while riders climb on. On December 22 the ride went from 140 to 429 painting pixels, the whole hill.
+                </p>
+                <p>
+                  <strong>5. Ariadne counts the clutter (from Dec 14).</strong> Ariadne is our audit tool. It found a grown-ups' menu with 168 controls, which became four tabs. On December 18 it redid the top bar, the sticker book and the map as a mockup, and the redo was built in five slices on December 18 and 19. <a href="#ariadne-cleanup">The Ariadne story</a> has the full numbers.
+                </p>
+                <p>
+                  <strong>6. Reading, and a voice problem (Dec 17 to Dec 22).</strong> The Reading Cabin brought phonics on December 17, and a reading path followed on December 19. Phonics needs bare sounds, and a computer voice cannot be relied on to say one. Our placeholder for the sound of B was the line "Buh." A stop sound has to be a short puff with no "uh" after it, or the sounds do not blend into a word. So the founder recorded the sounds himself. His 56 recordings went into the game on December 19, and they are published as an open sound library under CC0.
+                </p>
+                <p>
+                  <strong>7. The stores, at Christmas (Dec 22 to Dec 24).</strong> The Christmas release went to production on December 22, in two cuts on the same day. The app got its permanent id, <code>app.ramblehollow</code>. Then four numbered versions shipped in two days. Version 1.0.0 went to Google Play for review on December 23. Version 1.0.1 fixed one game the same day. Version 1.1.0 keeps a child's progress in the tablet's own backup, with no account, and went to Apple's App Review that day too. Apple sent it back the next morning with four questions about analytics, ads and data. The answer to each was no, and the same build was resubmitted. Version 1.1.1 followed on December 24. One thing did not ship. Eight new studios were closed before 1.1.0, because each was a flat panel where a button did the work for the child. The founder had said of that kind of screen: "it's not intuitive, it's not fun".
+                </p>
+                <p>
+                  <strong>8. What a child changed.</strong> The most useful tester was a child: the founder's daughter. On December 23 she played a tracing warm-up where a ladybug follows the finger. On the harder levels the area that caught a finger was smaller than the ladybug's picture, so a finger on its edge did not move it. Version 1.0.1 fixed that. On December 25 he watched her play again. "the stone keeps increasing in size slowly as she plays", he said. A second tap in the middle of a bounce made the grown size the new size, and about 290 bounces in the game were built the same way. All of them now return to rest, and a sweep taps everything in every game six times fast to prove it. On the old code that sweep found the stone at 1.53 times its size. She also tapped fast until the answer lit up, before the question had been said. Now listening comes first: taps wait while the guide explains, and the answer shows on the third wrong try, not the second. The slide games had a fault of the same kind. In the founder's words: "it just goes slide, slide, slide, slide. Good job, and then it moves on. That is exactly what we do not want." Now every sound is said in full and in order, however fast the finger goes. Two more things came up that day. The Android app still had the first flat guide as its icon, and the founder did not like the opening zoom over the map. The icon is now the brand art. The zoom is switched off.
+                </p>
+                <p>
+                  <strong>9. What is not done.</strong> On December 25 both store listings were still in review. Version 1.1.2, which holds the December 25 fixes, was in testing and not released. The real 3D fly-in over the village does not exist yet. The opening film was a tilt-shift zoom over the flat painting, and until the real one exists the map simply fades in. Next, each of the 118 games gets the look the ladybug got, one by one, and the map grows past the village and the eight tiles around it.
+                </p>
+                <p>
+                  <strong>Takeaway.</strong> Agents made the building fast: 1,677 commits and 317 merged pull requests in four weeks. They did not tell us what was wrong. That came from a person looking at the screen, and most of all from a child who taps faster than any test we had written. Most of these fixes left a test or a check behind, so the same fault cannot come back quietly.
+                </p>
+                <p>
+                  The dated timeline and every picture are in the repo: <a href="https://github.com/mdostal/kids-learning-app/tree/dev/docs/story" target="_blank" rel="noopener noreferrer"><code>docs/story</code></a>.
+                </p>
+              </details>
+            </li>
+
             <!-- STORY 1: ARIADNE UI CLEANUP (FEATURED) -->
             <li id="ariadne-cleanup" class="story-card story-card-featured" data-categories="ariadne engineering">
               <div class="story-meta">

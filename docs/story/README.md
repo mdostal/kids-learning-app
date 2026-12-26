@@ -23,6 +23,7 @@ The founder's words for the arc were "this weird 2D world to an ISO to an ISO wi
 | Ramble Hollow Classic (side) | from Dec 5 | The flat look as its own app, so kids can choose; it left the main app on 12-12. |
 | Interactions: a world you can poke | from Dec 8 | Sled, ice pond, a guide that flies; then a grounded walk, doorway moments, a cocoa sled, a shop. |
 | Ariadne cleans up the UI | from Dec 14 | Audits cut the grown-ups menu and clutter; on 12-18 a mockup redo of the top bar, sticker book, map and place card. |
+| The stores, and a child's play-tests | from Dec 22 | The Christmas release, versions 1.0.0 to 1.1.1 and both store reviews; then the fixes that came from watching a child play. |
 
 ## Where the pictures come from
 
