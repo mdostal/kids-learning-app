@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { holdInput } from '../../src/core/inputHold';
+import { countedHold, holdInput } from '../../src/core/inputHold';
 
 /** A game's input switch and its step event, as holdInput sees them. */
 function fakeGame(down: boolean[]) {
@@ -59,5 +59,49 @@ describe('holdInput: a sheet over the whole game takes the presses', () => {
     expect(g.input.enabled).toBe(false);
     second();
     expect(g.input.enabled).toBe(true);
+  });
+});
+
+describe('countedHold: several sheets over the game at once', () => {
+  function counted() {
+    const log: string[] = [];
+    const hold = countedHold(() => {
+      log.push('hold');
+      return () => log.push('release');
+    });
+    return { log, hold };
+  }
+
+  it('holds from the first sheet to come until the last to go', () => {
+    const { log, hold } = counted();
+    hold('stay', true); // the wait until the tablet is pinned
+    hold('parent', true); // the grown-ups' area opens over it
+    expect(log).toEqual(['hold']);
+    hold('parent', false); // closed without turning the switch off: the wait is still there
+    expect(log).toEqual(['hold']);
+    hold('stay', false);
+    expect(log).toEqual(['hold', 'release']);
+  });
+
+  it('whichever goes first, the other still holds', () => {
+    const { log, hold } = counted();
+    hold('stay', true);
+    hold('parent', true);
+    hold('stay', false); // the switch is turned off inside the grown-ups' area
+    expect(log).toEqual(['hold']);
+    hold('parent', false);
+    expect(log).toEqual(['hold', 'release']);
+  });
+
+  it('a sheet that says it came twice, or went without coming, changes nothing', () => {
+    const { log, hold } = counted();
+    hold('parent', false);
+    expect(log).toEqual([]);
+    hold('parent', true);
+    hold('parent', true);
+    hold('parent', false);
+    expect(log).toEqual(['hold', 'release']);
+    hold('stay', true);
+    expect(log).toEqual(['hold', 'release', 'hold']);
   });
 });

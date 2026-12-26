@@ -38,3 +38,23 @@ export function holdInput(input: HeldInput, steps: Steps, stepEvent: string): ()
     input.enabled = true;
   };
 }
+
+/**
+ * Several sheets can lie over the game at once (the grown-ups' area opens over the wait until the
+ * tablet is pinned). Each says by name when it comes and goes; the game's presses are held from the
+ * first to come until the last to go. `hold` starts one hold and returns its release (`holdInput`).
+ */
+export function countedHold(hold: () => () => void): (name: string, on: boolean) => void {
+  const holders = new Set<string>();
+  let release: (() => void) | null = null;
+  return (name, on) => {
+    if (on) holders.add(name);
+    else holders.delete(name);
+    if (holders.size > 0 && !release) {
+      release = hold();
+    } else if (holders.size === 0 && release) {
+      release();
+      release = null;
+    }
+  };
+}
