@@ -60,7 +60,7 @@ export class StayLock {
     return this._state !== 'none';
   }
 
-  /** The tablet would not pin, or stopped answering: the switch went off by itself and the Lock tab says so. */
+  /** The tablet would not pin when it was last asked. The Lock tab and the cover say so. */
   get failed(): boolean {
     return this._failed;
   }
@@ -75,61 +75,69 @@ export class StayLock {
     return () => this.listeners.delete(fn);
   }
 
-  /** The grown-up turns the switch on: the tablet asks to pin at once. */
+  /**
+   * The grown-up turns the switch on: the tablet asks to pin at once. A tablet that refuses outright
+   * leaves the switch off, with the grown-up there to read why.
+   */
   async turnOn(): Promise<void> {
     if (!this.pinner) return;
-    this._failed = false;
     this.setWanted(true);
     await this.pin();
+    if (this._failed) this.setWanted(false);
   }
 
   /** The grown-up turns it off: the tablet is unpinned, unless whoever manages the tablet holds it. */
   async turnOff(): Promise<void> {
     if (!this.pinner) return;
-    const was = this._state;
+    this._failed = false;
     this.setWanted(false);
-    if (was === 'pinned') {
-      try {
-        await this.pinner.stop();
-      } catch {
-        // Already unpinned by the tablet's own buttons.
-      }
+    try {
+      // Always asked, whatever was last heard: the tablet may have been pinned a moment ago. It only
+      // unpins a screen this app pinned (StayLockPlugin.java).
+      await this.pinner.stop();
+    } catch {
+      // Already unpinned by the tablet's own buttons.
     }
-    await this.refresh();
+    // The tablet takes a moment to say it is unpinned, so it is not asked straight away.
+    if (this._state === 'pinned') {
+      this._state = 'none';
+      this.tell();
+    }
   }
 
-  /** The cover's button: ask the tablet again. */
+  /**
+   * The cover's button: ask the tablet again. A refusal here (the app is not alone on the screen just
+   * now, say) keeps the switch on and the game waiting: the grown-up asked for no play unpinned, and
+   * the cover's "Grown-ups" button is the way to turn it off.
+   */
   async pin(): Promise<void> {
     if (!this.pinner || !this._wanted) return;
+    let failed = false;
     try {
       await this.pinner.start();
     } catch {
-      this.giveUp();
-      return;
+      failed = true;
+    }
+    if (failed !== this._failed) {
+      this._failed = failed;
+      this.tell();
     }
     await this.refresh();
   }
 
-  /** Ask the tablet whether the screen is pinned now. Called when the app comes back and while it waits. */
+  /** Ask the tablet whether the screen is pinned now. Called when the app comes back and while the switch is on. */
   async refresh(): Promise<void> {
     if (!this.pinner) return;
     let next: PinState;
     try {
       next = await this.pinner.state();
     } catch {
-      if (this._wanted) this.giveUp();
-      return;
+      return; // no answer this time: what was last heard stands
     }
     if (next === this._state) return;
     this._state = next;
+    if (next !== 'none') this._failed = false;
     this.tell();
-  }
-
-  /** A tablet that cannot pin must never leave a child looking at a cover that will not go away. */
-  private giveUp(): void {
-    this._failed = true;
-    this._state = 'none';
-    this.setWanted(false);
   }
 
   private setWanted(on: boolean): void {

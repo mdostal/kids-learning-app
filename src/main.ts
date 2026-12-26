@@ -1,5 +1,5 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
-import { holdInput } from './core/inputHold';
+import { countedHold, holdInput } from './core/inputHold';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
@@ -366,18 +366,7 @@ const feedbackDeps = (() => {
  * The sheets that lie over the whole game (the grown-ups' area, the wait until the tablet is pinned)
  * each hold the game's presses (src/core/inputHold.ts); it takes them again when the last one goes.
  */
-const inputHolds = new Set<string>();
-let releaseGameInput: (() => void) | null = null;
-function holdGameInput(name: string, on: boolean): void {
-  if (on) inputHolds.add(name);
-  else inputHolds.delete(name);
-  if (inputHolds.size > 0 && !releaseGameInput) {
-    releaseGameInput = holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP);
-  } else if (inputHolds.size === 0 && releaseGameInput) {
-    releaseGameInput();
-    releaseGameInput = null;
-  }
-}
+const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP));
 
 // Keep the tablet on the game (t-107): the Android app can ask the tablet to pin it to the screen.
 const stay = new StayLock(deviceStore(), nativePinner() ?? testPinner());
@@ -525,6 +514,7 @@ new StayCover(gameHost, {
   stay,
   padlockUrl: HUD_ART_ROOT + HUD_ART[HudTex.GrownUp]!.file,
   openGrownUps: () => parent.open(),
+  ready: () => (gameHost.dataset.scene ?? 'loading') !== 'loading',
   onShowing: (showing) => {
     holdGameInput('stay', showing);
     cover('stay', showing);
@@ -639,12 +629,13 @@ if (import.meta.env.PROD && !isNativeApp()) {
  * the specs set, gone with the page. `answer` is what is tapped on the tablet's own question.
  */
 function testPinner(): ScreenPinner | null {
-  const t = (window as { __klaTestPinner?: { mode: PinState; answer: 'yes' | 'no' } }).__klaTestPinner;
+  const t = navigator.webdriver ? (window as { __klaTestPinner?: { mode: PinState; answer: 'yes' | 'no' } }).__klaTestPinner : undefined;
   if (!t) return null;
   return {
     state: async () => t.mode,
+    // As on a tablet: the question is on screen when this returns, and the answer comes a moment later.
     start: async () => {
-      if (t.answer === 'yes') t.mode = 'pinned';
+      if (t.answer === 'yes') window.setTimeout(() => (t.mode = 'pinned'), 300);
     },
     stop: async () => {
       t.mode = 'none';
