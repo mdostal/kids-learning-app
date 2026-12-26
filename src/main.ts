@@ -24,6 +24,7 @@ import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
+import { findStudio, studioRoom, studioStands } from './core/lantern/studioList';
 import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
 import { FinlandScene } from './scenes/FinlandScene';
@@ -200,7 +201,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
-  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
+  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open, studio: place.studio });
   else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
@@ -454,6 +455,16 @@ const parent = new ParentArea(gameHost, {
       if (nav.openActivity(worldId, activityId)) return;
       if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
     }),
+    // Studios stand only in the painted look's places (src/core/lantern/studioList.ts).
+    ...(look === 'lantern'
+      ? {
+          studio: (studioId: string) => parentJump(() => {
+            const studio = findStudio(studioId);
+            const room = studio && studioStands(studio.id) ? studioRoom(studio) : undefined;
+            if (room) nav.openStudio(room.worldId, room.zoneId, studioId);
+          }),
+        }
+      : {}),
   },
   onClose: ({ reset, changed }) => {
     releaseGameInput?.();

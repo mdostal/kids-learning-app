@@ -208,7 +208,9 @@ html, body {
 #parent .p-jump-place { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
 #parent .p-jump-place[data-open="0"] { background: #f4ebd8; color: #3f4d63; border-style: dashed; }
 #parent .p-jump-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-#parent .p-jump-act { min-height: 48px; font-size: 16px; padding: 0 14px; }
+#parent .p-jump-act, #parent .p-jump-studio { min-height: 48px; font-size: 16px; padding: 0 14px; }
+/* A studio (the train table, the band jam) beside the place's games: the same button, on the place's sign board colour. */
+#parent .p-jump-studio { background: #f3d7a6; }
 
 /* Parent tab navigation (4 tabs, or 5 with Adaptive Learning) & Area Lock controls */
 #parent .p-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
@@ -225,7 +227,7 @@ html, body {
 #parent .p-jump-coming .p-jump-place { margin: 0; min-height: 50px; padding: 6px 14px; font-size: 18px; }
 #parent .p-jump-count { font-size: 14px; font-weight: 700; color: #3f4d63; white-space: nowrap; }
 #parent .p-jump-world .p-jump-acts { margin-top: 10px; padding-top: 8px; border-top: 2px dashed #2b3a55; }
-#parent .p-jump-act[hidden] { display: none; }
+#parent .p-jump-act[hidden], #parent .p-jump-studio[hidden] { display: none; }
 #parent .p-lock-status { display: inline-block; margin: 6px 0 12px; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 16px; background: #ffffff; border: 3px solid #2b3a55; color: #2b3a55; }
 #parent .p-lock-status[data-locked="1"] { background: #0f766e; color: #ffffff; }
 #parent .p-lock-quick { margin-bottom: 12px; }

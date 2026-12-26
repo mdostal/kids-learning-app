@@ -3,7 +3,7 @@ import { paintedPlace } from '../../src/core/lantern/places';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace, walkToZone } from './helpers';
 import { answerCard } from './lantern-helpers';
 
-/** The paper boat on Hop Dock's water (src/scenes/lantern/origamiSign.ts). */
+/** The paper boat on Hop Dock's water (src/scenes/lantern/studioSigns.ts, `origami`). */
 const SIGN = { x: 720, y: 170 };
 
 test.describe('Origami Folding Bench (PANT-2847)', () => {

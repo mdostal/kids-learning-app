@@ -10,8 +10,6 @@ import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
-import { CLAY_HUT_OPEN } from '../../core/lantern/clay';
-import { studioOpen } from '../../core/lantern/studios';
 import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
@@ -24,15 +22,6 @@ import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
 import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSprites';
-import { addBandSign } from './bandSign';
-import { addKitchenSign } from './kitchenSign';
-import { addMailroomSign } from './mailroomSign';
-import { addGreenhouseSign } from './greenhouseSign';
-import { addOrigamiSign } from './origamiSign';
-import { addJewelerSign } from './jewelerSign';
-import { addKiteSign } from './kiteSign';
-import { addToymakerSign } from './toymakerSign';
-import { addTheaterSign } from './theaterSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -51,11 +40,9 @@ import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
-import { openClayHut } from '../../ui/clay';
-import { openTrainTable } from '../../ui/train';
-import { openLanternCraft } from '../../ui/lanternCraft';
-import { openQuiltStudio } from '../../ui/quilt';
-import { addWeatherSign } from './weatherSign';
+import { studiosIn } from '../../core/lantern/studioList';
+import { addStudioSign } from './studioSign';
+import { STUDIO_SIGNS } from './studioSigns';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -66,6 +53,8 @@ const HALO_HOVER = 0.85;
 const HALO_WAY = 0.22;
 /** A walk shorter than this is not worth starting (a finger dragged slowly just ahead of the guide). */
 const SHORT_WALK = 30;
+/** A studio the child was sent straight to opens this long after the place shows: its fade-in is over (a game waits as long). */
+const STUDIO_ARRIVE_MS = 400;
 
 /**
  * A world in the lantern look. A zone with a painted place
@@ -90,6 +79,12 @@ export class LanternWorldScene extends WorldScene {
   private fx: PlaceFx | null = null;
   private sky: SkyBounce | null = null;
   private pendingTufts: [string, Phaser.GameObjects.Image, Hotspot][] = [];
+  /** This look's places put up studio signs, so the map's card may show them (MapScene). */
+  readonly opensStudios = true;
+  /** What each studio's sign in this place does once the walker is there, by the studio's id. */
+  private readonly studioOpeners = new Map<string, () => void>();
+  /** A studio to open as soon as the place shows (the map's card, the grown-ups' Jump list). */
+  private studioOnArrive: string | null = null;
 
   private reducedSkyMotion = false;
 
@@ -97,8 +92,12 @@ export class LanternWorldScene extends WorldScene {
     return super.calm || this.reducedSkyMotion;
   }
 
-  override init(data: { worldId?: string; zone?: number; open?: string }): void {
+  override init(data: { worldId?: string; zone?: number; open?: string; studio?: string }): void {
     super.init(data);
+    // Once only, as the game to open is (WorldScene.init): a restart keeps the scene's data and must not reopen it.
+    this.studioOnArrive = data.studio ?? null;
+    delete data.studio;
+    this.studioOpeners.clear();
     this.place = paintedPlace(this.world.id, this.zone.id, previewPlaceId()) ?? null;
     this.reducedSkyMotion = !!this.place?.tufts && detectDeviceFacts().reducedMotion === true;
     this.tier = currentQualityTier();
@@ -165,21 +164,6 @@ export class LanternWorldScene extends WorldScene {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
       });
     }
-    // The Chime Bridge Pavilion's band jam studio (PANT-2833).
-    if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-    // The Tide Pools beach hut's charm jeweler (PANT-2840).
-    if (studioOpen('jeweler') && place.id === 'tide-pools-hut') addJewelerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-    // The Sprout Patch potting shed's greenhouse and kitchen studios.
-    if (place.id === 'sprout-patch-shed') {
-      addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-      if (studioOpen('kitchen')) addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-    }
-    // The Brookside Pavilion's origami folding bench on Hop Dock (PANT-2847).
-    if (place.id === 'hop-dock') addOrigamiSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-    // The Pine Woods carpenter shed's wooden toymaker bench (PANT-2839).
-    if (studioOpen('toymaker') && place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-    // The Reading Cabin's puppet theater (PANT-2841).
-    if (studioOpen('theater') && place.id === 'reading-cabin') addTheaterSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
@@ -203,211 +187,20 @@ export class LanternWorldScene extends WorldScene {
       this.pendingTufts.push([id, tuft, at]);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
-    // The Paper Porch's Village Post Office mailroom (PANT-2848).
-    if (studioOpen('mailroom') && place.id === 'paper-porch') addMailroomSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-    if (CLAY_HUT_OPEN && place.id === 'picture-pond-clearing') this.addClaySign();
-    if (place.id === 'cloud-meadow-sky') {
-      this.addTrainSign();
-      if (studioOpen('weather')) addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-      // Breeze Ridge's kite workshop (PANT-2846).
-      if (studioOpen('kites')) addKiteSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The place's studios, from the one list of them (src/core/lantern/studioList.ts): each sign goes up
+    // and what it does is kept, so a child sent straight to a studio has it opened the sign's own way.
+    for (const studio of studiosIn(place.id)) {
+      const sign = STUDIO_SIGNS[studio.id];
+      if (sign) this.studioOpeners.set(studio.id, addStudioSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action), studio, sign));
     }
-    if (place.id === 'firefly-glen') this.addLanternCraftSign();
-    if (studioOpen('quilt') && place.id === 'reading-cabin') this.addQuiltSign();
-  }
-
-  /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
-  private addClaySign(): void {
-    const key = 'lantern.clay-sign';
-    const w = 170;
-    const h = 130;
-    if (!this.textures.exists(key)) {
-      const tex = createCanvasTexture(this, key, w, h);
-      if (tex) {
-        const g = tex.getContext();
-        g.fillStyle = '#7a4a2a';
-        g.fillRect(78, 90, 14, 40);
-        g.fillStyle = '#e8b48a';
-        g.strokeStyle = '#8a5a35';
-        g.lineWidth = 6;
-        g.beginPath();
-        g.roundRect(5, 5, w - 10, 92, 22);
-        g.fill();
-        g.stroke();
-        g.font = '58px sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('🏺🔥', w / 2, 54);
-        tex.refresh();
-      }
-    }
-    // On the snowy far bank behind the pond, between the bubble and the lily pad, clear of every game's box.
-    const sign = this.add.image(680, 255, key).setDepth(1).setName('clay-hut');
-    this.addSpot(sign, { x: 680, y: 760 }, () => {
-      // The HUD runs in its own scene; keep its buttons from answering taps through the hut.
-      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
-      const enabled = hud?.enabled ?? false;
-      if (hud) hud.enabled = false;
-      this.svc.sound.play(Tones.tap);
-      this.scene.pause();
-      markState('studio', 'clay');
-      const dismiss = openClayHut(this.svc, () => {
-        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-        markState('studio', 'none');
-        if (hud) hud.enabled = enabled;
-        if (this.scene.isPaused()) this.scene.resume();
+    // Sent here to one studio (the map's card, the grown-ups' Jump list): open it once the place has faded in.
+    const open = this.studioOnArrive ? this.studioOpeners.get(this.studioOnArrive) : undefined;
+    this.studioOnArrive = null;
+    if (open) {
+      this.time.delayedCall(STUDIO_ARRIVE_MS, () => {
+        if (!this.leaving) open();
       });
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-    });
-  }
-
-  /** The Meadow Overlook train table (PANT-2831): a painted sign at the top left opens it over the meadow. */
-  private addTrainSign(): void {
-    const key = 'lantern.train-sign';
-    const w = 170;
-    const h = 130;
-    if (!this.textures.exists(key)) {
-      const tex = createCanvasTexture(this, key, w, h);
-      if (tex) {
-        const g = tex.getContext();
-        g.fillStyle = '#7a4a2a';
-        g.fillRect(78, 90, 14, 40);
-        g.fillStyle = '#e2ab6c';
-        g.strokeStyle = '#8a5a35';
-        g.lineWidth = 6;
-        g.beginPath();
-        g.roundRect(5, 5, w - 10, 92, 22);
-        g.fill();
-        g.stroke();
-        g.font = '58px sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('🚂🛤️', w / 2, 54);
-        tex.refresh();
-      }
     }
-    const sign = this.add.image(200, 230, key).setDepth(1).setName('train-table');
-    this.addSpot(sign, { x: 200, y: 660 }, () => {
-      // The HUD runs in its own scene; keep its buttons from answering taps through the table.
-      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
-      const enabled = hud?.enabled ?? false;
-      if (hud) hud.enabled = false;
-      this.svc.sound.play(Tones.tap);
-      this.scene.pause();
-      markState('studio', 'train');
-      const dismiss = openTrainTable(this.svc, () => {
-        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-        markState('studio', 'none');
-        if (hud) hud.enabled = enabled;
-        if (this.scene.isPaused()) this.scene.resume();
-      });
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-    });
-  }
-
-  /**
-   * The Patchwork Quilt studio (PANT-2837): a little quilt hangs on the Reading Cabin's upper
-   * wall above the right window, the warm cabin's loom corner, clear of every game's box.
-   */
-  private addQuiltSign(): void {
-    const key = 'lantern.quilt-sign';
-    const w = 150;
-    const h = 150;
-    if (!this.textures.exists(key)) {
-      const tex = createCanvasTexture(this, key, w, h);
-      if (tex) {
-        const g = tex.getContext();
-        g.fillStyle = '#6d4426';
-        g.fillRect(10, 6, w - 20, 12);
-        const fabric = ['#e8574c', '#f6cf45', '#4f9be6', '#56b878'];
-        const side = (w - 30) / 4;
-        for (let row = 0; row < 4; row++) {
-          for (let col = 0; col < 4; col++) {
-            g.fillStyle = fabric[(row + col) % 4];
-            g.fillRect(15 + col * side, 20 + row * side, side, side);
-          }
-        }
-        g.strokeStyle = '#fff4dc';
-        g.lineWidth = 3;
-        g.setLineDash([6, 5]);
-        g.strokeRect(19, 24, w - 38, 4 * side - 8);
-        g.setLineDash([]);
-        g.font = '44px sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('🧵', w / 2, 20 + 2 * side);
-        tex.refresh();
-      }
-    }
-    const sign = this.add.image(775, 190, key).setDepth(1).setName('quilt-studio');
-    this.addSpot(sign, { x: 760, y: 700 }, () => {
-      // The HUD runs in its own scene; keep its buttons from answering taps through the studio.
-      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
-      const enabled = hud?.enabled ?? false;
-      if (hud) hud.enabled = false;
-      this.svc.sound.play(Tones.tap);
-      this.scene.pause();
-      markState('studio', 'quilt');
-      const dismiss = openQuiltStudio(this.svc, () => {
-        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-        markState('studio', 'none');
-        if (hud) hud.enabled = enabled;
-        if (this.scene.isPaused()) this.scene.resume();
-      });
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-    });
-  }
-
-  /**
-   * The Lantern Craft workshop (PANT-2836): a painted paper lantern hangs in the glen's empty
-   * upper right, clear of the clipboard, and opens the workshop over the glen.
-   */
-  private addLanternCraftSign(): void {
-    const key = 'lantern.craft-sign';
-    const w = 150;
-    const h = 170;
-    if (!this.textures.exists(key)) {
-      const tex = createCanvasTexture(this, key, w, h);
-      if (tex) {
-        const g = tex.getContext();
-        g.strokeStyle = '#6d4426';
-        g.lineWidth = 6;
-        g.beginPath();
-        g.moveTo(w / 2, 0);
-        g.lineTo(w / 2, 24);
-        g.stroke();
-        g.fillStyle = '#ffd27a';
-        g.beginPath();
-        g.ellipse(w / 2, 90, 66, 64, 0, 0, Math.PI * 2);
-        g.fill();
-        g.stroke();
-        g.fillStyle = '#6d4426';
-        g.fillRect(w / 2 - 34, 20, 68, 12);
-        g.fillRect(w / 2 - 34, 150, 68, 12);
-        g.font = '56px sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('✂️', w / 2, 92);
-        tex.refresh();
-      }
-    }
-    const sign = this.add.image(1060, 250, key).setDepth(1).setName('lantern-craft');
-    this.addSpot(sign, { x: 1050, y: 780 }, () => {
-      // The HUD runs in its own scene; keep its buttons from answering taps through the workshop.
-      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
-      const enabled = hud?.enabled ?? false;
-      if (hud) hud.enabled = false;
-      this.svc.sound.play(Tones.tap);
-      this.scene.pause();
-      markState('studio', 'lantern-craft');
-      const dismiss = openLanternCraft(this.svc, () => {
-        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-        markState('studio', 'none');
-        if (hud) hud.enabled = enabled;
-        if (this.scene.isPaused()) this.scene.resume();
-      });
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
-    });
   }
 
   /**

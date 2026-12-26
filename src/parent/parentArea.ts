@@ -30,6 +30,7 @@ import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/s
 import { nameFor } from '../core/activities/writing/words';
 import { gameName } from '../core/gameList';
 import { isOpen, PLACES } from '../core/places';
+import { studioSearchText, studiosOf } from '../core/lantern/studioList';
 import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
 import { DEFAULT_SET, type VoiceChoiceItem } from '../core/voicePack';
 
@@ -101,12 +102,15 @@ export interface ParentAreaDeps {
   /** Called whenever a grown-up locks or unlocks the area so scenes update immediately. */
   onAreaLockChange?: (lock: AreaLock | null) => void;
   /**
-   * Grown-up quick jump: one tap to a place or a game, then the area closes.
+   * Grown-up quick jump: one tap to a place, a game or a studio, then the area closes.
    * Without it the Jump list is hidden (tests, and any host that has no navigator).
+   * `studio` goes to the studio's place and opens it (the train table, the band jam...:
+   * src/core/lantern/studioList.ts); without it the list shows no studios (the flat look has none).
    */
   jump?: {
     place(placeId: string): void;
     activity(worldId: string, activityId: string): void;
+    studio?(studioId: string): void;
   };
   /**
    * Optional on-device playtest & feedback report tool (src/core/feedback.ts).
@@ -1664,28 +1668,37 @@ export class ParentArea {
         });
         return { btn: b, text: `${name} ${a.id}`.toLowerCase() };
       });
+      // The place's studios, beside its games: a sign in the place was the only way to one (triage t-110).
+      const goStudio = jump.studio?.bind(jump);
+      const studios = (goStudio ? studiosOf(place.id) : []).map((studio) => {
+        const b = el('button', { type: 'button', className: 'p-jump-studio', textContent: studio.name });
+        b.dataset.place = place.id;
+        b.dataset.studio = studio.id;
+        b.addEventListener('click', () => {
+          this.close();
+          goStudio!(studio.id);
+        });
+        return { btn: b, text: studioSearchText(studio) };
+      });
+      const items = [...acts, ...studios];
 
-      if (!acts.length) {
+      if (!items.length) {
         const item = el('div', { className: 'p-jump-world p-jump-coming' }, go);
         item.dataset.place = place.id;
-        rows.push({ el: item, placeText: `${place.name} ${place.id}`.toLowerCase(), acts });
+        rows.push({ el: item, placeText: `${place.name} ${place.id}`.toLowerCase(), acts: items });
         return item;
       }
 
-      const summary = el(
-        'summary',
-        { className: 'p-jump-summary' },
-        go,
-        el('span', { className: 'p-jump-count', textContent: `${acts.length} ${acts.length === 1 ? 'game' : 'games'}` }),
-      );
+      const count = [`${acts.length} ${acts.length === 1 ? 'game' : 'games'}`, ...(studios.length ? [`${studios.length} ${studios.length === 1 ? 'studio' : 'studios'}`] : [])].join(', ');
+      const summary = el('summary', { className: 'p-jump-summary' }, go, el('span', { className: 'p-jump-count', textContent: count }));
       const details = el(
         'details',
         { className: 'p-jump-world' },
         summary,
-        el('div', { className: 'p-jump-acts' }, ...acts.map((a) => a.btn)),
+        el('div', { className: 'p-jump-acts' }, ...items.map((a) => a.btn)),
       );
       details.dataset.place = place.id;
-      rows.push({ el: details, details, placeText: `${place.name} ${place.id}`.toLowerCase(), acts });
+      rows.push({ el: details, details, placeText: `${place.name} ${place.id}`.toLowerCase(), acts: items });
       return details;
     });
 
@@ -1724,7 +1737,7 @@ export class ParentArea {
       'section',
       { className: 'p-jumps' },
       el('h2', { textContent: 'Jump to a place' }),
-      el('p', { className: 'p-help', textContent: 'Tap a place name to go there, or open a place to jump straight to a game.' }),
+      el('p', { className: 'p-help', textContent: 'Tap a place name to go there, or open a place to jump straight to a game or a studio (the train table, the band jam).' }),
       search,
       ...places,
       empty,
