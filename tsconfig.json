@@ -14,5 +14,5 @@
     "noEmit": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "tests", "proof", "tools/guess", "tools/scribble", "tools/dive", "vite.config.ts", "playwright.config.ts", "playwright.media.config.ts", "playwright.webgl.config.ts", "capacitor.config.ts"]
+  "include": ["src", "tests", "proof", "tools/guess", "tools/scribble", "tools/dive", "vite.config.ts", "playwright.config.ts", "playwright.media.config.ts", "playwright.webgl.config.ts", "playwright.live.config.ts", "capacitor.config.ts"]
 }
