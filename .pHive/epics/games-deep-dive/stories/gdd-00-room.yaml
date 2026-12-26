@@ -1,7 +1,7 @@
 id: gdd-00-room
 epic: games-deep-dive
 title: Room in the first download
-status: pending
+status: stopped  # 2026-12-26: AC5 and AC6 hit their stops; no line moved; the question is with the founder (triage t-104). Tools, the rule and the size print-out are merged (PR 349).
 complexity: medium
 methodology: tdd
 depends_on: []
