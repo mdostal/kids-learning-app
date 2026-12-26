@@ -1,7 +1,7 @@
 id: gdd-03-plain-faults-calm
 epic: games-deep-dive
 title: 'Plain faults: calm games and puzzles'
-status: pending
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:
@@ -24,7 +24,7 @@ acceptance_criteria:
 - id: AC4
   text: 'A child who was at level 2 or 3 in the four off-by-one games keeps the content she was playing: the story states, per game, which row she now opens and why.'
 - id: AC5
-  text: 'my-room: what she placed is still there after a level change; a unit test moves the level up and reads the room back.'
+  text: 'my-room: what she placed is still there after a level change; a unit test moves the level up and reads the room back. NOT DONE HERE (2026-12-26): moved to story 18 as its AC10, because loading a saved room under today''s directions needs more than a load (no bed, a full room, the asked piece already there). The unit test is in as a known failing check.'
 - id: AC6
   text: The fixes are covered by tests that fail on the code before the fix (shown in the pull request).
 - id: AC7
