@@ -1,103 +1,167 @@
 /**
- * The scenes of the look stills (tools/look/README.md). Each is a table state handed to the renderer:
- * the ground is the game's own free table, the pieces are listed here by the squares a line runs through.
+ * The scenes of the look stills (tools/look/README.md). Each is a table state handed to the renderer.
+ * Free play's ground is the game's own free table; the two lessons are the game's own lesson boards.
  *
  *   index.html?scene=a-loop&w=1180&h=820
  */
-import { emptyTable, FREE_COLS, FREE_ROWS, type Dir, type Ground } from '../../src/core/lantern/train';
-import { drawEngine, drawLook, drawWagon, lookLayout, type LookKind, type LookPiece, type LookTable } from './trainLook';
+import { edges, emptyTable, FREE_COLS, LEVELS, type Dir, type Ground } from '../../src/core/lantern/train';
+import { drawEngine, drawLook, drawWagon, type LookKind, type LookPiece, type LookTable, type RackItem } from './trainLook';
 
 type Sq = readonly [col: number, row: number];
 const at = ([col, row]: Sq) => row * FREE_COLS + col;
 const toward = (a: Sq, b: Sq): Dir => (b[0] > a[0] ? 'e' : b[0] < a[0] ? 'w' : b[1] > a[1] ? 's' : 'n');
-const SHED: Sq = [1, 1];
-/** How far along the shed's stub the engine stands at home: its cab in the doorway, its boiler out. */
-const HOME = 0.32;
-/** Plum's colour (src/core/lantern/cast.ts). */
-const PLUM = '#B388EB';
+/** The home mark: column 1, row 3 of the free table. */
+const HOME: Sq = [0, 2];
+/** Plum's and Ember's colours (src/core/lantern/cast.ts). */
+const PLUM = '#B388EB', EMBER = '#E86A24';
 
-function table(ground: readonly Ground[] = emptyTable().ground): LookTable & { pieces: (LookPiece | null)[] } {
-  const pieces: (LookPiece | null)[] = Array.from({ length: FREE_COLS * FREE_ROWS }, () => null);
-  pieces[at(SHED)] = { kind: 'shed', ends: ['e'] };
-  return { cols: FREE_COLS, rows: FREE_ROWS, ground, pieces, held: 'track', hand: 'right', words: true };
+type Scene = LookTable & { pieces: (LookPiece | null)[] };
+
+function table(ground: readonly Ground[] = emptyTable().ground): Scene {
+  const pieces: (LookPiece | null)[] = ground.map(() => null);
+  return { cols: FREE_COLS, rows: ground.length / FREE_COLS, ground, pieces, home: at(HOME), held: 'track', hand: 'right', words: true };
 }
 
 /**
  * Lay joined track through the squares in order. Each piece ends towards the square before and the square
- * after it; `first` and `last` say where the two end pieces point. As in the design, track on a river
- * square is a bridge and track on a hill square is a tunnel.
+ * after it; `first` and `last` say where the two end pieces point. Every piece is plain track: the ground
+ * refuses nothing, and the renderer draws the plank deck on the river and the stone arch in the hill.
  */
-function lay(t: { ground: readonly Ground[]; pieces: (LookPiece | null)[] }, squares: Sq[], o: { first?: Dir; last?: Dir; loop?: boolean } = {}) {
+function lay(t: Scene, squares: Sq[], o: { first?: Dir; last?: Dir; loop?: boolean } = {}) {
   squares.forEach((sq, i) => {
     const before = squares[i - 1] ?? (o.loop ? squares[squares.length - 1] : undefined);
     const after = squares[i + 1] ?? (o.loop ? squares[0] : undefined);
     const b = after ? toward(sq, after) : (o.last ?? toward(before!, sq));
     const a = before ? toward(sq, before) : (o.first ?? toward(after!, sq));
-    const ground = t.ground[at(sq)];
-    const kind: LookKind = ground === 'river' ? 'bridge' : ground === 'hill' ? 'tunnel' : 'track';
-    t.pieces[at(sq)] = { kind, ends: [a, b] };
+    t.pieces[at(sq)] = { kind: 'track', ends: [a, b] };
   });
 }
 
 const row = (r: number, from: number, to: number): Sq[] =>
   Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => [from + Math.sign(to - from) * i, r] as const);
 
+/** The line a small child builds: along the top, down the right side and back, over the river twice. */
+const LINE: Sq[] = [...row(1, 1, 6), [6, 2], ...row(3, 6, 2)];
+
+/** A lesson of the game with its first `done` steps finished: the gap of the next step glows. */
+function lesson(level: 0 | 1, done: number, rack: RackItem[], caption: string): LookTable {
+  const L = LEVELS[level];
+  const n = L.cols * L.rows;
+  const tiles = { ...L.tiles };
+  for (const step of L.steps.slice(0, done)) {
+    for (const gap of step.gaps) tiles[gap.at] = { kind: gap.kind, rot: 0 };
+    if (step.flip) tiles[step.flip.at] = { ...tiles[step.flip.at], to: step.flip.to };
+  }
+  const pieces: (LookPiece | null)[] = Array.from({ length: n }, (_, i) => {
+    const tile = tiles[i];
+    if (!tile) return null;
+    const kind: LookKind = tile.kind === 'straight' || tile.kind === 'curve' ? 'track' : tile.kind;
+    return { kind, ends: edges(tile), to: tile.to };
+  });
+  // A piece the child laid is turned to join its neighbours, as the game turns it.
+  const col = (i: number) => i % L.cols;
+  const joins = (i: number, d: Dir) => {
+    const j = i + (d === 'e' ? 1 : d === 'w' ? -1 : d === 's' ? L.cols : -L.cols);
+    if (j < 0 || j >= n || (d === 'e' && col(j) === 0) || (d === 'w' && col(i) === 0)) return false;
+    return !!pieces[j]?.ends.includes(d === 'e' ? 'w' : d === 'w' ? 'e' : d === 's' ? 'n' : 's');
+  };
+  for (const step of L.steps.slice(0, done)) {
+    for (const gap of step.gaps) {
+      const ends = (['n', 'e', 's', 'w'] as const).filter((d) => joins(gap.at, d));
+      if (ends.length === 2) pieces[gap.at] = { ...pieces[gap.at]!, ends };
+    }
+  }
+  const next = L.steps[done];
+  return {
+    cols: L.cols, rows: L.rows, pieces, hand: 'right', words: true, lesson: rack, caption,
+    ground: Array.from({ length: n }, (_, i) => L.ground[i] ?? 'grass'),
+    glow: next ? { at: next.gaps[0]?.at ?? next.flip!.at } : undefined,
+    glowItem: next?.gaps[0]?.kind,
+  };
+}
+
 const scenes: Record<string, () => LookTable> = {
-  /** A first visit: only the shed, with the engine at home and Track held. */
-  empty: () => ({ ...table(), train: { route: [at(SHED)], at: HOME } }),
+  /** A first visit: the empty mat, the engine on its home mark, Track in her hand, the free-play line said. */
+  empty: () => ({
+    ...table(), train: { route: [at(HOME)], at: 0.5 }, dot: true,
+    caption: 'Build your own railway! Lay some track, then press Go.',
+  }),
 
   /**
-   * What a three-year-old makes: nearly every square tapped, and the track has joined itself. One long
-   * line runs from the shed round the top two rows and down the left side; a second snakes through rows
-   * three and four into the hill; a short one lies alone. The train is on the longest, and the end it
-   * will reach glows.
+   * Her railway: a line she built, with a cottage and one piece lying alone. The engine has come to stand
+   * on the end away from her finger, and GO shows its ring.
    */
   'her-railway': () => {
     const t = table();
-    const long: Sq[] = [...row(1, 2, 7), ...row(0, 7, 0), [0, 1], [0, 2], [1, 2], [2, 2], [3, 2]];
-    lay(t, long, { first: 'w' });
-    lay(t, [...row(2, 5, 7), ...row(3, 7, 0), [0, 4]], { first: 'w', last: 's' });
-    lay(t, row(4, 4, 6));
-    t.pieces[at([2, 4])] = { kind: 'cottage', ends: [] };
-    return { ...t, train: { route: [at(SHED), ...long.map(at)], at: 11.77 }, glow: { at: at([3, 2]), side: 'e' } };
+    lay(t, LINE, { first: 'w', last: 'w' });
+    t.pieces[at([4, 2])] = { kind: 'cottage', ends: [] };
+    t.pieces[at([7, 4])] = { kind: 'track', ends: ['w', 'e'] };
+    return { ...t, train: { route: LINE.map(at), at: 1.25, friends: [PLUM] }, ring: true };
   },
 
   /**
-   * A neat loop: over the river twice, through a tunnel, past a bell and a cottage stop, joined to the
-   * shed by a switch. The train is half-way round a corner with a friend in the wagon.
+   * A loop that crosses the river on a bridge piece at the top and on the plank deck at the bottom, and
+   * turns under the hill through the stone arch. A cottage stop stands beside it; a tunnel piece and a
+   * chime are on it. The train is running along the bottom with two friends in the wagon.
    */
   'a-loop': () => {
     const t = table();
-    const loop: Sq[] = [[2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [6, 2], [6, 3], [5, 3], [4, 3], [3, 3], [2, 3], [2, 2]];
+    const loop: Sq[] = [...row(1, 1, 5), [5, 2], [5, 3], ...row(4, 5, 1), [1, 3], [1, 2]];
     lay(t, loop, { loop: true });
-    // The switch: its trunk runs on round the loop, straight on leads to the shed, the branch goes down.
-    t.pieces[at([2, 1])] = { kind: 'switch', ends: ['e', 'w', 's'], to: 1 };
-    t.pieces[at([4, 1])] = { kind: 'cottage', ends: ['w', 'e'] };
-    t.pieces[at([4, 3])] = { kind: 'tunnel', ends: ['e', 'w'] };
-    t.pieces[at([2, 2])] = { kind: 'chime', ends: ['s', 'n'] };
-    return { ...t, train: { route: loop.slice(0, 7).map(at), at: 4.4, friend: PLUM }, running: true };
+    t.pieces[at([3, 1])] = { kind: 'bridge', ends: ['w', 'e'] };
+    t.pieces[at([4, 1])] = { kind: 'chime', ends: ['w', 'e'] };
+    t.pieces[at([5, 2])] = { kind: 'tunnel', ends: ['n', 's'] };
+    t.pieces[at([2, 0])] = { kind: 'cottage', ends: [] };
+    const route: Sq[] = [[5, 3], ...row(4, 5, 1)];
+    return { ...t, train: { route: route.map(at), at: 4.29, friends: [PLUM, EMBER] }, running: true };
   },
 
-  /** The same loop with the rail drawn the other way: a plain plank with two grooves, as the real toy is. */
-  'a-loop-grooves': () => ({ ...scenes['a-loop'](), rails: 'grooves' }),
+  /** The same loop with "Words on signs" off: each picture is 64 px. */
+  'no-words': () => ({ ...scenes['a-loop'](), words: false }),
 
-  /** One piece with its turn mark: turned, it would join the corner above it and the line below. */
+  /** The Turn tool in her hand, and the piece she pressed part of the way through its quarter turn. */
   turning: () => {
     const t = table();
-    lay(t, [[2, 1], [3, 1], [4, 1], [5, 1]], { first: 'w', last: 's' });
-    t.pieces[at([5, 2])] = { kind: 'track', ends: ['w', 'e'] };
+    const top: Sq[] = row(1, 2, 5);
+    lay(t, top, { first: 'w', last: 's' });
+    t.pieces[at([5, 2])] = { kind: 'track', ends: ['n', 's'], spin: 0.62 };
     lay(t, [[5, 3], [4, 3], [3, 3]], { first: 'n' });
-    return { ...t, train: { route: [at(SHED)], at: HOME }, turn: at([5, 2]) };
+    return { ...t, train: { route: top.map(at), at: 1.25 }, held: 'turn' };
   },
 
-  /** The same railway for a left-handed child: the rack and GO are on the left. */
+  /** The Rubber in her hand: the piece under her finger has just popped off the line. */
+  rubber: () => {
+    const t = table();
+    lay(t, LINE, { first: 'w', last: 'w' });
+    t.pieces[at([4, 3])] = null;
+    return { ...t, train: { route: LINE.map(at), at: 1.25 }, held: 'rubber', pop: at([4, 3]) };
+  },
+
+  /** Her railway for a left-handed child: the rack is on the left; the bar is the same. */
   'left-hand': () => ({ ...scenes['her-railway'](), hand: 'left' }),
+
+  /**
+   * Lesson 1 part of the way through: the straight and the curve are laid, the river gap and the bridge
+   * in the rack glow. Its stops are its two cottages; the engine waits on the loop.
+   */
+  'lesson-1': () => ({
+    ...lesson(0, 2, ['straight', 'curve', 'bridge', 'tunnel'], 'Oh! A river is in the way. Lay the bridge so the train goes over the water.'),
+    train: { route: [0, 1, 2], at: 2.03 },
+  }),
+
+  /**
+   * Lesson 2 at its last step: the bakery, the reading cabin and the shore are the three block-built
+   * stops, the switch is set to turn left, and the corner gap and the curve in the rack glow.
+   */
+  'lesson-2': () => ({
+    ...lesson(1, 2, ['straight', 'curve'], 'Now lay a curve so the track turns to Shell Shore.'),
+    train: { route: [6, 7], at: 1.15 },
+  }),
 
   /** Every piece at every turn, for checking the renderer. Not a table a child could make. */
   pieces: () => {
-    const ground: Ground[] = Array.from({ length: FREE_COLS * FREE_ROWS }, () => 'grass');
+    const ground: Ground[] = emptyTable().ground.map(() => 'grass');
     const t = table(ground);
-    t.pieces[at(SHED)] = null;
     const put = (col: number, r: number, kind: LookKind, ends: Dir[], to?: 0 | 1) => {
       t.pieces[at([col, r])] = { kind, ends, to };
     };
@@ -112,21 +176,30 @@ const scenes: Record<string, () => LookTable> = {
       put(i, 1, 'switch', ends, 0);
       put(4 + i, 1, 'switch', ends, 1);
     });
-    ground[at([0, 2])] = ground[at([1, 2])] = 'river';
+    // Row 3: the bridge piece and the plank deck on the river, the tunnel piece, the stone arch in the hill.
+    ground[at([0, 2])] = ground[at([1, 2])] = ground[at([2, 2])] = ground[at([3, 2])] = 'river';
     put(0, 2, 'bridge', ['w', 'e']);
     put(1, 2, 'bridge', ['n', 's']);
-    put(2, 2, 'tunnel', ['w', 'e']);
-    put(3, 2, 'tunnel', ['n', 's']);
-    put(4, 2, 'cottage', []);
-    put(5, 2, 'cottage', ['w', 'e']);
-    put(6, 2, 'cottage', ['n', 's']);
-    ground[at([7, 2])] = 'hill';
-    (['e', 'w', 's', 'n'] as const).forEach((d, i) => put(i, 3, 'shed', [d]));
-    put(4, 3, 'track', ['w', 'e']);
+    put(2, 2, 'track', ['w', 'e']);
+    put(3, 2, 'track', ['n', 'e']);
+    put(4, 2, 'tunnel', ['w', 'e']);
+    put(5, 2, 'tunnel', ['n', 's']);
+    ground[at([6, 2])] = ground[at([7, 2])] = 'hill';
+    put(6, 2, 'track', ['w', 'e']);
+    put(7, 2, 'track', ['n', 's']);
+    // Row 4: a cottage, the lessons' stops, the stop at the end of a line, and a train.
+    put(0, 3, 'cottage', []);
+    put(1, 3, 'bakery', ['e']);
+    put(2, 3, 'cabin', ['w', 'e']);
+    put(3, 3, 'shore', ['w']);
+    put(4, 3, 'buffer', ['e']);
     put(5, 3, 'track', ['w', 'e']);
     put(6, 3, 'track', ['w', 'e']);
     put(7, 3, 'track', ['w', 'e']);
-    return { ...t, glow: { at: at([4, 3]), side: 'w' }, train: { route: [at([4, 3]), at([5, 3]), at([6, 3]), at([7, 3])], at: 2.3, friend: PLUM } };
+    return {
+      ...t, home: at([0, 4]), glow: { at: at([7, 3]), side: 'e' },
+      train: { route: [at([4, 3]), at([5, 3]), at([6, 3]), at([7, 3])], at: 2.2, friends: [PLUM, EMBER, '#7ed6a7', '#f4c04e'] },
+    };
   },
 };
 
@@ -147,16 +220,30 @@ function show() {
   if (name === 'pieces') {
     // The engine and the wagon at eight headings, along the bottom row.
     const s = L.square, y = L.grid.y + s * 4.5;
-    for (let i = 0; i < 8; i++) {
+    for (let i = 1; i < 8; i++) {
       const x = L.grid.x + s * (i + 0.5), a = (i * Math.PI) / 4;
-      if (i % 2) drawWagon(g, x, y, a, s, i === 3 ? PLUM : undefined);
+      if (i % 2) drawWagon(g, x, y, a, s, i === 3 ? [PLUM] : i === 5 ? [PLUM, EMBER] : []);
       else drawEngine(g, x, y, a, s);
     }
   }
-  // For the stills tool: the sizes that were drawn, so it can check them against the design's table.
-  const sizes = lookLayout(width, height, scene.hand);
-  document.body.dataset.square = String(sizes.square);
-  document.body.dataset.smallest = String(Math.min(...sizes.buttons.map((b) => Math.min(b.box.w, b.box.h)), ...sizes.items.map((b) => Math.min(b.box.w, b.box.h))));
+  // For the stills tool: what was drawn where, so it can check the sizes against the design's table.
+  const pressed = [...L.buttons, ...L.items].map((b) => b.box);
+  const low = (b: { y: number; h: number }) => height - (b.y + b.h);
+  document.body.dataset.look = JSON.stringify({
+    square: L.square,
+    unit: L.unit,
+    smallest: Math.min(...pressed.map((b) => Math.min(b.w, b.h))),
+    bar: L.bar,
+    rack: L.rack,
+    table: L.grid,
+    caption: L.caption,
+    captionUnder: L.caption.y >= L.grid.y + L.grid.h,
+    // The gap between the lowest thing a child can press and the window's bottom edge.
+    bottom: Math.min(low(L.grid), ...pressed.map(low)),
+    // Buttons side by side must not touch.
+    overlap: pressed.some((a, i) => pressed.some((b, j) => i < j && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)),
+    inside: pressed.concat(L.grid).every((b) => b.x >= 12 && b.y >= 12 && b.x + b.w <= width - 12 && b.y + b.h <= height - 12),
+  });
   document.body.dataset.done = name;
 }
 
