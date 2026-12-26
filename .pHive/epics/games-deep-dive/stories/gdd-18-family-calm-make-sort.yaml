@@ -33,6 +33,8 @@ acceptance_criteria:
   text: A change to a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) is followed by a replay of one game of each family that uses it, noted in the verify file.
 - id: AC9
   text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
+- id: AC10
+  text: 'my-room, moved here from story 03 (its AC5): what she placed is still there after a level change. Her saved room is loaded at every level and a direction asks for a piece that is not yet placed. A saved room with no bed gets its bed back, and a full room (40 pieces) can still take the asked piece. tests/unit/room-kept.test.ts passes with its `.fails` taken off, and the entry of 2026-12-03 in docs/decisions.md (levels 2 and 3 start from the bare room) is marked replaced.'
 steps:
 - id: grill
   agent: tpm

@@ -9,10 +9,11 @@ import type { KeyValueStore } from '../../src/core/sound';
  * AC5). Today it is not. Four free visits move a child from level 1 to level 2; from then on every
  * visit starts from the bare bed and done saves over the room she made.
  *
- * This is a known failing check, not a fixed fault. The story's fix is to load her saved room at
- * every level, and docs/decisions.md says the opposite (2026-12-03, PANT-1670: "the L2 and L3
- * directions start from the bare room with just the bed"). Section 0 of the design discussion does
- * not name that entry, so the change waits for the founder. When it is made, this test starts to
+ * This is a known failing check, not a fixed fault. The fix is to load her saved room at every level,
+ * which replaces a choice made when the game was built (docs/decisions.md, 2026-12-03, PANT-1670:
+ * "the L2 and L3 directions start from the bare room with just the bed"). It is more than loading:
+ * a saved room may have no bed, may be full, or may already hold the asked piece. Story 18 of the
+ * games deep dive does it (gdd-18-family-calm-make-sort, AC10). When it is made, this test starts to
  * pass and `it.fails` reports it: take the `.fails` off then.
  */
 
@@ -57,7 +58,7 @@ describe('my room after a level change', () => {
     for (const p of HERS) expect(has(progress.room, p), p.kind).toBe(true);
   });
 
-  it.fails('what she placed is still there after she moves up a level (known fault: waits on docs/decisions.md, 2026-12-03 my room)', () => {
+  it.fails('what she placed is still there after she moves up a level (known fault: story 18 of the games deep dive fixes it)', () => {
     const progress = new Progress(memoryStore());
     visit(progress, HERS);
     progress.setLevel('maker', 'my-room', 'my-room', 1);
