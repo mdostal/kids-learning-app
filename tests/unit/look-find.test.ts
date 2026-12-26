@@ -69,7 +69,7 @@ describe('SP-24 Look and find', () => {
     expect(g.tap(0).verdict).toBe('ignored');
   });
 
-  it('a wrong tap is a hint, never a loss: say first, then show; a found thing ignores taps', () => {
+  it('a wrong tap is a hint, never a loss: say twice, then show on the third; a found thing ignores taps', () => {
     const g = new LookFindGame('easy', seededRng(3));
     const want = g.wanted!;
     const other = g.finds.find((f) => f !== want)!;
@@ -80,7 +80,13 @@ describe('SP-24 Look and find', () => {
     expect(g.foundCount).toBe(0);
     expect(g.wanted).toBe(want);
     const second = g.tap(other.id);
-    expect(second.hint).toBe('show');
+    expect(second.verdict).toBe('wrong');
+    expect(second.hint).toBe('say');
+    const third = g.tap(other.id);
+    expect(third.verdict).toBe('wrong');
+    expect(third.hint).toBe('show');
+    expect(g.points).toBe(0);
+    expect(g.wanted).toBe(want);
     // The right thing still finishes the whole game.
     const done = playAll(g);
     expect(done.done).toBe(true);
@@ -92,11 +98,14 @@ describe('SP-24 Look and find', () => {
     expect(g2.tap(w2.id).verdict).toBe('ignored');
   });
 
-  it('Play glows from the first wrong tap and still finishes', () => {
+  it('Play climbs the same ladder (say, say, then the glow on the third wrong tap) and still finishes', () => {
     const g = new LookFindGame('play', seededRng(5));
     const want = g.wanted!;
     const other = g.finds.find((f) => f !== want)!;
+    expect(g.tap(other.id).hint).toBe('say');
+    expect(g.tap(other.id).hint).toBe('say');
     expect(g.tap(other.id).hint).toBe('show');
+    expect(g.wanted).toBe(want);
     expect(playAll(g).done).toBe(true);
   });
 

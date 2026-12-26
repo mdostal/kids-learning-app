@@ -8,7 +8,7 @@
  *   wrong here.
  * - Echo: the view plays a short tune, then the child copies it note by
  *   note. A right note moves on; a wrong note never sends the child back to
- *   the start, it only climbs the hint ladder (second miss: the next bar
+ *   the start, it only climbs the hint ladder (third miss: the next bar
  *   glows). Copying the whole tune ends the round.
  */
 

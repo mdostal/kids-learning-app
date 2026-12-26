@@ -110,7 +110,7 @@ export class SyllableClapView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current;
-        if (next) this.s.say(wordLine(next.word));
+        if (next) this.s.hear([wordLine(next.word)]);
       });
     });
   }

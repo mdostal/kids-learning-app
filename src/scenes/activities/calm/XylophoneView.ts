@@ -1,3 +1,4 @@
+import { WRONG_HOLD_MS } from '../../../core/listen';
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Xylophone } from '../../../core/activities/calm/xylophone';
@@ -8,6 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { Points, roundBox } from '../letters/kit';
 import { drawDots, isCalm } from '../numbers/kit';
+import { thereAndBack } from '../../steady';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, XYLO, XYLO_LISTEN, barAt, barHeight } from './layout';
 
@@ -26,6 +28,8 @@ export class XylophoneView implements ActivityView {
   private readonly bars: Phaser.GameObjects.Container[] = [];
   /** True while the view plays the tune to copy: taps wait. */
   private playing = false;
+  /** Taps are judged again from this time (ms on the scene clock). */
+  private judgeFrom = 0;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new Xylophone(s.mode, s.rng, s.level + 1);
@@ -85,7 +89,7 @@ export class XylophoneView implements ActivityView {
   private dip(i: number): void {
     const bar = this.bars[i];
     if (isCalm(this.s)) return;
-    this.s.tweens.add({ targets: bar, y: barAt(i).y + 10, duration: 90, yoyo: true });
+    thereAndBack(this.s, bar, { y: barAt(i).y + 10 }, { duration: 90 });
   }
 
   private markTarget(): void {
@@ -100,10 +104,14 @@ export class XylophoneView implements ActivityView {
     this.s.svc.sound.play(barNote(i));
     this.dip(i);
     if (this.playing) return;
+    // After a miss the bars still sound, but nothing counts while "listen again" is said: fast misses
+    // must not climb to the glow one after another (src/core/listen.ts).
+    if (this.s.time.now < this.judgeFrom) return;
     const out = this.game.tap(i);
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'wrong') {
-      // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the second miss, the glow).
+      this.judgeFrom = this.s.time.now + WRONG_HOLD_MS;
+      // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the third miss, the glow).
       this.s.noteRound(out.hint === 'show' ? 'glow' : 'hint');
       markState('hint', out.hint);
       this.s.say(line('calm.music.again'));

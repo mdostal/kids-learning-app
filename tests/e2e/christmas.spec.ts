@@ -102,7 +102,7 @@ test.describe('Christmas world', () => {
     await expect(game).toHaveAttribute('data-stickers', '5');
   });
 
-  test('a wrong answer gets a spoken hint, then the answer glows; no star is lost', async ({ page }) => {
+  test('a wrong answer gets a spoken hint, and on the third wrong try the answer glows; no star is lost', async ({ page }) => {
     await enterChristmas(page);
     const game = page.locator('#game');
     await open(page, 'tree');
@@ -112,6 +112,10 @@ test.describe('Christmas world', () => {
     await tapDesign(page, wrong, 420);
     await expect(game).toHaveAttribute('data-hint', 'say');
     expect((await spoken(page)).some((s) => s.startsWith('Hmm, look again'))).toBe(true);
+    // The second wrong try is still only told; the answer is shown on the third (WRONGS_BEFORE_SHOW).
+    await page.waitForTimeout(400);
+    await tapDesign(page, wrong, 420);
+    await expect(game).toHaveAttribute('data-hint', 'say');
     await page.waitForTimeout(400);
     await tapDesign(page, wrong, 420);
     await expect(game).toHaveAttribute('data-hint', 'show');

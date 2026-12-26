@@ -187,7 +187,7 @@ export class AbcTrainView implements ActivityView {
             this.s.praise();
             this.s.locked = false;
             this.showRound();
-            this.s.sayChain(this.hint());
+            this.s.hear(this.hint());
           },
         });
       });

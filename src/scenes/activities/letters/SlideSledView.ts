@@ -6,7 +6,7 @@ import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { CabinLadder, cabinSoundLine, drawGrapheme, SlideRow } from './cabin';
+import { CabinLadder, cabinSoundLine, drawGrapheme, REMIND_EVERY_MS, SlideRow, SlideVoice } from './cabin';
 import { addPicture, Points, roundBox, sayThenRun, wordLine } from './kit';
 import { SLED_CARD, SLED_CX, SLED_TRACK_Y, sledChoiceAt, SLIDE_TILE, slideTileAt } from './layout';
 
@@ -20,11 +20,14 @@ export class SlideSledView implements ActivityView {
   private readonly points: Points;
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private row?: SlideRow;
+  private readonly voice: SlideVoice;
+  private remindedAt = -Infinity;
   private at = new Map<string, { x: number; y: number }>();
 
   constructor(private readonly s: ActivityScene) {
     this.game = new SlideBlend(s.mode, s.rng, new CabinLadder(s).rec, s.level + 1);
     this.points = new Points(s);
+    this.voice = new SlideVoice(s);
     this.showRound();
   }
 
@@ -33,6 +36,7 @@ export class SlideSledView implements ActivityView {
   }
 
   private showRound(): void {
+    this.voice.clear();
     this.row?.destroy();
     this.roundObjects.forEach((o) => o.destroy());
     this.roundObjects.length = 0;
@@ -72,12 +76,12 @@ export class SlideSledView implements ActivityView {
     const said = this.game.slide(i);
     if (!r || said.length === 0) return;
     this.row?.light(this.game.track.passed);
-    if (!this.game.track.complete) {
-      this.s.sayChain(said.map(cabinSoundLine));
-      return;
-    }
-    // The end of the track: the last sound, then the whole word pops out.
-    this.s.sayChain([...said.map(cabinSoundLine), wordLine(r.answer)]);
+    // Each sound is said in full, in turn, however fast the sled goes (SlideVoice).
+    this.voice.add(said.map(cabinSoundLine));
+    if (!this.game.track.complete) return;
+    // The end of the track: the sounds still waiting, then the whole word, and the pictures wait until it
+    // has been said, so a child in a hurry still hears "p, a, n. Pan." (founder, 2026-12-25).
+    this.voice.finish([wordLine(r.answer)]);
     const target = this.at.get(r.answer)!;
     this.s.setTarget(target.x, target.y);
   }
@@ -87,12 +91,17 @@ export class SlideSledView implements ActivityView {
     const r = this.game.current;
     if (!r) return;
     if (!this.game.track.complete) {
-      // Not wrong, just early: ride first.
-      this.s.say(line('letters.sled.again'));
+      // Not wrong, just early: ride first. The reminder never cuts a sound off, and is not said over and over.
+      if (!this.voice.busy && this.s.time.now - this.remindedAt > REMIND_EVERY_MS) {
+        this.remindedAt = this.s.time.now;
+        this.s.say(line('letters.sled.again'));
+      }
       const first = slideTileAt(this.game.track.passed, r.sounds.length, SLED_CX, SLED_TRACK_Y);
       this.s.glow(first.x, first.y, SLIDE_TILE.width / 2 + 20);
       return;
     }
+    // The sounds and the word are still being said (the wait can end early if something else spoke).
+    if (this.voice.busy) return;
     const out = this.game.answer(w);
     this.s.feedback(out, {
       say: [line('letters.sled.again'), ...r.sounds.map(cabinSoundLine), wordLine(r.answer)],
@@ -106,6 +115,7 @@ export class SlideSledView implements ActivityView {
     this.points.set(this.game.points);
     this.s.locked = true;
     this.s.clearTarget();
+    this.voice.clear();
     this.s.pop(pic);
     sayThenRun(this.s, [wordLine(r.answer)], () => {
       if (out.done) {

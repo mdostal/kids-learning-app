@@ -183,6 +183,7 @@ export class HomeToyland {
   private tune(v: ToyView): void {
     const { base, y } = this.pivot(v, true);
     const bob = 5 * HOME_MAP.scale * Math.max(0.6, v.scale);
+    // steady-ok: `v.moving` keeps a second tap out for TOY_MS.tune (longer than this move), and place(v) then puts the toy back
     this.host.scene.tweens.add({ targets: v.sprite, y: y - bob, scaleY: base * 1.03, duration: 170, yoyo: true, repeat: 2, ease: 'Sine.easeInOut' });
     this.sparks(v, 5, 1100);
   }

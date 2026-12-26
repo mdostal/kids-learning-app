@@ -199,7 +199,7 @@ export class LetterTilesView implements ActivityView {
       this.s.time.delayedCall(700, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.ask());
+        this.s.hear(this.ask());
       });
     });
   }

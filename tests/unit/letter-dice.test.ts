@@ -45,7 +45,7 @@ describe('SP-23 Letter dice', () => {
     expect(new LetterDice('hard', seededRng(4)).current!.choices).toHaveLength(6);
   });
 
-  it('a wrong die is a hint (the name again, then the glow), never a loss', () => {
+  it('a wrong die is a hint (the name again twice, then the glow on the third), never a loss', () => {
     const g = new LetterDice('easy', seededRng(5));
     const r = g.current!;
     const wrong = r.choices.find((c) => c !== r.answer)!;
@@ -54,7 +54,10 @@ describe('SP-23 Letter dice', () => {
     expect(first.hint).toBe('say');
     const second = g.answer(wrong);
     expect(second.verdict).toBe('wrong');
-    expect(second.hint).toBe('show');
+    expect(second.hint).toBe('say');
+    const third = g.answer(wrong);
+    expect(third.verdict).toBe('wrong');
+    expect(third.hint).toBe('show');
     expect(g.points).toBe(0);
     expect(g.round).toBe(0);
     // A letter not on the table is ignored.

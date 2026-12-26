@@ -18,6 +18,7 @@ import { localDateKey } from '../core/activities/finds/daily';
 import { lineGroup } from '../content';
 import { addPlacePicture } from './placePicture';
 import { addSkillLabel, labelList, SKILL_LABEL_DEPTH } from './skillLabel';
+import { thereAndBack } from './steady';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
@@ -39,6 +40,8 @@ const BREATHE = { worldId: 'calm', activityId: 'breathing' } as const;
 export class HubScene extends WalkScene {
   /** The place whose door Nubbin comes out in front of (from a world, or from the map). */
   private at: string | undefined;
+  /** The guide's head-shake at a closed door, kept so a new tap ends the one still going (it rests at angle 0). */
+  private doorShake?: Phaser.Tweens.Tween;
 
   constructor() {
     super(SceneKey.Hub);
@@ -114,7 +117,7 @@ export class HubScene extends WalkScene {
       .setName('breathe')
       .setInteractive({ useHandCursor: true });
     cloud.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      this.tweens.add({ targets: cloud, scale: cloud.scale * 1.12, duration: 90, yoyo: true });
+      thereAndBack(this, cloud, { scale: (rest) => rest * 1.12 }, { duration: 90 });
       this.svc.sound.play(Tones.door);
       this.leave(() => this.svc.nav.openActivity(BREATHE.worldId, BREATHE.activityId));
     });
@@ -147,7 +150,10 @@ export class HubScene extends WalkScene {
   private useDoor(place: PlaceDef): void {
     if (!isOpen(place)) {
       this.say(line('guide.door.soon'));
-      this.tweens.add({ targets: this.guide, angle: { from: -8, to: 8 }, duration: 120, yoyo: true, repeat: 1, onComplete: () => this.guide.setAngle(0) });
+      this.doorShake?.stop();
+      this.guide.setAngle(0);
+      // steady-ok: guarded by hand, the rest value is angle 0 (the old shake is stopped above; both ends are fixed from/to)
+      this.doorShake = this.tweens.add({ targets: this.guide, angle: { from: -8, to: 8 }, duration: 120, yoyo: true, repeat: 1, onComplete: () => this.guide.setAngle(0) });
       return;
     }
     this.svc.sound.play(Tones.door);
@@ -171,9 +177,9 @@ export class HubScene extends WalkScene {
     const rest = { y: disc.y, disc: disc.scale, picture: picture.scale };
     door.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (this.leaving) return;
-      this.tweens.add({ targets: [disc, picture], y: rest.y - HUB_DOOR.picture.dy * 0.08, duration: 90, yoyo: true, onComplete: () => [disc, picture].forEach((o) => o.setY(rest.y)) });
-      this.tweens.add({ targets: disc, scale: rest.disc * 1.08, duration: 90, yoyo: true });
-      this.tweens.add({ targets: picture, scale: rest.picture * 1.08, duration: 90, yoyo: true });
+      thereAndBack(this, [disc, picture], { y: rest.y - HUB_DOOR.picture.dy * 0.08 }, { duration: 90 });
+      thereAndBack(this, disc, { scale: rest.disc * 1.08 }, { duration: 90 });
+      thereAndBack(this, picture, { scale: rest.picture * 1.08 }, { duration: 90 });
     });
     this.addDoorStars(place.id, starTotal(place), place.doorX, HUB_DOOR_Y - 250);
     // The place's skill in big words over its stars (playtest check C7). Game size: the doors stand close.

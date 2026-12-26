@@ -152,7 +152,8 @@ export class HopView implements ActivityView {
       this.roundObjects.push(img);
       if (!calm) {
         this.s.tweens.add({ targets: img, x: at.x, duration: 600, ease: 'Sine.easeInOut' });
-        this.s.tweens.add({ targets: img, y: at.y - 120, duration: 300, ease: 'Sine.easeOut', yoyo: true, onComplete: () => img.setY(at.y) });
+        // The hop in lands on a new spot, so it is two moves one way (up, then down to its place), not a move there and back.
+        this.s.tweens.add({ targets: img, y: at.y - 120, duration: 300, ease: 'Sine.easeOut', onComplete: () => img.scene && this.s.tweens.add({ targets: img, y: at.y, duration: 300, ease: 'Sine.easeIn' }) });
       }
     } else {
       // The last bird on the wire flies away.

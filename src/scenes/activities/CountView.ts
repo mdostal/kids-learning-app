@@ -11,6 +11,7 @@ import { COLOR, drawOrnament } from './shapes';
 import { numberStyle, tapZone } from './common';
 import { isCalm } from './numbers/kit';
 import { NOTE_SIZE, QuestionNote } from './questionNote';
+import { thereAndBack } from '../steady';
 
 const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -116,7 +117,7 @@ export class CountView implements ActivityView {
     if (out.verdict !== 'right') return;
     // The last answer under Calm or reduced motion: the ending is still, so the card does not pop and the box does not bounce (PANT-3322).
     const still = out.done && reducedMotion(isCalm(this.s));
-    if (!still) this.s.tweens.add({ targets: button, scale: 1.3, duration: 160, yoyo: true });
+    if (!still) thereAndBack(this.s, button, { scale: 1.3 }, { duration: 160 });
     // The right card's number lands in the box above the tree.
     this.note.found(n, isCalm(this.s) || still);
     if (out.done) {
@@ -139,7 +140,7 @@ export class CountView implements ActivityView {
     // The box counts up with the guide: 1, 2, 3... then it asks again: the child still picks the card.
     this.note.countUp(n, 1500, 800);
     this.ornaments.forEach((g, i) => {
-      this.s.tweens.add({ targets: g, y: g.y - 24, duration: 200, yoyo: true, delay: 1500 + i * 800 });
+      thereAndBack(this.s, g, { y: (rest) => rest - 24 }, { duration: 200, delay: 1500 + i * 800 });
     });
     const at = this.buttons.get(n);
     if (at) this.s.time.delayedCall(1500 + n * 800, () => this.s.glow(at.x, at.y, 80));

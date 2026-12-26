@@ -21,6 +21,7 @@ import type { ActivityScene } from './ActivityScene';
 import { CollectView, fit, type Rect } from './CollectView';
 import { COLOR, drawOrnament } from './shapes';
 import { shelfItem } from '../../core/finds';
+import { thereAndBack } from '../steady';
 
 /*
  * The six holiday finds (plan 5.4, CO-01 to CO-06): each is the walk-and-collect
@@ -298,7 +299,7 @@ export function cornForEachView(s: ActivityScene): CollectView<CornFind> {
       if (!cover || peeking || cover.alpha < 1) return;
       peeking = true;
       const g = cover;
-      s.tweens.add({ targets: g, alpha: 0, duration: 250, hold: 2000, yoyo: true, onComplete: () => (peeking = false) });
+      thereAndBack(s, g, { alpha: 0 }, { duration: 250, hold: 2000, onComplete: () => (peeking = false) });
     },
   });
 }

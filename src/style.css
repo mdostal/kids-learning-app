@@ -215,8 +215,8 @@ html, body {
 #parent .p-tab { min-height: 52px; padding: 0 8px; font-size: 17px; font-weight: 700; border-radius: 16px; }
 #parent .p-tab[aria-selected="true"] { background: #0f766e; color: #ffffff; }
 #parent .p-tab-panel { text-align: center; }
-#parent .p-more-settings { margin: 14px 0 6px; padding: 6px 14px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
-#parent .p-more-settings summary { min-height: 48px; line-height: 48px; font-size: 18px; font-weight: 700; cursor: pointer; }
+#parent .p-more-settings, #parent .p-tokens { margin: 14px 0 6px; padding: 6px 14px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
+#parent .p-more-settings summary, #parent .p-tokens summary { min-height: 48px; line-height: 48px; font-size: 18px; font-weight: 700; cursor: pointer; }
 #parent .p-jump-search { font: inherit; width: 100%; min-height: 52px; border: 4px solid #2b3a55; border-radius: 16px; padding: 0 14px; box-sizing: border-box; background: #ffffff; color: #2b3a55; margin: 6px 0 12px; }
 #parent .p-jump-world { margin: 8px 0; padding: 8px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
 #parent .p-jump-world[hidden] { display: none; }

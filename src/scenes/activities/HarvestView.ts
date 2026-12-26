@@ -9,6 +9,7 @@ import { drawFruit, drawMat } from './shapes';
 import { numberStyle, tapZone } from './common';
 import { isCalm } from './numbers/kit';
 import { NOTE_SIZE, QuestionNote } from './questionNote';
+import { thereAndBack } from '../steady';
 
 const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -104,7 +105,7 @@ export class HarvestView implements ActivityView {
     this.s.feedback(out, { say: line('kwanzaa.harvest.hint'), show: () => this.countAlong(n) });
     if (out.verdict === 'wrong') this.s.shake(button);
     if (out.verdict !== 'right') return;
-    this.s.tweens.add({ targets: button, scale: 1.3, duration: 160, yoyo: true });
+    thereAndBack(this.s, button, { scale: 1.3 }, { duration: 160 });
     // The right card's number lands in the note's box.
     this.note?.found(n, isCalm(this.s));
     if (out.done) {
@@ -129,7 +130,7 @@ export class HarvestView implements ActivityView {
     // The box counts up with the guide, then asks again.
     this.note?.countUp(n, 1500, 800);
     this.asked.forEach((o, i) => {
-      this.s.tweens.add({ targets: o, y: o.y - 24, duration: 200, yoyo: true, delay: 1500 + i * 800 });
+      thereAndBack(this.s, o, { y: (rest) => rest - 24 }, { duration: 200, delay: 1500 + i * 800 });
     });
     const at = this.buttons.get(n);
     if (at) this.s.time.delayedCall(1500 + n * 800, () => this.s.glow(at.x, at.y, 80));

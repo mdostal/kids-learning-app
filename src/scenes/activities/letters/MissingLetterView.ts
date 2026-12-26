@@ -103,7 +103,7 @@ export class MissingLetterView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.word.word;
-        if (next) this.s.say(wordLine(next));
+        if (next) this.s.hear([wordLine(next)]);
       }),
     );
   }

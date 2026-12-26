@@ -4,6 +4,7 @@ import { Palette } from '../../core/palette';
 import { markState } from '../../services';
 import type { ActivityScene } from './ActivityScene';
 import { numberStyle } from './common';
+import { thereAndBack } from '../steady';
 
 /** A note's card and the answer box inside it, in design pixels. */
 export interface NoteSize {
@@ -99,7 +100,7 @@ export class QuestionNote {
   found(n: number, calm: boolean): void {
     this.stop();
     this.set(n, true);
-    if (!calm) this.s.tweens.add({ targets: this.text, scale: n >= 10 ? 1.15 : 1.35, duration: 180, yoyo: true });
+    if (!calm) thereAndBack(this.s, this.text, { scale: n >= 10 ? 1.15 : 1.35 }, { duration: 180 });
   }
 
   /**

@@ -7,7 +7,7 @@
  * - First card of a turn: it flips over (nothing to judge yet).
  * - Second card, same picture: a pair, a point; the last pair earns the star.
  * - Second card, another picture: a gentle hint, and the two flip back (the
- *   view calls hideMiss after a moment). From the second miss in a row the
+ *   view calls hideMiss after a moment). From the third miss in a row the
  *   partner of the next first card glows ("show me").
  */
 

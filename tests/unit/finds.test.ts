@@ -99,8 +99,9 @@ describe('CollectGame: in turn', () => {
     expect(g.collect(2).verdict).toBe('ignored');
   });
 
-  it('a wrong item stays in the field: a hint first, then "show me"; no points lost', () => {
+  it('a wrong item stays in the field: a hint twice, then "show me" on the third; no points lost', () => {
     const g = game();
+    expect(g.collect(3)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(3)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(3)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.isTaken(3)).toBe(false);
@@ -139,11 +140,12 @@ describe('CollectGame: sort', () => {
     finds: [{ kind: 'fruit' }, { kind: 'vegetable' }],
   };
 
-  it('pick up, then the right basket keeps it; the wrong basket gets a hint and Nubbin keeps holding it', () => {
+  it('pick up, then the right basket keeps it; the wrong basket gets a hint (twice, then the glow) and Nubbin keeps holding it', () => {
     const g = new CollectGame('hard', setup, seededRng(2));
     expect(g.drop(0).verdict).toBe('ignored');
     expect(g.pick(1)).toBe(true);
     expect(g.next()).toEqual({ bin: 1 });
+    expect(g.drop(0)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.drop(0)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.drop(0)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.held?.id).toBe(1);
@@ -287,6 +289,19 @@ describe('the "My finds" shelf', () => {
     ['first-sound-hunt', SOUND_HUNT_LEVELS.length, (l, s) => soundHuntSetup(l, seededRng(s))],
     ['season-sort', SEASON_SORT_LEVELS.length, (l, s) => seasonSetup(l, seededRng(s))],
   ];
+
+  // Color hunt's two-bucket level once laid out two toys with no bucket. Picked up, there was nowhere to
+  // point, and the screen stopped for good (found 2026-12-25).
+  it('in a sorting level every thing on the field has a basket to go in', () => {
+    for (const [activity, levels, make] of games)
+      for (let l = 0; l < levels; l++)
+        for (let seed = 1; seed <= 20; seed++) {
+          const setup = make(l, seed);
+          if (setup.style !== 'sort') continue;
+          const wanted = new Set(setup.bins.map((b) => b.kind));
+          for (const f of setup.finds) expect(wanted.has(f.kind), `${activity} level ${l + 1}: a ${String(f.kind)} with no basket`).toBe(true);
+        }
+  });
 
   it('has one shelf per holiday world, and each item once', () => {
     for (const row of SHELF) expect(WORLDS.map((w) => w.id)).toContain(row.worldId);

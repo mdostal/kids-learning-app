@@ -19,14 +19,18 @@ describe('CA-05 rainbow xylophone', () => {
     expect(x.star).toBe(true);
   });
 
-  it('echo: copy the tune note by note; a wrong note keeps your place and climbs the hints', () => {
+  it('echo: copy the tune note by note; a wrong note keeps your place and climbs the hints (say, say, then show on the third)', () => {
     const x = new Xylophone('hard', seededRng(2), 2);
     expect(x.tune).toHaveLength(2);
     expect(x.rounds).toBe(4);
     const wrong = (x.tune[0] + 1) % 8;
     expect(x.tap(wrong).hint).toBe('say');
-    expect(x.tap(wrong).hint).toBe('show');
+    expect(x.tap(wrong).hint).toBe('say');
     expect(x.pos).toBe(0);
+    expect(x.tap(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(x.pos).toBe(0);
+    expect(x.target).toBe(x.tune[0]);
+    expect(x.points).toBe(0);
     for (let r = 0; r < 4; r++) {
       const tune = [...x.tune];
       for (let i = 0; i < tune.length; i++) expect(x.tap(x.target).verdict).toBe('right');
