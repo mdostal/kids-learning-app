@@ -243,6 +243,8 @@ export class MeasureView implements ActivityView {
     this.row = choiceRow(this.s, r.choices, 'numerals', (n) => this.count(n), MEASURE_CHOICE_Y);
     this.roundObjects.push(...this.row.objects);
     this.s.setAsk([line('cove.measure.ask.count')]);
+    // The number buttons are drawn; their question comes in a moment, and taps wait for it from now.
+    this.s.listen(1000, 700);
     this.s.time.delayedCall(700, () => this.s.hear([line('cove.measure.ask.count')]));
     this.updateTarget();
   }

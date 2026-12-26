@@ -125,6 +125,8 @@ export class PictureWordView implements ActivityView {
     if (!r) return;
     const out = this.game.place(card.word, picture);
     this.s.feedback(out, {
+      // The answer is the card and the picture: another card on this picture is another answer.
+      answer: `${card.word}>${picture}`,
       say: this.middle ? line('letters.picture.hint-middle') : line('letters.picture.hint'),
       show: () => {
         const at = pictureAt(r.pictures.findIndex((w) => w.word === card.word));

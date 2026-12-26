@@ -114,6 +114,8 @@ export class CoinsView implements ActivityView {
     const out = this.game.pay(c.value);
     if (out.verdict === 'ignored') return;
     this.s.feedback(out, {
+      // Every coin is paid on the one counter: the answer is the coin.
+      answer: c.value,
       say: line('cove.coins.again'),
       show: () => {
         const k = this.tray.find((t) => t.value === hint);

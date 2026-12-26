@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  answerAt,
   CLIP_MARGIN_MS,
   GROW_MS,
   GROW_TIMES,
   guessMs,
   HASTY_MS,
+  HEARD_SHARE,
   HINT_LONGEST_MS,
   Hold,
   lineMs,
   listeningOn,
+  opensQuestion,
   QUIET_MS,
   SAME_ANSWER_PX,
   sayingMs,
@@ -99,6 +102,60 @@ describe('a wait lasts as long as what is said', () => {
     expect(hold.tick(4000 + QUIET_MS)).toBe('heard');
   });
 
+  it('a voice that ends at once is not a hearing: a clip of known length has to last most of it', () => {
+    expect(HEARD_SHARE).toBe(0.8);
+    // The clip failed and there is no voice on the device: the line "ends" the moment it begins.
+    const failed = new Hold(0, { capMs: 6000 });
+    failed.began(0, 3000, 3000);
+    failed.ended(20);
+    expect(failed.tick(20 + QUIET_MS)).toBe('short');
+    // Just under four fifths of it is still not the end; four fifths is.
+    const nearly = new Hold(0, { capMs: 6000 });
+    nearly.began(0, 3000, 3000);
+    nearly.ended(3000 * HEARD_SHARE - 1);
+    expect(nearly.tick(6000)).toBe('short');
+    const most = new Hold(0, { capMs: 6000 });
+    most.began(0, 3000, 3000);
+    most.ended(3000 * HEARD_SHARE);
+    expect(most.tick(3000 * HEARD_SHARE + QUIET_MS)).toBe('heard');
+  });
+
+  it('the share is of all the lines together: one of two that ends at once spoils the hearing, a slow start does not make up for it', () => {
+    const hold = new Hold(0, { capMs: 10_000 });
+    hold.began(0, 2000, 2000);
+    hold.ended(10);
+    // The second clip took a while to load and then played to its end: it counts as its own length, no more.
+    hold.began(10, 2000, 2000);
+    hold.ended(5010);
+    expect(hold.tick(5010 + QUIET_MS)).toBe('short');
+  });
+
+  it('a short line the game itself cut into does not unsay an opening that was otherwise said', () => {
+    const hold = new Hold(0, { capMs: 20_000 });
+    hold.began(0, 1000, 1000);
+    hold.ended(500); // the next line began half way through this one
+    hold.began(500, 4000, 4000);
+    hold.ended(4500);
+    hold.began(4500, 4000, 4000);
+    hold.ended(8500);
+    expect(hold.tick(8500 + QUIET_MS)).toBe('heard');
+  });
+
+  it('a line whose length is only a guess (the device speaks it) is heard when it ends, however soon', () => {
+    const hold = new Hold(0, { capMs: 6000 });
+    hold.began(0, guessMs('Find the letter.'));
+    hold.ended(50);
+    expect(hold.tick(50 + QUIET_MS)).toBe('heard');
+  });
+
+  it('how long a line was said is taken from the wall clock when the panel gives it: a slow frame does not unsay a clip', () => {
+    // The panel's clock moved 1000 ms while the 3000 ms clip played to its end.
+    const hold = new Hold(0, { capMs: 6000 });
+    hold.began(0, 3000, 3000);
+    hold.ended(1000, 3000);
+    expect(hold.tick(1000 + QUIET_MS)).toBe('heard');
+  });
+
   it('with the sound off nothing is said and taps wait one second', () => {
     expect(SOUND_OFF_MS).toBe(1000);
     const hold = new Hold(0, { capMs: 6000, quietMs: SOUND_OFF_MS });
@@ -160,6 +217,26 @@ describe('after a wrong try', () => {
     // Another thing, or the same big thing far from the first tap, is another answer.
     expect(pace.wrong(5000, { key: 'net-right', x: 300, y: 400 })).toBe(0);
     expect(pace.wrong(5000, { key: 'board', x: 800, y: 400 })).toBe(0);
+  });
+
+  it('where the view names the answer, the answer is the pair: another flag on the same bucket is another answer', () => {
+    const pace = new WrongPace();
+    // Flag 5 on the bucket of two, then flag 10 on that same bucket: two answers, tapped in one place.
+    expect(pace.wrong(5000, answerAt('5>0'))).toBe(0);
+    expect(pace.wrong(5000, answerAt('10>0'))).toBe(0);
+    // Flag 5 on that bucket once more is the same wrong answer again.
+    expect(pace.wrong(5000, answerAt('5>0'))).toBe(GROW_MS);
+    // A named answer is never "the same" as a tap, even one on the same value.
+    expect(pace.wrong(5000, { key: '5>0', x: 0, y: 0 })).toBe(0);
+    expect(answerAt(3)).toEqual(answerAt('3'));
+  });
+
+  it('the 1.5 seconds are counted from the end of a question, not from the end of every wait', () => {
+    expect(opensQuestion('opening')).toBe(true);
+    expect(opensQuestion('ask')).toBe(true);
+    // A card's word, "A match!", a view's own sounds: she listened to the end, and that is not a question.
+    expect(opensQuestion('other')).toBe(false);
+    expect(opensQuestion('wrong')).toBe(false);
   });
 
   it('the growth starts again with each question', () => {

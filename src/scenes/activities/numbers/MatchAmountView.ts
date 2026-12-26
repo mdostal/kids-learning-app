@@ -135,6 +135,8 @@ export class MatchAmountView implements ActivityView {
       return;
     }
     this.s.feedback(out, {
+      // The answer is the flag and the bucket: another flag on this bucket is another answer.
+      answer: `${flag.n}>${bucket}`,
       say: line('cove.match-amount.again'),
       show: () => {
         const at = bucketAt(r.amounts.indexOf(flag.n), r.amounts.length);

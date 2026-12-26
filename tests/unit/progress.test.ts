@@ -22,7 +22,7 @@ describe('Progress: save and load on the device', () => {
     expect(p.snapshot()).toEqual(freshProgress());
     expect(p.snapshot()).toEqual({
       v: 2,
-      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] }],
+      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [], heardGames: [] }],
       current: 'c1',
     });
   });
@@ -416,7 +416,8 @@ describe('parseProgress: broken or old data never breaks the app', () => {
     const p = new Progress(memoryStore({ [PROGRESS_KEY]: raw }));
     expect(p.snapshot()).toEqual({
       v: 2,
-      children: [{ ...newChild('c1', 'fox'), mode: 'hard', done: ['letters/find-letter', 'christmas/tree'], finds: ['gelt'] }],
+      // She has stars in two games, so their openings count as heard (story gdd-05: an older save has no list).
+      children: [{ ...newChild('c1', 'fox'), mode: 'hard', done: ['letters/find-letter', 'christmas/tree'], finds: ['gelt'], heardGames: ['find-letter', 'decorate'] }],
       current: 'c1',
     });
     expect(p.totalStars).toBe(2);
@@ -460,6 +461,8 @@ describe('parseProgress: broken or old data never breaks the app', () => {
       treasures: [],
       metFriends: [],
       skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'glow'], since: 2, day: '2026-12-01' } },
+      // No list in the save, and a level record in one game: that game counts as heard (story gdd-05).
+      heardGames: ['find-letter'],
     });
     expect(data.children[1].name).toBeUndefined();
     // Unknown drum speeds and breath counts fall back to the defaults.
@@ -518,5 +521,74 @@ describe('the heard mark (the question is heard, story gdd-05)', () => {
 
     p2.reset();
     expect(p2.hasHeardGame('more-or-less')).toBe(false);
+  });
+});
+
+describe('a child who already plays does not sit through every opening again (story gdd-05, review finding 8)', () => {
+  const old = (children: Record<string, unknown>[]) => memoryStore({ [PROGRESS_KEY]: JSON.stringify({ v: 2, current: 'c1', children }) });
+  const child = (id: string, badge: string, more: Record<string, unknown> = {}) => ({ id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [], ...more });
+  const level = { level: 1, streak: 0, misses: 0, best: 1 };
+
+  it('an older save with no "heard" list: the games she has a star or a level record in count as heard, once', () => {
+    const store = old([child('c1', 'fox', { done: ['letters/find-letter'], skills: { 'numbers/hungry-fish': level } })]);
+    const p = new Progress(store);
+    expect(p.hasHeardGame('find-letter')).toBe(true);
+    expect(p.hasHeardGame('hungry-fish')).toBe(true);
+    // A game she has never played is still a first hearing.
+    expect(p.hasHeardGame('count')).toBe(false);
+    expect(p.hasHeardGame('more-or-less')).toBe(false);
+    // The list is saved with the next thing saved, so it is not made again.
+    p.markGameHeard('count');
+    expect([...first(store).heardGames!].sort()).toEqual(['count', 'find-letter', 'hungry-fish']);
+  });
+
+  it('an older save with no records: nothing is heard, and the empty list is kept so it is never made from later records', () => {
+    const store = old([child('c1', 'fox')]);
+    const p = new Progress(store);
+    expect(p.hasHeardGame('find-letter')).toBe(false);
+    // She plays a game to its star with the sound off: that is not a hearing (ActivityScene), and it must not become one on the next launch.
+    p.complete('letters', 'find-letter');
+    expect(first(store).heardGames).toEqual([]);
+    expect(new Progress(store).hasHeardGame('find-letter')).toBe(false);
+  });
+
+  it('a save that already has the list is left as it is, records or not', () => {
+    const store = old([child('c1', 'fox', { done: ['letters/find-letter', 'numbers/hungry-fish'], heardGames: ['hungry-fish'] }), child('c2', 'owl', { done: ['letters/find-letter'], heardGames: [] })]);
+    const p = new Progress(store);
+    expect(p.hasHeardGame('hungry-fish')).toBe(true);
+    expect(p.hasHeardGame('find-letter')).toBe(false);
+    p.selectChild('c2');
+    expect(p.hasHeardGame('find-letter')).toBe(false);
+  });
+
+  it('each child is seeded from her own records', () => {
+    const store = old([child('c1', 'fox', { done: ['letters/find-letter'] }), child('c2', 'owl', { skills: { 'numbers/hungry-fish': level } })]);
+    const p = new Progress(store);
+    expect(p.hasHeardGame('find-letter')).toBe(true);
+    expect(p.hasHeardGame('hungry-fish')).toBe(false);
+    p.selectChild('c2');
+    expect(p.hasHeardGame('find-letter')).toBe(false);
+    expect(p.hasHeardGame('hungry-fish')).toBe(true);
+  });
+
+  it('a child made on this version starts with the empty list, so her first games are first hearings however they end', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    p.complete('letters', 'find-letter');
+    expect(first(store).heardGames).toEqual([]);
+    expect(new Progress(store).hasHeardGame('find-letter')).toBe(false);
+    const c2 = p.addChild('owl')!;
+    p.selectChild(c2);
+    p.complete('numbers', 'hungry-fish');
+    const again = new Progress(store);
+    again.selectChild(c2);
+    expect(again.hasHeardGame('hungry-fish')).toBe(false);
+  });
+
+  it('a version 1 save (one child, stars only) is seeded from its stars', () => {
+    const store = memoryStore({ [PROGRESS_KEY]: JSON.stringify({ v: 1, mode: 'easy', done: ['letters/find-letter'], finds: [] }) });
+    const p = new Progress(store);
+    expect(p.hasHeardGame('find-letter')).toBe(true);
+    expect(p.hasHeardGame('count')).toBe(false);
   });
 });

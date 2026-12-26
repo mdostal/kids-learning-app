@@ -140,6 +140,7 @@ export class MissingNumberView implements ActivityView {
     }
     const back = this.game.config.order === 'down';
     this.s.feedback(out, {
+      answer: `${buoy.n}>${gap}`,
       // Count along the pier up to the gap: "Count along the pier. Four, five, six..."
       say: [back ? line('cove.missing-number.again.back') : line('cove.missing-number.again'), ...r.run.slice(0, gap).map(numberLine)],
       show: () => {

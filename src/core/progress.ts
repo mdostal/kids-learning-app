@@ -244,6 +244,9 @@ export interface Child {
   /**
    * Game kinds whose spoken opening this child has heard to the end (src/core/listen.ts): the first
    * time a game is opened its explanation cannot be cut short; after that a tap may skip it.
+   * Every child has the list, empty or not. A save from before the list existed has none: it is
+   * then made, once, from the games that child already has a star or a level record in
+   * (`heardFromRecords`), so a child who already plays is not held through every opening again.
    */
   heardGames?: string[];
   /** Hearts, spendable stars and shop things (PANT-2640). Missing means none yet. */
@@ -267,7 +270,7 @@ export interface ProgressData {
 export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'captions' | 'signWords' | 'voice' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
-  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] };
+  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [], heardGames: [] };
   return applySettings(child, settings);
 }
 
@@ -518,10 +521,9 @@ function parseChild(v: unknown): Child | null {
     const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
     if (seen.length) child.seenTutorials = seen;
   }
-  if (Array.isArray(o.heardGames)) {
-    const heard = [...new Set(o.heardGames.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
-    if (heard.length) child.heardGames = heard;
-  }
+  // The list is kept even when empty: "no list" means a save from before it existed (see below).
+  const heardList = Array.isArray(o.heardGames);
+  if (heardList) child.heardGames = [...new Set((o.heardGames as unknown[]).filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
   const stories = parseStories(o.stories);
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
@@ -537,7 +539,22 @@ function parseChild(v: unknown): Child | null {
     const rec = KEY_RE.test(k) ? parseSkill(s) : null;
     if (rec) child.skills[k] = toOwnRow(k, rec);
   }
+  if (!heardList) child.heardGames = heardFromRecords(child);
   return child;
+}
+
+/**
+ * For a save from before "heard" was kept (story gdd-05): the games this child already plays, which
+ * are the kinds she has a star or a level record in. She knows those openings, so they may be cut
+ * short from the first sitting after the update; a game she has never played is still a first hearing.
+ */
+function heardFromRecords(child: Child): string[] {
+  const kinds = new Set<string>();
+  for (const key of [...child.done, ...Object.keys(child.skills)]) {
+    const kind = kindByKey().get(key);
+    if (kind && TUTORIAL_KIND_RE.test(kind)) kinds.add(kind);
+  }
+  return [...kinds];
 }
 
 /** Turn whatever was stored into valid progress, keeping every part that still makes sense. */
@@ -573,6 +590,7 @@ export function progressFrom(json: unknown): ProgressData | null {
     child.mode = MODES.includes(o.mode as Mode) ? (o.mode as Mode) : 'easy';
     child.done = keys(o.done);
     child.finds = findIds(o.finds);
+    child.heardGames = heardFromRecords(child);
     return fresh;
   }
   if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return null;
@@ -1664,7 +1682,7 @@ export class Progress {
       !me.walker &&
       !me.outfits &&
       !me.seenTutorials &&
-      !me.heardGames &&
+      !me.heardGames?.length &&
       !me.wallet &&
       !me.delivery &&
       !me.playPages
@@ -1701,7 +1719,7 @@ export class Progress {
     delete me.walker;
     delete me.outfits;
     delete me.seenTutorials;
-    delete me.heardGames;
+    me.heardGames = [];
     delete me.wallet;
     delete me.delivery;
     delete me.playPages;

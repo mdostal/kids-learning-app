@@ -298,7 +298,8 @@ export class CollectView<K extends string> implements ActivityView {
     if (this.s.locked || !this.game.held) return;
     const f = this.game.held;
     const out = this.game.drop(i);
-    this.s.feedback(out, { say: this.spec.hint(f, undefined), show: () => this.showNext() }, this.spec.finaleAsks === true);
+    // The answer is the thing carried and the basket: another thing in this basket is another answer.
+    this.s.feedback(out, { answer: `${f.id}>${i}`, say: this.spec.hint(f, undefined), show: () => this.showNext() }, this.spec.finaleAsks === true);
     if (out.verdict === 'wrong') this.s.shake(this.frames[i]);
     if (out.verdict !== 'right') return;
     const c = this.carrying!;

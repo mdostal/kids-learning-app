@@ -136,8 +136,11 @@ export class TenFrameView implements ActivityView {
       this.s.say(this.askNow());
       return;
     }
+    const seated = this.game.seated;
     const out = this.game.go();
     this.s.feedback(out, {
+      // Every try is a tap on the sail: the answer is how many sit in the boat.
+      answer: `go:${seated}`,
       say: line('cove.ten-frame.again'),
       show: () => {
         const p = seatPos(r.answer - 1);

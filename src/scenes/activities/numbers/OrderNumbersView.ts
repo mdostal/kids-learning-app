@@ -126,6 +126,8 @@ export class OrderNumbersView implements ActivityView {
     const out = this.game.place(ball.n);
     if (out.verdict === 'ignored') return;
     this.s.feedback(out, {
+      // Every ball goes to the next place in the row: the answer is the ball.
+      answer: ball.n,
       say: this.down ? line('cove.order-numbers.again.down') : line('cove.order-numbers.again'),
       show: () => {
         const right = this.balls.find((b) => b.n === next);

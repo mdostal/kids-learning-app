@@ -136,6 +136,8 @@ export class PatternsView implements ActivityView {
     if (out.verdict === 'ignored') return;
     const gap = beadAt(r.gap, r.beads.length);
     this.s.feedback(out, {
+      // Every bead is put in the one gap: the answer is the bead.
+      answer: this.choices.indexOf(c),
       say: line('cove.patterns.again'),
       show: () => {
         const right = this.choices.find((k) => k.bead === answer);

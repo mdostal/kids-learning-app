@@ -160,6 +160,8 @@ export class SentenceBuilderView implements ActivityView {
     const slot = r.placed;
     const out = this.game.place(tile.i);
     this.s.feedback(out, {
+      // Every tile goes to the next place in the row: the answer is the tile.
+      answer: tile.i,
       say: [line('letters.sentences.again'), ...this.sentence()],
       show: () => {
         const due = this.game.dueTile;

@@ -16,7 +16,12 @@ import { ACTIVITY_BAR } from '../../src/core/layout';
  *     "Slow down. Listen first.", and never more than 8 seconds from tap to tap;
  *   - with the sound off nothing is said and taps wait one second after a round is drawn; a question
  *     that is only a sound shows the speaker picture and the sitting is not recorded;
- *   - Play holds the question the same way.
+ *   - Play holds the question the same way, and has no growing wait.
+ *
+ * And what the review of the story found (2026-12-26): a card's word heard to the end does not make
+ * the next tap hasty; another flag on the same bucket is another answer; a finger resting through a
+ * wait is not judged when it lifts; a bar button, the wait running out and the sound being off are
+ * not a hearing; presents, pattern and shape-sort ask every round.
  *
  * Like listen.spec.ts this leaves the wait on, and speech is held until the test ends it.
  */
@@ -202,12 +207,14 @@ test.describe('the question is heard', () => {
     await expect(game).toHaveAttribute('data-points', '1', { timeout: waitFor(10_000) });
   });
 
-  test('every round is asked aloud and held, in a game that used to ask only once (hungry-fish, count)', async ({ page }) => {
+  test('every round is asked aloud and held, in a game that used to ask only once (hungry-fish, count, presents, pattern)', async ({ page }) => {
     await start(page);
     const game = page.locator('#game');
     for (const [kind, words] of [
       ['hungry-fish', 'Which number is bigger?'],
       ['count', 'How many ornaments?'],
+      ['presents', 'Find the same present.'],
+      ['pattern', 'Which bead fits?'],
     ] as const) {
       await openGame(page, kind);
       await letItFinish(page);
@@ -233,10 +240,11 @@ test.describe('the question is heard', () => {
     await start(page);
     const game = page.locator('#game');
     await openSign(page, SPOTS.star1, 'find-letter');
-    await letItFinish(page);
+    // Read before the voice ends: the hasty tap has to land within a second and a half of taps opening.
     const answer = await attr(page, 'letter');
     const wrong = (await things(page, 'flower-')).find((f) => f.name !== `flower-${answer}`)!;
     expect(wrong, 'a flower that is not the answer').toBeTruthy();
+    await letItFinish(page);
 
     // A wrong tap right as taps open (within a second and a half): "Slow down. Listen first.", and 2 seconds more.
     await tapDesign(page, wrong.x, wrong.y);
@@ -257,7 +265,8 @@ test.describe('the question is heard', () => {
     await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(20_000) });
     const secondWait = await num(page, 'hold-ms');
     expect(secondWait).toBeGreaterThanOrEqual(4000);
-    expect(secondWait).toBeLessThanOrEqual(8100);
+    // 8 seconds on the panel's clock, and the frames it took to see the end.
+    expect(secondWait).toBeLessThanOrEqual(8250);
     // A wrong try takes nothing away, and the game goes on.
     await expect(game).toHaveAttribute('data-points', '0');
     await expect(game).toHaveAttribute('data-activity', 'find-letter:play');
@@ -271,13 +280,17 @@ test.describe('the question is heard', () => {
     const answer = await attr(page, 'letter');
     const wrongs = (await things(page, 'flower-')).filter((f) => f.name !== `flower-${answer}`);
     expect(wrongs.length, 'two flowers that are not the answer').toBeGreaterThanOrEqual(2);
-    await page.waitForTimeout(1800);
+    // Well past the second and a half, on the panel's own clock too (it runs slow on a loaded machine).
+    await page.waitForTimeout(3000);
     await tapDesign(page, wrongs[0]!.x, wrongs[0]!.y);
     await expect(game).toHaveAttribute('data-hint', 'say');
     await expect(game).toHaveAttribute('data-slow-down', '0');
-    await letItFinish(page);
-    expect(await num(page, 'hold-ms')).toBeLessThan(2000);
-    await page.waitForTimeout(1800);
+    // Nobody ends the voice: a wait that has not grown ends by itself within the 4 seconds of a hint.
+    // A grown one would last 2 seconds more than that, however the test is timed.
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-hold-kind', 'wrong');
+    expect(await num(page, 'hold-ms')).toBeLessThanOrEqual(4250);
+    await page.waitForTimeout(3000);
     await tapDesign(page, wrongs[1]!.x, wrongs[1]!.y);
     await expect(game).toHaveAttribute('data-listen', 'hold');
     await expect(game).toHaveAttribute('data-slow-down', '0');
@@ -286,6 +299,13 @@ test.describe('the question is heard', () => {
   test('with the sound off nothing is said and taps wait one second; a question that is only a sound shows the speaker and is not recorded', async ({ page }) => {
     await start(page);
     const game = page.locator('#game');
+    // What each sitting tells the rest of the game when it closes (the learning model listens to this).
+    await page.evaluate(() => {
+      const w = window as unknown as { __klaGame: { events: { on(e: string, fn: (p: { recorded?: boolean }) => void): void } }; __closed: (boolean | undefined)[] };
+      w.__closed = [];
+      w.__klaGame.events.on('activity-closed', (p) => w.__closed.push(p.recorded));
+    });
+    const closed = (): Promise<(boolean | undefined)[]> => page.evaluate(() => (window as unknown as { __closed: (boolean | undefined)[] }).__closed);
     // A question the screen shows (two numbers, a fish): one second, no speaker, the sitting counts.
     await openGame(page, 'hungry-fish', { sound: false });
     await expect(game).toHaveAttribute('data-listen', 'hold');
@@ -306,6 +326,7 @@ test.describe('the question is heard', () => {
     await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(10_000) });
     expect((await spoken(page)).length, 'nothing is said with the sound off').toBe(said);
     await closeGame(page);
+    expect(await closed()).toEqual([true]);
 
     // A letter's sound cannot be shown: the speaker picture, and the sitting is not recorded. The game still plays.
     await openGame(page, 'letter-sounds', { sound: false });
@@ -327,6 +348,236 @@ test.describe('the question is heard', () => {
     await expect(game).toHaveAttribute('data-speaker', 'none');
     await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(10_000) }).toBeGreaterThan(said);
     await expect(game).toHaveAttribute('data-listen', 'hold');
+    // The sitting stays "not recorded" to its end, and says so when it closes: nothing learns from it.
+    await closeGame(page);
+    expect(await closed()).toEqual([true, false]);
+  });
+
+  test('shape-sort asks each new set of blocks aloud, and a block waits for it', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'shape-sort');
+    await letItFinish(page);
+    const before = (await spoken(page)).length;
+    const words = 'Find where each block goes.';
+    // Sort the first set: a block, then its hole, until the next set is asked for.
+    await expect(async () => {
+      if ((await spoken(page)).slice(before).includes(words)) return;
+      await endSpeech(page);
+      if ((await attr(page, 'listen')) === 'open' && (await attr(page, 'target'))) {
+        const at = await target(page);
+        await tapDesign(page, at.x, at.y);
+      }
+      throw new Error('the next set of blocks has not been asked for yet');
+    }).toPass({ timeout: waitFor(90_000), intervals: [400] });
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    await expect(game).toHaveAttribute('data-hold-kind', 'ask');
+    const held = await num(page, 'held-taps');
+    const points = await attr(page, 'points');
+    const next = await target(page);
+    await tapDesign(page, next.x, next.y);
+    await expect(game).toHaveAttribute('data-held-taps', String(held + 1));
+    expect(await attr(page, 'points')).toBe(points);
+    await letItFinish(page);
+  });
+
+  test("measure: the number buttons wait from the moment they are drawn, not from when their question starts", async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'measure', { level: 2 });
+    expect(await attr(page, 'measure'), 'the level that lays blocks along a ribbon').toMatch(/^blocks:/);
+    await letItFinish(page);
+    // What the game says of its taps at the moment the count step comes up.
+    await page.evaluate(() => {
+      const el = document.getElementById('game')!;
+      const w = window as unknown as { __atCount?: string };
+      new MutationObserver(() => {
+        if (el.dataset.step === 'count' && w.__atCount === undefined) w.__atCount = el.dataset.listen ?? '';
+      }).observe(el, { attributes: true, attributeFilter: ['data-step'] });
+    });
+    const pile = (await things(page, 'block-pile'))[0]!;
+    expect(pile, 'the pile of blocks').toBeTruthy();
+    await expect(async () => {
+      if ((await attr(page, 'step')) === 'count') return;
+      await tapDesign(page, pile.x, pile.y);
+      throw new Error('the ribbon is not covered yet');
+    }).toPass({ timeout: waitFor(60_000), intervals: [500] });
+    expect(await page.evaluate(() => (window as unknown as { __atCount?: string }).__atCount)).toBe('hold');
+    // And the question follows: "How many blocks long?" is said and held.
+    await expect(game).toHaveAttribute('data-hold-kind', 'ask', { timeout: waitFor(10_000) });
+    await letItFinish(page);
+  });
+
+  test("a card's word heard to the end does not make the next tap hasty (picture-word)", async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'picture-word');
+    const card = (await things(page, 'card-'))[0]!;
+    const word = card.name.slice('card-'.length);
+    const wrong = (await things(page, 'picture-')).find((p) => p.name !== `picture-${word}`)!;
+    expect(wrong, 'a picture that is not the card\'s').toBeTruthy();
+    await letItFinish(page);
+    // She looks at the pictures for a while: the second and a half after the question are long over.
+    await page.waitForTimeout(3000);
+    // She picks a card and hears its word to the end: taps wait for it, and it is not a question.
+    await tapDesign(page, card.x, card.y);
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    await expect(game).toHaveAttribute('data-hold-kind', 'other');
+    await letItFinish(page);
+    // Then the wrong picture, straight after the word: a wrong try like any other, with its hint and nothing more.
+    await tapDesign(page, wrong.x, wrong.y);
+    await expect(game).toHaveAttribute('data-hint', 'say');
+    await expect(game).toHaveAttribute('data-slow-down', '0');
+    expect((await spoken(page)).includes('Slow down. Listen first.')).toBe(false);
+  });
+
+  test('another flag on the same bucket is another answer; the same flag on it again is the same one (match-amount)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'match-amount', { level: 3 });
+    const amounts = ((await attr(page, 'buckets')) ?? '').split(',').map(Number);
+    const bucket = (await things(page, 'bucket-zone-0'))[0]!;
+    const flags = (await things(page, 'flag-')).filter((f) => f.name !== `flag-${amounts[0]}`);
+    expect(bucket, 'the first bucket').toBeTruthy();
+    expect(flags.length, 'two flags that do not go in the first bucket').toBeGreaterThanOrEqual(2);
+    await letItFinish(page);
+    // Each try comes after a pause, so none of them is hasty: only "the same answer again" can grow the wait.
+    const tryFlag = async (flag: Named): Promise<void> => {
+      await page.waitForTimeout(3000);
+      await tapDesign(page, flag.x, flag.y);
+      await tapDesign(page, bucket.x, bucket.y);
+      await expect(game).toHaveAttribute('data-listen', 'hold');
+      await expect(game).toHaveAttribute('data-hold-kind', 'wrong');
+    };
+    await tryFlag(flags[0]!);
+    await expect(game).toHaveAttribute('data-slow-down', '0');
+    await letItFinish(page);
+    // Another flag, on that same bucket: the tap lands in the same place, and it is another answer.
+    await tryFlag(flags[1]!);
+    await expect(game).toHaveAttribute('data-slow-down', '0');
+    await letItFinish(page);
+    // That second flag on that bucket once more: the same wrong answer again.
+    await tryFlag(flags[1]!);
+    await expect(game).toHaveAttribute('data-slow-down', '1');
+    expect((await spoken(page)).at(-1)).toBe('Slow down. Listen first.');
+  });
+
+  test('a finger resting through the wait is not judged when it lifts (order-numbers answers on the lift)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'order-numbers');
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    const right = await target(page);
+    const wrong = (await things(page, 'ball-')).find((b) => Math.hypot(b.x - right.x, b.y - right.y) > 40)!;
+    expect(wrong, 'a ball that is not the next one').toBeTruthy();
+    // A finger goes down on a wrong ball while the game is still explaining itself, and stays there
+    // until the voice has finished and taps are open again.
+    await holdDesign(page, wrong.x, wrong.y, async () => {
+      await expect(game).toHaveAttribute('data-held-taps', '1');
+      await letItFinish(page);
+    });
+    // The lift belongs to the wait: no wrong try, no hint, no "slow down".
+    await page.waitForTimeout(600);
+    await expect(game).toHaveAttribute('data-listen', 'open');
+    await expect(game).toHaveAttribute('data-hint', 'none');
+    await expect(game).toHaveAttribute('data-slow-down', '0');
+    await expect(game).toHaveAttribute('data-points', '0');
+    await expect(game).toHaveAttribute('data-held-taps', '1');
+    // The finger is up, so the shield is down: the next press and lift on that ball is an answer.
+    await holdDesign(page, wrong.x, wrong.y, 200);
+    await expect(game).toHaveAttribute('data-hint', 'say');
+    await expect(game).toHaveAttribute('data-held-taps', '1');
+  });
+
+  test('a bar button that talks over the opening, the wait running out and the sound being off are not a hearing', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    const firstLine = 'Letters are growing on the flowers! Tap the letter I ask for.';
+    const opened = async (): Promise<void> => {
+      await expect(game).toHaveAttribute('data-first-hearing', 'yes');
+      await expect(game).toHaveAttribute('data-listen', 'hold');
+    };
+
+    // The name plate says what to do in the game, in place of the opening.
+    await openSign(page, SPOTS.star1, 'find-letter');
+    await opened();
+    await expect.poll(async () => (await spoken(page)).includes(firstLine), { timeout: waitFor(10_000) }).toBe(true);
+    const plate = (await things(page, 'game-plate'))[0]!;
+    await tapDesign(page, plate.x, plate.y);
+    await letItFinish(page);
+    await expect(game).toHaveAttribute('data-heard', '');
+    await closeGame(page);
+
+    // Nobody ends the voice: the wait runs out by itself, and that is not a hearing either.
+    await openSign(page, SPOTS.star1, 'find-letter');
+    await opened();
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(60_000) });
+    await expect(game).toHaveAttribute('data-hold-end', 'cap');
+    await expect(game).toHaveAttribute('data-heard', '');
+    await closeGame(page);
+
+    // With the sound off nothing is said, so nothing is heard.
+    await openGame(page, 'find-letter', { sound: false });
+    await opened();
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(10_000) });
+    await expect(game).toHaveAttribute('data-hold-end', 'quiet');
+    await expect(game).toHaveAttribute('data-heard', '');
+    await closeGame(page);
+
+    // So the next time, with the sound on, it is still a first hearing; heard to the end, it is saved.
+    await openGame(page, 'find-letter');
+    await opened();
+    await letItFinish(page);
+    await expect(game).toHaveAttribute('data-heard', 'find-letter');
+  });
+
+  test('the guide button, in a game that speaks for itself, says the question in place of the opening: not a hearing (hop-in)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    // The same game the other way round first (birds flying away): heard to the end, it is saved.
+    await openGame(page, 'fly-away');
+    await expect(game).toHaveAttribute('data-first-hearing', 'yes');
+    await letItFinish(page);
+    await expect(game).toHaveAttribute('data-heard', 'fly-away');
+    await closeGame(page);
+
+    await openGame(page, 'hop-in');
+    await expect(game).toHaveAttribute('data-first-hearing', 'yes');
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    const before = (await spoken(page)).length;
+    // The guide is tapped while the opening is being said: it says the question, and the opening is cut.
+    await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
+    await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(10_000) }).toBeGreaterThan(before);
+    await letItFinish(page);
+    await expect(game).toHaveAttribute('data-heard', '');
+    await closeGame(page);
+    await openGame(page, 'hop-in');
+    await expect(game).toHaveAttribute('data-first-hearing', 'yes');
+  });
+
+  test('Play has no growing wait: a hasty wrong tap, and the same one again, wait only for the hint', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openSign(page, SPOTS.star1, 'find-letter');
+    await letItFinish(page);
+    await tapDesign(page, ACTIVITY_BAR.play.x, ACTIVITY_BAR.play.y);
+    await expect(game).toHaveAttribute('data-mode', 'play', { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    const answer = await attr(page, 'letter');
+    const wrong = (await things(page, 'flower-')).find((f) => f.name !== `flower-${answer}`)!;
+    expect(wrong, 'a flower that is not the answer').toBeTruthy();
+    await letItFinish(page);
+    for (const tries of [1, 2]) {
+      // Right as taps open, and the second time the same wrong flower again.
+      await tapDesign(page, wrong.x, wrong.y);
+      await expect(game).toHaveAttribute('data-hint', tries === 1 ? 'say' : /say|show/);
+      await expect(game).toHaveAttribute('data-hold-kind', 'wrong');
+      await expect(game).toHaveAttribute('data-slow-down', '0');
+      // Nobody ends the voice: the wait is the hint's, 4 seconds at most.
+      await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(20_000) });
+      expect(await num(page, 'hold-ms')).toBeLessThanOrEqual(4250);
+    }
+    expect((await spoken(page)).includes('Slow down. Listen first.')).toBe(false);
   });
 
   test('Play holds the question in the same way', async ({ page }) => {
