@@ -82,6 +82,7 @@ import { HomeSecrets } from './homeSecrets';
 import { openTrailEdges } from '../../core/lantern/errands';
 import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
+import { settle, thereAndBack } from '../steady';
 
 /** No part is busy: a tap is asked only whether it reaches a part at all. */
 const NO_PARTS: ReadonlySet<string> = new Set();
@@ -1824,24 +1825,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.sound.play(FRIEND_GREET_TONES[MITTEN_STORY.friend]);
 
     const lean = this.calm ? 4 : 9;
-    this.tweens.add({
-      targets: this.hero,
-      angle: dirToFriend * lean,
-      duration: 260,
-      hold: 280,
-      yoyo: true,
-      ease: 'Sine.easeInOut',
-      onComplete: () => this.hero.setAngle(0),
-    });
-    this.tweens.add({
-      targets: friend,
-      angle: -dirToFriend * lean,
-      duration: 260,
-      hold: 280,
-      yoyo: true,
-      ease: 'Sine.easeInOut',
-      onComplete: () => friend.setAngle(0),
-    });
+    thereAndBack(this, this.hero, { angle: dirToFriend * lean }, { duration: 260, hold: 280, ease: 'Sine.easeInOut' });
+    thereAndBack(this, friend, { angle: -dirToFriend * lean }, { duration: 260, hold: 280, ease: 'Sine.easeInOut' });
 
     // 3. Burst of rising warm floating hearts between both plushies
     const mid = { x: (this.hero.x + friend.x) / 2, y: Math.min(this.hero.y, friend.y) - 95 };
@@ -2024,7 +2009,7 @@ export class LanternHomeScene extends Phaser.Scene {
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.devEditing) return;
       this.svc.sound.play(Tones.tap);
-      this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
+      thereAndBack(this, sign, { scaleX: scale * 1.12, scaleY: scale * 0.9 }, { duration: 90 });
       this.visit(spot);
     });
     if (this.devAllowed) {
@@ -2057,7 +2042,7 @@ export class LanternHomeScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         if (this.card || this.leaving || this.devEditing) return;
-        this.tweens.add({ targets: sign, y: foot.y - 14, scaleX: scale * 0.95, scaleY: scale * 1.07, duration: 170, yoyo: true, ease: 'Quad.easeOut' });
+        thereAndBack(this, sign, { y: foot.y - 14, scaleX: scale * 0.95, scaleY: scale * 1.07 }, { duration: 170, ease: 'Quad.easeOut' });
       },
     });
   }
@@ -2481,7 +2466,7 @@ export class LanternHomeScene extends Phaser.Scene {
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing || this.devEditing) return;
       this.svc.sound.play(Tones.tap);
-      this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
+      thereAndBack(this, sign, { scaleX: scale * 1.12, scaleY: scale * 0.9 }, { duration: 90 });
       // The guide walks over, then the name card asks: the big picture, the game's name said and written.
       this.walkBeside(gameNode(play, g), stand, () => this.askGame(play.placeId, spot, kind));
     });
@@ -2796,7 +2781,8 @@ export class LanternHomeScene extends Phaser.Scene {
         const delay = (idx * 230) % 1400;
         if (c.idle === 'flutter') {
           this.tweens.add({ targets: img, y: at.y - 16, angle: c.flipX ? -7 : 7, duration: 950, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-          this.tweens.add({ targets: shadow, scaleX: 0.72, alpha: 0.14, duration: 950, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          // Through steady.ts: a tap on the bird starts the idle again, and the shadow's old loop is not stopped by that tap.
+          thereAndBack(this, shadow, { scaleX: 0.72, alpha: 0.14 }, { duration: 950, delay, repeat: -1, ease: 'Sine.easeInOut' });
         } else if (c.idle === 'hop') {
           this.tweens.add({ targets: img, y: at.y - 14, duration: 320, delay, hold: 120, repeatDelay: 1900, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
         } else if (c.idle === 'wiggle') {
@@ -2822,6 +2808,7 @@ export class LanternHomeScene extends Phaser.Scene {
             at = toScreen(pt);
             this.tweens.killTweensOf(img);
             this.tweens.killTweensOf(shadow);
+            settle(shadow);
             img.setPosition(at.x, at.y).setDepth(at.y).setAngle(0).setScale(baseScale);
             shadow.setPosition(at.x, at.y + c.size * 0.34).setDepth(at.y - 2).setScale(1).setAlpha(0.22);
             hit.setPosition(at.x, at.y).setDepth(at.y + 1);
@@ -2996,6 +2983,7 @@ export class LanternHomeScene extends Phaser.Scene {
             const shifted = this.shiftedPart(thing.id, ready);
             const pos = toScreen(shifted.at);
             const ring = this.add.circle(pos.x, pos.y, ready.r * HOME_MAP.scale + 8).setStrokeStyle(4, 0xffef99).setDepth(pos.y + 1);
+            // steady-ok: the ring is made just above for this one move and destroyed when it ends
             this.tweens.add({targets:ring,alpha:0,scale:this.calm ? 1 : 1.2,duration:700,yoyo:true,onComplete:()=>ring.destroy()});
           }
           this.svc.sound.play(Tones.oops);
@@ -3246,7 +3234,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tweens.add({ targets: [room, light], alpha: 1, duration: 120 });
     if (leaf) this.tweens.add({ targets: leaf, scaleX: s * 0.18, duration: open, ease: this.calm ? 'Sine.easeOut' : 'Back.easeOut' });
     this.tweens.add({ targets: eyes, alpha: 1, duration: 200, delay: open });
-    this.tweens.add({ targets: eyes, scaleY: 0.1, duration: 90, delay: open + 600, yoyo: true });
+    thereAndBack(this, eyes, { scaleY: 0.1 }, { duration: 90, delay: open + 600 });
     this.tweens.add({ targets: eyes, alpha: 0, duration: 150, delay: open + hold - 150 });
     if (leaf) this.tweens.add({ targets: leaf, scaleX: s, duration: open, delay: open + hold, ease: 'Sine.easeIn' });
     this.tweens.add({
@@ -3528,6 +3516,7 @@ export class LanternHomeScene extends Phaser.Scene {
           const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(contact() + 0.04);
           this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
           // A little bounce at the bottom, then everybody hops off.
+          // steady-ok: the rig is a plain object made for this one ride (not a thing to tap); onUpdate draws it each step
           this.tweens.add({ targets: rig, y: end.y - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true, onUpdate: applyRig, onComplete: dismount });
         },
       });
@@ -3556,13 +3545,7 @@ export class LanternHomeScene extends Phaser.Scene {
         onComplete: () => {
           this.hero.setAngle(0);
           // A little landing hop.
-          this.tweens.add({
-            targets: this.hero,
-            y: startY - 20,
-            duration: 150,
-            yoyo: true,
-            ease: 'Quad.easeOut',
-          });
+          thereAndBack(this, this.hero, { y: startY - 20 }, { duration: 150, ease: 'Quad.easeOut' });
         },
       });
       // Sparkles fly off the spinning guide.

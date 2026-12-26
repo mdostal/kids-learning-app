@@ -15,7 +15,7 @@
  */
 
 import type { Mode } from '../../progress';
-import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
+import { Activity, IGNORED, RESTING_TRIES_BEFORE_SHOW, shuffle, type Outcome, type Rng } from '../rules';
 import { ALPHABET, levelFor, WORD_LISTS, type Word } from './words';
 
 export interface SpinBlock {
@@ -71,7 +71,7 @@ export class SpinGame<W extends Word = Word> extends Activity {
   round = 0;
 
   constructor(mode: Mode, rng: Rng, words: readonly W[], config: SpinConfig) {
-    super(mode);
+    super(mode, RESTING_TRIES_BEFORE_SHOW);
     this.peek = config.peek;
     this.rounds = shuffle(rng, words)
       .slice(0, config.rounds)

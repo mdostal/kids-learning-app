@@ -1,7 +1,9 @@
 /**
  * Play: a third way to play, defined once per engine family (PANT-2148).
- * Every game kind maps to one rule. Play has no ladder and no wrong-answer
- * pressure; the child still earns the star by finishing.
+ * Every game kind maps to one rule. Play has no wrong-answer pressure; the
+ * child still earns the star by finishing. The answer is shown on the third
+ * wrong try, as in Easy and Hard (WRONGS_BEFORE_SHOW in activities/rules.ts;
+ * founder, 2026-12-25: fast wrong taps in Play lit the answer at once).
  */
 
 import { GAME_KINDS, gameKind, type GameKind } from './gameList';
@@ -15,7 +17,7 @@ export interface PlayRule {
   family: PlayFamily;
   /** Hints stay on. */
   hintsAlways: boolean;
-  /** The glow shows after the first wrong tap. */
+  /** The glow shows after the first wrong tap. No family does this now: see the header. */
   glowAfterFirstWrong: boolean;
   /** A round never ends because an answer was wrong. */
   neverFail: boolean;
@@ -37,7 +39,7 @@ export interface PlayRule {
 const choice: PlayRule = {
   family: 'choice',
   hintsAlways: true,
-  glowAfterFirstWrong: true,
+  glowAfterFirstWrong: false,
   neverFail: true,
   modelAlwaysVisible: false,
   noStrokeScore: false,

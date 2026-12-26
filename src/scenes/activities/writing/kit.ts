@@ -115,7 +115,9 @@ export class PenInput {
   }
 
   private down(p: Phaser.Input.Pointer): void {
-    if (this.s.locked || !this.inArea(p)) return;
+    // The pen listens on the scene, so the listening sheet cannot stop it: it asks (src/core/listen.ts).
+    // The sheet itself answers the touch (a soft sound, the guide bobs).
+    if (this.s.locked || this.s.listening || !this.inArea(p)) return;
     const pt = screenAt(p);
     const v = this.gate.down(p.id, pointerKind(p));
     if (v === 'ignore') return;

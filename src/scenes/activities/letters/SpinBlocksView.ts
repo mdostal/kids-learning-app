@@ -166,6 +166,7 @@ export class SpinBlocksView implements ActivityView {
     this.s.tweens.killTweensOf(v.box);
     v.box.setScale(1);
     const locked = out.verdict === 'right';
+    // steady-ok: guarded by hand, the two lines above end the old flip and put the block back at size 1
     this.s.tweens.add({
       targets: v.box,
       scaleY: 0,
@@ -211,7 +212,7 @@ export class SpinBlocksView implements ActivityView {
         this.s.glow(at.x, at.y, 52);
         this.s.time.delayedCall(2200, () => this.s.say(soundLine(target)));
       },
-    });
+    }, false, false);
     this.s.shake(this.blocks[i].box);
     // Still stuck after the sound? Wait a little longer, then show the letter on the sign.
     if (out.hint === 'say') this.settleTimer = this.s.time.delayedCall(SETTLE_MS * 2, () => this.settle(i));
@@ -240,7 +241,7 @@ export class SpinBlocksView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.word.word;
-        if (next) this.s.say(wordLine(next));
+        if (next) this.s.hear([wordLine(next)]);
       }),
     );
   }

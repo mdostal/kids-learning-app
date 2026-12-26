@@ -19,6 +19,7 @@ import type { Progress } from '../../core/progress';
 import { Tones, type Tone } from '../../core/sound';
 import { heartBurst } from './heartBurst';
 import { FX_GLOW_AMBER } from './homeToys';
+import { thereAndBack } from '../steady';
 
 /** Glowing things draw above the dusk veil; the hedgehog itself stands in the scene like any critter. */
 const GLOW_DEPTH = DUSK_DEPTH + 4;
@@ -330,8 +331,8 @@ export class HomeErrands {
     if (!step || !errandStepDone(step, { trigger: 'tapSpot', spot: 'hedgehog', dusk: this.host.dusk().level })) {
       // Not yet: a little wiggle, and the bubble asks for the fireflies again.
       this.host.play(Tones.tap);
-      this.scene.tweens.add({ targets: this.hedgehog, angle: 8, duration: 120, yoyo: true, repeat: 1, onComplete: () => this.hedgehog?.setAngle(0) });
-      if (this.bubble) this.scene.tweens.add({ targets: this.bubble, scale: 1.15, duration: 200, yoyo: true });
+      thereAndBack(this.scene, this.hedgehog, { angle: 8 }, { duration: 120, repeat: 1 });
+      if (this.bubble) thereAndBack(this.scene, this.bubble, { scale: 1.15 }, { duration: 200 });
       return;
     }
     this.clearHint();
@@ -370,8 +371,8 @@ export class HomeErrands {
   /** A yawn (a slow squash) and a little moon that floats up and fades. */
   private settle(s: Sleeper): void {
     if (!s.active) return;
-    const base = (s.getData('scale') as number | undefined) ?? s.scaleY;
-    this.scene.tweens.add({ targets: s, scaleY: base * 0.92, duration: 600, yoyo: true, ease: 'Sine.easeInOut', onComplete: () => s.setScale(s.scaleX, base) });
+    const base = s.getData('scale') as number | undefined;
+    thereAndBack(this.scene, s, { scaleY: (rest) => (base ?? rest) * 0.92 }, { duration: 600, ease: 'Sine.easeInOut' });
     const moon = this.scene.add
       .text(s.x + 18, s.y - 70, '☾', { fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: '30px', color: '#fff1b8', stroke: '#2a3550', strokeThickness: 4 })
       .setOrigin(0.5)

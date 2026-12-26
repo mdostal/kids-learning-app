@@ -16,7 +16,7 @@
 
 import families from '../../../../content/words/families.json';
 import type { Mode } from '../../progress';
-import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
+import { Activity, IGNORED, RESTING_TRIES_BEFORE_SHOW, shuffle, type Outcome, type Rng } from '../rules';
 import { ALL_WORDS, ALPHABET, levelFor, VOWELS } from './words';
 
 export interface Family {
@@ -94,7 +94,7 @@ export class WordFamily extends Activity {
   readonly made: string[] = [];
 
   constructor(mode: Mode, rng: Rng, level?: number) {
-    super(mode);
+    super(mode, RESTING_TRIES_BEFORE_SHOW);
     const c = (this.config = levelFor('word-family', mode, level));
     if (c.change === 'first') {
       const family = (this.family = FAMILIES[Math.floor(rng() * FAMILIES.length)]);

@@ -10,7 +10,7 @@
  *
  * Dropped near its place: it snaps in (a point; the last piece is the star).
  * Dropped on the board in another piece's place: a gentle hint and it goes
- * back; from the second miss its place glows. Dropped off the board: it just
+ * back; from the third miss its place glows. Dropped off the board: it just
  * stays where it was put (nothing to judge).
  *
  * Plain TypeScript, no Phaser. Coordinates are game design pixels.

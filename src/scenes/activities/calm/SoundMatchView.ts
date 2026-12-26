@@ -240,6 +240,7 @@ export class SoundMatchView implements ActivityView {
         this.s.svc.sound.play(Tones.oops);
         markState('hint', out.hint);
         this.s.say(line('calm.sound.miss'));
+        this.s.holdAfterWrong();
         const showMe = out.hint === 'show';
         this.s.time.delayedCall(MISS_MS, () => {
           this.game.hideMiss();

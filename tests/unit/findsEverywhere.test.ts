@@ -64,11 +64,13 @@ describe('CO-10 firefly numbers', () => {
     FIREFLY_LEVELS.forEach((_, level) => checkPlayable(fireflySetup(level), level));
   });
 
-  it('only the next number goes in the jar: a wrong one hints, then glows; done comes once', () => {
+  it('only the next number goes in the jar: a wrong one hints twice, then glows on the third; done comes once', () => {
     const g = new CollectGame('easy', fireflySetup(0), seededRng(1));
     const id = (n: number) => g.finds.find((f) => f.kind === String(n))!.id;
     expect(g.collect(id(2))).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    expect(g.collect(id(3))).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.collect(id(3))).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.collect(id(4))).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.points).toBe(0);
     expect(g.next()).toEqual({ find: g.finds[id(1)] });
     for (const n of [1, 2, 3, 4]) expect(g.collect(id(n))).toMatchObject({ verdict: 'right', done: false });
     expect(g.collect(id(5))).toMatchObject({ verdict: 'right', done: true });
@@ -100,11 +102,12 @@ describe('CO-11 leaf collector', () => {
     });
   });
 
-  it('the wrong basket hints, then glows, and the leaf stays in hand', () => {
+  it('the wrong basket hints twice, then glows on the third, and the leaf stays in hand', () => {
     const g = new CollectGame('easy', leafSetup(0, seededRng(4)), seededRng(4));
     const leaf = g.finds[0];
     expect(g.pick(leaf.id)).toBe(true);
     const wrongBin = g.bins.findIndex((b) => b.kind !== leaf.kind);
+    expect(g.drop(wrongBin)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.drop(wrongBin)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.drop(wrongBin)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.held).toBe(leaf);
@@ -126,11 +129,12 @@ describe('CO-12 shell sizes', () => {
     SHELL_LEVELS.forEach((_, level) => checkPlayable(shellSetup(level), level + 1));
   });
 
-  it('out of order hints, then glows; done once', () => {
+  it('out of order hints twice, then glows on the third; done once', () => {
     const g = new CollectGame('easy', shellSetup(2), seededRng(2));
     const id = (k: string) => g.finds.find((f) => f.kind === k)!.id;
     expect(g.collect(id('s3'))).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    expect(g.collect(id('s5'))).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.collect(id('s5'))).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.collect(id('s2'))).toMatchObject({ verdict: 'wrong', hint: 'show' });
     const outs = ['s1', 's2', 's3', 's4', 's5'].map((k) => g.collect(id(k)));
     expect(outs.filter((o) => o.done)).toHaveLength(1);
     expect(g.collect(id('s1')).verdict).toBe('ignored');
@@ -198,11 +202,12 @@ describe('CO-13 tide pool count', () => {
     expect(tideSetup(2, seededRng(4))).toEqual(tideSetup(2, seededRng(4)));
   });
 
-  it('"which pool had the most": wrong hints, then glows; right is done once', () => {
+  it('"which pool had the most": wrong hints twice, then glows on the third; right is done once', () => {
     const q = new MostPool('easy', [2, 4, 1]);
     expect(q.answer).toBe(1);
     expect(q.pick(0)).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    expect(q.pick(2)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(q.pick(2)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(q.pick(0)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(q.pick(1)).toMatchObject({ verdict: 'right', done: true });
     expect(q.pick(1).verdict).toBe('ignored');
   });
@@ -231,9 +236,10 @@ describe('CO-18 color hunt', () => {
     expect(new Set(HUNT_COLORS.map((c) => COLOR_MARK[c])).size).toBe(HUNT_COLORS.length);
   });
 
-  it('another color hints, then glows; done once', () => {
+  it('another color hints twice, then glows on the third; done once', () => {
     const g = new CollectGame('easy', huntSetup(0, seededRng(3)), seededRng(3));
     const other = g.finds.find((f) => f.kind !== g.bins[0].kind)!;
+    expect(g.collect(other.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(other.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(other.id)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     const outs = solve(g);
