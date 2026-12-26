@@ -254,7 +254,9 @@ The round trip:
 
 - Android 1.1.2 (6), the `.aab`: `base/assets/public/audio/voice/leda/` holds all 2,582 clips of that version as single files (26.38 MB), with all 738 later clips among them (none missing).
 - iPad 1.1.2 (1), the `.ipa` on the build Mac: `audio/voice/leda/` holds the same 2,582 clips.
-- Both also carry the pack folders (`leda.packs`, `leda-later.packs`, `founder.packs`, `kore.packs`) and `sw.js`. Nothing in a store build reads them. That is about 26.5 MB carried for nothing in each app. Not changed here.
+- Both also carried the pack folders (`leda.packs`, `leda-later.packs`, `founder.packs`, `kore.packs`) and `sw.js`. Nothing in a store build reads them: about 26.6 MB carried for nothing in each app.
+
+From the build after 1.1.2 the pack folders are left out of the store apps. `node scripts/store-web.mjs <the app's public folder>` runs after `npx cap sync` and removes `audio/voice/<voice>.packs` and `<voice>-later.packs`; `scripts/android-build.sh` and `scripts/ios-release.sh` both call it. It removes a pack folder only when the single clips of that voice are in the same build (`audio/voice/<voice>/*.ogg`); if they are not, it keeps the folder, says so and exits 1, so a build can never lose its only copy of a voice. It prints what it removed. The web build is not touched (the service worker needs the packs). Checked on 2026-12-26 with a debug Android build in the emulator: 4 folders removed, 26.63 MB less, the app opens on the home map, a first-download clip, a later clip and a founder clip each load from inside the app (200), and the pack paths are gone (404). The iPad side is the same script on `ios/App/App/public`; it was not built on that day. Tests: `tests/unit/storeWeb.test.ts`.
 
 So a later line plays its recorded clip in a store build, and moving a clip between the first and the later download changes nothing there. Not checked: by ear on a real tablet. An iPad that cannot play Ogg Opus speaks every line with its own voice, first or later alike (`canPlayClips`). To look again: `unzip -l <app>.aab 'base/assets/public/audio/voice/*' | tail -1`, and the same on the `.ipa` under `Payload/App.app/public/`.
 

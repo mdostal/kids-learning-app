@@ -36,6 +36,8 @@ npx cap sync ios      # copies dist/ into ios/App/App/public and updates the plu
 
 `ios/App/App/public` is ignored by git, so the Mac needs this step too (path A) or CI runs it (path B).
 
+The copy holds the voice twice: the single clips the app plays, and the pack folders only the website's service worker reads (about 26.6 MB). `scripts/ios-release.sh` takes the pack folders out before it archives (`node scripts/store-web.mjs ios/App/App/public`). A build made another way (Xcode by hand, or the CI steps of path B) should run that line after `npx cap sync ios`.
+
 ## Path A: the founder's Mac, signed in Xcode
 
 For the founder only. About 30 minutes the first time.
@@ -59,6 +61,7 @@ The founder creates a key once. After that, builds upload without anyone signing
 
    ```sh
    npm ci && npm run build && npx cap sync ios
+   node scripts/store-web.mjs ios/App/App/public
    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
      -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
      -allowProvisioningUpdates \
