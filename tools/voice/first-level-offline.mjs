@@ -21,6 +21,9 @@
  * every line its screen names one by one, and every family line its rules can deal at level 1
  * (src/core/lineLevels.ts). A line with a {slot} or with no clip at all is listed, not checked.
  *
+ * Environment: VERCEL_AUTOMATION_BYPASS_SECRET for a preview behind Vercel's sign-in (as
+ * scripts/deploy-check.mjs). Without it such a preview stops the tool with exit 2.
+ *
  * Exits 1 when a line fails. No window opens; nothing is written but --out.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -90,12 +93,22 @@ async function main() {
   const server = url ? null : slowServer(dist, sharedLimit(1e12));
   if (server) await new Promise((r) => server.listen(port, '127.0.0.1', r));
   const base = url ?? `http://127.0.0.1:${port}/`;
+  // A protected preview answers with a redirect to Vercel's sign-in; that page proves nothing.
+  const secret = url ? process.env.VERCEL_AUTOMATION_BYPASS_SECRET : undefined;
+  if (url) {
+    const probe = await fetch(url, { redirect: 'manual', headers: secret ? { 'x-vercel-protection-bypass': secret } : {} }).catch((e) => e);
+    const where = probe instanceof Error ? '' : (probe.headers.get('location') ?? '');
+    if (probe instanceof Error || (probe.status >= 300 && probe.status < 400 && (where.includes('vercel.com/sso') || where.includes('vercel.com/login')))) {
+      console.error(probe instanceof Error ? `cannot reach ${url}: ${probe.message}` : `${url} is behind Vercel's sign-in; set VERCEL_AUTOMATION_BYPASS_SECRET (docs/dev.md, "Environment")`);
+      process.exit(2);
+    }
+  }
   // Asked for here, so a unit test can read this file without starting a browser library.
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis', '--mute-audio'] });
   const report = { base, tablet: beforeLater ? 'offline before the later download' : 'offline after the later download', games: [], waiting: [], failed: [] };
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, serviceWorkers: 'allow' });
+    const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, serviceWorkers: 'allow', extraHTTPHeaders: secret ? { 'x-vercel-protection-bypass': secret, 'x-vercel-set-bypass-cookie': 'true' } : {} });
     const page = await ctx.newPage();
     await page.addInitScript(() => {
       // A child is already picked, so the game opens on the home map.
