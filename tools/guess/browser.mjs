@@ -3,14 +3,17 @@
  *
  * Two made-up children the rules alone cannot play, because what they meet is the panel's timing:
  *
- *   the child who waits   opens a game at its first level with the sound on and does nothing for 15
- *                         seconds. It fails when anything points at the answer meanwhile (the quiet
- *                         ring, `data-guide-ring` on #game). Check `wait`.
+ *   the child who waits   opens a game at its first level with the sound on, hears the guide out, and
+ *                         then does nothing for 15 seconds. It fails when anything points at the
+ *                         answer meanwhile (the quiet ring, `data-guide-ring` on #game). Check `wait`.
+ *                         The 15 seconds run from the moment the guide has finished and taps are let
+ *                         through, not from the opening: the ring's own clock starts there, and a wait
+ *                         counted from the opening would pass or fail by how long the guide talks.
  *   the child who taps    opens a game and taps the answer one second later, while the guide would
  *   early                 still be asking. At the first and the top level, with the sound on (check
- *                         `early-on`) and off (check `early-off`). It fails when the tap is judged:
+ *                         `early-on`) and off (check `early-off`). It fails when the tap is taken:
  *                         it was not held by the listening wait (src/core/listen.ts) and the game
- *                         answered it (the hint, the answer's place, the round or the end changed).
+ *                         acted on it (the hint, the answer's place, the round or the end changed).
  *
  * The game is opened by the hooks the tap and motion sweeps use (src/main.ts: __klaGames, __klaOpenGame),
  * the level is set in the child's own record, and the sound is turned on and off with the game's own
@@ -21,8 +24,10 @@ import { join, resolve } from 'node:path';
 import { build, CANVAS_ARGS, KID_HOST, kidHostArgs, makeHelpers, serveDist, sleep, slowFactor } from '../taps/harness.mjs';
 import { installTapProbe } from '../taps/probe.mjs';
 
-/** How long the waiting child waits, in ms. */
+/** How long the waiting child waits once the guide has finished, in ms. */
 export const WAIT_MS = 15_000;
+/** The longest the guide is given to finish (the listening wait's own cap is 25 seconds, src/core/listen.ts). */
+const GUIDE_MS = 30_000;
 /** How long after a game opens the early child taps, in ms. */
 export const EARLY_MS = 1000;
 const VIEW = { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true };
@@ -101,17 +106,19 @@ export async function runBrowser(o) {
     /** The child who waits. */
     const waits = async (v, spot) => {
       if (!(await open(v, spot, 0, true))) return { error: 'the game did not open' };
-      const began = Date.now();
-      let heldMs = 0;
+      const opened = Date.now();
+      // The guide is heard out: her wait begins when taps are let through.
+      let began = null;
       let ring = null;
-      while (Date.now() - began < WAIT_MS) {
+      while (began === null ? Date.now() - opened < GUIDE_MS : Date.now() - began < WAIT_MS) {
         const m = await marks(v);
-        if (m.listen === 'hold') heldMs = Date.now() - began;
-        if (m.ring && !ring) ring = { at: m.ring, afterMs: Date.now() - began };
+        if (began === null && m.listen !== 'hold') began = Date.now();
+        if (m.ring && !ring) ring = { at: m.ring, afterMs: Date.now() - (began ?? opened) };
         if (m.activity !== `${spot.kind}:play`) return { error: `the game left by itself (${m.activity})` };
         await sleep(250);
       }
-      return { heldMs, ring };
+      if (began === null) return { error: 'the guide never finished: taps were still held after 30 seconds' };
+      return { heldMs: began - opened, ring };
     };
 
     /** Where to tap: the answer the game marks, or else the first thing in the game that takes a tap. */
@@ -181,8 +188,8 @@ export async function runBrowser(o) {
   for (const r of rows) {
     const errors = [r.error, r.wait?.error, ...r.early.map((e) => e.error)].filter(Boolean);
     if (errors.length) problems.push(`${r.game}: ${[...new Set(errors)].join('; ')}`);
-    if (r.wait?.ring) failures.push({ game: r.game, level: 'L1', check: 'wait', found: `a ring at ${r.wait.ring.at} after ${(r.wait.ring.afterMs / 1000).toFixed(1)} s` });
-    for (const e of r.early) if (e.verdict === 'judged') failures.push({ game: r.game, level: `L${e.level}`, check: `early-${e.sound}`, found: `tapped ${e.tapped} with taps ${e.listen === 'hold' ? 'held' : 'open'}; changed: ${e.changed.join(', ')}` });
+    if (r.wait?.ring) failures.push({ game: r.game, level: 'L1', check: 'wait', found: `a ring at ${r.wait.ring.at}, ${(r.wait.ring.afterMs / 1000).toFixed(0)} s after the guide finished` });
+    for (const e of r.early) if (e.verdict === 'judged') failures.push({ game: r.game, level: `L${e.level}`, check: `early-${e.sound}`, found: `tapped ${e.tapped}, taps ${e.listen === 'hold' ? 'held' : 'open'}; changed: ${e.changed.join(', ')}` });
   }
   return { rows, failures, problems, ms: Date.now() - started, workers };
 }

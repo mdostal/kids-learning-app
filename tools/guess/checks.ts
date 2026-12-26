@@ -37,9 +37,9 @@ export const CHECK_WORDS: Record<Check, string> = {
   c: `fewer than ${GUESS_UP_BELOW} guessing children in 100 move up within 24 rounds`,
   d: `at least ${KNOWS_UP_AT_LEAST} children in 100 who know it move up within 10 rounds (15 for pairs)`,
   e: 'a teaching card, or on the show-again list',
-  wait: 'nothing points at the answer while she waits 15 seconds',
-  'early-on': 'a tap before the question ends is not judged (sound on)',
-  'early-off': 'a tap before the question ends is not judged (sound off)',
+  wait: 'nothing points at the answer while she waits 15 seconds after the guide has finished',
+  'early-on': 'a tap one second after the game opens is held, not taken (sound on)',
+  'early-off': 'a tap one second after the game opens is held, not taken (sound off)',
 };
 
 /** One failure: a game, a level ("L1", or "all" for check e) and a check. `found` says what was seen; it is not compared. */
