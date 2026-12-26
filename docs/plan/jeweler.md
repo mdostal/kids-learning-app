@@ -3,7 +3,7 @@
 A string of beads hangs in the middle window of the Tide Pools beach hut (Counting Cove's
 first zone, the Shell Shore end of the cove). It opens the bead shop as a dialog, like the
 lantern workshop: the hut pauses and the HUD input is held until the shop closes. The sign
-lives in `src/scenes/lantern/jewelerSign.ts`, so moving it to a Silk Bazaar place later only
+lives in `src/scenes/lantern/studioSigns.ts` (`jeweler`; its place is in `src/core/lantern/studioList.ts`), so moving it to a Silk Bazaar place later only
 moves the sign.
 
 * **Guided Light:** name the materials (pearl, cube, star, bell, clasp) by finding each on the

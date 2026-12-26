@@ -20,6 +20,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Type check | `npm run typecheck` |
 | Lint + types + all tests | `npm run check` |
 | Check a deployed site on a real GPU (screenshots + frame checks) | `npm run deploy-check -- --target prod\|dev\|preview` |
+| Run browser specs against a deployed site (no local server) | `LIVE_URL=https://… npm run test:live -- tests/e2e/<file>.spec.ts` |
 | Before opening a PR: lint, types, unit, touched browser specs, preview check | `npm run verify:pr` |
 | At the end of an epic: full Canvas and WebGL suites, dev and prod checks | `npm run verify:epic` |
 | Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
@@ -447,6 +448,14 @@ npm run deploy-check -- --url https://… --target mine # any URL
 - **Options:** `--runs N` walks N times (median timings), `--software` draws WebGL in software (no GPU; slow, and C6 timings are meaningless), `--canvas` lets C10 accept Canvas (for trying the script on a local build only), `--out <dir>` changes where screenshots go.
 - **Output:** `/pantheon/scratch/kids-learning-app/deploy-check/<date>-<target>/` (`-2`, `-3` if the folder exists; `DEPLOY_CHECK_OUT` changes the root). It holds every screenshot, the boot frames, the guide crops, `report.json` and `report.md`. Exit 0 all passed, 1 a check failed, 2 the site could not be checked.
 - **Environment:** `VERCEL_AUTOMATION_BYPASS_SECRET` is needed for previews and the dev alias. They are behind Vercel deployment protection, and without the secret the script stops with exit 2 rather than screenshot the login page. The secret comes from the Vercel project, Settings > Deployment Protection > Protection Bypass for Automation. `DEPLOY_URL_<TARGET>` (e.g. `DEPLOY_URL_DEV`) overrides a target's URL. `WEBGL_ARGS` overrides the browser flags; on a Mac use `WEBGL_ARGS="--use-angle=metal --ignore-gpu-blocklist --enable-gpu"`.
+
+**Browser specs on the deployed site.** The deploy check walks one fixed route. To check what a merge changed, run that change's own specs against the site:
+
+```bash
+LIVE_URL=https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app/ npm run test:live -- tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+```
+
+`playwright.live.config.ts` is the everyday config with no server of its own: every test opens `LIVE_URL`, one worker, and the run stops if `LIVE_URL` is missing (it never falls back to a local build). Previews and the dev alias need `VERCEL_AUTOMATION_BYPASS_SECRET`, as above; the public site does not. Run it from a checkout of the commit that was deployed, and for a few specs, not the whole suite. Add `--output <dir>` to keep failure pictures out of the checkout.
 
 ### The three tiers (`scripts/verify.mjs`)
 
