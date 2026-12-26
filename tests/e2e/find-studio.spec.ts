@@ -31,7 +31,7 @@ async function closeBackToPlace(page: Page, dialog: string, scene: string, place
   await expect(game).toHaveAttribute('data-studio', 'none');
   await expectScene(page, scene);
   await expect(game).toHaveAttribute('data-place', place);
-  // The place goes on: its welcome, held while the studio was open, has its turn (the scene's clock runs again)...
+  // The place goes on: its welcome has had its turn (said after a sign's studio; not said at all on an arrival that opens one)...
   await welcomed(page);
   // ...and the top bar answers again: the map button opens the map.
   await tapSpot(page, SPOTS.map);
@@ -142,4 +142,46 @@ test("a child finds the train on Cloud Meadow's card on the map: a held press go
   await expect(page.getByRole('dialog', { name: 'Chime Bridge Pavilion' })).toBeVisible({ timeout: waitFor(15_000) });
   await expect(game).toHaveAttribute('data-studio', 'band');
   await closeBackToPlace(page, 'Chime Bridge Pavilion', 'world:calm:music-pond', 'music-pond');
+});
+
+test('a second tap on the train tile is not acted on behind the table, and a jump made after a change still opens it', async ({ page }) => {
+  test.slow();
+  await page.goto('./?look=lantern');
+  const game = page.locator('#game');
+  await expectScene(page, 'home');
+  await openMap(page);
+  await tapSpot(page, mapSpot('calm'));
+  await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
+  const tile = await studioTile(page, 'train');
+  // A small child taps again and again. The tile lies over the room's way home: a tap that got through
+  // to the room while it waited to open the table started the walk home, finished when the table closed.
+  await tapDesign(page, tile.x, tile.y);
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(120);
+    if (await page.getByRole('dialog', { name: TRAIN }).isVisible()) break;
+    await tapDesign(page, tile.x, tile.y);
+  }
+  const table = page.getByRole('dialog', { name: TRAIN });
+  await expect(table).toBeVisible({ timeout: waitFor(15_000) });
+  // The table speaks first: the room's welcome is not said on this arrival.
+  await expect(game).toHaveAttribute('data-welcome', 'none');
+  await table.getByRole('button', { name: 'Back', exact: true }).tap();
+  await expect(table).toBeHidden();
+  await page.waitForTimeout(2500);
+  await expectScene(page, 'world:calm');
+  await expect(game).toHaveAttribute('data-place', 'cloud-meadow-sky');
+  await expect(game).toHaveAttribute('data-studio', 'none');
+
+  // A grown-up changes a setting, then jumps: the place is redrawn for the change and the table still opens.
+  await tapSpot(page, SPOTS.grownUp);
+  await passGate(page);
+  await page.locator('#parent .p-more-settings > summary').click();
+  await page.locator('#parent .p-toggle[data-calm="on"]').click();
+  await page.locator('#parent [data-tab="jump"]').click();
+  await page.locator('#parent .p-jump-search').fill('train');
+  await page.locator('#parent .p-jump-studio[data-studio="train"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-calm', '1');
+  await expect(table).toBeVisible({ timeout: waitFor(15_000) });
+  await expect(game).toHaveAttribute('data-studio', 'train');
+  await expectScene(page, 'world:calm');
 });

@@ -1668,9 +1668,9 @@ export class ParentArea {
     const search = document.createElement('input');
     search.type = 'search';
     search.className = 'p-jump-search';
-    search.placeholder = 'Search places or games…';
+    search.placeholder = jump.studio ? 'Search places, games or studios…' : 'Search places or games…';
     search.value = this.jumpQuery;
-    search.setAttribute('aria-label', 'Search places or games');
+    search.setAttribute('aria-label', jump.studio ? 'Search places, games or studios' : 'Search places or games');
 
     const rows: { el: HTMLElement; details?: HTMLDetailsElement; placeText: string; acts: { btn: HTMLButtonElement; text: string }[] }[] = [];
 
@@ -1771,7 +1771,7 @@ export class ParentArea {
       'section',
       { className: 'p-jumps' },
       el('h2', { textContent: 'Jump to a place' }),
-      el('p', { className: 'p-help', textContent: 'Tap a place name to go there, or open a place to jump straight to a game or a studio (the train table, the band jam).' }),
+      el('p', { className: 'p-help', textContent: jump.studio ? 'Tap a place name to go there, or open a place to jump straight to a game or a studio (the train table, the band jam).' : 'Tap a place name to go there, or open a place to jump straight to a game.' }),
       search,
       ...places,
       empty,

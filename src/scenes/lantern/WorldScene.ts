@@ -40,6 +40,7 @@ import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
+import { isCovered } from '../../core/domCover';
 import { studiosIn } from '../../core/lantern/studioList';
 import { addStudioSign } from './studioSign';
 import { STUDIO_SIGNS } from './studioSigns';
@@ -142,6 +143,11 @@ export class LanternWorldScene extends WorldScene {
     this.add.image(0, 0, this.place.texture).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-10);
   }
 
+  protected override opensOnArrival(): boolean {
+    const id = this.studioOnArrive;
+    return id !== null && !!this.place && !!STUDIO_SIGNS[id] && studiosIn(this.place.id).some((s) => s.id === id);
+  }
+
   protected override buildPlace(): void {
     markState('place', this.place?.id ?? 'none');
     markState('quality', this.tier);
@@ -197,8 +203,12 @@ export class LanternWorldScene extends WorldScene {
     const open = this.studioOnArrive ? this.studioOpeners.get(this.studioOnArrive) : undefined;
     this.studioOnArrive = null;
     if (open) {
+      // Taps wait until it is open, as for a game (WorldScene.buildPlace). Nothing opens over a sheet
+      // that came up meanwhile (the grown-ups' gate, today's path): the studio would lie on top of it.
+      this.input.enabled = false;
       this.time.delayedCall(STUDIO_ARRIVE_MS, () => {
-        if (!this.leaving) open();
+        this.input.enabled = true;
+        if (!this.leaving && !isCovered()) open();
       });
     }
   }

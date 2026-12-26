@@ -307,6 +307,12 @@ game.events.on(ACTIVITY_CLOSED, (payload: ActivityClosed) => {
   });
 });
 
+/**
+ * True from the moment the grown-ups' area closes with a change (another child, a setting, a reset)
+ * until the place it asked to be redrawn has been: the redraw is queued for the next step.
+ */
+let redrawQueued = false;
+
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
   trail.forceClose();
@@ -315,7 +321,10 @@ function parentJump(go: () => void): void {
     game.scene.stop(SceneKey.Activity);
     if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
   }
-  go();
+  // A jump made after a change: the queued redraw would start the place again without what the jump
+  // asked it to open (a game, a studio), so the jump goes once the redraw has happened (t-110 review).
+  if (redrawQueued) game.events.once(Phaser.Core.Events.POST_STEP, go);
+  else go();
 }
 
 /** From home the map walks to the door; jumpTo only works once a world is already open. */
@@ -494,8 +503,12 @@ const parent = new ParentArea(gameHost, {
     trail.forceClose();
     for (const key of [SceneKey.Hub, SceneKey.World]) {
       const scene = game.scene.getScene(key);
-      if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
+      if (scene && (scene.scene.isActive() || scene.scene.isPaused())) {
+        scene.scene.restart();
+        redrawQueued = true;
+      }
     }
+    if (redrawQueued) game.events.once(Phaser.Core.Events.POST_STEP, () => (redrawQueued = false));
   },
 });
 setServices(game, {
