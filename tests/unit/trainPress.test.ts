@@ -925,7 +925,7 @@ describe('clickTogether, for GO when nothing can run (AC9)', () => {
     expect(t.byHand.has(sq(3, 2))).toBe(true);
   });
 
-  it('a loose bridge, tunnel, chime or switch turns to meet as plain track does (the design\'s "loose pieces")', () => {
+  it('a loose bridge, tunnel or chime turns to meet as plain track does (the design\'s "loose pieces")', () => {
     const t = openTable([piece(sq(1, 2), 'straight', 1), piece(sq(2, 2), 'bridge', 1), piece(sq(3, 2), 'tunnel', 1), piece(sq(4, 2), 'chime', 1), piece(sq(5, 2), 'straight', 1)]);
     clickTogether(t);
     expect(journey(t.board)!.path).toEqual(row(2, 1, 5));
