@@ -1,13 +1,15 @@
 /*
  * The look stills (tools/look/README.md): draws each scene of tools/look/page.ts in a headless browser
- * and saves it as a PNG, then lays the comparison pictures side by side.
+ * and saves it as a PNG, checks the sizes against the design's size table, then lays the comparison
+ * pictures side by side.
  *
- *   LOOK_OUT=<folder> [LOOK_TODAY=<picture of today's table>] [LOOK_PAINTED=<a painted mock>] node tools/look/shoot.mjs
+ *   LOOK_OUT=<folder> [LOOK_PORT=<port>] [LOOK_TODAY=<picture of today's table>]
+ *     [LOOK_PAINTED=<a painted mock, or a folder of them>] [LOOK_ONLY=<scene>,<scene>] node tools/look/shoot.mjs
  *
  * It serves tools/look itself on LOOK_PORT (default 4394) and stops when it is done. Nothing is written
  * outside LOOK_OUT and LOOK_WORK (default: LOOK_OUT/../work).
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -22,13 +24,27 @@ if (!out) {
 }
 const work = process.env.LOOK_WORK ?? resolve(out, '../work');
 const port = Number(process.env.LOOK_PORT ?? 4394);
-const SCENES = ['empty', 'her-railway', 'a-loop', 'turning', 'left-hand', 'a-loop-grooves', 'pieces'];
-/** Scenes that are for checking or for one question: one size is enough. */
-const ONCE = ['a-loop-grooves', 'pieces'];
-const SIZES = [[1180, 820], [1024, 768]];
-/** The design's size table: the square at each window size, and the smallest thing a child presses. */
-const SQUARE = { 1180: 130, 1024: 110 };
-const SMALLEST = 88;
+/** While working on one scene: shoot only these, and skip the comparison pictures. */
+const only = process.env.LOOK_ONLY?.split(',');
+const TABLET = [[1180, 820], [1024, 768]];
+/** Each scene and the window sizes it is shot at. 960 by 600 is the smallest tablet form; 844 by 390 is the small form. */
+const SHOTS = {
+  empty: TABLET,
+  'her-railway': TABLET,
+  'a-loop': [...TABLET, [960, 600], [844, 390]],
+  turning: TABLET,
+  rubber: TABLET,
+  'left-hand': TABLET,
+  'lesson-1': [...TABLET, [960, 600]],
+  'lesson-2': [...TABLET, [960, 600]],
+  // For one question or for checking: one size is enough.
+  'no-words': [[1180, 820]],
+  pieces: [[1180, 820]],
+};
+/** The design's size table: the square at each window size, in free play and in a lesson. */
+const SQUARE = { '1180x820': [120, 140], '1024x768': [100, 134], '960x600': [92, 114], '844x390': [60, 68] };
+/** Nothing a child presses is smaller than this, or nearer the window's bottom edge than the margin. */
+const SMALLEST = 88, MARGIN = 12;
 
 mkdirSync(out, { recursive: true });
 mkdirSync(work, { recursive: true });
@@ -50,22 +66,37 @@ try {
     failed = true;
     console.error('page error:', e.message);
   });
-  for (const scene of SCENES) {
-    for (const [w, h] of SIZES) {
-      if (ONCE.includes(scene) && w !== 1180) continue;
+  const sizes = [];
+  for (const [scene, list] of Object.entries(SHOTS)) {
+    if (only && !only.includes(scene)) continue;
+    for (const [w, h] of list) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(`http://127.0.0.1:${port}/?scene=${scene}&w=${w}&h=${h}`, { timeout: 120_000 });
       await page.waitForFunction((s) => document.body.dataset.done === s, scene, { timeout: 120_000 });
-      const { square, smallest } = await page.evaluate(() => ({ square: Number(document.body.dataset.square), smallest: Number(document.body.dataset.smallest) }));
-      if (square !== SQUARE[w] || smallest < SMALLEST) {
-        failed = true;
-        console.error(`${scene} ${w}: square ${square} (want ${SQUARE[w]}), smallest button ${smallest} (want at least ${SMALLEST})`);
-      }
+      const look = JSON.parse(await page.evaluate(() => document.body.dataset.look));
+      const lesson = scene.startsWith('lesson');
+      const small = look.unit !== SMALLEST;
+      const wrong = [];
+      if (look.square !== SQUARE[`${w}x${h}`][lesson ? 1 : 0]) wrong.push(`square ${look.square}, want ${SQUARE[`${w}x${h}`][lesson ? 1 : 0]}`);
+      // The small form is reported, not failed: none of its buttons is 88.
+      if (!small && look.smallest < SMALLEST) wrong.push(`a button of ${look.smallest}, want at least ${SMALLEST}`);
+      if (!small && !lesson && (look.rack.w !== 184 || look.rack.h !== 376)) wrong.push(`rack ${look.rack.w} by ${look.rack.h}, want 184 by 376`);
+      if (look.bottom < MARGIN) wrong.push(`something pressed ${look.bottom} px from the bottom edge, want at least ${MARGIN}`);
+      if (look.overlap) wrong.push('two buttons overlap');
+      if (!look.inside) wrong.push('something is outside the margin');
       const file = join(out, `${scene}-${w}.png`);
       await page.locator('canvas').screenshot({ path: file });
-      console.log(file, `square ${square}, smallest button ${smallest}`);
+      const line = `${scene} ${w} by ${h}${small ? ' (small form)' : ''}: square ${look.square}, table ${look.table.w} by ${look.table.h}, bar ${look.bar.h} high, `
+        + `smallest button ${look.smallest}, rack ${look.rack.w} by ${look.rack.h}, caption ${look.captionUnder ? 'under the table' : 'over the mat\'s bottom edge'}, `
+        + `${look.bottom} px under the lowest thing pressed`;
+      sizes.push(line + (wrong.length ? `  WRONG: ${wrong.join('; ')}` : ''));
+      console.log(file);
+      console.log('  ' + sizes[sizes.length - 1]);
+      if (wrong.length) failed = true;
     }
   }
+  if (only) throw 'only';
+  writeFileSync(join(out, 'sizes.txt'), sizes.join('\n') + '\n');
 
   // The comparison pictures: plain pages of pictures with a label over each.
   const url = (p) => pathToFileURL(resolve(p)).href;
@@ -81,7 +112,7 @@ try {
   const shoot = async (name, panels) => {
     const html = join(work, name + '.html');
     writeFileSync(html, sheet(panels));
-    await page.setViewportSize({ width: 4200, height: 1000 });
+    await page.setViewportSize({ width: 5200, height: 1000 });
     await page.goto(url(html));
     await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
     await page.locator('#row').screenshot({ path: join(out, name + '.png') });
@@ -101,7 +132,12 @@ try {
   if (today && existsSync(today)) await shoot('compare', [picture('today', today), drawn, painted]);
   else await shoot('compare', [drawn, painted]);
   const mock = process.env.LOOK_PAINTED;
-  if (mock && existsSync(mock)) await shoot('compare-painted', [drawn, picture('a painted mock (not built)', mock)]);
+  if (mock && existsSync(mock)) {
+    const mocks = statSync(mock).isDirectory() ? readdirSync(mock).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort().map((f) => join(mock, f)) : [mock];
+    await shoot('compare-painted', [drawn, ...mocks.map((f, i) => picture(`a painted mock-up${mocks.length > 1 ? ' ' + (i + 1) : ''} (not built)`, f))]);
+  }
+} catch (e) {
+  if (e !== 'only') throw e;
 } finally {
   await browser.close();
   await server.close();
