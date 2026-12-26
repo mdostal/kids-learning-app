@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MUTE_KEY, SoundGate, Tones, type KeyValueStore, type ToneContext } from '../../src/core/sound';
+import { MUTE_KEY, MUTE_LOCK_KEY, SoundGate, Tones, type KeyValueStore, type ToneContext } from '../../src/core/sound';
 
 function fakeContext(): ToneContext & { oscillators: number } {
   const param = () => ({ setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
@@ -64,6 +64,63 @@ describe('SoundGate', () => {
     gate.toggleMute();
     expect(gate.play(Tones.tap)).toBe(true);
     expect(seen).toEqual([true, false]);
+  });
+
+  it('the grown-ups lock keeps the speaker button from changing the sound, on or off, and is remembered on the device', () => {
+    const store = memoryStore();
+    const gate = new SoundGate(fakeContext, store);
+    const seenLock: boolean[] = [];
+    const seenMute: boolean[] = [];
+    gate.onLockChange((l) => seenLock.push(l));
+    gate.onMuteChange((m) => seenMute.push(m));
+    expect(gate.locked).toBe(false);
+
+    // Locked with the sound on: the child's button changes nothing.
+    gate.setLocked(true);
+    expect(store.data[MUTE_LOCK_KEY]).toBe('1');
+    expect(gate.refusals).toBe(0);
+    expect(gate.toggleMute()).toBe(false);
+    expect(gate.muted).toBe(false);
+    expect(seenMute).toEqual([]);
+    expect(gate.refusals).toBe(1);
+
+    // The grown-up's own switch still works while it is locked.
+    gate.setMuted(true);
+    expect(gate.muted).toBe(true);
+    // Locked with the sound off: the child's button does not bring it back.
+    expect(gate.toggleMute()).toBe(true);
+    expect(gate.muted).toBe(true);
+    expect(store.data[MUTE_KEY]).toBe('1');
+
+    // Both choices come back after the app is closed.
+    const again = new SoundGate(fakeContext, store);
+    expect(again.locked).toBe(true);
+    expect(again.muted).toBe(true);
+
+    gate.setLocked(false);
+    expect(store.data[MUTE_LOCK_KEY]).toBe('0');
+    expect(gate.toggleMute()).toBe(false);
+    expect(seenLock).toEqual([true, false]);
+    expect(new SoundGate(fakeContext, store).locked).toBe(false);
+  });
+
+  it('the lock holds for the sitting when the device will not save it, and with no store at all', () => {
+    const full: KeyValueStore = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    };
+    for (const store of [full, null]) {
+      const gate = new SoundGate(fakeContext, store);
+      const seen: boolean[] = [];
+      gate.onLockChange((l) => seen.push(l));
+      gate.setLocked(true);
+      expect(gate.locked).toBe(true);
+      expect(seen).toEqual([true]);
+      expect(gate.toggleMute()).toBe(false);
+      expect(gate.muted).toBe(false);
+    }
   });
 
   it('copes with no audio support', () => {

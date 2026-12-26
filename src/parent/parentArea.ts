@@ -62,6 +62,9 @@ const nameNote = (c: Child): string => {
 export interface SoundSetting {
   readonly muted: boolean;
   setMuted(muted: boolean): void;
+  /** The grown-ups' lock on the sound (src/core/sound.ts): while set, the child's speaker button changes nothing. */
+  readonly locked?: boolean;
+  setLocked?(locked: boolean): void;
 }
 
 /**
@@ -870,6 +873,7 @@ export class ParentArea {
         'div',
         { className: 'p-card p-settings' },
         el('h1', { textContent: 'Grown-ups' }),
+        this.soundRow(),
         this.renderTabBar(),
         panel,
         this.closeButton('Back to play'),
@@ -1313,13 +1317,43 @@ export class ParentArea {
     if (this.activeTab === 'kids' && this.host.dataset.parentTab === 'kids') this.renderSettings();
   }
 
-  private deviceTabContent(): (Node | string)[] {
+  /**
+   * The sound, and its lock: above the tabs, so it is the first thing a grown-up meets after the gate
+   * (founder, 2026-12-26: "it should be pretty super simple so that the parents can basically lock that
+   * sound in whatever state"). On and Off set it; Lock holds it there, and the speaker button on the
+   * game screen stops changing it until the lock is taken off here.
+   */
+  private soundRow(): HTMLElement {
     const { sound } = this.deps;
-    const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
+    const row = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
+    row.prepend(el('h2', { textContent: 'Sound' }));
+    const section = el('section', { className: 'p-sound' }, row);
+    const setLocked = sound.setLocked?.bind(sound);
+    if (!setLocked) return section;
+    const locked = !!sound.locked;
+    const lock = el('button', { type: 'button', className: 'p-toggle p-sound-lock', textContent: locked ? 'Locked' : 'Lock it' });
+    lock.dataset.soundLock = locked ? 'on' : 'off';
+    lock.setAttribute('aria-pressed', String(locked));
+    lock.addEventListener('click', () => {
+      setLocked(!locked);
+      this.renderSettings();
+    });
+    row.append(lock);
+    section.append(
+      el('p', {
+        className: 'p-help',
+        textContent: locked
+          ? `Locked: the sound stays ${sound.muted ? 'off' : 'on'}. The speaker button on the game screen will not change it.`
+          : 'Lock it to keep the sound as it is: the speaker button on the game screen stops changing it.',
+      }),
+    );
+    return section;
+  }
+
+  private deviceTabContent(): (Node | string)[] {
     return [
       this.installSection(),
       this.copySection(),
-      el('section', {}, el('h2', { textContent: 'Sound' }), soundButtons),
       this.seasonSection(),
       this.picturesSection(),
       this.feedbackSection(),
