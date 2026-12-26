@@ -26,6 +26,7 @@ import { shareUp } from '../../tools/guess/exact';
 import { GAMES } from '../../tools/guess/games';
 import { runRules, type ChildFigures, type GameReport, type RulesReport } from '../../tools/guess/rules';
 import { isDriver } from '../../tools/guess/types';
+import { buildEnv } from '../../tools/taps/harness.mjs';
 
 /** The tests that play games are given time: the machine they run on is shared and often busy. */
 const SLOW = 120_000;
@@ -244,5 +245,13 @@ describe('the doing levels and the cards', () => {
     const shown = new Set(Object.values(CARDS.showAgain).flat());
     const allExempt = (k: string) => EXEMPT.levels.filter((x) => x.game === k).flatMap((x) => x.levels).length === KINDS[k as keyof typeof KINDS].levels;
     expect(e.sort()).toEqual(ACTIVITY_KINDS.filter((k) => !shown.has(k) && !allExempt(k)).sort());
+  });
+});
+
+describe('the build a sweep starts', () => {
+  it('is the build families get: it does not inherit NODE_ENV from the rules part (Vite sets it to development)', () => {
+    const env = buildEnv({ NODE_ENV: 'development', PATH: '/usr/bin', BUILD_ID: 'abc' });
+    expect(env).toEqual({ PATH: '/usr/bin', BUILD_ID: 'abc' });
+    expect('NODE_ENV' in buildEnv({ NODE_ENV: 'test' })).toBe(false);
   });
 });
