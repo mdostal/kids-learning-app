@@ -1,19 +1,26 @@
 import { lineGroup } from '../content';
-import { depot, edges, pieces, ride, TrainTable, type Dir, type Kind, type Piece, type Tile } from '../core/lantern/train';
+import { edges, isTrack, journey, pieces, TrainTable, type Dir, type Kind, type Piece, type Tile } from '../core/lantern/train';
 import { Tones } from '../core/sound';
 import type { Services } from '../services';
-import { rackItem } from './studioRack';
+import { add, rackItem } from './studioRack';
 import './train.css';
 
 type Tool = Piece | 'rubber';
-const icons: Record<Tool, string> = {
-  straight: '', curve: '', bridge: '', tunnel: '', chime: '', switch: '', cottage: '', rubber: '🧽',
-};
 const stopIcons: Partial<Record<Kind, string>> = { bakery: '🥐', cabin: '📚', shore: '🐚', cottage: '🏡', chime: '🔔' };
 const riders = ['🧸', '🐰', '🦊', '🐻'];
 const STEP_MS = 450;
-/** The longest spoken celebration, so the next cue never cuts it short. */
-const CHEER_MS = 7000;
+/** The finished track is shown at least this long, whatever the ride and the celebration line take. */
+const QUIET_CHEER_MS = 3000;
+/** A celebration line whose end is never reported (some device voices) still lets the game go on. The longest line is 7.9 s. */
+const CHEER_MAX_MS = 10000;
+/** The "train stopped" line waits for the line being spoken, but not for ever. */
+const STUCK_WAIT_MS = 4000;
+/** A second tap this soon on the square just laid is the tail of a double tap, not a wish to turn. */
+const DOUBLE_TAP_MS = 600;
+/** How long the turn mark stays on a piece. */
+const TURN_MARK_MS = 4000;
+/** How long Clear offers to bring the table back. */
+const UNDO_MS = 8000;
 
 // Wooden tiles, painted flat: ground, a bridge or hill under the rails, then grooved track and a picture.
 const SIZE = 120;
@@ -45,6 +52,43 @@ function stub(g: CanvasRenderingContext2D, d: Dir) {
     g.strokeStyle = c;
     g.stroke();
   }
+}
+
+/**
+ * A round arrow on a cream disc, centred at (x, y): clockwise it is the turn mark on a piece's
+ * corner ("tap me and I turn"), the other way round it is the undo picture. Drawn here so it
+ * costs no download.
+ */
+export function paintArrow(canvas: HTMLCanvasElement, x: number, y: number, r: number, clockwise = true) {
+  const g = canvas.getContext('2d');
+  if (!g) return;
+  g.save();
+  g.translate(x, y);
+  if (!clockwise) g.scale(-1, 1);
+  g.fillStyle = '#fff9e9';
+  g.strokeStyle = '#8a5a35';
+  g.lineWidth = r * 0.12;
+  g.beginPath();
+  g.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  // Most of a circle, ending in an arrow head that points the way round.
+  const from = -Math.PI * 0.4, to = Math.PI * 1.05, arc = r * 0.5;
+  g.strokeStyle = g.fillStyle = '#c2452d';
+  g.lineWidth = r * 0.22;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.arc(0, 0, arc, from, to);
+  g.stroke();
+  const px = Math.cos(to) * arc, py = Math.sin(to) * arc;
+  const tx = -Math.sin(to), ty = Math.cos(to);
+  g.beginPath();
+  g.moveTo(px + tx * r * 0.46, py + ty * r * 0.46);
+  g.lineTo(px + Math.cos(to) * r * 0.36, py + Math.sin(to) * r * 0.36);
+  g.lineTo(px - Math.cos(to) * r * 0.36, py - Math.sin(to) * r * 0.36);
+  g.closePath();
+  g.fill();
+  g.restore();
 }
 
 export function paintTile(canvas: HTMLCanvasElement, tile: Tile | null, ground: keyof typeof grounds) {
@@ -114,39 +158,98 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   const calm = progress.child.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dialog = document.createElement('dialog');
   dialog.className = 'train';
+  dialog.classList.toggle('calm', calm);
   dialog.ariaLabel = 'Meadow Overlook Train Table';
-  let selected: Tool | undefined;
+  /** Free play always has a piece in hand, so the first tap on the table lays track. */
+  let selected: Tool | undefined = game.free ? 'straight' : undefined;
   let demo: Animation | undefined;
   let trip: Animation | undefined;
   let onTable = false;
+  let riding = false;
   let timers: number[] = [];
   let cheering: (() => void) | undefined;
   let aboard = 0;
+  /** The square just laid, for the double-tap guard. */
+  let just: { at: number; time: number } | undefined;
+  /** The square that shows the turn mark: a tap on it turns the piece. */
+  let marked: number | undefined;
+  let markTimer = 0;
+  /** The table Clear swept, while the button offers to bring it back. Building on the clean table keeps the offer. */
+  let swept: { tiles: (Tile | null)[]; timer: number } | undefined;
+  let sweptAt = 0;
+
+  // Speech -------------------------------------------------------------------
   const cues = lineGroup('train.');
-  function say(key: string) {
+  /** Lines of small actions already heard in this opening of the table. */
+  const heard = new Set<string>();
+  let waiting: { next: () => void; timer: number } | undefined;
+  function hush() {
+    if (waiting) clearTimeout(waiting.timer);
+    waiting = undefined;
+  }
+  function say(key: string): boolean {
+    hush();
     const id = 'train.' + key;
-    if (cues.includes(id)) lines.say(id);
+    return cues.includes(id) && !!lines.say(id);
   }
-  function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
-    const el = document.createElement(tag);
-    el.className = css;
-    parent.append(el);
-    return el;
+  /**
+   * A small action's line is said once in an opening of the table; after that the action has only
+   * its tone. It never cuts a line that is being spoken: then it waits for a later tap. A line that
+   * could not be said (the sound is off) is not counted as heard.
+   */
+  function once(key: string): boolean {
+    if (heard.has(key) || lines.speaking) return false;
+    const said = say(key);
+    if (said) heard.add(key);
+    return said;
   }
-  function control(parent: HTMLElement, name: string, picture: string) {
-    const el = add('button', parent);
+  /** Run `next` when the line being spoken has ended (now, when nothing is), or after `capMs` at the latest. */
+  function whenQuiet(next: () => void, capMs: number) {
+    hush();
+    if (!lines.speaking) return next();
+    const w = { next, timer: window.setTimeout(() => fire(w), capMs) };
+    waiting = w;
+  }
+  function fire(w: { next: () => void }) {
+    if (waiting !== w) return;
+    hush();
+    w.next();
+  }
+  const offSpeak = lines.onSpeak((_, speaking) => {
+    const w = waiting;
+    if (speaking || !w) return;
+    // On the next tick: a line stopped to make way for another is not the end of speech.
+    window.setTimeout(() => { if (!lines.speaking) fire(w); }, 0);
+  });
+
+  // The screen ---------------------------------------------------------------
+  /** A top-bar button: a picture, and under it a short word for grown-ups. Nothing depends on reading it. */
+  function control(name: string) {
+    const el = add('button', bar);
+    add('span', el, 'pic');
+    add('span', el, 'word').ariaHidden = 'true';
+    return face(el, name, '');
+  }
+  function face(el: HTMLButtonElement, name: string, picture: string | HTMLCanvasElement) {
     el.ariaLabel = name;
-    el.textContent = picture;
+    el.querySelector('.pic')!.replaceChildren(picture);
+    el.querySelector('.word')!.textContent = name;
     return el;
+  }
+  function picture(paint: (c: HTMLCanvasElement) => void) {
+    const c = document.createElement('canvas');
+    c.width = c.height = SIZE;
+    paint(c);
+    return c;
   }
   const bar = add('header', dialog);
-  const back = control(bar, 'Back', '↩️');
-  const card = control(bar, 'Repeat', '');
-  const mode = control(bar, 'Free play', '');
-  const help = control(bar, 'Help', '❓');
-  const whistle = control(bar, 'Whistle', '🚂');
-  const rider = control(bar, 'Passenger', '🧸');
-  const clear = control(bar, 'Clear', '🧹');
+  const back = face(control('Back'), 'Back', '↩️');
+  const card = control('Again');
+  const mode = control('Build');
+  const help = face(control('Help'), 'Help', '❓');
+  const whistle = face(control('Go'), 'Go', '🚂');
+  const rider = face(control('Friend'), 'Friend', '🧸');
+  const clear = control('Clear');
   const stage = add('div', dialog, 'stage');
   const track = add('div', stage, 'track');
   const engine = add('span', track, 'engine');
@@ -154,12 +257,10 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   const rack = add('div', dialog, 'train-rack');
   const choices = new Map<Tool, HTMLButtonElement>();
   for (const tool of [...pieces, 'rubber'] as const) {
-    const button = control(rack, tool, icons[tool]);
-    if (tool !== 'rubber') {
-      const canvas = add('canvas', button);
-      canvas.width = canvas.height = SIZE;
-      paintTile(canvas, { kind: tool, rot: 0 }, 'grass');
-    }
+    const button = add('button', rack);
+    button.ariaLabel = tool;
+    if (tool === 'rubber') button.textContent = '🧽';
+    else button.append(picture(c => paintTile(c, { kind: tool, rot: 0 }, 'grass')));
     choices.set(tool, button);
   }
   // The rack's drop targets are the current table's squares, so rebuild them with the table.
@@ -181,6 +282,9 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     for (const [tool, button] of choices) {
       rackItem(button, targets, () => {
         selected = tool;
+        // A new piece in hand is a new wish: the next tap on the table lays or rubs out, it does not turn.
+        mark();
+        just = undefined;
         draw();
       }, i => use(tool, i));
     }
@@ -189,68 +293,114 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     demo?.cancel();
     const board = game.board;
     if (cells.length !== board.tiles.length) rebuild();
-    mode.ariaLabel = game.free ? 'Guided play' : 'Free play';
-    mode.textContent = game.free ? '📋' : '🌈';
+    // The mode button shows where it leads: a piece of track to the free table, a clipboard to the lessons.
+    if (game.free) face(mode, 'Lessons', '📋');
+    else face(mode, 'Build', picture(c => paintTile(c, { kind: 'curve', rot: 1 }, 'grass')));
+    if (swept) face(clear, 'Undo', picture(c => paintArrow(c, SIZE / 2, SIZE / 2, SIZE / 2, false)));
+    else face(clear, 'Clear', '🧹');
+    clear.classList.toggle('undo', !!swept);
     clear.hidden = rider.hidden = choices.get('rubber')!.hidden = !game.free;
     const goal = game.goal;
-    card.textContent = goal ? (goal.kind === 'flip' ? '🔀' : '') : game.free ? '🌈' : '🚂';
-    card.querySelector('canvas')?.remove();
+    // "Say it again": a speaker in free play, the piece the lesson wants in a lesson.
     if (goal && goal.kind !== 'flip') {
-      const c = add('canvas', card);
-      c.width = c.height = SIZE;
-      paintTile(c, { kind: goal.kind, rot: 0 }, 'grass');
-    }
+      const kind = goal.kind;
+      face(card, 'Again', picture(c => paintTile(c, { kind, rot: 0 }, 'grass')));
+    } else face(card, 'Again', goal ? '🔀' : game.free ? '🔊' : '🚂');
     for (const [tool, button] of choices) {
       button.classList.toggle('hint', tool === goal?.kind);
       button.ariaPressed = String(tool === selected);
     }
     board.tiles.forEach((tile, i) => {
       const { button, canvas } = cells[i];
+      const turns = !!tile && marked === i;
       paintTile(canvas, tile, board.ground[i]);
+      if (turns) paintArrow(canvas, SIZE - 30, 30, 26);
       button.ariaLabel = (tile ? tile.kind : board.ground[i]) + ' ' + (i % board.cols + 1) + ' ' + (Math.floor(i / board.cols) + 1);
       button.classList.toggle('hint', goal?.at === i);
+      button.classList.toggle('turn', turns);
+      button.dataset.rot = tile ? String(tile.rot) : '';
     });
     engine.textContent = '🚂' + riders.slice(0, aboard).join('');
     engine.hidden = !onTable;
   }
   function prompt() { say(game.lesson?.cue ?? 'free'); }
   function save() { progress.setTrain(game.save()); }
+  /** Show the turn mark on a square for a few seconds (no square: take it away). */
+  function mark(i?: number) {
+    clearTimeout(markTimer);
+    marked = i;
+    if (i !== undefined) markTimer = window.setTimeout(() => { marked = undefined; draw(); }, TURN_MARK_MS);
+  }
+  /** Clear no longer offers the old table back: its time is up, or she left the free table. */
+  function forget() {
+    if (swept) clearTimeout(swept.timer);
+    swept = undefined;
+  }
   function tap(i: number) {
+    // The lock after a finished lesson: no tap acts, and none starts a line over the celebration.
+    if (cheering) return;
+    if (just?.at === i && Date.now() - just.time < DOUBLE_TAP_MS) return;
     const tile = game.board.tiles[i];
+    if (game.free && tile && marked === i && selected !== 'rubber') return turn(i);
     if (tile?.kind === 'switch' && selected !== 'switch' && selected !== 'rubber') return turnSwitch(i);
     const tool = selected ?? (game.goal?.kind !== 'flip' ? game.goal?.kind : undefined);
     if (tool) use(tool, i);
     else if (!game.free) prompt();
   }
+  function turn(i: number) {
+    if (!game.turn(i)) return;
+    mark(i);
+    save();
+    draw();
+    sound.play(Tones.bead);
+  }
   function turnSwitch(i: number) {
     if (cheering) return;
     if (!game.flip(i)) return prompt();
-    sound.play(Tones.tap);
+    // Click clack: the switch has its sound, not a sentence.
+    sound.play(Tones.crabClick);
     draw();
-    if (game.free) { save(); say('flip'); } else if (!finish()) prompt();
+    if (game.free) save(); else if (!finish()) prompt();
   }
   function use(tool: Tool, i: number) {
     if (cheering) return;
     if (tool === 'rubber') {
-      if (game.lift(i)) { save(); draw(); say('lift'); }
+      if (!game.lift(i)) return;
+      mark();
+      save();
+      draw();
+      sound.play(Tones.pop);
       return;
     }
     const placed = game.place(tool, i);
     if (!game.free) selected = undefined;
+    if (placed !== 'wrong') {
+      just = placed === 'laid' ? { at: i, time: Date.now() } : undefined;
+      // A cottage looks the same every way round, so it gets no turn mark.
+      mark(game.free && isTrack(tool) ? i : undefined);
+    }
     draw();
     if (placed === 'wrong') return prompt();
-    sound.play(Tones.tap);
+    sound.play(placed === 'turned' ? Tones.bead : Tones.tap);
     if (game.free) return save();
     if (!finish()) prompt();
   }
-  /** Run the train along the track, then call `done`. Returns how long the trip lasts. */
-  function run(done?: () => void): number {
+  /**
+   * Run the train along the track. Returns how long the trip lasts. With `announce` (the engine
+   * button) the first whistle of a visit is the spoken "Toot toot!"; every other is the tone alone.
+   */
+  function run(announce = false): number {
     stop();
     const board = game.board;
-    const start = depot(board);
-    if (start === undefined) { say('empty'); return 0; }
-    const { path, loop } = ride(board, start);
-    sound.play(Tones.toot);
+    const route = journey(board);
+    if (!route) {
+      if (!announce || !once('empty')) sound.play(Tones.oops);
+      // The engine of an earlier ride does not stay on a table she has since emptied.
+      draw();
+      return 0;
+    }
+    if (!announce || !once('whistle')) sound.play(Tones.toot);
+    const { path, loop } = route;
     const centre = (i: number) => ({
       left: ((i % board.cols) + 0.5) / board.cols * 100 + '%',
       top: (Math.floor(i / board.cols) + 0.5) / board.rows * 100 + '%',
@@ -258,8 +408,9 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     const end = centre(path.at(-1)!);
     engine.style.left = end.left;
     engine.style.top = end.top;
+    engine.dataset.path = path.join(' ');
     const ms = calm ? 0 : path.length * STEP_MS;
-    onTable = true;
+    onTable = riding = true;
     trip = calm ? undefined : engine.animate(path.map(centre), { duration: ms, easing: 'linear' });
     path.forEach((at, n) => {
       if (board.tiles[at]?.kind === 'chime') timers.push(window.setTimeout(() => sound.play(Tones.chime), calm ? 0 : n * STEP_MS));
@@ -267,8 +418,9 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     const last = board.tiles[path.at(-1)!]?.kind;
     const stuck = !loop && last !== 'shore' && last !== 'buffer' && last !== 'bakery';
     timers.push(window.setTimeout(() => {
-      if (done) done();
-      else if (stuck) say('stuck');
+      riding = false;
+      // Never over the line being spoken (the first "Toot toot!" of a short ride).
+      if (stuck && !heard.has('stuck')) whenQuiet(() => once('stuck'), STUCK_WAIT_MS);
     }, ms));
     draw();
     return ms;
@@ -276,56 +428,84 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   function stop() {
     trip?.cancel();
     trip = undefined;
-    onTable = false;
+    onTable = riding = false;
     for (const t of timers) clearTimeout(t);
     timers = [];
+    hush();
   }
   /** A finished lesson: the train runs the route, then the next level (or free play) begins. */
   function finish(): boolean {
     if (!game.finished) return false;
     say(game.level === 0 ? 'loop' : 'route');
+    let rode = false, told = false;
     const wrap = () => {
+      if (cheering !== wrap) return;
       cheering = undefined;
       game.next();
       save();
       stop();
+      selected = game.free ? 'straight' : undefined;
+      just = undefined;
       draw();
       prompt();
     };
+    // The table stays locked until the ride is over and the celebration line has ended, and for
+    // three seconds at least: a voice that ends at once must not skip the celebration.
+    const settle = () => { if (rode && told) wrap(); };
     const ms = run();
     cheering = wrap;
-    timers.push(window.setTimeout(wrap, Math.max(ms, CHEER_MS)));
+    whenQuiet(() => { told = true; settle(); }, CHEER_MAX_MS);
+    timers.push(window.setTimeout(() => { rode = true; settle(); }, Math.max(ms, QUIET_CHEER_MS)));
+    timers.push(window.setTimeout(wrap, CHEER_MAX_MS));
     return true;
   }
   whistle.onclick = () => {
     if (cheering) return;
-    say('whistle');
-    run();
+    // A ride under way is not started again: the whistle only blows.
+    if (riding) return void sound.play(Tones.toot);
+    run(true);
   };
   rider.onclick = () => {
     aboard = (aboard + 1) % (riders.length + 1);
     draw();
-    if (aboard) say('rider');
+    if (!aboard) sound.play(Tones.tap);
+    else if (!once('rider')) sound.play(Tones.giggle);
   };
   mode.onclick = () => {
-    // Mid-celebration the lesson ends first; when that already opened free play, stay there.
-    const wasFree = game.free;
-    cheering?.();
+    if (cheering) return;
     stop();
-    if (game.free === wasFree) game.toggle();
-    selected = undefined;
+    forget();
+    mark();
+    just = undefined;
+    game.toggle();
+    selected = game.free ? 'straight' : undefined;
     draw();
     prompt();
   };
   clear.onclick = () => {
+    // The second tap of a double tap must not undo the sweep (or sweep again after an undo).
+    if (Date.now() - sweptAt < DOUBLE_TAP_MS) return;
+    sweptAt = Date.now();
     stop();
-    game.clear();
+    mark();
+    if (swept) {
+      // The old table comes back; what she laid since stays where the old table had an empty square.
+      game.restore(swept.tiles);
+      forget();
+      save();
+      draw();
+      sound.play(Tones.pick);
+      return;
+    }
+    const tiles = game.clear();
     save();
+    if (tiles.some(Boolean)) swept = { tiles, timer: window.setTimeout(() => { forget(); draw(); }, UNDO_MS) };
     draw();
-    say('clear');
+    if (!once('clear')) sound.play(Tones.whoosh);
   };
-  card.onclick = prompt;
+  card.onclick = () => { if (!cheering) prompt(); };
   help.onclick = () => {
+    if (cheering) return;
     const goal = game.goal;
     say('help');
     if (!goal) return;
@@ -344,6 +524,9 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     // Leaving mid-celebration still counts the finished lesson.
     cheering?.();
     stop();
+    forget();
+    mark();
+    offSpeak();
     demo?.cancel();
     lines.stop();
     dialog.remove();
