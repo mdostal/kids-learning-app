@@ -5,6 +5,8 @@ import { gameCard } from '../core/gameList';
 import { boxMiddle, GAME_HEIGHT, GAME_WIDTH, MAP_PINS, MAP_SHEET, mapPinBottom, PLACE_CARD, placeCardLayout, type Box, type MapPinId } from '../core/layout';
 import { reducedMotion } from '../core/motion';
 import { paintGuide, guideScale } from './lantern/guidePortrait';
+import { studioSignTexture } from './lantern/studioSign';
+import { STUDIO_SIGNS } from './lantern/studioSigns';
 import { findWorld, SceneKey, zonesOf, type ActivitySpot, type WorldDef } from '../core/worlds';
 import { GEO } from '../core/geography';
 import { findPlace, isOpen, MAIN_ROOM_NAMES, PLACES, placeCaption, starTotal, type PlaceDef } from '../core/places';
@@ -12,6 +14,7 @@ import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { HOME_MAP, playedAtHome, spotForPlace, type Pt } from '../core/lantern/homeMap';
 import { paintedPlace } from '../core/lantern/places';
+import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
 import { blockTiles, findTile, LAUNCH_BLOCK, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
@@ -33,6 +36,11 @@ interface MapHub extends Phaser.Scene {
   currentMapPt?: () => Pt;
   hopToMapPoint?: (mapPt: Pt) => void;
   openHomeActivity?: (placeId: string, activityId: string) => boolean;
+}
+
+/** The world scene of the painted look puts up studio signs (lantern/WorldScene.ts); the flat look's has none. */
+interface MapWorld extends Phaser.Scene {
+  opensStudios?: boolean;
 }
 
 const FONT = '"Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif';
@@ -83,8 +91,10 @@ function roomTitle(worldId: string, zoneId: string): string {
  * medallion bobs where the child stands. One way in: tap a pin, and the place
  * card rises from the bottom, with the place's picture, one green "go there"
  * button, its rooms as picture tabs and its games as big tiles that play when
- * tapped; each tile's speech-bubble button says the game's name. A cream
- * chevron on the child's hand side puts the card, then the map, away.
+ * tapped; each tile's speech-bubble button says the game's name. A room's
+ * studios (the train table, the band jam) are tiles on the room's picture,
+ * each showing the sign it has in the room; a tap goes there and opens it. A
+ * cream chevron on the child's hand side puts the card, then the map, away.
  */
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
@@ -219,6 +229,7 @@ export class MapScene extends Phaser.Scene {
     markState('mapSheet', 'opening');
     markState('mapRooms', '0');
     markState('mapCard', 'none');
+    markState('mapStudios', 'none');
     markState('mapClose', this.hand());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off('close-request');
@@ -514,7 +525,9 @@ export class MapScene extends Phaser.Scene {
     this.closeCard(true);
 
     const acts: readonly ActivitySpot[] = isHouse ? [] : zone.activities;
-    const L = placeCardLayout(this.hand(), isHouse ? 1 : zones.length, isHouse ? 1 : acts.length);
+    // The room's studios, from the one list of them: only where their signs stand (the painted look's places).
+    const studios = (this.scene.get(SceneKey.World) as MapWorld | undefined)?.opensStudios ? studiosOf(world.id, zone.id).slice(0, PLACE_CARD.studio.max) : [];
+    const L = placeCardLayout(this.hand(), isHouse ? 1 : zones.length, isHouse ? 1 : acts.length, studios.length);
     const card = (this.card = this.add.container(0, 0).setName('map-card').setDepth(100));
     this.showMarksAbove(L.card.top);
     this.sheet!.addAt(card, this.sheet!.list.length - 1); // under the chevron
@@ -540,6 +553,7 @@ export class MapScene extends Phaser.Scene {
     card.add(this.add.zone(boxMiddle(L.card).x, boxMiddle(L.card).y, L.card.right - L.card.left, L.card.bottom - L.card.top).setInteractive());
 
     this.addCardPanel(card, world, zone.id, accent, L);
+    studios.forEach((studio, i) => this.addStudioTile(card, studio, L.studios[i]!));
     if (!isHouse && zones.length > 1) zones.forEach((z, i) => this.addRoomTab(card, world, z.id, z.activities, z.id === zone.id, L.rooms[i]!, accent));
     if (isHouse) this.addHouseTile(card, L.tiles[0]!.tile);
     else acts.forEach((spot, i) => this.addTile(card, world, spot, L.tiles[i]!));
@@ -572,6 +586,8 @@ export class MapScene extends Phaser.Scene {
     markState('mapCard', world.id);
     markState('mapRoomCount', isHouse ? 1 : zones.length);
     markState('mapTiles', isHouse ? 'house' : acts.map((a) => a.id).join(' '));
+    // Where each studio's tile is (its middle), for the tests: a press there goes to the studio.
+    markState('mapStudios', studios.map((s, i) => `${s.id}@${Math.round(boxMiddle(L.studios[i]!).x)},${Math.round(boxMiddle(L.studios[i]!).y)}`).join(' ') || 'none');
   }
 
   /** The card's left panel: the room's picture, the place's sign, name and skill, and the green go button. */
@@ -637,12 +653,13 @@ export class MapScene extends Phaser.Scene {
 
     // The place's sign, name and what it teaches on a cream band across the picture's top.
     const place = findPlace(world.id);
-    const bandH = 104;
+    const bandH = PLACE_CARD.band.height;
+    const inset = PLACE_CARD.band.inset;
     const band = this.add.graphics();
-    band.fillStyle(Palette.cream, 0.94).fillRoundedRect(B.left + 8, B.top + 8, w - 16, bandH, 18);
+    band.fillStyle(Palette.cream, 0.94).fillRoundedRect(B.left + inset, B.top + inset, w - inset * 2, bandH, 18);
     card.add(band);
     const S = 84;
-    const signAt = { x: B.left + 10 + S / 2, y: B.top + 8 + bandH / 2 };
+    const signAt = { x: B.left + 10 + S / 2, y: B.top + inset + bandH / 2 };
     const sign = this.signPicture(world.id, signAt.x, signAt.y, S / 2);
     card.add(sign);
     // The sign answers a tap with the place's name, as its pin did (it looked tappable and did nothing, t-017).
@@ -657,11 +674,11 @@ export class MapScene extends Phaser.Scene {
     const textX = B.left + 18 + S;
     const textW = B.right - 14 - textX;
     const name = this.add
-      .text(textX, B.top + 8 + bandH / 2 - 2, placeCaption(world.id), { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: PaletteHex.ink, wordWrap: { width: textW, useAdvancedWrap: true }, lineSpacing: -4 })
+      .text(textX, B.top + inset + bandH / 2 - 2, placeCaption(world.id), { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: PaletteHex.ink, wordWrap: { width: textW, useAdvancedWrap: true }, lineSpacing: -4 })
       .setOrigin(0, 1)
       .setName('map-card-name');
     const skill = this.add
-      .text(textX, B.top + 8 + bandH / 2 + 2, world.id === 'house' ? 'Dressing up' : (place?.skill ?? ''), { fontFamily: FONT, fontSize: '18px', color: '#5f5247', wordWrap: { width: textW, useAdvancedWrap: true }, lineSpacing: -4 })
+      .text(textX, B.top + inset + bandH / 2 + 2, world.id === 'house' ? 'Dressing up' : (place?.skill ?? ''), { fontFamily: FONT, fontSize: '18px', color: '#5f5247', wordWrap: { width: textW, useAdvancedWrap: true }, lineSpacing: -4 })
       .setOrigin(0, 0)
       .setName('map-card-skill');
     card.add([name, skill]);
@@ -686,6 +703,45 @@ export class MapScene extends Phaser.Scene {
     const spot = `${Math.round(m.x)},${Math.round(m.y)}`;
     markState('mapPeekVisit', spot);
     markState('mapPeekGo', spot);
+  }
+
+  /**
+   * A studio of the room (src/core/lantern/studioList.ts), on the room's picture: a white tile with the
+   * very sign the studio has in the room and a game tile's green play mark, no words. A tap closes the
+   * map, goes to the room and opens the studio (triage t-110: its sign in the room was the only way in,
+   * and nothing on the map said it was there).
+   */
+  private addStudioTile(card: Phaser.GameObjects.Container, studio: StudioDef, b: Box): void {
+    const look = STUDIO_SIGNS[studio.id];
+    if (!look) return;
+    const { sound } = services(this);
+    const m = boxMiddle(b);
+    const size = b.right - b.left;
+    const pad = 4;
+    const g = this.add.graphics();
+    g.fillStyle(Palette.woodDark, 0.25).fillRoundedRect(b.left + pad, b.top + pad + 4, size - pad * 2, size - pad * 2, 22);
+    g.fillStyle(Palette.white, 1).fillRoundedRect(b.left + pad, b.top + pad, size - pad * 2, size - pad * 2, 22);
+    g.lineStyle(4, Palette.potato, 1).strokeRoundedRect(b.left + pad, b.top + pad, size - pad * 2, size - pad * 2, 22);
+    card.add(g);
+    const img = this.add.image(m.x, m.y, studioSignTexture(this, look)).setName(`map-studio-picture-${studio.id}`);
+    const room = size - pad * 2 - 16;
+    img.setScale(Math.min(room / img.width, room / img.height));
+    card.add(img);
+    // The play mark on the lower right, as on a game's tile: the whole tile plays.
+    const mark = this.add.graphics();
+    const mx = b.right - pad - 20;
+    const my = b.bottom - pad - 22;
+    mark.fillStyle(Palette.leafDark, 1).fillCircle(mx, my + 2, 17);
+    mark.fillStyle(Palette.leaf, 1).fillCircle(mx, my, 17);
+    mark.fillStyle(Palette.white, 1).fillTriangle(mx - 5, my - 8, mx - 5, my + 8, mx + 8, my);
+    card.add(mark);
+    const hit = this.add.zone(m.x, m.y, size, size).setName(`map-studio-${studio.id}`).setInteractive({ useHandCursor: true });
+    this.onTap(hit, () => {
+      sound.play(Tones.tap);
+      this.goStudio(studio);
+    });
+    card.add(hit);
+    mirror(this, hit, { label: studio.name, order: FOCUS.sheetBody });
   }
 
   /** A room's tab: the picture of its first game and the room's name; the open one is raised and ringed in gold. */
@@ -922,6 +978,7 @@ export class MapScene extends Phaser.Scene {
     if (quiet) return;
     markState('mapRooms', '0');
     markState('mapCard', 'none');
+    markState('mapStudios', 'none');
     markState('mapPeekGo', 'none');
     markState('mapPeekVisit', 'none');
   }
@@ -1021,6 +1078,16 @@ export class MapScene extends Phaser.Scene {
     this.close(!moved, true);
   }
 
+  /** Close the map, go straight into the studio's room, and the room opens the studio as its sign would. */
+  private goStudio(studio: StudioDef): void {
+    const { nav } = services(this);
+    const room = studioRoom(studio);
+    if (!room) return;
+    if (this.paused.includes(SceneKey.Activity)) this.scene.stop(SceneKey.Activity);
+    const moved = nav.openStudio(room.worldId, room.zoneId, studio.id);
+    this.close(!moved, true);
+  }
+
   /**
    * Show only the map's pins (with their plates and chips) and medallions that
    * end above `top`: an open card hides the ones it would cover or cut in half,
@@ -1057,6 +1124,7 @@ export class MapScene extends Phaser.Scene {
     markState('map', '0');
     markState('mapRooms', '0');
     markState('mapCard', 'none');
+    markState('mapStudios', 'none');
     if (now || this.still()) {
       this.scene.stop();
       return;

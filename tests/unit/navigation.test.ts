@@ -161,6 +161,32 @@ describe('Navigator: zones', () => {
     expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'calm', from: zonesOf(calm)[zone]!.id });
   });
 
+  it('goes straight to a studio: into the room it is in, with the studio for the room to open (triage t-110)', () => {
+    const started: Place[] = [];
+    const nav = new Navigator((p) => started.push(p), playedAtHome);
+    // From home: the train table is in Cloud Meadow's first room.
+    expect(nav.openStudio('calm', 'main', 'train')).toBe(true);
+    expect(started).toEqual([{ scene: SceneKey.World, worldId: 'calm', zone: 0, studio: 'train' }]);
+    // A double tap does not stack a second trip.
+    expect(nav.openStudio('calm', 'main', 'train')).toBe(false);
+    nav.arrived();
+    // From inside the same world: the band jam is in another room.
+    const calm = WORLDS.find((w) => w.id === 'calm')!;
+    const pond = zonesOf(calm).findIndex((z) => z.id === 'music-pond');
+    expect(pond).toBeGreaterThan(0);
+    expect(nav.openStudio('calm', 'music-pond', 'band')).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.World, worldId: 'calm', zone: pond, studio: 'band' });
+    nav.arrived();
+    // Going anywhere else carries no studio along.
+    expect(nav.goZone(pond - 1)).toBe(true);
+    expect(started.at(-1)).not.toHaveProperty('studio');
+    nav.arrived();
+    // A world or a room that does not exist: nothing happens.
+    expect(nav.openStudio('nope', 'main', 'train')).toBe(false);
+    expect(nav.openStudio('calm', 'nope', 'train')).toBe(false);
+    expect(started).toHaveLength(3);
+  });
+
   it('ignores an activity or world that does not exist', () => {
     const start = vi.fn();
     const nav = new Navigator(start);
