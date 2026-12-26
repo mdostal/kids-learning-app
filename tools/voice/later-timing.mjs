@@ -19,7 +19,6 @@
  *
  * It needs `npm run build` first. Nothing is written but --out. No window opens.
  */
-import { chromium } from '@playwright/test';
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -116,6 +115,8 @@ async function oneRun({ dist, mbit, band, port }) {
   const limit = sharedLimit((mbit * 1_000_000) / 8);
   const server = slowServer(dist, limit);
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  // Asked for here, so a unit test can read this file without starting a browser library.
+  const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis', '--mute-audio'] });
   try {
     const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, serviceWorkers: 'allow' });
