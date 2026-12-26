@@ -222,7 +222,7 @@ export interface BuildSample {
   spots: readonly [readonly [number, number], readonly [number, number]];
   /** True where a tapped piece goes to its place by itself (the snowballs stack themselves). */
   auto?: boolean;
-  /** A jigsaw: the scene is a faint picture and the two pieces are cut from it (`pieces` are not used). */
+  /** A jigsaw: the film shows the game's own cut puzzle, two pieces in and two waiting (`scene`, `pieces` and `spots` are not used). */
   jigsaw?: boolean;
   /** The game ends on its green done button: the hand taps it last. */
   tick?: boolean;
