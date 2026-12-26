@@ -1,8 +1,8 @@
 # On-device recognizers: a reading note
 
-Dated 2026-12-26. Story gdd-20 (triage t-099). Reading only: no code, no dependency and no game behaviour changed.
+Dated 2026-12-25. Story gdd-20 (triage t-099). Reading only: no code, no dependency and no game behaviour changed.
 
-Every page linked here was read on 2026-12-26. Sizes marked "measured" were downloaded and counted that day. Nothing here was run on a tablet.
+Every page linked here was read on 2026-12-25. Sizes marked "measured" were downloaded and counted that day. Nothing here was run on a tablet.
 
 ## The question
 

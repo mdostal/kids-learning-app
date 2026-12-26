@@ -17,7 +17,7 @@ Line numbers are in `docs/decisions.md`.
 | 2026-12-22: a how-to sample shows the real way to play. | Kept. A changed first level changes its sample. |
 | 2026-12-22 and standing: spoken lines use the recorded voice; letter sounds are the founder's own voice. | Kept. |
 | 2026-12-20: the founder's hint card for sounds, his voice, pictures lighting as he reads. | **Partly built here.** The letters-and-sounds card uses his recorded sounds and the example pictures the game already has. The full card needs his 130 takes and about 145 pictures that do not exist; that stays on the backlog (Rule 2). |
-| 2026-12-26: "Why is the 3D fly-in disappearing? ... the story of flying in ... is expected to increase and improve." | The fly-in stays. This epic does not touch it or its files. |
+| 2026-12-25: "Why is the 3D fly-in disappearing? ... the story of flying in ... is expected to increase and improve." | The fly-in stays. This epic does not touch it or its files. |
 | 2026-12-18 and 22 (lines 154, 156): the 55 MB first-download limit stays. Line 151: each large map tile is at the lowest quality that passes its check. | Kept, all three. The plan does not raise the limit and does not save map pictures again. |
 | Line 51: a new game opens at the band's level or the best level she reached in the same skill, whichever is higher; with Hard as her default it opens at the top. | Kept, with one change: a level reached by pressing Easy or Hard is not "reached" for other games. |
 | 2026-12-05: the founder does not look until the backlog is dry and the game is fit to play-test. | Kept. No pilot is shown early. |

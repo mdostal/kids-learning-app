@@ -8,7 +8,7 @@ depends_on: []
 description: |
   The first download is 54.97 MB of a 55 MB limit (scripts/budget.mjs sums every file in the service worker's list and fails the build over it). The epic's first-level teaching lines are about 150 clips, about 1.5 MB, and code counts too. This story makes 2 MB of room and makes the build say where the size goes.
 
-  What is not a source, by written decision: the limit stays at 55 MB (docs/decisions.md lines 154 and 156); the large map tiles are already at the lowest quality that passes their check (line 151) and no map picture is saved again; the fly-in and its files stay (founder, 2026-12-26).
+  What is not a source, by written decision: the limit stays at 55 MB (docs/decisions.md lines 154 and 156); the large map tiles are already at the lowest quality that passes their check (line 151) and no map picture is saved again; the fly-in and its files stay (founder, 2026-12-25).
 
   Measured on the 1.1.2 build (540 files): voice packs 18.05 MB (1,844 clips at about 9 KB, Opus 32 kbit/s mono; 6 clips, 0.05 MB, have words that are in no line any more); place pictures 11.06 MB; map tiles 9.04 MB; plush 3.78 MB; code and other assets 3.73 MB; signs 1.89; sticker pages 1.53; music 1.49; the fly-in 1.37; icons 1.00. A later download already exists for voice (content/voice-later.json, 738 clips, 8.4 MB): the saved game fetches it after install, and until then the device speaks those lines. The far villages' lines went there on 2026-12-22. Outer map tiles are not in a later download; they are left out of the build.
 

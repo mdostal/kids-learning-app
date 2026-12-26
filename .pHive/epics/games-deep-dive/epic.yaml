@@ -19,7 +19,7 @@ planning_team:
   confidence: medium
   gate_decisions: {skip_sign_off: true, collaborative_review: off (single orchestrator), visual: off}
 owner: hive loop; the founder reviews the proposals in the design discussion
-status: planned (23 stories, draft 3 after two grill rounds, 2026-12-26); gdd-20 done; building not started
+status: planned (23 stories, draft 3 after two grill rounds, 2026-12-25); gdd-20 done; building not started
 source:
   triage: t-098
   holds: [t-091, t-092, t-095, t-096, t-097, t-099]

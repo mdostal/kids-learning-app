@@ -12,7 +12,7 @@ description: |
 
   A reading task beside the release (triage t-099). Nothing depends on it and it changes no code. It answers: is there an on-device way to recognise a drawn shape or letter that is worth trying after this epic, given that nothing a child draws may leave the device?
 
-  Done on 2026-12-26 (commit e4d157eb): docs/recognizers.md. Its answer: stay with rules. Every tablet library only names a drawing and none can say which corner was missed. ML Kit must download its model after install and sends usage metrics from a children's app; Gemini Nano's terms bar apps aimed at under-18s. One cheap thing worth trying after the corner stories: let the no-model match compare against the other shapes too.
+  Done on 2026-12-25 (commit e4d157eb): docs/recognizers.md. Its answer: stay with rules. Every tablet library only names a drawing and none can say which corner was missed. ML Kit must download its model after install and sends usage metrics from a children's app; Gemini Nano's terms bar apps aimed at under-18s. One cheap thing worth trying after the corner stories: let the no-model match compare against the other shapes too.
 acceptance_criteria:
 - id: AC1
   text: 'A note at .pHive/epics/games-deep-dive/docs/recognizers.md covers: ML Kit Digital Ink Recognition (Android and iOS, on device), what a web build can use (none of the store kits; a small model in the browser), Gemma or Gemini Nano on device where a tablet offers it, and a plain template matcher ($1 / $P family).'
