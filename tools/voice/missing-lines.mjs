@@ -71,14 +71,19 @@ export function whereFor(id) {
 const readJsonDir = (dir, prefix) =>
   Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => [`${prefix}/${f}`, JSON.parse(readFileSync(join(dir, f), 'utf8'))]));
 
+/** A module of the game's own code, loaded through Vite (the tools are plain scripts; the game is TypeScript). */
+export async function loadGameModule(repo, path) {
+  const { runnerImport } = await import('vite');
+  return (await runnerImport(join(repo, path), { configFile: false, root: repo, logLevel: 'silent' })).module;
+}
+
 /**
  * Every line of the game with what speaks it: [{ id, text, hash, kind, area, where }], `kind` one of
- * 'clip' | 'slot' | 'bareSound' | 'missing' (see the top of this file).
+ * 'clip' | 'slot' | 'bareSound' | 'missing' (see the top of this file). `mods` are the game's modules
+ * `{ lines, voicePack }` when the caller has them already (a unit test); otherwise they are loaded.
  */
-export async function lineVoices(repo) {
-  const { runnerImport } = await import('vite');
-  const load = async (path) => (await runnerImport(join(repo, path), { configFile: false, root: repo, logLevel: 'silent' })).module;
-  const [lines, voicePack] = await Promise.all([load('src/core/lines.ts'), load('src/core/voicePack.ts')]);
+export async function lineVoices(repo, mods) {
+  const [lines, voicePack] = mods ? [mods.lines, mods.voicePack] : await Promise.all([loadGameModule(repo, 'src/core/lines.ts'), loadGameModule(repo, 'src/core/voicePack.ts')]);
   const catalog = lines.buildCatalog(readJsonDir(join(repo, 'content', 'lines'), 'content/lines'));
   const layers = voicePack.defaultLayers(voicePack.voiceLayers(readJsonDir(join(repo, 'content', 'voice'), 'content/voice')));
   const voiced = voicePack.withVoicePacks(catalog, layers);

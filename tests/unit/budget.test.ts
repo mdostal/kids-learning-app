@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGET, budgetProblems, precacheUrls, tally } from '../../scripts/budget.mjs';
+import { BUDGET, budgetProblems, budgetReport, KINDS, kindOf, precacheUrls, tally } from '../../scripts/budget.mjs';
 
 /**
  * The install budget (scripts/budget.mjs, PANT-2667): the precache list is read from the built
@@ -46,5 +46,69 @@ describe('install budget', () => {
     const problems = budgetProblems({ files: 3, bytes: 10 * MB, arrival: { lantern: 1.85 * MB, frost: 2.1 * MB } });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('frost');
+  });
+
+  it('names the kind of every file in the first download', () => {
+    expect(kindOf('audio/voice/leda.packs/3-0123456789.pack')).toBe('voice');
+    expect(kindOf('audio/voice/founder.packs/index.json')).toBe('voice');
+    expect(kindOf('assets/lantern/places/letter-garden.webp')).toBe('place pictures');
+    expect(kindOf('assets/lantern/worlds/tiles/c0r0.webp')).toBe('map tiles');
+    expect(kindOf('assets/lantern/worlds/tiles2x/c0r0.webp')).toBe('map tiles');
+    expect(kindOf('assets/lantern/plush/fox.webp')).toBe('plush');
+    expect(kindOf('assets/lantern/signs/cove.webp')).toBe('signs');
+    expect(kindOf('assets/lantern/sticker-play/page-1.webp')).toBe('sticker pages');
+    expect(kindOf('assets/lantern/arrival/lantern-hollow.mp4')).toBe('the fly-in');
+    expect(kindOf('audio/music/home.ogg')).toBe('music');
+    expect(kindOf('assets/index-AbCd1234.js')).toBe('code');
+    expect(kindOf('assets/index-AbCd1234.css')).toBe('code');
+    expect(kindOf('index.html')).toBe('code');
+    expect(kindOf('sw-update.js')).toBe('code');
+    expect(kindOf('icons/icon-512.png')).toBe('icons');
+    expect(kindOf('favicon.ico')).toBe('icons');
+    expect(kindOf('assets/badge-fox-AbCd1234.svg')).toBe('other');
+    expect(kindOf('assets/lantern/critters/owl.webp')).toBe('other');
+    // Every kind it can name is one the print-out lists.
+    for (const url of ['audio/voice/x.pack', 'assets/lantern/places/a.webp', 'x.js', 'icons/a.png', 'anything/else.bin']) expect(KINDS).toContain(kindOf(url));
+  });
+
+  it('adds the first download up by kind, and the kinds add up to the total', () => {
+    const t = tally([
+      { url: 'index.html', bytes: 1000 },
+      { url: 'assets/index-x1.js', bytes: 3 * MB },
+      { url: 'audio/voice/leda.packs/0-aa.pack', bytes: 9 * MB },
+      { url: 'audio/voice/leda.packs/1-bb.pack', bytes: 9 * MB },
+      { url: 'assets/lantern/places/cove.webp', bytes: 11 * MB },
+      { url: 'assets/lantern/worlds/tiles/c0r0.webp', bytes: 2 * MB },
+      { url: 'assets/art-x.svg', bytes: 500 },
+    ]);
+    expect(t.kinds.voice).toEqual({ files: 2, bytes: 18 * MB });
+    expect(t.kinds['place pictures']).toEqual({ files: 1, bytes: 11 * MB });
+    expect(t.kinds['map tiles']).toEqual({ files: 1, bytes: 2 * MB });
+    expect(t.kinds.code).toEqual({ files: 2, bytes: 3 * MB + 1000 });
+    expect(t.kinds.other).toEqual({ files: 1, bytes: 500 });
+    expect(Object.values(t.kinds).reduce((n, k) => n + k.bytes, 0)).toBe(t.bytes);
+    expect(Object.values(t.kinds).reduce((n, k) => n + k.files, 0)).toBe(t.files);
+  });
+
+  it('prints each kind, the total and the room left under the limit', () => {
+    const t = tally([
+      { url: 'assets/index-x1.js', bytes: 3 * MB },
+      { url: 'audio/voice/leda.packs/0-aa.pack', bytes: 18 * MB },
+      { url: 'audio/music/home.ogg', bytes: 1.5 * MB },
+      { url: 'icons/icon-512.png', bytes: 0.5 * MB },
+      { url: 'assets/lantern/places/cove.webp', bytes: 11 * MB },
+      { url: 'assets/lantern/worlds/tiles/c0r0.webp', bytes: 9 * MB },
+      { url: 'assets/art-x.svg', bytes: 10 * MB },
+    ]);
+    const lines = budgetReport(t);
+    const text = lines.join('\n');
+    // Biggest first, one line a kind, every kind the story names.
+    expect(lines.findIndex((l) => l.includes('voice'))).toBeLessThan(lines.findIndex((l) => l.includes('place pictures')));
+    for (const kind of ['voice', 'place pictures', 'map tiles', 'code', 'music', 'icons', 'other']) expect(text, kind).toMatch(new RegExp(`${kind} +\\d+ files? +\\d+\\.\\d\\d MB`));
+    expect(lines[1]).toBe('budget:   voice            1 file  18.00 MB');
+    expect(text).toContain('total 7 files, 55574528 bytes (53.00 MB) of 55.00 MB');
+    expect(text).toContain('room left 2.00 MB');
+    // Over the limit there is no room, and the print-out says by how much.
+    expect(budgetReport({ ...t, bytes: BUDGET.maxBytes + MB }).join('\n')).toContain('over the limit by 1.00 MB');
   });
 });
