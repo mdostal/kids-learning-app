@@ -20,7 +20,12 @@ function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<str
   const host = document.getElementById('game')!;
   const store = memoryStore();
   const progress = new Progress(store);
-  const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
+  const sound = {
+    muted: false,
+    locked: false,
+    setMuted: vi.fn((m: boolean) => void (sound.muted = m)),
+    setLocked: vi.fn((l: boolean) => void (sound.locked = l)),
+  };
   const clock = { t: 0 };
   const onClose = vi.fn();
   const phonics = { forget: vi.fn() };
@@ -198,6 +203,38 @@ describe('ParentArea: settings', () => {
     expect(q('[data-sound="off"]')!.getAttribute('aria-pressed')).toBe('true');
     q('[data-sound="on"]')!.click();
     expect(s.sound.muted).toBe(false);
+  });
+
+  it('the sound and its lock are the first thing after the gate, on every tab', () => {
+    // No tab is opened first: the row sits above the tabs.
+    const row = q('.p-sound')!;
+    const tabs = q('.p-tabs')!;
+    expect(row.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q('[data-sound="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('[data-sound-lock]')!.getAttribute('aria-pressed')).toBe('false');
+    expect(q('[data-sound-lock]')!.textContent).toBe('Lock it');
+    expect(q('.p-sound .p-help')!.textContent).toContain('speaker button');
+
+    q('[data-sound-lock]')!.click();
+    expect(s.sound.setLocked).toHaveBeenLastCalledWith(true);
+    expect(q('[data-sound-lock]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('[data-sound-lock]')!.textContent).toBe('Locked');
+    expect(q('.p-sound .p-help')!.textContent).toContain('stays on');
+
+    // The grown-up's own On and Off still work while it is locked, and the words follow.
+    q('[data-sound="off"]')!.click();
+    expect(s.sound.setMuted).toHaveBeenLastCalledWith(true);
+    expect(q('.p-sound .p-help')!.textContent).toContain('stays off');
+
+    for (const tab of ['device', 'kids']) {
+      q(`[data-tab="${tab}"]`)!.click();
+      expect(document.querySelectorAll('#parent [data-sound-lock]').length).toBe(1);
+      expect(q('[data-sound-lock]')!.getAttribute('aria-pressed')).toBe('true');
+    }
+
+    q('[data-sound-lock]')!.click();
+    expect(s.sound.setLocked).toHaveBeenLastCalledWith(false);
+    expect(q('[data-sound-lock]')!.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('the privacy policy is inside the parent area, folded, behind the gate', () => {
