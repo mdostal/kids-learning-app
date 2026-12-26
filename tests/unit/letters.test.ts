@@ -103,17 +103,16 @@ describe('spin the blocks', () => {
     expect(g.points).toBe(1);
   });
 
-  it('resting on a wrong letter says the sound twice, then shows it in the word on the third; it costs nothing', () => {
+  it('resting on a wrong letter says the sound, then shows it in the word; it costs nothing', () => {
     const g = new SpinBlocks('easy', seededRng(5));
-    // Blocks never start on their letter.
-    expect(g.settle(1)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    // Blocks never start on their letter. The game judges a resting block by itself, so help comes on
+    // the second rest, not the third (RESTING_TRIES_BEFORE_SHOW).
     expect(g.settle(1)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.settle(1)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.points).toBe(0);
     expect(g.current!.blocks[1].locked).toBe(false);
     // The next letter starts with a fresh ladder.
     spinToLock(g, 1);
-    expect(g.settle(0)).toMatchObject({ hint: 'say' });
     expect(g.settle(0)).toMatchObject({ hint: 'say' });
     expect(g.settle(0)).toMatchObject({ hint: 'show' });
     // Resting on the right letter, or on a locked block, is no mistake.

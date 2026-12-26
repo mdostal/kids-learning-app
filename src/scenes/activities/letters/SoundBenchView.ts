@@ -87,6 +87,8 @@ export class SoundBenchView implements ActivityView {
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private readonly boardObjects: Phaser.GameObjects.GameObject[] = [];
   private readonly mouth: Phaser.GameObjects.Graphics;
+  /** Which sound each queued line is, for the mouth card. */
+  private readonly mouthFor = new Map<string, string>();
   private mouthZone?: Phaser.GameObjects.Zone;
   private row?: SlideRow;
   private readonly voice: SlideVoice;
@@ -99,7 +101,11 @@ export class SoundBenchView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.ladder = new CabinLadder(s);
-    this.voice = new SlideVoice(s);
+    this.voice = new SlideVoice(s, (id) => {
+      // The mouth card follows the sound being said, not the finger (a fast finger is three tiles ahead).
+      const sound = this.mouthFor.get(id);
+      if (sound && this.mouth.scene) drawMouth(this.mouth, mouthOf(sound), MOUTH_CARD.width, MOUTH_CARD.height);
+    });
     this.still = reducedMotion(s.svc.progress.child.calm);
     // Sounds mastered since the last visit (as wins, or in another sitting) fill their stones' stars now.
     refreshStars(this.ladder.rec);
@@ -399,9 +405,9 @@ export class SoundBenchView implements ActivityView {
         const said = game.slide(i);
         if (said.length === 0) return;
         this.row?.light(game.track.passed);
-        // The mouth card follows the sound being said.
-        drawMouth(this.mouth, mouthOf(said[said.length - 1]), MOUTH_CARD.width, MOUTH_CARD.height);
-        // Each sound is said in full, in turn, however fast the finger goes (SlideVoice).
+        // Each sound is said in full, in turn, however fast the finger goes (SlideVoice); the mouth card
+        // changes as each one is said.
+        for (const sound of said) this.mouthFor.set(cabinSoundLine(sound), sound);
         this.voice.add(said.map(cabinSoundLine));
         if (game.track.complete) {
           const target = this.at.get(r.answer)!;
@@ -447,6 +453,8 @@ export class SoundBenchView implements ActivityView {
       this.s.glow(next.x, next.y, SLIDE_TILE.width / 2 + 20);
       return;
     }
+    // The sounds and the word are still being said (the wait can end early if something else spoke).
+    if (this.voice.busy) return;
     const out = game.answer(choice);
     this.ladder.save();
     const again = r.step === 'find' ? [cabinSoundLine(r.answer)] : [...r.sounds.map(cabinSoundLine), wordLine(r.answer)];

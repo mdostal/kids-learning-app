@@ -120,7 +120,17 @@ export class SlideVoice {
   private token = 0;
   private after: (() => void) | null = null;
 
-  constructor(private readonly s: ActivityScene) {}
+  /**
+   * `saying` is told each sound or word as it begins to be said (the Sound Bench's mouth card follows
+   * the voice, not the finger).
+   */
+  constructor(
+    private readonly s: ActivityScene,
+    private readonly saying?: (id: string) => void,
+  ) {
+    // While sounds are queued the guide's "say it again" waits: it would cut a sound in the middle.
+    s.voiceBusy = () => this.busy;
+  }
 
   /** Something is being said, or waits to be. */
   get busy(): boolean {
@@ -166,6 +176,7 @@ export class SlideVoice {
     }
     this.running = true;
     const token = this.token;
+    this.saying?.(id);
     sayThenRun(this.s, [id], () => {
       if (token === this.token) this.next();
     });

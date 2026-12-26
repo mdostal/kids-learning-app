@@ -87,16 +87,17 @@ function end(target: Mover, touching?: Iterable<Axis>): void {
 /**
  * Move `targets` out to `move` and back to where they rest. Safe to call again at any moment: the
  * thing never ends anywhere but at rest. A repeating move (`repeat: -1`) is ended with `settle`.
+ * Returns false when nothing moved (every target was owned by a tween made elsewhere).
  */
 export function thereAndBack(
   scene: Phaser.Scene,
   targets: Mover | readonly Mover[],
   move: Move,
   opts: MoveOptions = {},
-): void {
+): boolean {
   const list: readonly Mover[] = Array.isArray(targets) ? (targets as readonly Mover[]) : [targets as Mover];
   const wanted = axes(move);
-  if (wanted.size === 0) return;
+  if (wanted.size === 0) return false;
   let left = list.length;
   let started = 0;
   for (const target of list) {
@@ -144,6 +145,7 @@ export function thereAndBack(
   }
   // Nothing could move (see movedElsewhere): what was to follow the move still follows.
   if (started === 0) opts.onComplete?.();
+  return started > 0;
 }
 
 /** True when a tween not made here is changing one of these values on `target` right now. */
@@ -186,8 +188,8 @@ export function bounce(scene: Phaser.Scene, targets: Mover | readonly Mover[], b
 }
 
 /** A "no" wiggle: a few quick steps to the side and back. */
-export function wiggle(scene: Phaser.Scene, targets: Mover | readonly Mover[], dx = 12, opts: MoveOptions = {}): void {
-  thereAndBack(scene, targets, { x: (rest) => rest + dx }, { duration: 60, repeat: 2, ...opts });
+export function wiggle(scene: Phaser.Scene, targets: Mover | readonly Mover[], dx = 12, opts: MoveOptions = {}): boolean {
+  return thereAndBack(scene, targets, { x: (rest) => rest + dx }, { duration: 60, repeat: 2, ...opts });
 }
 
 /** A hop: up a little (`dy` px) and back down. */

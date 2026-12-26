@@ -211,19 +211,19 @@ export class SentenceBuilderView implements ActivityView {
     const t = this.s.tweens;
     switch (motion) {
       case 'hop':
-        return thereAndBack(this.s, pic, { y: (rest) => rest - 40 }, { duration: 220, repeat: 2, ease: 'Quad.easeOut' });
+        return void thereAndBack(this.s, pic, { y: (rest) => rest - 40 }, { duration: 220, repeat: 2, ease: 'Quad.easeOut' });
       case 'run':
-        return thereAndBack(this.s, pic, { x: (rest) => rest + 60 }, { duration: 300, repeat: 1 });
+        return void thereAndBack(this.s, pic, { x: (rest) => rest + 60 }, { duration: 300, repeat: 1 });
       case 'spin':
         return void t.add({ targets: pic, angle: 360, duration: 900 });
       case 'wiggle':
-        return thereAndBack(this.s, pic, { angle: 10 }, { duration: 120, repeat: 4 });
+        return void thereAndBack(this.s, pic, { angle: 10 }, { duration: 120, repeat: 4 });
       case 'grow':
-        return thereAndBack(this.s, pic, { scale: (rest) => rest * 1.25 }, { duration: 400 });
+        return void thereAndBack(this.s, pic, { scale: (rest) => rest * 1.25 }, { duration: 400 });
       case 'float':
-        return thereAndBack(this.s, pic, { y: (rest) => rest - 20 }, { duration: 500, repeat: 1, ease: 'Sine.easeInOut' });
+        return void thereAndBack(this.s, pic, { y: (rest) => rest - 20 }, { duration: 500, repeat: 1, ease: 'Sine.easeInOut' });
       case 'nap':
-        return thereAndBack(this.s, pic, { scaleY: (rest) => rest * 0.9 }, { duration: 700, repeat: 1, ease: 'Sine.easeInOut' });
+        return void thereAndBack(this.s, pic, { scaleY: (rest) => rest * 0.9 }, { duration: 700, repeat: 1, ease: 'Sine.easeInOut' });
     }
   }
 }
