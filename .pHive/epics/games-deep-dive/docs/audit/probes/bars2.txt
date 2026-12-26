@@ -1,0 +1,24 @@
+A. Bar 5 of the last 6 (draft 2, Rule 5), by recorded rounds in a sitting
+   targets: knows-it 8 in 10 up within TWO sittings >= 80%; blind up within SIX sittings < 20%
+rounds/sitting | blind, 3 answers | blind, 4 answers | blind, 5 answers | knows it 7 in 10 | knows it 8 in 10 | knows it 9 in 10 
+               | six sittings     | six sittings     | six sittings     | two sittings     | two sittings     | two sittings     
+             1 |   1.8%           |   0.5%           |   0.2%           |   0.0%           |   0.0%           |   0.0%           
+             2 |   6.9%           |   2.0%           |   0.8%           |   0.0%           |   0.0%           |   0.0%           
+             3 |  11.6%           |   3.6%           |   1.3%           |  42.0%           |  65.5%           |  88.6%           
+             4 |  16.2%           |   5.1%           |   1.9%           |  56.1%           |  77.6%           |  93.9%           
+             5 |  20.5%           |   6.5%           |   2.5%           |  67.1%           |  86.3%           |  97.4%           
+             6 |  24.6%           |   8.0%           |   3.1%           |  76.6%           |  92.7%           |  99.3%           
+
+B. Every bar "K of the last W" with 3 <= K <= W <= 10: does it meet BOTH targets with three answers?
+  2 recorded rounds a sitting: none. Nearest: 3 of 3 (knows 61%, blind 24.5%)
+  3 recorded rounds a sitting: none. Nearest: 4 of 5 (knows 80%, blind 28.4%)
+  4 recorded rounds a sitting: none. Nearest: 6 of 8 (knows 80%, blind 13.4%)
+  5 recorded rounds a sitting: 6 of 8 (knows 87%, blind3 17.3%, blind4 4.7%); 7 of 10 (knows 88%, blind3 14.0%, blind4 3.2%)
+
+C. Today (4 of 5) beside 5 of 6, three answers
+  4 of 5, 3 rounds a sitting: knows 8/10 up in two sittings  80.3%, in three  93.1%; blind 3 answers in six  28.4%; blind 4 answers  11.9%
+  4 of 5, 4 rounds a sitting: knows 8/10 up in two sittings  89.7%, in three  98.0%; blind 3 answers in six  37.3%; blind 4 answers  16.3%
+  4 of 5, 5 rounds a sitting: knows 8/10 up in two sittings  95.8%, in three  99.4%; blind 3 answers in six  45.1%; blind 4 answers  20.4%
+  5 of 6, 3 rounds a sitting: knows 8/10 up in two sittings  65.5%, in three  82.3%; blind 3 answers in six  11.6%; blind 4 answers   3.6%
+  5 of 6, 4 rounds a sitting: knows 8/10 up in two sittings  77.6%, in three  92.7%; blind 3 answers in six  16.2%; blind 4 answers   5.1%
+  5 of 6, 5 rounds a sitting: knows 8/10 up in two sittings  86.3%, in three  96.8%; blind 3 answers in six  20.5%; blind 4 answers   6.5%

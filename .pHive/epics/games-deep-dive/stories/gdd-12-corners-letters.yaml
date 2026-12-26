@@ -7,26 +7,38 @@ methodology: tdd
 depends_on:
 - gdd-11-corners-shapes
 description: |
-  The same holes are in letters: an oval passes as V and as small v, a closed O passes as C, a blind zigzag passes as S and z. In free-letters, my-name and write-words three scribbles earn the letter and "all by yourself". In cursive-joins and letter-partners the no-model turn has no way on after junk lines.
+  The same holes are in letters: an oval passes as V and as small v, a closed O passes as C, a blind zigzag passes as S, z, e and m. In free-letters, my-name and write-words three scribbles earn the letter and "all by yourself". In cursive-joins and letter-partners the no-model turn has no way on after junk lines.
 
-  This story carries the corner rule to print letters and numerals, adds "strokes meet", and fixes the no-model judge. Cursive gets no corner check: its sharp turns (158 to 169 degrees) and its going-back turns (174 to 180) are too close to tell apart.
+  This story carries checks 1 to 5 to print letters and numerals, adds check 6, and fixes the no-model judge. Cursive gets no corner check: its sharp turns (158 to 169 degrees) and its going-back turns (174 to 180) are too close to tell apart.
+
+  The six checks, with starting values as shares of the side (the model's line between two corners):
+  1. Corner reached: the line passes within 0.11 of the side from each marked corner.
+  2. Turn: across the corner the line's direction changes by at least 60% of the model's turn, measured between two stretches of 0.2 of the side.
+  3. Straight sides: between two corners the line stays within 0.10 of the side from the straight line joining them.
+  4. Closed or open: a closed shape ends within 0.15 of the side from its start; an open one ends at least 0.3 away.
+  5. Forward only: progress along the model never goes back by more than 0.15 of the stroke.
+  6. Strokes meet (letters, story 12): where two strokes of a model meet, the drawn ones come within 0.15 of the letter's height.
+
+  For check 6 the judge needs the strokes already accepted. Today it gets one drawn line and the model, and the rule class keeps only the index of the stroke due (tracing.ts 98 to 113).
 acceptance_criteria:
 - id: AC1
-  text: content/letters/corners.json covers every print letter and numeral model; pictures of each with its corner dots are in the pull request.
+  text: content/writing/sharp-turns.json covers every print letter and numeral model; pictures of each with its corner dots are in the pull request.
 - id: AC2
-  text: Print letters and numerals pass only with their corners (as in story 11) and, where two strokes of a model meet (the point of A, the corners of E, F, T, H, K, the top of 5), the drawn strokes meet there within the band.
+  text: 'The rule class keeps the drawn strokes it has accepted and passes them to the judge. Check 6: where two strokes of a model meet (the point of A, the corners of E, F, T, H, K, the top of 5), the drawn strokes come within the distance in judge.json (starting at 0.15 of the letter''s height, and never looser than today''s start distance).'
 - id: AC3
-  text: The four cursive games get forward-only and the fix for the S that a zigzag passes; no corner counting. Their other fail-list lines stay on the known-failures list with the reason "cursive, not measured".
+  text: Print letters and numerals pass only with checks 1 to 6. The numbers are tuned against both lists as in story 11; final numbers in docs/decisions.md.
 - id: AC4
-  text: 'Scribble sweep: the pass list passes 20 in 20 for every model; every fail-list line for print letters and numerals leaves the known-failures list (oval on V and v, closed O on C, zigzag on S and z, the scribble). A model no setting can serve keeps today''s judge and is named.'
+  text: The four cursive games get check 5 (forward only) and the fix for the S that a zigzag passes; no corner checks. Their other fail-list lines stay on the known-failures list with the reason "cursive, not measured" and a backlog entry.
 - id: AC5
-  text: '"All by yourself" (free-letters, my-name, write-words) needs some likeness: the no-model judge tells a circle from a square and three scribbles no longer earn a letter.'
+  text: 'Scribble sweep: the pass list passes 20 in 20 for every model; every fail-list line for print letters and numerals leaves the known-failures list (oval on V and v, closed O on C, zigzag on S, z, e and m, the scribble). A model no setting can serve keeps today''s judge and is named.'
 - id: AC6
-  text: 'The no-model turns in cursive-joins and letter-partners have a way on: after two not-yets the model returns, and after two redraws "trace with me".'
+  text: '"All by yourself" (free-letters, my-name, write-words) needs some likeness: the no-model judge (freeMatch) tells a circle from a square, and three scribbles no longer earn a letter.'
 - id: AC7
-  text: 'Teaching and Play follow story 11 in every writing game: corner dots, the not-yet line, the pulse, the slow redraw, "trace with me".'
+  text: 'The no-model turns in cursive-joins and letter-partners have a way on: after two not-yets the model returns, and after two redraws "trace with me".'
 - id: AC8
-  text: Small letters are fixed by the corner and forward-only checks; the band's touch-size floor stays.
+  text: Teaching and Play follow story 11 in every writing game.
+- id: AC9
+  text: 'The six audit changes that size the band "as a share of the letter" are declined: the band''s touch-size floor stays.'
 steps:
 - id: research
   agent: researcher
@@ -58,30 +70,36 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: src/core/activities/writing/trace.ts
-    purpose: the judge and the no-model judge (329 to 335)
+    purpose: the judge and the no-model judge freeMatch (329 to 335)
+  - path: src/core/activities/writing/tracing.ts
+    purpose: 'the rule class: the stroke due (98 to 113)'
   - path: src/core/activities/writing/words.ts, levels.ts
     purpose: models and sizes
-  - path: content/letters/corners.json
+  - path: content/writing/sharp-turns.json, judge.json
     purpose: from story 11
   - path: tools/scribble/
     purpose: the lists
   - path: .pHive/epics/games-deep-dive/docs/audit/writing-drawing.md
     purpose: per-letter findings
 files_to_modify:
-- file: content/letters/corners.json
-  change: letters and numerals
-- file: src/core/activities/writing/trace.ts
-  change: strokes meet, no-model judge, forward-only
+- file: content/writing/sharp-turns.json, judge.json
+  change: letters and numerals; check 6
+- file: src/core/activities/writing/trace.ts, tracing.ts
+  change: accepted strokes kept and passed; check 6; freeMatch; forward only
 - file: the writing views
   change: way on for no-model turns
 - file: tools/scribble/known-failures.json
   change: lines removed
-games_note: Only the judging changes of these games belong to this story; their other audit changes belong to story 17.
+games_note: Only the judging changes of these games belong to this story; their other audit changes belong to story 17. "Make PenInput check the listening shield" is already built (src/scenes/activities/writing/kit.ts 120).
 games:
 - id: print-upper-lines
   verdict: judge
@@ -245,6 +263,8 @@ games:
 design_decisions:
 - decision: Print first, cursive later
   rationale: Cursive needs its own measuring; the four cursive games are also marked too hard at 3, so they are not where a small child meets the judge.
+- decision: The judge is given the accepted strokes
+  rationale: '"Strokes meet" cannot be checked from one line and the model (grill 2, H5).'
 risks:
 - severity: high
   description: Letters refuse a child who writes them her own way (stroke order, a lifted pen).
@@ -253,8 +273,9 @@ metric:
   applies: true
   name: letter_fail_list_lines_that_pass
   direction: down
-  unit: lines
-  baseline: set by story 02
+  unit: known-failures lines for letters and numerals
+  baseline: set by story 02's first run
+  baseline_source: the sweep
   target: only the cursive lines left
   window: this story
   source:
@@ -269,12 +290,14 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 6
-  relevant_excerpt: Cursive gets no corner check. Its sharp turns and its going-back turns are 9 degrees apart.
+  relevant_excerpt: 'Strokes meet: where two strokes of a model meet, the drawn ones come within 0.15 of the letter''s height. The judge is given the strokes already accepted, which it is not given today.'
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

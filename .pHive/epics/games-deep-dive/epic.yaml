@@ -19,7 +19,7 @@ planning_team:
   confidence: medium
   gate_decisions: {skip_sign_off: true, collaborative_review: off (single orchestrator), visual: off}
 owner: hive loop; the founder reviews the proposals in the design discussion
-status: planned (22 stories, 2026-12-26); not started
+status: planned (23 stories, draft 3 after two grill rounds, 2026-12-26); gdd-20 done; building not started
 source:
   triage: t-098
   holds: [t-091, t-092, t-095, t-096, t-097, t-099]
@@ -33,10 +33,12 @@ docs:
   audits: docs/audit/<family>.md and .json (six families, 118 games; docs/audit/families.json)
   baseline: docs/verify-baseline.md
   research: docs/research-brief.md
-  design: docs/design-discussion.md (draft 2; horizontal and vertical plans are its sections 6 and 7)
-  grill: docs/grill-record.md (round 1, 37 findings; answered in design-discussion section 11)
+  design: docs/design-discussion.md (draft 3; horizontal and vertical plans are its sections 6 and 7; section 0 lists the earlier decisions it keeps or changes)
+  grill: docs/grill-record.md (round 1, 37 findings) and docs/grill-record-2.md (round 2, 30 findings); each is answered in design-discussion section 11
+  probes: docs/audit/probes/ (the scripts and outputs behind the numbers in the design discussion)
+  recognizers: docs/recognizers.md (story gdd-20; its answer is to stay with rules)
   verify: docs/verify/<family>-checklist.md and <family>.md, written by the family stories
-execution: one story after another, in the order listed; only gdd-20 may run beside the others
+execution: one story after another, in the order listed; gdd-20 ran beside the others and is done
 stories:
   - id: gdd-00-room
     title: "Room in the first download"
@@ -57,11 +59,11 @@ stories:
   - id: gdd-02-scribble-sweep
     title: "The scribble sweep"
     complexity: medium
-    depends_on: [gdd-00-room]
+    depends_on: [gdd-01-sitting-book-and-guess-sweep]
   - id: gdd-05-question-heard
     title: "The question is heard"
     complexity: high
-    depends_on: [gdd-01-sitting-book-and-guess-sweep]
+    depends_on: [gdd-02-scribble-sweep]
   - id: gdd-06-one-wrong-path-quiet-time
     title: "One way of answering a wrong tap; waiting gives nothing"
     complexity: medium
@@ -71,21 +73,25 @@ stories:
     complexity: high
     depends_on: [gdd-06-one-wrong-path-quiet-time]
   - id: gdd-08-cards-every-kind
-    title: "A card for every kind of question"
+    title: "A card and a try-again line for every kind of question"
     complexity: high
     depends_on: [gdd-07-ladder-and-card-pilot]
-  - id: gdd-09-three-answers-warm-ups
-    title: "Three answers, and warm-ups"
+  - id: gdd-09-no-coin-flips
+    title: "No coin flips"
     complexity: high
     depends_on: [gdd-08-cards-every-kind]
   - id: gdd-10-moving-up
     title: "Moving up needs more than luck"
     complexity: medium
-    depends_on: [gdd-09-three-answers-warm-ups]
+    depends_on: [gdd-09-no-coin-flips]
+  - id: gdd-10b-first-levels-small-children
+    title: "A first level a small child can do"
+    complexity: high
+    depends_on: [gdd-10-moving-up]
   - id: gdd-11-corners-shapes
     title: "Corners count: shapes"
     complexity: high
-    depends_on: [gdd-02-scribble-sweep]
+    depends_on: [gdd-10b-first-levels-small-children]
   - id: gdd-12-corners-letters
     title: "Corners and joins: letters and numerals"
     complexity: high
@@ -93,7 +99,7 @@ stories:
   - id: gdd-13-family-letters-sounds
     title: "Letters and sounds: every game"
     complexity: high
-    depends_on: [gdd-10-moving-up]
+    depends_on: [gdd-12-corners-letters]
   - id: gdd-14-family-words-reading
     title: "Words and reading: every game"
     complexity: high
@@ -109,7 +115,7 @@ stories:
   - id: gdd-17-family-writing-drawing
     title: "Writing and drawing: the rest"
     complexity: high
-    depends_on: [gdd-12-corners-letters, gdd-16-family-numbers-add-order-shop]
+    depends_on: [gdd-16-family-numbers-add-order-shop]
   - id: gdd-18-family-calm-make-sort
     title: "Calm, make and sort: every game"
     complexity: high
@@ -121,6 +127,7 @@ stories:
   - id: gdd-20-recognizers-reading
     title: "On-device recognizers: a reading note"
     complexity: low
+    status: complete
     depends_on: []
   - id: gdd-21-proof-review-page
     title: "Proof, and a page to play"

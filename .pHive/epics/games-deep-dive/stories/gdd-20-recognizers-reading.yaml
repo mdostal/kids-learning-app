@@ -11,6 +11,8 @@ description: |
   Founder, 2026-12-25: tablets' AI libraries or Gemma may help judge drawing, "but most of it I think we can do it heuristically."
 
   A reading task beside the release (triage t-099). Nothing depends on it and it changes no code. It answers: is there an on-device way to recognise a drawn shape or letter that is worth trying after this epic, given that nothing a child draws may leave the device?
+
+  Done on 2026-12-26 (commit e4d157eb): docs/recognizers.md. Its answer: stay with rules. Every tablet library only names a drawing and none can say which corner was missed. ML Kit must download its model after install and sends usage metrics from a children's app; Gemini Nano's terms bar apps aimed at under-18s. One cheap thing worth trying after the corner stories: let the no-model match compare against the other shapes too.
 acceptance_criteria:
 - id: AC1
   text: 'A note at .pHive/epics/games-deep-dive/docs/recognizers.md covers: ML Kit Digital Ink Recognition (Android and iOS, on device), what a web build can use (none of the store kits; a small model in the browser), Gemma or Gemini Nano on device where a tablet offers it, and a plain template matcher ($1 / $P family).'
@@ -46,7 +48,11 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -72,6 +78,8 @@ checks:
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 6, last point
-  relevant_excerpt: On-device recognizers (t-099) are a reading task beside the release. Nothing depends on them.
+  relevant_excerpt: 'On-device recognizers were read up (recognizers.md, story 20): they name a drawing and cannot say which corner was missed. Rules stay.'
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

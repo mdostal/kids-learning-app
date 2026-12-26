@@ -11,32 +11,38 @@ description: |
 
   This story builds the ladder and the card in the shared panel and proves them on more-or-less, his example.
 
-  The ladder. Misses are counted across rounds and go back to nothing after a round right first time or after the card.
-  - Four or more answers: miss 1 and 2, a try-again line that names what she picked and what is wanted; miss 3, the card, then the question again; miss 4, the answer lit with its reason said.
-  - Three answers: the same, but the round is won by the third try, so the count carries into the next round.
-  - Two answers (warm-up only): a miss gives the reason on this round's things ("This net has five. That one has two. Two is fewer.") and a new round is dealt.
+  The ladder, counted on one question (the count starts again with every question):
+  - wrong 1: a try-again line that says what is wanted, and what she picked where the game can say it;
+  - wrong 2: a try-again line; if her next tap is right, the card plays before the next question;
+  - wrong 3: the card, then the question again;
+  - wrong 4: the answer is lit and its reason said; after that the other answers only bob.
+  A two-sided question: one wrong try already tells the answer, so the reason is said and shown on these things at once; the card plays after a pair in which both questions were missed.
 
-  The card: a panel over the game, about 670 x 520 of 1180 x 820, 5 to 8 seconds. It shows a worked example with other things than this round's, pictures first, voice second, then closes.
+  The card: a panel over the game, about 670 x 520 of 1180 x 820. It shows a worked example with other things than this question's, pictures first, voice second, then closes. The first time this child meets a card it plays in full (5 to 8 seconds) and cannot be closed; after that it is the short form (about 3 seconds) and a tap closes it after one second. At most one card per round.
 
   This changes the morning rule of 2026-12-25 (answer on the third wrong try) to: card on the third, answer on the fourth.
 acceptance_criteria:
 - id: AC1
-  text: The sitting book counts misses across rounds; the count resets after a round right first time and after the card. Unit tests cover two, three and four answers.
+  text: The sitting book counts wrong tries on the current question and starts again with every question. A recorded round is "first" (no wrong try), "hint" (one) or "glow" (two or more); in a pair, the questions missed are counted. Unit tests cover three and four answers, a wrong answer tapped twice, and a pair.
 - id: AC2
-  text: A recorded round is "first" (right, no miss, no card), "hint" (right after one miss) or "glow" (two or more misses, the card played, the answer shown, or a two-answer miss). Three "glow" in five still moves a child down.
+  text: 'The ladder runs as described for any game on the shared path: unit tests for each step, including the card before the next question after a round right on the third tap, and the answer lit with its reason on the fourth wrong try, after which other answers only bob.'
 - id: AC3
-  text: 'The shared panel can show a teaching card: new src/core/teach.ts (which card, which example; plain, unit-tested) and src/scenes/activities/TeachCard.ts (drawing). Taps on the game wait while it plays; the bar works; with sound off it plays in full as pictures.'
+  text: 'The shared panel can show a teaching card: new src/core/teach.ts (which card, which example, full or short; plain, unit-tested) and src/scenes/activities/TeachCard.ts (drawing). Taps on the game wait while it plays; the bar works; with sound off it plays in full as pictures. First showing per child is saved; later showings are the short form and close on a tap after one second. With the card included, from one tap to the moment a tap counts again is never more than 12 seconds (unit test on the full card after a long try-again line).'
 - id: AC4
-  text: 'more-or-less: "the same" is a third answer; a first level opens with two warm-up rounds of two answers that are not recorded, then three-answer rounds.'
+  text: more-or-less asks about three nets ("which has the fewest?", "which has the most?"), after two warm-up questions with two nets at the first level. Warm-ups are not recorded, count towards nothing, and come before the level's rounds. A warm-up miss gets the reason on those nets and a new warm-up question. The right net's place is spread evenly over the three.
 - id: AC5
-  text: 'more-or-less: the comparing card shows two other groups, counts each aloud with dots lighting, and says which is more or fewer; it never shows this round''s things. A child who misses three times meets the card before any answer is lit (browser test with the listening wait on).'
+  text: 'more-or-less: the comparing card shows other groups, counts each aloud with dots lighting, and says which has the most or the fewest; it never shows this question''s things. A child who misses three times on a question meets the card before any answer is lit (browser test with the listening wait on).'
 - id: AC6
-  text: 'more-or-less: each try-again line names what she picked ("That one has five. We want fewer.").'
+  text: 'more-or-less: each try-again line says what is wanted and what she picked ("That one has five. We want the one with fewer."), built from the number clips.'
 - id: AC7
-  text: Eight new praise lines join the four every game shares, with their own kind for a right answer after a miss ("You fixed it!", "You kept trying!"). All new lines are recorded in the game voice and are inside the first download; bytes stated.
+  text: 'The audit change "finish needs three rounds right first time" for more-or-less is declined: a sitting is a fixed number of rounds asked.'
 - id: AC8
-  text: 'Guess sweep on more-or-less: fewer than 20 blind players in 100 move up within six sittings (today 71); its lines leave the known-failures list. The each-in-turn child meets the card.'
+  text: Eight new praise lines join the four every game shares, with their own kind for a right answer after a wrong try ("You fixed it!", "You kept trying!"). New lines a first level can need are in the first download; the pull request states clips, bytes and the room left.
 - id: AC9
+  text: Play runs the same ladder and card; nothing is recorded.
+- id: AC10
+  text: 'Guess sweep on more-or-less: checks (a) to (e) pass for the blind, one-side and knows-it children; its lines leave the known-failures list. The each-in-turn child meets the card in every sitting in which she has a round with two wrong tries.'
+- id: AC11
   text: docs/decisions.md records the change to the 12-25 rule in the founder's words of that evening.
 steps:
 - id: research
@@ -69,7 +75,11 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -79,8 +89,8 @@ context:
     purpose: WRONGS_BEFORE_SHOW 3, WRONGS_THAT_COUNT_AS_SHOWN 2
   - path: src/scenes/askCard.ts
     purpose: 'the dot card that pictures the question: the drawing to build the card from'
-  - path: src/scenes/activities/numbers/MoreOrLessView.ts
-    purpose: the pilot game
+  - path: src/scenes/activities/numbers/MoreOrLessView.ts, src/core/activities/numbers/games.ts
+    purpose: the pilot game; "the same" exists today only at the top level (games.ts 268, 287 to 293)
   - path: src/core/sitting.ts
     purpose: from story 01
   - path: tools/guess/cards.json
@@ -90,9 +100,9 @@ files_to_modify:
   change: new
 - file: src/core/sitting.ts, src/scenes/activities/ActivityScene.ts
   change: the ladder
-- file: the more-or-less rules, view and levels
-  change: '"the same", warm-ups'
-- file: content/lines, content/voice
+- file: the more-or-less rules, view, levels and how-to sample
+  change: three nets, warm-ups
+- file: content/lines, the voice packs
   change: card, try-again and praise lines
 games:
 - id: more-or-less
@@ -105,16 +115,18 @@ games:
   - '[S] Show the line-up on the first wrong try without lighting the answer, and give ''fewer'' and ''the same'' their own hint lines'
   - '[S] Hold taps while each round''s question is said, and mix ''more'' and ''fewer'' within a level so the picture card has to be read'
 design_decisions:
-- decision: Card on the third miss, answer on the fourth
+- decision: Card on the third wrong try, answer on the fourth
   rationale: 'His two sentences of 12-25 are both kept: three wrong before the hint, and the hint is the walk-through that comes before the answer.'
-- decision: A different sample
-  rationale: The card never uses this round's things, so it teaches the way without handing over the answer.
+- decision: The count starts again with every question
+  rationale: Carried across questions, two cards in three landed on a question she had only just met (grill 2, U2). The spin games, leaf-sort, picture-word and dot-to-dot already ask for a fresh count per item.
+- decision: Three nets, not "the same"
+  rationale: '"The same" is a hard answer at 3 and goes against the Hungry Fish decision (line 99). "Which has the fewest?" of three is the same idea with one more thing to look at.'
 - decision: No early look
   rationale: The founder is shown this at the end with the rest (rule of 2026-12-05), on a review page.
 risks:
 - severity: high
-  description: '"The same" as a third answer makes the first level too hard at 3.'
-  mitigation: Warm-up rounds stay two-sided; first recorded rounds use 1 to 5 with dots; the knows-it child must still move up within two sittings.
+  description: Three nets make the first level too hard at 3.
+  mitigation: Two warm-up questions with two nets; first recorded rounds use 1 to 5 with countable fish; story 10b's checklist is filled in by play.
 - severity: medium
   description: The card is ignored like any pop-up.
   mitigation: Short, moving, counted aloud; it closes itself; story 21 watches a real sitting on the tablet build.
@@ -122,8 +134,9 @@ metric:
   applies: true
   name: more_or_less_blind_players_moving_up
   direction: down
-  unit: per 100 within six sittings
-  baseline: 71
+  unit: per 100 within 24 recorded rounds
+  baseline: set by story 01's first run (the audit measured 71 per 100 within six sittings)
+  baseline_source: the sweep
   target: 20
   window: this story
   source:
@@ -138,15 +151,17 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 2 Words, with a picture
-  relevant_excerpt: miss 3 -> THE CARD, then the question; miss 4 -> the answer, with its reason
+  relevant_excerpt: wrong 3 -> THE CARD, then the question; wrong 4 -> the answer lit, with its reason. The count of wrong tries starts again with every question.
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 2
-  relevant_excerpt: A fact card teaches the thing she picked ... which is another example and does not hand over the answer.
+  relevant_excerpt: At most one card per round. The first time this child meets a card it plays in full and cannot be closed. After that it is the short form, and a tap closes it after one second.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

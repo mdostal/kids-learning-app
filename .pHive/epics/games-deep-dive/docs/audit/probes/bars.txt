@@ -1,0 +1,46 @@
+
+3 rounds a sitting
+  bar today 4 of 5
+    blind 2 answers: 25% in 2 sittings, 40% in 3, 71.2% in 6
+    blind 3 answers: 7% in 2 sittings, 13% in 3, 28.4% in 6
+    blind 4 answers: 2% in 2 sittings, 5% in 3, 11.9% in 6
+    knows it 7 in 10: 61% in 2 sittings, 80% in 3, 97.8% in 6
+    knows it 8 in 10: 80% in 2 sittings, 93% in 3, 99.8% in 6
+    knows it 9 in 10: 94% in 2 sittings, 99% in 3, 100.0% in 6
+  bar 7 of 8
+    blind 2 answers: 0% in 2 sittings, 5% in 3, 15.7% in 6
+    blind 3 answers: 0% in 2 sittings, 0% in 3, 1.6% in 6
+    blind 4 answers: 0% in 2 sittings, 0% in 3, 0.3% in 6
+    knows it 7 in 10: 0% in 2 sittings, 31% in 3, 64.5% in 6
+    knows it 8 in 10: 0% in 2 sittings, 56% in 3, 88.6% in 6
+    knows it 9 in 10: 0% in 2 sittings, 85% in 3, 99.0% in 6
+  bar 5 of 6
+    blind 2 answers: 11% in 2 sittings, 22% in 3, 47.0% in 6
+    blind 3 answers: 2% in 2 sittings, 4% in 3, 11.6% in 6
+    blind 4 answers: 0% in 2 sittings, 1% in 3, 3.5% in 6
+    knows it 7 in 10: 42% in 2 sittings, 62% in 3, 91.0% in 6
+    knows it 8 in 10: 66% in 2 sittings, 82% in 3, 98.6% in 6
+    knows it 9 in 10: 88% in 2 sittings, 96% in 3, 100.0% in 6
+
+4 rounds a sitting
+  bar today 4 of 5
+    blind 2 answers: 35% in 2 sittings, 53% in 3, 82.3% in 6
+    blind 3 answers: 11% in 2 sittings, 18% in 3, 37.3% in 6
+    blind 4 answers: 4% in 2 sittings, 7% in 3, 16.3% in 6
+    knows it 7 in 10: 75% in 2 sittings, 91% in 3, 99.5% in 6
+    knows it 8 in 10: 90% in 2 sittings, 98% in 3, 100.0% in 6
+    knows it 9 in 10: 98% in 2 sittings, 100% in 3, 100.0% in 6
+  bar 7 of 8
+    blind 2 answers: 4% in 2 sittings, 9% in 3, 22.1% in 6
+    blind 3 answers: 0% in 2 sittings, 1% in 3, 2.4% in 6
+    blind 4 answers: 0% in 2 sittings, 0% in 3, 0.4% in 6
+    knows it 7 in 10: 25% in 2 sittings, 44% in 3, 77.6% in 6
+    knows it 8 in 10: 50% in 2 sittings, 70% in 3, 95.5% in 6
+    knows it 9 in 10: 81% in 2 sittings, 92% in 3, 99.9% in 6
+  bar 5 of 6
+    blind 2 answers: 18% in 2 sittings, 31% in 3, 59.3% in 6
+    blind 3 answers: 4% in 2 sittings, 7% in 3, 16.1% in 6
+    blind 4 answers: 1% in 2 sittings, 2% in 3, 5.0% in 6
+    knows it 7 in 10: 56% in 2 sittings, 77% in 3, 96.6% in 6
+    knows it 8 in 10: 78% in 2 sittings, 93% in 3, 99.7% in 6
+    knows it 9 in 10: 94% in 2 sittings, 99% in 3, 100.0% in 6

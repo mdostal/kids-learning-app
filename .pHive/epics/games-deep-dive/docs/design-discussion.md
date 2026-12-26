@@ -1,24 +1,32 @@
 # Design discussion: every game earns its star
 
-Epic `games-deep-dive`, for the version after New Year. Draft 2, revised against the grill (`grill-record.md`, round 1, 37 findings; section 11 says where each is answered). Research: `research-brief.md` and `audit/`.
+Epic `games-deep-dive`, for the version after New Year. Draft 3, revised against two grills (`grill-record.md`, 37 findings; `grill-record-2.md`, 30 findings; section 11 says where each is answered). Research: `research-brief.md` and `audit/`.
 
 Collaborative review is off (one planner). The horizontal and vertical plans are folded into sections 6 and 7. Sign-off is skipped, and no story waits for the founder to look: the open questions in section 10 carry the answer the plan follows until he says otherwise, and he is shown the work once, at the end, when it is fit to play-test.
 
 ## 0. Earlier decisions, and what this plan does with each
 
-| Date | Decision | Here |
-|---|---|---|
-| 2026-12-25, morning | "They have to get it wrong three times before we're going to give them a hint." Built in 1.1.2 as: the answer lights on the third wrong try. | **Changed, on his words of the same evening** ("the hint, instead of just giving them the answer, should be ... popping up the little hint that kind of walks through it ... before we start to give them the answer"). The third wrong try now brings the card. The answer comes after the card. Written to `docs/decisions.md` as a change when built. |
-| 2026-12-25 | "The quiet ring that points at the answer follows the same count." The code does not do this: the ring's 8 seconds start with no wrong try. | **The code is fixed to match.** Nothing points at the answer before the count is reached. |
-| 2026-12-25 | Writing shows its model on the second not-yet. Spin games show the letter on the second rest. Memory games light the partner after three misses in a row. | Kept, all three. These games teach by showing again and get no card (Rule 2). |
-| 2026-12-25 | Slide games say how to play once; after that each new word only shows. | Kept. Rule 1 is about questions that change from round to round. |
-| 2026-12-22 | A how-to sample shows the real way to play. | Kept. The silent how-to card is not changed by this epic. |
-| 2026-12-22 | Spoken lines use the recorded voice, not device speech. Letter sounds are the founder's own voice, never a machine's. | Kept. A teaching line the app has no clip for is not said by the device: the card plays with pictures and sounds only. |
-| 2026-12-20 | The founder's hint card for sounds: "This letter makes a /h/ sound like in hat, happy, or heart", with pictures that light as he reads. The 130 lines exist; the card was "coming later". | **This epic builds it.** It is the card for letter and sound questions. |
-| 2026-12-26 | "Why is the 3D fly-in disappearing? ... the story of flying in ... is expected to increase and improve." | The fly-in stays as it is in 1.1.1 until the New Year 3D work replaces it. This epic does not touch it and does not take its film out of the first download. |
-| 2026-12-05 | The founder does not look until the backlog is dry and the game is fit to play-test. | Kept. No pilot is shown early. |
-| 2026-12-02 and standing | Making games have no wrong place. Colouring has no wrong colour. A wrong try takes nothing away; no failure screens. Nothing a child draws or taps leaves the device. | Kept. |
-| Writing levels | A band round a stroke is never narrower than half the touch size. | Kept. Draft 1's "band as a share of the letter" is dropped. |
+Line numbers are in `docs/decisions.md`.
+
+| Decision | Here |
+|---|---|
+| 2026-12-25, morning (line 164): "They have to get it wrong three times before we're going to give them a hint." Built in 1.1.2 as: the answer lights on the third wrong try. | **Changed, on his words of the same evening** ("the hint, instead of just giving them the answer, should be ... popping up the little hint that kind of walks through it ... before we start to give them the answer"). The third wrong try on a question brings the card. The answer comes on the fourth. |
+| 2026-12-25 (line 164): "The quiet ring that points at the answer follows the same count." The code does not do this. | **Changed: the ring is removed.** Nothing points at the answer for waiting. The entry is amended when built. |
+| 2026-12-25: writing shows its model on the second not-yet; spin games show the letter on the second rest ("each locked letter starts a fresh hint ladder", line 27); memory lights the partner after three misses in a row. | Kept. The count of wrong tries starts again with each question, as these already do. |
+| 2026-12-25 (line 166): slide games say how to play once. | Kept. |
+| 2026-12-22: a how-to sample shows the real way to play. | Kept. A changed first level changes its sample. |
+| 2026-12-22 and standing: spoken lines use the recorded voice; letter sounds are the founder's own voice. | Kept. |
+| 2026-12-20: the founder's hint card for sounds, his voice, pictures lighting as he reads. | **Partly built here.** The letters-and-sounds card uses his recorded sounds and the example pictures the game already has. The full card needs his 130 takes and about 145 pictures that do not exist; that stays on the backlog (Rule 2). |
+| 2026-12-26: "Why is the 3D fly-in disappearing? ... the story of flying in ... is expected to increase and improve." | The fly-in stays. This epic does not touch it or its files. |
+| 2026-12-18 and 22 (lines 154, 156): the 55 MB first-download limit stays. Line 151: each large map tile is at the lowest quality that passes its check. | Kept, all three. The plan does not raise the limit and does not save map pictures again. |
+| Line 51: a new game opens at the band's level or the best level she reached in the same skill, whichever is higher; with Hard as her default it opens at the top. | Kept, with one change: a level reached by pressing Easy or Hard is not "reached" for other games. |
+| 2026-12-05: the founder does not look until the backlog is dry and the game is fit to play-test. | Kept. No pilot is shown early. |
+| Line 99: Hungry Fish has no "equal" rounds. | Kept. Draft 2's "the same" answer is dropped everywhere. |
+| Line 100: Make Ten ends the moment the balance is level, so she can never drop one apple too many. | Kept. Its first level is a doing level (Rule 4). |
+| Line 27: in spin games tapping is never wrong by itself. Line 89: a sight-word memory miss is not a wrong answer. | Kept. The two audit changes that go against them are declined. |
+| Line 39: Snow Friend L1 glows the next ball. | Kept. That level has no wrong answer. |
+| Line 17: Kinara, "Easy glows the next candle". | **Changed on purpose.** The glow comes after a wrong try, and the child does the counting the sign promises. Written as a change when built. |
+| Standing: making games have no wrong place; colouring has no wrong colour; a wrong try takes nothing away; no failure screens; nothing a child draws or taps leaves the device. The writing band is never narrower than half the touch size. | Kept. |
 
 ## 1. Goal
 
@@ -30,145 +38,172 @@ A child of 3 to 7 who cannot read plays any game and:
 4. has to draw a corner where the shape has a corner;
 5. finds a first level she can do at 3 or 4, in every game marked too hard today, or the game says plainly it is for older children.
 
-**What guessing can still do, said plainly.** A child who taps at random still reaches the end of a sitting and its star. A wrong try takes nothing away; that rule stays. What changes is what a guessed sitting is like: each miss says why, the third brings the card, taps wait for the question, and her level does not rise.
+**What guessing can still do, said plainly.** A child who taps at random still reaches the end of a sitting and its star. A wrong try takes nothing away. What changes is what a guessed sitting is like: taps wait for the question, a wrong try is answered with what is wanted, the card comes, and her level does not rise.
 
-Not in this epic: new painted scenes or characters, new games, how many rooms a place has (t-094), the map, the studios, the Easy and Hard buttons' place on the bar.
+Not in this epic: new painted scenes or characters, new games, how many rooms a place has (t-094), the map, the studios, the fly-in.
 
 ## 2. Words, with a picture
 
 ```
-ONE ROUND, FOUR OR MORE ANSWERS             ONE ROUND, TWO ANSWERS (warm-up only)
-question, heard before a tap counts         question, heard before a tap counts
-  miss 1 -> try-again line                    miss -> the reason, on this round's things
-  miss 2 -> try-again line                            ("This net has five. That one has two.
-  miss 3 -> THE CARD, then the question               Two is fewer.") then a new round
-  miss 4 -> the answer, with its reason
-Misses carry from round to round until a round is right first time. So a child who tries
-each of three answers in turn meets the card at her third miss, one round later.
+ONE QUESTION, THREE OR MORE ANSWERS            ONE TWO-SIDED QUESTION (which is heavier?)
+question, heard before a tap counts            question, heard before a tap counts
+  wrong 1 -> try-again line                      wrong -> the reason, on these things
+  wrong 2 -> try-again line                               ("This one went down. It is heavier.")
+  wrong 3 -> THE CARD, then the question         then the second question of the pair
+  wrong 4 -> the answer lit, with its reason
+right on the third tap (two wrong)?             both questions of a pair wrong?
+  -> the card plays before the next question      -> the card plays before the next pair
+The count of wrong tries starts again with every question.
 ```
 
 | Word | Meaning | Size |
 |---|---|---|
-| Round | One question. In the record, one recorded result. | 3 to 6 in a sitting. |
-| Sitting | One opening of a game, played to its star. | A fixed number of rounds asked. |
-| Level | L1, L2, L3: rows of a game's level table. Some games have two. | The **Easy** and **Hard** buttons jump to the first and last row. |
-| Play | "Just play": the same game at her level; the record does not move. | |
-| Try-again line | What the guide says after a miss: what she picked, and what is wanted. | 2 to 4 seconds. |
-| The card | A panel over the game that teaches, then closes. His "hint". | About 5 to 8 seconds; 670 x 520 of 1180 x 820. |
-| The answer shown | The right answer lit on the board with its reason said. | After the card. |
-| Recorded round | `first` (right, no miss, no card), `hint` (right after one miss), `glow` (two or more misses, or the card played, or the answer shown, or a two-answer miss). | The level rule reads the last recorded rounds. |
-| Blind player | A made-up child in a test who taps any answer at random. | 300 made-up children of six sittings each. |
-| Corner | A marked place in a model where the line must turn sharply. | Marked in a table, not guessed from angles. |
+| Question | One thing asked, with its answers on screen. | |
+| Round | What is written to her record once. One question; or a pair of two-sided questions; or, in a puzzle, the whole piece. | |
+| Sitting | One opening of a game, played to its star. | A fixed number of rounds asked: 3 to 6 today. |
+| Level | L1, L2, L3: rows of a game's level table. Some games have two. | The Easy and Hard buttons jump to the first and last row. |
+| Doing level | A level with no wrong answer: she learns by doing (colouring, making, Make Ten's first level). | Listed by level in `tools/guess/exempt.json`. |
+| Play | "Just play": the same game with the same waits, lines and card; her record does not move. | |
+| Try-again line | What the guide says after a wrong try: what is wanted, and what she picked where the game can say it. | 2 to 4 seconds. |
+| The card | A panel over the game that teaches with other things than this question's, then closes. His "hint". | Full: 5 to 8 seconds. Short: about 3. 670 x 520 of 1180 x 820. |
+| Recorded round | `first`: no wrong try. `hint`: one wrong try. `glow`: two or more. In a pair, count the questions missed. | The level rule reads the last recorded rounds. |
+| Made-up children | Test players. Blind: taps any answer at random. One-side: always the same place. Each-in-turn: tries every answer once. Knows-it: right 8 times in 10. | 300 of each, seeded. |
+| Corner | A marked place in a model where the line must turn sharply. | Marked in a table, not guessed. |
 
 ## 3. The shared rules
 
 ### Rule 1. The question is heard
 
-- **Which questions.** A question that changes from round to round is said, and taps wait until it has been said (`hear`, which 1.1.2 already has and only the letters games use). Games whose one instruction covers every round (the slide games, `read-reveal`, "find everything red") keep saying it once.
-- **First hearing.** The first time this child opens a game, the spoken opening is heard in full. The wait lasts as long as the lines really take, not 12 or 25 seconds. "Heard" is saved for the child and the game when the voice reaches the end, not when the game opens; a hearing cut off by leaving is said in full next time.
-- **Later sittings.** The explanation is said again, and a tap may cut it short; that tap is not judged. The question itself is short and is still heard before a tap counts. This is the founder's "once you've heard the instructions, we can interrupt it".
-- **After a miss.** The wait lasts as long as what is being said. It grows when wrong taps come fast (inside 1.5 seconds of taps opening) or land on the same wrong answer again: 2 seconds more each time, up to 8, with "Slow down. Listen first." This is his "locks you out a little bit".
-- **Sound off.** Nothing can be heard, so the question's picture carries it and taps wait a fixed second after each round is drawn. The card is pictures first and plays in full without sound.
+- **Which questions.** A question that changes from round to round is said, and taps on answers wait until it has been said (`hear`, which 1.1.2 has and only the letters games use). Games whose one instruction covers every round keep saying it once.
+- **First hearing.** The first time this child opens a game, the spoken opening is heard in full. The how-to card opens over the game at the same moment, as today; its "Let's play!" button and a tap beside it wait until the voice has finished. "Heard" is saved for the child and the game when the voice reaches the end. The wait lasts as long as the lines really take, not a fixed 12 or 25 seconds.
+- **Later sittings.** The explanation is said again, and a tap may cut it short; that tap is not judged. The short question is still heard before a tap counts.
+- **After a wrong try.** The wait lasts as long as the try-again line. It grows by 2 seconds when a wrong tap comes within 1.5 seconds of taps opening or lands on the same wrong answer again, with "Slow down. Listen first."
+- **The longest wait.** From one tap to the moment a tap counts again is never more than 12 seconds, the card included.
+- **Sound off.** Nothing is said, so the question's picture carries it and taps wait one second after each round is drawn. A question that is only a sound cannot be asked: the game shows the speaker picture, and such a sitting is not recorded.
 
 ### Rule 2. Teach before telling
 
-| Answers on screen | Miss 1 | Miss 2 | Miss 3 | Miss 4 |
-|---|---|---|---|---|
-| Two (warm-up) | The reason on this round, then a new round | (new round) | (new round) | |
-| Three | Try-again line | Try-again line | The round is won by now; the count carries on | |
-| Four or more | Try-again line | Try-again line | The card | The answer with its reason |
+| Wrong tries on this question | What happens |
+|---|---|
+| 1 | Try-again line |
+| 2 | Try-again line. If her next tap is right, the card plays before the next question. |
+| 3 | The card, then the question again |
+| 4 | The answer is lit and its reason said. After that the other answers only bob. |
 
-- Misses are counted across rounds, and the count goes back to nothing after a round right first time or after the card. So "three wrong before the hint" holds with any number of answers.
-- **Nine cards, by kind of question.** Seven show a worked example with other things than this round's: comparing; counting; adding and taking away; order and what comes next; sorting by a rule; sounds in words; building a word. Two are for facts, where there is no method to show: **letters and sounds** (the founder's hint card) and **names** (a shape, a colour, a word, a symbol). A fact card teaches the thing she picked ("This letter says mmm, like moon and mouse. We want sss."), which is another example and does not hand over the answer.
-- **Four groups get no card, because the game's own showing is the teaching:** strokes (the model draws itself slowly and stops at each corner), memory pairs, ways and pieces (mazes, jigsaws, the treasure map), tunes and beats.
-- Every game with a right answer is on the card map or on the show-again list. The guess sweep fails a game that is on neither.
-- **Praise.** A right answer after a miss gets its own kind of line ("You fixed it!"). Eight new lines join the four that every game shares.
+- The count starts again with every question, in every game. A card never arrives on a question she has only just met.
+- **Two-sided questions.** One wrong try already tells her the answer, so the reason is said and shown on these things at once. The card plays after a pair in which both questions were missed.
+- **How often.** At most one card per round. The first time this child meets a card it plays in full and cannot be closed. After that it is the short form, and a tap closes it after one second.
+- **Try-again lines** are written once per kind of question, not per game, and built from clips the game has (numbers, letter sounds, names): "That is five. We want the one with fewer." A game whose only help today is the question said again (54 games) gets its kind's line.
+- **Nine cards, by kind of question.** Seven show a worked example with other things: comparing; counting; adding and taking away; order and what comes next; sorting by a rule; sounds in words; building a word. Two are for facts, where there is no method to show: **letters and sounds**, and **names** (a shape, a colour, a word, a symbol). A fact card teaches the thing she picked ("This letter says mmm, like moon and mouse. We want sss."), which is another example and does not hand over the answer.
+- **The letters-and-sounds card.** It shows the letter, plays the founder's recorded sound, and lights up to three example pictures, only from words the game already has a picture for. A letter with none shows the letter and the mouth card. His sentence takes play when they exist, from the later download; the card never depends on them.
+- **Four groups get no card, because the game's own showing is the teaching:** strokes (the model draws itself slowly), memory pairs, ways and pieces (mazes, jigsaws, the treasure map), tunes and beats.
+- **Praise.** A right answer after a wrong try gets its own kind of line ("You fixed it!"). Eight new lines join the four that every game shares.
+- **Play** runs the same ladder and cards. Nothing is recorded.
 
 ### Rule 3. Waiting costs nothing and gives nothing
 
-- Nothing points at the answer while a child is quiet. After 12 quiet seconds the question is said again, and every 20 seconds after that. It is not held: a tap during it counts.
+- Nothing points at the answer while a child is quiet.
+- After 12 quiet seconds the question is said again, and once more 20 seconds later. Then the guide only bobs. A repeat is held back while her finger is on the screen. It is not a wait: a tap during it counts.
 - Thinking time never changes what is recorded.
 
-### Rule 4. Three answers, and warm-ups
+### Rule 4. No coin flips
 
-- Every recorded round has at least three answers. Comparing games get "the same" as the third (`more-or-less`, `hungry-fish`, `measure`, `balance`). Two-basket sorts get a third basket. Yes-or-no sound games ask "which one" of three.
-- **Two answers are a warm-up.** A first level may open with two rounds of two answers, where a miss gives the reason and a new round. Warm-ups are not recorded, so no child stays on a coin flip and none is held back by one.
-- A first level with no wrong answer on screen gets one (`make-ten`, `coins`, `tide-pool-count`, `abc-train`, `wreath-walk`).
-- **Answers grow with the level:** three, then four, then four or five or less picture help. This is his "as things get harder it needs to be more difficult to get the right answer".
-- **A sitting is a fixed number of rounds asked.** A round dealt again counts as asked. Nothing adds rounds without limit.
-- **Levels with no right answer** are exempt from this rule and from Rule 5, level by level, from a list the sweep reads (`tools/guess/exempt.json`, a reason beside each). The opening hold and the fixed sitting still apply to them. `snow-friend` and `build-house` L2 and L3 have right answers and are not exempt.
+- **A recorded round can be guessed right at most 1 time in 3.**
+- **Three or more answers** where the question allows it. `more-or-less` and `measure` ask about three things ("which has the fewest?"). Two-basket sorts get a third basket. Yes-or-no sound games ask "which one" of three.
+- **Pairs** where the question is two-sided by nature (`balance` L1, `hungry-fish`, and any other the level tables show): two questions with different things are one round, right first time only when both were. A blind child is right 1 time in 4.
+- The right answer's place is spread evenly, so a child who always taps one side does no better than a blind one.
+- **Warm-ups.** A first level may open with two questions of two answers that are not recorded and count towards nothing. They come before the level's rounds, not out of them.
+- **Doing levels.** A first level with no wrong answer on screen either gets one (`coins`, `tide-pool-count`, `abc-train`, `wreath-walk`) or is named a doing level with its reason (`make-ten` L1). The level after a doing level must ask a question.
+- **Answers grow with the level:** three, then four, then four or five or less picture help. A game that keeps three is named, with its reason.
+- **A sitting is a fixed number of rounds asked.** A round dealt again counts as asked.
+- Doing levels are exempt from this rule and Rule 5, level by level. The opening wait and the fixed sitting still apply to them.
 
 ### Rule 5. Moving up
 
-- The bar is one rule for every game: 5 of the last 6 recorded rounds right first time (today 4 of 5). The record already keeps ten rounds.
-- Two targets, both measured by the sweep, set the final numbers. A child who knows the answer 8 times in 10 moves up within two sittings at least 8 times in 10. Fewer than 20 blind players in 100 move up within six sittings (today 54 to 100). Draft 1's "5 in 100" could not be met by any count of recent rounds without holding back children who know the answer.
-- A blind player who does move up comes back: with three answers, trying each in turn makes two misses, which is a `glow`, and three `glow` in five moves her down.
-- The Hard button stays, and a child may press it. It no longer raises the best level that other games of the same skill open at. A game never played opens one row below the best she has earned in that skill, not at it.
-- Saved levels are kept. Where a new first row is added in front of a table, saved numbers for that game move up by one, once, so she stays on the same content.
+Worked exactly (`audit/probes/bars3.txt`), counted in recorded rounds so that it holds whatever the length of a sitting:
+
+| Bar | Knows it 8 in 10: up within 10 rounds | Blind, three answers: up within 24 rounds | Blind, four answers or a pair |
+|---|---|---|---|
+| 4 of the last 5 (today) | 95.8% | 37.3% | 16.3% |
+| **5 of the last 6** | **86.3%** | **16.2%** | **5.1%** |
+| 6 of the last 8 | 87.5% | 13.4% | 3.5% |
+
+- **The bar is 5 of the last 6 recorded rounds right first time**, for every round that is a question or a pair.
+- **Targets:** a child who knows it 8 times in 10 moves up within 10 recorded rounds at least 8 times in 10; fewer than 20 blind or one-side players in 100 move up within 24 recorded rounds. Draft 2 counted in sittings; with sittings of three rounds its two targets could not both be met.
+- **Puzzle rounds keep today's 4 of 5.** Where the round is the whole piece (a jigsaw, a maze, a picture, the whole jar), a sitting is one round and blind tapping is not how such a game is finished.
+- **Moving down** stays as it is: three `glow` in the last five. Story 10 reports how often a blind child who moved up comes back within 9 more rounds; the target is 8 in 10 where the next level has four answers.
+- **The Hard button** stays, and a child may press it; that is not "moving up by guessing" and the plan says so. A level reached by a button no longer counts as reached for other games. Her default mode is untouched (line 51).
+- **Saved levels are kept.** Where a new first row is added in front of a table, her saved number for that game moves up by one, in the same story that adds the row, and a mark saved per game stops it happening twice.
 
 ### Rule 6. Corners count
 
-A line passes when it passes today's band check and also:
+The drawn line is a list of points with no times, so nothing here depends on speed or stopping. The numbers are starting values as shares of the side (the model's line between two corners). Story 11 tunes them until both lists of the scribble sweep pass, and writes the final table to `content/writing/judge.json`.
 
-1. **Corners.** At each marked corner the line turns sharply within a short stretch. Stopping on the corner dot and turning also counts.
-2. **The closing corner.** In a closed shape the corner where the line starts and ends is checked across the join.
-3. **Strokes meet.** Where two strokes of a model meet (the point of A, the corners of E, F, T, H, K, the top of 5), the drawn strokes must meet there.
-4. **Straight sides.** Between two corners the line stays near the straight line joining them.
-5. **Closed or open.** A square, triangle, O, 0 and 8 close. A C stays open.
-6. **Forward only.** A to-and-fro scribble along the grey line does not pass.
+| Check | Starting value |
+|---|---|
+| 1. Corner reached | The line passes within 0.11 of the side from each marked corner. (On the first triangle, 300 px: a corner rounded by a quarter of the side misses by about 43 px and fails; by an eighth, about 22 px, and passes.) |
+| 2. Turn | Across the corner, the line's direction changes by at least 60% of the model's turn, measured between two stretches of 0.2 of the side. |
+| 3. Straight sides | Between two corners the line stays within 0.10 of the side from the straight line joining them. (A circle on a triangle bows out by 0.29.) |
+| 4. Closed or open | A closed shape ends within 0.15 of the side from its start. An open one (C) ends at least 0.3 away. |
+| 5. Forward only | Progress along the model never goes back by more than 0.15 of the stroke. |
+| 6. Strokes meet | Where two strokes of a model meet, the drawn ones come within 0.15 of the letter's height. The judge is given the strokes already accepted, which it is not given today. |
 
-- **Corners are marked, not guessed.** A tool measures every sharp turn in the print models and writes a table (`content/letters/corners.json`) that is read by eye once. Nothing at run time has to tell a corner from the pen going back over its line.
+- **Corners are marked, not guessed.** A tool lists every sharp turn in the print models; the table is read by eye once (`content/writing/sharp-turns.json`; the level table's field `corner` already means something else).
 - **Cursive gets no corner check.** Its sharp turns and its going-back turns are 9 degrees apart. The four cursive games get forward-only and the fix for the S that a zigzag passes.
-- **How strict.** Story 02 makes the measurements that do not exist yet: a pass list (each model with every point pushed 15 px, at each level's size) and a fail list (a circle on the triangle from 0.8 to 1.7 times its inner circle, corners rounded by half, the scribble, an oval on v, a zigzag on S and z, a closed O on C). Where the triangle is first drawn (L2 of `trace-shapes`), a corner rounded by a quarter of the side does not pass; one eighth does. If no setting passes both lists for some model, that model keeps today's judge and is named in the story's report.
-- **Teaching it.** The model shows a dot at each corner. A not-yet says what was missed ("Stop at the corner, then turn") and that corner pulses.
-- **Play.** No wrong sound and no counted try, as today. A mark anywhere no longer counts: a line must follow the stroke (widest band) and a cornered shape must turn at its corners (loosest setting). So that nobody is stuck: after the model has drawn itself twice for one stroke, the stroke becomes "trace with me", a dot she pulls along the line, as in the ladybug warm-up. The same way on is given to the no-model turns that have none today.
+- **The two lists** (story 02). Pass: each model drawn with a slow wobble of up to 15 px and a jitter of 3 px, at each level's size. Fail: a clean and a wobbly circle on each cornered shape from 0.8 to 1.7 times its inner circle; corners rounded by a quarter and by half; the to-and-fro scribble; an oval on V and v; a closed O on C; a zigzag on S, z, e and m; a 12 px mark, in Play. A model that no setting serves keeps today's judge and is named.
+- **Teaching it.** The model shows a dot at each corner. A not-yet says what was missed ("Go right to the corner, then turn") and that corner pulses.
+- **Play.** No wrong sound and no counted try, as today. A mark anywhere no longer counts: a line must follow the stroke (widest band) and reach its corners (check 1 at twice the distance). After the model has drawn itself twice for one stroke, the stroke becomes "trace with me", a dot she pulls along the line, as in the ladybug warm-up. The no-model turns get the same way on.
 - "All by yourself" needs some likeness: three scribbles no longer earn a letter.
-- On-device recognizers (t-099) are a reading task beside the release. Nothing depends on them.
+- On-device recognizers were read up (`recognizers.md`, story 20): they name a drawing and cannot say which corner was missed. Rules stay.
 
 ### Rule 7. One way of answering a wrong tap
 
-`menorah`, `dreidel`, `latkes` and the candle step of `hanukkah-window` move to the shared path, so they wait, teach and can move down like the rest. `hanukkah-coloring` has no right answer: its only change is that a tap outside the picture is not a wrong try. The table of Play rules that no view reads (`src/core/play.ts`) is brought in line with what the game does.
+`menorah`, `dreidel`, `latkes` and the candle step of `hanukkah-window` move to the shared path. `hanukkah-coloring` has no right answer: its only change is that a tap outside the picture is not a wrong try. The table of Play rules that no view reads (`src/core/play.ts`) is made to say what the game does, or removed.
 
 ### Rule 8. Tools that hold the rules
 
-- **The sitting book.** What is written to the record for a round, and the miss count, move out of the scene into a plain class that both the game and the tests use.
-- **Guess sweep** (`npm run guess:sweep`). Against rules and the sitting book, in seconds: the blind child, the child who always picks the first answer, the child who tries each in turn. It fails when a sitting does not end, when a level with a right answer has fewer than three answers in a recorded round, when either target of Rule 5 is missed, or when a game has no card and is not on the show-again list. In the browser, with the listening wait on: the child who only waits (nothing may point at the answer) and the child who taps before the question ends (the tap must not be judged), with sound on and off. The browser part runs the first and top level of each game; a full run is for a release, and a pull request runs its own games (`--only`).
-- **Scribble sweep.** Rule 6's pass and fail lists as a kept test.
-- Both keep a list of known failures, one line per game, level and check. A story removes the lines it fixes. View faults that the sweeps cannot see (a level read off by one) get their own unit tests in the story that fixes them.
+- **The sitting book.** What is written for a round, and the count of wrong tries, move out of the scene into a plain class that the game and the tests both use.
+- **Guess sweep** (`npm run guess:sweep`). Against rules and the sitting book, in seconds, the four made-up children. It fails when a sitting does not end, when a recorded round can be guessed right more than 1 time in 3, when either target of Rule 5 is missed by the blind or the one-side child, or when a game has no card and is not on the show-again list.
+- **Its browser part**, with the listening wait on: the child who waits 15 seconds at the first level with sound on (nothing may point at the answer), and the child who taps before the question ends, at the first and top level with sound on and off (the tap must not be judged). The budget is one hour at two workers; story 01 measures it. Stories that change every game's panel (05, 06) run all of it on their pull request; other stories run their own games.
+- **Scribble sweep.** Rule 6's two lists as a kept test.
+- Both keep an exact list of known failures. A line that stays at the end of the epic has its reason and a backlog entry.
+- The scripts used to plan this are kept in `audit/probes/`, not in scratch.
 
 ## 4. Which card each game gets
 
 | Card or group | Games |
 |---|---|
-| Comparing | `more-or-less`, `hungry-fish`, `measure`, `balance`, `snow-friend`, `shell-sort` (by size) |
+| Comparing | `more-or-less`, `hungry-fish`, `measure`, `balance`, `snow-friend` (L2, L3), `shell-sort` (by size) |
 | Counting | `count`, `count-tap`, `match-amount`, `quick-look`, `ten-frame`, `firefly-numbers`, `tide-pool-count`, `corn-for-each`, `harvest`, `presents`, `gelt-hunt`, `ornament-hunt`, `wreath-walk`, `menorah`, `kinara`, `latkes` |
-| Adding and taking away | `hop-in`, `fly-away`, `make-ten`, `number-line`, `coins`, `shop-change` |
-| Order and what comes next | `order-numbers`, `missing-number`, `skip-count`, `pattern`, `patterns`, `pattern-quilt`, `abc-train`, `dot-to-dot` |
-| Sorting by a rule | `leaf-sort`, `season-sort`, `shape-sort`, `harvest-walk`, `color-hunt` (two buckets), `scavenger-list`, `season-tree` (Hard) |
-| Sounds in words | `first-sound`, `first-sound-hunt`, `letter-leaves`, `rhyme-time`, `rhyme-basket`, `syllable-clap`, `blend-it`, `sound-match` |
+| Adding and taking away | `hop-in`, `fly-away`, `make-ten` (above L1), `number-line`, `coins`, `shop-change` |
+| Order and what comes next | `order-numbers`, `missing-number`, `skip-count`, `pattern`, `patterns`, `pattern-quilt` (L2), `abc-train`, `dot-to-dot` |
+| Sorting by a rule | `leaf-sort`, `season-sort`, `shape-sort`, `harvest-walk`, `color-hunt` (two buckets), `scavenger-list`, `season-tree` (top level) |
+| Sounds in words | `first-sound`, `first-sound-hunt`, `letter-leaves`, `rhyme-time`, `rhyme-basket`, `syllable-clap`, `blend-it`, `sound-match`, `slide-sled` |
 | Building a word | `spelling-bee`, `missing-letter`, `word-family`, `holiday-words`, `compound-words`, `sentence-builder`, `picture-word`, `letter-tiles` |
-| Letters and sounds (his hint card) | `sound-bench`, `sound-bee`, `letter-sounds`, `find-letter`, `letter-pairs`, `letter-wheel`, `letter-dice`, `dreidel`, `dreidel-letters` |
-| Names | `shape-hunt`, `shape-walk`, `color-hunt` (one bucket), `build-house`, `kwanzaa-table`, `sight-pop`, `look-find`, `gingerbread`, `hanukkah-window`, `trim-tree` goals |
-| Show again: strokes | the 20 tracing and writing games, `my-name`, `greeting-card` |
+| Letters and sounds | `sound-bench`, `sound-bee`, `letter-sounds`, `find-letter`, `letter-pairs`, `letter-wheel`, `letter-dice`, `dreidel`, `dreidel-letters` |
+| Names | `shape-hunt`, `shape-walk`, `color-hunt` (one bucket), `build-house` (L2, L3), `kwanzaa-table` (L3), `sight-pop`, `look-find`, `hanukkah-window` (above L1), and the goal levels of `gingerbread`, `trim-tree`, `decorate` and `my-room` |
+| Show again: strokes | the 18 tracing and writing games, `my-name`, `greeting-card` |
 | Show again: pairs | `memory`, `sight-memory` |
 | Show again: ways and pieces | `maze`, `calm-maze`, `treasure-map`, `jigsaw` |
 | Show again: tunes and beats | `xylophone`, `rhythm`, `spin-blocks`, `big-blocks` (second rest) |
-| No right answer | per level, in `tools/guess/exempt.json` |
+| Doing levels | by level, in `tools/guess/exempt.json` |
 
 Story 08 checks this table against the code game by game; a game that fits no row is named in its report, not forced into one.
 
 ## 5. What each family needs after the shared rules
 
-The per-game checklists are the `changes` arrays in `audit/<family>.json` (286 items; 221 small). Each game is its own unit of work inside its family story (section 8).
+The per-game checklists are the `changes` arrays in `audit/<family>.json` (286 items; 221 small), carried in the story files. Each family story opens by reading them against the shared rules as built and against `docs/decisions.md`: a change that goes against a written decision is declined unless section 0 names it.
 
 | Family | Games | Own work beyond the shared rules |
 |---|---|---|
-| letters-sounds | 16 | `syllable-clap`: a done button, not a one-second timer. Picture help for first sounds at the first level. `sound-bee`, marked too hard with no change proposed: a first level, or a plain "for older children". |
-| words-reading | 14 | Blind tapping must not finish `word-family` and `holiday-words`. A slide must cross every letter. Reading games say a word on the first tap and pick on the second. |
-| numbers | 21 | New first rows for `skip-count`, `missing-number`, `order-numbers`, `shop-change` (dots beside numerals, drawn by code). |
+| letters-sounds | 16 | `syllable-clap`: a done button, not a one-second timer. |
+| words-reading | 14 | Blind tapping must not finish `word-family` and `holiday-words`. Reading games say a word on the first tap and pick on the second. |
+| numbers | 21 | Each comparing, counting and adding game's own list. |
 | writing-drawing | 22 | `trace-numbers` L3 counts the fish aloud. `dot-to-dot` says the number. `greeting-card` says its words. |
-| calm-make-sort | 24 | Sorts open with a warm-up, then three baskets. `rhythm` L3. |
-| finds-holidays | 21 | `kinara` and `latkes` reworked so the child does the counting. Hunts put unwanted things on the field. `kwanzaa-table` gets a naming level before seven names. |
+| calm-make-sort | 24 | `rhythm` L3 has no way out. |
+| finds-holidays | 21 | `kinara` and `latkes` reworked so the child does the counting. Hunts put unwanted things on the field. |
+
+**A first level a small child can do** is its own story (10b), before the families, for the 26 games marked too hard at 3. A first level passes when: no reading is needed; one thing is asked at a time; numbers are 5 or less and can be counted on screen; a sound question has picture help; what she must touch is at least the touch size; and the question is said in eight words or fewer. A game that cannot meet this says "for older children" on its card and opens for a small child only from the Hard side. The checklist is filled in per game, by play on the preview.
 
 Any change that needs a painted picture the game does not have is listed in the story's report and left for the art backlog.
 
@@ -176,123 +211,143 @@ Any change that needs a painted picture the game does not have is listed in the 
 
 | Layer | Files | Change |
 |---|---|---|
-| Install list | `vite.config.ts`, `scripts/budget.mjs`, the voice packs | Room is made in the first download without taking out anything a child meets (the fly-in stays); the build prints sizes by kind |
-| Sitting book | new `src/core/sitting.ts`; `src/scenes/activities/ActivityScene.ts`, `src/core/skills.ts`, `src/core/progress.ts` | Record values, misses across rounds, `heard`, the bar, the Hard button and carry-over, the one-time level move |
-| Listening | `ActivityScene.ts`, `src/core/listen.ts`, every view whose question changes | `hear` for each question, first hearing in full, growing wait, sound-off pause, quiet time |
-| The card | new `src/core/teach.ts`, new `src/scenes/activities/TeachCard.ts`, `src/core/soundHints.ts` | Nine cards, the card map, an example picker |
-| Drawing judge | `src/core/activities/writing/trace.ts`, `tracing.ts`, `geometry.ts`, `src/core/play.ts`, new `content/letters/corners.json` | Rule 6 |
-| Engines | spin, slide, collect, decorate (one owner story each, section 7) | Per-engine changes from the audits |
-| Game rules, views, levels | `src/core/activities/**`, `src/scenes/activities/**`, `content/**/levels.json`, `src/core/tutorials.ts` | Per-game checklists; a changed first level changes its how-to sample |
-| Spoken lines | `content/lines/*.json`, `content/voice/*.json`, the install packs | Try-again lines, card lines, reasons, praise |
+| First download | `content/voice-later.json`, `scripts/budget.mjs` | Voice lines no child can hear in her first sitting come with the later download; the build prints sizes by kind |
+| Sitting book | new `src/core/sitting.ts`; `ActivityScene.ts`, `src/core/skills.ts`, `src/core/progress.ts` | Record values, the ladder's count, `heard`, the two bars, button jumps, the per-game level move |
+| Listening | `ActivityScene.ts`, `src/core/listen.ts`, every view whose question changes | `hear` for each question, first hearing with the how-to card, growing wait, the 12-second cap, quiet time |
+| The card | new `src/core/teach.ts`, new `src/scenes/activities/TeachCard.ts`, `src/core/soundHints.ts` | Nine cards, the card map, try-again lines by kind |
+| Drawing judge | `src/core/activities/writing/trace.ts`, `tracing.ts`, `geometry.ts`, `src/core/play.ts`, new `content/writing/judge.json` and `sharp-turns.json` | Rule 6 |
+| Shared views | `SpinBlocksView` (`spin-blocks`, `holiday-words`, `big-blocks`), `CollectView` (16 hunts, walks and sorts, `dreidel-letters` among them), `LetterSoundsView` (`letter-sounds`, `sound-bee`), `SlideVoice` | Any story may change one where its rule needs it; it then replays one game of each family that uses the view |
+| Game rules, views, levels | `src/core/activities/**`, `src/scenes/activities/**`, `content/**/levels.json`, `src/core/tutorials.ts` | Per-game lists |
+| Spoken lines | `content/lines/*.json`, the voice packs | Lines by kind of question, card lines, praise |
 | Tools and tests | new `tools/guess/`, `tools/scribble/`, unit and browser tests | Rule 8 |
-| Docs | `docs/decisions.md`, `docs/dev.md` | Each rule with its numbers; the 12-25 entry amended |
+| Docs | `docs/decisions.md`, `docs/dev.md` | Each rule with its numbers; changed entries amended |
+
+**Spoken lines, counted.** By kind of question: nine kinds, each with about 3 try-again lines, 3 reasons and 6 card lines (about 110); 8 praise lines; "Slow down. Listen first."; 3 hint lines and the `look-find` names (story 04); the missing questions of 13 games (about 20 after reuse); about 6 not-yet lines for writing. That is about 150 lines a first level can need, about 1.5 MB. The family lists hold up to 129 more changes that mention something said; lines only heard above a first level go in the later download. The founder's 130 hint takes are his own to record, are about 4 MB, and never go in the first download.
 
 ## 7. Stories (vertical)
 
-Stories run one after another. The family stories share engines and single files (`tutorials.ts`, the voice lists, the known-failures lists), so they are not run side by side. Only the reading note (20) runs beside the rest.
+Stories run one after another, in the order below. Only the reading note (20, done) ran beside the rest.
 
 ```mermaid
 graph LR
   accTitle: Story order for games-deep-dive
-  accDescr: Room in the download and plain faults first, then the tools, the shared rules, the two judges, the family stories one after another, and the proof.
+  accDescr: Room and plain faults first, then the tools, the shared rules, first levels, the two judges, the family stories one after another, and the proof.
   s00[00 room in the first download] --> s03[03 plain faults: calm and puzzles]
   s00 --> s04[04 plain faults: reading, numbers, hunts]
   s03 --> s01[01 sitting book and guess sweep]
   s04 --> s01
-  s01 --> s05[05 the question is heard]
+  s01 --> s02[02 scribble sweep]
+  s02 --> s05[05 the question is heard]
   s05 --> s06[06 one wrong-tap path, quiet time]
   s06 --> s07[07 the ladder and the card, on more-or-less]
-  s07 --> s08[08 a card for every kind]
-  s08 --> s09[09 three answers and warm-ups]
+  s07 --> s08[08 a card and a try-again line for every kind]
+  s08 --> s09[09 no coin flips]
   s09 --> s10[10 moving up]
-  s00 --> s02[02 scribble sweep]
-  s02 --> s11[11 corners in shapes]
+  s10 --> s10b[10b a first level a small child can do]
+  s10b --> s11[11 corners in shapes]
   s11 --> s12[12 corners and joins in letters]
-  s10 --> s13[13 letters and sounds]
+  s12 --> s13[13 letters and sounds]
   s13 --> s14[14 words and reading]
   s14 --> s15[15 numbers: comparing and counting]
   s15 --> s16[16 numbers: adding, order, shop]
-  s12 --> s17[17 writing and drawing: the rest]
-  s16 --> s17
+  s16 --> s17[17 writing and drawing: the rest]
   s17 --> s18[18 calm, make and sort]
   s18 --> s19[19 hunts and holidays]
   s19 --> s21[21 proof and review page]
-  r20["20 on-device recognizers, reading only ‖ read-only"]
+  r20["20 on-device recognizers, reading only (done) ‖ read-only"]
 ```
 
 `A --> B` means B waits for A. `‖` marks a story that may run beside the others.
 
-| Slice | Stories | What the child gets | Owns |
-|---|---|---|---|
-| A. Room and plain faults | 00, 03, 04 | Levels that were skipped are played; a `sound-bench` sitting ends; hints stop pointing the wrong way; `look-find` says each thing. Can ship as a small fix release. | 03: the off-by-one levels, piece-as-round scoring, `my-room`. 04: `sound-bench` sitting and stars, the three wrong-way lines, the last-letter slide. |
-| B. Tools | 01, 02 | Nothing visible. Today's faults become failing checks. | The two known-failures lists. |
-| C. Listening | 05, 06 | Every changing question heard; nothing points at the answer for waiting; the Hanukkah games wait like the rest. | 06: the Hard button and carry-over. |
-| D. Teaching | 07, 08 | The ladder and the card. | 07: the comparing card, "the same", praise lines. 08: the other eight cards, his hint card. |
-| E. Guessing | 09, 10 | Three answers, warm-ups, fixed sittings; levels that guessing does not climb. | 09: every level table. 10: the bar, the one-time level move. |
-| F. Corners | 11, 12 | A triangle needs corners; then letters and numerals. | 11: the corner table and Play's rule. 12: strokes meet, the no-model judge. |
-| G. Families | 13 to 19 | Each game's own checklist. | 14: the spin and slide engines. 18: the decorate engine. 19: the collect engine, for every walk game whatever its family. |
-| H. Proof | 21 | Both sweeps clean, every game looked at on the deployed preview and the emulator, a review page to play. | |
+| Slice | Stories | What the child gets |
+|---|---|---|
+| A. Room and plain faults | 00, 03, 04 | Levels that were skipped are played; a `sound-bench` sitting ends; hints stop pointing the wrong way; `look-find` says each thing. Can ship as a small fix release. |
+| B. Tools | 01, 02 | Nothing visible. Today's faults become failing checks. |
+| C. Listening | 05, 06 | Every changing question heard; nothing points at the answer for waiting; the Hanukkah games answer like the rest. |
+| D. Teaching | 07, 08 | The ladder, the card, a try-again line that says what is wanted. |
+| E. Guessing | 09, 10 | No coin flips; levels that guessing does not climb. |
+| F. Small children | 10b | A first level for the 26 games marked too hard. |
+| G. Corners | 11, 12 | A triangle needs corners; then letters and numerals. |
+| H. Families | 13 to 19 | Each game's own list, one game at a time. |
+| I. Proof | 21 | Both sweeps clean, every game looked at on the deployed preview and the emulator, a review page to play. |
 
-**If the New Year version is cut before every story is done:** slices A to F are the must-haves, in that order. The family stories go on after it, each one releasable. No date is fixed here; each story carries the full unit suite, the browser suite, the motion sweep and an independent review on a shared machine, so 22 stories are weeks, not days.
+**One owner per fault.** Off-by-one levels and piece-as-round scoring: 03. The `sound-bench` sitting and the three wrong-way lines: 04. `more-or-less`: its wrong-way line in 04, everything else in 07; story 15 only replays it. Answers and pairs in level tables: 09. New first rows and the saved-level move: 10b. The bar: 10. The drawing judge: 11 and 12.
+
+**The every-game version is all 23 stories.** No date is fixed here: each story carries the full unit suite, the browser suite, the sweeps and an independent review on a shared machine, so this is weeks. If something must go out sooner it is a fix release that says which slices are in it; it is not called the every-game version.
 
 ## 8. How it is checked, game by game
 
 - **Test first.** Stories 01 and 02 write the failing checks; later stories turn them green.
-- **The loop per family, the proof per game.** A family story opens with its own grill: the family's audit changes are read again against the shared rules as built, because the rules will have settled much of them. Then each game is worked and verified as its own unit. A game is done when: its lines are gone from both known-failures lists; each audit change is done or declined with a reason; it was played on the preview at its first and top level; and that evidence is one block in `docs/verify/<family>.md`.
+- **The loop per family, the proof per game.** A family story opens with its own grill (section 5). Then each game is worked and verified as its own unit. A game is done when: its lines are gone from both known-failures lists, or the line that stays has a reason; each audit change is done or declined with a reason; it was played on the preview at its first and top level; and that evidence is one block in `docs/verify/<family>.md`.
 - The independent review, the full browser suite and the motion sweep run on each story's pull request into `dev`.
-- Stories 05 and 21 time the real voice in the browser and on the Android emulator, with sound on and off. Nothing in research was measured on a tablet.
+- Stories 05, 11 and 21 time and draw things in the browser and on the Android emulator. Nothing in research was measured on a tablet.
+- **Baselines.** A number that the sweep will verify is set by the sweep's first run (story 01 or 02), not by a count made while reading. Counts from reading are marked as such in the story files.
 
 ## 9. Risks
 
 | Risk | How it is held |
 |---|---|
 | A stricter judge refuses a careful small child. | The pass list is checked beside the fail list. A model that cannot pass both keeps today's judge and is reported. "Trace with me" means nobody is stuck. |
-| More waiting makes games feel slow. | Waits end when the voice ends. Later sittings can skip the explanation. Quiet thinking is never interrupted by a wait. |
-| A third answer makes a first level too hard at 3. | The warm-up rounds stay two-sided and teach. The first recorded rounds use small numbers and pictures. Story 09 runs the "knows it 8 in 10" child through every first level. |
-| The first download is full: about 31 KB of room, and code counts. | Story 00 goes first and frees at least 1.5 MB without taking out anything a child meets. The fly-in stays (founder, 2026-12-26), so its 1.37 MB is not the room. Story 00 measures three places in this order: files in the first download that nothing loads; voice lines for places outside the first nine map tiles, which can come with the later pack as the outer tiles already do; the largest map pictures saved again where no difference shows at twice the size. The epic's allowance is 120 new clips (about 1.2 MB) and the code. Lines are built from clips that exist where they can be. |
-| His hint lines are not all recorded. | The card plays his take where there is one, and otherwise the pictures with his recorded sound. The lines still to record go on the Voice Studio's list. Nothing waits. |
-| The Play and App Store builds may not carry the later voice packs. | Story 00 checks what is inside both builds and records it. |
-| Many stories edit the same shared files. | Stories run one after another; each engine has one owner. |
+| More waiting makes games feel slow. | Waits end when the voice ends; 12 seconds at most after any tap; the card is short after its first showing; later sittings can skip the explanation. |
+| Three things to compare is too hard at 3. | Warm-ups with two things; first recorded rounds use 1 to 5 with countable pictures; story 10b's checklist is filled in by play. |
+| A blind child meets a card in about four rounds of ten. | That is the teaching doing its work. It is the short form after the first, and the sitting still ends. |
+| The first download is full: about 30 KB of room under a limit that stays. | Story 00 goes first. Its only source is voice lines no child can hear in her first sitting (lines used only above a first level), sent with the later download as the far villages' lines were on 12-22. It measures before it moves anything. If 2 MB is not there, it stops and the question goes to the founder (question 5). |
+| The Play and App Store builds may not carry the later download. | Story 00 checks what is inside both builds before any line is moved, and records it. |
+| Many stories edit the same shared files. | Stories run one after another; a changed shared view is replayed across its families. |
 | Tests pin today's behaviour. | Each story changes the tests it makes untrue and names them in its pull request. |
 
 ## 10. Open questions, with the answer the plan follows
 
-1. **The hint on the third wrong try, the answer on the fourth.** Plan: yes, from his own words of the same evening. It changes the morning's rule (answer on the third).
-2. **Does a guessing child still get the star at the end of a sitting?** Plan: yes. Nothing is withheld; her level does not rise and every miss teaches.
-3. **Play in writing games.** Plan: no wrong sound and no count, but a line must follow the stroke and turn at corners; "trace with me" after two redraws.
+1. **The hint on the third wrong try, the answer on the fourth.** Plan: yes, from his words of the same evening.
+2. **Does a guessing child still get the star at the end of a sitting?** Plan: yes. Her level does not rise and every wrong try is answered.
+3. **Play in writing games.** Plan: no wrong sound and no count, but a line must follow the stroke and reach its corners; "trace with me" after two redraws.
 4. **Reset saved levels?** Plan: no.
-5. **First-download size.** Plan: stay inside 55 MB with the room story 00 frees. The 55 MB limit is our own. If story 00 cannot free 1.5 MB without a visible loss, or the cards need more than 120 new clips, the plan raises the limit to 58 MB and says so in the release notes, on the founder's earlier word that a small first download matters and the total size does not; he can say no.
-6. **How sharp is a corner where the triangle is first drawn?** Plan: an eighth of the side passes, a quarter does not.
-7. **Easy and Hard buttons.** Plan: they stay where they are and stop leaking a level into other games. Moving them behind the grown-ups' gate is a separate backlog item.
+5. **First-download size.** Plan: the 55 MB limit stays. Room comes only from sending upper-level voice lines with the later download. If that is under 2 MB, story 00 stops and he is asked: a larger first download, or fewer spoken lines.
+6. **How sharp is a corner where the triangle is first drawn?** Plan: rounded by an eighth of the side passes, by a quarter does not.
+7. **Three nets in More or Less.** Plan: "which has the fewest?" of three, after two warm-up questions with two nets. This is the change he will see first in his own example.
 
 ## 11. Where each grill finding is answered
 
+Round 1 (37): all answered in draft 2 and kept, except the three that round 2 found answered only on paper:
+
+| Round 1 | Answer |
+|---|---|
+| V6 Play | Section 2 "Play"; Rule 2 last point; Rule 6 "Play"; stories 05, 07 and 11 each carry a Play criterion |
+| H3 Hard button | Rule 5 "The Hard button"; section 0 (line 51); story 06 |
+| U7 too hard at 3 | Section 5 checklist; story 10b |
+
+Round 2 (30):
+
 | Finding | Answer |
 |---|---|
-| V1, U5, C2 | Section 0 (first two rows), section 2 words, Rule 2 table, question 1 |
-| V2, H4 | Section 2 "recorded round"; Rule 5 third point |
-| V3, H3 | Section 2 "Level"; Rule 5 fourth point; question 7 |
-| V4, U6 | Rule 1; section 0 (slide games, how-to card) |
-| V5 | Section 2 "Round", "Blind player"; story 03 owns piece-as-round |
-| V6, U9 | Rule 6 "Play"; Rule 7 last sentence; Play runs Rules 1 to 4 as the same game |
-| H1, H2, U3 | Rule 4 (warm-ups, three answers); Rule 5 (one bar, two targets) |
-| H5, H6, H7, C1, U10 | Rule 6; section 0 last row |
-| H8, H9, H10 | Rule 2; section 4; section 0 (2026-12-20) |
-| H11, C4 | Section 0 (voice row); risks; story 00; question 5 |
-| H12 | Rule 1 "Sound off"; Rule 8 browser part |
-| H13 | Rule 8 |
-| H14 | Section 7 (stories in a line, engine owners) |
-| U1 | Section 1 "What guessing can still do"; Rule 4 fixed sitting; question 2 |
-| U2 | Section 2 picture; Rule 2 table |
-| U4 | Rule 3 |
-| U7 | Goal 5; Rule 4; risks third row; section 5 `sound-bee` |
-| U8 | Section 0 third row; Rule 2 show-again groups |
-| C3 | Rule 4 last point |
-| C5 | Rule 1 "After a miss" (growing wait); Rule 4 "answers grow"; Rule 2 "Praise" |
-| P1 | Section 8 |
-| P2 | Header; section 0 (2026-12-05) |
-| Notes | Order fixed in section 7; one owner per fault (slice table); level move in Rule 5; art in section 5; `hear` is the existing call; `epic.yaml` says 118 |
+| V1 warm-up miss | Rule 4 "Warm-ups": not recorded, counts towards nothing. Section 2 "Recorded round" no longer names it |
+| V2 which count | Section 2 picture and "Recorded round": wrong tries on this question; nothing carries |
+| V3 when the answer shows | Rule 2 table, row 4; story 07 |
+| H1 a wrong answer tapped twice | Rule 2 table (the fourth wrong try); Rule 1 (growing wait); the blind child may tap it again; risks row 4 |
+| H2, C2 room | Section 0 (lines 151, 154, 156); risks row 5; story 00; question 5 |
+| H3 clip count | Section 6 "Spoken lines, counted" |
+| H4 hint card pictures and takes | Section 0 (2026-12-20); Rule 2 "The letters-and-sounds card" |
+| H5 what the judge is given, numbers | Rule 6 opening and table; story 11 |
+| H6 the two lists | Rule 6 "The two lists"; story 02 |
+| H7 first hearing and the how-to card | Rule 1 "First hearing"; story 05 |
+| H8 each wrong try says why | Rule 2 "Try-again lines"; story 08 |
+| U1 bar and targets | Rule 5 table and targets; "Puzzle rounds"; Rule 4 "Warm-ups" |
+| U2 card on a new question | Rule 2: the count starts again with every question; the three audit changes are done by it |
+| U3 coming back down | Rule 5 "Moving down" |
+| U4 the one-side child | Rule 4 (place spread evenly); Rule 8 (the sweep fails on her too) |
+| U5 owners | Section 6 "Shared views"; section 7 "One owner per fault" |
+| U6 order | Rule 5 "Saved levels"; story 10b; the graph (13 waits for 12) |
+| U7 browser time | Rule 8 "Its browser part" |
+| U8 the longest wait, "the same" | Rule 1 "The longest wait"; Rule 2 "How often"; "the same" dropped |
+| U9 repeats | Rule 3 |
+| C1 Hungry Fish | Section 0 (line 99); Rule 4 "Pairs" |
+| C3 where a new game opens | Section 0 (line 51); Rule 5 "The Hard button" |
+| C4 five game decisions | Section 0 (lines 17, 27, 39, 89, 100); section 5 opening |
+| P1 baselines | Section 8 "Baselines" |
+| P2 scratch files | Rule 8 last point; `audit/probes/` |
+| P3 what is cut first | Story 10b; section 7 last paragraph |
+| Notes | Story 20 marked done; `sharp-turns.json` avoids the word in use; levels written L1 to L3; section 4 counts and levels corrected; a known-failures line may stay only with a reason and a backlog entry; a two-sided wrong try tells the answer and the plan says so (Rule 2) |
 
 ## 12. Scale
 
-Large: 118 games, the shared panel, the level record, the drawing judge, two tools. 22 stories. The horizontal and vertical plans are sections 6 and 7; each story's outline is its YAML in `stories/`.
+Large: 118 games, the shared panel, the level record, the drawing judge, two tools. 23 stories. The horizontal and vertical plans are sections 6 and 7; each story's outline is its YAML in `stories/`.

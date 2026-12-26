@@ -5,34 +5,34 @@ status: pending
 complexity: high
 methodology: tdd
 depends_on:
-- gdd-10-moving-up
+- gdd-12-corners-letters
 description: |
   Founder, 2026-12-25: "for the post-New Year's release, I would really like us to have deep dived basically every game ... to try to figure out what we can better do on each and every one."
 
-  Each game below is its own unit of work: grilled against the shared rules as built, changed, and verified by itself. The changes listed per game are the audit's proposals (.pHive/epics/games-deep-dive/docs/audit/letters-sounds.md has the reasoning with file and line); the grill step marks each one already done, still needed, or declined with a reason.
+  Each game below is its own unit of work: grilled against the shared rules as built and against docs/decisions.md, changed, and verified by itself. The changes listed per game are the audit's proposals (.pHive/epics/games-deep-dive/docs/audit/letters-sounds.md has the reasoning with file and line). They were written before the shared rules existed, so many will already be done; the grill step marks each one already done, still needed, or declined with a reason.
 
-  Own work beyond the shared rules: syllable-clap gets a done button in place of the one-second timer; first sounds get picture help at the first level (first-sound, first-sound-hunt, letter-leaves, letter-sounds); sound-bee, marked too hard with no change proposed, gets a first level or says plainly it is for older children; letter-wheel needs reading.
+  Own work beyond the shared rules: syllable-clap gets a done button in place of the one-second timer. first-sound-hunt and letter-leaves are CollectView games; sound-bee and letter-sounds share LetterSoundsView.
 
-  Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers per level (09), the bar (10), the drawing judge (11, 12).
+  Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers and pairs per level (09), the bar (10), first rows for games marked too hard (10b), the drawing judge (11, 12).
 acceptance_criteria:
 - id: AC1
-  text: 'A checklist file per family (.pHive/epics/games-deep-dive/docs/verify/letters-sounds-checklist.md) marks every audit change of every game below: done by a shared rule, done here, or declined with a reason.'
+  text: 'A checklist file (.pHive/epics/games-deep-dive/docs/verify/letters-sounds-checklist.md) marks every audit change of every game below: already done by a shared rule or an earlier story, done here, or declined with a reason. No change that goes against docs/decisions.md is made unless section 0 of the design discussion names it.'
 - id: AC2
-  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason written beside it.
+  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason and a backlog entry.
 - id: AC3
-  text: Each game marked too hard at 3 has a first level a child of 3 or 4 can do (the knows-it child of the sweep moves up within two sittings and the first recorded rounds need no reading), or the game says plainly on its card that it is for older children.
-- id: AC4
   text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
+- id: AC4
+  text: A changed first level changes its how-to sample and still passes story 10b's six points. Lines a first level can need are in the first download and the rest in the later download; the pull request states clips, bytes and the room left.
 - id: AC5
-  text: A changed first level changes its how-to sample. New lines are in the game voice and inside the first download; the pull request states clips and bytes.
-- id: AC6
   text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
+- id: AC6
+  text: A change to a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) is followed by a replay of one game of each family that uses it, noted in the verify file.
 - id: AC7
   text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
 steps:
 - id: grill
   agent: tpm
-  description: 'Read every change listed under games in this story against the shared rules as they are now built (stories 05 to 12). Mark each change: already done by a shared rule, still needed, or declined with a reason. Write the result to .pHive/epics/games-deep-dive/docs/verify/<family>-checklist.md, one block per game. Changes that need a painted picture the game does not have are listed and left for the art backlog.'
+  description: 'Read every change listed under games in this story against the shared rules as they are now built (stories 05 to 12) and against docs/decisions.md. Mark each change: already done by a shared rule or an earlier story, still needed, or declined with a reason. A change that goes against a written decision is declined unless section 0 of the design discussion names it. Write the result to .pHive/epics/games-deep-dive/docs/verify/letters-sounds-checklist.md, one block per game; the count of changes still needed is this story''s metric baseline. Changes that need a painted picture the game does not have are listed and left for the art backlog.'
 - id: research
   agent: researcher
   description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
@@ -57,7 +57,7 @@ steps:
   agent: tester
   depends_on:
   - review
-  description: 'One block per game in .pHive/epics/games-deep-dive/docs/verify/<family>.md: the game''s lines are gone from both known-failures lists; each audit change is done or declined with a reason; the game was played on the Vercel preview at its first and its top level (what was tapped, what was seen and heard).'
+  description: 'One block per game in .pHive/epics/games-deep-dive/docs/verify/letters-sounds.md: the game''s lines are gone from both known-failures lists, or the line that stays has its reason; each change still needed is done; the game was played on the Vercel preview at its first and its top level with the listening wait on (what was tapped, what was seen and heard).'
 - id: integrate
   agent: developer
   depends_on:
@@ -70,7 +70,11 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -80,16 +84,20 @@ context:
     purpose: the same as data
   - path: .pHive/epics/games-deep-dive/docs/audit/RUBRIC.md
     purpose: what each verdict means
+  - path: docs/decisions.md
+    purpose: earlier decisions per game
   - path: tools/guess/cards.json
     purpose: which card each game has
   - path: src/core/tutorials.ts
     purpose: how-to samples
+  - path: src/scenes/activities/ActivityScene.ts
+    purpose: 'lines 181 to 232: which view serves which game'
   - path: src/main.ts
     purpose: __klaOpenGame(world, activity) opens a game in a test browser
 files_to_modify:
 - file: the rules and view files named per game below
-  change: the game's own checklist
-- file: content/**/levels.json, content/lines, content/voice
+  change: the game's own list
+- file: content/**/levels.json, content/lines, the voice packs
   change: levels and lines
 - file: .pHive/epics/games-deep-dive/docs/verify/
   change: checklist and evidence
@@ -225,20 +233,21 @@ design_decisions:
 - decision: One game at a time inside one story
   rationale: The founder asked for the loop per game. Per-game checklists and evidence give that without 118 pull requests.
 - decision: Family stories run one after another
-  rationale: They share engines and single files (tutorials.ts, the voice lists, the known-failures lists).
+  rationale: They share views and single files (tutorials.ts, the voice lists, the known-failures lists).
 risks:
 - severity: medium
-  description: The audit read code; some proposals are wrong once the shared rules exist.
-  mitigation: The grill step at the start of the story; declined changes carry a reason.
+  description: The audit read code; some proposals are wrong once the shared rules exist, and five went against written decisions.
+  mitigation: The grill step at the start of the story reads decisions.md; declined changes carry a reason.
 - severity: medium
-  description: A change to one game breaks another that shares its rules file.
-  mitigation: The full unit suite and the family's browser specs on every commit; engine owners are named.
+  description: A change to one game breaks another that shares its view or rules file.
+  mitigation: The full unit suite and the family's browser specs on every commit; the shared-view replay.
 metric:
   applies: true
-  name: letters-sounds_audit_changes_open
+  name: letters_sounds_audit_changes_still_needed
   direction: down
   unit: changes
-  baseline: 31
+  baseline: set by this story's grill step (the audit lists 31, many owned by earlier stories)
+  baseline_source: the grill step
   target: 0
   window: this story
   source:
@@ -253,15 +262,17 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 5 What each family needs
-  relevant_excerpt: 'Own work beyond the shared rules: syllable-clap gets a done button in place of the one-second timer; first sounds get picture help at the first level (first-sound, first-sound-hunt, letter-leaves, let'
+  relevant_excerpt: 'Each family story opens by reading them against the shared rules as built and against docs/decisions.md: a change that goes against a written decision is declined unless section 0 names it.'
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 8 How it is checked, game by game
-  relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
+  relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists, or the line that stays has a reason; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

@@ -28,7 +28,7 @@ acceptance_criteria:
 - id: AC6
   text: 'look-find: each thing to find is said when it becomes the one wanted, and said again on a tap of its picture in the list.'
 - id: AC7
-  text: New lines stay inside the allowance from story 00; the pull request states the bytes added.
+  text: The pull request states the clips and bytes added and the room left in the first download.
 steps:
 - id: research
   agent: researcher
@@ -60,7 +60,11 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -79,10 +83,11 @@ context:
 files_to_modify:
 - file: the rules and views above
   change: the five faults
-- file: content/lines/*.json, content/voice/*.json
+- file: content/lines/*.json, the voice packs
   change: three new hint lines and the look-find names if not recorded
 - file: tests/unit, tests/e2e
   change: a test per fault
+games_note: 'Only the faults named above belong to this story. more-or-less: its wrong-way line only; everything else of it is story 07.'
 games:
 - id: sound-bench
   verdict: judge
@@ -147,7 +152,7 @@ games:
   - '[S] The whole game is one round, so the wrong count never starts again and the level can hardly move: make each ask its own round'
 design_decisions:
 - decision: A slide game still says its instruction once
-  rationale: Decision of 2026-12-25; this story only changes what counts as a slide.
+  rationale: Decision of 2026-12-25 (line 166); this story only changes what counts as a slide.
 risks:
 - severity: medium
   description: Requiring every letter makes slide games hard for small fingers.
@@ -158,6 +163,7 @@ metric:
   direction: up
   unit: of 400 made-up sittings
   baseline: 0
+  baseline_source: measured in the audit
   target: 400
   window: this story
   source:
@@ -172,12 +178,14 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
-  section: 7 Stories, slice A
-  relevant_excerpt: '04: sound-bench sitting and stars, the three wrong-way lines, the last-letter slide.'
+  section: 7 Stories, One owner per fault
+  relevant_excerpt: 'The sound-bench sitting and the three wrong-way lines: 04. more-or-less: its wrong-way line in 04, everything else in 07.'
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

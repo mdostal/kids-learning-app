@@ -5,30 +5,38 @@ status: pending
 complexity: high
 methodology: tdd
 depends_on:
-- gdd-02-scribble-sweep
+- gdd-10b-first-levels-small-children
 description: |
   Founder, 2026-12-25: his daughter drew a circle on the sailboat's triangle and it passed. "Make them actually pointed and angled."
 
-  Today a line passes when it starts near the dot, stays mostly inside a band round the model and gets most of the way round. Nothing counts corners, straight sides or whether the shape closes. In Play any 12 px line anywhere counts.
+  Today a line passes when it starts near the dot, stays mostly inside a band round the model and gets most of the way round. Nothing looks at corners, straight sides or whether the shape closes. In Play any 12 px line anywhere counts. A drawn line is a list of points with no times, so nothing here can depend on speed or on stopping.
 
-  This story adds the corner rule for the shapes (trace-shapes and the shapes inside other games), using the numbers story 02 measured.
+  The six checks, with starting values as shares of the side (the model's line between two corners):
+  1. Corner reached: the line passes within 0.11 of the side from each marked corner.
+  2. Turn: across the corner the line's direction changes by at least 60% of the model's turn, measured between two stretches of 0.2 of the side.
+  3. Straight sides: between two corners the line stays within 0.10 of the side from the straight line joining them.
+  4. Closed or open: a closed shape ends within 0.15 of the side from its start; an open one ends at least 0.3 away.
+  5. Forward only: progress along the model never goes back by more than 0.15 of the stroke.
+  6. Strokes meet (letters, story 12): where two strokes of a model meet, the drawn ones come within 0.15 of the letter's height.
+
+  Worked for the first triangle (300 px, band 42 px): a corner rounded by a quarter of the side misses the corner by about 43 px and fails check 1; rounded by an eighth, about 22 px, and passes. A circle on the triangle bows out from each side by 0.29 of the side and fails check 3.
+
+  This story builds checks 1 to 5 for the shapes (trace-shapes and the shapes inside other games) and tunes the numbers until both lists of the scribble sweep pass.
 acceptance_criteria:
 - id: AC1
-  text: A tool measures every sharp turn in the print shape models and writes content/letters/corners.json; the table is read by eye once and the pictures of each model with its corner dots are in the pull request. Nothing at run time guesses corners from angles.
+  text: A tool lists every sharp turn in the print shape models and writes content/writing/sharp-turns.json; the table is read by eye once and the pictures of each model with its corner dots are in the pull request. Nothing at run time guesses corners from angles. (The level table's field "corner" already means the tiny model in the corner; the new table does not reuse the word.)
 - id: AC2
-  text: 'A cornered shape passes only when, as well as today''s band check: the line turns sharply within a short stretch at each marked corner (stopping on the corner dot and turning also counts); the closing corner is checked across the join of end and start; between two corners the line stays near the straight line joining them; a closed shape closes and an open one stays open; a to-and-fro scribble does not pass.'
+  text: Checks 1 to 5 are in the judge, their numbers in one table, content/writing/judge.json, starting from the values above. A cornered shape passes only when it also passes today's band check. The band is never narrower than half the touch size (unchanged).
 - id: AC3
-  text: Where the triangle is first drawn (L2 of trace-shapes) a corner rounded by a quarter of the side does not pass and one rounded by an eighth does.
+  text: The numbers are tuned until the scribble sweep's pass list passes 20 in 20 for every shape and every fail-list line for shapes leaves the known-failures list. The final numbers are written in docs/decisions.md. A shape for which no setting passes both lists keeps today's judge and is named in the story report.
 - id: AC4
-  text: The scribble sweep's pass list still passes 20 in 20 for every shape, and every fail-list line for shapes leaves the known-failures list. A shape for which no setting passes both lists keeps today's judge and is named in the story report.
+  text: Where the triangle is first drawn (L2 of trace-shapes) a corner rounded by a quarter of the side does not pass and one rounded by an eighth does; the same two cases are stated and tested for the square and for L3.
 - id: AC5
-  text: The band is never narrower than half the touch size (unchanged).
+  text: 'Teaching: the model shows a dot at each corner; a not-yet says what was missed ("Go right to the corner, then turn") in the game voice and that corner pulses; the model redraws on the second not-yet, slowly, pausing at each corner.'
 - id: AC6
-  text: 'Teaching: the model shows a dot at each corner; a not-yet says what was missed ("Stop at the corner, then turn") in the game voice and that corner pulses; the model redraws on the second not-yet, slowly, stopping at each corner.'
+  text: 'Play: no wrong sound and no counted try, as today; but a mark anywhere no longer counts: a line must follow the stroke (widest band) and reach its corners (check 1 at twice the distance). After the model has drawn itself twice for one stroke, the stroke becomes "trace with me": a dot she pulls along the line.'
 - id: AC7
-  text: 'Play: no wrong sound and no counted try, as today; but a mark anywhere no longer counts: a line must follow the stroke (widest band) and a cornered shape must turn at its corners (loosest setting). After the model has drawn itself twice for one stroke, the stroke becomes "trace with me": a dot she pulls along the line.'
-- id: AC8
-  text: A browser test draws a circle on the triangle in Easy, Hard and Play and it does not pass; then draws the triangle with a wobble and it does.
+  text: A browser test draws a clean and a wobbly circle on the triangle in Easy, Hard and Play and neither passes; then draws the triangle with a wobble and it does. The same is drawn by finger on the Android emulator and noted.
 steps:
 - id: research
   agent: researcher
@@ -60,18 +68,24 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: src/core/activities/writing/trace.ts
-    purpose: the judge
+    purpose: 'the judge: checkStroke, checkTrace (220 to 248); a drawn line is {x, y} points (22 to 27)'
   - path: src/core/activities/writing/tracing.ts
-    purpose: Play
+    purpose: Play (103); the "corner" field (488 to 490)
   - path: src/core/activities/writing/geometry.ts
-    purpose: model points
+    purpose: model points (126 to 129)
   - path: src/core/activities/writing/warmup.ts
-    purpose: the ladybug "pull the dot along" the story reuses for "trace with me"
+    purpose: the ladybug "pull the dot along" reused for "trace with me"
+  - path: content/writing/levels.json
+    purpose: bands and sizes
   - path: tools/scribble/
     purpose: pass and fail lists from story 02
   - path: src/core/play.ts
@@ -79,14 +93,15 @@ context:
   - path: src/scenes/activities/writing/kit.ts
     purpose: PenInput, the model redraw
 files_to_modify:
-- file: tools/scribble/corners.mjs, content/letters/corners.json
+- file: tools/scribble/sharp-turns.mjs, content/writing/sharp-turns.json, content/writing/judge.json
   change: new
 - file: src/core/activities/writing/trace.ts, tracing.ts
-  change: the corner rule and Play
+  change: checks 1 to 5 and Play
 - file: the trace-shapes view
   change: corner dots, the pulse, trace with me
-- file: content/lines, content/voice
+- file: content/lines, the voice packs
   change: the not-yet lines
+games_note: Only the judging changes belong to this story; trace-shapes' other audit changes belong to story 17.
 games:
 - id: trace-shapes
   verdict: judge
@@ -100,21 +115,24 @@ games:
 design_decisions:
 - decision: Corners are marked, not guessed
   rationale: A turn of 174 to 180 degrees is the pen going back over its line; a table read by eye avoids telling the two apart at run time.
-- decision: Play keeps no wrong sound
-  rationale: It was written on purpose to be free; it now needs a line that follows the stroke, with "trace with me" so nobody is stuck.
+- decision: Nothing depends on stopping
+  rationale: The judge has no times; "stop on the corner" cannot be seen (grill 2, H5).
+- decision: Numbers in one table, tuned against two lists
+  rationale: So a change to one number is checked against careful lines and against scribbles at once.
 risks:
 - severity: high
   description: A stricter judge refuses a careful small child.
   mitigation: The pass list is a hard check beside the fail list; "trace with me" is the way on.
 - severity: medium
   description: On a real tablet a finger rounds corners more than a mouse.
-  mitigation: Stopping on the corner dot and turning counts; story 21 draws on the emulator and the tablet build.
+  mitigation: The emulator finger test here; story 21 draws on the tablet build and may add to the lists.
 metric:
   applies: true
   name: shape_fail_list_lines_that_pass
   direction: down
-  unit: lines
-  baseline: set by story 02
+  unit: known-failures lines for shapes
+  baseline: set by story 02's first run
+  baseline_source: the sweep
   target: 0
   window: this story
   source:
@@ -129,12 +147,14 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 6
-  relevant_excerpt: 'A line passes when it passes today''s band check and also: 1. Corners ... 2. The closing corner ... 3. Strokes meet ... 4. Straight sides ... 5. Closed or open ... 6. Forward only.'
+  relevant_excerpt: The drawn line is a list of points with no times, so nothing here depends on speed or stopping. The numbers are starting values as shares of the side.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

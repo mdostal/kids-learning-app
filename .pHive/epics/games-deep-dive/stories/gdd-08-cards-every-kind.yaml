@@ -1,33 +1,39 @@
 id: gdd-08-cards-every-kind
 epic: games-deep-dive
-title: A card for every kind of question
+title: A card and a try-again line for every kind of question
 status: pending
 complexity: high
 methodology: tdd
 depends_on:
 - gdd-07-ladder-and-card-pilot
 description: |
-  Story 07 built the comparing card. This story builds the other eight and gives every game with a right answer a card or a place on the show-again list.
+  Story 07 built the comparing card and its try-again line. This story builds the other eight kinds and gives every game that asks a question a card (or a place on the show-again list) and a try-again line that says what is wanted.
 
   Method cards (a worked example with other things): counting; adding and taking away; order and what comes next; sorting by a rule; sounds in words; building a word.
 
-  Fact cards (there is no method to show, so the card teaches the thing she picked): letters and sounds, which is the founder's own hint card of 2026-12-20 ("This letter makes a /h/ sound like in hat, happy, or heart", pictures lighting as he reads; 130 lines in content/lines/hints.json, recorded in the Voice Studio); and names (a shape, a colour, a word, a symbol).
+  Fact cards (there is no method to show, so the card teaches the thing she picked): letters and sounds; names (a shape, a colour, a word, a symbol).
+
+  The letters-and-sounds card is part of the founder's hint card of 2026-12-20. What exists: 56 clips of his voice (content/voice/founder.json), 130 hint lines not yet recorded (content/lines/hints.json: 65 sentences and 65 "three times" lines, naming 179 example words), and pictures for about 34 of those words. So here the card shows the letter, plays his recorded sound, and lights up to three example pictures only from words the game already has a picture for; a letter with none shows the letter and the mouth card. His sentence takes are about 4 MB: when recorded they come with the later download, and the card never depends on them.
 
   No card, because the game's own showing is the teaching: strokes (the model draws itself), memory pairs, ways and pieces (mazes, jigsaws, the treasure map), tunes and beats.
+
+  In 54 games the help on a wrong try today is the question said again.
 acceptance_criteria:
 - id: AC1
-  text: Eight more cards exist in src/core/teach.ts and TeachCard.ts, each with a unit test that the example never contains this round's answer (method cards) or teaches the thing picked (fact cards).
+  text: Eight more cards exist in src/core/teach.ts and TeachCard.ts, each with a unit test that the example never contains this question's answer (method cards) or teaches the thing picked (fact cards).
 - id: AC2
-  text: tools/guess/cards.json maps every game and level with a right answer to one card or to a show-again group, checked against the code game by game. The table in the design discussion (section 4) is the start; a game that fits no row is named in the story report, not forced into one.
+  text: 'Every game that asks a question says, on a wrong try, its kind''s try-again line: what is wanted, and what she picked where clips exist for it (numbers, letter sounds, names). No game''s only help is the question said again. The lines are written once per kind (about three per kind) and built from clips the game has.'
 - id: AC3
-  text: 'The guess sweep''s check (e) passes for every game: its lines leave the known-failures list.'
+  text: tools/guess/cards.json maps every game and level that asks a question to one card or to a show-again group, checked against the code game by game. The table in the design discussion (section 4) is the start; a game that fits no row is named in the story report, not forced into one.
 - id: AC4
-  text: The letters-and-sounds card plays the founder's take for that letter where one exists. Where none exists it plays the pictures with his recorded sound clip and no sentence. A machine voice never says a letter sound. The lines still to record are added to the Voice Studio's list (group "hints").
+  text: 'The guess sweep''s check (e) passes for every game: its lines leave the known-failures list.'
 - id: AC5
-  text: Every other card line is recorded in the game voice and is inside the first download; the pull request states the clips and bytes added and the room left.
+  text: The letters-and-sounds card works for all 26 letters and the other sounds the games ask about with what exists today, as described above. A machine voice never says a letter sound. The story lists, per letter, which pictures it used and which are missing; the missing pictures and the 130 takes go on the backlog as one entry (art and Voice Studio group "hints").
 - id: AC6
-  text: Each card is played once in the browser with sound on and off and shown in the pull request as a short clip or pictures.
+  text: 'Lines are counted before recording: the story report gives the number per kind. Lines a first level can need are in the first download; the others go in the later download. The pull request states clips, bytes and the room left.'
 - id: AC7
+  text: Each card is played once in the browser with sound on and off and shown in the pull request as a short clip or pictures.
+- id: AC8
   text: The four show-again groups are named in docs/dev.md with why they have no card.
 steps:
 - id: research
@@ -60,16 +66,22 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: src/core/teach.ts, src/scenes/activities/TeachCard.ts
     purpose: from story 07
   - path: src/core/soundHints.ts
-    purpose: the founder's hint lines and how a take is found
+    purpose: the founder's hint lines; none is spoken anywhere today (8 to 10)
   - path: content/lines/hints.json
-    purpose: 130 lines
+    purpose: 130 lines, 179 example words
+  - path: content/voice/founder.json
+    purpose: 56 clips of his voice
   - path: docs/voice-studio.md
     purpose: 'lines 41 to 47: the hint card "comes later"'
   - path: src/scenes/activities/letters (sound-bench mouth card)
@@ -78,31 +90,34 @@ context:
     purpose: 'section 4: which card each game gets'
 files_to_modify:
 - file: src/core/teach.ts, src/scenes/activities/TeachCard.ts
-  change: eight cards
+  change: eight cards, try-again lines by kind
 - file: tools/guess/cards.json
   change: the map
-- file: content/lines, content/voice
-  change: card lines
+- file: content/lines, the voice packs
+  change: card and try-again lines
 - file: docs/dev.md, docs/voice-studio.md
   change: cards and the hint list
 design_decisions:
-- decision: Cards by kind of question, not by game
-  rationale: Nine cards cover about 90 games; a card per game would be 90 things to draw and record.
+- decision: Cards and lines by kind of question, not by game
+  rationale: Nine kinds cover about 90 games; a card and lines per game would be 90 things to draw and several hundred clips.
 - decision: His voice for letter sounds
   rationale: 'Standing rule: phonemes are his own voice, never a machine''s.'
+- decision: Part of his hint card, not all
+  rationale: The takes and most of the pictures do not exist, and this epic adds no painted art (grill 2, H4).
 risks:
 - severity: high
-  description: The card lines do not fit the allowance of 120 clips.
-  mitigation: Build lines from clips that exist (numbers, letter sounds, names); count before recording; question 5 of the design discussion if it does not fit.
+  description: The lines do not fit the room story 00 made.
+  mitigation: Count before recording; first-level lines first; the rest in the later download.
 - severity: medium
-  description: Whether his 130 takes exist was not confirmed.
-  mitigation: The card works without them (pictures and his sound clip); the missing ones go on the studio list.
+  description: A try-again line built from parts sounds choppy.
+  mitigation: The numbers games already count aloud from parts; each kind's line is heard on the review page.
 metric:
   applies: true
-  name: games_with_a_right_answer_and_no_teaching
+  name: games_with_no_card_and_not_on_the_show_again_list
   direction: down
-  unit: games
-  baseline: 54
+  unit: known-failures lines of check (e)
+  baseline: set by story 01's first run (every game that asks a question)
+  baseline_source: the sweep
   target: 0
   window: this story
   source:
@@ -117,12 +132,17 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 2
+  relevant_excerpt: Try-again lines are written once per kind of question, not per game, and built from clips the game has
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 4 Which card each game gets
   relevant_excerpt: Story 08 checks this table against the code game by game; a game that fits no row is named in its report, not forced into one.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

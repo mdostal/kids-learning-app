@@ -10,8 +10,10 @@ description: |
   Faults the audit found that need no new rule. They can ship as a small fix release.
 
   1. The level is read off by one in calm-maze, memory, calm-coloring and dot-to-dot: level 2 repeats level 1 and the hardest level is never played.
-  2. Every piece is recorded as a finished round in pattern-quilt, jigsaw, calm-maze, calm-coloring and decorate, so one sitting can jump levels.
+  2. Every piece is recorded as a finished round in pattern-quilt, jigsaw, calm-maze, calm-coloring and decorate, so one sitting can jump levels. After this story one sitting of these games is one recorded round (a "puzzle round"; story 10 keeps today's bar of 4 of 5 for them).
   3. my-room: her room is overwritten after she moves up.
+
+  The recording changed here still lives in the scene; story 01 moves it into the sitting book as it then is.
 acceptance_criteria:
 - id: AC1
   text: 'In calm-maze, memory, calm-coloring and dot-to-dot each saved level opens its own row of the level table: a unit test per game sets each level and checks the row used, and the hardest row is reachable.'
@@ -24,7 +26,7 @@ acceptance_criteria:
 - id: AC5
   text: The fixes are covered by tests that fail on the code before the fix (shown in the pull request).
 - id: AC6
-  text: No change to how any game looks or sounds beyond these faults; motion sweep clean.
+  text: No change to how any game looks or sounds beyond these faults; motion sweep clean. decorate is a shared-view game of its own (DecorateView); the story replays it at each level.
 steps:
 - id: research
   agent: researcher
@@ -56,7 +58,11 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
@@ -73,6 +79,7 @@ files_to_modify:
   change: level lookup and round recording
 - file: tests/unit
   change: one test per fault
+games_note: Only the level and recording faults named above belong to this story; the other changes of these games belong to stories 17 and 18.
 games:
 - id: calm-maze
   verdict: choices
@@ -152,6 +159,7 @@ metric:
   direction: down
   unit: level rows
   baseline: 4
+  baseline_source: from reading the code (audit)
   target: 0
   window: this story
   source:
@@ -166,7 +174,7 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
@@ -175,3 +183,5 @@ references:
   relevant_excerpt: Levels that were skipped are played; a sound-bench sitting ends; hints stop pointing the wrong way.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

@@ -5,30 +5,34 @@ status: pending
 complexity: high
 methodology: tdd
 depends_on:
-- gdd-01-sitting-book-and-guess-sweep
+- gdd-02-scribble-sweep
 description: |
   Founder, 2026-12-25: "the first time through, the instructions need to be fully listened to ... once you've heard the instructions, we can interrupt it."
 
   1.1.2 holds taps while a game explains itself as it opens. Later rounds are different: hear (say it, then let taps in) is called only by the letters games. In 55 games the question of round 2 onward is spoken but a tap can land before it or cut it off; in 13 more it is not spoken at all after the opening. The wait after a wrong try ends at 2.2 s even when the hint line is longer.
+
+  On a first open the how-to card opens by itself over the game (ActivityScene.ts 437 to 439) at the moment the spoken opening starts (411 to 423); it closes on "Let's play!" or a tap beside it.
 acceptance_criteria:
 - id: AC1
   text: In every game whose question changes from round to round, each round's question is said and taps on answers wait until it has been said. Games whose one instruction covers every round (the slide games, read-reveal, "find everything red" hunts) keep saying it once. The story lists which games are which.
 - id: AC2
   text: The 13 games that ask nothing aloud after the opening say each round's question (count, quick-look, hungry-fish, match-amount, look-find, sight-memory and the others the audit names), from clips that exist where they can be.
 - id: AC3
-  text: 'First hearing: the first time this child opens a game the spoken opening is heard in full; the wait lasts as long as the lines take (from the real clip lengths plus a margin), not a fixed 12 or 25 seconds.'
+  text: 'First hearing: the first time this child opens a game the spoken opening is heard in full. The how-to card opens with it as today, and its "Let''s play!" button and a tap beside it wait until the voice has finished. The wait lasts as long as the lines take (from the real clip lengths plus a margin), not a fixed 12 or 25 seconds.'
 - id: AC4
   text: '"Heard" is saved per child and game when the voice reaches the end. A hearing cut off by leaving is said in full next time.'
 - id: AC5
   text: 'Later sittings: the explanation is said again and a tap may cut it short; that tap is not judged. The short question is still heard before a tap counts.'
 - id: AC6
-  text: After a miss the wait lasts as long as what is being said. It grows by 2 seconds, to a cap of 8, with the line "Slow down. Listen first.", when a wrong tap comes within 1.5 seconds of taps opening or lands on the same wrong answer again.
+  text: After a wrong try the wait lasts as long as what is being said. It grows by 2 seconds, with the line "Slow down. Listen first.", when a wrong tap comes within 1.5 seconds of taps opening or lands on the same wrong answer again. From one tap to the moment a tap counts again is never more than 12 seconds (unit test on the longest case).
 - id: AC7
-  text: 'With the sound off nothing is said: the question''s picture carries it and taps wait one second after each round is drawn.'
+  text: 'With the sound off nothing is said: the question''s picture carries it and taps wait one second after each round is drawn. The story lists the questions that are only a sound; for those the game shows the speaker picture and the sitting is not recorded.'
 - id: AC8
-  text: The bar keeps working during every wait (say it again, how to play, close), and a tap that waits is answered by a soft bob.
+  text: 'Play: the question is held in the same way; nothing else about Play changes here.'
 - id: AC9
-  text: The guess sweep's early-tap child passes for every game this story covers, sound on and off; their lines are removed from the known-failures list. Times are measured in the browser and on the Android emulator and written in the pull request.
+  text: The bar keeps working during every wait (say it again, how to play, close), and a tap that waits is answered by a soft bob.
+- id: AC10
+  text: 'The whole browser part of the guess sweep runs on this pull request: the early-tap child passes for every game, sound on and off, and those lines leave the known-failures list. Times are measured in the browser and on the Android emulator and written in the pull request.'
 steps:
 - id: research
   agent: researcher
@@ -60,14 +64,18 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: src/core/listen.ts
     purpose: QUIET_MS 300, WRONG_HOLD_MS 2200, LONGEST_HOLD_MS 25000, OPENING_HOLD_MS 12000
   - path: src/scenes/activities/ActivityScene.ts
-    purpose: listen and hear; markers data-listen, data-held-taps, data-hint
+    purpose: listen and hear; the how-to card on a first open (437 to 439); markers data-listen, data-held-taps, data-hint
   - path: src/core/activities/letters/kit.ts
     purpose: sayThenRun and its fallback timer; the pattern the letters games use
   - path: src/scenes/activities/numbers/MoreOrLessView.ts
@@ -76,24 +84,26 @@ context:
     purpose: 'tests pin listening off by default (pinListen); test.use({ pinListen: null }) turns it on'
   - path: src/core/progress.ts
     purpose: where a per-child, per-game mark is saved
+  - path: src/scenes/activities/CollectView.ts
+    purpose: 'shared by 16 hunts, walks and sorts: asking each round with hear is changed here, once'
 files_to_modify:
 - file: src/core/listen.ts, src/scenes/activities/ActivityScene.ts
-  change: hold by clip length, heard mark, growing wait, sound-off pause
+  change: hold by clip length, heard mark, growing wait, the 12-second cap, sound-off pause
 - file: every view whose question changes
   change: call hear for each round
-- file: content/lines, content/voice
+- file: content/lines, the voice packs
   change: '"Slow down. Listen first." and missing questions'
 - file: tools/guess/known-failures.json
   change: lines removed
 design_decisions:
-- decision: The how-to card is not changed
-  rationale: The silent how-to film stays as it is (decision of 2026-12-22). "Instructions" here means the spoken opening.
+- decision: One opening moment, not two
+  rationale: The how-to film and the spoken opening play together as today; only the button waits for the voice (grill 2, H7).
 - decision: Heard means the voice finished
   rationale: A cap or a closed game is not a hearing.
 risks:
 - severity: high
   description: More waiting makes games feel slow, and a child who knows the game is held.
-  mitigation: Waits end when the voice ends; later sittings skip the explanation; quiet thinking is never interrupted.
+  mitigation: Waits end when the voice ends; 12 seconds at most; later sittings skip the explanation.
 - severity: medium
   description: A clip that fails to load holds taps for the whole cap.
   mitigation: The fallback timer stays; a unit test drives a clip that never ends.
@@ -101,8 +111,9 @@ metric:
   applies: true
   name: games_where_a_tap_can_beat_the_question
   direction: down
-  unit: games
-  baseline: 68
+  unit: known-failures lines of the early-tap child
+  baseline: 'set by story 01''s first run (from reading: 68 games)'
+  baseline_source: the sweep
   target: 0
   window: this story
   source:
@@ -117,12 +128,14 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 1
-  relevant_excerpt: The first time this child opens a game, the spoken opening is heard in full ... "Heard" is saved for the child and the game when the voice reaches the end
+  relevant_excerpt: The how-to card opens over the game at the same moment, as today; its "Let's play!" button and a tap beside it wait until the voice has finished.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

@@ -5,24 +5,33 @@ status: pending
 complexity: medium
 methodology: tdd
 depends_on:
-- gdd-09-three-answers-warm-ups
+- gdd-09-no-coin-flips
 description: |
-  A child moves up when 4 of her last 5 rounds were right first time (src/core/skills.ts 294 to 300) and down when 3 of the last 5 needed the answer shown. With three answers everywhere (story 09) the bar can be one rule for every game.
+  A child moves up when 4 of her last 5 rounds were right first time (src/core/skills.ts 294 to 300) and down when 3 of the last 5 needed the answer shown.
 
-  Targets, both measured by the guess sweep: a child who knows the answer 8 times in 10 moves up within two sittings at least 8 times in 10; fewer than 20 blind players in 100 move up within six sittings (today 54 to 100). A blind player who does move up comes back down, because with three answers trying each in turn makes two misses, which is a "glow".
+  Worked exactly, counted in recorded rounds (docs/audit/probes/bars3.txt):
+
+  bar            | knows it 8 in 10, up within 10 rounds | blind, 3 answers, up within 24 | blind, 4 answers or a pair
+  4 of 5 (today) | 95.8% | 37.3% | 16.3%
+  5 of 6         | 86.3% | 16.2% |  5.1%
+  6 of 8         | 87.5% | 13.4% |  3.5%
+
+  Targets: a child who knows it 8 times in 10 moves up within 10 recorded rounds at least 8 times in 10; fewer than 20 blind or one-side players in 100 move up within 24 recorded rounds.
 acceptance_criteria:
 - id: AC1
-  text: 'The bar is one rule: 5 of the last 6 recorded rounds right first time. If the sweep shows another count meets both targets better, the story uses it and says why; the number lives in one place.'
+  text: The bar is 5 of the last 6 recorded rounds right first time, for every round that is a question or a pair. The number lives in one place.
 - id: AC2
-  text: Guess sweep checks (c) and (d) pass for every game and level; the known-failures list has no (c) or (d) lines left.
+  text: 'Puzzle rounds keep 4 of the last 5: games where the round is the whole piece (the story lists them from the code: jigsaw, the mazes, the colouring and pattern pieces of story 03, and any game a family story later makes whole-piece). The list lives beside the bar.'
 - id: AC3
-  text: Of blind players who moved up, at least 9 in 10 are back down within three more sittings (sweep report).
+  text: Guess sweep checks (c) and (d) pass for every game and level that asks a question; the known-failures list has no (c) or (d) lines left, or the line that stays has its reason.
 - id: AC4
-  text: Saved levels are kept. Where stories 09 or 13 to 19 add a new first row in front of a level table, saved numbers for that game move up by one, once, so she stays on the same content; a unit test loads a save from 1.1.2 and reads the level back.
+  text: The sweep reports, per game, how many blind players who moved up are back down within 9 more recorded rounds. Where the next level has four answers the target is 8 in 10; where it has three, the figure is reported beside the game's reason for keeping three.
 - id: AC5
-  text: The record still keeps ten rounds; nothing a child has earned is taken away by the update.
+  text: The down rule is unchanged (three "glow" in the last five). The sweep reports, for a second level, how often a child right 6 times in 10 and a child always right on her second tap move down; the story states the figures and that neither is a fault.
 - id: AC6
-  text: docs/dev.md and docs/decisions.md state the bar, the two targets and the measured result.
+  text: The record still keeps ten rounds; saved levels are not changed by this story.
+- id: AC7
+  text: docs/dev.md and docs/decisions.md state the two bars, the two targets and the measured result.
 steps:
 - id: research
   agent: researcher
@@ -54,40 +63,47 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: src/core/skills.ts
-    purpose: SkillRecord, KEEP_ROUNDS 10, up and down rules
+    purpose: SkillRecord, KEEP_ROUNDS 10, up and down rules (294 to 300)
   - path: src/core/progress.ts
-    purpose: saved levels and loading
+    purpose: where the rule is asked after every recorded round (1466 to 1486)
   - path: tools/guess/
     purpose: checks (c) and (d)
-  - path: /pantheon/scratch/kids-learning-app/games-deep-dive/grill/bars.txt
-    purpose: what each bar gives for two, three and four answers
+  - path: .pHive/epics/games-deep-dive/docs/audit/probes/bars3.mjs, bars3.txt
+    purpose: the exact arithmetic
+  - path: .pHive/epics/games-deep-dive/docs/audit/probes/ladder.txt
+    purpose: grill 2's figures for coming back down, on the earlier ladder
 files_to_modify:
 - file: src/core/skills.ts
-  change: the bar
-- file: src/core/progress.ts
-  change: the one-time level move
+  change: the two bars
 - file: tools/guess/known-failures.json
   change: lines removed
 - file: docs
   change: the rule
 design_decisions:
-- decision: Two targets, not one
-  rationale: The first draft asked for 5 blind players in 100; no count of recent rounds meets that without holding back children who know the answer.
+- decision: Counted in rounds
+  rationale: With sittings of three rounds, "two sittings" and "six sittings" could not both be met by any bar (grill 2, U1).
+- decision: Two bars
+  rationale: A jigsaw is one round a sitting and is not finished by blind tapping; a bar of 5 of 6 would only make it six sittings long.
 risks:
 - severity: medium
   description: A higher bar slows a child who knows it.
-  mitigation: Check (d) is a hard check; sittings are about five recorded rounds, so two sittings can meet 5 of 6.
+  mitigation: 'Check (d) is a hard check: 86 in 100 are up within 10 rounds, about three short sittings.'
 metric:
   applies: true
   name: worst_game_blind_players_moving_up
   direction: down
-  unit: per 100 within six sittings
-  baseline: 100
+  unit: per 100 within 24 recorded rounds
+  baseline: set by story 01's first run
+  baseline_source: the sweep
   target: 20
   window: this story
   source:
@@ -102,12 +118,14 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 5
-  relevant_excerpt: 'The bar is one rule for every game: 5 of the last 6 recorded rounds right first time (today 4 of 5).'
+  relevant_excerpt: The bar is 5 of the last 6 recorded rounds right first time, for every round that is a question or a pair ... Puzzle rounds keep today's 4 of 5.
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

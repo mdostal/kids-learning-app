@@ -7,28 +7,28 @@ methodology: tdd
 depends_on:
 - gdd-05-question-heard
 description: |
-  Two faults in the shared panel.
+  Two faults in the shared panel, and the Hard button's leak.
 
-  The quiet ring: in the numbers, woods, shore and maker worlds a ring pulses on the right answer after 8 quiet seconds with no wrong try, and a round answered by following it is recorded as right first time. The decision of 2026-12-25 already says the ring follows the wrong-try count; the code does not.
+  The quiet ring: in the numbers, woods, shore and maker worlds a ring pulses on the right answer after 8 quiet seconds with no wrong try, and a round answered by following it is recorded as right first time.
 
   Two paths: menorah, dreidel, latkes and the candle step of hanukkah-window answer a wrong tap through an older path: no wait, nothing ever shown, and the level can go up but never down.
 
-  Also here: the Easy and Hard buttons. Hard raises the best level that other games of the same skill then open at.
+  The Hard button does two things (ActivityScene.ts 604 to 613): it sets this game to its top level, and it saves Hard as her mode, so that every game never played opens at its top (progress.ts levelOf, 1435 to 1440; docs/decisions.md line 51). Separately, a level reached in one game opens other games of the same skill at that level (bestInSkill).
 acceptance_criteria:
 - id: AC1
-  text: 'Nothing points at the answer while a child is quiet, in any game: the guess sweep''s waiting child (30 seconds) passes everywhere and its lines leave the known-failures list.'
+  text: 'Nothing points at the answer while a child is quiet, in any game: the guess sweep''s waiting child passes everywhere (the whole browser part runs on this pull request) and its lines leave the known-failures list.'
 - id: AC2
-  text: 'After 12 quiet seconds the question is said again, and every 20 seconds after that. It is not held: a tap during it counts. Quiet time never changes what is recorded for the round.'
+  text: 'After 12 quiet seconds the question is said again, and once more 20 seconds later; then the guide only bobs. A repeat is held back while her finger is on the screen. It is not a wait: a tap during it counts. Quiet time never changes what is recorded.'
 - id: AC3
   text: 'menorah, dreidel, latkes and the candle step of hanukkah-window answer a wrong tap through the shared path: the wait, the try-again line and the record (so the level can go down) work as in other games.'
 - id: AC4
   text: hanukkah-coloring has no right answer; its only change is that a tap outside the picture is not a wrong try.
 - id: AC5
-  text: The Hard button still jumps to the last level. A level reached by a button no longer raises the best level other games of the skill open at. A game never played opens one row below the best she has earned in that skill.
+  text: 'A level set by the Easy or Hard button is not counted by bestInSkill for other games; a level earned by play still is. Everything else in line 51 is unchanged: the band''s level, and Hard as her mode opening new games at the top. A unit test covers a child in band A, B and C, with and without Hard as her mode.'
 - id: AC6
-  text: The table of Play rules that no view reads (src/core/play.ts) says what the game does, or is removed; a unit test ties it to the behaviour.
+  text: The table of Play rules that no view reads (src/core/play.ts 40 to 78) says what the game does, or is removed; a unit test ties it to the behaviour.
 - id: AC7
-  text: 'docs/decisions.md: the 12-25 entry is amended (the ring is gone; quiet time repeats the question).'
+  text: 'docs/decisions.md: the 12-25 entry is amended (the ring is gone; quiet time repeats the question twice), and line 51 gains the button sentence.'
 steps:
 - id: research
   agent: researcher
@@ -60,27 +60,34 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: src/scenes/activities/ActivityScene.ts
-    purpose: the quiet ring (962 to 982), feedback, and the older react path
+    purpose: the quiet ring (962 to 982), feedback, the older react path, the Easy and Hard buttons (604 to 613)
   - path: src/core/progress.ts
-    purpose: setLevel, best level per skill and where a never-played game opens (1435 to 1441, 1500 to 1508)
+    purpose: levelOf (1435 to 1440), bestInSkill, setLevel, setMode
+  - path: src/core/skills.ts
+    purpose: bandLevel (277 to 282)
   - path: src/core/play.ts
-    purpose: the Play table (58 to 59 says Play judges nothing, on purpose)
+    purpose: the Play table
   - path: docs/decisions.md
-    purpose: 'line 164: the ring "follows the same count"'
+    purpose: lines 51 and 164
 files_to_modify:
 - file: src/scenes/activities/ActivityScene.ts
-  change: remove the ring, add quiet-time repeat, retire react
+  change: remove the ring, add the two repeats, retire react
 - file: the four Hanukkah views
   change: shared path
 - file: src/core/progress.ts
-  change: button jumps and carry-over
+  change: button-set levels and bestInSkill
 - file: src/core/play.ts
   change: in line with the game
+games_note: Only the wrong-tap path of these games belongs to this story; their other audit changes belong to story 19.
 games:
 - id: menorah
   verdict: slow
@@ -127,16 +134,19 @@ games:
 design_decisions:
 - decision: The ring goes, not just its clock
   rationale: A ring on the answer is the answer. The ladder (story 07) is the only way the answer is shown.
+- decision: Line 51 stays
+  rationale: Where a new game opens is a written decision; only the button's leak into other games is closed (grill 2, C3).
 risks:
 - severity: medium
   description: A child who is stuck and silent gets no help until she taps.
-  mitigation: The repeat of the question at 12 s; story 07's card comes on misses; story 21 watches for a stuck child on the tablet.
+  mitigation: Two repeats of the question; the "say it again" button; story 21 watches for a stuck child on the tablet.
 metric:
   applies: true
   name: games_where_waiting_shows_the_answer
   direction: down
-  unit: games
-  baseline: about 60 (four worlds and three games)
+  unit: known-failures lines of the waiting child
+  baseline: 'set by story 01''s first run (from reading: about 60 games)'
+  baseline_source: the sweep
   target: 0
   window: this story
   source:
@@ -151,15 +161,17 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 3
-  relevant_excerpt: Nothing points at the answer while a child is quiet. After 12 quiet seconds the question is said again
+  relevant_excerpt: After 12 quiet seconds the question is said again, and once more 20 seconds later. Then the guide only bobs.
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
-  section: 3 Rule 7
-  relevant_excerpt: menorah, dreidel, latkes and the candle step of hanukkah-window move to the shared path
+  section: 3 Rule 5, The Hard button
+  relevant_excerpt: A level reached by a button no longer counts as reached for other games. Her default mode is untouched (line 51).
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'

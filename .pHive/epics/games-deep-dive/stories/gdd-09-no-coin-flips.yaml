@@ -1,34 +1,36 @@
-id: gdd-09-three-answers-warm-ups
+id: gdd-09-no-coin-flips
 epic: games-deep-dive
-title: Three answers, and warm-ups
+title: No coin flips
 status: pending
 complexity: high
 methodology: tdd
 depends_on:
 - gdd-08-cards-every-kind
 description: |
-  Founder: "No coin flips", and "as things get harder it needs to be more difficult to get the right answer."
+  Founder: the two-number game "is a coin flip", and "as things get harder it needs to be more difficult to get the right answer."
 
-  19 games open on two answers: more-or-less (done in 07), hungry-fish, measure, balance, match-amount, corn-for-each, blend-it, rhyme-time, sight-pop, compound-words, slide-sled, first-sound, letter-pairs, sound-match, sound-bench, leaf-sort, shell-sort, season-sort, dreidel. Six open with no wrong answer on screen: make-ten, coins, tide-pool-count, abc-train, calm-maze, rhythm; wreath-walk L1 has nothing wrong on screen and gelt-hunt L1 has one wrong thing in six. In 86 of 118 games trying each answer in turn always reaches the right one.
+  The rule: a recorded round can be guessed right at most 1 time in 3.
+
+  19 games open on two answers: more-or-less (done in 07), hungry-fish, measure, balance, match-amount, corn-for-each, blend-it, rhyme-time, sight-pop, compound-words, slide-sled, first-sound, letter-pairs, sound-match, sound-bench, leaf-sort, shell-sort, season-sort, dreidel. Two-answer rounds also sit above the first level (hungry-fish at every level, patterns L3, shape-walk L3). Six open with no wrong answer on screen: make-ten, coins, tide-pool-count, abc-train, calm-maze, rhythm; wreath-walk L1 has nothing wrong on screen and gelt-hunt L1 has one wrong thing in six.
 acceptance_criteria:
 - id: AC1
-  text: 'Every recorded round, in every game and level with a right answer, has at least three answers: guess sweep check (b) passes everywhere and its lines leave the known-failures list.'
+  text: 'Guess sweep check (b) passes for every game and level that asks a question: the blind child and the one-side child are right first time at most 1 round in 3. Its lines leave the known-failures list, or the line that stays has its reason and a backlog entry (a missing picture, for example).'
 - id: AC2
-  text: Comparing games get "the same" as the third answer (hungry-fish, measure, balance). Two-basket sorts get a third basket. Yes-or-no sound games ask "which one" of three.
+  text: 'Three or more answers where the question allows it: measure asks about three things; two-basket sorts get a third basket (leaf-sort, shell-sort, season-sort); yes-or-no sound games ask "which one" of three. A first level may open with two warm-up questions of two answers, as in story 07.'
 - id: AC3
-  text: A first level may open with two unrecorded warm-up rounds of two answers, where a miss gives the reason and a new round. No level stays on two answers.
+  text: 'Pairs where the question is two-sided by nature (balance L1, hungry-fish at every level, and any other the level tables show): two questions with different things are one recorded round, right first time only when both were. Hungry Fish keeps no "equal" rounds (docs/decisions.md line 99).'
 - id: AC4
-  text: A first level with no wrong answer on screen gets one (make-ten, coins, tide-pool-count, abc-train, wreath-walk); gelt-hunt L1 gets more than one wrong thing.
+  text: The right answer's place is spread evenly over the places in every game changed here; the one-side child does no better than the blind child.
 - id: AC5
-  text: 'Answers grow with the level: three, then four, then four or five or less picture help. The story lists each game''s answers per level before and after.'
+  text: 'A first level with no wrong answer on screen gets one (coins, tide-pool-count, abc-train, wreath-walk; gelt-hunt L1 gets more than one wrong thing) or is named a doing level in tools/guess/exempt.json with its reason. make-ten L1 is a doing level: its rounds still end the moment the balance is level (line 100). The level after a doing level asks a question.'
 - id: AC6
-  text: 'A sitting is a fixed number of rounds asked; a round dealt again counts as asked: check (a) passes everywhere.'
+  text: 'Answers grow with the level: three, then four, then four or five or less picture help. The story lists each game''s answers per level before and after; a game that keeps three (shell-sort ordering, blend-it) is named with its reason.'
 - id: AC7
-  text: Each changed first level changes its how-to sample (src/core/tutorials.ts), because a how-to shows the real way to play.
+  text: 'A sitting is a fixed number of rounds asked; a round dealt again counts as asked: check (a) passes everywhere.'
 - id: AC8
-  text: The knows-it child (8 in 10) still moves up within two sittings at every first level (check (d)); the first recorded rounds use small numbers and pictures.
+  text: Each change is read against docs/decisions.md first; one that goes against a written entry is not made unless section 0 of the design discussion names it.
 - id: AC9
-  text: Levels with no right answer stay exempt, by level, in tools/guess/exempt.json; the opening hold and the fixed sitting still apply to them.
+  text: Each changed first level changes its how-to sample (src/core/tutorials.ts).
 steps:
 - id: research
   agent: researcher
@@ -60,26 +62,36 @@ context:
   standing_rules:
   - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
   - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
   - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) replays one game of each family that uses it.
   - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
   - The child's name never goes in files; write "his daughter".
   key_files:
   - path: content/**/levels.json and the level tables in src/core/activities
-    purpose: answers per level
+    purpose: answers per level; of 191 level rows that give a number of rounds, 94 have 3, 50 have 4, 37 have 2, 9 have 5, 1 has 6
   - path: src/core/tutorials.ts
     purpose: how-to samples
   - path: .pHive/epics/games-deep-dive/docs/audit/*.json
     purpose: choices per level for each game
+  - path: src/scenes/activities/CollectView.ts
+    purpose: 'the three sorts are CollectView games: a third basket is changed here once and the other CollectView games replayed'
+  - path: docs/decisions.md
+    purpose: lines 99 and 100
   - path: tools/guess/
     purpose: the sweep and its lists
 files_to_modify:
 - file: level tables and rules of the games listed
-  change: answers and warm-ups
+  change: answers, pairs, warm-ups, doing levels
+- file: src/core/sitting.ts
+  change: a pair is one round
 - file: src/core/tutorials.ts
   change: samples
-- file: tools/guess/known-failures.json
-  change: lines removed
-games_note: Only the "answers on screen" changes of these games belong to this story; their other audit changes belong to the family stories.
+- file: tools/guess/known-failures.json, exempt.json
+  change: lines removed; doing levels named
+games_note: Only the "answers on screen" changes of these games belong to this story; their other audit changes belong to the family stories. New first rows for games marked too hard belong to story 10b.
 games:
 - id: hungry-fish
   verdict: choices
@@ -238,6 +250,23 @@ games:
   - '[S] Easy shows two cards and says which to tap: show all four cards, keep the spoken meaning'
   - '[S] Hold the letter''s name and meaning before the cards take a tap'
   - '[M] Wrong taps get no wait and no shown answer (react path): move menorah, dreidel, latkes and the window''s candle step to the shared wait and show rules'
+- id: patterns
+  verdict: slow
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/PatternsView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Make the hint do what it says: name the beads in order up to the gap, as the Kwanzaa pattern game does'
+  - '[S] Ask rounds two and three with hear'
+  - '[S] Give the level 3 sound round 3 choices, not 2'
+- id: shape-walk
+  verdict: slow
+  rules: src/core/activities/finds/walks.ts
+  view: src/scenes/activities/WalksViews.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] Do not ring the answer after 8 quiet seconds'
+  - '[S] L3 has two signs, so each thing is a coin flip settled on the second tap: after a wrong sign say why (sides, corners)'
 - id: make-ten
   verdict: rework
   rules: src/core/activities/numbers/sense.ts
@@ -291,23 +320,24 @@ games:
   - '[S] Only 1 thing in 6 is wrong at L1 (2 in 14 at L3): add more things that are not coins'
   - '[M] The count is said for her and the pouch closes itself: ask how many at the end so the counting is checked'
 design_decisions:
+- decision: At most 1 in 3, by answers or by pairs
+  rationale: Some questions are two-sided by nature; asking them in pairs needs no new picture and no new idea for a small child (grill 2, C1, U4, U8).
 - decision: Warm-ups are not recorded
   rationale: So no child stays on a coin flip and none is held back by one.
-- decision: This story owns every level table
-  rationale: So the family stories do not each change answers a different way.
 risks:
 - severity: high
-  description: A third answer makes first levels too hard at 3.
-  mitigation: Warm-ups teach; check (d) on every first level; story 21 looks at each first level on the tablet build.
+  description: A third thing makes first levels too hard at 3.
+  mitigation: Warm-ups; story 10b's checklist; story 21 looks at each first level on the tablet build.
 - severity: medium
   description: A third basket or answer needs a picture the game does not have.
-  mitigation: List it in the story report and leave that game on the known-failures list with the reason; the art backlog picks it up.
+  mitigation: List it in the story report; the line stays on the known-failures list with that reason and a backlog entry.
 metric:
   applies: true
-  name: games_opening_on_two_answers_or_none_wrong
+  name: levels_where_a_round_can_be_guessed_more_than_1_in_3
   direction: down
-  unit: games
-  baseline: 25
+  unit: known-failures lines of check (b)
+  baseline: 'set by story 01''s first run (from reading: 25 games at the first level, more above it)'
+  baseline_source: the sweep
   target: 0
   window: this story
   source:
@@ -322,12 +352,14 @@ checks:
 - npm run build (first-download budget)
 - npx playwright test (the specs named in the story, then the full suite on the pull request)
 - npm run motion:sweep
-- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
 - an independent review of the diff
 - a look at the Vercel preview before merge
 references:
 - path: .pHive/epics/games-deep-dive/docs/design-discussion.md
   section: 3 Rule 4
-  relevant_excerpt: Every recorded round has at least three answers ... Two answers are a warm-up.
+  relevant_excerpt: A recorded round can be guessed right at most 1 time in 3 ... Pairs where the question is two-sided by nature
 - path: .pHive/epics/games-deep-dive/docs/research-brief.md
   relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-2.md
+  relevant_excerpt: 'Round 2: 30 findings; each is answered in section 11 of the design discussion.'
