@@ -220,3 +220,13 @@ references:
 ui_design:
   delegates_to: design
   status: 'stood in for by story tt-02: the stills are the wireframes, changed as design section 2 says; the founder judges them on the review page'
+notes_from_the_stills:
+- 'The stills were redrawn to draft 3 (commit 6b6b48af, tools/look). They are the picture this screen is built to; stills folder at the time: /pantheon/scratch/kids-learning-app/train-look/stills-d3/ (make them again with tools/look/shoot.mjs).'
+- 'On the home mark the engine stands alone: the mark is in the first column, so there is no room for the wagon behind an engine that faces into the table. The wagon joins when the engine is on track.'
+- 'Lesson squares: the free-play sum capped at 140, with 12 px left above and below the mat; that gives 140, 134 and 114.'
+- 'Bar words are 15 px, not 16: at 16, "Say again" and "New table" reach the edges of an 88 px button.'
+- The table and caption strip are centred in the room under the bar; the rack lines up with the table's top.
+- In a lesson the bar's remaining buttons close up; they leave no holes.
+- At 960 by 600 the caption lies across the mat's bottom edge and covers the lower part of the bottom row while a line is said. Presses pass through it (AC16); check a child can still see what she laid there once the line ends.
+- A stop in the top row stands about 15 px above the mat; nothing that can be pressed is under it.
+- 'Known weak spots of the look, for the review page: the mat is pale and evenly lit beside the painted mock-ups; the engine is small at 100 px; a hill mouth facing left or right is drawn as a ring; the lessons'' stops are mostly roof.'

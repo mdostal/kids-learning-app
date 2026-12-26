@@ -68,7 +68,7 @@ stories:
   title: The look, as stills
   complexity: low
   depends_on: []
-  status: built, needs its pull request
+  status: built; redrawn to draft 3; in pull request 365
 - id: tt-03-rules-for-laying
   title: Rules for laying, turning, rubbing out and undo
   complexity: high
@@ -78,7 +78,7 @@ stories:
   title: Rules for the ride
   complexity: high
   depends_on: []
-  status: pending
+  status: built on feat/tt-04-rules-for-the-ride (903ef6fc); in review
 - id: tt-05-the-screen
   title: 'The screen: layout, look, fingers and buttons'
   complexity: high

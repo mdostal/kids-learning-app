@@ -1,7 +1,7 @@
 id: tt-02-look-stills
 epic: train-table
 title: The look, as stills
-status: built, needs its pull request
+status: built; redrawn to draft 3 (6b6b48af); in pull request 365
 complexity: low
 methodology: tdd
 depends_on: []
@@ -10,7 +10,7 @@ parallel_rationale: bounded-slice
 description: 'Built already on branch feat/train-look-stills (commit 52414096): a code-drawn renderer of the table (tools/look/trainLook.ts, about 40 KB minified), a scenes page, a tool that takes stills at both tablet sizes and makes two comparison pictures. The stills are what the founder judges the look by (design question 1).
 
 
-  What is left: its pull request into dev, and the stills on the review page. The renderer drew draft 2''s table (a shed, an 88 px turn mark, a one-column rack, squares of 130 and 110); story tt-05 moves it into the game and brings it to draft 3.'
+  What is left: its pull request into dev, and the stills on the review page. The renderer first drew draft 2''s table; it was redrawn to draft 3 on 2026-12-26 (home mark, rack of two columns, bar of eight, squares of 120, 100 and 92, plank deck and stone arch, lesson stops). Story tt-05 moves it into the game.'
 scope:
   do:
   - open the pull request for tools/look as built
