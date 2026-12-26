@@ -1,0 +1,9 @@
+easy L2 triangle (strokes 1, size 300, corridor 42, cover 0.85): r=0.6: trace direction/short free - | r=0.7: trace direction/short free - | r=0.8: trace off/off free - | r=0.9: trace off/off free - | r=1: trace off/off free -
+easy L2 square (strokes 1, size 300, corridor 42, cover 0.85): r=0.6: trace off/off free - | r=0.7: trace off/off free - | r=0.8: trace off/off free - | r=0.9: trace direction/short free - | r=1: trace direction/ok free -
+easy L3 triangle (strokes 1, size 280, corridor 34, cover 0.85): r=0.6: trace direction/short free shape | r=0.7: trace off/off free shape | r=0.8: trace off/off free shape | r=0.9: trace off/off free shape | r=1: trace off/off free shape
+easy L3 square (strokes 1, size 280, corridor 34, cover 0.85): r=0.6: trace off/off free ok | r=0.7: trace off/off free ok | r=0.8: trace off/off free ok | r=0.9: trace off/off free ok | r=1: trace direction/short free ok
+hard L2 triangle (strokes 1, size 300, corridor 42, cover 0.85): r=0.6: trace direction/short free - | r=0.7: trace direction/short free - | r=0.8: trace off/off free - | r=0.9: trace off/off free - | r=1: trace off/off free -
+hard L2 square (strokes 1, size 300, corridor 42, cover 0.85): r=0.6: trace off/off free - | r=0.7: trace off/off free - | r=0.8: trace off/off free - | r=0.9: trace direction/short free - | r=1: trace direction/ok free -
+hard L3 triangle (strokes 1, size 280, corridor 34, cover 0.85): r=0.6: trace direction/short free shape | r=0.7: trace off/off free shape | r=0.8: trace off/off free shape | r=0.9: trace off/off free shape | r=1: trace off/off free shape
+hard L3 square (strokes 1, size 280, corridor 34, cover 0.85): r=0.6: trace off/off free ok | r=0.7: trace off/off free ok | r=0.8: trace off/off free ok | r=0.9: trace off/off free ok | r=1: trace direction/short free ok
+play mode, a straight 190px scribble on triangle: {"verdict":"right","hint":"none","done":false,"roundDone":true}

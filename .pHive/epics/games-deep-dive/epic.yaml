@@ -1,0 +1,38 @@
+name: games-deep-dive
+title: Every game earns its star — each small game deep-dived, slowed down, judged right and made to teach
+target_codebase: /pantheon/code/worktrees/kids-learning-app/games-deep-dive
+methodology: tdd
+version_bump: minor
+sidecar_retention: committed
+git_flow:
+  base_branch: dev
+  branch_strategy: per-epic
+planning_team:
+  matched_tags: [game-rules, child-learning, drawing-judge, kid-safety, test-tooling]
+  roster: [researcher x6 (one per family of games), technical-writer, tpm (grill, separate run)]
+  per_tag_reasoning:
+    game-rules: the shared hint ladder, the listening hold and each game's own rules change
+    child-learning: the bar is whether a child who knows nothing can finish a game
+    drawing-judge: corners and straight sides for shapes and letters
+    kid-safety: nothing a child draws or taps leaves the device; any recognizer runs on the device
+    test-tooling: a guess sweep, kept in the repo beside the motion sweep
+  confidence: medium
+  gate_decisions: {skip_sign_off: true, collaborative_review: off (single orchestrator), visual: off}
+owner: hive loop; the founder reviews the proposals in the design discussion
+status: planning (research running, 2026-12-25)
+source:
+  triage: t-098
+  holds: [t-091, t-092, t-095, t-096, t-097, t-099]
+  founder: >-
+    2026-12-25: "for the post-New Year's release, I would really like us to have deep dived basically every game ...
+    to try to figure out what we can better do on each and every one. And then if the game is good enough, or if it
+    just required us to slow it down, or if we need to do some work on how it's judged"; "loop of grill, triage,
+    plan, execute, verify for all the little games coming up for the new years release".
+docs:
+  rubric: docs/audit/RUBRIC.md
+  audits: docs/audit/<family>.md and .json (six families, 117 games; docs/audit/families.json)
+  baseline: docs/verify-baseline.md
+  research: docs/research-brief.md (to write from the audits)
+  design: docs/design-discussion.md (to write)
+  grill: docs/grill-record.md (to write)
+stories: []
