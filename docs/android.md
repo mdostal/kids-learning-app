@@ -37,6 +37,35 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 - Every launch logs "Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')". It comes from Capacitor's own `SystemBars` plugin, which writes `--safe-area-inset-*` values before the page exists. The game uses none of those values, so nothing is lost. Left as it is (triage t-086): switching the plugin's inset handling off would also change how the keyboard and the system bars behave.
 - The grown-ups area speaks about an Android tablet only: its privacy text, credits and "On this tablet" follow `Capacitor.getPlatform()` (`privacyPolicyFor`, `creditsFor` in `src/parent/`). Seen in the emulator on 2026-12-24 with 1.1.1.
 
+## Keep the tablet on Ramble Hollow (the kiosk lock)
+
+Founder, 2026-12-26: "lock the device to the screen ... so that the kid can more easily basically stay on the screen and you can hand it over without worrying that they're going to get into another app" (backlog t-107).
+
+A grown-up turns it on in the grown-ups' area, on the Lock tab ("Keep the tablet on Ramble Hollow", On and Off). What happens then:
+
+- The app asks the tablet to pin it (`Activity.startLockTask()`, through the app's own plugin `StayLockPlugin.java`, named in `MainActivity`). The tablet shows its own question, "App is pinned", with "No thanks" and "Got it". This needs no permission and no setup: it works with the tablet's "App pinning" setting off.
+- While pinned, Home and the list of open apps do nothing, another app cannot be started, and the notification shade stays closed.
+- The switch is kept on the tablet (`kla.stayLock`). While it is on and the screen is not pinned, the game waits behind a cover with one big padlock button ("Pin to play") that asks the tablet again, so a child never plays unpinned: after the app is opened again, after "No thanks", or after she unpins with the tablet's own buttons. The app asks the tablet every two seconds whether it is still pinned, because a tablet tells an app nothing when someone unpins it. Presses do not reach the game under the cover.
+- Leaving: the switch (behind the grown-ups' gate; the cover has a small "Grown-ups" button for it), or the tablet's own unpin, which is hold Back and Overview together, or swipe up and hold on a tablet with no buttons.
+- A lock a child cannot undo needs one tablet setting: Settings, search "App pinning" (some tablets say "Pin app"), and turn on asking for the PIN before unpinning. With it on, both ways of leaving end at the tablet's lock screen.
+
+The logic is in `src/core/stayLock.ts` (the switch) and `src/ui/stayCover.ts` (the cover); the bridge is `nativePinner()` in `src/native.ts`. An iPad and a browser cannot be asked by an app, so the Lock tab there shows the steps for the tablet's own lock (Guided Access, or pinning by hand) and no switch.
+
+Checked in the emulator on 2026-12-26 (Android 16 tablet, debug build of this branch, "App pinning" off in Settings):
+
+| Step | Result |
+|---|---|
+| Switch on | the tablet's "App is pinned" question shows; "Got it" pins (`mLockTaskModeState=PINNED`) |
+| Home key, Recents key, starting Settings from outside, pulling the notification shade | the game stays in front; Settings fails to start (error 101) |
+| The tablet's own unpin | the cover is up within 5 s; a press where the sticker book button is does nothing |
+| "No thanks" on the question | the cover stays |
+| "Got it" from the cover | pinned again, cover gone |
+| App force-stopped and opened again | the cover is there when the map shows |
+| Tablet PIN set and "ask for PIN before unpinning" on, then the tablet's own unpin | the tablet's lock screen shows |
+| The same, then the switch turned off in the game | unpinned, and the tablet's lock screen shows |
+
+Not checked on a real tablet. Tablet makers change the wording of the pin question and where the setting lives (Samsung calls it "Pin app").
+
 ## The device's backup keeps the progress
 
 A family that turns on backup in the tablet's settings gets the stars back on a new or reset tablet. The game adds no account and makes no network call for it: Android's own backup (Auto Backup, up to 25 MB per app, in the grown-up's Google account, encrypted with the screen lock on Android 9 and newer) does the carrying.

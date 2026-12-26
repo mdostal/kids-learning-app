@@ -5,6 +5,9 @@ import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore, type KeyValueStore } from './core/sound';
+import { StayLock, type PinState, type ScreenPinner } from './core/stayLock';
+import { StayCover } from './ui/stayCover';
+import { HUD_ART, HUD_ART_ROOT, HudTex } from './scenes/hudArt';
 import { Progress, PROGRESS_KEY, readProgress } from './core/progress';
 import { PinStore } from './core/pin';
 import { AreaLockStore, type AreaLock } from './core/areaLock';
@@ -16,7 +19,7 @@ import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
 import { allActivities, findWorld, SceneKey, WORLDS, zonesOf } from './core/worlds';
 import { installSource, keepInstallOffer, registerServiceWorker } from './pwa';
-import { isNativeApp, nativeBackupStore, nativePlatform, nativeSpeaker } from './native';
+import { isNativeApp, nativeBackupStore, nativePinner, nativePlatform, nativeSpeaker } from './native';
 import { BackupMirror, launchAfterRestore, watched } from './core/backupMirror';
 import { copyAccept, copySaver } from './parent/copyFile';
 import { BootScene } from './scenes/BootScene';
@@ -359,8 +362,25 @@ const feedbackDeps = (() => {
   };
 })();
 
-/** Gives the game its presses back when the grown-ups' sheet closes (src/core/inputHold.ts). */
+/**
+ * The sheets that lie over the whole game (the grown-ups' area, the wait until the tablet is pinned)
+ * each hold the game's presses (src/core/inputHold.ts); it takes them again when the last one goes.
+ */
+const inputHolds = new Set<string>();
 let releaseGameInput: (() => void) | null = null;
+function holdGameInput(name: string, on: boolean): void {
+  if (on) inputHolds.add(name);
+  else inputHolds.delete(name);
+  if (inputHolds.size > 0 && !releaseGameInput) {
+    releaseGameInput = holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP);
+  } else if (inputHolds.size === 0 && releaseGameInput) {
+    releaseGameInput();
+    releaseGameInput = null;
+  }
+}
+
+// Keep the tablet on the game (t-107): the Android app can ask the tablet to pin it to the screen.
+const stay = new StayLock(deviceStore(), nativePinner() ?? testPinner());
 const parent = new ParentArea(gameHost, {
   progress,
   appPlatform: appPlatform(nativePlatform()),
@@ -368,6 +388,7 @@ const parent = new ParentArea(gameHost, {
   season,
   sound,
   areaLock,
+  stay,
   currentLocation: (): AreaLock | null => {
     const act = game.scene.getScene(SceneKey.Activity) as { launch?: { worldId: string; activityId: string } } | null;
     if (act && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity)) && act.launch) {
@@ -409,8 +430,7 @@ const parent = new ParentArea(gameHost, {
     trail.pauseTimer();
     cover('parent', true);
     // The sheet lies over the whole game: presses on it must not reach the map or the place under it.
-    releaseGameInput?.();
-    releaseGameInput = holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP);
+    holdGameInput('parent', true);
   },
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
   bigKidUrl: () => artUrl(Tex.BigKid),
@@ -456,8 +476,7 @@ const parent = new ParentArea(gameHost, {
     }),
   },
   onClose: ({ reset, changed }) => {
-    releaseGameInput?.();
-    releaseGameInput = null;
+    holdGameInput('parent', false);
     cover('parent', false);
     if (trail.isOpen && !reset && !changed) {
       trail.resumeTimer();
@@ -499,6 +518,20 @@ setServices(game, {
   learning,
   openTrail: (opts) => trail.open(opts),
 });
+
+// The wait in front of the game while the switch is on and the tablet is not pinned. It lies under the
+// grown-ups' sheet, which its small padlock opens, and the Lock tab follows what the tablet says.
+new StayCover(gameHost, {
+  stay,
+  padlockUrl: HUD_ART_ROOT + HUD_ART[HudTex.GrownUp]!.file,
+  openGrownUps: () => parent.open(),
+  onShowing: (showing) => {
+    holdGameInput('stay', showing);
+    cover('stay', showing);
+    if (showing) lines.stop();
+  },
+});
+stay.onChange(() => parent.refreshLock());
 
 // If the device was locked to the Learning Trail before reload, open it as soon as boot finishes.
 watchState((key, value) => {
@@ -599,4 +632,22 @@ if (import.meta.env.PROD && !isNativeApp()) {
   // background, from this same site (src/core/voiceDownload.ts). Not on a device that uses its own speech.
   if (useClips && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('refresh')) void fetchLaterClips(navigator.serviceWorker);
 }
+}
+
+/**
+ * Browser tests stand in for a tablet that can pin (tests/e2e/stay-lock.spec.ts): a page global only
+ * the specs set, gone with the page. `answer` is what is tapped on the tablet's own question.
+ */
+function testPinner(): ScreenPinner | null {
+  const t = (window as { __klaTestPinner?: { mode: PinState; answer: 'yes' | 'no' } }).__klaTestPinner;
+  if (!t) return null;
+  return {
+    state: async () => t.mode,
+    start: async () => {
+      if (t.answer === 'yes') t.mode = 'pinned';
+    },
+    stop: async () => {
+      t.mode = 'none';
+    },
+  };
 }
