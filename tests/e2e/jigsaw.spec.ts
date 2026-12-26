@@ -99,11 +99,17 @@ async function open(page: Page): Promise<void> {
 /** Open the jigsaw on a level (counted from 0). */
 async function openAt(page: Page, level: number): Promise<void> {
   await open(page);
-  await page.evaluate((l) => (window as unknown as Hooks).__klaGame.scene.getScene('activity').svc.progress.setLevel('calm', 'jigsaw', 'jigsaw', l), level);
-  await expect(page.locator('#game')).toHaveAttribute('data-jigsaw', /^(world|mine)$/);
-  await page.evaluate(() => (window as unknown as Hooks).__klaOpenGame('calm', 'jigsaw'));
-  await expect(page.locator('#game')).toHaveAttribute('data-level', String(level + 1), { timeout: waitFor(15_000) });
-  await expect(page.locator('#game')).toHaveAttribute('data-jigsaw', /^(world|mine)$/, { timeout: waitFor(15_000) });
+  const game = page.locator('#game');
+  // Already on that level: this puzzle is the one.
+  if ((await game.getAttribute('data-level')) === String(level + 1)) return;
+  await page.evaluate((l) => {
+    (window as unknown as Hooks).__klaGame.scene.getScene('activity').svc.progress.setLevel('calm', 'jigsaw', 'jigsaw', l);
+    // The first puzzle's marks are still on the page: this one is cleared, so the wait below is for the new puzzle's pieces.
+    document.getElementById('game')!.setAttribute('data-jigsaw', 'reopening');
+    (window as unknown as Hooks).__klaOpenGame('calm', 'jigsaw');
+  }, level);
+  await expect(game).toHaveAttribute('data-jigsaw', /^(world|mine)$/, { timeout: waitFor(15_000) });
+  await expect(game).toHaveAttribute('data-level', String(level + 1));
 }
 
 /** What the jigsaw shows now, read from the game's own objects and Phaser's own hit test. */
