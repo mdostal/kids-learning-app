@@ -161,7 +161,7 @@ async function main() {
     console.log(`browser part: ${games.length} games, ${flag('--pages', 2)} pages at once...`);
     browser = await runBrowser({
       root: ROOT,
-      games: report.games.map((g) => ({ kind: g.game, levels: g.levels })),
+      games: report.games.map((g) => ({ kind: g.game, levels: g.levels, played: g.played })),
       exempt: checks.exemptLevels(exempt),
       port: Number(flag('--port', process.env.GUESS_PORT || 4396)),
       workers: Number(flag('--pages', 2)),
@@ -230,7 +230,14 @@ async function main() {
 
   const puzzles = report.games.flatMap((g) => g.rows.filter((r) => r.children['puzzle-8'] && !r.top).map((r) => `${g.game} L${r.level} ${r.children['puzzle-8'].upIn100}/${r.children['puzzle-5'].upIn100}`));
   if (puzzles.length) console.log(`\npuzzle children, of 100 who move up within 10 sittings (right on a piece 8 in 10 / half the time):\n  ${puzzles.join(', ')}`);
-  if (browser) console.log(`\nbrowser part: ${(browser.ms / 60000).toFixed(1)} minutes for ${browser.rows.length} games on ${browser.workers} pages`);
+  if (browser) {
+    console.log(`\nbrowser part: ${(browser.ms / 60000).toFixed(1)} minutes for ${browser.rows.length} games on ${browser.workers} pages`);
+    // Every early tap is accounted for: the ones at a level that asks nothing are counted, never dropped.
+    const taps = browser.rows.flatMap((r) => r.early.map((e) => ({ ...e, game: r.game })));
+    const n = (test) => taps.filter(test).length;
+    const through = (e) => e.verdict === 'let through';
+    console.log(`  early taps: ${taps.length}; held ${n((e) => e.verdict === 'held')}; let through where a question is asked ${n((e) => through(e) && e.asks)} (the game was seen to answer ${n((e) => through(e) && e.asks && e.seen.length)} of them); let through where nothing is asked ${n((e) => through(e) && !e.asks)}; nothing to tap ${n((e) => e.verdict === 'nothing to tap')}`);
+  }
 
   console.log(`\nknown failures: ${known.length} listed; ${failures.length} found in this run.`);
   for (const f of compared.fresh) console.log(`  NEW   ${f.game} ${f.level} ${f.check}: ${f.found ?? ''}  (${checks.CHECK_WORDS[f.check]})`);

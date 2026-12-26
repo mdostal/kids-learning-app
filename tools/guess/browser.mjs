@@ -11,9 +11,12 @@
  *                         counted from the opening would pass or fail by how long the guide talks.
  *   the child who taps    opens a game and taps the answer one second later, while the guide would
  *   early                 still be asking. At the first and the top level, with the sound on (check
- *                         `early-on`) and off (check `early-off`). It fails when the tap is taken:
- *                         it was not held by the listening wait (src/core/listen.ts) and the game
- *                         acted on it (the hint, the answer's place, the round or the end changed).
+ *                         `early-on`) and off (check `early-off`). It fails when the tap is let
+ *                         through at a level that asks something: the listening wait
+ *                         (src/core/listen.ts) did not hold it, so it reached the game, whose rules
+ *                         judge every tap on an answer. A game of strokes, a free game and a free
+ *                         level (tools/guess/exempt.json) judge no tap, so a tap let through there
+ *                         is counted, not failed.
  *
  * The game is opened by the hooks the tap and motion sweeps use (src/main.ts: __klaGames, __klaOpenGame),
  * the level is set in the child's own record, and the sound is turned on and off with the game's own
@@ -32,12 +35,19 @@ const GUIDE_MS = 30_000;
 export const EARLY_MS = 1000;
 const VIEW = { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true };
 /** Things on the game's bar: they leave the game, restart it or say it again, and are never an answer. */
-const BAR = /^(activity-|mode-|level-|listen-shield|help|say-again)/;
+const BAR = /^(activity-|game-|mode-|level-|listen-shield|help|say-again)/;
+/** How long after her tap the game is watched for what it shows, in ms. */
+const WATCH_MS = 1500;
+/**
+ * Games no sign in a world opens: they start from the home map itself (the season tree: HubScene).
+ * `__klaOpenGame` knows only the worlds' signs, so these are started the way the home map starts them.
+ */
+const HOME_GAMES = { 'season-tree': { worldId: 'hub', activityId: 'season-tree', kind: 'season-tree' } };
 
 /**
  * @param {object} o
  * @param {string} o.root        the repository
- * @param {{kind: string, levels: number}[]} o.games  the games to play, in order
+ * @param {{kind: string, levels: number, played: string}[]} o.games  the games to play, in order; `played` as in the rules report
  * @param {Map<string, string>} o.exempt  "game L1" to free or shown (tools/guess/exempt.json)
  * @param {number} o.port        port for the built-in server
  * @param {number} [o.workers]   pages working at once (default 2)
@@ -79,20 +89,29 @@ export async function runBrowser(o) {
     const first = await freshPage();
     const spots = new Map();
     for (const g of await first.page.evaluate(() => window.__klaGames())) if (!spots.has(g.kind)) spots.set(g.kind, g);
+    for (const [kind, spot] of Object.entries(HOME_GAMES)) if (!spots.has(kind)) spots.set(kind, { ...spot, home: true });
     const queue = [...o.games];
     let done = 0;
 
     /** Open a game at a level (0-based) with the sound on or off; true once the panel shows it. */
     const open = async (v, spot, level, sound) => {
       const ok = await v.page.evaluate(
-        ([w, a, k, l, on]) => {
-          const svc = window.__klaGame.registry.get('services');
+        ([w, a, k, l, on, home]) => {
+          const game = window.__klaGame;
+          const svc = game.registry.get('services');
           svc.sound.setMuted(!on);
           if (on) svc.sound.unlock();
           svc.progress.setLevel(w, a, k, l);
-          return window.__klaOpenGame(w, a);
+          if (!home) return window.__klaOpenGame(w, a);
+          // The same steps `__klaOpenGame` takes (src/main.ts), for a game the home map starts itself.
+          game.scene.stop('activity');
+          const hub = game.scene.getScene('hub');
+          hub.scene.launch('activity', { worldId: w, activityId: a, kind: k, from: 'hub', noCloud: true });
+          hub.scene.pause();
+          game.scene.bringToTop('ui');
+          return true;
         },
-        [spot.worldId, spot.activityId, spot.kind, level, sound],
+        [spot.worldId, spot.activityId, spot.kind, level, sound, spot.home === true],
       );
       if (!ok) return false;
       return (await v.h.waitData('activity', (x) => x === `${spot.kind}:play`, 20_000)) !== null;
@@ -136,7 +155,11 @@ export async function runBrowser(o) {
       return at ? { x: at.x, y: at.y, what: t.name || t.texture || 'a thing in the game' } : null;
     };
 
-    /** The child who taps early. */
+    /**
+     * The child who taps early. Her tap is `held` (the listening wait kept it) or `let through` (it reached
+     * the game). What the game then showed is kept as `seen` for the reader; it does not decide the line,
+     * because it comes and goes with the deal (the same tap moved the answer's mark in one run and not the next).
+     */
     const early = async (v, spot, level, sound) => {
       if (!(await open(v, spot, level, sound))) return { error: 'the game did not open' };
       const opened = Date.now();
@@ -145,12 +168,20 @@ export async function runBrowser(o) {
       await sleep(Math.max(0, EARLY_MS - (Date.now() - opened)));
       const before = await marks(v);
       await v.h.tapPage(at.x, at.y);
-      await sleep(700);
-      const after = await marks(v);
-      const changed = ['hint', 'target', 'round', 'activity'].filter((k) => before[k] !== after[k]);
-      const held = after.held > before.held;
-      return { tapped: at.what, afterMs: Date.now() - opened - 700, listen: before.listen, held, changed, verdict: held ? 'held' : changed.length ? 'judged' : 'taken' };
+      const tapped = Date.now();
+      const seen = [];
+      let held = false;
+      while (Date.now() - tapped < WATCH_MS && !held && !seen.length) {
+        await sleep(120);
+        const now = await marks(v);
+        held = now.held > before.held;
+        for (const k of ['hint', 'target', 'round', 'activity']) if (now[k] !== before[k]) seen.push(k);
+      }
+      return { tapped: at.what, afterMs: tapped - opened, listen: before.listen, held, seen, verdict: held ? 'held' : 'let through' };
     };
+
+    /** Does this level ask anything? A game of strokes, a free game and a free level judge no tap. */
+    const asks = (game, level) => game.played === 'rules' && o.exempt.get(`${game.kind} L${level + 1}`) !== 'free';
 
     const play = async (v, game) => {
       const spot = spots.get(game.kind);
@@ -161,7 +192,7 @@ export async function runBrowser(o) {
         if (o.exempt.get(`${game.kind} L1`) === 'shown') row.wait = { skipped: 'shown from the start' };
         else row.wait = await waits(v, spot);
         for (const level of game.levels > 1 ? [0, game.levels - 1] : [0])
-          for (const sound of [true, false]) row.early.push({ level: level + 1, sound: sound ? 'on' : 'off', ...(await early(v, spot, level, sound)) });
+          for (const sound of [true, false]) row.early.push({ level: level + 1, sound: sound ? 'on' : 'off', asks: asks(game, level), ...(await early(v, spot, level, sound)) });
       }
       row.ms = Date.now() - began;
       return row;
@@ -189,7 +220,9 @@ export async function runBrowser(o) {
     const errors = [r.error, r.wait?.error, ...r.early.map((e) => e.error)].filter(Boolean);
     if (errors.length) problems.push(`${r.game}: ${[...new Set(errors)].join('; ')}`);
     if (r.wait?.ring) failures.push({ game: r.game, level: 'L1', check: 'wait', found: `a ring at ${r.wait.ring.at}, ${(r.wait.ring.afterMs / 1000).toFixed(0)} s after the guide finished` });
-    for (const e of r.early) if (e.verdict === 'judged') failures.push({ game: r.game, level: `L${e.level}`, check: `early-${e.sound}`, found: `tapped ${e.tapped}, taps ${e.listen === 'hold' ? 'held' : 'open'}; changed: ${e.changed.join(', ')}` });
+    for (const e of r.early)
+      if (e.asks && e.verdict === 'let through')
+        failures.push({ game: r.game, level: `L${e.level}`, check: `early-${e.sound}`, found: `tapped ${e.tapped}; let through${e.seen.length ? ', and the game answered (' + e.seen.join(', ') + ' changed)' : ', nothing seen to change'}` });
   }
   return { rows, failures, problems, ms: Date.now() - started, workers };
 }
