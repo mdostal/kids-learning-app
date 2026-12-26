@@ -16,6 +16,7 @@ import {
   tracks,
   TrainRide,
   type RideEvent,
+  type RideState,
   type Standing,
 } from '../../src/core/lantern/trainRide';
 
@@ -61,6 +62,9 @@ function neighbourOn(b: Board, at: number, d: Dir): number {
   const y = Math.floor(at / b.cols) + (d === 's' ? 1 : d === 'n' ? -1 : 0);
   return y * b.cols + x;
 }
+
+/** The state of a ride, read fresh (a step may have changed it since the last look). */
+const stateOf = (ride: TrainRide): RideState => ride.state;
 
 const kinds = (events: RideEvent[]) => events.map((e) => e.kind);
 const of = (events: RideEvent[], kind: RideEvent['kind']) => events.filter((e) => e.kind === kind);
@@ -262,20 +266,24 @@ describe('AC2 where the engine stands, with its wagon (R9)', () => {
   it('on a track with switches: the wagon on the loose end farthest along the rails, a tie going to reading order', () => {
     // From (5, 2) the ends (0, 2) and (2, 0) are both five squares away; (2, 0) comes first.
     const b = junction(0);
-    expect(standsAt(b, home, sq(5, 2))).toEqual({ at: sq(2, 1), heading: 's', wagon: sq(2, 0) });
-    expect(standsAt(b, home, sq(2, 0))).toEqual({ at: sq(4, 2), heading: 'w', wagon: sq(5, 2) });
+    expect(standsAt(b, undefined, sq(5, 2))).toEqual({ at: sq(2, 1), heading: 's', wagon: sq(2, 0) });
+    expect(standsAt(b, undefined, sq(2, 0))).toEqual({ at: sq(4, 2), heading: 'w', wagon: sq(5, 2) });
+    // An engine on the home mark is on this track already (the trunk begins there): it only sets itself down.
+    expect(standsAt(b, home, sq(5, 2))).toEqual({ at: sq(1, 2), heading: 'e', wagon: sq(0, 2) });
   });
 
   it('on a track with switches and no loose end: the wagon on the square farthest along the rails', () => {
     // A balloon whose trunk ends in a lesson bumper has no loose end at all.
     const b = balloon();
     put(b, 0, 2, 'buffer', 2);
-    expect(standsAt(b, home, sq(3, 1))).toEqual({ at: sq(1, 2), heading: 'e', wagon: sq(0, 2) });
+    expect(standsAt(b, undefined, sq(3, 1))).toEqual({ at: sq(1, 2), heading: 'e', wagon: sq(0, 2) });
+    expect(standsAt(b, undefined, sq(0, 2))).toEqual({ at: sq(4, 2), heading: 'w', wagon: sq(4, 1) });
   });
 
   it('a flip of a switch does not move the standing engine (R8)', () => {
     const b = junction(0);
-    const engine = standsAt(b, home, sq(5, 2));
+    const engine = standsAt(b, undefined, sq(5, 2));
+    expect(engine.at).toBe(sq(2, 1));
     b.tiles[sq(2, 2)]!.to = 1;
     expect(standsAt(b, engine, sq(2, 2))).toEqual(engine);
     b.tiles[sq(2, 2)]!.to = 0;
@@ -527,7 +535,7 @@ describe('AC5 on a loop: laps until stop, then stops at the middle of the next s
     expect(ride.state).toBe('stopped');
     expect(ride.pose).toEqual({ at: sq(2, 0), from: 'w', heading: 'e', part: 0.5 });
     expect(ride.advance(5)).toEqual([]);
-    expect(ride.standing).toEqual({ at: sq(2, 0), heading: 'e' });
+    expect(ride.standing).toEqual({ at: sq(2, 0), heading: 'e', wagon: sq(1, 0) });
   });
 
   it('stop() on a line stops it the same way, with no knock', () => {
@@ -693,10 +701,10 @@ describe('R8 a ride is a walk along the rails', () => {
     const events = ride.advance(40);
     expect(of(events, 'knock')).toEqual([{ kind: 'knock', at: sq(5, 0), along: 3, heading: 'n' }]);
     expect(of(events, 'lap').map((e) => [e.at, e.along])).toEqual([
-      [sq(4, 1), 13],
-      [sq(4, 1), 21],
-      [sq(4, 1), 29],
-      [sq(4, 1), 37],
+      [sq(5, 1), 12],
+      [sq(5, 1), 20],
+      [sq(5, 1), 28],
+      [sq(5, 1), 36],
     ]);
     expect(ride.state).toBe('running');
   });
@@ -1124,7 +1132,7 @@ describe('AC11 300 random tables', () => {
             const events = drive(b, ride, rng, why, () => ride.along > 4 * n + 2);
             expect(events.every((e) => track.squares.includes(e.at)), why).toBe(true);
             const laps = of(events, 'lap').length;
-            if (ride.state === 'parked') {
+            if (stateOf(ride) === 'parked') {
               parked++;
               // A ride that parks has run no more than four times the track's squares plus two.
               expect(ride.along, why).toBeLessThanOrEqual(4 * n + 2);
@@ -1135,7 +1143,7 @@ describe('AC11 300 random tables', () => {
             } else {
               lapping++;
               // It was still running after that far, so it has lapped; and stop() ends it at a middle.
-              expect(ride.state, why).toBe('running');
+              expect(stateOf(ride), why).toBe('running');
               expect(laps, why).toBeGreaterThan(0);
               if (track.loop) {
                 rings++;
@@ -1144,7 +1152,7 @@ describe('AC11 300 random tables', () => {
               }
               ride.stop();
               const last = drive(b, ride, rng, why, () => false);
-              expect(ride.state, why).toBe('stopped');
+              expect(stateOf(ride), why).toBe('stopped');
               expect(last.at(-1)?.kind, why).toBe('stopped');
               expect(ride.pose.part, why).toBe(0.5);
             }

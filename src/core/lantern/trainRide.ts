@@ -1,12 +1,13 @@
 /**
- * The rules of the train on the train table (story tt-04, design 3.4), with no screen: which
- * track is hers, where the engine stands, and the ride as a machine that is stepped forward and
- * says what happened. Nothing here draws, sounds, or keeps time by itself: the screen steps the
- * ride and acts on the events it gets back. Nothing here starts a ride by itself either.
+ * The rules of the train on the train table (story tt-04, design 3.4 and the rulings in section
+ * 11), with no screen: which track is hers, where the train stands, and the ride as a machine that
+ * is stepped forward and says what happened. Nothing here draws, sounds, or keeps time by itself:
+ * the screen steps the ride and acts on the events it gets back. Nothing here starts a ride by
+ * itself either.
  *
- * Words used below. A "way" of a piece is an end the train can use: every end of a plain piece,
- * and for a switch its trunk and the branch it is set to. Two squares are "linked" when a way of
- * each faces the other. A "track" is a run of linked squares: a line (two ends) or a loop.
+ * A switch is passed as today's game passes it (exits() in train.ts): a train that comes in by
+ * the trunk leaves by the branch the switch is set to; a train that comes in by either branch
+ * leaves by the trunk.
  */
 import { dirs, edges, exits, isTrack, joined, neighbour, type Board, type Dir, type Tile } from './train';
 
@@ -14,139 +15,176 @@ const opposite: Record<Dir, Dir> = { n: 's', e: 'w', s: 'n', w: 'e' };
 
 // Tracks ---------------------------------------------------------------------
 
-/** The ends of a piece the train can use: a switch gives its trunk and the branch it is set to. */
-function ways(tile: Tile): Dir[] {
-  const e = edges(tile);
-  return tile.kind === 'switch' ? [e[0], e[1 + (tile.to ?? 0)]] : e;
-}
-
-/** True when the piece at `at` has a way on side `d` and the piece there has a way facing it. */
-function linked(table: Board, at: number, d: Dir): boolean {
-  const tile = table.tiles[at];
-  if (!tile || !ways(tile).includes(d)) return false;
-  const next = neighbour(table, at, d);
-  const other = next === undefined ? null : table.tiles[next];
-  return !!other && ways(other).includes(opposite[d]);
-}
-
 /** The side of square `a` that square `b` lies on, when they share an edge. */
 function towards(table: Board, a: number, b: number): Dir | undefined {
   return dirs.find((d) => neighbour(table, a, d) === b);
 }
 
-/** One joined run of track. */
+/** The squares joined to `at`, in the order of its piece's ends. */
+function nextTo(table: Board, at: number): number[] {
+  const tile = table.tiles[at];
+  if (!tile) return [];
+  return edges(tile)
+    .filter((d) => joined(table, at, d))
+    .map((d) => neighbour(table, at, d)!);
+}
+
+/** One track: every square of track that is joined together. */
 export interface Track {
   /**
-   * Its squares in order along the rail. A line starts at its end that comes first in reading
-   * order; a loop starts at its first square in reading order.
+   * Its squares. A track with no switch is listed along the rail: a line from its end that comes
+   * first in reading order, a ring from its first square in reading order. A track with a switch
+   * in it is listed in reading order.
    */
   squares: number[];
-  /** How many squares long it is. A piece that joins nothing is a track of one. */
+  /** How many squares it has. A piece that joins nothing is a track of one. */
   length: number;
-  /** It comes back to where it began. */
+  /** A plain ring: every square has two joined neighbours and none is a switch. */
   loop: boolean;
 }
 
 /**
- * Every joined run of track on the table, in reading order of each run's first square. A run is
- * counted through a switch the way the switch is set: the branch it is not set to is a run of its
- * own. A cottage is not track.
+ * Every track on the table, in reading order of each track's first square. A track is everything
+ * joined together, through all three legs of a switch, however the switch is set: so a flip never
+ * changes which track a square is on. A cottage is not track.
  */
 export function tracks(table: Board): Track[] {
   const out: Track[] = [];
   const taken = new Set<number>();
   table.tiles.forEach((tile, first) => {
     if (!tile || !isTrack(tile.kind) || taken.has(first)) return;
-    const links = (at: number) => ways(table.tiles[at]!).filter((d) => linked(table, at, d));
-    // Walk away from `first` along one link, to the end of the line or back round to `first`.
-    const walk = (d: Dir | undefined) => {
-      const run: number[] = [];
-      let at = first;
-      for (let leave = d; leave; ) {
-        const from = opposite[leave];
-        at = neighbour(table, at, leave)!;
-        if (at === first) return { run, round: true };
-        run.push(at);
-        leave = links(at).find((x) => x !== from);
+    const found = [first];
+    taken.add(first);
+    for (let i = 0; i < found.length; i++) {
+      for (const next of nextTo(table, found[i])) {
+        if (taken.has(next)) continue;
+        taken.add(next);
+        found.push(next);
       }
-      return { run, round: false };
-    };
-    const [a, b] = links(first);
-    const ahead = walk(a);
-    const loop = ahead.round;
-    let squares = [first, ...ahead.run];
-    if (!loop) {
-      squares = [...walk(b).run.reverse(), ...squares];
-      if (squares[0] > squares[squares.length - 1]) squares.reverse();
     }
-    for (const at of squares) taken.add(at);
+    const plain = found.every((at) => table.tiles[at]!.kind !== 'switch');
+    const loop = plain && found.every((at) => nextTo(table, at).length === 2);
+    let squares = found.sort((a, b) => a - b);
+    if (plain) {
+      // No switch: a line or a ring. Walk it from the first end (a ring: from its first square).
+      const start = squares.find((at) => nextTo(table, at).length < 2) ?? first;
+      squares = [start];
+      for (let at = start, before = -1; ; ) {
+        const next = nextTo(table, at).find((x) => x !== before && x !== start);
+        if (next === undefined) break;
+        squares.push(next);
+        before = at;
+        at = next;
+      }
+    }
     out.push({ squares, length: squares.length, loop });
   });
   return out;
 }
 
-/** Her track: the run that holds the square she changed last. Undefined when that square holds no track. */
+/** Her track: the one that holds the square she changed last. Undefined when that square holds no track. */
 export function herTrack(table: Board, lastChanged: number | undefined): Track | undefined {
   if (lastChanged === undefined) return undefined;
   return tracks(table).find((t) => t.squares.includes(lastChanged));
 }
 
-// Where the engine stands ----------------------------------------------------
+// Where the train stands -----------------------------------------------------
 
-/** The home mark: the round mark printed on the mat at column 1, row 3. Track can be laid on it. */
+/**
+ * The home mark: the round mark printed on the free table's mat at column 1, row 3. Track can be
+ * laid on it. It is for the free table only: a lesson sets its own engine down, by handing a
+ * Standing to TrainRide.
+ */
 export function homeMark(table: Board): number {
   return Math.min(2, table.rows - 1) * table.cols;
 }
 
-/** A standing engine: its square and the side of the square it faces. */
+/** A standing train: the engine's square, the side of it the engine faces, and the wagon's square behind it. */
 export interface Standing {
   at: number;
   heading: Dir;
+  /** Undefined on the home mark, where the engine stands alone. */
+  wagon: number | undefined;
 }
 
-/** The way an engine on `at` faces: the way it was facing if the track goes on there, else a way the track does go on. */
-function facing(table: Board, at: number, heading: Dir): Dir {
-  if (linked(table, at, heading)) return heading;
-  const tile = table.tiles[at];
-  return (tile ? ways(tile).find((d) => linked(table, at, d)) : undefined) ?? heading;
+/** True when a standing train sits on the rails: the engine on a piece with an end the way it faces, the wagon joined on behind. */
+function seated(table: Board, s: Standing): boolean {
+  const tile = table.tiles[s.at];
+  if (!tile || !edges(tile).includes(s.heading) || s.wagon === undefined) return false;
+  const behind = towards(table, s.at, s.wagon);
+  return behind !== undefined && behind !== s.heading && joined(table, s.at, behind);
 }
 
-/** Set the engine down on the square `k` along a track, facing along it. */
-function setDown(table: Board, track: Track, k: number): Standing {
-  const { squares, loop } = track;
-  const n = squares.length;
-  const next = loop ? squares[(k + 1) % n] : squares[k === n - 1 ? k - 1 : k + 1];
-  return { at: squares[k], heading: towards(table, squares[k], next) ?? 'e' };
+/** How many squares along the rails each square of a track is from `from`. */
+function distances(table: Board, from: number): Map<number, number> {
+  const far = new Map([[from, 0]]);
+  const queue = [from];
+  for (let i = 0; i < queue.length; i++) {
+    for (const next of nextTo(table, queue[i])) {
+      if (far.has(next)) continue;
+      far.set(next, far.get(queue[i])! + 1);
+      queue.push(next);
+    }
+  }
+  return far;
 }
 
 /**
- * Where the engine stands, after anything on the table has changed.
+ * Set the train down on a track. On a plain ring: the engine on the square half way round from
+ * `ref` (`far`), or on `ref` itself, or on the ring's first square when there is no `ref`; the
+ * wagon on the square behind. On any other track an end is chosen: of the squares with a loose
+ * end (or of all its squares, if it has none), the one farthest from `ref` along the rails
+ * (`far`), or nearest to it, or the first in reading order when there is no `ref`; a tie goes to
+ * reading order. The wagon stands on that end and the engine on the next square, facing away.
+ */
+function seat(table: Board, track: Track, ref: number | undefined, far: boolean): Standing {
+  const { squares } = track;
+  const n = squares.length;
+  if (track.loop) {
+    const i = ref === undefined ? -1 : squares.indexOf(ref);
+    const k = i < 0 ? 0 : far ? (i + Math.floor(n / 2)) % n : i;
+    return { at: squares[k], heading: towards(table, squares[k], squares[(k + 1) % n]) ?? 'e', wagon: squares[(k + n - 1) % n] };
+  }
+  const inOrder = squares.slice().sort((a, b) => a - b);
+  const loose = inOrder.filter((at) => edges(table.tiles[at]!).some((d) => !joined(table, at, d)));
+  const ends = loose.length ? loose : inOrder;
+  let end = ends[0];
+  if (ref !== undefined) {
+    const from = distances(table, ref);
+    const reach = (at: number) => from.get(at) ?? 0;
+    for (const at of ends) if (far ? reach(at) > reach(end) : reach(at) < reach(end)) end = at;
+  }
+  const side = edges(table.tiles[end]!).find((d) => joined(table, end, d))!;
+  const at = neighbour(table, end, side)!;
+  return { at, heading: exits(table.tiles[at]!, opposite[side]) ?? side, wagon: end };
+}
+
+/**
+ * Where the train stands, after anything on the table has changed.
  *
- * - No track is two squares long: on the home mark.
- * - Her track (the run that holds `lastChanged`) is two squares long and the engine is not on it:
- *   on her track's end farther from the square she changed, counted along the track (a tie goes
- *   to the end first in reading order); on a loop, the square half way round from it.
+ * - No track is two squares long: the engine alone on the home mark.
+ * - Her track (the one that holds `lastChanged`) is two squares long and the train is not on it:
+ *   the wagon on her track's end farthest from the square she changed, the engine on the next
+ *   square facing away from that end (see seat()). A two-square track holds exactly the train.
  * - It stays where it is while she builds on the track it is on, and while the track she is
- *   building is still one square long.
- * - With no engine given (a saved table opens), or when its own track has gone from under it: on
- *   the longest track, a tie going to reading order, on that track's first square.
+ *   building is still one square long. If the rails have gone from under the wagon or the engine
+ *   no longer sits on its piece, it is set down again at the end of its track nearest to it.
+ * - With no engine given (a saved table opens), or when its own track has gone: on the longest
+ *   track, a tie going to reading order, at that track's first end.
  *
- * It faces along the track. Call it again with what it returned after each change she makes.
+ * Call it again with what it returned after each change she makes, and with ride.standing when a
+ * ride is over.
  */
 export function standsAt(table: Board, engine?: Standing, lastChanged?: number): Standing {
   const long = tracks(table).filter((t) => t.length >= 2);
   const holds = (at: number | undefined) => (at === undefined ? undefined : long.find((t) => t.squares.includes(at)));
   const hers = holds(lastChanged);
   const own = holds(engine?.at);
-  if (engine && own && (!hers || hers === own)) return { at: engine.at, heading: facing(table, engine.at, engine.heading) };
-  if (hers) {
-    const n = hers.length;
-    const i = hers.squares.indexOf(lastChanged!);
-    return setDown(table, hers, hers.loop ? (i + Math.floor(n / 2)) % n : i >= n - 1 - i ? 0 : n - 1);
-  }
+  if (engine && own && (!hers || hers === own)) return seated(table, engine) ? { ...engine } : seat(table, own, engine.at, false);
+  if (hers) return seat(table, hers, lastChanged, true);
   // The longest; the list is in reading order, so the first of the longest wins a tie.
   const longest = long.reduce<Track | undefined>((best, t) => (!best || t.length > best.length ? t : best), undefined);
-  return longest ? setDown(table, longest, 0) : { at: homeMark(table), heading: 'e' };
+  return longest ? seat(table, longest, undefined, false) : { at: homeMark(table), heading: 'e', wagon: undefined };
 }
 
 // Friends --------------------------------------------------------------------
@@ -176,6 +214,17 @@ export function distanceFor(ms: number): number {
 /** How long the train stands at a cottage: 1.5 seconds of the ride's clock. */
 export const COTTAGE_STOP = distanceFor(1500);
 
+/** One half square of the path the engine has run: the square, and the sides it came in and went out by. */
+interface Leg {
+  at: number;
+  from: Dir | undefined;
+  heading: Dir;
+  /** From the middle to the edge; false for the edge to the middle. */
+  outward: boolean;
+}
+
+/** How much path is kept for the trail: twenty squares. */
+const TRAIL_LEGS = 40;
 /** The most one step may move the clock, so a wild number cannot hang the page on a loop. */
 const MAX_STEP = 4096;
 /** Steps that add up to a hair short of a square's edge or middle still reach it. */
@@ -225,7 +274,10 @@ export interface Pose {
   at: number;
   /** The side it came in by. Undefined when it began here on a piece with one end. */
   from: Dir | undefined;
-  /** The side it is going out by. */
+  /**
+   * The side it is going out by. In the first half of a square (part under 0.5) this is the way
+   * the table shows now; it is settled only at the middle, where a switch may still be flipped.
+   */
   heading: Dir;
   /** How far through the square: 0 at the edge it came in by, 0.5 at the middle, 1 at the edge it goes out by. */
   part: number;
@@ -243,10 +295,14 @@ export interface CalmStop {
 /**
  * One ride of the train, from GO until it parks or is stopped. It holds the table itself, not a
  * copy, and reads it at every middle and every edge: a piece laid ahead joins in, a piece lifted
- * ahead makes a loose end, a switch flipped ahead changes the way.
+ * ahead makes a loose end, a switch flipped ahead changes the way (until the engine reaches the
+ * middle of the switch from its trunk side).
  *
- * On a line it runs to the end ahead, knocks, runs back to the other end, knocks and parks: the
- * second end it reaches ends the ride, however the table changes. On a loop it laps until stop().
+ * A ride is a walk along the rails. At a loose end it knocks and turns back; at its second knock
+ * it parks. Whenever it comes back to a square, going the same way, that it has passed since its
+ * last knock (or since it began), that is a lap: a lap gives it its two knocks back, so a ride
+ * that meets no loose end laps until stop(). On a line that is there and back; on a ring, round
+ * and round; a ring with a spur may lap for ever after one knock at the spur's end.
  *
  * It is named TrainRide because train.ts already has a Ride (a list of squares).
  */
@@ -264,21 +320,38 @@ export class TrainRide {
   private then: 'go' | 'turn' | 'park' = 'go';
   /** Half squares run. */
   private halves = 0;
-  /** Ends of the line reached so far. */
+  /** Ends of the line reached since the ride began or since its last lap. */
   private ends = 0;
   private stopping = false;
   /** Square and heading at each middle passed in this lap. */
   private seen = new Set<string>();
   /** Calm's look ahead: cottages do not hold it up. */
   private quick = false;
+  /** Not yet stepped: the engine stands at the middle of the square it began on. */
+  private fresh = true;
+  /** The half squares run so far, oldest first, for the trail. Only the last TRAIL_LEGS are kept. */
+  private legs: Leg[] = [];
 
-  /** Begin a ride from where the engine stands. If no track goes on from there, it is parked at once. */
+  /**
+   * Begin a ride from where the train stands. An engine that faces a loose end with track behind
+   * it (the two-square train) knocks and turns on its first step. If no track goes on either way,
+   * the ride is parked at once.
+   */
   constructor(private readonly table: Board, start: Standing) {
     this.sq = start.at;
-    this.to = facing(table, start.at, start.heading);
+    this.to = start.heading;
     const tile = table.tiles[start.at];
-    this.from = tile ? ways(tile).find((d) => d !== this.to) : undefined;
-    if (!linked(table, this.sq, this.to)) this.state = 'parked';
+    const ends = tile && isTrack(tile.kind) ? edges(tile) : [];
+    const behind = start.wagon === undefined ? undefined : towards(table, start.at, start.wagon);
+    this.from = behind ?? (tile ? exits(tile, start.heading) : undefined);
+    const back = this.from !== undefined && joined(table, this.sq, this.from);
+    if (!ends.includes(this.to) || (!joined(table, this.sq, this.to) && !back)) this.state = 'parked';
+    // The wagon's square is the path run before the ride began, so the trail is known at once.
+    if (behind !== undefined && back) {
+      const wagon = table.tiles[start.wagon!]!;
+      const toEngine = opposite[behind];
+      this.legs.push({ at: start.wagon!, from: exits(wagon, toEngine), heading: toEngine, outward: true }, { at: this.sq, from: behind, heading: this.to, outward: false });
+    }
     this.mark();
   }
 
@@ -307,9 +380,36 @@ export class TrainRide {
     return { at: this.sq, from: this.from, heading: this.to, part };
   }
 
-  /** The engine as it stands when the ride is over, to hand to standsAt() and to the next go(). */
+  /**
+   * The train as it stands, to hand to standsAt() and to the next go(). A ride that parked did so
+   * on an end square, facing the loose end, with its wagon behind: it then stands by the standing
+   * rule at that end, the wagon on the end and the engine on the next square, so the two have
+   * swapped places.
+   */
   get standing(): Standing {
-    return { at: this.sq, heading: this.to };
+    if (this.state === 'parked') {
+      const track = tracks(this.table).find((t) => t.length >= 2 && t.squares.includes(this.sq));
+      if (track) return seat(this.table, track, this.sq, false);
+    }
+    return { at: this.sq, heading: this.to, wagon: this.trail(1)?.at };
+  }
+
+  /**
+   * Where the point `behind` squares back along the path the engine has run is: the wagon is
+   * drawn at trail(1). Undefined when the path is not that long yet (a ride begun with a wagon
+   * has one square of path from the start), or for more than twenty squares back. At a turn-back
+   * the path folds on itself, so the wagon runs on to the end while the engine comes back.
+   */
+  trail(behind: number): Pose | undefined {
+    if (!(behind >= 0)) return undefined;
+    const here = this.resting ? 0 : this.done;
+    if (behind <= here) return { at: this.sq, from: this.from, heading: this.to, part: (this.outward ? 0.5 : 0) + here - behind };
+    // Back through whole half squares: the k-th from the newest holds the point.
+    const back = behind - here;
+    const k = Math.ceil(back / 0.5 - HAIR);
+    const leg = this.legs[this.legs.length - k];
+    if (!leg) return undefined;
+    return { at: leg.at, from: leg.from, heading: leg.heading, part: (leg.outward ? 0.5 : 0) + Math.max(0, 0.5 * k - back) };
   }
 
   /**
@@ -327,6 +427,7 @@ export class TrainRide {
       return out;
     }
     let left = Number.isFinite(distance) && distance > 0 ? Math.min(distance, MAX_STEP) : 0;
+    if (this.fresh && left > 0) this.begin(out);
     while (this.state === 'running') {
       const need = (this.resting ? COTTAGE_STOP : 0.5) - this.done;
       if (left < need - HAIR) {
@@ -355,16 +456,8 @@ export class TrainRide {
     const list: CalmStop[] = [];
     if (this.state !== 'running') return list;
     // A copy of this ride that cottages do not hold up, run ahead on the table as it lies.
-    const probe = new TrainRide(this.table, this.standing);
-    probe.state = this.state;
-    probe.from = this.from;
-    probe.to = this.to;
-    probe.outward = this.outward;
-    probe.resting = this.resting;
-    probe.then = this.then;
-    probe.ends = this.ends;
-    probe.seen = new Set(this.seen);
-    probe.quick = true;
+    const probe = this.copy();
+    if (probe.fresh) probe.begin([]);
     // A line parks within twice its length; a loop laps within its length. Two legs to a square.
     for (let n = 4 * this.table.tiles.length + 8; n > 0 && probe.state === 'running'; n--) {
       const arriving = !probe.outward && !probe.resting;
@@ -382,6 +475,32 @@ export class TrainRide {
       if (why === 'lap') break;
     }
     return list;
+  }
+
+  /** A copy of this ride that cottages do not hold up, to run ahead on the table as it lies. It keeps no trail. */
+  private copy(): TrainRide {
+    const probe = new TrainRide(this.table, { at: this.sq, heading: this.to, wagon: undefined });
+    probe.state = this.state;
+    probe.from = this.from;
+    probe.outward = this.outward;
+    probe.resting = this.resting;
+    probe.then = this.then;
+    probe.halves = this.halves;
+    probe.ends = this.ends;
+    probe.seen = new Set(this.seen);
+    probe.fresh = this.fresh;
+    probe.quick = true;
+    return probe;
+  }
+
+  /** The first step of a ride. An engine that faces a loose end knocks and turns back. */
+  private begin(out: RideEvent[]): void {
+    this.fresh = false;
+    if (joined(this.table, this.sq, this.to)) return;
+    this.ends++;
+    this.emit(out, 'knock');
+    this.then = 'turn';
+    this.afterStop(out);
   }
 
   private emit(out: RideEvent[], kind: RideEventKind, heading = this.to, cottages?: number[]): void {
@@ -418,9 +537,9 @@ export class TrainRide {
   private wayOn(tile: Tile, from: Dir | undefined): Dir | undefined {
     const on = from && exits(tile, from);
     if (on) return on;
-    // The piece was turned under the engine, or has one end: any other way, a linked one first.
-    const others = ways(tile).filter((d) => d !== from);
-    return others.find((d) => linked(this.table, this.sq, d)) ?? others[0];
+    // The piece was turned under the engine, or has one end: any other end, a joined one first.
+    const others = edges(tile).filter((d) => d !== from);
+    return others.find((d) => joined(this.table, this.sq, d)) ?? others[0];
   }
 
   /** The cottages on squares that share an edge with the engine's square. */
@@ -441,6 +560,8 @@ export class TrainRide {
       return;
     }
     this.halves++;
+    this.legs.push({ at: this.sq, from: this.from, heading: this.to, outward: this.outward });
+    if (this.legs.length > TRAIL_LEGS) this.legs.shift();
     if (this.outward) this.cross(out);
     else this.arrive(out);
   }
@@ -482,12 +603,17 @@ export class TrainRide {
     const cameBy = this.from;
     const on = this.wayOn(tile, cameBy);
     const cottages = this.cottagesBeside();
-    if (on && linked(this.table, this.sq, on)) {
-      // The track goes on.
+    if (on && joined(this.table, this.sq, on)) {
+      // The track goes on. The half square just run left by this way, whatever the table showed on the way in.
       this.to = on;
       this.outward = true;
+      this.legs[this.legs.length - 1].heading = on;
       if (cameBy && on !== opposite[cameBy]) this.emit(out, 'bend');
-      if (this.mark()) this.emit(out, 'lap');
+      if (this.mark()) {
+        // Back where it has been, going the same way: a lap, and its two knocks are its own again.
+        this.ends = 0;
+        this.emit(out, 'lap');
+      }
       this.then = 'go';
     } else {
       // An end of the line. A loose end knocks; a stop with one end does not.
