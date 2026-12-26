@@ -66,7 +66,7 @@ interface Seen {
   /** The share of each quarter of the board (top left, top right, bottom left, bottom right) that is not plain cream. */
   board: number[];
   glow: { type: string; x: number; y: number } | null;
-  big: { x: number; y: number; width: number; key: string } | null;
+  big: { x: number; y: number; width: number; key: string; alpha: number } | null;
   thumb: { key: string; width: number } | null;
 }
 
@@ -162,7 +162,7 @@ const see = (page: Page): Promise<Seen> =>
       pieces,
       board,
       glow: glow ? { type: glow.type, x: glow.x, y: glow.y } : null,
-      big: big ? { x: big.x, y: big.y, width: big.list![1].displayWidth, key: big.list![1].texture!.key } : null,
+      big: big ? { x: big.x, y: big.y, width: big.list![1].displayWidth, key: big.list![1].texture!.key, alpha: big.alpha } : null,
       thumb: thumb ? { key: thumb.texture!.key, width: thumb.displayWidth } : null,
     };
   }, CREAM);
@@ -303,7 +303,7 @@ test.describe('the jigsaw is a true jigsaw', () => {
     await expect(game).toHaveAttribute('data-jigsaw-peek', 'open');
     const up = await see(page);
     // The whole picture, the size of the board, over the board.
-    expect(up.big).toEqual({ x: JIGSAW_BOARD.x + JIGSAW_BOARD.size / 2, y: JIGSAW_BOARD.y + JIGSAW_BOARD.size / 2, width: JIGSAW_BOARD.size, key: before.thumb!.key });
+    expect(up.big).toEqual({ x: JIGSAW_BOARD.x + JIGSAW_BOARD.size / 2, y: JIGSAW_BOARD.y + JIGSAW_BOARD.size / 2, width: JIGSAW_BOARD.size, key: before.thumb!.key, alpha: 1 });
     expect((await mirrorOf(page, 'See the finished picture'))?.pressed).toBe('true');
 
     // The next tap anywhere puts it away and does nothing else: here it lands on a loose piece, which is not picked up.
@@ -387,6 +387,36 @@ test.describe('the jigsaw is a true jigsaw', () => {
     for (const share of seen.board) expect(share).toBeGreaterThan(0.4);
     expect(seen.thumb?.key).toMatch(/^jigsaw-\d+$/);
     await playToEnd(page, 'jigsaw', 60);
+    expect(thrown.get(page)).toEqual([]);
+  });
+
+  test('with Calm on nothing glides or bounces: the finished picture is up at once and a piece is put in its place', async ({ page }) => {
+    // Calm, saved the way the grown-ups' page saves it, before the game starts.
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], calm: true }] }));
+    });
+    await start(page);
+    await expect(page.locator('html')).toHaveAttribute('data-calm', '1');
+    await openAt(page, 0);
+    const game = page.locator('#game');
+    // What moves in the game from here on: nothing may be on its way anywhere.
+    const moving = (): Promise<number> =>
+      page.evaluate(() => {
+        const scene = (window as unknown as { __klaGame: { scene: { getScene(k: string): { tweens: { getTweens(): { isPlaying(): boolean; targets: { name?: string }[] }[] } } } } }).__klaGame.scene.getScene('activity');
+        return scene.tweens.getTweens().filter((t) => t.isPlaying() && t.targets.some((o) => /^jigsaw-/.test(o.name ?? ''))).length;
+      });
+    await tapDesign(page, JIGSAW_PEEK.x, JIGSAW_PEEK.y);
+    await expect(game).toHaveAttribute('data-jigsaw-peek', 'open');
+    expect((await see(page)).big?.alpha).toBe(1);
+    expect(await moving()).toBe(0);
+    await tapDesign(page, 900, 500);
+    await expect(game).toHaveAttribute('data-jigsaw-peek', 'closed');
+    const piece = (await see(page)).pieces[0];
+    await tapDesign(page, piece.x, piece.y);
+    await tapDesign(page, home(2, 0).x, home(2, 0).y);
+    await expect(game).toHaveAttribute('data-placed', '1');
+    expect(await moving()).toBe(0);
+    expect((await see(page)).pieces[0]).toMatchObject({ ...home(2, 0), scale: 1, shadow: false });
     expect(thrown.get(page)).toEqual([]);
   });
 

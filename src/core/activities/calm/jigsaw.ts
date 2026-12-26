@@ -73,7 +73,7 @@ export type EdgeKind = 'flat' | 'tab' | 'blank';
 /**
  * A knob, in shares of a cell: a round head of `radius` whose middle stands `lift` out from the
  * edge, joined to the edge by a neck with a small rounded corner (`fillet`) on each side. The neck
- * is where the head's circle pinches in, about 0.6 of the head's width, so it reads as a knob and
+ * is where the head's circle pinches in, about two thirds of the head's width, so it reads as a knob and
  * not a bump. `shift` is how far a knob may sit off the middle of its edge, in `steps` each way, so
  * no two pieces of a puzzle have the same outline.
  */
