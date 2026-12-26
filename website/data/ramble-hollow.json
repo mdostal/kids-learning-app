@@ -22,7 +22,7 @@
       "stories": "https://ramblehollow.com/stories.html",
       "playProduction": "https://ramblehollow.app",
       "googlePlay": "https://play.google.com/store/apps/details?id=app.ramblehollow",
-      "googlePlayStatus": "in review since 2026-12-23",
+      "googlePlayStatus": "live since 2026-12-25 (version 1.0.0); version 1.1.2 in review since 2026-12-26",
       "appStoreStatus": "in review at Apple since 2026-12-23",
       "playDevPreview": "https://ramblehollow.dev",
       "devMapPreview": "https://ramblehollow.dev/?devmap=1",
@@ -841,6 +841,14 @@
   ],
   "stories": [
     {
+      "id": "ship-look-fix",
+      "title": "Ship, Look, Fix: Four Weeks From a Flat Sticker World to a Village a Child Tests",
+      "date": "2026-11-28 – 2026-12-25",
+      "category": "Build History",
+      "url": "https://ramblehollow.com/stories.html#ship-look-fix",
+      "summary": "The whole build told as iteration: a flat world of doors the founder did not want, a painted village where 9 of 12 map joins were found damaged and repainted, 3D plush characters baked into sprites, a sled fixed three times, 56 letter sounds recorded by the founder, versions 1.0.0 to 1.1.1 in two days, and the fixes that came from watching a child play. Google Play approved the Android app on 2026-12-25 (the iPad app is still in review at Apple), version 1.1.2 came out on 2026-12-26, and the real 3D fly-in did not exist yet."
+    },
+    {
       "id": "ariadne-cleanup",
       "title": "Two Ariadne Audits, 28 Contrast Failures & How Objective UI Cleanup Reshaped Everything",
       "date": "2026-12-13 – 2026-12-16",
@@ -984,6 +992,16 @@
       "https://ramblehollow.com/assets/plush/sprout-winter.webp",
       "https://ramblehollow.com/assets/plush/plum-winter.webp",
       "https://ramblehollow.com/assets/plush/pip-winter.webp"
+    ],
+    "buildHistoryStages": [
+      "https://ramblehollow.com/assets/history-flat-hub.jpg",
+      "https://ramblehollow.com/assets/history-painted-village.jpg",
+      "https://ramblehollow.com/assets/history-3d-proof.jpg",
+      "https://ramblehollow.com/assets/history-plush-cast.jpg",
+      "https://ramblehollow.com/assets/history-world-answers.jpg",
+      "https://ramblehollow.com/assets/history-ui-before.jpg",
+      "https://ramblehollow.com/assets/history-ui-after.jpg",
+      "https://ramblehollow.com/assets/history-map-paths.jpg"
     ]
   }
 }

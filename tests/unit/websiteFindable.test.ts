@@ -85,6 +85,9 @@ describe('findable overview site', () => {
       expect(html.includes(`<span class="get-status">${card}</span>`), `${card} card vs feed "${status}"`).toBe(inReview);
       expect(html.includes(answer), `"${answer}" vs feed "${status}"`).toBe(inReview);
     }
+    // A store that has approved the app gets a real link on its card, to the address in the feed.
+    const playCard = /<li class="get-card" data-store="google-play">[\s\S]*?<\/li>/.exec(html)?.[0] ?? '';
+    expect(playCard.includes(`href="${urls.googlePlay}"`), 'the Google Play card links to the listing').toBe(!/^in review/.test(urls.googlePlayStatus));
   });
 
   // Both store listings give ramblehollow.com as the support address, and Apple's review rule 1.5

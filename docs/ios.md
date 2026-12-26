@@ -8,7 +8,7 @@ An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. 
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
 - `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
-- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.1 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
+- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.2 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
 - `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen made from the brand art (`docs/brand/icon-4.jpg`) by `python3 scripts/build_brand_icons.py`. The icon has been the brand guide since 1.0; the launch screen still showed the first guide (the green leaf) until 1.1.2.
 - Speech uses iOS's own voices through `@capacitor-community/text-to-speech`, with the `ambient` audio category, so the silent switch mutes it and other audio is not stopped.
@@ -172,6 +172,13 @@ When Apple approves 1.1.0:
 If Apple sends 1.1.0 back for the wording instead, take 1.1.0 out of review, raise its build number, or submit 1.1.1 in its place: the 1.1.1 build already has the fix.
 
 Checked on 2026-12-24: the signed build is `app.ramblehollow` 1.1.1 (1), passed `altool --validate-app`, and its web files hold the iPad wording. The same sources were run as the Android app in an emulator, where the grown-ups area showed the Android wording. The iPad wording itself was not looked at on a device or in the simulator (nothing there can press through the gate); it is covered by the unit tests in `tests/unit/installHelp.test.ts` and `privacy.test.ts`.
+
+## Version 1.1.2 on TestFlight (2026-12-26)
+
+- **Build 1.1.2 (1)** was built by path C from main `e5bc1f93` and uploaded (`altool --validate-app` and `--upload-app`: no errors, the one known warning ITMS-90725). Apple processed it as valid and it is in the "Ramble Hollow family" group, so it shows in TestFlight on the founder's iPad. The next upload of 1.1.2 would need build number 2.
+- 1.1.0 (1) is still waiting for Apple's review and was not touched. When Apple approves it, the version to make and submit is **1.1.2** with build 1.1.2 (1), following the four steps above; 1.1.1 is then skipped.
+- What 1.1.2 changes for the iPad is the same as on the web: pictures and buttons no longer grow under fast taps, listening comes first and the answer shows on the third wrong try, slide games say every sound and then the word, and the launch screen shows the brand guide.
+- Not looked at on an iPad or in the simulator. The same sources were run as the signed Android app in an emulator (opens, the fly-in plays, lands on the village).
 
 ### An iPad held upright
 
