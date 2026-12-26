@@ -131,6 +131,7 @@ export class PathWordsPlay {
         if (t) this.objects.push(t);
       },
       reach: (i) => this.reach(r, i, y),
+      tooFar: (i) => this.game.track.tooFar(i),
       name: 'slide-track',
     });
     this.pictures(r);

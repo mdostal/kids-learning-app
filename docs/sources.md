@@ -441,4 +441,4 @@ Written 2026-12-19. The reading path (`src/core/activities/letters/readingPath.t
 
 - The words, sentences and stories on the path are our own writing (proposal P2). Lists of letter-sound pairs and tricky words are teaching facts, not creative works.
 - Adjacent consonants (spin, ant, drum) come in Phase 4 of *Letters and Sounds*, after the Phase 3 sounds. The path keeps them for u8, the blends unit.
-- The stars per stone are our own design (a "gentle mastery check"). Two stars mean each sound was found right on the first try twice; three stars use the ladder's mastery rule of 3 first-try hits over 2 or more sittings.
+- The stars per stone are our own design (a "gentle mastery check"). Two stars mean each sound was found right on the first try in two different sittings, the first time it was asked that sitting (until 1.1.2: twice ever, which random tapping reached); three stars add the ladder's mastery rule of 3 first-try hits over 2 or more sittings.

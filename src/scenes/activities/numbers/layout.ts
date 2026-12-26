@@ -313,6 +313,7 @@ export const morePileWidth = (n: number): number => n * MORE_ASK.dot.r * 2 + (n 
  * Heavier or lighter: a small tipped balance on the card under the name
  * plate. The pan to find (the low one for heavier, the high one for lighter)
  * is gold, with a hand pointing down at it. Offsets are from the card's middle.
+ * The little balance is always tipped the same way (balanceAskPans).
  */
 export const BALANCE_ASK = {
   /** Each pan's middle: the low pan sits `low` below the card's middle, the high one at `high`. */
@@ -322,3 +323,15 @@ export const BALANCE_ASK = {
   /** The hand's tip stops `gap` above its pan. */
   hand: { size: 30, wide: 21, gap: 2 },
 } as const;
+
+/**
+ * The two pans of the little balance, from the card's middle: the low one on the left, the high one
+ * on the right, in every round. The card says which KIND of pan is wanted (the one that sank, or the
+ * one that rose), never which side. It used to be tipped the way the big balance was, so its hand sat
+ * over the answer's side and the first level could be played by tapping under the hand (games deep
+ * dive, story 04). It takes nothing, so it cannot follow a round.
+ */
+export function balanceAskPans(): { low: Pt; high: Pt } {
+  const { x, low, high } = BALANCE_ASK.pan;
+  return { low: { x: -x, y: low }, high: { x, y: high } };
+}

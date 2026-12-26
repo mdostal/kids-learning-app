@@ -8,6 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox } from '../letters/kit';
 import { moreAskCard } from './askCard';
+import { moreAgainLine } from './hintLines';
 import { isCalm } from './kit';
 import { fishAt, NET, NETS, pairAt, SAME, type Pt } from './layout';
 
@@ -18,7 +19,7 @@ const SIDES = ['left', 'right'] as const;
  * More or less (MA-10): two nets of fish. Tap the net with more (L1 very
  * different amounts, L2 close ones), or with fewer on L3, where "the same"
  * is a third button. The hint lines the fish up one to one so the leftover
- * fish show which net has more.
+ * fish show which net has more; its spoken line fits the word asked (hintLines.ts).
  */
 export class MoreOrLessView implements ActivityView {
   private readonly game: MoreOrLess;
@@ -109,7 +110,7 @@ export class MoreOrLessView implements ActivityView {
     if (!r) return;
     const out = this.game.answer(choice);
     this.s.feedback(out, {
-      say: line('cove.more-or-less.again'),
+      say: moreAgainLine(r.ask),
       show: () => {
         this.lineUp();
         const at = this.spot(r.answer);

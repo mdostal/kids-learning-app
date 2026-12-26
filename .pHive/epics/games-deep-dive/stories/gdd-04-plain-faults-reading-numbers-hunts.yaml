@@ -1,7 +1,7 @@
 id: gdd-04-plain-faults-reading-numbers-hunts
 epic: games-deep-dive
 title: 'Plain faults: reading, numbers and hunts'
-status: pending
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

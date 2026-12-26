@@ -54,6 +54,7 @@ export class SlideSledView implements ActivityView {
         if (t) this.roundObjects.push(t);
       },
       reach: (i) => this.reach(i),
+      tooFar: (i) => this.game.track.tooFar(i),
       rider: { key: Tex.Sled, width: 150, height: 110 },
       name: 'slide-track',
     });

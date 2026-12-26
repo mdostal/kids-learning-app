@@ -78,6 +78,7 @@ export class ReadRevealView implements ActivityView {
         // Each sound (or word) is said in full, in turn, however fast the finger goes (SlideVoice).
         this.voice.add(said.map((t) => this.tileLine(t, p.sentence)));
       },
+      tooFar: (i) => this.game.track.tooFar(i),
       lift: () => this.lift(),
       name: 'slide-track',
     });

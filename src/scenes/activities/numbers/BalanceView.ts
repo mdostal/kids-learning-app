@@ -8,6 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { balanceAskCard } from './askCard';
+import { balanceAgainLine } from './hintLines';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { BALANCE_BEAM_Y, orderThingAt, PAN_THING, PANS, WEIGHT, WEIGHT_CHOICE_Y, type Pt } from './layout';
 
@@ -76,7 +77,8 @@ export class BalanceView implements ActivityView {
     if (r.task === 'order') this.drawTable();
     else this.drawBalance();
     // Heavier or lighter: the pans look the same either way, so a card under the name plate shows which.
-    if (r.task === 'heavier') this.roundObjects.push(...balanceAskCard(this.s, r.ask, this.tilt()[0] > 0 ? 'left' : 'right'));
+    // Its little balance is drawn one fixed way: tipped like the big one, its hand was over the answer.
+    if (r.task === 'heavier') this.roundObjects.push(...balanceAskCard(this.s, r.ask));
     markState('askCard', r.task === 'heavier' ? r.ask : 'none');
     this.points.set(this.game.points);
     this.updateTarget();
@@ -204,7 +206,7 @@ export class BalanceView implements ActivityView {
     const out = this.game.tap(i);
     if (out.verdict === 'ignored') return;
     this.s.feedback(out, {
-      say: line('cove.balance.again'),
+      say: balanceAgainLine(r),
       show: () => {
         const at = this.thingAt(answer);
         this.s.glow(at.x, at.y, PAN_THING.width / 2);
@@ -238,7 +240,7 @@ export class BalanceView implements ActivityView {
     const answer = this.game.answer;
     const out = this.game.weigh(k);
     this.s.feedback(out, {
-      say: line('cove.balance.again'),
+      say: balanceAgainLine(r),
       show: () => {
         const at = row.at(answer);
         this.s.glow(at.x, at.y, 90);
