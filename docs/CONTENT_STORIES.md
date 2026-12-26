@@ -26,7 +26,7 @@ Instead of complaining, Mathew Dostal scaffolded a TypeScript + Vite + Phaser 3 
 - **Days 1–2 (Nov 28–29):** Locked the founding rules (original characters, respectful separate holiday worlds, zero money, zero network calls) and landed the CI privacy gate (`tests/unit/privacy.test.ts`) before building a single world.
 - **Days 3–6 (Nov 30 – Dec 3, peak 225 commits/day):** Shipped 10 complete learning worlds and **113 voice-guided activities** spanning **Letter Garden** (19 phonics/reading/spelling games), **Counting Cove** (19 math/logic/coins games), **Doodle Path** (16 print + custom-stroke school cursive games), **Cloud Meadow & Music Pond** (coloring book, free draw, puzzles, xylophone, drums, breathing buddy), **Maker Barn** (house builder, live village-window room designer, 6×6 symmetry quilts), **Christmas Village**, **Hanukkah Cove**, **Kwanzaa Meadow**, **Whisper Woods**, and **Shell Shore**.
 - **Days 7–13 (Dec 4–10):** Recorded 1,839 voice clips, wrapped native Capacitor tablet builds, and hit our most important creative inflection point: **rejecting flat 2D placeholders** to pivot to a painted isometric storybook world.
-- **Days 14–18 (Dec 12–16):** Audited visual complexity with **Ariadne**, shipped the 4-tab Adult Menu + 9-tile town spread + universal `?` tutorials + 16-pack offline voice bundler + 12 cohesive 3D plushies across 9 species + Three.js 3D Village Fly-In + built-in `?devmap=1` Dev Map Editor + 5 clean `ramblehollow.*` domains + MIT open-source launch as **Free Fall OSS · Drop #1**.
+- **Days 14–18 (Dec 12–16):** Audited visual complexity with **Ariadne**, shipped the 4-tab Adult Menu + 9-tile town spread + universal `?` tutorials + 16-pack offline voice bundler + 12 cohesive 3D plushies across 9 species + the opening village fly-in + built-in `?devmap=1` Dev Map Editor + 5 clean `ramblehollow.*` domains + MIT open-source launch as **Free Fall OSS · Drop #1**.
 
 **The Real Lesson:** Multi-agent coding makes implementation velocity almost free—898 commits in 18 days proves it. What didn't get automated was **taste**: rejecting flat sprites that looked "good enough for a demo," catching a floppy-eared bunny that accidentally wore the guide's scarf, or noticing when a village screen felt visually noisy to a 4-year-old. Human taste + automated quality gates (Vitest + Ariadne) is the multiplier.
 
@@ -85,15 +85,15 @@ Now whole neighborhoods of Leaf Sprouts, Cloud Puffs, and Lantern Sprites can in
 
 ---
 
-## Story 4: Three.js 3D Village Fly-In → 60fps Phaser 3 + Building a Live `?devmap=1` Editor Inside the Game
+## Story 4: The Village Fly-In → 60fps Phaser 3 + Building a Live `?devmap=1` Editor Inside the Game
 
 **Angle:** *Game dev / WebGL engineering / Tooling*
-**Key Numbers:** Hybrid Three.js perspective swoop-in (`PR #180`) · 3 Adaptive Quality Tiers (`High / Balanced / Lite`) · Interactive Dev Map Editor (`?devmap=1`, `PR #187`, zero prod overhead).
+**Key Numbers:** An opening swoop, first live Three.js (`PR #180`), then a pre-rendered film · 2 quality levels (`Rich / Lite`) · Interactive Dev Map Editor (`?devmap=1`, `PR #187`, zero prod overhead).
 
 ### The Full Story
 We wanted the opening 3 seconds of Ramble Hollow to feel like opening a pop-up winter storybook—a sweeping 3D camera gliding over snowy 3D pine trees down into the cobblestone village where Luma, Nubbin, and Bramble wave hello—while keeping 113 mini-games rock-solid at 60 fps on older family iPads.
 
-- **Hybrid 3D → 2.5D Handoff (`PR #180`):** On load, a lightweight Three.js perspective scene renders the swoop-in descent over the painted village ground plane and upright plushie billboards, then hands off seamlessly to Phaser 3 with zero flash. An adaptive quality detector (`?quality=high|balanced|lite`) automatically dials down particles or skips straight to 2.5D on low-memory devices.
+- **The opening swoop (`PR #180`, then the film):** The first version drew the swoop live with Three.js, loaded only when needed. The same week it was replaced by a short film rendered ahead of time in Blender (`tools/arrival/`): the painting is projected onto simple 3D shapes, and the film's last frame is the exact frame the map shows, so the cut to Phaser 3 is a 150 ms fade. The game no longer loads Three.js. A quality level picked for the device (`?quality=rich|lite|auto`) plays the film (Rich) or zooms four painted layers (Lite). A real-time 3D fly-in is planned and not built.
 - **Built-In `?devmap=1` Interactive Map Editor (`PR #187`):** Placing cottages, signs, 3D pines, and plushies by editing pixel coordinates in TypeScript is painful. So we built a dev/preview-only overlay right inside the live Phaser scene: drag any building, signpost, tree, or character, trace walkable cobblestone paths, drop review pins, sketch art-direction notes directly onto the canvas, and export clean JSON coordinates or an annotated PNG in one click—stripped completely from production gameplay.
 
 ---
@@ -132,7 +132,7 @@ The code (`src/`, `scripts/`, `tests/`, `website/`) is **MIT licensed**—any sc
 ## Ready-to-Publish Distribution Pack (Free Fall OSS · Drop #1)
 
 ### 1. Show HN Post (Hacker News)
-- **Title:** `Show HN: Ramble Hollow – Open-source, zero-network 3D plushie learning world for kids 3–7 (113 games, Phaser 3 + Three.js)`
+- **Title:** `Show HN: Ramble Hollow – Open-source, zero-network 3D plushie learning world for kids 3–7 (113 games, Phaser 3 + TypeScript)`
 - **URL:** `https://ramblehollow.com/`
 - **First Comment:**
   > Hi HN — I built Ramble Hollow (MIT) over 18 days because every learning app for my kids' age group (3–7) either gated phonics behind \$12/month subscriptions or streamed telemetry from a toddler's tablet.
@@ -140,10 +140,10 @@ The code (`src/`, `scripts/`, `tests/`, `website/`) is **MIT licensed**—any sc
   > A few engineering details you might find interesting:
   > - **CI-enforced zero network calls:** `tests/unit/privacy.test.ts` scans all `.ts` files in `src/` and fails the build if `fetch`, `WebSocket`, `window.open`, or any external URL appears.
   > - **Offline PWA voice packing:** 1,839 recorded clips (2,141 spoken lines) are binary-packed at build time into 16 Workbox precache packs so iPads work in airplane mode.
-  > - **Hybrid Three.js → Phaser 3:** A 3D swoop-in camera opens the snowy village and hands off to 60 fps Phaser 3 gameplay (with `?quality=lite` and `?voice=device` flags).
+  > - **Opening film → Phaser 3:** A short pre-rendered film swoops into the snowy village and ends on the exact frame the game starts on, so 60 fps Phaser 3 gameplay takes over with no flash (with `?quality=lite` and `?voice=device` flags).
   > - **Ariadne UI cleanup:** We ran automated DOM/contrast complexity audits both inside the app (turning a 171-control Adult Menu into 4 tabs and spreading a 92.5/100 crowded village across 9 tiles) and on `ramblehollow.com` (dropping 28 WCAG contrast fails to 0 across 3 rebuild passes).
   >
-  > Play instantly at `https://ramblehollow.app`, read the full build & Ariadne cleanup stories at `https://ramblehollow.com/stories.html`, or inspect the code at `https://github.com/mdostal/kids-learning-app`. Happy to answer questions on the Phaser/Three.js handoff, voice packing, or multi-agent workflow!
+  > Play instantly at `https://ramblehollow.app`, read the full build & Ariadne cleanup stories at `https://ramblehollow.com/stories.html`, or inspect the code at `https://github.com/mdostal/kids-learning-app`. Happy to answer questions on the film-to-Phaser handoff, voice packing, or multi-agent workflow!
 
 ### 2. X / LinkedIn Thread — "The Ariadne UI Cleanup Story" (6 Posts)
 1. **Hook:** We shipped 113 kids' learning games in 18 days — then ran an automated UI complexity & accessibility audit (Ariadne) on our own work. It humbled us fast. Here's what broke, what we fixed, and the exact before/after numbers 🧵
@@ -158,7 +158,7 @@ The code (`src/`, `scripts/`, `tests/`, `website/`) is **MIT licensed**—any sc
 - **Body Highlights:** Focus on plain-English parent peace of mind: 15-second iPad install (`ramblehollow.app` → Share → Add to Home Screen), works on airplane mode, 12 named 3D plushie friends (Luma the Lantern Sprite, Nubbin the Lop-Eared Bunny, Mallow the Cloud Puff, Fern the Leaf Sprout...), zero reading required, no harsh buzzers or streak timers, respectful separate Christmas/Hanukkah/Kwanzaa worlds, and MIT source code + privacy proof at `ramblehollow.com`.
 
 ### 4. 60-Second Short / Reel / TikTok Script
-- **0–8s (Hook):** *"Every kids' learning app wanted \$12/month and tracked toddlers. So we built 113 games in a 3D plushie village and made it free forever."* (Visual: 3D Three.js Village Fly-In swooping over snowy pines.)
+- **0–8s (Hook):** *"Every kids' learning app wanted \$12/month and tracked toddlers. So we built 113 games in a 3D plushie village and made it free forever."* (Visual: the opening film swooping over snowy pines.)
 - **8–22s (Play & Cast):** Show Luma the Lantern Sprite & Nubbin the Lop-Eared Bunny walking across the snowy village, opening Letter Garden's animated `?` phonics tutorial, Counting Cove math, and Doodle Path cursive.
 - **22–38s (The Ariadne UI Cleanup Twist):** Flash the real "Before" 171-control settings wall & crowded 92.5/100 village → wipe to the clean 4-tab menu, spread-out 9-tile map, and `ramblehollow.com` dropping from 28 contrast fails to 0.
 - **38–50s (Zero-Network Proof):** Show `tests/unit/privacy.test.ts` failing CI if `fetch` ever enters `src/` + turning on iPad Airplane Mode while voice-guided games keep playing.

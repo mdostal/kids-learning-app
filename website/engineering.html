@@ -10,14 +10,14 @@
     <title>Under the Hood &amp; Dev Sandbox — Ramble Hollow</title>
     <meta
       name="description"
-      content="How Ramble Hollow shipped 10 worlds, 118 games, 12 3D plushies, Three.js + Phaser 3 hybrid swoop-in, 16 offline voice packs, and 2,800+ unit tests in under a month."
+      content="How Ramble Hollow shipped 10 worlds, 118 games, 12 3D plushies, a pre-rendered opening film that cuts into 60 fps Phaser 3 play, 16 offline voice packs, and 2,800+ unit tests in under a month."
     />
     <link rel="canonical" href="https://ramblehollow.com/engineering.html" />
     <meta property="og:site_name" content="Ramble Hollow" />
     <meta property="og:title" content="Under the Hood &amp; Dev Sandbox — Ramble Hollow" />
     <meta
       property="og:description"
-      content="How Ramble Hollow shipped 10 worlds, 118 games, 12 3D plushies, Three.js + Phaser 3 hybrid swoop-in, 16 offline voice packs, and 2,800+ unit tests in under a month."
+      content="How Ramble Hollow shipped 10 worlds, 118 games, 12 3D plushies, a pre-rendered opening film that cuts into 60 fps Phaser 3 play, 16 offline voice packs, and 2,800+ unit tests in under a month."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ramblehollow.com/engineering.html" />
@@ -25,7 +25,7 @@
     <meta property="og:image:alt" content="The painted snow village of Ramble Hollow with its plushie friends" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Under the Hood &amp; Dev Sandbox — Ramble Hollow" />
-    <meta name="twitter:description" content="How Ramble Hollow shipped 10 worlds, 118 games, 12 3D plushies, Three.js + Phaser 3 hybrid swoop-in, 16 offline voice packs, and 2,800+ unit tests in under a month." />
+    <meta name="twitter:description" content="How Ramble Hollow shipped 10 worlds, 118 games, 12 3D plushies, a pre-rendered opening film that cuts into 60 fps Phaser 3 play, 16 offline voice packs, and 2,800+ unit tests in under a month." />
     <meta name="twitter:image" content="https://ramblehollow.com/assets/og-share.jpg" />
     <link rel="icon" href="assets/favicon.ico" />
     <link rel="apple-touch-icon" href="assets/icon-512.png" />
@@ -69,7 +69,7 @@
           <span class="eyebrow">1,600+ Commits · 290+ Merged PRs · 25 Days</span>
           <h1>Under the Hood &amp; Dev Sandbox</h1>
           <p>
-            How human creative direction paired with Pantheon multi-agent orchestration shipped 10 painted worlds, 118 activities, 12 3D plushies across 9 species, a Three.js → Phaser 3 hybrid swoop-in, 16 offline voice bundles, and 2,800+ unit tests—while keeping zero runtime network calls in <code>src/</code>.
+            How human creative direction paired with Pantheon multi-agent orchestration shipped 10 painted worlds, 118 activities, 12 3D plushies across 9 species, a pre-rendered opening film that cuts into Phaser 3 play, 16 offline voice bundles, and 2,800+ unit tests—while keeping zero runtime network calls in <code>src/</code>.
           </p>
           <div class="hero-ctas">
             <a class="btn btn-primary" href="https://github.com/mdostal/kids-learning-app" target="_blank" rel="noopener noreferrer">Explore Code on GitHub</a>
@@ -94,9 +94,9 @@
               <p>Human creative direction paired with parallel build, art-pipeline, and review agents gated by TypeScript, ESLint, Vitest, Playwright, and visual QA.</p>
             </li>
             <li class="pillar-card">
-              <span class="pillar-metric">Three.js + Phaser 3</span>
-              <h3>Hybrid 2.5D/3D Swoop-In &amp; Adaptive Quality</h3>
-              <p>Sweeping 3D Three.js perspective camera descent hands off seamlessly to 60 fps Phaser 3 gameplay with High, Balanced, and Lite tiers.</p>
+              <span class="pillar-metric">Blender film + Phaser 3</span>
+              <h3>Opening Film &amp; Adaptive Quality</h3>
+              <p>The opening swoop over the village is a short film rendered ahead of time in Blender. Its last frame is the exact frame the game starts on, so 60 fps Phaser 3 play takes over with no flash. Two quality levels, Rich and Lite; a Lite device gets four painted layers that zoom instead. A real-time 3D fly-in is planned, not built.</p>
             </li>
             <li class="pillar-card">
               <span class="pillar-metric">2,141 lines → 16 packs</span>
@@ -144,8 +144,8 @@
                 <td>Local <code>npm run dev</code> or <code>ramblehollow.dev/?devmap=1</code></td>
               </tr>
               <tr>
-                <td><code>?quality=high|balanced|lite</code></td>
-                <td>Overrides the adaptive renderer tier (3D swoop-in, particle density, and snow shader budget).</td>
+                <td><code>?quality=rich|lite|auto</code></td>
+                <td>Overrides the quality level the game picks for the device (the opening film or its four-layer stand-in, particle counts, and moving layers in the places).</td>
                 <td><a href="https://ramblehollow.app/?quality=lite" target="_blank" rel="noopener noreferrer">ramblehollow.app/?quality=lite</a></td>
               </tr>
               <tr>
@@ -174,7 +174,7 @@
           <div class="code-proof" style="margin-bottom: 24px;">
             <div class="code-proof-head">
               <span>bash · Node.js &gt;= 22</span>
-              <span>TypeScript + Vite + Phaser 3 + Three.js + Vitest</span>
+              <span>TypeScript + Vite + Phaser 3 + Vitest</span>
             </div>
             <pre tabindex="0" role="region" aria-label="Local development quickstart commands"><code>git clone https://github.com/mdostal/kids-learning-app.git
 cd kids-learning-app
