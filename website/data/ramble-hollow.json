@@ -803,8 +803,8 @@
     },
     {
       "date": "2026-12-15 – 2026-12-16",
-      "phase": "Day 18 · 12 Named Plushies (9 Species), Three.js Fly-In, Dev Map Editor & Free Fall Drop #1",
-      "summary": "Completed all 12 cohesive 3D plushie characters across 9 creature species, launched the Three.js 3D Village Fly-In with adaptive quality tiers, shipped ?devmap=1, launched ramblehollow.com & ramblehollow.app, and opened Free Fall OSS Drop #1."
+      "phase": "Day 18 · 12 Named Plushies (9 Species), Opening Fly-In, Dev Map Editor & Free Fall Drop #1",
+      "summary": "Completed all 12 cohesive 3D plushie characters across 9 creature species, launched the opening village fly-in (first drawn live with Three.js, then replaced by a pre-rendered film) with Rich and Lite quality levels, shipped ?devmap=1, launched ramblehollow.com & ramblehollow.app, and opened Free Fall OSS Drop #1."
     }
   ],
   "engineeringPillars": [
@@ -814,9 +814,9 @@
       "summary": "Human creative direction paired with parallel build, art-pipeline, and review agents—every PR gated by TypeScript, ESLint, Vitest, Playwright, and visual QA."
     },
     {
-      "title": "Hybrid 2.5D/3D Swoop-In & Adaptive Quality",
-      "metric": "Three.js + Phaser 3 · High / Balanced / Lite",
-      "summary": "Opens with a sweeping 3D Three.js perspective camera descent into the snowy village before seamlessly handing off to 60 fps Phaser 3 gameplay, scaling cleanly on older tablets."
+      "title": "Opening Film & Adaptive Quality",
+      "metric": "Blender film + Phaser 3 · Rich / Lite",
+      "summary": "Opens with a short film, rendered ahead of time in Blender, that swoops into the snowy village and ends on the exact frame the game starts on, so 60 fps Phaser 3 gameplay takes over with no flash. Older tablets get four painted layers that zoom instead. A real-time 3D fly-in is planned, not built."
     },
     {
       "title": "3D Plushie 4×2 Sprite Pipeline",
@@ -874,11 +874,11 @@
     },
     {
       "id": "hybrid-3d-devmap",
-      "title": "Three.js 3D Village Fly-In → 60 fps Phaser 3 + Building a Live ?devmap=1 Editor Inside the Game",
+      "title": "The Village Fly-In → 60 fps Phaser 3 + Building a Live ?devmap=1 Editor Inside the Game",
       "date": "2026-12-15",
       "category": "WebGL & Tooling",
       "url": "https://ramblehollow.com/stories.html#hybrid-3d-devmap",
-      "summary": "Hybrid Three.js perspective camera swoop-in handing off cleanly to 60 fps Phaser 3 with 3 adaptive quality tiers, plus a zero-prod-overhead interactive Dev Map Editor."
+      "summary": "An opening swoop into the village, first drawn live with Three.js and then replaced by a pre-rendered film that cuts cleanly into 60 fps Phaser 3, with Rich and Lite quality levels, plus a zero-prod-overhead interactive Dev Map Editor."
     },
     {
       "id": "privacy-voice-packs",
