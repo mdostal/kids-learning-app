@@ -1,0 +1,163 @@
+id: tt-01-the-check
+epic: train-table
+title: The child-at-the-table check
+status: pending
+complexity: high
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: bounded-slice
+description: 'Nothing checks the train table the way a small child plays it (finding 10). This story builds the check first, so every later story can be held to it: 300 made-up children on the rules, the same children on the dialog, and real touches in a browser.
+
+
+  It goes into dev, on today''s table (first aid''s). It changes nothing a player sees. Design discussion 3.1 has the three parts and the rewritten rules; research/toddler-sim-cover.md section 6 has the lay-out of the tool and the 27 rules.
+
+
+  The parts that know nothing of this game sit in tools/table/core/ with no imports from src/, because backlog t-109 lifts them into the shared tools repository.'
+scope:
+  do:
+  - build tools/table and its three parts
+  - add the three test-only hooks
+  - write the first known list and the fingers report
+  do_not:
+  - change anything a player sees or hears
+  - fix the faults the check finds (they go on the known list; later stories fix them)
+  - add a dependency
+  - run the whole browser suite
+acceptance_criteria:
+- id: AC1
+  text: tools/table/ has a rules part (Node), a dialog part (the unit tests' page, fake clock) and a finger part (a real browser), as design 3.1 lays out. tools/table/core/ imports nothing from src/; a unit test holds that.
+- id: AC2
+  text: The rules part plays 300 seeded children (the table tapper, the row layer, the coverer, the blind child) on the train rules through an adapter, in under 30 seconds, and names each rule a child broke with the seed that broke it.
+- id: AC3
+  text: The dialog part plays the same children by clicks on the real dialog with a fake clock and records every line said and how often, through a speech log.
+- id: AC4
+  text: 'The finger part runs at 1180 by 820 and 1024 by 768 with real touch events: a one-frame tap, held presses of 30, 150 and 800 ms, slides of 20, 60 and 300 px, a double tap, and two fingers at once. At 844 by 390 it runs as a report and cannot fail.'
+- id: AC5
+  text: 'The 27 rules of research/toddler-sim-cover.md are carried. Rules 2, 4, 12, 14 and 16 read as design 3.1 rewrites them; 21 and 24 are reports; two rules are added: every thing that can be pressed has a name a screen reader says, and the arrow keys reach every square.'
+- id: AC6
+  text: 'A known-failures list (tools/table/known/train.json) is exact: the first list is written from dev''s table. The check fails on a failure that is not listed and on a listed line that now passes.'
+- id: AC7
+  text: 'The game gives the check three test-only things, the same for every studio: a speech log, a hook to open a studio by its id, and state written on the dialog as data attributes. None can be reached by a child and none changes what a player sees.'
+- id: AC8
+  text: npm run table:check runs the rules and dialog parts; both also run inside npx vitest run; the finger part is one spec file in the browser suite.
+- id: AC9
+  text: 'A report, docs/audit/train-fingers.md, says what real touches send on the built game: an 800 ms press, a slide, a finger that rests, two fingers, a wide contact. It ends with the number story tt-05 should use for ''how far into the next square counts'' (start: a quarter of a square) and why.'
+- id: AC10
+  text: 'docs/dev.md has a short section on the check: how to run it, how to read a failure, how the known list shrinks.'
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit tests, the build and its size, the named browser tests, a look at the preview. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: src/core/lantern/train.ts
+    purpose: 'today''s rules after first aid: pieces, joins, fit, settle, journey, the two lessons as data, the free mat (8 by 5; river squares 3,11,19,27,35; hill 32,33), parseTrain and the save form'
+  - path: src/ui/train.ts
+    purpose: 'today''s dialog after first aid: one function; what the new screen replaces'
+  - path: research/toddler-sim-cover.md
+    purpose: '(under .pHive/epics/train-table/docs/research/) section 6: the tool; lines 235 to 282: the 27 rules; section 8: the core and adapter split'
+  - path: tools/dive/train.dive.ts
+    purpose: 'the walk-through tool: how a studio is opened and driven in a browser today'
+  - path: tests/e2e/helpers
+    purpose: tapDesign, holdDesign and friends
+files_to_modify:
+- file: tools/table/**
+  change: 'new: core, the train adapter, the three parts, the known list'
+- file: tests/unit/tableCheck.test.ts
+  change: 'new: runs the rules and dialog parts'
+- file: tests/e2e/table-finger.spec.ts
+  change: 'new: the finger part'
+- file: src/ui/train.ts
+  change: add the data attributes and the speech log hook only
+- file: src/main.ts
+  change: a test-only hook to open a studio by id, beside the existing test hooks
+- file: package.json
+  change: script table:check
+- file: docs/dev.md
+  change: a section on the check
+- file: docs/audit/train-fingers.md
+  change: new report
+design_decisions:
+- decision: The rules are rewritten before the first list is taken
+  rationale: the design decides them (Back always closes, every finger is its own, no fixed piece on the mat); a list taken against the old wording would hold lines that can never be removed
+- decision: The held press comes from the held-press sweep (story gdd-02b); if that has not merged, copy its one helper
+  rationale: no waiting on another epic
+risks:
+- severity: medium
+  description: Real touch events behave differently in headless Chromium than on a tablet
+  mitigation: The report says so; the emulator gate in tt-08 runs real Android touch events
+- severity: medium
+  description: The first list is long and hides real faults
+  mitigation: Each line names the rule and the seed; stories remove lines, never add
+metric:
+  applies: true
+  name: table_check.known_failures
+  direction: down
+  unit: lines in tools/table/known/train.json for the two tablet sizes
+  baseline: the count at the first list (reported by this story)
+  target: 0
+  window: by the end of story tt-08
+  source:
+    kind: manual
+    ref: tools/table/known/train.json
+  verify_at: tt-08-proof integrate
+  owner: reviewer
+checks:
+- 'npx tsc --noEmit: clean'
+- 'npx eslint .: clean'
+- 'npx vitest run: all pass'
+- 'npm run build: size unchanged or reported'
+- 'the named browser tests: all pass'
+- independent review of the diff
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.1'
+  relevant_excerpt: It carries the research report's 27 rules, with these rewritten before the first list is taken ... A new failure fails the check, and so does a listed line that now passes.

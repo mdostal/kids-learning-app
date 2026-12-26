@@ -1,0 +1,139 @@
+id: tt-04-rules-for-the-ride
+epic: train-table
+title: Rules for the ride
+status: pending
+complexity: high
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: bounded-slice
+description: 'The plain rules of the train, with no screen: which track is hers, where the engine stands, and the ride as a machine that is stepped forward and says what happened (design 3.4). Today the ride is a list of squares worked out once and slid along; it cannot turn back, lap, or notice a piece laid ahead.
+
+
+  Added as a new file beside today''s rules. Today''s screen keeps its own ride until story tt-06.'
+scope:
+  do:
+  - add src/core/lantern/trainRide.ts and its tests
+  do_not:
+  - touch src/ui/ or today's ride
+  - change src/core/lantern/train.ts (ask the orchestrator if an export is missing)
+  - draw anything or make a sound
+  - start the train by itself anywhere
+acceptance_criteria:
+- id: AC1
+  text: tracks(table) lists every joined run of track with its length, counted through a switch the way the switch is set. herTrack(table, lastChanged) is the run that holds the square she changed last.
+- id: AC2
+  text: 'Where the engine stands: on the home mark (column 1, row 3) when no track is two squares long; on her track as soon as it is two squares long, if it stands elsewhere, on the end farther from the square she changed (on a loop, the square farthest from it); it does not move while she builds on the track it is on. When a saved table opens, on the longest track; a tie goes to reading order.'
+- id: AC3
+  text: 'Ride is stepped: advance(distance) moves the engine and returns what happened, in order, each with its square, how far along and which way it faces: entered a square, a bend, the plank deck (a river square), the arch (a hill square), a chime, a cottage stop, a knock at a loose end, turned back, a lap, parked, stopped. The same table and steps always give the same events.'
+- id: AC4
+  text: On a line it runs to the end ahead, knocks, runs back to the other end, knocks, and parks there. Never more than two knocks.
+- id: AC5
+  text: On a loop it laps until stop() is called, then stops at the middle of the next square.
+- id: AC6
+  text: 'The table is read at every step: a piece laid ahead joins in; a piece lifted ahead makes a loose end; a switch flipped ahead changes the way. The square under a moving engine cannot be lifted (canLift is false for it).'
+- id: AC7
+  text: 'go(): with no track two squares long but two or more pieces, it asks for the click-together (tt-03, or a stand-in the story states) and then takes the longest track; with fewer than two pieces it returns ''refused''.'
+- id: AC8
+  text: A cottage on a square beside the track (sharing an edge, not on the track) stops the train for 1.5 seconds once each time it passes.
+- id: AC9
+  text: 'Friends: the count goes as today''s Passenger button makes it go (read today''s rule and keep it; up to four).'
+- id: AC10
+  text: 'Calm: stops(ride) lists the places the engine shows at (each bend, each special piece, each end), for one pass, or one lap of a loop.'
+- id: AC11
+  text: 'A seeded property test over 300 random tables: a ride never throws, never leaves track, and on a line always parks within twice the line''s length plus two squares.'
+- id: AC12
+  text: No import of Phaser or the DOM.
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into the epic branch feat/train-table-floor: types, lint, unit tests, the build and its size, the train browser tests, the check with a known list that only shrinks. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: src/core/lantern/train.ts
+    purpose: 'today''s rules after first aid: pieces, joins, fit, settle, journey, the two lessons as data, the free mat (8 by 5; river squares 3,11,19,27,35; hill 32,33), parseTrain and the save form'
+  - path: src/ui/train.ts
+    purpose: 'read only: today''s ride (path, STEP_MS, the calm jump) and the Passenger rule'
+  - path: docs/plan/train-table.md
+    purpose: the earlier plan this epic changes; rewritten in story tt-08
+files_to_modify:
+- file: src/core/lantern/trainRide.ts
+  change: new
+- file: tests/unit/trainRide.test.ts
+  change: new
+design_decisions:
+- decision: 'One rule for which track gets the train: hers, once it is two squares long'
+  rationale: draft 2 had four thresholds and a train that never left a short line for the loop she had just built
+- decision: A line is ridden there and back once; only a loop keeps going
+  rationale: a train that shuttles until stopped is noise
+- decision: The moving engine is not a button
+  rationale: a press near a moving engine must still lay track
+risks:
+- severity: medium
+  description: Stepping by distance drifts at corners or double-counts a square at slow frame rates
+  mitigation: Events are made from squares crossed, not from frames; a test steps the same ride in 1, 7 and 300 pieces and compares the events
+- severity: low
+  description: tt-03 is not merged when this story needs clickTogether
+  mitigation: go() takes the function as an argument; the test passes a stand-in
+metric:
+  applies: false
+  justification: This story adds plain rule functions that no player meets until story tt-06 draws the train from them; its proof is its unit tests.
+checks:
+- 'npx tsc --noEmit: clean'
+- 'npx eslint .: clean'
+- 'npx vitest run: all pass'
+- 'npm run build: first download at or under 54.90 MB, number reported'
+- 'npx playwright test on the train spec files: all pass'
+- 'npm run table:check: no new failure, no listed line that now passes left on the list'
+- independent review of the diff
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.4'
+  relevant_excerpt: It comes to her track. As soon as her track is two squares long, the standing engine is lifted over to it ... On a line it runs to the end ahead, then back to the other end, and parks there.

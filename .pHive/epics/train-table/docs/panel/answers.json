@@ -1,0 +1,1652 @@
+[
+ {
+  "label": null,
+  "scores": {
+   "clarity": 3,
+   "flow": 4,
+   "craft": 6,
+   "access": 3,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "2, 3",
+    "what": "A wrong tap (curve, then gap) gets only the same long welcome line again, so a tapper cannot tell the tap did anything. Nothing shows or shakes to say 'not that one'. The speech is long and I do not wait for it anyway.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The row of pieces at the bottom sits on top of the bottom row of the table, so my taps land on the pieces and the hill squares there. I tap the bottom squares a lot and get the wrong result.",
+    "severity": 3
+   },
+   {
+    "step": "15, 16",
+    "what": "Free play opens with a big empty green table. I cannot read the top bar, and the only sign is a rainbow icon. Tapping a piece and then a square is two steps, and I will tap the table first and get nothing at all (no sound, no picture change).",
+    "severity": 3
+   },
+   {
+    "step": "17, 18",
+    "what": "Tapping a laid piece again turns it, and tapping with a different piece swaps it. Nothing tells me. I tap the same square again and again, and it spins or changes when I did not want it to.",
+    "severity": 2
+   },
+   {
+    "step": "21",
+    "what": "The train toots and then says 'stopped where the track ends. Add more track'. That is long words I cannot read. The train goes a short way across a tangled mess of arches and stops. It feels like a broken toy.",
+    "severity": 2
+   },
+   {
+    "step": "5, 31, 34",
+    "what": "The buttons at the top are small icons next to each other. The rainbow, the clipboard and the question mark each do something that surprises me, such as the clipboard throwing me back into the loop lesson. A tapper will hit them by accident and lose what was on the table.",
+    "severity": 3
+   }
+  ],
+  "keep": [
+   "The big warm train engine picture and the 'Toot toot!' when the train goes. I love it and I press the engine again and again.",
+   "Big, bright pieces that look like real wooden track, with the bell, the bridge over the water and the tunnel hill, which I can point at.",
+   "Tapping the table gives instant picture feedback in free play once a piece is chosen, and the sponge and broom let me wipe it and start again."
+  ],
+  "wishes": [
+   "Tap anywhere on the table and a piece just lands there with a plop sound, no choosing first.",
+   "The train goes by itself when I put a piece down, and it never says 'stopped' in long words.",
+   "Make the bottom row and the rack not overlap, and make buttons huge with only the engine and the broom.",
+   "Wrong taps should do a tiny wobble and a soft boing, not repeat a long talk."
+  ],
+  "quote": "\"Choo choo! Again! Again! Me do it... where train go? Tap tap tap!\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 5,
+   "craft": 6,
+   "access": 4,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "15",
+    "what": "In free play the second button along the top is a rainbow, and the same rainbow sits in the wide bar. I couldn't tell you what it does. It turns out to be Repeat, and nothing on the screen says so. Next to it is a clipboard, a question mark, a train, a teddy and a broom, all with no words. In my thirty seconds I'd be guessing at seven buttons.",
+    "severity": 3
+   },
+   {
+    "step": "15, 16, 20",
+    "what": "After the game says 'Build your own railway! Tap a piece, then tap the table', it goes quiet. Tapping a piece onto the table makes no sound and no spoken praise. Tapping the same piece again turns it, and nothing says so. My three-year-old will tap, see a piece turn, and not know why.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The rack of pieces sits on top of the bottom row of the table. The row is half hidden and can't be built on, because taps land on the rack. A small child will think the game is broken when the bottom row won't take track.",
+    "severity": 3
+   },
+   {
+    "step": "33, 21",
+    "what": "The whistle with an empty or full table gives only a spoken line ('Lay some track first...', 'The train stopped where the track ends...'). A three-year-old can't read, and a parent standing next to them has to translate. The tablet is meant to be handed over, and these lines fail the child alone.",
+    "severity": 2
+   },
+   {
+    "step": "3, 4",
+    "what": "Tapping the wrong piece first gets a spoken hint that says the track turns right and a curve is needed. It's polite and not scolding. But the instruction at the start ('Slide a straight piece into it') is wordy for a three-year-old, and slide and tap are mixed.",
+    "severity": 1
+   },
+   {
+    "step": "5, 31",
+    "what": "The Help button (the question mark) works well and gives a clear line. But Repeat in free play replays the 'Build your own railway' line, and the clipboard switches back to guided play without warning. The back arrow, whistle and clipboard all look alike to me, and I can't tell a safe tap from one that wipes the table (the broom).",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Guided lessons with a glowing piece and glowing square. I can see what to tap in a second, and the voice tells the child the same.",
+   "Big, warm, friendly buttons and pieces. The track, bridge, tunnel, bell and cottage read as a toy railway and need no words.",
+   "The sponge (rubber) says 'Lifted off the table' and so undoing a mistake is gentle, and the lessons end with praise like 'You are a real track builder!'"
+  ],
+  "wishes": [
+   "Words or a tiny label under every top button, or a long-press that says aloud what it does. A parent should be able to learn the screen in thirty seconds.",
+   "A short spoken or shown hint the first time free play opens: tap here, then tap there, tap again to turn.",
+   "A sound and a little sparkle every time a piece lands, so a three-year-old gets an answer from every tap.",
+   "The rack moved off the table so every square can be built on."
+  ],
+  "quote": "I've got thirty seconds before I hand this over. The first lessons are good, because the glowing square tells me what to do. Then free play opens with a rainbow, a clipboard and a teddy bear, and I have no idea which one wipes my kid's railway."
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 7,
+   "access": 4,
+   "delight": 6,
+   "recommend": 6
+  },
+  "frictions": [
+   {
+    "step": "19-21",
+    "what": "I put a piece on every square, like I do with my wooden track. The train then stops and says 'The train stopped where the track ends. Add more track to keep it going.' My table was all track, so that makes no sense to me. I never get the train going round and round, which is the whole thing I wanted. The pieces just make arches and wiggles that don't join up.",
+    "severity": 3
+   },
+   {
+    "step": "20",
+    "what": "The bottom row of squares is hidden under the row of pieces. I can't put a piece there, because my finger hits the piece I'm holding instead. I wanted every square.",
+    "severity": 2
+   },
+   {
+    "step": "2-7",
+    "what": "The helper voice says long grown-up words like 'Slide a straight piece into it' and 'A curve piece bends the track'. I can't read or follow that. I tapped the curve first and got the wrong one, and the straight one gave a hint I didn't understand. The little picture in the top bar is the only thing I could follow.",
+    "severity": 2
+   },
+   {
+    "step": "15-17",
+    "what": "The free table says 'Tap a piece, then tap the table', but I can't hold a piece and drag it like real track. Tapping the same piece again turns it, and nobody says so. My pieces end up facing the wrong way and I don't know why. The game also turns the pieces on its own when their neighbours arrive, so I lose track of what I did.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "The buttons are tiny little pictures in a row (rainbow, clipboard, question mark, teddy, broom). The sponge, the bell, the red-dot switch and the house in the rack are mystery pictures. I might press the broom and wipe my whole railway away. The whistle train button is the one I'd want, and it sits among five other buttons.",
+    "severity": 2
+   },
+   {
+    "step": "23-25",
+    "what": "To take a piece off I need the sponge, then tap each square one by one. The voice says 'Lifted off the table.' every single time. Eight taps means eight sentences, which is boring and noisy.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "Building the little loop in lesson 1: the glowing square, the bridge over the river and the tunnel in the hill. The train goes round with 'Toot toot!' and that is great.",
+   "The track pictures look like my real wooden railway, with sleepers, a red and green engine and a bridge. I know what they are straight away.",
+   "Tapping a piece and then the table works for me, and the train really drives on the track I laid."
+  ],
+  "wishes": [
+   "A button that puts down a whole circle of track for me, or track that joins itself up so the train always goes round and round.",
+   "When I put track everywhere, the train should just keep going and be happy. It shouldn't say 'stopped'.",
+   "A voice that says short words, like 'Pick the curvy one!', and shows me by pointing a finger.",
+   "Big picture buttons I can't get wrong, with a 'put it back' button instead of a broom that wipes everything."
+  ],
+  "quote": "I put track on all the squares and my train goes toot toot, but then it stops! Why it stop? I want it go round and round and round."
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 4,
+   "craft": 5,
+   "access": 6,
+   "delight": 4,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "15-21",
+    "what": "There is no drawing with a finger. I have to tap a piece in the rack and then tap one square, over and over. My other train apps let me drag a line and the track appears. Here covering the table took one tap per square.",
+    "severity": 3
+   },
+   {
+    "step": "19-21",
+    "what": "The table can be covered with track that goes nowhere. The curves made little arches and loops. The train starts and then the game says \"The train stopped where the track ends.\" The track never makes a real route, and the game doesn't help me see why.",
+    "severity": 2
+   },
+   {
+    "step": "15-20",
+    "what": "The rack of pieces sits on top of the bottom row of the table. I could not lay anything in row 5 (columns 2 to 7), because my tap hit the rack. The bottom row is lost.",
+    "severity": 3
+   },
+   {
+    "step": "15-33",
+    "what": "The game has no wagons and no cargo. There is a teddy and a bunny passenger, but they ride on top of the engine and don't pull anything. A train game without wagons feels like a baby game.",
+    "severity": 2
+   },
+   {
+    "step": "17",
+    "what": "Tapping a placed piece with the same piece chosen turns it, but nothing says so. Nothing on screen or aloud tells me. I would think the piece was stuck.",
+    "severity": 2
+   },
+   {
+    "step": "2-5",
+    "what": "In lesson 1 I tapped the curve for the gap that needs a straight piece. The game only repeated the same welcome line, and gave no clear \"no\". Also the top buttons are rainbow, clipboard and broom emoji with no words, so I can't tell what they do. The rainbow button just repeats the instructions.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The guided lessons read well aloud. \"Oh! A river is in the way. Lay the bridge so the train goes over the water.\" tells me what to do.",
+   "The loop closing is a good moment. The train rides the track with a \"Toot toot!\" and the bridge and tunnel pieces look nice.",
+   "The sponge rubber lifts pieces, and Clear says \"A clean table for a new railway.\" I can undo mistakes easily."
+  ],
+  "wishes": [
+   "Let me drag my finger and draw the track, and have the track bend itself at the corners.",
+   "Give the train wagons that I can hook on, and cargo to pick up at the Bakery and drop at the Reading Cabin.",
+   "Move the piece rack off the table so I can use every square, and show me a clear no-sound or shake when I pick the wrong piece.",
+   "Make free play have goals, like houses and stops to reach, so the train goes somewhere."
+  ],
+  "quote": "I've got a train game at home where I draw the track with my finger and the train pulls wagons full of stuff. Here I have to tap every square, and the train just stops. It's okay, but it's kind of for little kids."
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 6,
+   "access": 5,
+   "delight": 6,
+   "recommend": 6
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "I tapped the curve and then the gap. The game would not let me and the curve piece vanished from my rack. Nothing showed me why. The voice said the same \"our loop has a gap\" line again. I wanted to put it there and the game said no without a reason.",
+    "severity": 3
+   },
+   {
+    "step": "20",
+    "what": "I couldn't build in the bottom row. The pieces rack sits on top of the table and covers it. My tap lands on a piece in the rack and not on the grass. That stops me planning a loop or a station near the bottom.",
+    "severity": 3
+   },
+   {
+    "step": "17",
+    "what": "To turn a piece I tap it again, and nothing says so. A track piece that points the wrong way makes me cross, and I can't find out how to fix it. The game turned some of my pieces by itself, which I didn't ask for.",
+    "severity": 2
+   },
+   {
+    "step": "21",
+    "what": "I covered the whole table and blew the whistle. The train stopped \"where the track ends\" and I never got a loop. I put down a lot of track and the voice just says to add more.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "The top buttons are a rainbow, a clipboard, a question mark, a train, a teddy and a broom. I can't read yet, so I don't know which one does what. The rainbow does nothing I can see. It just says the welcome line again. The broom clears everything with no \"are you sure\".",
+    "severity": 2
+   },
+   {
+    "step": "11",
+    "what": "\"Tap the switch so the track turns left\" and \"dead end\" are big words for me. I'm five. The sentences are long, and in free play there is no voice for most taps.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "The bridge over the river and the tunnel through the hill are exactly what I wanted to build. When the loop closed, the train rode all the way round with a \"Toot toot!\"",
+   "The pieces are big, pretty and easy to tap. The glowing square and glowing piece in Help show me where to go.",
+   "Free play with a blank table, a sponge to lift pieces and a teddy passenger is fun. The bunny and teddy riding along are lovely."
+  ],
+  "wishes": [
+   "Let me put any piece anywhere, or show me clearly why it won't go, and let it snap or turn the way I meant.",
+   "Don't hide the bottom row under the pieces. Let me build all the way down.",
+   "Show a little turn arrow when I choose a piece, and say \"turn me\" out loud.",
+   "Let my train go round a loop I draw myself and give me a cheer, not \"add more track\"."
+  ],
+  "quote": "\"I wanted the curve there! Why won't it go? And where did my bottom row go? The pieces are sitting on it!\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 6,
+   "craft": 7,
+   "access": 5,
+   "delight": 6,
+   "recommend": 6
+  },
+  "frictions": [
+   {
+    "step": "20",
+    "what": "I tried to fill the whole table and the bottom row is hidden under the rack of pieces, so I can't tap those squares. A rule tester finds this at once, and it feels broken.",
+    "severity": 2
+   },
+   {
+    "step": "21, 27",
+    "what": "The train just stops, and the game says 'The train stopped where the track ends.' Nothing on screen shows where or why: no mark, no bump, no sad toot. I want to see the dead end and know if I can fix it. Two trains never came up, and the teddy and bunny just stand there.",
+    "severity": 2
+   },
+   {
+    "step": "17, 18",
+    "what": "Tapping a laid piece again turns it, but nothing says so. When I tapped a curve onto a straight piece it changed, and I had no idea why. Pieces also turned themselves when neighbours arrived, so I can't tell what I did and what the game did.",
+    "severity": 2
+   },
+   {
+    "step": "24",
+    "what": "I tapped the sponge on an empty square and nothing happened. It stayed silent. I want to know whether it did nothing or I missed. Rubbing out a laid piece says 'Lifted off the table' every time, even eight times in a row, which is the same line over and over.",
+    "severity": 1
+   },
+   {
+    "step": "3, 4",
+    "what": "I put a curve in the straight gap and the game said the same welcome line again, with no 'oops'. The straight piece got a different line about a curve. I can't tell if I was wrong or just not heard.",
+    "severity": 2
+   },
+   {
+    "step": "15, 31, 34",
+    "what": "The buttons are tiny pictures with no words. The rainbow Repeat button just says the welcome line again, and the clipboard button throws me back to lesson 1. I tapped them to see what they do, and the clipboard ate my railway without warning.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The switch on the table says 'Click clack! The switch changed the way,' and in lesson 2 it was made the answer to a dead end. That is a real rule being taught.",
+   "Pieces that don't fit the gap stay put, and the rack greys out used pieces, so it is hard to wreck lesson 1.",
+   "The empty whistle says 'Lay some track first, then blow the whistle.' It handles my poking without crashing."
+  ],
+  "wishes": [
+   "Show where the train stops with a clear mark at the dead end, and let the train do something fun, like bump, back up or go the other way.",
+   "Let me put in two trains and watch them meet at a switch.",
+   "Say something when I tap the sponge on an empty square, and give an undo for the broom.",
+   "Keep the rack off the table so every square is tappable, including the bottom row."
+  ],
+  "quote": "\"I put the train on a dead end and it just stopped! Where does it go? And I can't even tap the bottom row because the pieces are in the way. That's broken.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 6,
+   "access": 4,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "26, 29",
+    "what": "The teddy (Passenger) button just says \"All aboard! A friend is riding the train.\" The bear and bunny sit on one square at the left of the table, and the train rides off without them. Nobody gets picked up at a stop. I can't see where my friend gets on or off.",
+    "severity": 3
+   },
+   {
+    "step": "13, 21, 27",
+    "what": "Bakery (croissant), Reading Cabin (books) and Shell Shore (shell) are named in the lesson. Then free play has none of them. There is only a cottage piece. I can't build my own bakery stop, so I can't tell my story.",
+    "severity": 3
+   },
+   {
+    "step": "21, 27",
+    "what": "When I whistle, the train says \"The train stopped where the track ends. Add more track to keep it going.\" The train doesn't toot at the chime, wave at the cottage or go home. The ride ends as a complaint, not a story ending.",
+    "severity": 2
+   },
+   {
+    "step": "20, 29",
+    "what": "The row of pieces at the bottom lies on top of the bottom row of the table. I can't put track there, and the mountain and river squares are half hidden. Tapping there picks a piece, not a square.",
+    "severity": 2
+   },
+   {
+    "step": "2, 3, 4",
+    "what": "The words are long, and the game says them aloud only. I can't read them yet. When I tap the curve it says the same sentence again, and the line is cut off by the next one. I don't know it was a wrong piece. The top bar only shows a picture of a straight piece or a rainbow.",
+    "severity": 2
+   },
+   {
+    "step": "15, 17, 31",
+    "what": "Free play has seven small emoji buttons (rainbow, clipboard, ?, train, teddy, broom). Nothing says what they do. The rainbow just repeats the opening line. Tapping a piece again to turn it is never shown or said.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "Lesson 2 is a real story. A croissant bakery, a book cabin and a shell shore, with \"Toot toot!\" and a train that goes to each. It made me want to tell what happens.",
+   "The train is big and red and puffs smoke. The loop with the bridge and the tunnel is pretty, and the \"Toot toot!\" makes me happy.",
+   "Free play lets me cover the whole table with track. The sponge and broom undo it, and \"A clean table for a new railway\" is gentle. The voice is kind when I make mistakes."
+  ],
+  "wishes": [
+   "Let me put my friends (bear, bunny) on a stop, then have the train pick them up and drop them at the bakery, with a toot at the crossing.",
+   "Give free play a bakery, a cabin and a shell stop to place, and let the train stop at each one for a moment and say its name.",
+   "Let the train go home at night: a train shed at the end where it sleeps, and the sky gets dark.",
+   "Make the buttons say what they do with a tiny picture or a voice when I hold one, and move the pieces off the bottom row of the table."
+  ],
+  "quote": "\"I put the bunny and the bear on the train and it went toot toot! But where did they get off? I wanted them to go to the bakery and eat the croissant, then go home.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 3,
+   "flow": 3,
+   "craft": 6,
+   "access": 4,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "2, 3",
+    "what": "The first lesson says the same long sentence twice, 'Welcome to the Meadow Overlook train table! Our loop has a gap...', once at opening and again when I tap the wrong piece (the curve). I am tapping before the voice ends, so I hear it start over and get no sign I did anything wrong or right.",
+    "severity": 3
+   },
+   {
+    "step": "3",
+    "what": "A wrong tap on the curve gives only the opening speech again, with nothing to show what a 'straight piece' is. The four-year-old can't tell straight from curve by name, and the one gap is hard to find among the grass squares.",
+    "severity": 3
+   },
+   {
+    "step": "4, 6, 7, 8",
+    "what": "Every turn is a long spoken sentence ('Oh! A river is in the way. Lay the bridge so the train goes over the water.'). I tap the next thing before it finishes and the next sentence piles on top. I can't read, so the little pictures in the rack are all I have.",
+    "severity": 3
+   },
+   {
+    "step": "19, 20",
+    "what": "In free play the bottom row of the table is covered by the rack of pieces. I tap there and hit the rack instead, so the squares I want do not work and nothing says why.",
+    "severity": 2
+   },
+   {
+    "step": "16, 17, 21, 33",
+    "what": "After my tap on a square there is no sound and no voice, so I tap again and turn the piece by accident (a quarter turn). When I blow the whistle on a full table the voice says 'The train stopped where the track ends. Add more track to keep it going.' That is a lot of words for a sad little outcome. The empty-table whistle says 'Lay some track first', and I have nothing to do with that.",
+    "severity": 2
+   },
+   {
+    "step": "15, 31",
+    "what": "The buttons at the top are emoji only: a rainbow, a clipboard, a question mark. The rainbow (Repeat) re-says the whole 'Build your own railway! Tap a piece...' speech. I tapped it hoping for something fun and got a long talk, and the clipboard throws me back to lesson 1 with the same 'Welcome' speech.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Tapping a piece in the rack makes it glow yellow, and pieces drag and drop. I can do that without reading.",
+   "The sponge gives a short 'Lifted off the table.' and the train and teddy, bunny and bell are bright and fun to look at. The train rides round when the loop closes.",
+   "The pictures are clean and big (grass, blue river, hill, houses), and every piece in the rack is chunky enough for a small finger."
+  ],
+  "wishes": [
+   "Let me tap and hear nothing long. Say a few words, and stop talking the moment I tap something else.",
+   "Show me with a glowing hand or arrow where to put the piece, so I do not need the words.",
+   "Make the train go and toot the second I tap a piece, even if the track is not done. Give me a pop, a click or a chime on every tap.",
+   "Let me tap the whole table, including the bottom row, and have the train ride on anything I build."
+  ],
+  "quote": "I tap the piece. I tap the grass. Why you talking again? I wanna make the choo-choo go!"
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 4,
+   "craft": 6,
+   "access": 3,
+   "delight": 4,
+   "recommend": 3
+  },
+  "frictions": [
+   {
+    "step": "25",
+    "what": "Every tap of the sponge makes the voice say \"Lifted off the table.\" Eight taps gave eight identical sentences. Same voice, same words, over and over: this is exactly what makes me cover my ears and stop.",
+    "severity": 3
+   },
+   {
+    "step": "3",
+    "what": "I tapped the wrong piece and the voice said the whole \"Welcome to the Meadow Overlook train table! Our loop has a gap...\" speech again, word for word. It felt like being told off by a long sentence I had already heard.",
+    "severity": 3
+   },
+   {
+    "step": "all",
+    "what": "I can see no Calm Mode, no quiet switch and no speaker button on the top bar (Back, rainbow, Help, whistle, teddy, broom). The voice and the toots cannot be turned down or off, so Calm Mode does not seem to reach in here.",
+    "severity": 3
+   },
+   {
+    "step": "26",
+    "what": "Tapping the teddy twice made \"All aboard! A friend is riding the train.\" twice. Tapping the whistle again says \"Toot toot! Here comes the train!\" plus a second sentence \"The train stopped where the track ends...\" each time. Little fingers tap again and again, so the noise piles up.",
+    "severity": 2
+   },
+   {
+    "step": "5",
+    "what": "The Help button (?) reads a long sentence out loud: \"Tap the glowing piece, then tap the glowing square. Tap a piece on the table again to turn it.\" I cannot read, and a long voice when I am already confused is scary. The glow is the part that helps, not the words.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The row of pieces at the bottom covers the last row of the table, so my taps land on the rack and nothing happens. Quiet, but confusing.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "The glowing yellow square and glowing piece (steps 2 and 5) show me what to do with no words at all.",
+   "Lots of steps are silent: laying pieces in free play, the train ride in steps 9 and 14, turning a piece, and tapping an empty square with the sponge. I like those.",
+   "The pictures are soft, calm and clear: green squares, a blue river, a little train. Nothing flashes or jumps at me."
+  ],
+  "wishes": [
+   "A quiet switch that mutes the voice and toots, and Calm Mode that really works here, with the glow doing the showing.",
+   "Say a thing once and then stop. No same sentence again after a wrong tap, a sponge tap or a teddy tap. Use a soft little sound or a picture change instead.",
+   "A gentle, short train sound with no voice, and a button to hear the voice only if I choose.",
+   "Move the pieces rack so it does not sit on top of the table."
+  ],
+  "quote": "\"Why does it keep saying the same thing? Lifted off, lifted off, lifted off. Make it stop talking, I just want to push the train.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 5,
+   "craft": 6,
+   "access": 5,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "I tapped the curve piece for a gap that needs a straight. The picture shows nothing: no shake, no 'not that one'. The only thing I can tell my sister is 'try again'. The game does say 'Slide a straight piece into it', but it says it the same way every time and I can't read it fast.",
+    "severity": 2
+   },
+   {
+    "step": "15, 31, 34",
+    "what": "The top buttons are all pictures with no words. The rainbow, clipboard and teddy mean nothing I can say to a three-year-old. Rainbow sounds like 'paint' or 'colours', but it is Repeat in guided play and a 'go to free play' switch otherwise. Pressing the rainbow (step 31) just repeats 'Build your own railway', so I can't explain what it does.",
+    "severity": 3
+   },
+   {
+    "step": "16, 17",
+    "what": "Tapping a piece again turns it, but nothing says so. When I put my straight piece down I can't show my sister how to turn it, and I can't tell which way it will face. Pieces also spin by themselves when neighbours arrive (step 19), which looks like the game did something wrong.",
+    "severity": 2
+   },
+   {
+    "step": "20, 29",
+    "what": "The row of pieces sits on top of the bottom row of the table, so my sister taps the bottom row and gets a piece picked instead of track laid. The bottom row is covered, and the hills hide behind the rack.",
+    "severity": 3
+   },
+   {
+    "step": "21, 27",
+    "what": "The whistle sends the train on a pile of loops, then says 'The train stopped where the track ends. Add more track.' My sister's big covered table doesn't make a ride, and the picture doesn't show why it stopped. The train stops at the first loop and there is no way to tell which end is the front.",
+    "severity": 2
+   },
+   {
+    "step": "23, 24, 33",
+    "what": "The sponge (rubber) is a plain sponge button at the end of the rack, and tapping with it says 'Lifted off the table' every single time, eight times in a row. When I tap an empty square nothing happens, and when I whistle on an empty table the voice says 'Lay some track first' with nothing to look at.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "Guided lessons: the glowing square and the glowing piece in the top bar (step 2) show me exactly what to do next, and the voice says what is in the way (river, hill) in words I can read back to her.",
+   "The train is a real train with smoke that goes round a closed loop. The bridge and tunnel pieces change into pictures on the table. This is the part my sister will clap for.",
+   "The bakery, books and shell are pictures I can name. 'Bakery to Reading Cabin to Shell Shore' is a story I can tell her, and the voice says it so I don't have to read."
+  ],
+  "wishes": [
+   "Put a word under every top button, or at least a picture that shows what it does, so I can say 'this one is the train, press it' and 'this one is start again'.",
+   "Show the turn: a little round-arrow on a tapped piece, or a picture the first time, so I can teach my sister how to turn a track.",
+   "Show me what happened when I picked the wrong piece, with a gentle wobble and the right piece glowing, and keep the rack off the table so every square works.",
+   "Let the train carry my teddy and ride all the way, with a toot and a little celebration when it reaches the house or the shell."
+  ],
+  "quote": "\"The loop game is fun, the train goes toot toot! But what's the rainbow button? I can't tell Lily what to press, and she keeps hitting the sponge by accident.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 4,
+   "craft": 6,
+   "access": 3,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "I tapped the curve piece, then the gap. It was the wrong piece and I could see nothing change except the curve vanishing from the rack (03-wrong-piece.jpg). The voice repeated the same long words. I do not know if I did something bad, so I stop and look for a grown-up.",
+    "severity": 3
+   },
+   {
+    "step": "2",
+    "what": "The first words are long ('Our loop has a gap. Slide a straight piece into it.'). I cannot read, and loop, gap and straight piece are big words. The glow on the one square is a faint yellow edge on green, so I cannot tell it is the thing to touch.",
+    "severity": 2
+   },
+   {
+    "step": "5",
+    "what": "Help says 'Tap the glowing piece, then tap the glowing square.' The glow is faint and the sentence is long. The Help button is a red question mark, which I do not know, so a grown-up has to press it for me.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "Free play opens on a bare table with a rainbow in the top bar and seven round buttons (arrow, clipboard, question mark, train, teddy bear, broom). I cannot tell which one matters, so I wait for someone to tell me.",
+    "severity": 3
+   },
+   {
+    "step": "17",
+    "what": "Tapping a piece I already put down turns it, but nothing says so and there is no sound. I thought my tap did nothing (16-free-one.jpg, 17-free-turn.jpg).",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The rack lies on top of the bottom row of squares (20-free-cover.jpg), so my taps there land on the rack. At step 21 I press the train button and hear 'The train stopped where the track ends. Add more track to keep it going.' I wanted it to go round. At step 33 'Lay some track first' does not say what to touch.",
+    "severity": 3
+   }
+  ],
+  "keep": [
+   "The train, the bridge and the tunnel look warm and real, and the train puffing round the closed loop in 08-tunnel.jpg is exactly what I came for.",
+   "The pieces in the rack are big, have clear pictures (a bell, a house, a tunnel), and the one I choose gets a thick yellow frame.",
+   "The voice says 'Toot toot! Here comes the train!', and the sponge picks pieces up with 'Lifted off the table.' I like the teddy bear and bunny riding along."
+  ],
+  "wishes": [
+   "When I put a wrong piece down, show me with a wiggle and a short happy sound, or let it fit anyway, so I know I did not break it.",
+   "Make the right piece and the right square bounce and shine big, with one short sentence like 'Put this one here' and a pointing hand.",
+   "Make the train come along every time I put down a piece, so I can play without pressing buttons and without reading.",
+   "Give me one big train button that says 'go' with a sound, and make it drive my loop when I just make a circle."
+  ],
+  "quote": "\"I tapped the bendy one and nothing happened. Is it broken? Mummy, come see! Where does the train go?\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 4,
+   "craft": 6,
+   "access": 5,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "25",
+    "what": "The sponge says \"Lifted off the table.\" on every tap: 3 times in step 23, 8 more in step 25. A child rubbing out a row makes the room hear the same sentence eleven times in a row. This is the worst offender for me.",
+    "severity": 3
+   },
+   {
+    "step": "2, 3",
+    "what": "Tapping the wrong piece (the curve) in lesson 1 makes the game repeat the whole opening line, \"Welcome to the Meadow Overlook train table! Our loop has a gap...\", word for word. It is also said again when guided play is re-entered in step 34. A 3-year-old who is wrong twice has now played me that long sentence three times. A wrong tap should get a short, different sound, not a speech.",
+    "severity": 3
+   },
+   {
+    "step": "21, 27, 33",
+    "what": "Every whistle press says \"Toot toot! Here comes the train!\" and then a second line (\"The train stopped where the track ends...\" or \"Lay some track first...\"). Kids who love the whistle will press it all day. That is the same two-sentence announcement over and over, and it is said even when the train has nowhere to go.",
+    "severity": 2
+   },
+   {
+    "step": "26",
+    "what": "The teddy button says \"All aboard! A friend is riding the train.\" on every tap, with no change on the second tap. Toddlers tap a button until something happens, so this will be repeated many times.",
+    "severity": 2
+   },
+   {
+    "step": "1, 5, 31, 35",
+    "what": "Several lines repeat for no gain. \"Clouds! A quiet place to rest...\" is said twice back to back in step 1. \"Build your own railway! Tap a piece...\" is said on entering free play, on the rainbow Repeat button (step 31), and again on return (step 35). The Repeat button is just a way to hear the line again, and it is the one thing I never want in the room.",
+    "severity": 2
+   },
+   {
+    "step": "20, 16-17",
+    "what": "The rack covers the bottom row of the table, so a child's taps there hit the rack instead of the table. Tapping a placed piece again turns it, and nothing says so. In silence a child is left guessing. That makes them tap more, which means more noise once the speech and sounds kick in.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Free play itself is mostly silent (steps 16-20, 24, 29 say nothing). Quiet building is the best part, and I would not add chatter there.",
+   "The guided lessons each give one clear short goal and no speech while the child is busy. The loop and route finish lines reward success once.",
+   "The big, warm picture buttons and the glowing tapped piece make it easy to see what is chosen without needing to be told."
+  ],
+  "wishes": [
+   "Say a line once, then go quiet. Use a short sound or a visual wiggle for repeat taps (sponge, teddy, whistle, wrong piece).",
+   "Cap speech: no sentence more than twice per visit, and a mute-voice switch I can reach as the grown-up.",
+   "Let the whistle be a toot only, with the explaining line shown on screen or said just the first time.",
+   "Keep the rack off the table so children are not tapping the wrong thing and getting frustrated."
+  ],
+  "quote": "\"Please, not 'Lifted off the table' again. I have heard it eleven times and she is only rubbing out a row. Let the sponge make a little pop and say nothing.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 3,
+   "flow": 4,
+   "craft": 6,
+   "access": 3,
+   "delight": 4,
+   "recommend": 3
+  },
+  "frictions": [
+   {
+    "step": "2",
+    "what": "The top bar shows one picture of a straight piece and no sentence. The only instruction, 'Slide a straight piece into it', is spoken. If I miss it, nothing on screen tells me what to do. The glowing square is the only clue, and I would not know it means a gap.",
+    "severity": 3
+   },
+   {
+    "step": "15",
+    "what": "Free play has no words anywhere. The buttons are a rainbow, a clipboard, a question mark, a little train, a teddy bear, a broom and a sponge. I can guess the question mark. I cannot guess that the rainbow means 'repeat' or that the clipboard means 'go back to guided play'. The sponge is unlabelled and looks like a bath toy.",
+    "severity": 3
+   },
+   {
+    "step": "3",
+    "what": "I tapped the curve piece and then the gap, and the picture showed no sign that this was wrong. The only feedback was the spoken line repeating, so I couldn't tell whether I had made a mistake.",
+    "severity": 2
+   },
+   {
+    "step": "16-17",
+    "what": "Nothing says that tapping a laid piece again turns it. I had to find that out by accident, and there is no text hint.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The rack of pieces sits on top of the bottom row of the table. Row 5 can't be reached, and the rack hides the hills and the river. I think I broke something.",
+    "severity": 2
+   },
+   {
+    "step": "21, 33",
+    "what": "'The train stopped where the track ends' and 'Lay some track first, then blow the whistle' are spoken only. If I miss them, I just see a train button that did nothing. The special pieces (bell, switch with a red dot, cottage) have no names either.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The warm, clear drawing: green squares, blue river, brown wooden track and a cottage. I know straight away it is a toy railway.",
+   "The spoken sentences are slow, whole and kind ('Here the track turns right. A curve piece bends the track'). I would have understood them if I had heard them.",
+   "The question-mark button helps. The glowing piece and glowing square show me exactly what to touch next."
+  ],
+  "wishes": [
+   "Write every spoken sentence on the screen as well, in large type, and keep it there until I tap it away.",
+   "Put a short word under each button and each piece (Whistle, Clear, Rubber, Switch, Bridge), or let me press one to see its name.",
+   "Show me plainly when I tap the wrong piece, with a shake and a line of text, so I can fix it.",
+   "Don't put the rack over the table, and give me a button to repeat the last instruction."
+  ],
+  "quote": "I read everything, dear, but there is nothing here to read. It is all little pictures and a voice, and I am not sure which of these buttons will make the train go."
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 4,
+   "craft": 6,
+   "access": 3,
+   "delight": 6,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "Tapping the wrong piece (curve) for a straight gap gives no teaching: the game just repeats the welcome line word for word, and the picture is unchanged. A three-year-old cannot tell if they were wrong. Step 4 then says 'Put a curve in the corner', which contradicts the first line.",
+    "severity": 2
+   },
+   {
+    "step": "2, 10, 15",
+    "what": "Almost all instruction is spoken, with no words or arrows on screen. 'Slide a straight piece', 'Lay straight track from the Bakery to the Reading Cabin' need a reader or a working speaker. Bakery and Reading Cabin are only a tiny croissant and books. Three-year-olds cannot follow multi-step spoken goals, and there is no position-word language (over, under, next to, between) in the teaching.",
+    "severity": 3
+   },
+   {
+    "step": "15, 20, 33",
+    "what": "The rack of pieces lies over the bottom row of the table, so a child cannot fill row 5. Tapping there picks a piece instead of laying track. This is a bug a toddler would hit within a minute and could not understand.",
+    "severity": 3
+   },
+   {
+    "step": "5, 15",
+    "what": "The top bar is seven small emoji buttons (back arrow, rainbow, clipboard, question mark, train, teddy, broom) with no words. The 'rainbow' bar is not explained, the clipboard is not recognisable as 'guided play', and the broom wipes the whole table with no 'are you sure'. A group of 3-year-olds will wipe their work by accident.",
+    "severity": 3
+   },
+   {
+    "step": "16, 17, 19",
+    "what": "Free play gives no sound or text for laying a piece, and tapping a laid piece again to turn it is never shown. The stage mixes laying, turning and the sponge in a way that needs an adult. Nothing counts, nothing is named, so counting is not taught.",
+    "severity": 2
+   },
+   {
+    "step": "21, 27, 33",
+    "what": "The whistle on a covered table ends with 'The train stopped where the track ends'. The child built a lot and the train goes nowhere. On an empty table it says 'Lay some track first' with no picture. Hard to read for a child who cannot yet read.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Guided lesson 1 gives a real planning puzzle (gap, river, hill) and the loop-closed payoff with train, 'Toot toot!' is warm and clear.",
+   "The glowing yellow highlight on the next square and piece in 02-open.jpg shows exactly where to tap without reading.",
+   "Bright, soft, uncluttered pictures with big tap targets, and the rubber says 'Lifted off the table' so mistakes are cheap to undo."
+  ],
+  "wishes": [
+   "Say and show position words as the child acts: 'over the river', 'through the hill', 'next to the bakery', with a picture on screen as well as the voice.",
+   "Make tapping a wrong piece give a gentle, specific hint and a visual wobble, not a repeat of the same sentence.",
+   "Add a visible counter or stepped route (one, two, three pieces) so counting and sequence are taught, and add a teacher-friendly mode: bigger buttons, no clear-all by accident, a few fixed puzzles a group can take turns on.",
+   "Keep the rack away from the table so every square can be used, and label the top buttons with a picture-and-word."
+  ],
+  "quote": "\"The loop one is lovely, I could see the little ones cheering when the train goes round. But I can't tell the parents what it teaches, and half my class couldn't work the buttons without me.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 6,
+   "access": 4,
+   "delight": 6,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "Tapping the curve for the straight gap gets no correction. The same welcome line repeats, so I can't tell whether my child got it wrong or the game missed the tap. Nothing tells me which skill (shapes, fit, direction) was being tested.",
+    "severity": 2
+   },
+   {
+    "step": "10-13",
+    "what": "There are only two guided lessons (close the loop, then Bakery to Reading Cabin to Shell Shore), and free play opens right after. I see no levels, no stars, no list of what my child has mastered. I can't tell what is next or whether it gets harder.",
+    "severity": 3
+   },
+   {
+    "step": "13",
+    "what": "The praise line says 'You are a real track builder!' but there is no score, badge or record I can check. The next screen is an empty free-play table. Nothing is saved that shows progress.",
+    "severity": 3
+   },
+   {
+    "step": "15-17",
+    "what": "Free play has no goals, challenges or difficulty dial. The seven top buttons are only icons (rainbow, clipboard, broom). Turning a piece by tapping it again is never explained, and most free-play steps are silent. A 3-year-old and a 7-year-old get the same empty table.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The piece rack covers the bottom row of the table, so the child can't build there. A tap lands on the rack and nothing happens. That looks like a bug and could frustrate a young child.",
+    "severity": 2
+   },
+   {
+    "step": "21",
+    "what": "A covered table of random loops gets the whistle, then 'The train stopped where the track ends. Add more track.' It doesn't say why the track failed or what a valid layout looks like. Rewarding a pile of arches the same as a real route teaches little. Silent, text-only hints also don't suit pre-readers.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Guided lessons with clear spoken goals (the gap, the river, the hill, then Bakery to Reading Cabin to Shell Shore) teach cause and effect, shapes, sequencing, simple map planning and early reading of place names.",
+   "The pieces on the rack are real concepts (bridge for river, tunnel for hill, switch). The glowing target square and the help line 'Tap the glowing piece, then tap the glowing square' give a gentle scaffold.",
+   "The sponge says 'Lifted off the table', undo is forgiving, and Clear says 'A clean table for a new railway.' Failures are gentle, never punishing, and the voice is warm and spoken, which suits young kids."
+  ],
+  "wishes": [
+   "A parent view: skills practised (shapes, direction, sequencing, reading place names), stars or badges per lesson, and a saved history I can look at later.",
+   "A ladder of lessons that grows with the child, with longer routes, more stops, switches and a puzzle with limited pieces for 6 to 7 year olds, plus a gentle first level for 3 year olds.",
+   "Free-play challenges such as 'Visit three places' or 'Get the teddy to the bakery', so open play still builds something.",
+   "A short label under each top icon, with a clear 'try again' and the reason a wrong piece or dead end failed."
+  ],
+  "quote": "\"It's sweet and I like that it talks and doesn't punish mistakes. But after two lessons I'm in an empty sandbox and I can't see what she learned or what comes next.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 6,
+   "craft": 7,
+   "access": 6,
+   "delight": 6,
+   "recommend": 6
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "I tapped the wrong piece (curve) and then the gap. Nothing happened and the game said the same welcome line again. No shake, no wobble, no 'that one doesn't fit'. My selection highlight is also gone in the picture, so I can't tell if I'm holding anything.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "Whistle (train), Passenger (teddy) and Clear (broom) sit side by side in the top right corner, each about as wide as my fingertip pad. If I tap next to the target, I can hit Clear and wipe my whole railway, and Clear says only 'A clean table' with no way to get it back.",
+    "severity": 3
+   },
+   {
+    "step": "17",
+    "what": "If I tap a piece I already laid while that same piece is chosen, it turns a quarter turn. Nothing says so. A wobbly or double tap turns pieces I wanted to leave alone, and a two-finger tap may turn it twice.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The row of pieces at the bottom covers the bottom row of the table (columns 2 to 7). My taps down there land on the rack, so I can't fill that row at all, and the squares I can see are partly hidden.",
+    "severity": 3
+   },
+   {
+    "step": "5",
+    "what": "The Help button says 'Tap the glowing piece, then tap the glowing square.' That is two taps in the right order. If my first tap lands off the piece, I'm left guessing whether anything is chosen, because the chosen piece's glow is small and I can't see it from the table.",
+    "severity": 2
+   },
+   {
+    "step": "23",
+    "what": "The rubber tool takes one tap per piece, so clearing a whole row is eight taps. Each tap is a chance to miss, and the game says 'Lifted off the table' every time, which is a lot of repeated talking.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "Everything is tap, tap. I never have to drag. In guided play the squares are big (about 130 pixels) and the glowing gap and piece show me where to tap.",
+   "The sponge lets me take a piece back, so a wrong tap is not the end. The train safely stops at the track's end, and the empty whistle just says 'Lay some track first.'",
+   "The game talks to me in short, warm sentences, so I don't have to read. The trains, the toot, and the bunny and teddy riding are lovely."
+  ],
+  "wishes": [
+   "Let me tap the table first and then pick the piece, or let the table square snap to the closest gap, so a tap next to the target still works.",
+   "Put the broom a long way from the train button, and ask 'Are you sure?' with one big yes picture. Give me an undo button too.",
+   "Make the buttons and the pieces on the rack much bigger and further apart, and don't let the rack cover any squares.",
+   "Say or show a kind 'try the other piece' with a wiggle when the piece doesn't fit, and let one tap on a piece do the turning as an obvious turn button, not a hidden double tap."
+  ],
+  "quote": "I poked the broom and all my trains went away! I just wanted the choo choo. I like it when I tap and it goes, but my finger goes bumpy."
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 4,
+   "craft": 6,
+   "access": 4,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "2, 3, 5",
+    "what": "The gap you must fill is marked by a thin pale-yellow outline on a pale green square, so I cannot find it. The Help line says \"tap the glowing square\" but that glow is too faint. The chosen piece in the rack also gets only a thin pale halo.",
+    "severity": 3
+   },
+   {
+    "step": "15, 20, 21",
+    "what": "In free play the rack of pieces sits on top of the bottom row of the table and hides it. Hills are half-hidden behind it. The bottom row cannot be built on. I cannot tell what is table and what is rack, because both are tan frames on green.",
+    "severity": 3
+   },
+   {
+    "step": "15, 16, 17, 21",
+    "what": "The tracks are tan on a light green board. Sleepers and rails are thin brown lines. Straight track viewed alone is easy to miss, and the faint grey-beige \"turned-off\" switch branch nearly disappears. The sleeper detail is too fine to read.",
+    "severity": 2
+   },
+   {
+    "step": "10, 13",
+    "what": "The Bakery (a croissant) and the Reading Cabin (books) are small emoji drawn right on the track, with no outline. The train is also an emoji of about the same size, and it covers the books at the end (step 13). I cannot tell the stops from the train. The red dot and red bar on the switch and dead end are tiny.",
+    "severity": 3
+   },
+   {
+    "step": "15, 31, 32, 33",
+    "what": "The top buttons are small emoji with no words. The rainbow, clipboard, teddy and broom do not tell me what they do. The engine button looks just like the train in the top bar. The sponge (rubber) in the rack is cream on cream and washes out.",
+    "severity": 2
+   },
+   {
+    "step": "17, 21, 33",
+    "what": "Turning a piece, a train that stopped and an empty table give no change I can see. They only get small voice lines, or nothing at all. At step 17 nothing tells me the piece turned. At step 33 the table looks the same.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The voice says what to do in short, clear sentences, and it says it again after a wrong try (steps 2 to 8).",
+   "The river is a flat saturated blue. The hill is a darker green. Both stand out from the grass much better than the track does.",
+   "Big squares with soft rounded edges, and a bridge and tunnel that look different from plain track."
+  ],
+  "wishes": [
+   "Make the target square flash big, in a bold colour such as orange or white, with a thick outline that pulses.",
+   "Give the track a dark outline and a bold, thick body so it stands out from the grass. Make the stops and the train bigger.",
+   "Put the rack on its own bar below the table so it does not cover any squares. Put a word on every button, with a big picture.",
+   "Add a clear shake, flash or sound when a piece is placed, turned or taken off, and bigger celebration pictures."
+  ],
+  "quote": "\"I can hear the lady tell me where the piece goes, but I can't see the glowing square. The track is the same colour as the grass, and the little train is hiding.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 4,
+   "craft": 6,
+   "access": 3,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "15, 16, 19, 20",
+    "what": "In free play the row of pieces lies on top of the bottom row of the table (columns 2 to 7). The bottom row, and the two hill squares in the corner, are hidden under it. My finger taps a piece in the rack, not the square I wanted. On a small tablet you can't build there at all.",
+    "severity": 3
+   },
+   {
+    "step": "15, 20, 21, 29",
+    "what": "The rack covers the bottom row, so a train track I build near the bottom is hidden behind the pieces. In the picture of the full table the bottom track is cut off by the rack and I can't see what I made.",
+    "severity": 3
+   },
+   {
+    "step": "15",
+    "what": "The buttons at the top (back arrow, rainbow, clipboard, ?, train, teddy, broom) are small, and they sit at the very edge of the screen, packed tight along the top. Broom (Clear) is the last button in the corner and wipes my whole railway. With a fat finger I could hit it by mistake, and there is no 'are you sure'.",
+    "severity": 3
+   },
+   {
+    "step": "3, 5",
+    "what": "I tapped the wrong piece (curve) and the game said the same words again. The only sign is the glow on a square, and it is very pale. The rack piece I pick disappears from the rack and leaves a gap (the curve is missing in the 05 picture), so the pieces jump around under my finger.",
+    "severity": 2
+   },
+   {
+    "step": "17",
+    "what": "To turn a piece I tap it again, but nothing says so, and nothing is said aloud. A small child would think the game is broken. The track piece just spins silently.",
+    "severity": 2
+   },
+   {
+    "step": "15, 16, 24, 31",
+    "what": "Free play says almost nothing. Many taps (rubber on an empty square, laying a piece) get no sound or words. The rainbow button looks like a pretty picture, but it repeats the instruction. I don't know what it is for.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "Guided lessons 1 and 2 (steps 2 to 13): the glowing piece and square, the big train on the loop, and the voice that tells me one thing at a time are easy on a small screen.",
+   "The pieces in the rack are big, round and easy to tell apart, and the bridge, tunnel and bell look like what they are.",
+   "The train ride after I close the loop (step 8) is fun to watch, with the train going round the bridge and tunnel and 'Toot toot!'."
+  ],
+  "wishes": [
+   "Put the rack of pieces beside the table, or make the table smaller, so nothing lies over the squares I want to tap.",
+   "Make the buttons bigger, move Clear away from the corner, and ask me before it wipes everything.",
+   "Show me with a little picture or a hand how to turn a piece, and say something when I do.",
+   "Say a happy sound or word every time I put down a piece."
+  ],
+  "quote": "\"I can't tap the bottom of the table, the pieces are on top of it! And I pushed the broom and my whole railway went away.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 6,
+   "access": 4,
+   "delight": 5,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "2, 3",
+    "what": "Tapping the curve piece when the loop wants a straight gives only the same long welcome line again, 'Welcome to the Meadow Overlook train table! Our loop has a gap...'. A child who needs something to happen on every touch gets a repeated speech and no bounce, shake or sound. Wrong taps feel like nothing happened.",
+    "severity": 3
+   },
+   {
+    "step": "15, 16, 17, 19, 20",
+    "what": "In free play most touches say nothing. Laying a straight piece, turning it, and filling two rows all give nothing aloud. There is no pop or chime I can point to. I only have the picture changing, and I get bored fast.",
+    "severity": 3
+   },
+   {
+    "step": "2, 5, 6, 7, 10",
+    "what": "Each lesson opens with a long sentence such as 'Oh! A river is in the way. Lay the bridge so the train goes over the water.' I lose the thread before the end. Help (the red '?') is also a long two-part speech, 'Tap the glowing piece, then tap the glowing square. Tap a piece on the table again to turn it.'",
+    "severity": 2
+   },
+   {
+    "step": "9, 14",
+    "what": "After the loop closes and the route finishes, three seconds go by with no words and then the next lesson starts by itself. There is no big button that says 'go again' or 'your turn'. In free play the only next step is a row of seven small icon buttons, and I can't tell which one to press.",
+    "severity": 2
+   },
+   {
+    "step": "20, 21",
+    "what": "The rack of pieces covers the bottom row of the table, so my taps on that row hit the rack. The whistle train is small and stops after 'The train stopped where the track ends. Add more track to keep it going.' It is a letdown after all my building.",
+    "severity": 2
+   },
+   {
+    "step": "17, 23, 25, 31",
+    "what": "Nothing tells me that tapping a laid piece again turns it. The rainbow button (Repeat) just says the same long welcome line again. The sponge says 'Lifted off the table.' eight times for eight taps, which is dull.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "The glowing yellow ring on the chosen piece and the glowing square in lesson 1 (02-open) show me the next thing to do without words.",
+   "Short, quick lines when I act: 'Click clack! The switch changed the way.' and 'Toot toot! Here comes the train!' arrive at once.",
+   "The big, bright pieces and the train rolling round a closed loop over the bridge and through the tunnel (08-tunnel) are fun to watch, and lesson 2 starts straight away."
+  ],
+  "wishes": [
+   "Every touch makes a different sound and a little bounce or sparkle at once, even a wrong one, and the speech stops when I tap.",
+   "Only one short job on the screen at a time, with a glowing arrow showing what to do, and a big 'again!' button after the train goes round.",
+   "Let the train go as soon as I lay pieces, and let it keep driving so I can watch it.",
+   "Move the rack off the table and use fewer, bigger buttons with a picture and a word."
+  ],
+  "quote": "I tapped it and nothing did anything! Why is the lady still talking? I want the train to go choo choo NOW!"
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 3,
+   "flow": 3,
+   "craft": 4,
+   "access": 2,
+   "delight": 3,
+   "recommend": 2
+  },
+  "frictions": [
+   {
+    "step": "15",
+    "what": "The wide second button is named \"Repeat\" but shows a rainbow and sits like a title bar. In free play, tapping it just replays the intro line (step 31). The name never says what it repeats.",
+    "severity": 2
+   },
+   {
+    "step": "15, 20",
+    "what": "Table squares are named like \"grass 3 1\". That gives a row and column and nothing about the river, the hill or the neighbouring track. I can't build a loop from it without holding the whole 8 by 5 map in my head.",
+    "severity": 3
+   },
+   {
+    "step": "16, 17, 18, 19",
+    "what": "Placing a piece in free play is silent. I tap a piece and a square and hear nothing. Tapping a placed piece again turns it, which the game never says. It also turns neighbours on its own, with no word about it.",
+    "severity": 3
+   },
+   {
+    "step": "3, 4, 5",
+    "what": "Hints use \"the track turns right\" and \"the corner\", and Help says \"tap the glowing piece, then the glowing square\". The glow is visual only, so I can't tell which piece or gap is meant.",
+    "severity": 3
+   },
+   {
+    "step": "20",
+    "what": "The rack lies over the bottom row of the table (columns 2 to 7), so squares there are reachable by name but a tap lands on the rack. I get no warning. Rack buttons are plain pictures, with no spoken name or selected state that I can see.",
+    "severity": 2
+   },
+   {
+    "step": "9, 14, 21, 22, 23, 25",
+    "what": "The train ride is silent apart from one line, and it never says where it stopped. The rubber says \"Lifted off the table\" for every tap without naming the square. Eight taps give the same sentence eight times.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Spoken lines are short and warm. \"Toot toot! Here comes the train!\" and \"Lay some track first, then blow the whistle\" tell me what happened and what to do.",
+   "Most top buttons have real names: Back, Guided play, Free play, Help, Whistle, Passenger, Clear. The toggle that swaps between Guided play and Free play is a good sign.",
+   "Guided lessons give one aim at a time (gap, bridge, tunnel, route), and each ends on a clear spoken win."
+  ],
+  "wishes": [
+   "Name each square by what is on it, such as \"row 2, column 3, straight track, going across\", and say each placement and turn aloud.",
+   "Say the train's journey aloud, for example \"Passing the bridge... stopped at column 4, row 2\".",
+   "Give the second button a clear name for what it does, and give every rack piece a plain name with a selected state.",
+   "Move the rack off the table so every square can be reached, and describe the Help glow in words."
+  ],
+  "quote": "I hear \\\"grass 3 1\\\" and I don't know if that's a river, a hill, or where my track goes. I tap, and nothing tells me what I did."
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 6,
+   "craft": 6,
+   "access": 3,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "2",
+    "what": "The goal is only said aloud ('Our loop has a gap. Slide a straight piece into it.'). The top banner shows a picture of a straight piece and the gap glows. That is a hint, but there are no words, arrow or hand showing 'put this there'.",
+    "severity": 2
+   },
+   {
+    "step": "3, 4",
+    "what": "Wrong piece: the curve was tapped for a straight gap and nothing visible changes. The 'try this instead' answer ('Here the track turns right. A curve piece bends the track') is spoken only. Without sound I get a screen that looks the same.",
+    "severity": 3
+   },
+   {
+    "step": "5",
+    "what": "Help (the ?) only says aloud 'Tap the glowing piece, then tap the glowing square. Tap a piece on the table again to turn it.' The screen shows no caption, no pointing hand, no demo. The turn-a-piece tip is shown nowhere.",
+    "severity": 3
+   },
+   {
+    "step": "8, 13",
+    "what": "Wins are told by voice ('The loop is closed! ... Toot toot!', 'Every stop, and no dead ends. You are a real track builder!'). Only the train moving shows it worked. No sparkle, star or caption.",
+    "severity": 2
+   },
+   {
+    "step": "11, 12",
+    "what": "'Uh oh, straight on is a dead end. Tap the switch so the track turns left.' and 'Now lay a curve so the track turns to Shell Shore' are the only instruction for the next step. The banner shows a shuffle icon that means nothing to me, and the small red-dot switch is not pointed at.",
+    "severity": 3
+   },
+   {
+    "step": "21, 27, 33, 23, 30",
+    "what": "Failures and reactions are voice only: 'The train stopped where the track ends. Add more track', 'Lay some track first, then blow the whistle' (picture 33 shows an empty table, nothing happened), 'Lifted off the table.', 'Click clack!'. The top buttons (rainbow, clipboard, broom) are bare emoji with no words.",
+    "severity": 3
+   }
+  ],
+  "keep": [
+   "Big picture banner at the top showing which piece to use, plus the glowing gap/square: the one thing I can follow without sound.",
+   "Pieces are drawn clearly and the train, bridge, tunnel and bell are easy to recognise, so I can build by looking and trying.",
+   "Free play needs no spoken goal: tap a piece, tap the table, press the train, and the train moves."
+  ],
+  "wishes": [
+   "Put every spoken line on the screen as big words with a little picture.",
+   "Show a pointing hand or a moving ghost piece going from the rack to the glowing square.",
+   "Give wrong, right and finished a big picture reaction: a shake, a tick, stars, and a 'dead end' sign where the track stops.",
+   "Make the whistle visible: steam puffs and a screen flash for the toot."
+  ],
+  "quote": "The train goes and I like the pictures, but the lady talks and I don't hear her, so I don't know why it stopped. Can the train show me?"
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 4,
+   "craft": 7,
+   "access": 3,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "20",
+    "what": "The rack of pieces lies on top of the bottom row of the free-play table (columns 2 to 7). Row 5 cannot be built on, because a tap there hits the rack. On a short 360 px screen the overlap only gets worse, so the table is a 4-row table with a lid.",
+    "severity": 3
+   },
+   {
+    "step": "15",
+    "what": "Free play has seven buttons across the top, and the rack has eight pieces below. On a 740 by 360 phone the bar, the 8 by 5 table and the rack all compete for height. The pictures show about 118 px squares on a 820 px tall screen. Shrunk to 360 px that is about 50 px, and the top buttons would be about 40 px. A 3-year-old will miss the Back, Whistle and Clear buttons, which sit side by side.",
+    "severity": 3
+   },
+   {
+    "step": "17",
+    "what": "Tapping a placed piece again with the same piece chosen turns it. Nothing on screen says so, and the game says nothing aloud. A small child who taps twice by accident turns a piece and does not know why. On a small screen, accidental double taps are even more likely.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "The top buttons are only little pictures: a rainbow, a clipboard, a question mark, a train, a teddy and a broom. The rainbow is Repeat in guided play and a decoration or mode marker in free play. The broom (Clear) wipes the whole table, it sits at the far right edge where a thumb lands, and it has no \"are you sure\".",
+    "severity": 2
+   },
+   {
+    "step": "5",
+    "what": "In the Help picture a piece sits in the rack with a gap where the curve was, and the glowing square is in the far top-right corner. The glow is a faint cream outline on a green square, and on a small bright phone it is easy to miss. The spoken help is long: \"Tap the glowing piece, then tap the glowing square. Tap a piece on the table again to turn it.\"",
+    "severity": 2
+   },
+   {
+    "step": "21",
+    "what": "With the whole table covered, the whistle says \"The train stopped where the track ends.\" The picture shows a train, a teddy and a bunny crowded on one tile at the top. On a phone these are tiny, and it is not clear what happened or what to fix.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The guided lessons (03 to 13) fit well. The table is centred, the rack is a clear row of big chunky tiles underneath, and the buttons are at the top, so none of them overlap. Lesson layouts like 08-tunnel.jpg would still work on a phone.",
+   "The pieces are big, clear and colourful: the bridge, the tunnel with its two dark eyes, the bell, the cottage and the glowing yellow ring on the chosen piece. I can see which piece I picked.",
+   "The spoken lines are short and kind, and they tell me what to do next: \"Put a curve in the corner\", \"Toot toot!\" and \"Lifted off the table.\"."
+  ],
+  "wishes": [
+   "Fit the table, rack and buttons into a short wide screen without overlap: put the rack down the left or right side, so the whole 8 by 5 table can be tapped, and make every button at least thumb-sized.",
+   "Make the Back, Whistle and Clear buttons big, with space between them, and move Clear away from the edge or ask before wiping.",
+   "Show or say how to turn a piece, for example with a little turn arrow on the chosen piece or a round turn button.",
+   "Let the guided lessons use the whole short screen too, so there is a bigger table when the rack is on the side."
+  ],
+  "quote": "I tapped the bottom squares and the pieces got in the way, and my fingers keep hitting the wrong picture. The train is cool, but the buttons are teeny."
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 4,
+   "access": 5,
+   "delight": 4,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "8",
+    "what": "The tunnel reads as a flat green circle with two black dots, like a face or button, laid over the track. It is not a mouth in a hill. The hill tile beside it is a plain green dome, so the pair has no weight and no depth.",
+    "severity": 2
+   },
+   {
+    "step": "2",
+    "what": "The bridge is a grey-striped band over the blue river. It has no rails, no planks and no shadow, and nothing makes it look raised. It reads as a flat sticker. Pieces do not look wooden or chunky, and nothing shows a peg or a slot.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "The table is flat green grass with thin hairline tile edges. There is no grain, bevel or wood edge on the pieces, and no peg-and-hole joins. Track is a drawn ribbon, not a block. Nothing says wooden railway.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The rack of pieces sits over the bottom row of the table and hides it. Pieces are wrapped in a rounded frame that looks like a button, not a piece to pick up. The bridge, tunnel and switch icons in the rack look different from the ones on the table.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "Curves laid beside straights join in smooth ribbon loops, so there are no click points. With no sound on place (the only sounds are speech lines such as \"Lifted off the table.\"), nothing gives the satisfying click of a join. Weight is missing.",
+    "severity": 2
+   },
+   {
+    "step": "29",
+    "what": "The bell, switch and cottage are emoji stuck on the track. The red dot switch and the little cottage look like clip-art, not carved pieces. The teddy and bunny passengers are emoji too, which clashes with the drawn track.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "The track ribbon with sleepers and warm tan colour is nice. Straights turn and meet curves cleanly as neighbours arrive.",
+   "The loop story (gap, curve, bridge, tunnel) teaches the pieces in an order a toy maker would respect.",
+   "The rack tray along the bottom, with a glow on the chosen piece, is easy to read and tap."
+  ],
+  "wishes": [
+   "Make the pieces look like blocks: wood grain, bevelled edges, a visible peg and slot at each end, a small shadow so they sit on the table.",
+   "Give the tunnel a real arch mouth cut into a hill, and the bridge rails and a raised deck with a shadow over the water.",
+   "Add a soft wooden click when a piece lands and a clack when two join, so the join is something you hear.",
+   "Stop the rack covering the bottom row, and use the same drawing for a piece in the rack and on the table."
+  ],
+  "quote": "\"It is a nice train picture, but I want to feel the wood. Where does the piece go click? The tunnel looks like a face on a hill.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 4,
+   "craft": 6,
+   "access": 3,
+   "delight": 5,
+   "recommend": 4
+  },
+  "frictions": [
+   {
+    "step": "15",
+    "what": "Seven small buttons (Back, Clear, Whistle, Guided play) sit in one thin row along the top edge, and Back is in the top-left corner where a resting palm lands. A palm can close the table or switch to guided play and wipe my railway.",
+    "severity": 3
+   },
+   {
+    "step": "32",
+    "what": "The broom (Clear) sits right beside the teddy at the top right, and one tap wipes the whole table ('A clean table for a new railway') with no ask-again and no way to undo. A stray palm or finger destroys everything I built.",
+    "severity": 3
+   },
+   {
+    "step": "17",
+    "what": "Tapping a laid piece with the same piece chosen turns it, and nothing says so. A palm brushing the table spins pieces I never meant to touch. There is no undo button.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "The rack covers the bottom row of the table (columns 2 to 7). A palm resting low presses rack pieces and changes my chosen tool, while taps I aim at the bottom row land on the rack instead.",
+    "severity": 3
+   },
+   {
+    "step": "23",
+    "what": "The sponge is the last rack item, next to the cottage. An accidental sponge selection followed by stray touches wipes pieces one by one, saying 'Lifted off the table.' each time, which is noisy and alarming.",
+    "severity": 2
+   },
+   {
+    "step": "3",
+    "what": "Tapping the wrong piece does nothing visible and the game just repeats its instruction. A drag that slides off by accident also looks like nothing happened, so I can't tell a real mistake from a palm brush. With several touches at once the game could also register the palm instead of my finger.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Tap a piece then tap a square needs no precise dragging. That suits a toddler better than drag-only play.",
+   "The squares are big, the colours are clear and the glowing highlight on the chosen piece and the target gap is easy to see.",
+   "The sponge gives gentle, one-piece-at-a-time undo, and the train toots and stops kindly when the track ends instead of failing."
+  ],
+  "wishes": [
+   "Ignore the big resting touch (the palm) and only act on the smallest, newest finger touch, so my palm does nothing.",
+   "Put an Undo button in the game and ask 'sure?' before the broom sweeps the table clean.",
+   "Move Back and Clear well away from the edges and corners, and make them need a long press.",
+   "Keep the rack from covering any of the table, and make accidental drags do nothing at all."
+  ],
+  "quote": "I put my hand down to hold it still and the whole railway went away. I only wanted the choo-choo!"
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 6,
+   "access": 4,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "15",
+    "what": "The Clear broom is in the top-right corner, right where my right hand grips the tablet. The only thing between my thumb and a wiped railway is one tap. Step 32 shows it clears with no 'are you sure' and no undo. The Whistle and Teddy sit next to it, so a gripping thumb could set them off too.",
+    "severity": 3
+   },
+   {
+    "step": "20",
+    "what": "The rack of pieces lies over the bottom row of the table. My left hand comes in from the lower left to tap the rack, and it covers the bottom-left squares, which the rack already hides. Those squares can't be built on (tap lands on the rack). It was the worst spot for a left hand.",
+    "severity": 3
+   },
+   {
+    "step": "6",
+    "what": "Dragging a piece from the rack to a gap, my left arm crosses the whole board. My wrist covers the glowing gap and the bridge and river squares I'm aiming at. The guided lessons put the pieces to the left under my hand. I can't see where I'm dropping.",
+    "severity": 2
+   },
+   {
+    "step": "17",
+    "what": "Tapping a laid piece with the same tool turns it. Nothing says so, and nothing was said aloud. I only learn it by accident, and my hand covers the piece as it turns, so I may not see it.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "The Back arrow is the first button at the top left, right by my left hand's starting spot. I could leave the table by accident. The buttons are emoji with no words (rainbow, clipboard, broom). The clipboard looks like homework to a child who can't read.",
+    "severity": 2
+   },
+   {
+    "step": "21",
+    "what": "When the train stops because the table is full, the voice says 'Add more track to keep it going.' It is the same line as for a short track. After a full table, that makes no sense. The train just stops with no tune and no help.",
+    "severity": 1
+   }
+  ],
+  "keep": [
+   "Pieces and squares are large and round-cornered. The rack tiles are easy to hit with a fingertip, and the chosen piece gets a clear yellow ring (step 2, 05).",
+   "Tap a piece, then tap a square, is simple. It works equally well with either hand, so I don't have to drag.",
+   "The voice tells me the next step in short words ('Lay the bridge so the train goes over the water'). The glowing square (step 2) shows me where to tap."
+  ],
+  "wishes": [
+   "Let me swap the whole layout left to right: the buttons and the rack, so the big buttons are on the side of my tapping hand. Keep Clear and Whistle away from my gripping thumb.",
+   "Put the rack of pieces below the table, not over it, so I can use every square.",
+   "Make Clear ask first, or give me an undo button, so a thumb slip can't wipe my railway.",
+   "Hold the glowing gap in a lit spot, or show it again after my hand leaves, so I can see where the piece goes."
+  ],
+  "quote": "\"I like making the tracks go. But my hand hides the place, and the broom is by my other thumb. Once it wiped my whole train, and I was sad.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 7,
+   "access": 4,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "15",
+    "what": "Back (top-left corner) and Clear, the broom (top-right corner), sit in the screen's corners, which a thick tablet case hides. Clear wipes the whole table with one tap and a wobbly thumb can hit it by mistake. There is no undo, and nothing asks 'are you sure'.",
+    "severity": 3
+   },
+   {
+    "step": "20",
+    "what": "The rack of pieces lies over the bottom row of the table (columns 2 to 7). I tap the bottom squares and the rack catches the tap. That row can never be built on. It is also at the bottom edge, where my hands are worst.",
+    "severity": 3
+   },
+   {
+    "step": "3",
+    "what": "Pieces need two taps: the piece in the rack at the bottom edge, then a square. Only a thin yellow ring shows which piece I picked. When I picked the curve and tapped the gap that needed a straight piece, it was refused with a repeat of the same words and no hint of why.",
+    "severity": 2
+   },
+   {
+    "step": "17",
+    "what": "To turn a piece you tap it again with the same piece still chosen. Nothing says so. A wobbly double-tap on a piece turns it when I only wanted to lay it, and nothing in the picture shows it can turn.",
+    "severity": 2
+   },
+   {
+    "step": "6",
+    "what": "The guided lesson has me drag the curve from the rack onto its gap, but long drags fail for me. The Help words say tap, but the lesson steps don't offer a tap-only way through.",
+    "severity": 2
+   },
+   {
+    "step": "15",
+    "what": "The top buttons are small emoji pictures with no words. The rainbow is Repeat, the clipboard is Guided play, and I can't tell the engine, the teddy and the broom apart by their pictures. Seven buttons are packed along the top, so my thumb hits the wrong one.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The pieces and squares are big (about 120 pixels), and tapping a piece then a square in the middle of the screen works well for me.",
+   "The talking voice tells me what to do in short words at every lesson step, so I don't need to read.",
+   "The sponge rubber is a plain tap on a piece, and it says 'Lifted off the table', so a mistake is easy to fix."
+  ],
+  "wishes": [
+   "Move Back, Clear and the buttons inward, away from the corners, and make them bigger. Make Clear ask first, or let me undo it.",
+   "Put the rack of pieces beside the table or make the table end above it, so that every square can be tapped and nothing covers the bottom row.",
+   "Let me tap a piece, then tap a square, every time. No drags anywhere, and show a little turn arrow on the placed piece so I know a second tap turns it.",
+   "Make the table sit in the middle of the screen with space around it, so a wobble doesn't hit the wrong square."
+  ],
+  "quote": "\"I can't push the little pictures all the way over. The broom is way up in the corner and my case is in the way. And the bottom squares won't work, the pieces are on top of them!\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 5,
+   "craft": 3,
+   "access": 4,
+   "delight": 4,
+   "recommend": 3
+  },
+  "frictions": [
+   {
+    "step": "all",
+    "what": "The table is flat vector squares in two greens: grass tiles with hairline seams, plain blue rectangles for the river, a flat dome for the hill. It has no paint texture, no painted edges and no light or shadow. The cloud-sky background behind it is blurred and muddy. It looks like a UI prototype, not a storybook.",
+    "severity": 3
+   },
+   {
+    "step": "10",
+    "what": "The Bakery, Reading Cabin and Shell Shore are pasted-on emoji (croissant, books, conch) laid over the track ends. The croissant covers the rail and the shell sits on top of the track. The stations are not painted places, and the train would arrive at a sticker.",
+    "severity": 3
+   },
+   {
+    "step": "2",
+    "what": "The rack and buttons mix three art styles: painted-looking wooden track, a flat green blob with two dark dots for the tunnel, and the Apple-style emoji bell, house, rainbow, question mark, teddy, broom, sponge and train. The tunnel piece reads as a green face with two eyes, not a tunnel. The bell and cottage icons are different in style from the track around them.",
+    "severity": 3
+   },
+   {
+    "step": "8",
+    "what": "The engine is a small emoji train with no body shadow, no smoke animation and no turning. It sits across the track and spills over the bridge deck and the neighbouring tile. It does not look like a character that belongs to the table. The 'loop closed' moment has no painted reward such as sparkles or steam.",
+    "severity": 2
+   },
+   {
+    "step": "20",
+    "what": "In free play the rack lies over the bottom row of the table and covers its hill tiles and the river end. The cap on the table's wooden frame is clipped. Rows of identical curves and straights tile into a mechanical pattern with visible seams. Nothing makes a pile of track look like a landscape.",
+    "severity": 2
+   },
+   {
+    "step": "29",
+    "what": "Passenger friends (teddy and rabbit) are emoji floating in the air above the track, not sitting in a carriage. The cottage is placed as a loose sticker on the grass beside the track. Special pieces such as the switch (a faint ghost curve plus a red dot) and the red bar end stop are hard to read at a glance.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The wooden sleepers and tan rail edge on the curve and straight pieces. They are the closest thing to a painted look and have a warm, toy-like feel.",
+   "The thick wood-brown frame, cream pill buttons and soft green gradient give a coherent toybox shell around the table.",
+   "The gold glow on the chosen piece and the target square is a clear, friendly highlight."
+  ],
+  "wishes": [
+   "Paint the table as a real place: textured grass, a river with banks and ripples, a hill with a visible mouth, and a bridge with planks and rails, in the same brush as the rest of the app.",
+   "Replace the emoji stations, passengers and buttons with painted pictures of a bakery, a reading cabin and a shell shore, plus a painted engine with steam that turns and rides the track.",
+   "Redraw the tunnel, switch and end-stop as clear pictures, and give the rack its own shelf so it never covers the table.",
+   "Add some small painted delight when the loop closes: puffs of steam, flowers and lit windows."
+  ],
+  "quote": "\"Why is the tunnel a green face? And the bakery is just a croissant lying on the track. I wanted a little train with smoke.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 6,
+   "access": 4,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "A wrong piece (curve for a straight gap) gets no visible answer. The picture barely changes and the game just repeats its spoken line. A wordless toy must show or wiggle something so the child sees a no without it being a fail. Sound says everything, so a child who can't read or hear it all gets nothing.",
+    "severity": 3
+   },
+   {
+    "step": "15, 20",
+    "what": "In free play the rack of pieces lies over the bottom row of the table (columns 2 to 7). A child taps the grass under the rack and hits a piece button, and a whole row is unreachable. This breaks the rule that every touch gives something back. The 8 by 5 table is also crowded by seven small emoji buttons.",
+    "severity": 3
+   },
+   {
+    "step": "15, 16, 17",
+    "what": "Free play opens with no spoken or shown demonstration: the first tap gives no sound, and turning a piece (tap it again) is never signalled. There is no ghost hand, no wiggle on the rack, no hint that tapping a laid piece turns it. The straight piece I laid in 16 just sits on its square.",
+    "severity": 2
+   },
+   {
+    "step": "21, 27, 33",
+    "what": "Whistle on a covered table says 'The train stopped where the track ends' (step 21) and on an empty table says 'Lay some track first' (step 33). These are scolds delivered as sentences. The picture at 33 shows an empty board and nothing animated. A toddler gets a no, not a toy. The train should always roll somewhere, even a few squares with a cheerful toot.",
+    "severity": 2
+   },
+   {
+    "step": "15, 23, 24, 32",
+    "what": "The top buttons are tiny emoji with no shape logic: a rainbow (Repeat), a clipboard (Guided play), a question mark, a broom (Clear). A 3-year-old cannot read '?' and may tap the broom and lose the whole railway with no undo. The rubber says 'Lifted off the table' eight times and a tap on an empty square (step 24) is silent.",
+    "severity": 2
+   },
+   {
+    "step": "2, 10, 11",
+    "what": "Guided lessons ride on long spoken sentences ('Uh oh, straight on is a dead end. Tap the switch so the track turns left.'). Pictures show a glowing target square, which is good, but the actual goal (the Bakery, the Reading Cabin) is a small emoji. In step 10 the bakery croissant, book stack and shell are hard to read as stops. Lesson steps 9 and 14 have no sound or reward after the loop closes.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Glowing target square and highlighted rack piece (05, 02) point the way without words, and the train riding the finished loop (08) is a real reward for a child.",
+   "Free play lets a child tap anything and the table answers: pieces auto-join as neighbours arrive (20), and special pieces (bridge, tunnel, bell, cottage, a bunny and teddy aboard in 29) are fun to place.",
+   "The big chunky rack, the sponge eraser and the warm picture style are friendly to small hands; no timer and no score, so nothing can be lost or failed."
+  ],
+  "wishes": [
+   "Make every tap answer in picture and sound: a wiggle for a wrong piece, a happy bounce for a right one, a little tune on each laid piece. Never a spoken scold.",
+   "Let the train always go: even on an empty table it should chug out and toot, and on a covered table it should loop, so the whistle never says no.",
+   "Put the rack on its own strip beside or below the board so every square can be touched, and show a ghost hand that taps and turns a piece the first time free play opens.",
+   "Swap the emoji buttons for big symbol buttons with a sound on touch, and put the broom behind a hold or give it an undo."
+  ],
+  "quote": "\"I tap the choo-choo and it says no. I wanna tap and the train goes! And the grass at the bottom is hiding under the pieces.\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 4,
+   "flow": 4,
+   "craft": 3,
+   "access": 4,
+   "delight": 4,
+   "recommend": 3
+  },
+  "frictions": [
+   {
+    "step": "9, 14, 22",
+    "what": "The train is one flat emoji sprite that never turns. In 09 it faces left while riding right along the bottom, and in 22 it sits sideways on a vertical stretch. It has no lean on the curves, no wheel turn, no puff trail and no speed change. The loop ride is shown as the same picture sliding about.",
+    "severity": 3
+   },
+   {
+    "step": "3, 16, 17, 19, 24",
+    "what": "Most things a child does make no sound at all. Placing a piece, turning one (17), a wrong piece (03), and the rubber on an empty square (24) are all silent. The track does not click into place, so nothing in sound or motion says that something happened.",
+    "severity": 3
+   },
+   {
+    "step": "21, 27, 33",
+    "what": "The whistle button gives 'Toot toot! Here comes the train!' as speech, and then a flat 'stopped where the track ends'. A stop is not shown as braking, steam or a bump. In 33, with an empty table, the train still 'comes' and then the voice says to lay track first. The words and the picture disagree.",
+    "severity": 3
+   },
+   {
+    "step": "8, 13",
+    "what": "The big finish ('The loop is closed! ... Toot toot!') is a spoken line over the same still table. I see no flash, no confetti, no sparkle, no whistle blast, and the train does not slowly pull away. The moment a child has worked for is no louder than a hint.",
+    "severity": 2
+   },
+   {
+    "step": "29",
+    "what": "The chime piece is a still bell and the switch is a red dot. I do not know if the bell rings when the train passes. The switch click is spoken ('Click clack!') rather than made as a clack sound. The piece sounds look like a missing feature.",
+    "severity": 2
+   },
+   {
+    "step": "15, 17, 20",
+    "what": "Tapping a placed piece to turn it does nothing visible to say so. Tapped pieces auto-join, and 16 straight pieces turned into arches and loops (21) that the child did not choose. The rack also covers the bottom row, so a tap there hits the rack, with no bump or sound to say so.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "Every piece lays with a spoken, plain line, for example 'Click clack! The switch changed the way.' and 'Lifted off the table.' The voice at least confirms the sponge worked.",
+   "The track pieces are drawn as warm, thick, striped wood rails with soft curves. The bridge and tunnel read clearly, and the bridge deck shows over the river.",
+   "The yellow ring on the chosen rack piece, and the big top buttons, make the current choice easy to see and easy to hit."
+  ],
+  "wishes": [
+   "A real train that turns to face where it is going, leans on the curves, chuffs at a speed it builds up, and brakes with a squeal and a puff where the track ends.",
+   "A real whistle blast, wheel clatter that follows the speed, and a click or thunk on every placed piece. The bell should ring as the train passes over the chime piece.",
+   "A small stop moment, such as a bump, a sigh of steam and the engine rocking, so the child sees and hears why it stopped. The same goes for a wrong piece, which should give a soft bonk and a wobble.",
+   "A big finish when the loop closes, with the whistle, steam, sparkles and a victory lap in which the train speeds up."
+  ],
+  "quote": "\"Where's the choo choo sound? The train is just sliding like a sticker, and it's looking the wrong way! I want to hear it go toot and clickety-clack!\""
+ },
+ {
+  "label": null,
+  "scores": {
+   "clarity": 5,
+   "flow": 5,
+   "craft": 6,
+   "access": 3,
+   "delight": 6,
+   "recommend": 5
+  },
+  "frictions": [
+   {
+    "step": "3",
+    "what": "A wrong piece (curve into a straight gap) gets no response. The game just repeats the welcome line, so the child gets no 'try the other one' and no cause and effect. Step 4 does better, because the line 'Here the track turns right. A curve piece bends the track' names the reason, but the first miss is silent.",
+    "severity": 2
+   },
+   {
+    "step": "2, 4, 6, 7",
+    "what": "The lessons say what to do ('Slide a straight piece into it', 'Put a curve in the corner', 'Lay the bridge', 'Lay the tunnel') and the highlight shows where. The child never decides which piece or why. The bridge and tunnel are named outright, so this is following instructions, not a choice. No position words are taught, such as left, right, over, through, next to.",
+    "severity": 2
+   },
+   {
+    "step": "11, 12",
+    "what": "The switch is introduced as 'Uh oh, dead end, tap the switch so the track turns left.' It is a fix-it button, not a choice between two destinations. Nothing in the speech or picture shows that a switch sends the train one way or the other, and there is no second route to pick between.",
+    "severity": 3
+   },
+   {
+    "step": "8, 9, 13, 14",
+    "what": "The loop and route are done and the train goes round, but nothing is said or shown about what a loop is (it comes back to the start), and nothing asks the child to predict where the train goes next. Praise is generic ('You are a real track builder!'), so the lesson is not consolidated.",
+    "severity": 2
+   },
+   {
+    "step": "15-21",
+    "what": "Free play has no goal. A child tapping every square (steps 19, 20) gets a pile of looping track, and the train stops with 'The train stopped where the track ends'. There is no start, destination or way to tell a good railway from a heap. The rainbow card is unexplained.",
+    "severity": 2
+   },
+   {
+    "step": "16, 17, 20",
+    "what": "Turning a piece means tapping a placed piece again with the same piece chosen, and nothing tells the child. The rack covers the bottom row of the table (see 15, 20), so row 5 cannot be reached by small fingers. The top buttons (rainbow, clipboard, broom) are icon-only and unclear.",
+    "severity": 2
+   }
+  ],
+  "keep": [
+   "The guided order is sound: close a loop, then go from A to B, then free play. Each lesson adds one idea, and the bridge and tunnel appear exactly where the river and hill are.",
+   "The glowing piece and glowing square (step 5 help) show a child what to do without reading, and used-up pieces disappear from the rack.",
+   "The route stops are real places (the croissant, the books and the shell) with a start and an end, and the red dot on the switch piece is a good signal to notice."
+  ],
+  "wishes": [
+   "Let the child choose between two places at a switch, with a train that really goes one way or the other, so a switch is a decision and not a repair.",
+   "Say the position words (left, right, over, through, next to) when a piece is placed, and show the piece against the place it relates to.",
+   "When the child gets it wrong, show why: let the train ride onto the dead end and stop at the gap, so they work it out for themselves.",
+   "Give free play a goal to pick, such as 'take the bear to the cottage', and show the loop as a loop by letting the train go round again and again."
+  ],
+  "quote": "\"I put the train track all over the table and the train went a tiny bit and stopped. Where is it going? I want it to go to the bear's house!\""
+ }
+]

@@ -1,0 +1,10 @@
+run_id: plan-train-table-20261226
+skill: plan
+timestamp: '2026-12-26T20:36:42Z'
+gate_lift_fired: false
+methodology: tdd
+methodology_source: hive-config
+story_specs_produced: 14
+nonsensical_defaults: []
+warnings_emitted: 0
+notes: 'flags: --from-triage t-108 --skip-research --skip-sign-off --lite; grill rounds 2 (ceiling); agent-ready: tt-05 flagged on single-session fit (20 criteria; handed over in two commits, merges once); scope-drift emit skipped (helper not in this repo); tracker publish no-op (no adapter)'
