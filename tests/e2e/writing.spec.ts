@@ -1,7 +1,7 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone, openSign, answerGameCard, DESIGN } from './helpers';
+import { enterPlace, expectScene, holdDesign, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone, openSign, answerGameCard, DESIGN } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
 /*
@@ -308,6 +308,41 @@ test.describe('Doodle Path', () => {
     const heard = (await spoken(page)).slice(before);
     expect(heard[0]).toBe(said('games.name.warm-up-lines'));
     expect(heard.indexOf(said('writing.warm-up-lines.intro'))).toBeGreaterThan(0);
+  });
+
+  // Backlog t-102 (2026-12-26): the card opened on the press and the lift of the same finger closed it,
+  // every time, so a game could not be opened again from where the guide stood. The test above taps
+  // with both events at once and passed all the same, except when a frame fell between them.
+  test('a finger that stays down a moment on a sign Nubbin already stands at: the card opens and waits; the lift answers nothing', async ({ page }) => {
+    await enterPath(page);
+    const game = page.locator('#game');
+    const at = BIG_LETTERS['warm-up-lines'];
+    await open(page, at, 'warm-up-lines');
+    await page.waitForTimeout(500);
+    await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await page.waitForTimeout(700); // the last line ends
+    const before = (await spoken(page)).length;
+    for (const hold of [40, 150, 400]) {
+      await holdDesign(page, at.x, at.y, hold);
+      await expect(game).toHaveAttribute('data-game-card', 'writing/warm-up-lines', { timeout: waitFor(10_000) });
+      await page.waitForTimeout(600); // long enough for a lift to have closed it
+      await expect(game, `held ${hold} ms`).toHaveAttribute('data-game-card', 'writing/warm-up-lines');
+      await expect(game).toHaveAttribute('data-activity', 'none'); // nor did the lift press Play
+      // Not now, pressed the same way, still puts the card away.
+      const [sx, sy] = ((await game.getAttribute('data-game-card-stay')) ?? '').split(',').map(Number);
+      await holdDesign(page, sx!, sy!, hold);
+      await expect(game).toHaveAttribute('data-game-card', 'none');
+      await page.waitForTimeout(400);
+    }
+    // "Okay! Let's look around some more." was said three times, once for each Not now, and never for a lift.
+    expect((await spoken(page)).slice(before).filter((t) => t === said('lantern.stay'))).toHaveLength(3);
+    // Play, pressed the same way, opens the game.
+    await holdDesign(page, at.x, at.y, 150);
+    await expect(game).toHaveAttribute('data-game-card', 'writing/warm-up-lines', { timeout: waitFor(10_000) });
+    const [gx, gy] = ((await game.getAttribute('data-game-card-go')) ?? '').split(',').map(Number);
+    await holdDesign(page, gx!, gy!, 150);
+    await expect(game).toHaveAttribute('data-activity', 'warm-up-lines:play', { timeout: waitFor(10_000) });
   });
 
   test('the name card (W21c): it shows the game and says its name; Not now, or a tap beside the card, stays; Play opens the game', async ({ page }) => {
