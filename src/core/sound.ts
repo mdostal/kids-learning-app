@@ -19,6 +19,12 @@ export interface ToneContext {
 }
 
 export const MUTE_KEY = 'kla.muted';
+/**
+ * A grown-up's lock on the sound, kept on the device ('1' locked). Founder, 2026-12-26: "a way to lock the
+ * sound on or off ... She accidentally turns the sound off a lot, or she turns it back on when I don't
+ * want it back on." While it is set the child's speaker button changes nothing; the grown-ups' area still does.
+ */
+export const MUTE_LOCK_KEY = 'kla.muteLock';
 
 /** Oscillator shapes the tune engine may use (src/core/tune.ts). */
 export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth';
@@ -173,13 +179,17 @@ export const Tones = {
 export class SoundGate {
   private ctx: ToneContext | null = null;
   private _muted: boolean;
+  private _locked: boolean;
+  private _refusals = 0;
   private listeners = new Set<(muted: boolean) => void>();
+  private lockListeners = new Set<(locked: boolean) => void>();
 
   constructor(
     private readonly makeContext: () => ToneContext | null,
     private readonly store: KeyValueStore | null,
   ) {
     this._muted = store?.getItem(MUTE_KEY) === '1';
+    this._locked = store?.getItem(MUTE_LOCK_KEY) === '1';
   }
 
   /** True once the child has tapped and audio may play. */
@@ -198,11 +208,40 @@ export class SoundGate {
     if (this.ctx && this.ctx.state === 'suspended') void this.ctx.resume();
   }
 
+  /** True while a grown-up has locked the sound as it is (`MUTE_LOCK_KEY`). */
+  get locked(): boolean {
+    return this._locked;
+  }
+
+  /** How many presses of the child's button the lock has turned away since the app opened. */
+  get refusals(): number {
+    return this._refusals;
+  }
+
+  /** The child's speaker button. Locked, it changes nothing and the press is counted as turned away. */
   toggleMute(): boolean {
+    if (this._locked) {
+      this._refusals++;
+      return this._muted;
+    }
     this.setMuted(!this._muted);
     return this._muted;
   }
 
+  /** The grown-ups' lock: from the grown-ups' area only. */
+  setLocked(locked: boolean): void {
+    if (locked === this._locked) return;
+    this._locked = locked;
+    this.store?.setItem(MUTE_LOCK_KEY, locked ? '1' : '0');
+    this.lockListeners.forEach((fn) => fn(locked));
+  }
+
+  onLockChange(fn: (locked: boolean) => void): () => void {
+    this.lockListeners.add(fn);
+    return () => this.lockListeners.delete(fn);
+  }
+
+  /** The grown-ups' own switch (and the tests'): works whether or not the sound is locked. */
   setMuted(muted: boolean): void {
     this._muted = muted;
     this.store?.setItem(MUTE_KEY, muted ? '1' : '0');
