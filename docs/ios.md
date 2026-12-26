@@ -119,6 +119,10 @@ Things that went wrong on the way, so they do not have to be found twice:
 - Apple's API cannot create the app record. It is made once in the App Store Connect website (New App). The upload fails until it exists.
 - Apple refuses "New App" while an updated Apple Developer Program License Agreement is waiting. Only the account holder can accept it, at developer.apple.com/account.
 
+## Keeping the iPad on Ramble Hollow
+
+The Android app has a switch that pins the game to the screen (docs/android.md). An iPad has no such thing an app may ask for: Guided Access is started by the person holding it (three presses of the top or Home button), and an app can start it only on an iPad managed by an organisation. So on iPad the grown-ups' Lock tab shows the three steps for Guided Access, with its passcode, and no switch (`staySection` in `src/parent/parentArea.ts`). Nothing native was added to the iPad app for this.
+
 ## What is and is not verified
 
 - Built, signed and uploaded on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): version 1.0.1, build 1, and later the same day version 1.1.0, build 1 (from main `f6b893d6`). For both, `altool --validate-app` and `--upload-app` gave no errors and one warning (ITMS-90725: from April 2027 uploads need the iOS 27 SDK, so Xcode 27 on the build Mac by then; Apple also sends this as an email after each upload, and it is not a failed build). Apple processed both builds as valid. 1.1.0 (build 1) is attached to the App Store version and is the build in review.

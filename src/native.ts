@@ -5,15 +5,17 @@
  *   has none), and
  * - there is no service worker: the app's files are already on the device, and
  * - the progress is also written to the app's native settings store, which the
- *   tablet's own backup carries (src/core/backupMirror.ts).
+ *   tablet's own backup carries (src/core/backupMirror.ts), and
+ * - the Android app can ask the tablet to pin it to the screen (src/core/stayLock.ts).
  * Nothing here talks to the network.
  */
 
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import type { MirrorStore } from './core/backupMirror';
 import type { NativeSpeaker } from './core/lines';
+import type { PinState, ScreenPinner } from './core/stayLock';
 
 /** True inside the iPad or Android app, false in a browser or the PWA. */
 export function isNativeApp(): boolean {
@@ -45,5 +47,26 @@ export function nativeBackupStore(): MirrorStore | null {
     get: async (key) => (await Preferences.get({ key })).value,
     set: (key, value) => Preferences.set({ key, value }),
     remove: (key) => Preferences.remove({ key }),
+  };
+}
+
+/** The Android app's own plugin (android/app/src/main/java/app/ramblehollow/StayLockPlugin.java). */
+interface StayLockNative {
+  state(): Promise<{ mode: PinState }>;
+  start(): Promise<void>;
+  stop(): Promise<void>;
+}
+
+/**
+ * The tablet's app pinning, in the Android app only; null on iPad (Guided Access is started by the
+ * person, never by an app) and in a browser (a page cannot hold the screen).
+ */
+export function nativePinner(): ScreenPinner | null {
+  if (Capacitor.getPlatform() !== 'android') return null;
+  const plugin = registerPlugin<StayLockNative>('StayLock');
+  return {
+    state: async () => (await plugin.state()).mode,
+    start: () => plugin.start(),
+    stop: () => plugin.stop(),
   };
 }
