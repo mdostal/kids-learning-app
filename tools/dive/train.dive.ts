@@ -81,14 +81,44 @@ test('walk the train table', async ({ page }) => {
 
   await w.step('free-start', 'Free play opens by itself: an empty 8 by 5 table, the rack of pieces below, seven buttons above.', async () => {
     await heard('Build your own railway');
-    await expect(button('Guided play')).toBeVisible({ timeout: waitFor(20_000) });
-    return `Buttons along the top, left to right: ${(await table.locator('header button:not([hidden])').evaluateAll((bs) => bs.map((b) => `${b.getAttribute('aria-label')} (shows "${b.textContent}")`))).join(', ')}. Rack: ${(await table.locator('.train-rack button:not([hidden])').evaluateAll((bs) => bs.map((b) => `${b.getAttribute('aria-label')}${b.textContent ? ` (shows "${b.textContent}")` : ''}`))).join(', ')}.`;
+    await expect(button('Lessons')).toBeVisible({ timeout: waitFor(20_000) });
+    const squares = await table.locator('button.cell').evaluateAll((bs) => {
+      const rack = document.querySelector('.train-rack')!.getBoundingClientRect();
+      const r = bs[0].getBoundingClientRect();
+      return `Each square is ${r.width.toFixed(1)} by ${r.height.toFixed(1)} px; ${bs.filter((b) => b.getBoundingClientRect().bottom > rack.top).length} of ${bs.length} squares reach under the rack.`;
+    });
+    const bar = await table.locator('header button:not([hidden])').evaluateAll((bs) => bs.map((b) => {
+      const pic = b.querySelector('.pic');
+      return `${b.getAttribute('aria-label')} (shows ${pic?.querySelector('canvas') ? 'a drawn picture' : `"${pic?.textContent}"`}, with the word "${b.querySelector('.word')?.textContent}")`;
+    }));
+    const rack = await table.locator('.train-rack button:not([hidden])').evaluateAll((bs) => bs.map((b) => `${b.getAttribute('aria-label')}${b.textContent ? ` (shows "${b.textContent}")` : ''}`));
+    return `Buttons along the top, left to right: ${bar.join(', ')}. Rack: ${rack.join(', ')}. ${squares}`;
   });
-  await w.step('free-one', 'Tapped the straight piece, then one square in the middle of the table.', () => lay('straight', 'grass 3 3'));
-  await w.step('free-turn', 'With the straight piece still chosen, tapped that same piece on the table again.', async () => {
-    await button('straight 3 3').tap();
-    return 'Tapping a placed piece again with the same piece chosen turns it a quarter turn. Nothing on screen says so.';
-  });
+  await w.step('free-one', 'With no piece chosen by hand (the straight piece is in hand when free play opens), tapped one square in the middle of the table. Picture taken at once: the new piece shows a round arrow on its corner.', async () => {
+    await button('grass 3 3').tap();
+    return `The square now: ${(await cellNames()).filter((n) => !/^(grass|river|hill) /.test(n ?? '')).join(', ')}. Squares that show the turn mark: ${await table.locator('button.cell.turn').count()}.`;
+  }, 300);
+  await w.step('free-double', 'Double-tapped an empty square on the right of the table: two taps, one straight after the other.', async () => {
+    const box = (await button('grass 6 3').boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const t0 = Date.now();
+    await page.touchscreen.tap(at.x, at.y);
+    const gap = Date.now() - t0;
+    await page.touchscreen.tap(at.x, at.y);
+    await expect(button('straight 6 3')).toBeVisible();
+    // A lone straight piece is laid flat (turn 0). Turn 1 would mean the second tap turned it.
+    return `The taps were ${gap} ms apart. The second tap turned the piece: ${(await button('straight 6 3').getAttribute('data-rot')) === '0' ? 'no' : 'yes'}.`;
+  }, 300);
+  await w.step('free-turn', 'A second later, with the round arrow still showing on it, tapped that piece again.', async () => {
+    await page.waitForTimeout(700);
+    const before = await button('straight 6 3').getAttribute('data-rot');
+    await button('straight 6 3').tap();
+    return `Turned: ${(await button('straight 6 3').getAttribute('data-rot')) === before ? 'no' : 'yes'}.`;
+  }, 300);
+  await w.step('free-mark-gone', 'Five seconds on: the round arrow has gone.', async () => {
+    await page.waitForTimeout(4200);
+    return `Squares that show the turn mark: ${await table.locator('button.cell.turn').count()}.`;
+  }, 300);
   await w.step('free-other-tool', 'Chose the curve, then tapped the straight piece on the table.', async () => {
     await button('curve').tap();
     await button('straight 3 3').tap();
@@ -106,7 +136,10 @@ test('walk the train table', async ({ page }) => {
     for (let col = 1; col <= 8; col++) if (col !== 3) await table.locator(`button.cell[aria-label$=" ${col} 3"]`).tap();
     return `On the table: ${await count('straight')} straight, ${await count('curve')} curve.`;
   });
-  await w.step('free-whistle-full', 'Tapped the engine button (Whistle) with the table covered. Picture 2 s later.', () => button('Whistle').tap(), 2000);
+  await w.step('free-whistle-full', 'Tapped the engine button (Go) with the table covered. Picture 2 s later.', async () => {
+    await button('Go').tap();
+    return `The train's ride, by square number (row by row from 0): ${await table.locator('.engine').getAttribute('data-path')}.`;
+  }, 2000);
   await w.step('free-whistle-after', 'Six seconds on.', async () => {}, 6000);
   await w.step('rubber-three', 'Chose the sponge (the rubber) and tapped three laid pieces, one after another.', async () => {
     await button('rubber').tap();
@@ -116,12 +149,18 @@ test('walk the train table', async ({ page }) => {
   await w.step('rubber-row', 'With the rubber, cleared the whole of row 2, eight taps.', async () => {
     for (let col = 1; col <= 8; col++) await table.locator(`button.cell[aria-label$=" ${col} 2"]`).tap();
   }, 3000);
-  await w.step('passenger', 'Tapped the teddy button (Passenger) twice.', async () => {
-    await button('Passenger').tap();
+  await w.step('passenger', 'Tapped the teddy button (Friend) twice.', async () => {
+    await button('Friend').tap();
     await page.waitForTimeout(600);
-    await button('Passenger').tap();
+    await button('Friend').tap();
   });
-  await w.step('whistle-again', 'Tapped the engine button again. Picture 2 s later.', () => button('Whistle').tap(), 2000);
+  await w.step('whistle-again', 'Tapped the engine button again. Picture 2 s later.', async () => {
+    await button('Go').tap();
+    return `The train's ride: ${await table.locator('.engine').getAttribute('data-path')}.`;
+  }, 2000);
+  await w.step('whistle-hammer', 'Tapped the engine button three more times while the train was on its way.', async () => {
+    for (let n = 0; n < 3; n++) await button('Go').tap();
+  }, 1000);
   await w.step('whistle-again-after', 'Six seconds on.', async () => {}, 6000);
   await w.step('pieces-special', 'Laid one each of bridge, tunnel, chime, switch and cottage on empty squares of row 2.', async () => {
     const kinds = ['bridge', 'tunnel', 'chime', 'switch', 'cottage'];
@@ -131,11 +170,37 @@ test('walk the train table', async ({ page }) => {
     await button('straight').tap();
     await table.locator('button.cell[aria-label^="switch "]').first().tap();
   });
-  await w.step('repeat', 'Tapped the second button along the top (it shows a rainbow in free play; its name for a screen reader is "Repeat").', () => button('Repeat').tap(), 1500);
-  await w.step('clear', 'Tapped the broom button (Clear).', () => button('Clear').tap(), 1500);
-  await w.step('whistle-empty', 'Tapped the engine button with nothing on the table.', () => button('Whistle').tap(), 1500);
-  await w.step('guided-again', 'Tapped the third button along the top (a clipboard in free play; its name is "Guided play").', () => button('Guided play').tap(), 2500);
-  await w.step('free-again', 'Tapped the same button again (now it shows a rainbow; its name is "Free play").', () => button('Free play').tap(), 2500);
+  await w.step('repeat', 'Tapped the second button along the top (a speaker in free play; its name is "Again").', () => button('Again').tap(), 1500);
+  await w.step('clear', 'Tapped the broom button (Clear). Picture 1.5 s later: the same button now shows an undo arrow.', () => button('Clear').tap(), 1500);
+  await w.step('undo', 'Tapped that button (now named "Undo").', async () => {
+    await button('Undo').tap();
+    return `Pieces back on the table: ${(await cellNames()).filter((n) => !/^(grass|river|hill) /.test(n ?? '')).length}.`;
+  }, 1000);
+  await w.step('clear-again', 'Tapped the broom again and waited nine seconds: the undo arrow has gone.', async () => {
+    await button('Clear').tap();
+    await page.waitForTimeout(9000);
+    return `The button's name now: ${await table.locator('header button').last().getAttribute('aria-label')}.`;
+  }, 500);
+  await w.step('whistle-empty', 'Tapped the engine button with nothing on the table.', () => button('Go').tap(), 1500);
+  await w.step('whistle-empty-again', 'Tapped it twice more.', async () => {
+    await button('Go').tap();
+    await page.waitForTimeout(500);
+    await button('Go').tap();
+  }, 1500);
+  await w.step('row-and-go', 'On the clean table, with the straight piece, tapped all eight squares of row 3 from the left edge, then tapped the engine button. Picture 2 s later.', async () => {
+    await button('straight').tap();
+    for (let col = 1; col <= 8; col++) await table.locator(`button.cell[aria-label$=" ${col} 3"]`).tap();
+    await button('Go').tap();
+    return `The train's ride: ${await table.locator('.engine').getAttribute('data-path')}.`;
+  }, 2000);
+  await w.step('row-and-go-after', 'Four seconds on.', async () => {}, 4000);
+  await w.step('guided-again', 'Tapped the third button along the top (a clipboard in free play; its name is "Lessons").', () => button('Lessons').tap(), 2500);
+  await w.step('free-again', 'Tapped the same button again (now it shows a piece of track; its name is "Build").', () => button('Build').tap(), 2500);
   await w.step('back', 'Tapped the arrow (Back): the table closes.', () => button('Back').tap(), 1500);
+  await w.step('return', 'Laid nothing more. Opened the table again from the meadow sign.', async () => {
+    await tapDesign(page, 200, 230);
+    await expect(table).toBeVisible({ timeout: waitFor(15_000) });
+    return `Opens on: ${(await button('Lessons').count()) ? 'the free table' : 'a lesson'}.`;
+  }, 2000);
   w.done();
 });

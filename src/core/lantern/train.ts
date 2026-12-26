@@ -2,7 +2,7 @@
  * Tiny Train & Village Track Builder (PANT-2831, docs/plan/train-table.md): a grid of wooden
  * track pieces on the Meadow Overlook table. Each piece has open ends on some of its four sides;
  * two pieces join when their ends face each other. Placing a piece turns it to join its
- * neighbours, so a small child never has to rotate anything.
+ * neighbours, and turns a loose neighbour to join it, so a small child seldom has to turn anything.
  */
 export const dirs = ['n', 'e', 's', 'w'] as const;
 export type Dir = (typeof dirs)[number];
@@ -53,6 +53,11 @@ export function isTrack(kind: Kind): boolean {
   return ends[kind].length > 0;
 }
 
+/** How many ways round a piece has. A straight piece looks the same turned twice, so it has two. */
+function ways(kind: Kind): number {
+  return ends[kind].length === 2 && kind !== 'curve' ? 2 : 4;
+}
+
 export function edges(tile: Tile): Dir[] {
   return ends[tile.kind].map((d) => dirs[(dirs.indexOf(d) + tile.rot) % 4]);
 }
@@ -82,31 +87,66 @@ export function looseEnds(board: Board): number {
   return n;
 }
 
+/** A track piece that joins nothing and is not part of a lesson: the game may turn it to join a newcomer. */
+export function loose(board: Board, at: number): boolean {
+  const tile = board.tiles[at];
+  return !!tile && !tile.fixed && isTrack(tile.kind) && edges(tile).every((d) => !joined(board, at, d));
+}
+
 /**
- * The turn that joins the most neighbours, then sends the fewest ends off the table or into
- * a piece without a matching end. Ties keep the piece as it was (or unturned).
+ * The turn that joins the most neighbours. An end that points at a loose piece counts nearly as much
+ * as a join, because that piece will be turned to meet it (settle). Among those, the fewest ends off
+ * the table or into a piece with no matching end. A piece that would join nothing keeps the turn it
+ * has (`prefer`: unturned when new), so a row begun at the table's edge lies as a line. With `must`,
+ * a turn that has an end on that side wins.
  */
-export function fit(board: Board, at: number, kind: Kind, prefer = 0): number {
+export function fit(board: Board, at: number, kind: Kind, prefer = 0, must?: Dir): number {
+  const base = { ...board, tiles: board.tiles.slice() };
+  base.tiles[at] = null;
   let best = prefer,
     score = -Infinity;
-  for (let k = 0; k < 4; k++) {
-    const rot = (prefer + k) % 4;
-    const trial = { ...board, tiles: board.tiles.slice() };
+  const n = ways(kind);
+  for (let k = 0; k < n; k++) {
+    const rot = (prefer + k) % n;
+    const trial = { ...base, tiles: base.tiles.slice() };
     trial.tiles[at] = { kind, rot };
-    let s = 0;
+    let s = 0,
+      joins = 0;
     for (const d of edges({ kind, rot })) {
-      if (joined(trial, at, d)) s += 10;
-      else {
-        const next = neighbour(board, at, d);
-        if (next === undefined || board.tiles[next]) s -= 1;
-      }
+      const next = neighbour(base, at, d);
+      if (d === must) s += 100;
+      if (joined(trial, at, d)) {
+        s += 10;
+        joins++;
+      } else if (next !== undefined && loose(base, next)) {
+        s += 8;
+        joins++;
+      } else if (next === undefined || base.tiles[next]) s -= 1;
     }
-    if (s > score) {
+    if (joins && s > score) {
       score = s;
       best = rot;
     }
   }
   return best;
+}
+
+/**
+ * After a piece is laid: each of its open ends that points at a loose piece turns that piece to
+ * join it, and so on along the line. A piece that already joins something is never turned.
+ */
+export function settle(board: Board, at: number): void {
+  const tile = board.tiles[at];
+  if (!tile) return;
+  for (const d of edges(tile)) {
+    if (joined(board, at, d)) continue;
+    const next = neighbour(board, at, d);
+    if (next === undefined || !loose(board, next)) continue;
+    const other = board.tiles[next]!;
+    other.rot = fit(board, next, other.kind, other.rot, back[d]);
+    // Each turn joins one more loose piece, so this ends.
+    if (joined(board, at, d)) settle(board, next);
+  }
 }
 
 /** Where a train entering a piece from side `from` leaves it. A stop at the end of a line ends the ride. */
@@ -147,12 +187,26 @@ export function ride(board: Board, start: number, heading?: Dir): Ride {
   return { path, loop: false };
 }
 
-/** The first track piece on the table, so the whistle has somewhere to start. */
-export function depot(board: Board): number | undefined {
-  const i = board.tiles.findIndex((t) => t?.kind === 'bakery');
-  if (i >= 0) return i;
-  const j = board.tiles.findIndex((t) => t && isTrack(t.kind));
-  return j >= 0 ? j : undefined;
+/**
+ * The ride the engine button gives. A lesson's train leaves the Bakery. On any other table the
+ * train goes where the track goes: round a closed loop when there is one (the longest), else from
+ * one end of the longest run of track to its other end. Ties go to the first piece in reading
+ * order. Undefined when there is no track at all.
+ */
+export function journey(board: Board): Ride | undefined {
+  const bakery = board.tiles.findIndex((t) => t?.kind === 'bakery');
+  if (bakery >= 0) return ride(board, bakery);
+  // A closed loop comes back to its first square; a run that only ends in a loop ranks below it.
+  const rank = (r: Ride) => (!r.loop ? 0 : r.path.length > 1 && r.path.at(-1) === r.path[0] ? 2 : 1);
+  let best: Ride | undefined;
+  board.tiles.forEach((tile, at) => {
+    if (!tile || !isTrack(tile.kind)) return;
+    for (const d of edges(tile)) {
+      const r = ride(board, at, d);
+      if (!best || rank(r) > rank(best) || (rank(r) === rank(best) && r.path.length > best.path.length)) best = r;
+    }
+  });
+  return best;
 }
 
 // Lessons --------------------------------------------------------------------
@@ -316,7 +370,6 @@ export class TrainTable {
 
   constructor(save?: TrainSave) {
     this.done = save?.done ?? 0;
-    this.free = this.done >= 2;
     this.level = this.done % 2;
     this.guided = lay(LEVELS[this.level]);
     this.sandbox = emptyTable();
@@ -325,6 +378,8 @@ export class TrainTable {
       if (p.kind === 'switch') tile.to = p.to ?? 0;
       this.sandbox.tiles[p.at] = tile;
     }
+    // A child who has built a railway comes back to it, lessons finished or not.
+    this.free = this.done >= 2 || this.sandbox.tiles.some(Boolean);
   }
 
   get board(): Board {
@@ -380,14 +435,22 @@ export class TrainTable {
       return 'laid';
     }
     if (here && here.kind === kind) {
-      // A straight piece looks the same turned twice, so it only has two ways round.
-      here.rot = (here.rot + 1) % (ends[kind].length === 2 && kind !== 'curve' ? 2 : 4);
+      this.turn(at);
       return 'turned';
     }
     const tile: Tile = { kind, rot: isTrack(kind) ? fit(board, at, kind) : 0 };
     if (kind === 'switch') tile.to = 0;
     board.tiles[at] = tile;
+    settle(board, at);
     return 'laid';
+  }
+
+  /** Turn a piece on the free table a quarter turn. Its neighbours stay as they are: this turn is the child's own. */
+  turn(at: number): boolean {
+    const here = this.free ? this.sandbox.tiles[at] : null;
+    if (!here) return false;
+    here.rot = (here.rot + 1) % ways(here.kind);
+    return true;
   }
 
   /** Flip a switch. Returns false when there is no switch there. */
@@ -408,8 +471,16 @@ export class TrainTable {
     return true;
   }
 
-  clear(): void {
+  /** Sweep the free table. Returns what was on it, so restore() can bring it back. */
+  clear(): (Tile | null)[] {
+    const was = this.sandbox.tiles.map((t) => t && { ...t });
     if (this.free) this.sandbox.tiles.fill(null);
+    return was;
+  }
+
+  /** Put back a table that clear() swept, exactly as it was. */
+  restore(tiles: readonly (Tile | null)[]): void {
+    if (tiles.length === this.sandbox.tiles.length) this.sandbox.tiles = tiles.map((t) => t && { ...t });
   }
 
   /** True when the current level was just finished (the caller runs the train, then calls next()). */
