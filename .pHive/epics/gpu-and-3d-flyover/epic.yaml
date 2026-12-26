@@ -1,0 +1,126 @@
+name: gpu-and-3d-flyover
+title: 'v2 engine: GPU on, live area around the guide, packs, and a fly-in from a real 3D village'
+target_codebase: /pantheon/code/worktrees/kids-learning-app/<story worktree> from origin/dev
+methodology: tdd
+version_bump: none
+sidecar_retention: committed
+git_flow:
+  base_branch: dev
+  branch_strategy: per-story PRs into dev; v2 release dev→main after New Year
+planning_team:
+  matched_tags:
+  - rendering-performance
+  - asset-pipeline
+  - test-strategy
+  - 3d-art-pipeline
+  - kid-safety
+  roster:
+  - researcher x2
+  - technical-writer (orchestrator)
+  - tpm grill (claude-fable-5-2, separate model)
+  confidence: medium
+  gate_decisions:
+    collaborative_review: off (single orchestrator; grill on a separate model instead)
+    hv_plan: folded into design-discussion §6 and §11
+    structured_outline: 'deviation: large scope, the story set plus §12 grill answers stand in for it'
+    founder_questions: asked 2026-12-20; answers D1–D5 in the design prelude
+release: v2 (after New Year); the Christmas release to main is separate and does not include this epic
+source:
+  founder:
+  - '2026-12-20: improve performance, get GPU and other options fully enabled ... cleaner look; then fix the fly in with real
+    3D'
+  - '2026-12-20: quiet bench up to 15 min; over 120 fps; never fully uncapped'
+  - '2026-12-20: load just an area around the character and progressively load'
+  - '2026-12-20: answers D1–D5 (release split, 3D roadmap, packs)'
+docs:
+  research: docs/research-brief.md
+  raw:
+  - docs/raw-research-rendering.md
+  - docs/raw-research-3d-flyin.md
+  design: docs/design-discussion.md (revision 2)
+  grill: docs/grill-record.md (round 1, 33 findings, answered in design §12)
+founder_gates:
+- 'gpu3d-10: he judges the 3D test render before gpu3d-11 starts'
+follow_on_epics:
+- E-depth (live map terrain)
+- E-live3d (real 3D models on the live map, tiered)
+- E-moves (cabin entrances/exits, skate/jump/somersault spots)
+- friendly-play (t-042, t-043)
+stories:
+- id: gpu3d-1
+  title: Perf probe and the quiet bench (baseline numbers)
+  file: stories/gpu3d-1-probe-bench.yaml
+  complexity: medium
+  depends_on: []
+- id: gpu3d-2
+  title: 'Stop wasted work: pacing, markState, precache, context loss, snow, covers'
+  file: stories/gpu3d-2-stop-waste.yaml
+  complexity: high
+  depends_on:
+  - gpu3d-1
+- id: gpu3d-3
+  title: 'World streamer, steps 1–2: tiles then plush and characters'
+  file: stories/gpu3d-3-stream-tiles-chars.yaml
+  complexity: high
+  depends_on:
+  - gpu3d-1
+- id: gpu3d-4
+  title: 'World streamer, steps 3–4: props, signs, games, the rest; place release'
+  file: stories/gpu3d-4-stream-rest.yaml
+  complexity: high
+  depends_on:
+  - gpu3d-3
+  - gpu3d-2
+- id: gpu3d-5
+  title: 'Packs: a light core plus layered packs that rebuild the game as they land'
+  file: stories/gpu3d-5-packs.yaml
+  complexity: high
+  depends_on:
+  - gpu3d-4
+- id: gpu3d-6
+  title: Everyday tests on hardware WebGL; gfx.ts replaces the Canvas-parity ban; motion still-path list
+  file: stories/gpu3d-6-webgl-tests-gfx.yaml
+  complexity: high
+  depends_on:
+  - gpu3d-1
+  - gpu3d-2
+- id: gpu3d-7
+  title: Tiers set from the device, confirmed by measured frame work
+  file: stories/gpu3d-7-tiers.yaml
+  complexity: medium
+  depends_on:
+  - gpu3d-1
+  - gpu3d-6
+- id: gpu3d-8
+  title: 'Sharp art and fewer draws: lazy DPR raster, draw-grouped atlases with mipmaps, MSAA by tier'
+  file: stories/gpu3d-8-sharp-atlases.yaml
+  complexity: high
+  depends_on:
+  - gpu3d-4
+  - gpu3d-5
+- id: gpu3d-9
+  title: 'The cleaner look on rich: dusk grade, warm light, glow, fireflies and stars, contact shadows'
+  file: stories/gpu3d-9-cleaner-look.yaml
+  complexity: medium
+  depends_on:
+  - gpu3d-6
+  - gpu3d-7
+- id: gpu3d-10
+  title: 3D village tools and the test render for his gate
+  file: stories/gpu3d-10-village3d-test-render.yaml
+  complexity: high
+  depends_on: []
+- id: gpu3d-11
+  title: 'The 3D arrival: fly over and through, land with no pop, shipped in the arrival3d pack'
+  file: stories/gpu3d-11-arrival3d.yaml
+  complexity: high
+  depends_on:
+  - gpu3d-10
+  - gpu3d-5
+- id: gpu3d-12
+  title: v2 verification pass and release check
+  file: stories/gpu3d-12-verify.yaml
+  complexity: medium
+  depends_on:
+  - gpu3d-9
+  - gpu3d-11

@@ -1,0 +1,65 @@
+id: gpu3d-7
+epic: gpu-and-3d-flyover
+title: Tiers set from the device, confirmed by measured frame work
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gpu3d-1
+- gpu3d-6
+files_to_modify:
+- file: src/core/lantern/quality.ts
+  change: see description
+- file: src/main.ts
+  change: see description
+- file: src/core/screen.ts
+  change: see description
+- file: tests/unit/quality.test.ts
+  change: see description
+description: 'First launch: tier from MAX_TEXTURE_SIZE, renderer string where allowed and DPR (not deviceMemory). After the
+  fly-in hand-off, 10 s of probe frame work decides a step-down for the next launch (DPR cap, antialiasGL); content knobs
+  change at the next scene change; re-test after 5 sessions; grown-ups keep Rich/Lite/Auto; reduced motion and Calm keep the
+  visual tier and drop motion; powerPreference high-performance on rich.
+
+  Design: docs/design-discussion.md §A7.'
+acceptance_criteria:
+- Given an iPad-like device (no deviceMemory), then the tier comes from GPU facts, not from a missing deviceMemory
+- Given p95 frame work over budget for 10 s after the hand-off, then the next launch starts one tier lower and the current
+  view does not change
+- Given a step-down, then after 5 sessions the higher tier is re-tested
+- Given reduced motion on a rich device, then rich art shows and every motion in motion-still-paths.md is still
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: false
+  justification: The tier choice moves no number on dragon by itself; its effect shows on real devices at the v2 verify pass
+    (gpu3d-12) where the founder checks his tablet.

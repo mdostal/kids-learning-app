@@ -1,0 +1,72 @@
+id: gpu3d-11
+epic: gpu-and-3d-flyover
+title: 'The 3D arrival: fly over and through, land with no pop, shipped in the arrival3d pack'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gpu3d-10
+- gpu3d-5
+files_to_modify:
+- file: tools/arrival/
+  change: see description
+- file: scripts/arrival-check.mjs
+  change: see description
+- file: public/assets/lantern/arrival/
+  change: see description
+- file: src/scenes/lantern/villageFlyIn.ts
+  change: see description
+- file: src/core/lantern/arrival.ts
+  change: see description
+- file: art/3d/village/
+  change: see description
+- file: tests/unit/arrival.test.ts
+  change: see description
+description: 'After his go: the flight from the painting''s camera side over the pines, between the cabins at roof height,
+  settling on the landing camera; lit and unlit-projected passes blended over the last 0.5 s; arrival-check extended to the
+  hold frames and a DPR 2 live-map screenshot at the cut, limits 2.2–2.8 s and ≤1.5 MiB, and a render-manifest requiring source
+  village3d; render_25d.py deleted; lite layers re-rendered from the kit (5 layers ≤0.3 MiB); all in the arrival3d pack; kit
+  in git ≤25 MiB.
+
+  Design: docs/design-discussion.md §B3, §B4, §2.'
+acceptance_criteria:
+- Given the clip, then arrival-check passes on every hold frame and on the live-map screenshot at the cut
+- Given a clip without a village3d render manifest, then arrival-check fails
+- Given no arrival3d pack yet, then the current lite layers play from the core
+- Given reduced motion or Calm, then the fade plays and no clip
+- Given art/3d/village, then a test fails if it passes 25 MiB
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: false
+  justification: The arrival is judged by the founder's eye and by arrival-check pass/fail on every hold frame, not by a trend
+    number.

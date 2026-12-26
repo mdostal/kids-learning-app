@@ -1,0 +1,71 @@
+id: gpu3d-9
+epic: gpu-and-3d-flyover
+title: 'The cleaner look on rich: dusk grade, warm light, glow, fireflies and stars, contact shadows'
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gpu3d-6
+- gpu3d-7
+files_to_modify:
+- file: src/scenes/lantern/homeToys.ts
+  change: see description
+- file: src/scenes/lantern/HomeScene.ts
+  change: see description
+- file: src/core/gfx.ts
+  change: see description
+- file: public/assets/lantern/fx/
+  change: see description
+description: 'Through gfx.ts only: camera colour grade plus ADD warm pools for dusk (replacing the two veils), soft glows,
+  one particle layer for fireflies and stars, one shared contact-shadow picture; lite keeps today''s look; before/after pairs
+  on the review page.
+
+  Design: docs/design-discussion.md §A8.'
+acceptance_criteria:
+- Given rich at dusk, then the veil and haze rectangles are gone and the grade and warm pools draw through gfx.ts
+- Given lite or Canvas, then today's look is unchanged
+- Given the quiet bench, then frame work p99 on rich stays ≤ 12 ms with the look on
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: true
+  name: dusk frame work p99 (rich, DPR 2)
+  direction: down
+  unit: ms
+  baseline: after gpu3d-8
+  target: ≤ 12
+  window: quiet bench after merge
+  source:
+    kind: manual
+    ref: docs/perf/quiet-bench-*.md
+  verify_at: after gpu3d-9 merge
+  owner: tester

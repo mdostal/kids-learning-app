@@ -1,0 +1,66 @@
+id: gpu3d-10
+epic: gpu-and-3d-flyover
+title: 3D village tools and the test render for his gate
+status: pending
+complexity: high
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: bounded-slice
+files_to_modify:
+- file: tools/village3d/
+  change: see description
+- file: tools/arrival/render.py
+  change: see description
+- file: art/3d/village/
+  change: see description
+- file: .gitattributes
+  change: see description
+description: 'Install Blender (tarball) under /pantheon/tools with every cache pinned under /pantheon (tools/village3d/env.sh);
+  solve the painting''s camera; terrain from depth with cabins and pines masked and filled; three core cabins as real low-poly
+  models (projected fronts, Gemini-painted sides from crops of his painting); every painted pine an instance sized to its
+  silhouette plus a modelled fir stand; one 3 s move rendered beside today''s clip on a review page with a contact sheet and
+  close-ups. He judges; nothing else in part B starts before his go; two "not right" answers stop and replan with him.
+
+  Design: docs/design-discussion.md §B1, §B2.'
+acceptance_criteria:
+- Given the env wrapper, then Blender, Hugging Face and torch write nothing under /home
+- Given the solved camera, then the reprojection error of cabin corners is reported and under 4 px
+- Given the test render, then every frame shows the cabins with volume (no shear) and the review page has the side-by-side,
+  contact sheet and close-ups
+- Given his answer, then it is recorded in the epic and part B either proceeds or stops by the stop rule
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger (founder gate before part B continues)
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: false
+  justification: The test render is judged by the founder by eye (his gate); there is no measured number until the arrival
+    clip in gpu3d-11.

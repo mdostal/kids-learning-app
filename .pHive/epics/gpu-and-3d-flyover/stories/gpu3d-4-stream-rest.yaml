@@ -1,0 +1,76 @@
+id: gpu3d-4
+epic: gpu-and-3d-flyover
+title: 'World streamer, steps 3–4: props, signs, games, the rest; place release'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gpu3d-3
+- gpu3d-2
+files_to_modify:
+- file: src/scenes/lantern/HomeScene.ts
+  change: see description
+- file: src/scenes/lantern/homeToys.ts
+  change: see description
+- file: src/scenes/lantern/WorldScene.ts
+  change: see description
+- file: src/scenes/lantern/layeredPlace.ts
+  change: see description
+- file: src/core/lantern/worldStream.ts
+  change: see description
+- file: tests/e2e/world-stream.spec.ts
+  change: see description
+description: 'Move props, signs, games, trees, treasures, toys, secrets, ambient sounds and light pools onto the streamer;
+  release place textures on leaving through the reference counts; Dev Mode edits apply when a cell turns live; zoom-out view
+  turns more rings live within the texture budget.
+
+  Design: docs/design-discussion.md §A4, §A2.'
+acceptance_criteria:
+- Given 10 place visits in a row, then resident texture MiB returns within 10% of home
+- Given home on rich, then resident texture MiB ≤ 140 (lite ≤ 80)
+- Given Dev Mode moves a prop in a cold cell, then the edit shows when the cell turns live
+- Given the zoom-out view, then extra rings turn live without passing the tier budget
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: true
+  name: resident texture MiB at home (rich)
+  direction: down
+  unit: MiB
+  baseline: first quiet bench
+  target: ≤ 140
+  window: quiet bench after merge
+  source:
+    kind: manual
+    ref: docs/perf/quiet-bench-*.md
+  verify_at: after gpu3d-4 merge
+  owner: tester
