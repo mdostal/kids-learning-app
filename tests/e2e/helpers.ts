@@ -12,6 +12,22 @@ export async function tapDesign(page: Page, x: number, y: number): Promise<void>
 }
 
 /**
+ * Press a point and lift after `holdMs`, as a finger does: the press and the lift reach the page
+ * as two events with time between them. `tapDesign` sends both at once, usually inside one frame,
+ * so it cannot show what a lift does to something the press opened.
+ */
+export async function holdDesign(page: Page, x: number, y: number, holdMs = 150): Promise<void> {
+  const box = await page.locator('#game canvas').boundingBox();
+  if (!box) throw new Error('canvas not found');
+  const at = { x: box.x + (x / DESIGN.width) * box.width, y: box.y + (y / DESIGN.height) * box.height };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+  await page.waitForTimeout(holdMs);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}
+
+/**
  * The sticker book opens on its play pages (sticker-playscape); this taps the column's "my stickers"
  * tab, which leads to the place pages and the finds basket. Does nothing when they already show.
  */

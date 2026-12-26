@@ -42,9 +42,9 @@ Most kids' learning apps hide phonics behind subscriptions, lock basic games beh
 
 ## Visual Tour
 
-| Cinematic 3D Village Fly-In (Three.js → Phaser 3) | Painted 3×3 World Map & Fast-Hop |
+| Village Fly-In (opening film → Phaser 3) | Painted 3×3 World Map & Fast-Hop |
 | :---: | :---: |
-| <img src="website/assets/flyin-3d.webp" alt="3D Village Fly-In" width="440" /> | <img src="website/assets/world-map.webp" alt="Painted 3x3 World Map" width="440" /> |
+| <img src="website/assets/flyin-3d.webp" alt="The village plaza where the opening film lands" width="440" /> | <img src="website/assets/world-map.webp" alt="Painted 3x3 World Map" width="440" /> |
 
 | Built-In Interactive Dev Map Editor (`?devmap=1`) | 12-Character Original 3D Plushie Cast |
 | :---: | :---: |
@@ -99,7 +99,7 @@ Our privacy guarantee isn't just marketing copy — it is **unit-tested on every
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
 | **2D World & 113 Activities** | [Phaser 3](https://phaser.io/) + TypeScript | 60 fps tablet-first gameplay, painted 3×3 diorama, touch physics, plushie animation |
-| **3D Village Fly-In** | [Three.js](https://threejs.org/) | Real-time 3D perspective camera swoop into the painted village with adaptive quality tiers (`high` / `balanced` / `lite`) |
+| **Village Fly-In** | A film rendered ahead of time in [Blender](https://www.blender.org/) (`tools/arrival/`) | A short opening film that swoops into the painted village and ends on the exact frame the game starts on; `lite` devices zoom four painted layers instead (`?quality=rich\|lite\|auto`). A real-time 3D fly-in is planned, not built |
 | **Build & Offline PWA** | [Vite 8](https://vite.dev/) + `vite-plugin-pwa` | Sub-second builds, Workbox service worker, 16-bundle voice precaching |
 | **Native Tablet Packaging** | [Capacitor 8](https://capacitorjs.com/) | iOS (iPad) & Android tablet builds ([docs/ios.md](docs/ios.md), [docs/android.md](docs/android.md)) |
 | **Testing & Visual QA** | Vitest + Playwright + SimMan | **99 test files / 1,578 passing unit tests** + Canvas/WebGL E2E + automated visual inspection |
