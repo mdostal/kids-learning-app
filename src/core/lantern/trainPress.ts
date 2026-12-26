@@ -1,13 +1,29 @@
 /**
  * The train table's rules for free play, with no screen (train table redo, story tt-03; design
- * discussion 3.2 and 3.3): what a press does by what is in her hand and what is on the square,
- * laying and rubbing along a finger's path, the Turn and Rubber tools, the marks of a hand turn,
- * Undo's list, and the click-together that GO uses when nothing can run.
+ * discussion 3.2, 3.3 and the rulings of section 11): what a press does by what is in her hand and
+ * what is on the square, laying and rubbing along a finger's path, the Turn and Rubber tools, the
+ * marks of a hand turn, Undo's list, and the click-together that GO uses when nothing can run.
  *
- * These stand beside today's rules in train.ts and use its fit unchanged. A press acts when the
- * finger lands; nothing here waits or counts time. Nothing here is saved but the pieces, in today's form.
+ * These stand beside today's rules in train.ts, which today's screen still uses and which are not
+ * changed. A press acts when the finger lands; nothing here waits or counts time. Nothing here is
+ * saved but the pieces, in today's form.
+ *
+ * Words used below. A real join: two ends that meet as the pieces lie. A loose piece: track that
+ * joins nothing; it may be turned to meet a newcomer. An end: plain track with exactly one real
+ * join, not turned by hand; it may bend (take another plain shape that keeps its join) to meet a
+ * newcomer. A piece with two joins, a special piece that joins something and a piece she turned
+ * by hand are never changed by the game.
+ *
+ * For the screen (story tt-05):
+ * - Call layPath with the whole path so far each time the finger enters a square, and endPath when
+ *   it lifts. Each call only does the squares that are new, so this is cheap.
+ * - After Undo or New table while a finger is down, start that finger's path afresh from the
+ *   square it is on. A path given again without its step would be laid again from its first square.
+ * - Make the finger's squares walkable with walkable() and keep the path it gives (see there).
+ * - A drawn line lays track on the standing engine's square if that square is empty. That is fine.
+ * - Pass `engine` to every call while the train moves: no rule changes the square under it.
  */
-import { dirs, edges, emptyTable, fit, isTrack, joined, loose, neighbour, pieces, settle, ways, type Board, type Dir, type Kind, type Piece, type SavedPiece, type Tile } from './train';
+import { dirs, edges, emptyTable, isTrack, joined, loose, neighbour, pieces, ways, type Board, type Dir, type Kind, type Piece, type SavedPiece, type Tile } from './train';
 
 /** The rack's special pieces. Plain track (a straight or a curve) is the one Track item. */
 export const specials = ['switch', 'bridge', 'tunnel', 'chime', 'cottage'] as const;
@@ -19,8 +35,8 @@ export type Hand = (typeof hands)[number];
 /** A piece's own answer to a press: a switch flips, a chime rings, a cottage's door opens and shuts, the rest wobble. */
 export type Answer = 'flip' | 'ring' | 'door' | 'wobble';
 
-/** What one step of Undo's list was. */
-export type StepKind = 'press' | 'line' | 'rub' | 'turn' | 'flip' | 'sweep';
+/** What one step of Undo's list was. A `click` is GO's click-together. */
+export type StepKind = 'press' | 'line' | 'rub' | 'turn' | 'flip' | 'sweep' | 'click';
 /** How many steps Undo keeps. */
 export const UNDO_STEPS = 20;
 
@@ -28,27 +44,51 @@ export const UNDO_STEPS = 20;
 export interface UndoStep {
   kind: StepKind;
   was: Map<number, { tile: Tile | null; byHand: boolean }>;
+  /**
+   * The rules' own notes on a drawn line: the path laid so far, its last piece while that may
+   * still follow the finger, and `done` once the finger has lifted.
+   */
+  line?: { path: number[]; tip?: number; done?: boolean };
 }
 
 /** Her railway for one visit. Only the pieces are saved (tablePieces); the marks and the list are not. */
 export interface FreeTable {
-  /** The table. Its `byHand` is the set below, so today's fit leaves her hand turns alone. */
+  /** The table. Its `byHand` is the set below. */
   board: Board;
-  /** Squares whose piece she turned with the Turn tool. */
+  /** Squares whose piece she turned with the Turn tool. The game leaves those as she set them. */
   byHand: Set<number>;
   /** Undo's list, newest last. */
   steps: UndoStep[];
 }
 
-/** Where the engine is, for the two rules that need it: a standing engine is a button, and the square under a moving one cannot be lifted. */
+/** Where the engine is. A standing engine's square is a button; the square under a moving one is never changed. */
 export interface Engine {
   at: number;
   moving: boolean;
 }
 
-/** What a change to the table did: the squares whose piece or mark changed, in reading order, and its Undo step. */
+/**
+ * How one square changed:
+ * - `laid`: a piece on an empty square.
+ * - `lifted`: the piece is gone.
+ * - `turned`: the same piece another way round.
+ * - `bent`: plain track that changed between a straight and a curve.
+ * - `flipped`: a switch set the other way.
+ * - `replaced`: another kind of piece in its place.
+ */
+export type How = 'laid' | 'lifted' | 'turned' | 'bent' | 'flipped' | 'replaced';
+
+/** One square that changed: what lay there before and after (copies, safe to keep), and how. */
+export interface Change {
+  at: number;
+  before: Tile | null;
+  after: Tile | null;
+  how: How;
+}
+
+/** What a change to the table did: every square that changed, in reading order, and its Undo step. */
 export interface Changed {
-  changed: number[];
+  changes: Change[];
   /** Undefined when nothing changed. */
   step?: UndoStep;
 }
@@ -73,13 +113,34 @@ export interface Pressed extends Changed {
 }
 
 export interface Drawn extends Changed {
-  /** The squares that got new track, in the order the finger reached them. */
+  /** The squares that got new track in this call, in the order the finger reached them. */
   laid: number[];
 }
 
 export interface Rubbed extends Changed {
   /** The squares a piece was lifted from, in the order the finger reached them. */
   lifted: number[];
+  /** Squares whose piece stayed: under the moving engine (it wobbles), or a lesson's piece. */
+  skipped: { at: number; why: 'engine' | 'held' }[];
+}
+
+export interface Clicked extends Changed {
+  /** The squares whose piece was turned or bent. */
+  turned: number[];
+  /**
+   * - `clicked`: pieces turned to meet.
+   * - `runs`: nothing to do, a track is already two squares long.
+   * - `too-few`: fewer than two pieces on the table.
+   * - `none-meet`: two or more pieces, but none beside another it can meet.
+   */
+  why: 'clicked' | 'runs' | 'too-few' | 'none-meet';
+}
+
+/** What the rules read on every call. `stuck` is the square under a moving engine, or -1. */
+interface Rules {
+  board: Board;
+  byHand: Set<number>;
+  stuck: number;
 }
 
 const back = (d: Dir): Dir => dirs[(dirs.indexOf(d) + 2) % 4];
@@ -88,6 +149,21 @@ const plain = (tile: Tile) => tile.kind === 'straight' || tile.kind === 'curve';
 const held = (tile: Tile) => !!tile.fixed || !(pieces as readonly Kind[]).includes(tile.kind);
 const same = (a: Tile | null, b: Tile | null) => (a && b ? a.kind === b.kind && a.rot === b.rot && a.to === b.to : a === b);
 const onTable = (board: Board, at: number) => Number.isInteger(at) && at >= 0 && at < board.tiles.length;
+const rulesOf = (table: FreeTable, engine?: Engine): Rules => ({ board: table.board, byHand: table.byHand, stuck: engine?.moving ? engine.at : -1 });
+/** The side of square `from` that square `to` lies on, when they share a side. */
+const sideOf = (board: Board, from: number, to: number) => dirs.find((d) => neighbour(board, from, d) === to);
+/** The sides on which the piece meets another piece's end. */
+const joins = (board: Board, at: number) => edges(board.tiles[at]!).filter((d) => joined(board, at, d));
+
+/** The plain piece with ends on sides `a` and `b`. */
+function plainWith(a: Dir, b: Dir): Tile {
+  if (a === back(b)) return { kind: 'straight', rot: a === 'e' || a === 'w' ? 0 : 1 };
+  for (let rot = 0; rot < 4; rot++) {
+    const ends = edges({ kind: 'curve', rot });
+    if (ends.includes(a) && ends.includes(b)) return { kind: 'curve', rot };
+  }
+  return { kind: 'straight', rot: 0 };
+}
 
 /** Open her railway from its saved pieces. The marks of hand turns and Undo's list start empty every visit. */
 export function openTable(saved: readonly SavedPiece[] = []): FreeTable {
@@ -116,6 +192,13 @@ export function tablePieces(table: FreeTable): SavedPiece[] {
 
 // Undo's list ------------------------------------------------------------------
 
+function howOf(before: Tile | null, after: Tile | null): How {
+  if (!before) return 'laid';
+  if (!after) return 'lifted';
+  if (before.kind !== after.kind) return plain(before) && plain(after) ? 'bent' : 'replaced';
+  return before.rot !== after.rot ? 'turned' : 'flipped';
+}
+
 /** Add a step. Past 20, the oldest step goes, but never the last sweep. */
 function remember(table: FreeTable, step: UndoStep): void {
   table.steps.push(step);
@@ -127,19 +210,22 @@ function remember(table: FreeTable, step: UndoStep): void {
 
 /**
  * Do `work` on the table and write down what it changed as one Undo step. Work that changes nothing
- * makes no step. With `into` (a step still on the list) the change joins that step, so a finger's
- * landing and its whole slide are one step.
+ * makes no step. With `into` (a step on the list that the caller has checked) the change joins
+ * that step, so a finger's landing and its whole slide are one step.
  */
 function change(table: FreeTable, kind: StepKind, into: UndoStep | undefined, work: () => void): Changed {
   const { board, byHand } = table;
   const tiles = board.tiles.map((t) => t && { ...t });
   const marks = new Set(byHand);
   work();
-  const changed: number[] = [];
+  const changes: Change[] = [];
+  const touched: number[] = [];
   board.tiles.forEach((tile, at) => {
-    if (!same(tiles[at], tile) || marks.has(at) !== byHand.has(at)) changed.push(at);
+    const differs = !same(tiles[at], tile);
+    if (differs) changes.push({ at, before: tiles[at], after: tile && { ...tile }, how: howOf(tiles[at], tile) });
+    if (differs || marks.has(at) !== byHand.has(at)) touched.push(at);
   });
-  if (!changed.length) return { changed };
+  if (!touched.length) return { changes };
   const index = into ? table.steps.indexOf(into) : -1;
   let step = index < 0 ? undefined : into;
   if (step) step.kind = kind;
@@ -150,11 +236,11 @@ function change(table: FreeTable, kind: StepKind, into: UndoStep | undefined, wo
   // Two fingers can draw at once. A square a newer step already wrote down belongs to that step:
   // Undo takes the newer step back first, and this one must not then put the square forward again.
   const newer = index < 0 ? [] : table.steps.slice(index + 1);
-  for (const at of changed) {
+  for (const at of touched) {
     if (step.was.has(at) || newer.some((s) => s.was.has(at))) continue;
     step.was.set(at, { tile: tiles[at], byHand: marks.has(at) });
   }
-  return { changed, step };
+  return { changes, step };
 }
 
 /**
@@ -163,15 +249,19 @@ function change(table: FreeTable, kind: StepKind, into: UndoStep | undefined, wo
  * since the sweep stays only where the old table had an empty square (first aid's rule).
  * Undefined when there is nothing to take back.
  */
-export function undo(table: FreeTable): { kind: StepKind; changed: number[] } | undefined {
+export function undo(table: FreeTable): { kind: StepKind; changes: Change[] } | undefined {
   const step = table.steps.pop();
   if (!step) return undefined;
-  for (const [at, was] of step.was) {
+  const changes: Change[] = [];
+  for (const at of [...step.was.keys()].sort((a, b) => a - b)) {
+    const was = step.was.get(at)!;
+    const now = table.board.tiles[at];
+    if (!same(now, was.tile)) changes.push({ at, before: now && { ...now }, after: was.tile && { ...was.tile }, how: howOf(now, was.tile) });
     table.board.tiles[at] = was.tile && { ...was.tile };
     if (was.byHand) table.byHand.add(at);
     else table.byHand.delete(at);
   }
-  return { kind: step.kind, changed: [...step.was.keys()].sort((a, b) => a - b) };
+  return { kind: step.kind, changes };
 }
 
 /** New table: every piece off, and the marks with them. One step, and the one step Undo never lets go of. */
@@ -185,78 +275,115 @@ export function sweep(table: FreeTable): Changed {
   });
 }
 
-// The shape of track -------------------------------------------------------------
+// How a piece meets its neighbours ------------------------------------------------
 
-/** As first aid's fit counts them: ends that meet an end as the pieces lie, and ends that point at a loose piece. */
-function meetings(board: Board, at: number, tile: Tile): { real: number; meets: number } {
-  const base = { ...board, tiles: board.tiles.slice() };
-  base.tiles[at] = null;
-  const trial = { ...base, tiles: base.tiles.slice() };
-  trial.tiles[at] = tile;
-  let real = 0,
-    meets = 0;
-  for (const d of edges(tile)) {
-    const next = neighbour(base, at, d);
-    if (joined(trial, at, d)) real++;
-    else if (next !== undefined && loose(base, next)) meets++;
-  }
-  return { real, meets };
+/** True when the piece on `at` is an end that may bend to put an end on `side`. `board` may be a trial copy of the table. */
+function canBend(r: Rules, board: Board, at: number, side: Dir): boolean {
+  const tile = board.tiles[at];
+  if (!tile || !plain(tile) || held(tile) || r.byHand.has(at) || at === r.stuck) return false;
+  return !edges(tile).includes(side) && joins(board, at).length === 1;
 }
 
 /**
- * The game gives track its shape. Each shape is turned by first aid's fit, unchanged; the curve is
- * taken only when it joins more than the straight does (real joins first, then loose neighbours).
- * So a tapped row is a line, and track laid in a corner between two pieces is a curve.
+ * What a piece laid on `at` would meet, end by end: an end that already faces the square (`real`),
+ * an end that could bend to face it (`bend`), a loose piece that could turn to face it (`meets`),
+ * or the table's edge or a piece that cannot answer (`dead`). The square is counted as empty.
  */
-function trackFor(board: Board, at: number): Tile {
-  const straight: Tile = { kind: 'straight', rot: fit(board, at, 'straight') };
-  const curve: Tile = { kind: 'curve', rot: fit(board, at, 'curve') };
+function measure(r: Rules, at: number, tile: Tile) {
+  const base = { ...r.board, tiles: r.board.tiles.slice() };
+  base.tiles[at] = null;
+  const trial = { ...base, tiles: base.tiles.slice() };
+  trial.tiles[at] = tile;
+  let real = 0, bend = 0, meets = 0, dead = 0;
+  for (const d of edges(tile)) {
+    const next = neighbour(base, at, d);
+    if (joined(trial, at, d)) real++;
+    else if (next !== undefined && canBend(r, base, next, back(d))) bend++;
+    else if (next !== undefined && next !== r.stuck && loose(base, next)) meets++;
+    else if (next === undefined || base.tiles[next]) dead++;
+  }
+  return { real, bend, meets, dead };
+}
+
+/**
+ * The turn of a piece that joins the most, ranked as first aid's fit ranks it with one rank added
+ * (ruling R2): real joins first, then ends that can bend, then loose neighbours, then the fewest
+ * dead ends. A piece that would join nothing keeps the turn it has (`prefer`). With `must`, only
+ * turns that have an end on that side are looked at, and the best of them is taken.
+ */
+function turnFor(r: Rules, at: number, kind: Kind, prefer = 0, must?: Dir): number {
+  let best = prefer, top = -Infinity;
+  const n = ways(kind);
+  for (let k = 0; k < n; k++) {
+    const rot = (prefer + k) % n;
+    const tile: Tile = { kind, rot };
+    if (must && !edges(tile).includes(must)) continue;
+    const m = measure(r, at, tile);
+    const score = m.real * 1000 + m.bend * 100 + m.meets * 10 - m.dead;
+    if ((must || m.real + m.bend + m.meets) && score > top) {
+      top = score;
+      best = rot;
+    }
+  }
+  return best;
+}
+
+/**
+ * The game gives track its shape: a straight or a curve, each turned by the ranking above. The
+ * curve is taken only when it joins more than the straight does. So a tapped row is a line, and
+ * track laid in a corner between two pieces is a curve.
+ */
+function trackFor(r: Rules, at: number): Tile {
+  const straight: Tile = { kind: 'straight', rot: turnFor(r, at, 'straight') };
+  const curve: Tile = { kind: 'curve', rot: turnFor(r, at, 'curve') };
   const worth = (tile: Tile) => {
-    const m = meetings(board, at, tile);
-    return m.real * 10 + m.meets;
+    const m = measure(r, at, tile);
+    return m.real * 100 + m.bend * 10 + m.meets;
   };
   return worth(curve) > worth(straight) ? curve : straight;
 }
 
 /**
- * Track for a square of a drawn line, with an end on each `want` side (one or two sides, along the
- * finger's path). A second end the path does not ask for goes to a track end that already faces
- * the square, else straight on.
+ * After a piece is laid or turned: each of its open ends that points at an end bends that end to
+ * join it, and each that points at a loose piece turns that piece to join it, and so on along the
+ * line. A piece with two joins, a special piece that joins something and a hand-turned piece stay.
  */
-function along(board: Board, at: number, want: readonly Dir[]): Tile {
-  let best: Tile | undefined;
-  let top = -1;
-  for (const kind of ['straight', 'curve'] as const) {
-    for (let rot = 0; rot < ways(kind); rot++) {
-      const tile: Tile = { kind, rot };
-      const ends = edges(tile);
-      if (!want.every((d) => ends.includes(d))) continue;
-      const { real } = meetings(board, at, tile);
-      if (real > top) {
-        top = real;
-        best = tile;
-      }
+function meet(r: Rules, at: number): void {
+  const { board } = r;
+  const tile = board.tiles[at];
+  if (!tile) return;
+  for (const d of edges(tile)) {
+    if (joined(board, at, d)) continue;
+    const next = neighbour(board, at, d);
+    if (next === undefined || next === r.stuck) continue;
+    if (canBend(r, board, next, back(d))) {
+      board.tiles[next] = plainWith(joins(board, next)[0], back(d));
+      continue;
     }
+    if (!loose(board, next)) continue;
+    const other = board.tiles[next]!;
+    other.rot = turnFor(r, next, other.kind, other.rot, back(d));
+    // Each turn joins one more loose piece, so this ends.
+    if (joined(board, at, d)) meet(r, next);
   }
-  return best ?? trackFor(board, at);
 }
 
-/** Lay a piece on a square as a press does: fitted to its neighbours, and loose neighbours turn to meet it. */
-function put(table: FreeTable, at: number, kind: Special | undefined): void {
-  const { board } = table;
+/** Lay a piece on a square as a press does: fitted to its neighbours, which bend or turn to meet it. */
+function put(table: FreeTable, r: Rules, at: number, kind: Special | undefined): void {
+  const { board } = r;
   const old = board.tiles[at];
   let tile: Tile;
-  if (!kind) tile = trackFor(board, at);
+  if (!kind) tile = trackFor(r, at);
   else {
     // A piece that would join nothing lies the way the track it replaces lay.
     const prefer = old && isTrack(old.kind) ? old.rot % ways(kind) : 0;
-    tile = { kind, rot: isTrack(kind) ? fit(board, at, kind, prefer) : 0 };
+    tile = { kind, rot: isTrack(kind) ? turnFor(r, at, kind, prefer) : 0 };
     if (kind === 'switch') tile.to = 0;
   }
   // A new piece on the square: the turn she gave the old one goes with it.
   table.byHand.delete(at);
   board.tiles[at] = tile;
-  settle(board, at);
+  meet(r, at);
 }
 
 // A press ------------------------------------------------------------------------
@@ -266,35 +393,42 @@ function ownAnswer(kind: Kind): Answer {
 }
 
 /**
- * What a press on a square does (design 3.2). It depends on what is in her hand and what is on the
- * square, and on nothing else:
+ * What a press on a square does (design 3.2, with rulings R3 and R11). It depends on what is in
+ * her hand and what is on the square, and on nothing else:
  *
- * | On the square   | Track           | A special piece                                  | Turn                        | Rubber   |
- * | nothing         | lays track      | lays the piece                                   | no-piece                    | no-piece |
- * | plain track     | wobble          | takes its place (a cottage: wobble)              | a quarter turn              | lifts it |
- * | a special piece | its own answer  | same kind: its own answer; another: takes its place | a quarter turn (cottage: its own answer) | lifts it |
- * | engine standing | go              | go                                               | go                          | go       |
+ * | On the square   | Track          | A special piece                                      | Turn           | Rubber   |
+ * | nothing         | lays track     | lays the piece                                       | no-piece       | no-piece |
+ * | plain track     | wobble         | takes its place (a cottage: wobble)                  | a quarter turn | lifts it |
+ * | a special piece | its own answer | same kind: its own answer; another: takes its place  | a quarter turn | lifts it |
+ * | engine standing | go             | go                                                   | go             | go       |
+ *
+ * A cottage is laid only on an empty square: on any piece with track on it the piece wobbles and
+ * nothing changes, and on a cottage the door answers. The Turn tool on a cottage is the door too.
  *
  * `engine` says where the engine is. A standing engine's square is the engine. A moving engine is
- * not a button: the press acts on the square, but the Rubber cannot lift the piece under it.
+ * not a button: the press acts on the square, but nothing changes the square under it. Whatever
+ * would have changed it gives a wobble.
  */
 export function press(table: FreeTable, hand: Hand, at: number, engine?: Engine): Pressed {
   const { board, byHand } = table;
-  if (!onTable(board, at)) return { did: 'off', at, changed: [] };
-  if (engine && !engine.moving && engine.at === at) return { did: 'go', at, changed: [] };
+  if (!onTable(board, at)) return { did: 'off', at, changes: [] };
+  if (engine && !engine.moving && engine.at === at) return { did: 'go', at, changes: [] };
+  const r = rulesOf(table, engine);
+  const stuck = at === r.stuck;
   const here = board.tiles[at];
-  const wobble = (): Pressed => ({ did: 'answer', answer: 'wobble', at, changed: [] });
+  const wobble = (): Pressed => ({ did: 'answer', answer: 'wobble', at, changes: [] });
 
   if (!here) {
-    if (hand === 'turn' || hand === 'rubber') return { did: 'no-piece', at, tool: hand, changed: [] };
+    if (hand === 'turn' || hand === 'rubber') return { did: 'no-piece', at, tool: hand, changes: [] };
+    if (stuck) return wobble();
     const kind = hand === 'track' ? undefined : hand;
-    const done = change(table, 'press', undefined, () => put(table, at, kind));
+    const done = change(table, 'press', undefined, () => put(table, r, at, kind));
     return { did: 'laid', at, kind: board.tiles[at]!.kind, ...done };
   }
   if (held(here)) return wobble();
 
   if (hand === 'rubber') {
-    if (engine?.moving && engine.at === at) return wobble();
+    if (stuck) return wobble();
     const done = change(table, 'press', undefined, () => {
       board.tiles[at] = null;
       byHand.delete(at);
@@ -304,7 +438,8 @@ export function press(table: FreeTable, hand: Hand, at: number, engine?: Engine)
 
   const answer = (): Pressed => {
     const own = ownAnswer(here.kind);
-    if (own !== 'flip') return { did: 'answer', answer: own, at, changed: [] };
+    if (own !== 'flip') return { did: 'answer', answer: own, at, changes: [] };
+    if (stuck) return wobble();
     const done = change(table, 'flip', undefined, () => {
       here.to = here.to ? 0 : 1;
     });
@@ -313,6 +448,7 @@ export function press(table: FreeTable, hand: Hand, at: number, engine?: Engine)
 
   if (hand === 'turn') {
     if (!isTrack(here.kind)) return answer();
+    if (stuck) return wobble();
     // Her own turn: the neighbours stay, and the game leaves this piece as she set it.
     const done = change(table, 'turn', undefined, () => {
       here.rot = (here.rot + 1) % ways(here.kind);
@@ -321,156 +457,314 @@ export function press(table: FreeTable, hand: Hand, at: number, engine?: Engine)
     return { did: 'turned', at, ...done };
   }
 
+  // A cottage would cut her line, and a bridge is part of her line too.
+  if (hand === 'cottage') return here.kind === 'cottage' ? answer() : wobble();
   // Track never takes a piece's place, and neither does the piece that already lies there.
   if (hand === 'track' || hand === here.kind) return answer();
-  // A cottage would cut her line.
-  if (hand === 'cottage' && plain(here)) return wobble();
-  const done = change(table, 'press', undefined, () => put(table, at, hand));
+  if (stuck) return wobble();
+  const done = change(table, 'press', undefined, () => put(table, r, at, hand));
   return { did: 'laid', at, kind: hand, over: here.kind, ...done };
 }
 
 // A finger's path ----------------------------------------------------------------
 
 /**
- * Finger-drawing with Track in her hand: track on each empty square of the path, joined along the
- * path. `squares` is every square the finger has been in, in order, the landing square first.
+ * Make a list of squares from a finger into a path that can be walked: each square shares a side
+ * with the one before. A slide from corner to corner gets the corner square between. Of the two
+ * corners it takes the one whose track already runs that way, else the empty one, else the one
+ * that carries on the way the finger was going (along the row when there is no way yet). A jump
+ * of two or more squares is filled with a plain stepped line. Squares off the table and a square
+ * given twice running are dropped.
  *
- * - A square that holds something is passed over and not changed. If its piece has an end facing
- *   the line, the line joins it; if it is loose, it turns to meet the line as the fit turns it.
- * - Loose pieces beside the path are not turned: the line follows the finger.
- * - The line's last piece points straight on, unless a track end already faces it from the side.
- *
- * The screen lays as the finger moves: call again with the longer path and the step of the last
- * call (or of the landing press) as `into`. The line then re-shapes its own last pieces to follow
- * the finger round a corner, and the landing and the whole slide are one Undo step.
+ * `path` is the walkable path so far. While a finger is down, keep the result and pass it back
+ * with each new square (`path = walkable(board, [square], path)`), so the corners already chosen
+ * stay as they were chosen whatever is laid since. That is the way to use it. Given the finger's
+ * whole list again after each square, a plain slant keeps its corners (the line laid there is
+ * track that already runs that way), but a scribble that crosses itself may not, and then the
+ * line gets a stray piece at the corner that changed.
+ * layPath lays only the squares it is given; it does not call this.
  */
-export function layPath(table: FreeTable, squares: readonly number[], into?: UndoStep): Drawn {
-  const { board, byHand } = table;
-  const carried = into && table.steps.includes(into) ? into : undefined;
-  const laid: number[] = [];
-  /** Plain track this line laid itself, which it may still re-shape. */
-  const mine = (at: number) => {
-    const tile = board.tiles[at];
-    return !!tile && plain(tile) && !held(tile) && !byHand.has(at) && (laid.includes(at) || carried?.was.get(at)?.tile === null);
-  };
-
-  // The sides of each square that the path leaves or enters by, in the order the finger made them.
-  const links = new Map<number, Dir[]>();
-  const link = (a: number, b: number) => {
-    const d = dirs.find((side) => neighbour(board, a, side) === b);
-    if (!d) return;
-    const list = links.get(a) ?? [];
-    if (!list.includes(d)) list.push(d);
-    links.set(a, list);
-  };
-  for (let i = 1; i < squares.length; i++) {
-    const a = squares[i - 1], b = squares[i];
-    if (!onTable(board, a) || !onTable(board, b)) continue;
-    link(a, b);
-    link(b, a);
-  }
-  /** True when the square on side `d` has, or will be given, an end that faces back. */
-  const faces = (at: number, d: Dir) => {
-    const next = neighbour(board, at, d)!;
-    const there = board.tiles[next];
-    if (!there || mine(next)) return (links.get(next) ?? []).slice(0, 2).includes(back(d));
-    return edges(there).includes(back(d)) || loose(board, next);
-  };
-
-  const done = change(table, 'line', carried, () => {
-    for (const at of squares) {
-      if (!onTable(board, at)) continue;
-      const here = board.tiles[at];
-      if (here && !mine(at)) continue;
-      const want = (links.get(at) ?? []).filter((d) => faces(at, d)).slice(0, 2);
-      if (!here || !want.every((d) => edges(here).includes(d))) {
-        if (!here) laid.push(at);
-        board.tiles[at] = along(board, at, want);
-      }
-      // Alone on its path (a single square, or a jump): it is laid as a press lays it.
-      if (!want.length) settle(board, at);
-      // A loose piece lying on the path turns to meet the line, and so on along it.
-      for (const d of want) {
-        const next = neighbour(board, at, d)!;
-        if (joined(board, at, d) || mine(next) || !loose(board, next)) continue;
-        const other = board.tiles[next]!;
-        other.rot = fit(board, next, other.kind, other.rot, back(d));
-        if (joined(board, at, d)) settle(board, next);
-      }
-    }
-  });
-  return { ...done, laid };
-}
-
-/**
- * A finger that slides from corner to corner enters a square that shares no side with the one it
- * left, and two such pieces cannot join. This gives the path with the square at the corner put in
- * between: the one that carries on the way the finger was going, or the one beside it in its row
- * when there is no way yet. It reads only the path, so a longer path keeps the corners it had.
- * The screen chooses whether to use it before layPath; layPath itself lays only the squares it is given.
- */
-export function withCorners(board: Board, squares: readonly number[]): number[] {
-  const out: number[] = [];
+export function walkable(board: Board, squares: readonly number[], path: readonly number[] = []): number[] {
+  const out = path.slice();
   const col = (at: number) => at % board.cols;
   const line = (at: number) => Math.floor(at / board.cols);
-  for (const at of squares) {
-    const last = out.at(-1);
-    if (last !== undefined && onTable(board, last) && onTable(board, at) && Math.abs(col(last) - col(at)) === 1 && Math.abs(line(last) - line(at)) === 1) {
-      const before = out.at(-2);
-      const goingUpOrDown = before !== undefined && onTable(board, before) && col(before) === col(last) && Math.abs(line(before) - line(last)) === 1;
-      out.push(goingUpOrDown ? line(at) * board.cols + col(last) : line(last) * board.cols + col(at));
+  for (const to of squares) {
+    if (!onTable(board, to)) continue;
+    const from = out.at(-1);
+    if (from === undefined || !onTable(board, from)) {
+      out.push(to);
+      continue;
     }
-    out.push(at);
+    const across = Math.abs(col(to) - col(from)), down = Math.abs(line(to) - line(from));
+    const stepX = Math.sign(col(to) - col(from)), stepY = Math.sign(line(to) - line(from)) * board.cols;
+    for (let xs = 0, ys = 0; xs < across || ys < down; ) {
+      const at = out.at(-1)!;
+      // The side that is further behind goes next, so the steps are spread evenly.
+      const lag = xs === across ? 1 : ys === down ? -1 : (2 * xs + 1) * down - (2 * ys + 1) * across;
+      let sideways = lag < 0;
+      if (lag === 0) {
+        // A corner: sideways then up or down, or the other way about.
+        const alongX: Dir = stepX > 0 ? 'e' : 'w', alongY: Dir = stepY > 0 ? 's' : 'n';
+        const rank = (corner: number, from: Dir, to: Dir) => {
+          const tile = board.tiles[corner];
+          if (!tile) return 1;
+          return edges(tile).includes(from) && edges(tile).includes(to) ? 2 : 0;
+        };
+        const rankX = rank(at + stepX, back(alongX), alongY), rankY = rank(at + stepY, back(alongY), alongX);
+        const before = out.at(-2);
+        const goingUpOrDown = before !== undefined && Math.abs(before - at) === board.cols;
+        sideways = rankX !== rankY ? rankX > rankY : !goingUpOrDown;
+      }
+      if (sideways) xs++;
+      else ys++;
+      out.push(at + (sideways ? stepX : stepY));
+    }
   }
   return out;
 }
 
 /**
+ * What a drawn line may do to a piece that already lies on its path, to give it an end on `side`
+ * (ruling R15): loose plain track is re-shaped to carry the line (it is still her piece); an end
+ * bends, keeping its join; a loose special piece is turned. A piece with two joins, a hand-turned
+ * piece, a cottage and the piece under a moving engine stay, and the line breaks there.
+ */
+function carry(r: Rules, at: number, side: Dir): 'reshaped' | 'bent' | 'turned' | undefined {
+  const { board } = r;
+  const tile = board.tiles[at]!;
+  const how = canCarry(r, at);
+  if (how === 'reshaped') board.tiles[at] = plainWith(side, back(side));
+  if (how === 'bent') board.tiles[at] = plainWith(joins(board, at)[0], side);
+  if (how === 'turned') tile.rot = turnFor(r, at, tile.kind, tile.rot, side);
+  return how;
+}
+
+/** Which of the three a line may do to the piece on `at`, if any. */
+function canCarry(r: Rules, at: number): 'reshaped' | 'bent' | 'turned' | undefined {
+  const tile = r.board.tiles[at];
+  if (!tile || held(tile) || !isTrack(tile.kind) || r.byHand.has(at) || at === r.stuck) return undefined;
+  const count = joins(r.board, at).length;
+  if (plain(tile)) return count === 0 ? 'reshaped' : count === 1 ? 'bent' : undefined;
+  return count === 0 ? 'turned' : undefined;
+}
+
+/** The finger reaches square `i` of the path. Only pieces on the path change. */
+function arrive(table: FreeTable, r: Rules, line: NonNullable<UndoStep['line']>, squares: readonly number[], i: number, laid: number[]): void {
+  const { board } = r;
+  const at = squares[i];
+  if (!onTable(board, at)) return;
+  const prev = i > 0 ? squares[i - 1] : undefined;
+  if (prev === at) return;
+  const d = prev !== undefined && onTable(board, prev) ? sideOf(board, prev, at) : undefined;
+  const tip = line.tip;
+  line.tip = undefined;
+
+  if (!d) {
+    // The first square, or the square after a jump: laid as a press lays it.
+    if (board.tiles[at] || at === r.stuck) return;
+    put(table, r, at, undefined);
+    laid.push(at);
+    line.tip = at;
+    return;
+  }
+
+  // The square the finger leaves gets an end toward the square it enters, if it may have one.
+  const left = board.tiles[prev!];
+  if (left && !edges(left).includes(d) && prev !== r.stuck) {
+    if (tip === prev && plain(left) && !held(left) && !r.byHand.has(prev!)) {
+      // The line's own last piece follows the finger: in by the side it came, out by the side it goes.
+      const before = i > 1 && onTable(board, squares[i - 2]) ? sideOf(board, prev!, squares[i - 2]) : undefined;
+      let best = plainWith(d, back(d)), top = -1;
+      for (const other of dirs) {
+        if (other === d) continue;
+        const shape = plainWith(d, other);
+        const score = (other === before ? 100 : 0) + (joined({ ...board, tiles: board.tiles.map((t, n) => (n === prev ? shape : t)) }, prev!, other) ? 10 : 0) + (other === back(d) ? 1 : 0);
+        if (score > top) {
+          top = score;
+          best = shape;
+        }
+      }
+      board.tiles[prev!] = best;
+    } else {
+      // A piece that lay there before is changed only when the square ahead can take the line.
+      const ahead = board.tiles[at];
+      if (at !== r.stuck && (!ahead || edges(ahead).includes(back(d)) || canCarry(r, at))) carry(r, prev!, d);
+    }
+  }
+  const linked = !!board.tiles[prev!] && edges(board.tiles[prev!]!).includes(d);
+
+  if (at === r.stuck) return;
+  const here = board.tiles[at];
+  if (!here) {
+    // New track lies along the finger's way, whether or not the square behind could join it.
+    board.tiles[at] = plainWith(back(d), d);
+    laid.push(at);
+    line.tip = at;
+    return;
+  }
+  if (!linked || edges(here).includes(back(d))) return;
+  if (carry(r, at, back(d)) === 'reshaped') line.tip = at;
+}
+
+/**
+ * The finger lifts: the line's last piece meets what is beside it as a tap would. It keeps the
+ * join the line gave it; its other end goes to a real join, an end that bends or a loose piece
+ * that turns, in that order, and stays as it lies when there is none.
+ */
+function settleTip(r: Rules, line: NonNullable<UndoStep['line']>): void {
+  const { board } = r;
+  const at = line.tip;
+  line.tip = undefined;
+  if (at === undefined || at === r.stuck) return;
+  const tile = board.tiles[at];
+  if (!tile || !plain(tile) || held(tile) || r.byHand.has(at)) return;
+  if (joins(board, at).length > 1) return;
+  // A real join counts for more than anything two other ends could meet, so the line's join is kept.
+  const worth = (shape: Tile) => {
+    const m = measure(r, at, shape);
+    return m.real * 100 + m.bend * 10 + m.meets;
+  };
+  let best = tile, top = worth(tile);
+  for (const kind of ['straight', 'curve'] as const) {
+    for (let rot = 0; rot < ways(kind); rot++) {
+      const shape: Tile = { kind, rot };
+      const score = worth(shape);
+      if (score > top) {
+        top = score;
+        best = shape;
+      }
+    }
+  }
+  board.tiles[at] = best;
+  meet(r, at);
+}
+
+/**
+ * The step a line may be drawn into: the step of a line still being drawn, or the landing press
+ * that laid its first piece. It must be on Undo's list, and the finger must not have lifted.
+ */
+function lineStep(table: FreeTable, into: UndoStep | undefined, first: number | undefined): UndoStep | undefined {
+  if (!into || !table.steps.includes(into) || into.line?.done) return undefined;
+  if (into.kind === 'line') return into;
+  const tile = first === undefined ? null : table.board.tiles[first];
+  return into.kind === 'press' && !!tile && plain(tile) && into.was.get(first!)?.tile === null ? into : undefined;
+}
+
+function stroke(table: FreeTable, squares: readonly number[], into: UndoStep | undefined, engine: Engine | undefined, lift: boolean): Drawn {
+  const r = rulesOf(table, engine);
+  const carried = lineStep(table, into, squares[0]);
+  // A landing press that laid the first piece: that piece is the line's, and may follow the finger.
+  let line: NonNullable<UndoStep['line']> = carried?.line ?? (carried ? { path: [squares[0]], tip: squares[0] } : { path: [] });
+  // A path that parts from the one laid so far is laid from where they part; what is laid stays.
+  let from = 0;
+  while (from < line.path.length && from < squares.length && squares[from] === line.path[from]) from++;
+  if (from < line.path.length) line = { path: line.path.slice(0, from) };
+  const laid: number[] = [];
+  const done = change(table, 'line', carried, () => {
+    for (let i = from; i < squares.length; i++) arrive(table, r, line, squares, i, laid);
+    if (lift) settleTip(r, line);
+  });
+  line.path = squares.slice();
+  if (lift) line.done = true;
+  const step = done.step ?? carried;
+  if (step) step.line = line;
+  return { changes: done.changes, step, laid };
+}
+
+/**
+ * Finger-drawing with Track in her hand (design 3.2, ruling R15). `squares` is every square the
+ * finger has been in, in order, the landing square first; each should share a side with the one
+ * before (see walkable). While the finger moves, only pieces on the path change:
+ *
+ * - The first square, if empty, is laid as a press lays it.
+ * - An empty square gets track along the finger's way, even where it cannot join.
+ * - A loose plain piece is re-shaped to carry the line. A loose special piece is turned to meet it.
+ *   An end bends to meet it.
+ * - A piece with two joins, a piece she turned by hand and a cottage are not changed. The line
+ *   joins such a piece only where it already has an end facing; else the line breaks there.
+ * - The line's own last piece follows the finger round a corner.
+ *
+ * Call again with the longer path and the step this returned (or the step of the landing press)
+ * as `into`: only the new squares are done, and the landing and the whole slide are one Undo step.
+ * The same path gives the same table in one call or square by square. The step returned is the
+ * line's step even when this call changed nothing. A path that parts from the one laid so far is
+ * laid from where they part.
+ *
+ * `into` is checked. Only the step of a line still being drawn is drawn into: a step that is not
+ * a line's (a sweep, a turn), that is no longer on the list, or whose finger has lifted (endPath)
+ * is left as it is, and the line starts a step of its own. It need not be the newest step: two
+ * fingers can each draw their own line, a square at a time, and each line stays one step.
+ */
+export function layPath(table: FreeTable, squares: readonly number[], into?: UndoStep, engine?: Engine): Drawn {
+  return stroke(table, squares, into, engine, false);
+}
+
+/**
+ * The finger lifts. Lays any squares of the path not laid yet, then lets the line's last piece
+ * meet what is beside it as a tap would: a real join, an end that bends, a loose piece that turns.
+ * So a line drawn up to a lone piece joins it, and a ring drawn to one square short of its start
+ * closes. Part of the same Undo step.
+ */
+export function endPath(table: FreeTable, squares: readonly number[], into?: UndoStep, engine?: Engine): Drawn {
+  return stroke(table, squares, into, engine, true);
+}
+
+/**
  * The same slide with the Rubber in her hand: each piece on the path is lifted, and its mark with
- * it. The square under a moving engine is passed over. One Undo step; pass the step of the last
- * call (or of the landing press) as `into` while the finger is still down.
+ * it. The square under a moving engine is passed over and named in `skipped` (it wobbles). One
+ * Undo step; pass the step this returned (or the step of the landing press that lifted the first
+ * piece) as `into` while the finger is still down.
  */
 export function rubPath(table: FreeTable, squares: readonly number[], into?: UndoStep, engine?: Engine): Rubbed {
   const { board, byHand } = table;
-  const carried = into && table.steps.includes(into) ? into : undefined;
+  const r = rulesOf(table, engine);
+  const first = squares[0];
+  const landing = !!into && into.kind === 'press' && onTable(board, first) && !board.tiles[first] && !!into.was.get(first)?.tile;
+  const carried = into && table.steps.includes(into) && (into.kind === 'rub' || landing) ? into : undefined;
   const lifted: number[] = [];
+  const skipped: Rubbed['skipped'] = [];
   const done = change(table, 'rub', carried, () => {
     for (const at of squares) {
       if (!onTable(board, at)) continue;
       const here = board.tiles[at];
-      if (!here || held(here) || (engine?.moving && engine.at === at)) continue;
+      if (!here) continue;
+      if (at === r.stuck || held(here)) {
+        if (!skipped.some((s) => s.at === at)) skipped.push({ at, why: at === r.stuck ? 'engine' : 'held' });
+        continue;
+      }
       board.tiles[at] = null;
       byHand.delete(at);
       lifted.push(at);
     }
   });
-  return { ...done, lifted };
+  return { changes: done.changes, step: done.step ?? carried, lifted, skipped };
 }
 
 // GO, when nothing can run ---------------------------------------------------------
 
 /**
  * When no track on the table is two squares long (no two pieces join) and there are two or more
- * pieces, the loose pieces click together: in reading order each turns to meet a neighbour, as the
- * fit turns it, and a loose neighbour turns to meet it in turn. A piece is turned, never swapped,
- * and a piece she turned by hand is not changed. This is what makes a table of unjoined pieces
- * from an older build run. Returns the squares it turned; none when it did nothing.
+ * pieces, the loose pieces click together: in reading order each turns to meet a neighbour, by the
+ * ranking a press uses, and what it points at turns or bends to meet it in turn. Special pieces
+ * turn as plain track does. A piece she turned by hand is not changed. This is what makes a table
+ * of unjoined pieces from an older build run.
  *
- * It is the game's doing, not hers, so it is not a step of Undo's list.
+ * It is one Undo step of its own kind. `why` says what happened, so GO can shake its head for
+ * `too-few` and `none-meet`.
  */
-export function clickTogether(table: FreeTable): number[] {
+export function clickTogether(table: FreeTable): Clicked {
   const { board } = table;
-  const any = board.tiles.some((tile, at) => !!tile && edges(tile).some((d) => joined(board, at, d)));
-  if (any || board.tiles.filter(Boolean).length < 2) return [];
-  const before = board.tiles.map((t) => t && { ...t });
-  board.tiles.forEach((tile, at) => {
-    if (!tile || !loose(board, at)) return;
-    tile.rot = fit(board, at, tile.kind, tile.rot);
-    settle(board, at);
+  const r = rulesOf(table);
+  if (board.tiles.some((tile, at) => !!tile && joins(board, at).length > 0)) return { turned: [], why: 'runs', changes: [] };
+  if (board.tiles.filter(Boolean).length < 2) return { turned: [], why: 'too-few', changes: [] };
+  const done = change(table, 'click', undefined, () => {
+    board.tiles.forEach((_, at) => {
+      const tile = board.tiles[at];
+      if (!tile || !loose(board, at)) return;
+      tile.rot = turnFor(r, at, tile.kind, tile.rot);
+      meet(r, at);
+    });
   });
-  const turned: number[] = [];
-  board.tiles.forEach((tile, at) => {
-    if (!same(before[at], tile)) turned.push(at);
-  });
-  return turned;
+  const turned = done.changes.map((c) => c.at);
+  return { turned, why: turned.length ? 'clicked' : 'none-meet', ...done };
 }
