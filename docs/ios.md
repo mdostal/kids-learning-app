@@ -8,7 +8,7 @@ An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. 
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
 - `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
-- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.2 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
+- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.3 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
 - `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen made from the brand art (`docs/brand/icon-4.jpg`) by `python3 scripts/build_brand_icons.py`. The icon has been the brand guide since 1.0; the launch screen still showed the first guide (the green leaf) until 1.1.2.
 - Speech uses iOS's own voices through `@capacitor-community/text-to-speech`, with the `ambient` audio category, so the silent switch mutes it and other audio is not stopped.
@@ -36,6 +36,8 @@ npx cap sync ios      # copies dist/ into ios/App/App/public and updates the plu
 
 `ios/App/App/public` is ignored by git, so the Mac needs this step too (path A) or CI runs it (path B).
 
+The copy holds the voice twice: the single clips the app plays, and the pack folders only the website's service worker reads (about 26.6 MB). `scripts/ios-release.sh` takes the pack folders out before it archives (`node scripts/store-web.mjs ios/App/App/public`). A build made another way (Xcode by hand, or the CI steps of path B) should run that line after `npx cap sync ios`.
+
 ## Path A: the founder's Mac, signed in Xcode
 
 For the founder only. About 30 minutes the first time.
@@ -59,6 +61,7 @@ The founder creates a key once. After that, builds upload without anyone signing
 
    ```sh
    npm ci && npm run build && npx cap sync ios
+   node scripts/store-web.mjs ios/App/App/public
    xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
      -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
      -allowProvisioningUpdates \

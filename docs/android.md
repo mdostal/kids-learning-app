@@ -13,12 +13,12 @@ bash scripts/android-build.sh release  # signed release AAB + APK (needs the upl
 The script:
 
 1. Uses `JAVA_HOME` if it is JDK 21 or newer. Otherwise it downloads a pinned Temurin JDK 21, checks its sha256, and keeps it under `$GRADLE_USER_HOME/jdks` (default `~/.gradle/jdks`). Capacitor 8 needs JDK 21, and the runner only has JDK 17.
-2. Runs `npm run build` and `npx cap sync android` (copies `dist/` into the app).
+2. Runs `npm run build` and `npx cap sync android` (copies `dist/` into the app), then `node scripts/store-web.mjs android/app/src/main/assets/public`, which takes out the voice pack folders (about 26.6 MB that only the website's service worker reads; the app plays the single clips). See "The store builds and the later download" in `docs/dev.md`.
 3. Runs Gradle (`assembleDebug`, or `bundleRelease` + `assembleRelease`) and copies the output to `build/android/`.
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.2 / 6. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24 and 1.1.2 / 6 the build of 2026-12-25. The next upload after it needs 7). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.3 / 7. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24, 1.1.2 / 6 the build of 2026-12-25 (sent to Google for review as the production update on 2026-12-26), and 1.1.3 / 7 the build of 2026-12-26. The next upload after it needs 8). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
