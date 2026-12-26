@@ -27,7 +27,8 @@ export class MemoryView implements ActivityView {
   private readonly faces: Phaser.GameObjects.Container[] = [];
 
   constructor(private readonly s: ActivityScene) {
-    this.game = new MemoryMatch(s.mode, s.rng, s.level);
+    // The panel's level counts from 0, the level table's rows from 1.
+    this.game = new MemoryMatch(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('calm.memory.intro'));
     const { cols, rows } = this.game;
