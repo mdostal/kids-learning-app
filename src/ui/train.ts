@@ -9,10 +9,10 @@ type Tool = Piece | 'rubber';
 const stopIcons: Partial<Record<Kind, string>> = { bakery: '🥐', cabin: '📚', shore: '🐚', cottage: '🏡', chime: '🔔' };
 const riders = ['🧸', '🐰', '🦊', '🐻'];
 const STEP_MS = 450;
-/** With speech off there is no celebration line to wait for: the finished track is shown this long. */
+/** The finished track is shown at least this long, whatever the ride and the celebration line take. */
 const QUIET_CHEER_MS = 3000;
-/** A celebration line whose end is never reported (some device voices) still lets the game go on. */
-const CHEER_MAX_MS = 14000;
+/** A celebration line whose end is never reported (some device voices) still lets the game go on. The longest line is 7.9 s. */
+const CHEER_MAX_MS = 10000;
 /** The "train stopped" line waits for the line being spoken, but not for ever. */
 const STUCK_WAIT_MS = 4000;
 /** A second tap this soon on the square just laid is the tail of a double tap, not a wish to turn. */
@@ -174,7 +174,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   /** The square that shows the turn mark: a tap on it turns the piece. */
   let marked: number | undefined;
   let markTimer = 0;
-  /** The table Clear swept, while the button offers to bring it back. */
+  /** The table Clear swept, while the button offers to bring it back. Building on the clean table keeps the offer. */
   let swept: { tiles: (Tile | null)[]; timer: number } | undefined;
   let sweptAt = 0;
 
@@ -194,12 +194,14 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   }
   /**
    * A small action's line is said once in an opening of the table; after that the action has only
-   * its tone. It never cuts a line that is being spoken: then it waits for a later tap.
+   * its tone. It never cuts a line that is being spoken: then it waits for a later tap. A line that
+   * could not be said (the sound is off) is not counted as heard.
    */
   function once(key: string): boolean {
     if (heard.has(key) || lines.speaking) return false;
-    heard.add(key);
-    return say(key);
+    const said = say(key);
+    if (said) heard.add(key);
+    return said;
   }
   /** Run `next` when the line being spoken has ended (now, when nothing is), or after `capMs` at the latest. */
   function whenQuiet(next: () => void, capMs: number) {
@@ -329,7 +331,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     marked = i;
     if (i !== undefined) markTimer = window.setTimeout(() => { marked = undefined; draw(); }, TURN_MARK_MS);
   }
-  /** The table changed, so Clear no longer offers the old one back. */
+  /** Clear no longer offers the old table back: its time is up, or she left the free table. */
   function forget() {
     if (swept) clearTimeout(swept.timer);
     swept = undefined;
@@ -347,7 +349,6 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   }
   function turn(i: number) {
     if (!game.turn(i)) return;
-    forget();
     mark(i);
     save();
     draw();
@@ -358,7 +359,6 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     if (!game.flip(i)) return prompt();
     // Click clack: the switch has its sound, not a sentence.
     sound.play(Tones.crabClick);
-    forget();
     draw();
     if (game.free) save(); else if (!finish()) prompt();
   }
@@ -366,7 +366,6 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     if (cheering) return;
     if (tool === 'rubber') {
       if (!game.lift(i)) return;
-      forget();
       mark();
       save();
       draw();
@@ -376,7 +375,6 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     const placed = game.place(tool, i);
     if (!game.free) selected = undefined;
     if (placed !== 'wrong') {
-      forget();
       just = placed === 'laid' ? { at: i, time: Date.now() } : undefined;
       // A cottage looks the same every way round, so it gets no turn mark.
       mark(game.free && isTrack(tool) ? i : undefined);
@@ -397,6 +395,8 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     const route = journey(board);
     if (!route) {
       if (!announce || !once('empty')) sound.play(Tones.oops);
+      // The engine of an earlier ride does not stay on a table she has since emptied.
+      draw();
       return 0;
     }
     if (!announce || !once('whistle')) sound.play(Tones.toot);
@@ -436,7 +436,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   /** A finished lesson: the train runs the route, then the next level (or free play) begins. */
   function finish(): boolean {
     if (!game.finished) return false;
-    const spoken = say(game.level === 0 ? 'loop' : 'route');
+    say(game.level === 0 ? 'loop' : 'route');
     let rode = false, told = false;
     const wrap = () => {
       if (cheering !== wrap) return;
@@ -449,12 +449,13 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
       draw();
       prompt();
     };
-    // The table stays locked until the ride is over and the celebration line has ended.
+    // The table stays locked until the ride is over and the celebration line has ended, and for
+    // three seconds at least: a voice that ends at once must not skip the celebration.
     const settle = () => { if (rode && told) wrap(); };
     const ms = run();
     cheering = wrap;
     whenQuiet(() => { told = true; settle(); }, CHEER_MAX_MS);
-    timers.push(window.setTimeout(() => { rode = true; settle(); }, spoken ? ms : Math.max(ms, QUIET_CHEER_MS)));
+    timers.push(window.setTimeout(() => { rode = true; settle(); }, Math.max(ms, QUIET_CHEER_MS)));
     timers.push(window.setTimeout(wrap, CHEER_MAX_MS));
     return true;
   }
@@ -488,6 +489,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     stop();
     mark();
     if (swept) {
+      // The old table comes back; what she laid since stays where the old table had an empty square.
       game.restore(swept.tiles);
       forget();
       save();

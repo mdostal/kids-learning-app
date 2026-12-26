@@ -9,6 +9,8 @@ import type { Services } from '../../src/services';
  * saving are recorded. Calm by default (no motion); `{ calm: false }` gives the sliding train.
  */
 function open(save?: TrainSave, { calm = true } = {}) {
+  /** `off`: the sound is off, so nothing is said. `instant`: a voice that reports its end at once (no speech engine). */
+  const voice = { off: false, instant: false };
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); };
   window.matchMedia ??= (() => ({ matches: false })) as unknown as typeof window.matchMedia;
@@ -28,10 +30,12 @@ function open(save?: TrainSave, { calm = true } = {}) {
     progress: { child: { calm }, train: save, setTrain: (s: TrainSave) => saves.push(s) },
     lines: {
       say(id: string) {
+        if (voice.off) return false;
         endSpeech();
         current = { id };
         said.push(id);
         listeners.forEach(fn => fn(current!, true));
+        if (voice.instant) endSpeech();
         return true;
       },
       get speaking() { return current; },
@@ -54,7 +58,9 @@ function open(save?: TrainSave, { calm = true } = {}) {
   const laid = () => [...dialog.querySelectorAll<HTMLButtonElement>('button.cell')].map(b => b.ariaLabel!).filter(n => !/^(grass|river|hill) /.test(n));
   /** The line being said ends, and what was waiting for that happens. */
   const quiet = () => { endSpeech(); vi.advanceTimersByTime(0); };
-  return { dialog, button, lay, laid, said, saves, tones, resume, dismiss, endSpeech, quiet };
+  /** A finished lesson's celebration: the track is shown its three seconds, and the line ends. */
+  const cheer = () => { vi.advanceTimersByTime(3000); quiet(); };
+  return { dialog, button, lay, laid, said, saves, tones, resume, dismiss, endSpeech, quiet, cheer, voice };
 }
 
 /** A straight line of `n` pieces along row 3 of the free table, as saved. */
@@ -68,7 +74,7 @@ afterEach(() => {
 describe('the train table dialog', () => {
   it('teaches the loop, then the route, then opens free play and keeps it', () => {
     vi.useFakeTimers();
-    const { button, lay, said, saves, resume, dismiss, quiet } = open();
+    const { button, lay, said, saves, resume, dismiss, cheer } = open();
     expect(said).toEqual(['train.straight']);
     lay('curve', 'grass 3 1');
     expect(said.at(-1)).toBe('train.straight');
@@ -79,7 +85,7 @@ describe('the train table dialog', () => {
     // Tapping the glowing gap alone lays the piece the lesson asks for.
     button('hill 1 2').click();
     expect(said.slice(2)).toEqual(['train.curve', 'train.bridge', 'train.tunnel', 'train.loop']);
-    quiet();
+    cheer();
     expect(said.at(-1)).toBe('train.cabin');
     expect(saves.at(-1)?.done).toBe(1);
     lay('straight', 'grass 2 2');
@@ -88,7 +94,7 @@ describe('the train table dialog', () => {
     button('switch 5 2').click();
     lay('curve', 'grass 5 1');
     expect(said.slice(-2)).toEqual(['train.shore', 'train.route']);
-    quiet();
+    cheer();
     expect(said.at(-1)).toBe('train.free');
     expect(button('Lessons').hidden).toBe(false);
     // Free play opens with the straight piece in hand, so the very first tap lays track.
@@ -188,6 +194,28 @@ describe('a sound, not a sentence, for small actions', () => {
     expect(t.tones).toHaveLength(2);
   });
 
+  it('a line that could not be said with the sound off is said once the sound is back', () => {
+    vi.useFakeTimers();
+    const t = open(line(3));
+    t.quiet();
+    t.voice.off = true;
+    t.button('Friend').click();
+    t.button('Go').click();
+    vi.advanceTimersByTime(100);
+    expect(t.said).toEqual(['train.free']);
+    // Each had its tone instead.
+    expect(t.tones).toHaveLength(2);
+    t.voice.off = false;
+    t.button('Friend').click();
+    expect(t.said.at(-1)).toBe('train.rider');
+    t.quiet();
+    t.button('Go').click();
+    expect(t.said.at(-1)).toBe('train.whistle');
+    vi.advanceTimersByTime(100);
+    t.quiet();
+    expect(t.said.at(-1)).toBe('train.stuck');
+  });
+
   it('a small action never cuts a line that is being said', () => {
     vi.useFakeTimers();
     const t = open(line(3));
@@ -258,6 +286,18 @@ describe('laying and turning', () => {
     expect(t.button('tunnel 2 2').classList.contains('turn')).toBe(true);
   });
 
+  it('a piece she turned by hand stays turned when she lays the next piece beside it', () => {
+    vi.useFakeTimers();
+    const t = open({ done: 2, table: [] });
+    t.button('grass 3 3').click();
+    vi.advanceTimersByTime(700);
+    // A tap on the turn mark stands the piece upright.
+    t.button('straight 3 3').click();
+    expect(t.saves.at(-1)?.table).toEqual([{ at: 18, kind: 'straight', rot: 1 }]);
+    t.button('river 4 3').click();
+    expect(t.saves.at(-1)?.table).toEqual([{ at: 18, kind: 'straight', rot: 1 }, { at: 19, kind: 'straight', rot: 0 }]);
+  });
+
   it('the rubber rubs out a marked piece, and a cottage (the same every way round) has no mark', () => {
     vi.useFakeTimers();
     const t = open({ done: 2, table: [] });
@@ -294,6 +334,23 @@ describe('the train', () => {
     // It ends on the last square of the row (column 8 of 8, row 3 of 5).
     expect(engine.style.left).toBe('93.75%');
     expect(engine.style.top).toBe('50%');
+  });
+
+  it('Go on a table she has emptied takes the engine off it', () => {
+    vi.useFakeTimers();
+    const t = open(line(2));
+    t.quiet();
+    t.button('Go').click();
+    const engine = t.dialog.querySelector<HTMLElement>('.engine')!;
+    expect(engine.hidden).toBe(false);
+    vi.advanceTimersByTime(100);
+    t.quiet();
+    t.quiet();
+    t.button('rubber').click();
+    t.button('straight 1 3').click();
+    t.button('straight 2 3').click();
+    t.button('Go').click();
+    expect(engine.hidden).toBe(true);
   });
 
   it('a press of the engine while a ride is under way does not start it again', () => {
@@ -352,15 +409,65 @@ describe('the cheer waits for its line', () => {
     expect(t.said).toHaveLength(said);
     // The lesson was not skipped either: it ends when its line does.
     expect(t.button('Build').hidden).toBe(false);
-    t.quiet();
+    t.cheer();
     expect(t.said.at(-1)).toBe('train.cabin');
   });
 
-  it('a line whose end is never reported still lets the game go on', () => {
+  it('a line whose end is never reported still lets the game go on, after 10 seconds', () => {
     vi.useFakeTimers();
     const t = closeTheLoop();
-    vi.advanceTimersByTime(14000);
+    vi.advanceTimersByTime(9900);
+    expect(t.said.at(-1)).toBe('train.loop');
+    vi.advanceTimersByTime(100);
     expect(t.said.at(-1)).toBe('train.cabin');
+    expect(t.saves.at(-1)?.done).toBe(1);
+  });
+
+  it('a line that ends early does not cut the celebration short: the finished track is shown for 3 seconds', () => {
+    vi.useFakeTimers();
+    const t = closeTheLoop();
+    // Calm Mode: the train jumps to the end of its ride, so the ride takes no time.
+    t.quiet();
+    vi.advanceTimersByTime(2900);
+    expect(t.said.at(-1)).toBe('train.loop');
+    expect(t.saves).toHaveLength(0);
+    vi.advanceTimersByTime(100);
+    expect(t.said.at(-1)).toBe('train.cabin');
+  });
+
+  it('Calm Mode with a voice that ends at once still shows the celebration for 3 seconds', () => {
+    vi.useFakeTimers();
+    const t = open();
+    t.voice.instant = true;
+    t.lay('straight', 'grass 3 1');
+    t.lay('curve', 'grass 6 1');
+    t.lay('bridge', 'river 4 3');
+    t.lay('tunnel', 'hill 1 2');
+    expect(t.said.at(-1)).toBe('train.loop');
+    vi.advanceTimersByTime(2900);
+    expect(t.said.at(-1)).toBe('train.loop');
+    expect(t.saves).toHaveLength(0);
+    // The table is locked for that time.
+    t.button('Build').click();
+    expect(t.button('Build').hidden).toBe(false);
+    vi.advanceTimersByTime(100);
+    expect(t.said.at(-1)).toBe('train.cabin');
+    expect(t.saves.at(-1)?.done).toBe(1);
+  });
+
+  it('with the sound off the finished track is shown for 3 seconds, too', () => {
+    vi.useFakeTimers();
+    const t = open();
+    t.quiet();
+    t.voice.off = true;
+    t.lay('straight', 'grass 3 1');
+    t.lay('curve', 'grass 6 1');
+    t.lay('bridge', 'river 4 3');
+    t.lay('tunnel', 'hill 1 2');
+    vi.advanceTimersByTime(2900);
+    expect(t.saves).toHaveLength(0);
+    vi.advanceTimersByTime(100);
+    expect(t.saves.at(-1)?.done).toBe(1);
   });
 });
 
@@ -381,21 +488,75 @@ describe('clear can be taken back', () => {
     expect(t.button('Clear').hidden).toBe(false);
   });
 
-  it('the offer ends after 8 seconds, and when she builds on the clean table', () => {
+  it('the offer ends after 8 seconds', () => {
     vi.useFakeTimers();
     const t = open(table);
     t.button('Clear').click();
     vi.advanceTimersByTime(8100);
     expect(() => t.button('Undo')).toThrow();
     expect(t.button('Clear').hidden).toBe(false);
-    t.button('grass 1 1').click();
-    vi.advanceTimersByTime(700);
+    expect(t.saves.at(-1)?.table).toEqual([]);
+  });
+
+  it('Clear by mistake, a tap on the table, then Undo: the old table is back', () => {
+    vi.useFakeTimers();
+    const t = open(table);
     t.button('Clear').click();
+    vi.advanceTimersByTime(700);
+    // The likeliest next move: a tap on a square, which lays the piece in hand where the curve was.
+    t.button('river 4 1').click();
+    expect(t.saves.at(-1)?.table).toEqual([{ at: 3, kind: 'straight', rot: 0 }]);
     expect(t.button('Undo').hidden).toBe(false);
     vi.advanceTimersByTime(700);
-    t.button('grass 5 5').click();
+    t.button('Undo').click();
+    expect(t.saves.at(-1)).toEqual(table);
+    expect(t.laid()).toEqual(['curve 4 1', 'switch 2 2', 'cottage 7 4']);
+    expect(t.button('Clear').hidden).toBe(false);
+  });
+
+  it('a turn, a switch flip and the rubber keep the offer as well, and it still ends 8 seconds after Clear', () => {
+    vi.useFakeTimers();
+    const t = open(table);
+    t.button('Clear').click();
+    vi.advanceTimersByTime(700);
+    t.button('grass 1 4').click();
+    vi.advanceTimersByTime(700);
+    t.button('straight 1 4').click();
+    t.lay('switch', 'grass 8 5');
+    t.button('straight').click();
+    t.button('switch 8 5').click();
+    t.lay('rubber', 'switch 8 5');
+    expect(t.saves.at(-1)?.table).toEqual([{ at: 24, kind: 'straight', rot: 1 }]);
+    expect(t.button('Undo').hidden).toBe(false);
+    vi.advanceTimersByTime(6500);
+    expect(t.button('Undo').hidden).toBe(false);
+    vi.advanceTimersByTime(200);
     expect(() => t.button('Undo')).toThrow();
-    expect(t.saves.at(-1)?.table).toEqual([{ at: 36, kind: 'straight', rot: 0 }]);
+    // What she built on the clean table is hers.
+    expect(t.saves.at(-1)?.table).toEqual([{ at: 24, kind: 'straight', rot: 1 }]);
+  });
+
+  it('a piece laid since the sweep stays where the old table had an empty square', () => {
+    vi.useFakeTimers();
+    const t = open(table);
+    t.button('Clear').click();
+    vi.advanceTimersByTime(700);
+    t.button('grass 1 4').click();
+    t.button('grass 2 2').click();
+    vi.advanceTimersByTime(700);
+    t.button('Undo').click();
+    expect(t.laid()).toEqual(['curve 4 1', 'switch 2 2', 'straight 1 4', 'cottage 7 4']);
+    expect(t.saves.at(-1)?.table).toContainEqual({ at: 9, kind: 'switch', rot: 1, to: 1 });
+  });
+
+  it('going to the lessons ends the offer', () => {
+    vi.useFakeTimers();
+    const t = open(table);
+    t.button('Clear').click();
+    t.button('Lessons').click();
+    t.button('Build').click();
+    expect(() => t.button('Undo')).toThrow();
+    expect(t.button('Clear').hidden).toBe(false);
   });
 
   it('a double tap on Clear does not take the sweep back', () => {
