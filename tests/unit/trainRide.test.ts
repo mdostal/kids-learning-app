@@ -275,6 +275,11 @@ describe('AC2 where the engine stands, with its wagon (R9)', () => {
     expect(standsAt(b, home, sq(5, 2))).toEqual({ at: sq(1, 2), heading: 'e', wagon: sq(0, 2) });
   });
 
+  it('on a track with switches the wagon stands on a loose end, even when other squares are farther away', () => {
+    // A balloon has one loose end, at the foot of its trunk; the far side of the balloon is farther from (1, 2).
+    expect(standsAt(balloon(), undefined, sq(1, 2))).toEqual({ at: sq(1, 2), heading: 'e', wagon: sq(0, 2) });
+  });
+
   it('on a track with switches and no loose end: the wagon on the square farthest along the rails', () => {
     // A balloon whose trunk ends in a lesson bumper has no loose end at all.
     const b = balloon();
@@ -573,6 +578,7 @@ describe('AC5 on a loop: laps until stop(), then halts at the middle of the next
     expect(ride.haltIn).toBeCloseTo(1.3, 9);
     expect(ride.advance(5)).toEqual([
       { kind: 'entered', at: sq(3, 0), along: 9.5, heading: 'e' },
+      { kind: 'deck', at: sq(3, 0), along: 9.5, heading: 'e' },
       { kind: 'stopped', at: sq(3, 0), along: 10, heading: 's' },
     ]);
   });
@@ -897,6 +903,17 @@ describe('R10 the trail: where the wagon is drawn', () => {
     expect(ride.trail(0.75)).toEqual({ at: sq(4, 4), from: 'w', heading: 'n', part: 0.75 });
   });
 
+  it('through a switch flipped while the engine was coming in, the trail bends the way the engine went', () => {
+    const b = junction(0);
+    const ride = new TrainRide(b, alone(0, 2, 'e'));
+    ride.advance(1.7);
+    expect(ride.pose).toEqual({ at: sq(2, 2), from: 'w', heading: 'e', part: expect.closeTo(0.2, 9) });
+    b.tiles[sq(2, 2)]!.to = 1;
+    ride.advance(1.3);
+    expect(ride.at).toBe(sq(2, 1));
+    expect(ride.trail(1.25)).toEqual({ at: sq(2, 2), from: 'w', heading: 'n', part: expect.closeTo(0.25, 9) });
+  });
+
   it('at a turn-back the path folds on itself: the wagon runs on to the end while the engine comes back', () => {
     const b = row(emptyTable(), 0, 0, 1);
     const ride = new TrainRide(b, standsAt(b));
@@ -1125,6 +1142,18 @@ describe('AC8 the cottage stop', () => {
     expect(ride.state).toBe('parked');
   });
 
+  it('a knock at the edge is a turn too: the cottage it passed on the way out is greeted again on the way back', () => {
+    const b = lane();
+    const ride = new TrainRide(b, alone(0, 0, 'e'));
+    const out = ride.advance(3 + COTTAGE_STOP + 0.2);
+    expect(ride.at).toBe(sq(3, 0));
+    b.tiles[sq(4, 0)] = null;
+    expect(cottageStops([...out, ...runOut(ride)])).toEqual([
+      [sq(2, 0), 2],
+      [sq(2, 0), 5],
+    ]);
+  });
+
   it('a cottage that only touches the track at a corner does not stop the train', () => {
     const b = row(emptyTable(), 0, 0, 4);
     put(b, 5, 1, 'cottage');
@@ -1143,7 +1172,19 @@ describe('AC8 the cottage stop', () => {
     expect(ride.pose.part).toBeCloseTo(0.6, 9);
     expect(ride.advance(3)).toEqual([
       { kind: 'entered', at: sq(3, 0), along: 2.5, heading: 'e' },
+      { kind: 'deck', at: sq(3, 0), along: 2.5, heading: 'e' },
       { kind: 'stopped', at: sq(3, 0), along: 3, heading: 'e' },
+    ]);
+  });
+
+  it('Calm, asked in mid lap, does not list a cottage the train has stopped for already', () => {
+    const ride = new TrainRide(yard(), alone(1, 0, 'e'));
+    ride.advance(2 + COTTAGE_STOP + 0.2);
+    expect([ride.at, ride.heading]).toEqual([sq(3, 0), 's']);
+    expect(calmPlaces(ride)).toEqual([
+      { at: sq(3, 2), heading: 'w', why: 'bend', along: 4 },
+      { at: sq(1, 2), heading: 'n', why: 'bend', along: 6 },
+      { at: sq(1, 0), heading: 'e', why: 'lap', along: 8 },
     ]);
   });
 
