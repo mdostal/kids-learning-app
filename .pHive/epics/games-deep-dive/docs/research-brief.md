@@ -60,7 +60,7 @@ The audits propose 286 changes: 221 small, 58 medium, 7 large. Many are the same
 
 - In the worlds `numbers`, `woods`, `shore` and `maker`, and in three games by name, a ring pulses on the right answer after 8 quiet seconds (`ActivityScene.ts:962-982`). No wrong try is needed.
 - A round answered by following the ring is recorded as right first time (`ActivityScene.ts:917`).
-- It applies to 20 of the 21 numbers games and to most hunts and sorts. No test waits 8 seconds, so no test sees it. No decision about it was found in `docs/decisions.md`.
+- It applies to 20 of the 21 numbers games and to most hunts and sorts. No test waits 8 seconds, so no test sees it. `docs/decisions.md:164` (2026-12-25) says the ring "follows the same count, and its 8 seconds start when the explanation ends"; the code does not do that: the ring's clock starts with no wrong try. (Corrected after the grill: an earlier draft of this brief said no decision was found.)
 
 ### 3. Guessing finishes games, and moves a child up
 

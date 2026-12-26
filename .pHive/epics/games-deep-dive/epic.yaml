@@ -19,7 +19,7 @@ planning_team:
   confidence: medium
   gate_decisions: {skip_sign_off: true, collaborative_review: off (single orchestrator), visual: off}
 owner: hive loop; the founder reviews the proposals in the design discussion
-status: planning (research running, 2026-12-25)
+status: planning (design discussion draft 2 after grill round 1, 2026-12-25)
 source:
   triage: t-098
   holds: [t-091, t-092, t-095, t-096, t-097, t-099]
@@ -30,7 +30,7 @@ source:
     plan, execute, verify for all the little games coming up for the new years release".
 docs:
   rubric: docs/audit/RUBRIC.md
-  audits: docs/audit/<family>.md and .json (six families, 117 games; docs/audit/families.json)
+  audits: docs/audit/<family>.md and .json (six families, 118 games; docs/audit/families.json)
   baseline: docs/verify-baseline.md
   research: docs/research-brief.md (to write from the audits)
   design: docs/design-discussion.md (to write)
