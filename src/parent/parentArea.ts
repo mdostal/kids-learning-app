@@ -67,6 +67,35 @@ export interface SoundSetting {
   setLocked?(locked: boolean): void;
 }
 
+/**
+ * "Keep the tablet on Ramble Hollow" (src/core/stayLock.ts StayLock): the switch that asks the tablet
+ * to pin the app to the screen. `available` is true only where the tablet can do it (the Android app).
+ */
+export interface StaySetting {
+  readonly available: boolean;
+  readonly wanted: boolean;
+  readonly pinned: boolean;
+  readonly failed: boolean;
+  turnOn(): Promise<void>;
+  turnOff(): Promise<void>;
+}
+
+/** The tablet's own way of holding one app on screen, for where the app cannot ask for it. */
+const GUIDED_ACCESS_STEPS = [
+  'Once: open the iPad\'s Settings, then Accessibility, then Guided Access. Turn it on and set a passcode under Passcode Settings.',
+  'Each time: open Ramble Hollow, then press the top button three times quickly (the Home button on an iPad that has one) and tap Start.',
+  'To leave: press the same button three times, type the passcode and tap End.',
+] as const;
+const PIN_BY_HAND_STEPS = [
+  'Once: open the tablet\'s Settings and search for "App pinning" (some tablets say "Pin app"). Turn it on, and turn on asking for the PIN before unpinning.',
+  'Each time: open Ramble Hollow, open the list of open apps, tap the picture above the game and choose Pin.',
+  'To leave: hold Back and Overview together, or swipe up from the bottom and hold, then type the tablet\'s PIN.',
+] as const;
+
+function steps(lines: readonly string[]): HTMLElement {
+  return el('ol', { className: 'p-steps' }, ...lines.map((textContent) => el('li', { textContent })));
+}
+
 export interface ParentLearningDeps {
   store: LearningSessionStore;
   readLadder?: (childId: string) => LadderRecord | undefined;
@@ -99,6 +128,8 @@ export interface ParentAreaDeps {
    * Lets a grown-up keep the child inside one world, room, or single game.
    */
   areaLock?: AreaLockStore;
+  /** Keep the tablet on the game (t-107): the switch on the Lock tab. Without it the tab shows the steps for the tablet's own lock. */
+  stay?: StaySetting;
   /** Where the child is right now, for one-tap "Lock to current place". */
   currentLocation?: () => AreaLock | null;
   /** Called whenever a grown-up locks or unlocks the area so scenes update immediately. */
@@ -1169,13 +1200,68 @@ export class ParentArea {
   }
 
   private lockTabContent(): (Node | string)[] {
-    const out: (Node | string)[] = [];
+    const out: (Node | string)[] = [this.staySection()];
     const area = this.areaLockSection();
     if (area) out.push(area);
     const pin = this.pinSection();
     if (pin) out.push(pin);
     if (!out.length) out.push(el('p', { className: 'p-help', textContent: 'Lock settings are not available here.' }));
     return out;
+  }
+
+  /** Draw the Lock tab again after something outside it changed (the tablet was pinned or unpinned). */
+  refreshLock(): void {
+    if (this.isOpen && this.gate.isOpen && this.activeTab === 'lock') this.renderSettings();
+  }
+
+  /**
+   * Keep the tablet on Ramble Hollow (t-107; founder, 2026-12-26: "lock the device to the screen ... so
+   * that the kid can more easily basically stay on the screen and you can hand it over without worrying
+   * that they're going to get into another app"). In the Android app this is a switch: the tablet pins
+   * the game to the screen, and the game waits behind a cover whenever it is not pinned. An iPad and a
+   * browser cannot be asked by an app, so they get the steps for the tablet's own lock.
+   */
+  private staySection(): HTMLElement {
+    const stay = this.deps.stay;
+    const platform = this.deps.appPlatform ?? 'web';
+    const section = el('section', { className: 'p-stay' }, el('h2', { textContent: 'Keep the tablet on Ramble Hollow' }));
+    section.dataset.stay = stay?.available ? (stay.wanted ? 'on' : 'off') : 'steps';
+    if (stay?.available) {
+      const redraw = (): void => this.refreshLock();
+      section.append(
+        this.toggles('stayLock', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), stay.wanted ? 'on' : 'off', (v) => void (v === 'on' ? stay.turnOn() : stay.turnOff()).then(redraw, redraw)),
+        el('p', {
+          className: 'p-help p-stay-now',
+          textContent: stay.failed
+            ? 'This tablet would not pin the game, so this is off.'
+            : !stay.wanted
+              ? 'On: the tablet pins the game to the screen. Home, other apps and notifications stay closed, so a child cannot wander off into another app.'
+              : stay.pinned
+                ? 'On, and the game is pinned now. Each time the game opens, the tablet asks to pin it, and the game waits until it is.'
+                : 'On, but not pinned yet. Close this and tap the padlock, then say yes when the tablet asks.',
+        }),
+        el('p', { className: 'p-help', textContent: 'To leave: turn this off here, or hold Back and Overview together (on a tablet with no buttons, swipe up from the bottom and hold).' }),
+        el('p', {
+          className: 'p-help',
+          textContent: 'For a lock a child cannot undo: in the tablet\'s Settings, search for "App pinning" (some tablets say "Pin app") and turn on asking for the PIN before unpinning.',
+        }),
+      );
+      return section;
+    }
+    if (platform === 'ios') {
+      section.append(el('p', { className: 'p-help', textContent: 'An iPad does this itself, with Guided Access. Home, other apps and notifications stay closed until you type a passcode.' }), steps(GUIDED_ACCESS_STEPS));
+      return section;
+    }
+    if (platform === 'android') {
+      section.append(el('p', { className: 'p-help', textContent: 'The tablet does this itself, with app pinning. Home, other apps and notifications stay closed until it is unpinned.' }), steps(PIN_BY_HAND_STEPS));
+      return section;
+    }
+    section.append(
+      el('p', { className: 'p-help', textContent: 'A web page cannot hold the screen, but the tablet can. The Ramble Hollow app from Google Play has a switch for it here.' }),
+      el('details', { className: 'p-stay-how' }, el('summary', { textContent: 'On an iPad' }), steps(GUIDED_ACCESS_STEPS)),
+      el('details', { className: 'p-stay-how' }, el('summary', { textContent: 'On an Android tablet' }), steps(PIN_BY_HAND_STEPS)),
+    );
+    return section;
   }
 
   /** The Voice setting for this child: only voices that can be heard now, and (with the switch on) ones to save. */

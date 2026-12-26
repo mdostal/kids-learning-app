@@ -956,3 +956,115 @@ describe('ParentArea: the Voice setting (per child)', () => {
     expect(q<HTMLButtonElement>('[data-voice-save="kore"]')!.disabled).toBe(false);
   });
 });
+
+describe('ParentArea: keep the tablet on Ramble Hollow (t-107)', () => {
+  function withStay(platform: 'web' | 'android' | 'ios', stay?: { available: boolean; wanted: boolean; pinned: boolean; failed: boolean; answer: 'yes' | 'no' | 'broken' }) {
+    const host = document.createElement('div');
+    host.id = 'game';
+    document.body.replaceChildren(host);
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const setting = stay && {
+      ...stay,
+      turnOn: vi.fn(async () => {
+        if (setting!.answer === 'broken') {
+          setting!.failed = true;
+          return;
+        }
+        setting!.wanted = true;
+        setting!.pinned = setting!.answer === 'yes';
+      }),
+      turnOff: vi.fn(async () => {
+        setting!.wanted = false;
+        setting!.pinned = false;
+      }),
+    };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, appPlatform: platform, stay: setting });
+    const s = { host, clock, area, stay: setting };
+    unlock(s);
+    q('[data-tab="lock"]')!.click();
+    return s;
+  }
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  const text = () => q('.p-stay')!.textContent!;
+
+  it('in the Android app it is a switch, first on the Lock tab: on asks the tablet to pin, and the words follow what the tablet says', async () => {
+    const s = withStay('android', { available: true, wanted: false, pinned: false, failed: false, answer: 'yes' });
+    expect(q('[data-panel="lock"]')!.firstElementChild).toBe(q('.p-stay'));
+    expect(q('.p-stay')!.dataset.stay).toBe('off');
+    expect(q('[data-stay-lock="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(text()).toContain('cannot wander off into another app');
+    expect(text()).toContain('hold Back and Overview together');
+    expect(text()).toContain('asking for the PIN before unpinning');
+
+    q('[data-stay-lock="on"]')!.click();
+    await settle();
+    expect(s.stay!.turnOn).toHaveBeenCalledTimes(1);
+    expect(q('.p-stay')!.dataset.stay).toBe('on');
+    expect(q('[data-stay-lock="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.p-stay-now')!.textContent).toContain('pinned now');
+
+    q('[data-stay-lock="off"]')!.click();
+    await settle();
+    expect(s.stay!.turnOff).toHaveBeenCalledTimes(1);
+    expect(q('.p-stay')!.dataset.stay).toBe('off');
+  });
+
+  it('"no thanks" on the tablet: the switch stays on and the words say it is not pinned yet', async () => {
+    withStay('android', { available: true, wanted: false, pinned: false, failed: false, answer: 'no' });
+    q('[data-stay-lock="on"]')!.click();
+    await settle();
+    expect(q('[data-stay-lock="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.p-stay-now')!.textContent).toContain('not pinned yet');
+  });
+
+  it('a tablet that will not pin: the switch is off again and the words say why', async () => {
+    withStay('android', { available: true, wanted: false, pinned: false, failed: false, answer: 'broken' });
+    q('[data-stay-lock="on"]')!.click();
+    await settle();
+    expect(q('[data-stay-lock="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.p-stay-now')!.textContent).toContain('would not pin');
+  });
+
+  it('the Lock tab follows the tablet when it is pinned or unpinned from outside', () => {
+    const s = withStay('android', { available: true, wanted: true, pinned: false, failed: false, answer: 'yes' });
+    expect(q('.p-stay-now')!.textContent).toContain('not pinned yet');
+    s.stay!.pinned = true;
+    s.area.refreshLock();
+    expect(q('.p-stay-now')!.textContent).toContain('pinned now');
+    // On another tab nothing is drawn again.
+    q('[data-tab="kids"]')!.click();
+    s.area.refreshLock();
+    expect(s.host.dataset.parentTab).toBe('kids');
+  });
+
+  it('on an iPad there is no switch: the steps for Guided Access, with its passcode', () => {
+    withStay('ios');
+    expect(q('.p-stay')!.dataset.stay).toBe('steps');
+    expect(q('[data-stay-lock]')).toBeNull();
+    expect(text()).toContain('Guided Access');
+    expect(text()).toContain('passcode');
+    expect(document.querySelectorAll('#parent .p-stay .p-steps li').length).toBe(3);
+    expect(text()).not.toContain('Google Play');
+  });
+
+  it('in a browser there is no switch: it says a page cannot hold the screen and gives the steps for both kinds of tablet, folded', () => {
+    withStay('web');
+    expect(q('[data-stay-lock]')).toBeNull();
+    expect(text()).toContain('A web page cannot hold the screen');
+    const folded = [...document.querySelectorAll<HTMLDetailsElement>('#parent .p-stay details')];
+    expect(folded.map((d) => d.querySelector('summary')!.textContent)).toEqual(['On an iPad', 'On an Android tablet']);
+    expect(folded.every((d) => !d.open)).toBe(true);
+    // Nothing in the grown-ups' area is a link out (kids-safety rule).
+    expect(document.querySelectorAll('#parent .p-stay a').length).toBe(0);
+  });
+
+  it('a tablet app that cannot pin (the switch is not available) shows the steps, not a dead switch', () => {
+    withStay('android', { available: false, wanted: false, pinned: false, failed: false, answer: 'yes' });
+    expect(q('[data-stay-lock]')).toBeNull();
+    expect(q('.p-stay')!.dataset.stay).toBe('steps');
+    expect(text()).toContain('app pinning');
+    expect(text()).not.toContain('web page');
+  });
+});
