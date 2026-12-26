@@ -53,12 +53,17 @@ test.describe('color hunt with two buckets', () => {
     const toys = await named(page, 'find-');
     const buckets = await named(page, 'bin-');
     expect(toys.length).toBeGreaterThan(0);
+    const bins = buckets.map((b) => `${Math.round(b.x)},${Math.round(b.y)}`);
 
     for (const toy of toys) {
       const before = await frame(page);
       await tapDesign(page, toy.x, toy.y);
       // Picked up: the game is still drawing (it stopped here before the fix).
       await expect.poll(async () => (await frame(page)) - before, { timeout: waitFor(8_000) }).toBeGreaterThan(10);
+      // Nubbin walks to the toy before he lifts it, and taps wait meanwhile (a long walk outlasts a fixed
+      // pause, and the drop was then lost). Go on once the toy is in his hands: the game then marks the
+      // toy's own bucket as the place to tap.
+      await expect.poll(async () => bins.includes((await game.getAttribute('data-target')) ?? ''), { timeout: waitFor(10_000) }).toBe(true);
       // One bucket is the right one. A wrong one says so and the toy stays in hand, so try each.
       // Once the game is done its star is up and takes taps (a tap closes the game), so stop there.
       for (const bucket of buckets) {
