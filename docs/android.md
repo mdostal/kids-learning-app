@@ -13,7 +13,7 @@ bash scripts/android-build.sh release  # signed release AAB + APK (needs the upl
 The script:
 
 1. Uses `JAVA_HOME` if it is JDK 21 or newer. Otherwise it downloads a pinned Temurin JDK 21, checks its sha256, and keeps it under `$GRADLE_USER_HOME/jdks` (default `~/.gradle/jdks`). Capacitor 8 needs JDK 21, and the runner only has JDK 17.
-2. Runs `npm run build` and `npx cap sync android` (copies `dist/` into the app).
+2. Runs `npm run build` and `npx cap sync android` (copies `dist/` into the app), then `node scripts/store-web.mjs android/app/src/main/assets/public`, which takes out the voice pack folders (about 26.6 MB that only the website's service worker reads; the app plays the single clips). See "The store builds and the later download" in `docs/dev.md`.
 3. Runs Gradle (`assembleDebug`, or `bundleRelease` + `assembleRelease`) and copies the output to `build/android/`.
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
