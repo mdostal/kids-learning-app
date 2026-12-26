@@ -159,7 +159,7 @@ export class WordFamilyView implements ActivityView {
         const at = familyBlockAt(r.at, r.from.length);
         this.s.glow(at.x, at.y, FAMILY_BLOCK / 2 + 20);
       },
-    });
+    }, false, false);
     if (this.spinBox) this.s.shake(this.spinBox);
     if (out.hint === 'say') this.settleTimer = this.s.time.delayedCall(SETTLE_MS * 3, () => this.settle());
   }
@@ -183,7 +183,9 @@ export class WordFamilyView implements ActivityView {
       ease: 'Back.easeOut',
     });
     markState('fruit', this.game.made.length);
-    if (this.spinBox) this.s.pop(this.spinBox);
+    // The block is still flipping to its new letter (140 ms): the pop comes when it has landed.
+    const landed = this.spinBox;
+    if (landed) this.s.time.delayedCall(170, () => landed.scene && this.s.pop(landed));
     this.s.time.delayedCall(450, () =>
       sayThenRun(this.s, [line('letters.family.grow'), wordLine(word)], () => {
         if (done) {

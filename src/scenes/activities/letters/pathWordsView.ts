@@ -243,6 +243,8 @@ export class PathWordsPlay {
       this.s.glow(next.x, next.y, SLIDE_TILE.width / 2 + 20);
       return;
     }
+    // The sounds and the word are still being said (the wait can end early if something else spoke).
+    if (this.voice.busy) return;
     const out = this.game.answer(choice);
     this.hooks.save();
     markState('pathHelped', this.game.helped);

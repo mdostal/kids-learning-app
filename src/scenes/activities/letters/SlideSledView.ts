@@ -100,6 +100,8 @@ export class SlideSledView implements ActivityView {
       this.s.glow(first.x, first.y, SLIDE_TILE.width / 2 + 20);
       return;
     }
+    // The sounds and the word are still being said (the wait can end early if something else spoke).
+    if (this.voice.busy) return;
     const out = this.game.answer(w);
     this.s.feedback(out, {
       say: [line('letters.sled.again'), ...r.sounds.map(cabinSoundLine), wordLine(r.answer)],

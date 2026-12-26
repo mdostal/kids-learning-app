@@ -43,6 +43,21 @@ export const WRONGS_BEFORE_SHOW = 3;
  */
 export const WRITING_TRIES_BEFORE_SHOW = 2;
 
+/**
+ * The spin games judge by themselves: a block left resting on a wrong letter is a try, though nobody
+ * tapped. Two unasked "hmm"s before any help would be a long wait for a child who is stuck, so the
+ * first rest says the hint and the second shows the letter, as before.
+ */
+export const RESTING_TRIES_BEFORE_SHOW = 2;
+
+/**
+ * For the child's record (which level comes next), a round counts as "needed the answer shown" from
+ * the second wrong try, as it always has. Showing the answer moved to the third try; the record did
+ * not move with it, or a child who finds every answer by trying each in turn would look as if she
+ * knew it, and the game would never get easier for her.
+ */
+export const WRONGS_THAT_COUNT_AS_SHOWN = 2;
+
 /** Counts wrong tries within one round: the 1st and 2nd say a hint, the 3rd and later also show the answer. */
 export class HintLadder {
   private wrongs = 0;

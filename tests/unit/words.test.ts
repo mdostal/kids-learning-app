@@ -128,8 +128,7 @@ describe('SP-11 word families', () => {
     expect(first.out.verdict).toBe('wrong');
     expect(first.real).toBe(TREE_WORDS.has(g.word));
     expect(first.out.hint).toBe('say');
-    // The ladder: a hint on the first and second wrong rest, the glow on the third.
-    expect(g.settle().out.hint).toBe('say');
+    // The ladder: a hint on the first wrong rest, the glow on the second (RESTING_TRIES_BEFORE_SHOW).
     expect(g.settle().out.hint).toBe('show');
     expect(g.points).toBe(0);
   });

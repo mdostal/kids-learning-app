@@ -165,6 +165,14 @@ describe('there-and-back moves come back to rest', () => {
     expect(after).toHaveBeenCalledTimes(1); // what follows still follows
   });
 
+  it('says whether anything moved, so a wiggle after a glide home can try again a moment later', () => {
+    const { scene } = fakeScene();
+    const gliding = thing();
+    (scene.tweens as unknown as { add(c: unknown): unknown }).add({ targets: gliding, x: 500 }); // still going home
+    expect(wiggle(scene, gliding, 12)).toBe(false);
+    expect(wiggle(scene, thing(), 12)).toBe(true);
+  });
+
   it('an absolute far end works too, and a thing with no such value is skipped', () => {
     const { scene, made } = fakeScene();
     const o = thing();

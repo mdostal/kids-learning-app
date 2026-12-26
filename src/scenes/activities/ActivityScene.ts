@@ -10,7 +10,7 @@ import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { firstTimeTutorialsOn } from '../../core/tutorials';
 import { listeningOn, OPENING_HOLD_MS, QUIET_MS, sayingTime, WRONG_HOLD_MS } from '../../core/listen';
-import { WRONGS_BEFORE_SHOW } from '../../core/activities/rules';
+import { WRONGS_BEFORE_SHOW, WRONGS_THAT_COUNT_AS_SHOWN } from '../../core/activities/rules';
 import { bounce, hop, wiggle } from '../steady';
 import { reducedMotion } from '../../core/motion';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
@@ -343,6 +343,8 @@ export class ActivityScene extends Phaser.Scene {
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
   /** Wrong tries since the last right answer, for the games whose rules do not count them (react). */
   private misses = 0;
+  /** Wrong tries since the last right one, for the child's record (WRONGS_THAT_COUNT_AS_SHOWN). */
+  private wrongTries = 0;
   private recordedRounds: RoundResult[] = [];
 
   constructor() {
@@ -386,6 +388,8 @@ export class ActivityScene extends Phaser.Scene {
     this.shield = undefined;
     this.heldTaps = 0;
     this.misses = 0;
+    this.wrongTries = 0;
+    this.voiceBusy = null;
   }
 
   create(): void {
@@ -561,6 +565,10 @@ export class ActivityScene extends Phaser.Scene {
     guide.setInteractive({ useHandCursor: true }); // 77x94 shown
     guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       hop(this, guide, 14);
+      if (this.voiceBusy?.()) {
+        this.svc.sound.play(Tones.tap);
+        return;
+      }
       const again = [...(this.instruction && !this.askAlone ? [this.instruction] : []), ...this.ask];
       if (again.length === 1) this.say(again[0]);
       else this.sayChain(again.length ? again : this.view.intro());
@@ -649,6 +657,18 @@ export class ActivityScene extends Phaser.Scene {
   get listening(): boolean {
     return this.hold !== null;
   }
+
+  /** After a wrong try in a view that answers it itself: the next tap waits while its sound or hint is heard. */
+  holdAfterWrong(): void {
+    this.listen(WRONG_HOLD_MS);
+  }
+
+  /**
+   * A view's own queue of sounds is being said (SlideVoice): the guide's "say it again" would cut the
+   * sound in the middle and could end the wait before the word, so until the queue is done the guide
+   * only bobs.
+   */
+  voiceBusy: (() => boolean) | null = null;
 
   /** A generous guess at how long these lines take to say: the cap on a wait for them. */
   sayingTimeOf(ids: readonly string[]): number {
@@ -865,10 +885,11 @@ export class ActivityScene extends Phaser.Scene {
     if (fb.kind === 'wrong') {
       // The quiet pointer to the answer comes with the third wrong try, as the glow does (rules.ts).
       if (++this.misses >= WRONGS_BEFORE_SHOW) this.showGuideRing();
-      this.noteRound('hint');
+      this.noteRound(this.misses >= WRONGS_THAT_COUNT_AS_SHOWN ? 'glow' : 'hint');
       this.svc.sound.play(Tones.oops);
       markState('hint', fb.hint);
       this.say(hintLine(fb.hint));
+      this.listen(WRONG_HOLD_MS);
       if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
       this.misses = 0;
@@ -906,9 +927,10 @@ export class ActivityScene extends Phaser.Scene {
    * (allDone), whatever the view still says or shows before it calls finish. A view whose rules end
    * only a part of the game (a maker's build step, before the decorating) passes `more`.
    */
-  feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }, more = false): void {
+  feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }, more = false, hold = true): void {
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'right') {
+      this.wrongTries = 0;
       this.hideGuideRing();
       const over = out.done && !more;
       // The end has its own sound (allDone); two at once would blur it.
@@ -920,12 +942,13 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
     if (out.hint === 'show') this.showGuideRing();
-    this.noteRound(out.hint === 'show' ? 'glow' : 'hint');
+    this.noteRound(out.hint === 'show' || ++this.wrongTries >= WRONGS_THAT_COUNT_AS_SHOWN ? 'glow' : 'hint');
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
     if (typeof hint.say === 'string') this.say(hint.say);
     else this.sayChain(hint.say);
-    this.listen(WRONG_HOLD_MS);
+    // `hold` is false where the game itself judged (a block left resting on a wrong letter): nobody tapped.
+    if (hold) this.listen(WRONG_HOLD_MS);
     if (out.hint === 'show') hint.show();
   }
 
@@ -939,8 +962,13 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   /** A little "no" wiggle. */
-  shake(target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): void {
-    wiggle(this, target, 12);
+  shake(target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject, tries = 3): void {
+    // A thing still gliding home (a wrong drop) is not at rest yet, so the wiggle waits a moment and tries
+    // again: at 30 and 60 frames a second the glide ends in the very frame its "then wiggle" timer fires.
+    if (wiggle(this, target, 12) || tries <= 0) return;
+    this.time.delayedCall(50, () => {
+      if (target.scene === this) this.shake(target, tries - 1);
+    });
   }
 
   private guideTarget?: {x: number; y: number};
