@@ -78,7 +78,7 @@ stories:
   title: Rules for the ride
   complexity: high
   depends_on: []
-  status: built on feat/tt-04-rules-for-the-ride (903ef6fc); in review
+  status: merged into feat/train-table-floor (pull request 366), reviewed and fixed
 - id: tt-05-the-screen
   title: 'The screen: layout, look, fingers and buttons'
   complexity: high
