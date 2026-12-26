@@ -147,7 +147,7 @@ Ramble Hollow is a free learning game for children aged 3 to 7. One founder has 
 
 **5. Ariadne counts the clutter (from Dec 14).** Ariadne is our audit tool. It found a grown-ups' menu with 168 controls, which became four tabs. On December 18 it redid the top bar, the sticker book and the map as a mockup, and the redo was built in five slices on December 18 and 19. Story 2 has the full numbers.
 
-**6. Reading, and a voice problem (Dec 17 to Dec 22).** The Reading Cabin brought phonics on December 17, and a reading path followed on December 19. Phonics needs bare sounds, and a computer voice cannot be relied on to say one. Our placeholder for the sound of B was the line "Buh." A stop sound has to be a short puff with no "uh" after it, or the sounds do not blend into a word. So the founder recorded the sounds himself. His 56 recordings went into the game on December 19, and they are published as an open sound library under CC0.
+**6. Reading, and a voice problem (Dec 17 to Dec 22).** The Reading Cabin brought phonics on December 17, and a reading path followed on December 19. Phonics needs bare sounds, and a computer voice cannot be relied on to say one. Our placeholder for the sound of B was the line "Buh." A stop sound has to be a short puff with no "uh" after it, or the sounds do not blend into a word. So the founder recorded the sounds himself. His 56 recordings went into the game on December 19, and they are published as an open sound library that anyone may use.
 
 **7. The stores, at Christmas (Dec 22 to Dec 24).** The Christmas release went to production on December 22, in two cuts on the same day. The app got its permanent id, `app.ramblehollow`. Then four numbered versions shipped in two days. Version 1.0.0 went to Google Play for review on December 23. Version 1.0.1 fixed one game the same day. Version 1.1.0 keeps a child's progress in the tablet's own backup, with no account, and went to Apple's App Review that day too. Apple sent it back the next morning with four questions about analytics, ads and data. The answer to each was no, and the same build was resubmitted. Version 1.1.1 followed on December 24. One thing did not ship. Eight new studios were closed before 1.1.0, because each was a flat panel where a button did the work for the child. The founder had said of that kind of screen: "it's not intuitive, it's not fun".
 
@@ -205,7 +205,7 @@ So we painted a village. Then I found damaged joins in 9 of the 12 places where 
 
 We added 3D plush characters, a sled, an ice pond. The sled took three more passes before the riders sat on it properly.
 
-The computer voice said "buh" for the sound of B. Sounds said that way do not blend into words. I recorded 56 letter sounds myself, and they are published as an open sound library under CC0.
+The computer voice said "buh" for the sound of B. Sounds said that way do not blend into words. I recorded 56 letter sounds myself, and they are published as an open sound library that anyone may use.
 
 Then my daughter played it. She tapped fast until the answer lit up, before the question had been said. A stepping stone grew a little with every tap. Now the game makes her listen first, the answer shows on the third wrong try, and a test taps everything six times fast.
 
@@ -221,7 +221,7 @@ The full story, with pictures of each stage: ramblehollow.com/stories.html
 3. So we painted a winter village and put the games on the map. After the first release I found damage at 9 of the 12 joins between map tiles. The check meant to catch it had passed them. We repainted every join.
 4. 3D next. In our proof a live 3D layer ran 4 to 5 times slower than sprites, so the characters are modeled in 3D and baked into sprite sheets. The flat look moved into its own app, so kids can choose.
 5. The sled took three passes. Riders were a standing picture with the legs cut off. Then the sled grew too much when they climbed on. Then the ride was too short. It now runs the whole hill.
-6. Phonics: the computer voice said "buh" for B. Stop sounds need a short puff with no "uh", or they do not blend into words. I recorded 56 sounds myself. They are published as an open library under CC0.
+6. Phonics: the computer voice said "buh" for B. Stop sounds need a short puff with no "uh", or they do not blend into words. I recorded 56 sounds myself. They are published as an open library that anyone may use.
 7. Then my daughter played. She tapped fast until the answer lit up before the question was said. A stone grew a little with every fast tap. Now: listening first, the answer on the third wrong try, and a test that taps everything six times fast.
 8. Not done: both store listings are in review, and the real 3D fly-in does not exist yet. The game is free, no ads, no accounts, and plays in a browser at ramblehollow.app. Full story: ramblehollow.com/stories.html
 
