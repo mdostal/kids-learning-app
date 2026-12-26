@@ -111,6 +111,81 @@ describe('the auto-turn', () => {
     expect(rots(t.board, [free(1, 1), free(2, 1)])).toEqual([0, 1]);
   });
 
+  it('a real join beats loose neighbours: a piece laid at the end of her line carries the line on', () => {
+    // A line on 16, 17, 18 and lone pieces above and below the next square.
+    const t = new TrainTable({ done: 2, table: [] });
+    for (const i of [11, 27, 16, 17, 18]) t.place('straight', i);
+    expect(t.place('straight', 19)).toBe('laid');
+    expect(rots(t.board, [16, 17, 18, 19])).toEqual([0, 0, 0, 0]);
+    // The strays were not turned to meet it, and the train runs her row.
+    expect(rots(t.board, [11, 27])).toEqual([0, 0]);
+    expect(journey(t.board)).toEqual({ path: [16, 17, 18, 19], loop: false });
+    // The next piece joins the row as well.
+    t.place('straight', 20);
+    expect(journey(t.board)!.path).toEqual([16, 17, 18, 19, 20]);
+    // The same with a bridge, a tunnel and a chime, which lie as a straight does.
+    for (const kind of ['bridge', 'tunnel', 'chime'] as const) {
+      const b = new TrainTable({ done: 2, table: [] });
+      for (const i of [11, 27, 16, 17, 18]) b.place('straight', i);
+      b.place(kind, 19);
+      expect(journey(b.board)!.path).toEqual([16, 17, 18, 19]);
+    }
+  });
+
+  it('with no real join to make, the turn that meets the most loose pieces still wins', () => {
+    const t = new TrainTable({ done: 2, table: [] });
+    for (const i of [11, 27]) t.place('straight', i);
+    t.place('straight', 19);
+    expect(rots(t.board, [11, 19, 27])).toEqual([1, 1, 1]);
+    expect(journey(t.board)!.path).toEqual([11, 19, 27]);
+  });
+
+  it('a piece she turned by hand stays turned when a piece is laid beside it', () => {
+    const t = new TrainTable({ done: 2, table: [] });
+    t.place('straight', free(2, 2));
+    expect(t.turn(free(2, 2))).toBe(true);
+    expect(loose(t.board, free(2, 2))).toBe(false);
+    t.place('straight', free(3, 2));
+    expect(rots(t.board, [free(2, 2), free(3, 2)])).toEqual([1, 0]);
+    // Turned with the same piece in hand counts as her own turn, too.
+    t.place('curve', free(6, 0));
+    expect(t.place('curve', free(6, 0))).toBe('turned');
+    t.place('straight', free(5, 0));
+    expect(t.board.tiles[free(6, 0)]!.rot).toBe(1);
+  });
+
+  it('a hand turn is forgotten when the piece is lifted, replaced or swept away', () => {
+    // A straight laid above a lone straight turns it upright to join, unless she turned it herself.
+    const below = free(2, 2), above = free(2, 1);
+    const joins = (t: TrainTable) => {
+      t.place('straight', above);
+      return rots(t.board, [above, below]).join() === '1,1';
+    };
+    const turned = () => {
+      const t = new TrainTable({ done: 2, table: [] });
+      t.place('straight', below);
+      t.turn(below);
+      t.turn(below);
+      return t;
+    };
+    expect(joins(turned())).toBe(false);
+    const lifted = turned();
+    lifted.lift(below);
+    lifted.place('straight', below);
+    expect(joins(lifted)).toBe(true);
+    const replaced = turned();
+    replaced.place('bridge', below);
+    expect(joins(replaced)).toBe(true);
+    const swept = turned();
+    swept.clear();
+    swept.place('straight', below);
+    expect(joins(swept)).toBe(true);
+    // It is not saved: the table opens again with every lone piece free to be turned.
+    const saved = turned().save();
+    expect(saved.table).toEqual([{ at: below, kind: 'straight', rot: 0 }]);
+    expect(joins(new TrainTable(saved))).toBe(true);
+  });
+
   it('never turns a lesson piece', () => {
     const t = new TrainTable();
     const before = JSON.stringify(t.board.tiles);
@@ -312,10 +387,27 @@ describe('free play', () => {
     const before = t.save();
     const swept = t.clear();
     expect(t.save().table).toEqual([]);
-    // Pieces laid after the sweep do not leak into what was swept.
-    t.place('chime', free(0, 0));
+    // A piece laid after the sweep, on a square the old table had a piece on, makes way for the old piece.
+    t.place('chime', free(1, 2));
     t.restore(swept);
     expect(t.save()).toEqual(before);
+  });
+
+  it('restore keeps a piece laid since the sweep only where the old table had an empty square', () => {
+    const t = new TrainTable({ done: 2, table: [{ at: free(1, 2), kind: 'curve', rot: 3 }, { at: free(5, 4), kind: 'cottage', rot: 0 }] });
+    const swept = t.clear();
+    t.place('chime', free(1, 2));
+    t.place('bridge', free(6, 0));
+    t.restore(swept);
+    expect(t.save().table).toEqual([
+      { at: free(6, 0), kind: 'bridge', rot: 0 },
+      { at: free(1, 2), kind: 'curve', rot: 3 },
+      { at: free(5, 4), kind: 'cottage', rot: 0 },
+    ]);
+    // What was swept is a copy: restoring twice, or changing the table after, does not change it.
+    t.lift(free(1, 2));
+    t.restore(swept);
+    expect(t.board.tiles[free(1, 2)]).toEqual({ kind: 'curve', rot: 3 });
   });
 
   it('turn() turns any piece on the free table, and nothing in a lesson', () => {
