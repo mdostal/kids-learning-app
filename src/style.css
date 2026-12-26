@@ -72,6 +72,12 @@ html, body {
 #parent .p-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 #parent .p-toggle { min-width: 112px; padding: 8px 18px; }
 #parent .p-toggle[aria-pressed="true"] { background: #0f766e; color: #ffffff; }
+/* The sound and its lock, above the tabs: one row (Sound, On, Off, then Lock a little apart). */
+#parent .p-sound { margin: 8px 0 2px; }
+#parent .p-sound .p-row { align-items: center; }
+#parent .p-sound h2 { margin: 0 4px 0 0; }
+#parent .p-sound .p-sound-lock { margin-left: 16px; }
+#parent .p-sound .p-help { margin: 6px 0 0; text-align: center; }
 #parent .p-reset { background: #ffffff; margin: 8px 0; }
 #parent .p-confirm { background: #b91c1c; color: #ffffff; }
 #parent .p-close { margin-top: 22px; background: #ffd34d; }
