@@ -32,3 +32,14 @@ A walk-through of the game as played, with a picture and the words spoken aloud 
 - The first download is 54.70 MB of a 55.00 MB limit the founder has not agreed to raise. New pictures must be very small, drawn by code, or fetched after install the way the painted places are.
 - Calm Mode and reduced motion must still work; every control at least 88 CSS pixels; nothing depends on reading.
 - The target device is a tablet in landscape (1180 by 820 and smaller); it must also fit a phone in landscape.
+
+## Added 2026-12-26: the founder's later words on trains and the bigger release
+
+Said the same day, after the brief was written (backlog t-110 and t-111). Kept here so the plan can be read against them.
+
+- "Where the hell is the ChooChoo train? Somehow she got to it. Now I can't find it anywhere on the map or anything else ... she really wants to play the Choo-Choo Train." (t-110: the table is now on the map and in the grown-ups' Jump list.)
+- "when we do the larger blowout ... we can have three or four train-specific games and things where one is building the train in the full studio, and one is singing train songs ... that way we can more easily get to each piece, and when we open it up, it'll have the little sections". (t-111. This epic is the building one. New guided goals are the second. The train place and train songs are planned under t-111.)
+- "Just the doodle path is really nice. That one's pretty well done ... end-to-end."
+- The date: "by mid-new year ... January, second week of January".
+
+One correction to this brief: it says new pictures can be fetched after install "the way the painted places are". The painted places are in the first download. Only voice clips load after install (`research/art-and-neat-things.md` section 2.5).
