@@ -5,7 +5,9 @@
  *
  * 1. Hear it and find it: a sound plays with its mouth card; the child taps
  *    the tile that makes it. 5 to 6 of these, planned by the ladder (mostly
- *    wins, one or two stretches, a step down after two misses in a row).
+ *    wins, one or two stretches, a step down after two misses in a row). The
+ *    number is fixed when the sitting is planned: a step down takes the place
+ *    of rounds still to come, so every sitting ends (PhonicsSitting).
  * 2. Blend it: once the child can read two picture words, the sitting ends
  *    on one slide-and-pick word.
  *
@@ -82,7 +84,7 @@ export class SoundBench extends Activity {
     return this.round;
   }
 
-  /** Find-the-sound rounds still to come (they can grow after a step down). */
+  /** Find-the-sound rounds still to come (a miss never adds one). */
   get remaining(): number {
     return this.sitting.remaining;
   }

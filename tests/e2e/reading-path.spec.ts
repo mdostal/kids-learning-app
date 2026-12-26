@@ -70,9 +70,9 @@ async function tapTarget(page: Page): Promise<void> {
 }
 
 test.describe('reading path', () => {
-  test.setTimeout(waitFor(240_000));
+  test.setTimeout(waitFor(300_000));
 
-  test('enter the cabin, play the glowing stone, earn its stars, and the grown-ups see where the child is', async ({ page }) => {
+  test('enter the cabin, play the glowing stone twice, earn its stars, and the grown-ups see where the child is', async ({ page }) => {
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
@@ -96,28 +96,48 @@ test.describe('reading path', () => {
     await expect(game).not.toHaveAttribute('data-path-step', /./);
     await expect(game).toHaveAttribute('data-tap-nudge', /^stone-u1-sounds-t-p:\d+$/);
 
-    // Play the glowing stone to the end: 6 sounds found, then the stars, then the game's own star.
+    // Play the glowing stone to the end: 6 sounds found, then its star, then the game's own star.
     await tapDesign(page, PATH_BOARD.stones[0].x, PATH_BOARD.stones[0].y);
     await expect(game).toHaveAttribute('data-path-step', 'u1-sounds-s-a');
     await expect(game).toHaveAttribute('data-sound', /^(s|a)$/);
     await playToEnd(page, 'sound-bench', 200);
-    expect((await spoken(page)).some((t) => /Two stars!/.test(t))).toBe(true);
-    expect((await spoken(page)).some((t) => /A new stone is open/.test(t))).toBe(true);
+    // One sitting is one star, however well it went: the second star is for sounds she got right first
+    // time in two different sittings (docs/decisions.md, games deep dive story 04), so no stone opens yet.
+    expect((await spoken(page)).some((t) => /You got a star!/.test(t))).toBe(true);
+    expect((await spoken(page)).some((t) => /Two stars!|Three stars!/.test(t))).toBe(false);
+    expect((await spoken(page)).some((t) => /A new stone is open/.test(t))).toBe(false);
 
-    // Saved on the device: one sitting, s and a met, two stars on the first stone.
-    const saved = Object.values((await ladder(page)).children)[0]!;
-    expect(saved.sittings).toBe(1);
-    expect(saved.sounds.s!.attempts).toBeGreaterThanOrEqual(3);
-    expect(saved.sounds.a!.attempts).toBeGreaterThanOrEqual(3);
-    expect(saved.path!['u1-sounds-s-a']).toBe(2);
+    // Saved on the device: one sitting, s and a met, one star on the first stone.
+    const first = Object.values((await ladder(page)).children)[0]!;
+    expect(first.sittings).toBe(1);
+    expect(first.sounds.s!.attempts).toBeGreaterThanOrEqual(3);
+    expect(first.sounds.a!.attempts).toBeGreaterThanOrEqual(3);
+    expect(first.path!['u1-sounds-s-a']).toBe(1);
 
-    // Back at the bench after a reload: the stars are still there and the next stone (t p) glows.
+    // Back at the bench after a reload: the star is still there and the same stone glows for its next star.
     await page.reload();
     await expectScene(page, 'hub');
     await enterPlace(page, 'letters');
     await openSign(page, await benchSign(page), 'sound-bench');
+    await expect(game).toHaveAttribute('data-path', 'u1-sounds-s-a');
+    await expect(game).toHaveAttribute('data-path-stars', /^u1-sounds-s-a:1 u1-sounds-t-p:0 /);
+    await expect(game).toHaveAttribute('data-target', `${PATH_BOARD.stones[0].x},${PATH_BOARD.stones[0].y}`);
+
+    // The second sitting, every sound right first time again: now she has shown she knows them, the
+    // stone fills up and the next one opens.
+    await tapDesign(page, PATH_BOARD.stones[0].x, PATH_BOARD.stones[0].y);
+    await expect(game).toHaveAttribute('data-path-step', 'u1-sounds-s-a');
+    await playToEnd(page, 'sound-bench', 200);
+    expect((await spoken(page)).some((t) => /Three stars!/.test(t))).toBe(true);
+    expect((await spoken(page)).some((t) => /A new stone is open/.test(t))).toBe(true);
+    const saved = Object.values((await ladder(page)).children)[0]!;
+    expect(saved.sittings).toBe(2);
+    expect(saved.path!['u1-sounds-s-a']).toBe(3);
+
+    // Next visit: the next stone (t p) glows.
+    await openSign(page, await benchSign(page), 'sound-bench');
     await expect(game).toHaveAttribute('data-path', 'u1-sounds-t-p');
-    await expect(game).toHaveAttribute('data-path-stars', /^u1-sounds-s-a:2 u1-sounds-t-p:0 /);
+    await expect(game).toHaveAttribute('data-path-stars', /^u1-sounds-s-a:3 u1-sounds-t-p:0 /);
     await expect(game).toHaveAttribute('data-target', `${PATH_BOARD.stones[1].x},${PATH_BOARD.stones[1].y}`);
     await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
     await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(20_000) });
@@ -127,7 +147,7 @@ test.describe('reading path', () => {
     await passGate(page);
     await page.locator('#parent [data-tab="learning"]').click();
     await expect(page.locator('#parent .p-reading-line')).toHaveText(
-      'Reading path: Sounds, stone 2 of 57 (t p). Knows: no sounds yet. Learning: s, a. 2 path stars.',
+      'Reading path: Sounds, stone 2 of 57 (t p). Knows: s, a. 3 path stars.',
     );
   });
 

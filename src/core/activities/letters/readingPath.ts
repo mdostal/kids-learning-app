@@ -19,6 +19,7 @@
 
 import { shuffle, type Rng } from '../rules';
 import {
+  isKnown,
   isMastered,
   noRepeats,
   REVIEW_EVERY,
@@ -113,14 +114,19 @@ export function stepLabel(step: PathStep): string {
 
 // Stars -------------------------------------------------------------------------
 
-/** A Sounds stone's stars from the ladder's records as they are now (can go down; see starsOf). */
+/**
+ * A Sounds stone's stars from the ladder's records as they are now (can go down; see starsOf).
+ * One: every sound met. Two: every sound right first time in two different sittings, at its first
+ * ask of the sitting (isKnown). Three: every sound mastered as well. The second star opens the next stone, so it
+ * is not a running total of right answers: a child who tapped at random used to have the Blend stone
+ * open by her fourth sitting (games deep dive audit).
+ */
 export function liveStars(rec: LadderRecord, step: PathStep): number {
   if (step.stage !== 'sounds' || step.sounds.length === 0) return 0;
   const stats = step.sounds.map((id) => rec.sounds[id]);
   if (stats.some((s) => !s || s.attempts === 0)) return 0;
-  if (stats.every((s) => isMastered(s))) return 3;
-  if (stats.every((s) => (s?.firstTryHits ?? 0) >= 2)) return 2;
-  return 1;
+  if (!stats.every((s) => isKnown(s))) return 1;
+  return stats.every((s) => isMastered(s)) ? 3 : 2;
 }
 
 /** A stone's stars: the best it has reached (saved), never fewer. */
