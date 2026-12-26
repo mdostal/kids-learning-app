@@ -13,3 +13,7 @@ Small scripts used to plan this epic, kept so a story run later can read and reu
 | `writing-drawing-probe.test.ts.txt` | The audit's drawing probe (rename to `.test.ts` under `tests/unit` to run it) |
 
 Run a script with `node <file>`.
+
+## What took their place
+
+Since story 01 the guess sweep (`npm run guess:sweep`, `tools/guess`, docs/dev.md "The guess sweep") does this work on the game itself: made-up children play every game's real rules through the sitting book into a real record. The arithmetic of `bars3.mjs`, `pairs.mjs` and `puzzle-check.mjs` (how many children clear a bar "K of the last W" within so many recorded rounds) lives on as `shareUp` in `tools/guess/exact.ts`, and `tests/unit/guessSweep.test.ts` holds it to the figures in Rule 5 (16.2, 86.3, 89.6). Nothing the sweep needs is in this folder; the scripts stay as the record of how the plan's numbers were found.

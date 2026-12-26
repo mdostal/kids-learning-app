@@ -6,12 +6,12 @@ import { ACTIVITY_BAR, ACTIVITY_NAME, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } 
 import { Palette, PaletteHex } from '../../core/palette';
 import type { Mode, RoundResult } from '../../core/progress';
 import { isPuzzleRound, PuzzleSitting } from '../../core/puzzleRound';
+import { SittingBook, type LevelStep } from '../../core/sitting';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { firstTimeTutorialsOn } from '../../core/tutorials';
 import { listeningOn, OPENING_HOLD_MS, QUIET_MS, sayingTime, WRONG_HOLD_MS } from '../../core/listen';
-import { WRONGS_BEFORE_SHOW, WRONGS_THAT_COUNT_AS_SHOWN } from '../../core/activities/rules';
 import { bounce, hop, wiggle } from '../steady';
 import { reducedMotion } from '../../core/motion';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
@@ -329,10 +329,11 @@ export class ActivityScene extends Phaser.Scene {
   private linesAtCue = 0;
   /** The level this opening plays at (0-based; the child's skill record, docs/plan/activities.md section 3). */
   level = 0;
-  /** How the round being played is going: null until the child answers, then the worst so far. A puzzle game sets it once, at the end (`puzzle`). */
-  private round: RoundResult | null = null;
-  /** The skill record just went up: Nubbin cheers with the done line. */
-  private wentUp = false;
+  /**
+   * What this sitting writes to the child's record: how each round went and the count of wrong tries
+   * behind it (src/core/sitting.ts). A new one with every opening.
+   */
+  private book!: SittingBook;
   private tutorial: TutorialOverlay | null = null;
   private startedAtMs = 0;
   /** Taps on the game wait while the guide says something the child has to hear first (src/core/listen.ts). */
@@ -342,15 +343,10 @@ export class ActivityScene extends Phaser.Scene {
   private heldTaps = 0;
   /** The name plate's box, one of the places the shield leaves free. */
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
-  /** Wrong tries since the last right answer, for the games whose rules do not count them (react). */
-  private misses = 0;
-  /** Wrong tries since the last right one, for the child's record (WRONGS_THAT_COUNT_AS_SHOWN). */
-  private wrongTries = 0;
-  private recordedRounds: RoundResult[] = [];
   /**
    * For a game whose round is the whole thing made (a jigsaw, a maze, a quilt, a page, the tree):
-   * the count of this sitting, which writes one round when the game is done (src/core/puzzleRound.ts).
-   * Null for every other game.
+   * the count of this sitting, which gives the book its one round when the game is done
+   * (src/core/puzzleRound.ts). Null for every other game.
    */
   private puzzle: PuzzleSitting | null = null;
 
@@ -386,17 +382,14 @@ export class ActivityScene extends Phaser.Scene {
     this.cuedAt = null;
     this.linesBegun = 0;
     this.linesAtCue = 0;
-    this.round = null;
-    this.wentUp = false;
     this.tutorial = null;
     this.startedAtMs = Date.now();
-    this.recordedRounds = [];
     this.puzzle = isPuzzleRound(data.kind) ? new PuzzleSitting() : null;
+    // The record is reached when a round is saved, not now: the services arrive in create.
+    this.book = new SittingBook((result) => this.svc.progress.recordRound(data.worldId, data.activityId, data.kind, result), this.puzzle !== null);
     this.hold = null;
     this.shield = undefined;
     this.heldTaps = 0;
-    this.misses = 0;
-    this.wrongTries = 0;
     this.voiceBusy = null;
   }
 
@@ -892,22 +885,19 @@ export class ActivityScene extends Phaser.Scene {
   ): Feedback<H> {
     if (fb.kind === 'wrong') {
       // The quiet pointer to the answer comes with the third wrong try, as the glow does (rules.ts).
-      if (++this.misses >= WRONGS_BEFORE_SHOW) this.showGuideRing();
-      this.noteRound(this.misses >= WRONGS_THAT_COUNT_AS_SHOWN ? 'glow' : 'hint');
+      if (this.book.react(fb).point) this.showGuideRing();
       this.svc.sound.play(Tones.oops);
       markState('hint', fb.hint);
       this.say(hintLine(fb.hint));
       this.listen(WRONG_HOLD_MS);
       if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
-      this.misses = 0;
       this.hideGuideRing();
       const over = fb.kind === 'done' && !more;
       // The end has its own sound (allDone); two at once would blur it.
       if (!over) this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
-      this.noteRound('first');
-      if (fb.kind === 'done') this.endRound();
+      this.saved(this.book.react(fb).step);
       if (over) this.allDone();
     }
     return fb;
@@ -940,28 +930,18 @@ export class ActivityScene extends Phaser.Scene {
     // A puzzle game counts the whole sitting: `whole` is its one round, given with the answer that ends the game.
     const whole = this.puzzle?.note(out);
     if (out.verdict === 'right') {
-      this.wrongTries = 0;
       this.hideGuideRing();
       const over = out.done && !more;
       // The end has its own sound (allDone); two at once would blur it.
       if (!over) this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
-      if (this.puzzle) {
-        // A piece is not a round: nothing is saved until the game is done.
-        if (whole) {
-          this.round = whole;
-          this.endRound();
-        }
-      } else {
-        this.noteRound('first');
-        if (out.roundDone) this.endRound();
-      }
+      // The book notes the answer, and saves the round it ends (a puzzle: only the one that ends the game).
+      this.saved(this.book.answer(out, whole));
       if (over) this.allDone();
       return;
     }
     if (out.hint === 'show') this.showGuideRing();
-    const shown = out.hint === 'show' || ++this.wrongTries >= WRONGS_THAT_COUNT_AS_SHOWN;
-    if (!this.puzzle) this.noteRound(shown ? 'glow' : 'hint');
+    this.book.answer(out, whole);
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
     if (typeof hint.say === 'string') this.say(hint.say);
@@ -974,7 +954,7 @@ export class ActivityScene extends Phaser.Scene {
   /** A pulsing golden ring: "here it is". */
   glow(x: number, y: number, r: number): void {
     // The answer had to be shown: the round counts as "needed the glow".
-    if (this.round !== null) this.noteRound('glow');
+    this.book.shown();
     const ring = this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(50);
     // steady-ok: the ring is made here for this one pulse and destroyed when it ends
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.35, duration: 380, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
@@ -1106,6 +1086,7 @@ export class ActivityScene extends Phaser.Scene {
     this.allDone();
     this.endListen();
     this.finished = true;
+    this.book.close();
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
     this.clearTarget();
@@ -1136,7 +1117,7 @@ export class ActivityScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     // "Good job! All done!" first, in the same words as the banner, then the game's own closing line.
-    const lines = [line('activity.all-done'), ...(this.wentUp ? [line('activity.level-up')] : []), doneLine];
+    const lines = [line('activity.all-done'), ...(this.book.wentUp ? [line('activity.level-up')] : []), doneLine];
     let begun = false;
     const begin = () => {
       if (begun) return;
@@ -1163,8 +1144,7 @@ export class ActivityScene extends Phaser.Scene {
 
   /** Note an answer in the round being played; the worst one counts (first, then hint, then glow). */
   noteRound(result: RoundResult): void {
-    const rank = { first: 0, hint: 1, glow: 2 } as const;
-    if (this.round === null || rank[result] > rank[this.round]) this.round = result;
+    this.book.note(result);
   }
 
   /**
@@ -1173,13 +1153,12 @@ export class ActivityScene extends Phaser.Scene {
    * cheer; going down is never mentioned.
    */
   endRound(): void {
-    if (this.round === null || this.finished) return;
-    const { worldId, activityId, kind } = this.launch;
-    this.recordedRounds.push(this.round);
-    const step = this.svc.progress.recordRound(worldId, activityId, kind, this.round);
-    this.round = null;
-    if (step === 'up') this.wentUp = true;
-    markState('round', step ?? 'stay');
+    this.saved(this.book.endRound());
+  }
+
+  /** A round was saved (null: it was not): the tests read what it did to her level. */
+  private saved(step: LevelStep | null): void {
+    if (step) markState('round', step);
   }
 
   /** Back to the world; with `earned`, the world gives the star, sticker and surprise. */
@@ -1187,7 +1166,7 @@ export class ActivityScene extends Phaser.Scene {
     const { worldId, activityId, kind, fromTrail } = this.launch;
     this.chain++;
     const durationMs = Math.max(0, Date.now() - this.startedAtMs);
-    const rounds = [...this.recordedRounds];
+    const rounds = this.book.rounds;
     let firstCount = 0;
     let hintCount = 0;
     let glowCount = 0;

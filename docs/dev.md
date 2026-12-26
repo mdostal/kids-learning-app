@@ -27,6 +27,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Tap every button on every screen and list the taps that do nothing (`tools/taps`) | `npm run taps:sweep -- --build` |
 | Tap everything fast, many times, and list what did not come back to its size or place (`tools/motion`) | `npm run motion:sweep -- --build` |
 | Measure every screen for things off-centre, cut off, overlapping or under the top bar (`tools/layout`) | `npm run layout:sweep -- --build` |
+| Made-up children guess their way through every game; fails on a failure that is not on the known list (`tools/guess`) | `npm run guess:sweep` |
 | Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
 | Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
 | Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
@@ -158,6 +159,66 @@ It writes `report.json`, `index.html` (faults per screen and window size, then e
 **Reading it.** Each screen is measured twice, 0.7 s apart, and only what both agree on is kept, so a sheet still sliding in is not a fault. Findings about **the home map's own art** (signs, games, critters, houses: anything in the hub scene that scrolls with the camera) are listed apart, marked "home", and never fixed by this tool's users: the founder arranges the home map himself in Dev Mode. The report is a list to look at, not a verdict: a picture placed off-centre on purpose (a sticker on the play tab's page) reads as off-centre only if its texture is named like a panel; look at the crop.
 
 **A fix found this way** gets a browser test in `tests/e2e/layout.spec.ts`, which installs the same probes (`addInitScript`) and checks the screen has no findings of the fixed kinds.
+
+## The guess sweep (can a child who guesses get through?)
+
+`npm run guess:sweep` (`tools/guess/sweep.mjs`) lets made-up children play every game at every level and checks what they meet: does a sitting end, is a guess seldom right, does guessing seldom move her up, does knowing it move her up, and does the game teach before it asks. It was made for the games deep dive (2026-12-25): the audit found games a child gets through by tapping one side, and each later story of that epic has to show its game no longer lets her. Run it after any change to a game's rules, its levels, how a round is judged or when she moves up. It needs no browser and no build, and takes about half a minute (32 s on 8 workers on a busy dragon; the budget is 60 s).
+
+```sh
+npm run guess:sweep                                   # every game, 300 children of each kind
+npm run guess:sweep -- --only count-tap,memory        # only some games (by kind); the list is compared for those only
+npm run guess:sweep -- --write-known                  # write what was found to tools/guess/known-failures.json
+export TMPDIR=/pantheon/scratch/tmp PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright
+npm run guess:sweep -- --browser --build              # also the two children who need the real panel (see below)
+npm run guess:sweep -- --browser --only first-sound,kinara --port 4398
+```
+
+It prints a short table and writes `report.json` to `/pantheon/scratch/kids-learning-app/guess-sweep/<date-time>/` (`--out` to change). `--help` lists the rest (`--children`, `--seed`, `--workers`, `--pages`, `--dist`, `--slow`, `--port`, default 4396).
+
+**How it plays.** Nothing is modelled twice. A game's driver (`tools/guess/games/*.ts`, one per kind) deals a round with the game's own rules (`src/core/activities`), names what she could tap and which of those the rules call right, and passes her tap on to the rules. What the rules answer goes into the sitting book (`src/core/sitting.ts`) by the door the panel uses, and the book writes the round into a real record (`src/core/progress.ts`), which moves her up or down by the real bar. So a change to a deal, to a judging rule, to the puzzle count (`src/core/puzzleRound.ts`) or to the bar shows in the figures with no change to the sweep. Each child is seeded by the run's seed, the game, the level and her number, so the same seed gives the same report. After a move her level is set back, so every figure is about one level.
+
+**The children** (`tools/guess/children.ts`), 300 of each on every level:
+
+| Child | What she does |
+| --- | --- |
+| blind | Taps any answer on screen at random. A wrong answer stays on screen, so she may tap it again. |
+| one-side | Always taps the same place. When the game lights the answer she taps the lit one; after six taps in a row that got her nowhere she tries one other place, then goes back to her own. |
+| each-in-turn | Tries every answer once, in the order they are on screen (top row first, left to right), until one is right. |
+| knows-it | Takes the right answer 8 times in 10 on every pick. Not on the puzzle games. |
+| puzzle-8, puzzle-5 | Only on the games whose round is the whole piece (pattern quilt, jigsaw, the calm maze, decorate): places a piece right 8 times in 10, or half the time. |
+
+In a game of pairs (memory, sight memory, the top level of sound match) one pick is a whole turn, two cards. In a maze she is offered the walls, the open squares she has not been on and the next step; she does not walk back into a blind alley.
+
+**The checks** (`tools/guess/checks.ts`), per game and level:
+
+| Check | It fails when |
+| --- | --- |
+| a | A sitting did not end (2 sittings in a row of 1,500 taps and she gives up), or sittings at that level do not all write the same number of rounds. |
+| b | The blind or the one-side child was right first time in more than 40 recorded rounds of 100. |
+| c | 25 or more in 100 blind children, or one-side children, moved up within 24 recorded rounds. Not asked at a top level. |
+| d | Fewer than 75 in 100 children who know it moved up within 10 recorded rounds (15 at a level where one round is two two-sided questions; no level is one today). Not asked at a top level. |
+| e | The game has a level that asks something, no teaching card (`tools/guess/cards.json`, `cards`) and is not on the show-again list (`showAgain`). One line per game, level "all". No card is built yet, so today every game that asks a question fails it. |
+
+Checks c and d are also worked out exactly, without playing (`tools/guess/exact.ts`, `shareUp`): with three answers and today's bar of 4 first tries in the last 5, 37.3 guessing children in 100 move up within 24 rounds and 95.8 who know it within 10; with the bar the deep dive ends on, 5 in the last 6, the figures are 16.2 and 86.3. The unit tests (`tests/unit/guessSweep.test.ts`) hold the played figures of a three-answer game to that arithmetic. This replaces the audit's probe scripts (`bars3.mjs`, `puzzle-check.mjs` in the epic's `docs/audit/probes`), which modelled the bar alone.
+
+**The doing levels** (`tools/guess/exempt.json`). Some levels ask nothing: she colours, builds or follows what glows. Each is named there by game and level, with a kind and a reason. `free`: nothing she does is wrong; not asked b, c and d. `shown`: the next thing glows from the start and anything else is refused (snow friend L1, the kinara and the latkes on Easy); not asked b, c, d or the waiting child. The sweep holds the list to the game: a level listed free where a made-up child had a wrong try is a PROBLEM and stops the sweep, and a top level may be listed only when it asks nothing at all.
+
+**What is not played on the rules.** The 20 tracing and writing games are judged by a stroke, not a pick ("strokes"); a game with nothing to answer is "free" (colouring, free draw, the sticker scene, trim the tree, read and reveal, the hush song). A game whose rules cannot be driven without its scene must be listed "browser only" in `tools/guess/games/index.ts`, with why; none is today. The table's second and third lines count them and say how many games each child could play; a new game kind with no driver and no entry fails the unit test.
+
+**Reading the report.** The table gives, per check, how many lines fail and the worst few, then the puzzle children (of 100, how many move up within 10 sittings), then the comparison with the known list. In `report.json`: `games[].rows[]` is one level, `children` in it holds each child's figures (`firstIn100`: recorded rounds right first time; `upIn100` and `downIn100`: children who moved within `within` recorded rounds; `roundsMin` and `roundsMax`: rounds one sitting wrote; `unended`: sittings that never finished; `tapsMean`, `tapsMax`; `faults`: times a driver named an answer right and the rules said wrong, which must be 0); `failures` is every failing line with what was found; `known` is the comparison (`fresh`, `gone`); `problems` are things wrong with the sweep's own lists; `played` counts the games per child; `browser` holds the browser part's rows.
+
+**The known list** (`tools/guess/known-failures.json`): one line per game, level and check that fails today, with what was found when the line was written (`found` is for the reader; it is not compared). The sweep exits 0 only when what it finds is exactly the list. A failure not on it prints `NEW` and exits 1: the change made a game easier to guess through, or harder for a child who knows it; fix the game. A listed line that now passes prints `GONE` and exits 1 too: **take the line off the list in the same pull request**, by hand or with `--write-known` (which rewrites the lines of the games and checks that were run and keeps the rest; read the diff before committing it, so no new failure slips in with it). The list only gets shorter: a story that fixes a game removes that game's lines, and a new line needs a reason in the pull request. A line close to its bar (a level where 24 or 26 guessing children in 100 move up) can cross it when a game's dealing changes; that is a real change in the figure, so look at `found` before deciding it is noise, and do not change the seed or the number of children to make a line go away.
+
+**The browser part** (`--browser`, `tools/guess/browser.mjs`) plays two children the rules cannot, because what they meet is the panel's timing. It needs a build (`--build`, or an existing `dist/`), serves it itself and opens each game with the tap sweep's hooks (`__klaOpenGame`).
+
+- **The child who waits** opens a game at its first level with the sound on, hears the guide out and then does nothing for 15 seconds. Check `wait` fails when anything points at the answer meanwhile (the quiet ring, `data-guide-ring`). The 15 seconds run from the moment the guide has finished, where the ring's own clock starts, so the line does not flip with the length of a game's opening words.
+- **The child who taps early** opens a game and taps the answer one second later, while the guide is still asking, at the first and the top level, with the sound on (check `early-on`) and off (`early-off`). She taps where the game marks its answer (`data-target`), or else the first thing in the game that takes a tap. The line fails when her tap is **let through at a level that asks something**: the listening wait (`src/core/listen.ts`) did not hold it, so it reached the game, whose rules judge every tap on an answer. A game of strokes, a free game and a free level judge no tap; a tap let through there is counted in the table, not failed. What the game showed after the tap (the hint, the answer's place, the round or the end changing within 1.5 seconds) is kept in `found` and in the report as `seen`, for the reader only: it comes and goes with the deal (6 of 72 rows differed between two runs), so it cannot decide a line of an exact list.
+
+Their failures go in the same known list. Without `--browser` the list's `wait` and `early` lines are left alone, neither NEW nor GONE.
+
+**How long it takes.** A full browser run takes about 28 minutes at two pages on a busy dragon (measured 2026-12-26, three runs of all 118 games: 28.8, 28.4 and 27.6 minutes, about 14 seconds a game for one waiting child and four early taps). That is under an hour, so nothing is sampled: every game is played at its first and top level. Two full runs gave the same 204 browser lines. Keep it at two pages on a shared machine (`--pages`); `--only` with a handful of games takes a minute or two. Today's list: 38 games point at the answer while she waits, no early tap is let through with the sound on, and with the sound off every early tap is (166 lines, at every level that asks something), because the listening wait only holds taps while a voice is heard.
+
+**One game is opened another way.** The season tree has no sign in any world: it starts from the tree on the home map, so `__klaOpenGame` cannot open it. The browser part starts it the way the home map does (`HOME_GAMES` in `tools/guess/browser.mjs`); a new game that starts from the home map goes in that table.
 
 ## Layout
 
