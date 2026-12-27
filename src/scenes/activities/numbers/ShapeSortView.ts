@@ -44,6 +44,7 @@ export class ShapeSortView implements ActivityView {
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => this.dragEnd(obj));
     s.setInstruction(this.introLine());
+    s.setQuestion([s.shortAsk]);
     this.showRound();
   }
 
@@ -152,6 +153,8 @@ export class ShapeSortView implements ActivityView {
     if (out.verdict === 'ignored') return;
     const bin = r.bins[right];
     this.s.feedback(out, {
+      // The answer is the block and the hole: another block in this hole is another answer.
+      answer: `${block.i}>${k}`,
       say: bin.sides !== undefined ? [line('cove.shape-sort.again'), SIDES_LINE[bin.sides]] : [line('cove.shape-sort.again'), shapeLine(bin.shape)],
       show: () => {
         const at = holeAt(right, r.bins.length);
@@ -188,6 +191,8 @@ export class ShapeSortView implements ActivityView {
         this.s.time.delayedCall(900, () => {
           this.s.locked = false;
           this.showRound();
+          // New blocks and holes: "Find where each block goes." is heard before a block can be moved.
+          this.s.hear([this.s.shortAsk]);
         });
       });
     });

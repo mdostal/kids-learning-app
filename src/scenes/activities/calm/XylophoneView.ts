@@ -1,4 +1,4 @@
-import { WRONG_HOLD_MS } from '../../../core/listen';
+import { TUNE_WRONG_MS } from '../../../core/listen';
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Xylophone } from '../../../core/activities/calm/xylophone';
@@ -110,7 +110,7 @@ export class XylophoneView implements ActivityView {
     const out = this.game.tap(i);
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'wrong') {
-      this.judgeFrom = this.s.time.now + WRONG_HOLD_MS;
+      this.judgeFrom = this.s.time.now + TUNE_WRONG_MS;
       // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the third miss, the glow).
       this.s.noteRound(out.hint === 'show' ? 'glow' : 'hint');
       markState('hint', out.hint);

@@ -65,7 +65,12 @@ export function fireflyNumbersView(s: ActivityScene): CollectView<string> {
       jar = { x: img.x, y: img.y };
     },
     intro: [l.step === 2 ? line('woods.firefly-numbers.intro-twos') : line('woods.firefly-numbers.intro')],
-    ask: (i) => (i === 0 ? [line('woods.firefly-numbers.first')] : []),
+    // Each firefly is its own question: "What comes after three?", said and heard before the next catch.
+    ask: (i) => {
+      const prev = Number(setup.bins[i]?.kind) - l.step;
+      if (i === 0 || !(prev >= l.from)) return [line('woods.firefly-numbers.first')];
+      return [l.step === 2 ? twos(prev) : after(prev)];
+    },
     hint: (_f, want) => {
       const prev = Number(want) - l.step;
       if (prev < l.from) return line('woods.firefly-numbers.first');
@@ -255,7 +260,7 @@ export function tidePoolCountView(s: ActivityScene): CollectView<TideKind> {
           const ask = line('shore.tide-pool-count.most');
           const answer = TIDE_POOLS[q.answer];
           s.setInstruction(ask);
-          s.say(ask);
+          s.hear([ask]);
           s.locked = false;
           s.setTarget(answer.x, answer.y);
           TIDE_POOLS.forEach((p, i) =>

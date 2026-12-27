@@ -105,7 +105,7 @@ export class DreidelView implements ActivityView {
       this.host.pop(this.letter);
       this.spinning = false;
       const then = this.rules.mode !== 'hard' ? MEANS[landed] : line('hanukkah.dreidel.what');
-      this.host.sayThen(NAME[landed], () => this.host.instruct(then));
+      this.host.sayThenAsk(NAME[landed], () => this.host.instruct(then));
       this.showCards();
       this.mark();
     });

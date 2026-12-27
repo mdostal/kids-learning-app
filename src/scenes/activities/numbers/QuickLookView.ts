@@ -30,6 +30,7 @@ export class QuickLookView implements ActivityView {
     this.game = new QuickLook(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('cove.quick-look.intro'));
+    s.setQuestion([s.shortAsk]);
     // "This many on the turtle = ?": the turtle, not a dot (one dot would read as the number one).
     this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => addPicture(s, Tex.Turtle, x, y, size, size));
     this.showRound();
@@ -117,6 +118,8 @@ export class QuickLookView implements ActivityView {
       this.s.time.delayedCall(900, () => {
         this.s.locked = false;
         this.showRound();
+        // New dots: "How many dots?" is heard before a number takes a tap.
+        this.s.hear([this.s.shortAsk]);
       });
     });
   }
