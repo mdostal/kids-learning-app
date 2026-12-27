@@ -40,9 +40,14 @@ describe('the listening cue: which form a wait gets', () => {
     expect(cueForm('other', 3000)).toBe('guide');
   });
 
-  it('a wait too short to be seen never changes the answers: it would be a flash', () => {
-    expect(cueForm('ask', SHORTEST_MS - 1)).toBe('guide');
+  it('a hint too short to be seen never changes the answers: it would be a flash', () => {
+    expect(cueForm('wrong', SHORTEST_MS - 1)).toBe('guide');
     expect(cueForm('wrong', QUIET_MS)).toBe('guide');
+  });
+
+  it('a round\'s question always shows on the answers, however short the word asked is: the same cue every round', () => {
+    expect(cueForm('ask', SHORTEST_MS - 1)).toBe('short');
+    expect(cueForm('ask', 0)).toBe('short');
   });
 
   it('the sound off: the one second is long enough to be shown, in the short form, at an opening too', () => {

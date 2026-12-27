@@ -20,12 +20,14 @@ import type { Tone } from './sound';
  *   another, and the answers come alive with stars when they go up;
  * - `short`: a round's question, the hint after a wrong try, the second with the sound off: the
  *   same picture, quicker, so it is not a show every round;
- * - `guide`: a card's word, "A match!", anything under SHORTEST_MS: only the guide shows she is
+ * - `guide`: a card's word, "A match!", a hint under SHORTEST_MS: only the guide shows she is
  *   talking. The answers are left alone, and there is no "your turn" sound: it would be a flash.
+ * A round's question is always `short`, however short the word asked is: a child gets the same cue
+ * every round, not curtains for "ladybug" and none for "cup" (found by the all-games sweep).
  */
 export type CueForm = 'full' | 'short' | 'guide';
 
-/** A wait expected to be shorter than this never changes the answers. */
+/** A hint expected to be shorter than this never changes the answers. */
 export const SHORTEST_MS = 600;
 /** A `guide` wait that goes on this long, with more to come, becomes `short`: a long wait is never left unexplained. */
 export const UPGRADE_MS = 1200;
@@ -35,6 +37,7 @@ export const QUICK_MS = 1500;
 /** The form a wait begins with. */
 export function cueForm(kind: HoldKind, expectedMs: number): CueForm {
   if (kind === 'opening') return expectedMs >= QUICK_MS ? 'full' : 'short';
+  if (kind === 'ask') return 'short';
   if (kind === 'other' || expectedMs < SHORTEST_MS) return 'guide';
   return 'short';
 }
