@@ -1,69 +1,69 @@
 /*
  * The train table for the table check (docs/dev.md "The table check"): the one file of the check
- * that knows this game's rules. `seat` is how a made-up child presses the rules alone
- * (src/core/lantern/train.ts); the dialog is in dialog.ts; the rules only a train table has are in rules.ts.
+ * that knows this game's rules. `seat` is how a made-up child presses the rules alone: free play by
+ * the press rules (src/core/lantern/trainPress.ts), a lesson by the lessons' rules as the screen
+ * reaches them (src/ui/train/lessons.ts). The dialog is in dialog.ts; the rules only a train table
+ * has are in rules.ts.
  */
-import { journey, pieces, TrainTable, type Piece } from '../../../src/core/lantern/train';
+import { journey } from '../../../src/core/lantern/train';
+import { clickTogether, hands, openTable, press, tablePieces, type Hand } from '../../../src/core/lantern/trainPress';
+import { Lesson } from '../../../src/ui/train/lessons';
+import { RACK_NAMES, squareName } from '../../../src/ui/train/names';
 import type { Action, DialogTable, TableAdapter } from '../core/adapter';
 import type { Thing } from '../core/types';
 import { openDialog } from './dialog';
 import { trainRules, type TrainRulesTable } from './rules';
 import { modeWords, NAME, saveFor, STARTS, TRAIN_NUMBERS, TRAIN_WORDS, type TrainState } from './starts';
-import { joinsAlong, keptSquares, rackTags, squareOf } from './table';
-
-type Tool = Piece | 'rubber';
+import { joinsAlong, keptFrom, rackTags, squareOf } from './table';
 
 /**
- * The rules alone. A press does what the dialog's tap does (src/ui/train.ts `tap`), without its
- * clocks: there is no double-tap guard and no celebration here.
+ * The rules alone. A press does what the screen's press does, without its clocks, its fingers and
+ * its engine: no train stands on this table, so every square is a square.
  */
 function seat(start: string): TrainRulesTable {
-  const game = new TrainTable(saveFor(start));
-  // Free play always has the straight piece in hand; a lesson has none until she picks.
-  let hand: Tool | undefined = game.free ? 'straight' : undefined;
+  const save = saveFor(start);
+  const lesson = start === 'lesson-1' ? new Lesson(0) : start === 'lesson-2' ? new Lesson(1) : undefined;
+  const table = openTable(save?.table);
+  // Free play opens with Track in her hand; a lesson has nothing in hand until she picks.
+  let hand: Hand = 'track';
+  const board = () => lesson?.board ?? table.board;
+  const held = () => (lesson ? lesson.hand : hand);
   const read = (): TrainState => ({
     open: true,
-    mode: modeWords(game.free),
-    guided: !game.free,
-    tool: hand ? 'rack ' + hand : '',
+    mode: modeWords(!lesson),
+    guided: !!lesson,
+    tool: held() ? 'rack ' + held() : '',
     busy: false,
     moving: false,
-    squares: game.board.tiles.map(squareOf),
+    squares: board().tiles.map(squareOf),
     train: 'hidden',
   });
   return {
     things() {
-      const board = game.board;
-      const tools: Tool[] = game.free ? [...pieces, 'rubber'] : [...pieces];
-      const goal = game.goal;
-      const rack = tools.map((tool): Thing => ({ id: 'rack ' + tool, role: 'tool', tags: rackTags(tool), name: tool, asked: tool === goal?.kind }));
-      const squares = board.tiles.map((tile, at): Thing => ({ id: 'square ' + at, role: 'square', tags: [], name: `${tile?.kind ?? board.ground[at]} ${(at % board.cols) + 1} ${Math.floor(at / board.cols) + 1}`, asked: goal?.at === at, at, col: at % board.cols, row: Math.floor(at / board.cols) }));
+      const b = board();
+      const goal = lesson?.goal;
+      const rack = (lesson ? lesson.rack : hands).map((tool): Thing => ({ id: 'rack ' + tool, role: 'tool', tags: rackTags(tool), name: RACK_NAMES[tool], asked: tool === goal?.kind }));
+      const squares = b.tiles.map((_, at): Thing => ({ id: 'square ' + at, role: 'square', tags: [], name: squareName(b, at), asked: goal?.at === at, at, col: at % b.cols, row: Math.floor(at / b.cols) }));
       return [...rack, ...squares];
     },
     read,
     press(id) {
       const [role, name] = id.split(' ');
       if (role === 'rack') {
-        hand = name as Tool;
-        return undefined;
-      }
-      const at = Number(name);
-      const tile = game.board.tiles[at];
-      if (tile?.kind === 'switch' && hand !== 'switch' && hand !== 'rubber') {
-        game.flip(at);
-        return undefined;
-      }
-      const goal = game.goal;
-      const tool = hand ?? (goal && goal.kind !== 'flip' ? goal.kind : undefined);
-      if (tool === 'rubber') game.lift(at);
-      else if (tool) game.place(tool, at);
-      if (!game.free) hand = undefined;
+        if (lesson) lesson.hand = name as Lesson['hand'];
+        else hand = name as Hand;
+      } else if (lesson) lesson.press(Number(name));
+      else press(table, hand, Number(name));
       return undefined;
     },
-    ride: () => journey(game.board)?.path ?? [],
-    joinsAlong: (row) => joinsAlong(game.board, row),
-    kept: () => (game.free ? keptSquares(game) : null),
-    finished: () => game.finished,
+    // What GO would run: the pieces click together first when no track is two squares long.
+    ride() {
+      if (!lesson && (journey(table.board)?.path.length ?? 0) < 2) clickTogether(table);
+      return journey(board())?.path ?? [];
+    },
+    joinsAlong: (row) => joinsAlong(board(), row),
+    kept: () => (lesson ? null : keptFrom({ done: save?.done ?? 0, table: tablePieces(table) })),
+    finished: () => !!lesson?.finished,
   };
 }
 
@@ -76,20 +76,18 @@ const ACTIONS: readonly Action[] = [
   { id: 'lay', how: 'press a square with a piece in hand', shown: (open) => (open('free-empty').read().tool ? 'the ring round the piece in her hand' : null) },
   {
     id: 'turn',
-    how: 'press a laid piece again, with the same piece in hand',
+    how: 'take Turn from the rack and press a piece',
     shown(open) {
-      const t = open('free-empty');
+      const t = open('free-full');
       t.wait(1000);
-      t.press('square 17');
-      // Long after it was laid: does a press still turn it, and does anything say so?
-      t.wait(6000);
-      const before = t.read().squares[17];
-      t.press('square 17');
-      const turned = t.read().squares[17].rot !== before.rot;
-      return turned && !before.marks.includes('turn') ? null : 'the round arrow on the piece';
+      const at = t.read().squares.findIndex((q) => q.kind === 'straight');
+      t.press('rack turn');
+      const before = t.read().squares[at];
+      t.press('square ' + at);
+      return has(t, 'Turn') && t.read().squares[at].rot !== before.rot ? 'the round arrow in the rack' : null;
     },
   },
-  { id: 'lift', how: 'take the rubber and press a piece', shown: (open) => (has(open('free-empty'), 'rubber') ? 'the sponge in the rack' : null) },
+  { id: 'lift', how: 'take the Rubber from the rack and press a piece', shown: (open) => (has(open('free-empty'), 'Rubber') ? 'the rubber in the rack' : null) },
   {
     id: 'switch',
     how: 'press a switch',
@@ -99,10 +97,20 @@ const ACTIONS: readonly Action[] = [
       return at >= 0 && t.read().squares[at].to !== undefined ? 'the red lever drawn on the switch' : null;
     },
   },
-  { id: 'send', how: 'press Go', shown: (open) => (has(open('free-empty'), 'Go') ? 'the engine on the Go button' : null) },
-  { id: 'rider', how: 'press Friend', shown: (open) => (has(open('free-empty'), 'Friend') ? 'the teddy on the Friend button' : null) },
-  { id: 'clear', how: 'press Clear', shown: (open) => (has(open('free-empty'), 'Clear') ? 'the broom on the Clear button' : null) },
-  { id: 'change mode', how: 'press Lessons, or Build', shown: (open) => (has(open('free-empty'), 'Lessons') && has(open('lesson-1'), 'Build') ? 'the clipboard, and the piece of track' : null) },
+  { id: 'send', how: 'press GO', shown: (open) => (has(open('free-empty'), 'GO') ? 'the green triangle on the GO button' : null) },
+  { id: 'rider', how: 'press Friends', shown: (open) => (has(open('free-empty'), 'Friends') ? 'the plush friend on the Friends button' : null) },
+  { id: 'clear', how: 'press New table', shown: (open) => (has(open('free-empty'), 'New table') ? 'the broom on the New table button' : null) },
+  { id: 'undo', how: 'press Undo', shown: (open) => (has(open('free-empty'), 'Undo') ? 'the arrow curling back on the Undo button' : null) },
+  {
+    id: 'change mode',
+    how: 'press Cards, then a card',
+    shown(open) {
+      const t = open('free-empty');
+      if (!has(t, 'Cards')) return null;
+      t.press('bar cards');
+      return ['My railway', 'Lesson 1', 'Lesson 2'].every((name) => has(t, name)) ? 'the stack of cards, and a picture card for each table' : null;
+    },
+  },
 ];
 
 export const train: TableAdapter = {
@@ -110,8 +118,8 @@ export const train: TableAdapter = {
   starts: STARTS,
   numbers: TRAIN_NUMBERS,
   words: TRAIN_WORDS,
-  // The seven lesson cues, the free-play line and the Help line.
-  instructions: [...CUES, 'free', 'help'].map((key) => 'train.' + key),
+  // The seven lesson cues and the free-play line.
+  instructions: [...CUES, 'free'].map((key) => 'train.' + key),
   lineSort: (id) => (CUES.some((key) => id === 'train.' + key) ? 'a lesson cue' : id),
   actions: ACTIONS,
   own: trainRules,

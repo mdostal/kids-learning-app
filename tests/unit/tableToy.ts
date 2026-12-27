@@ -6,7 +6,7 @@
  */
 import type { DialogTable, RulesTable, TableAdapter } from '../../tools/table/core/adapter';
 import { NUMBERS } from '../../tools/table/core/rules';
-import { WORDS, type Answer, type Said, type Square, type TableState, type Thing } from '../../tools/table/core/types';
+import { WORDS, type Answer, type PressActs, type Said, type Square, type TableState, type Thing } from '../../tools/table/core/types';
 
 export interface ToyFaults {
   /** After what was asked is done the screen waits this long, and no press is answered. */
@@ -98,6 +98,38 @@ function open(start: string, reduced: boolean, faults: ToyFaults, clocked: boole
     arrowReach: () => ({ reached: SIZE, of: SIZE }),
     dispose: () => {},
   };
+}
+
+/**
+ * The toy under real fingers, as far as rule 14 needs it: squares that remember the order their
+ * presses took effect in, on a screen that acts when a finger lands or when it lifts. Two squares
+ * pressed in another order look different, as two pieces laid beside one loose end do.
+ */
+export function toyFingers(acts: PressActs) {
+  const order: string[] = [];
+  const down = new Set<string>();
+  const toy = {
+    land(square: string) {
+      down.add(square);
+      if (acts === 'land') order.push(square);
+    },
+    lift(square: string) {
+      if (down.delete(square) && acts === 'lift') order.push(square);
+    },
+    tap(square: string) {
+      toy.land(square);
+      toy.lift(square);
+    },
+    /** One finger rests on `rest`, a second taps `tap` and lifts, then the first lifts (finger.ts second()). */
+    second(rest: string, tap: string) {
+      toy.land(rest);
+      toy.land(tap);
+      toy.lift(tap);
+      toy.lift(rest);
+    },
+    look: () => order.join(' then '),
+  };
+  return toy;
 }
 
 export function toy(faults: ToyFaults = {}): TableAdapter {

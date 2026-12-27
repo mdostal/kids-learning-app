@@ -7,6 +7,15 @@
 /** Where a rule is asked: on the rules alone, on the dialog in a bare page, or with real touches in a browser. */
 export type Part = 'rules' | 'dialog' | 'finger';
 
+/**
+ * When a press on the table acts: when the finger lands, or when it lifts. A game's finger adapter
+ * says which (FingerTable.pressActs), and the finger part holds the screen to it: with one finger
+ * resting and a second tapping, the two presses must take effect in the order that goes with it
+ * (fingerPart.ts restingOrder). A screen that says 'land' and acts on the lift fails, and the
+ * other way round.
+ */
+export type PressActs = 'land' | 'lift';
+
 /** One thing a child can press. */
 export interface Thing {
   /** A name that stays the same for as long as the screen is open ("square 12", "bar 2"). */
@@ -142,6 +151,13 @@ export interface Finding {
   slack?: number;
   /** It could not be asked this time. It keeps a listed line from being called gone, and is never a new line. */
   unasked?: true;
+  /**
+   * It was asked of her and she passed. It is not a failure and is never a line. A rule that answers
+   * `unasked` for some children of a line and can be asked of others says this for the ones it was
+   * asked of and who passed: without it the check cannot tell a line every asked child passes (gone)
+   * from one that no child was asked (not asked this run), and the line would stay for ever.
+   */
+  passed?: true;
 }
 
 /** One failing line: which rule, who met it, where, and (when the rule is asked thing by thing) on what. */

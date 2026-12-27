@@ -15,7 +15,7 @@ import { finger, reach, restingPlace, type Finger, type Point } from './finger';
 import { sameSquares } from './judge';
 import { mixSeed, pick, seeded } from './rng';
 import type { Numbers } from './rules';
-import type { Failure, Note, Square, TableState, Thing } from './types';
+import type { Failure, Note, PressActs, Square, TableState, Thing } from './types';
 
 /** A thing she can press, with where its middle is on the screen and how big it is. */
 export interface Placed extends Thing {
@@ -44,6 +44,8 @@ export interface FingerTable {
   /** The open screen, and the groups of buttons on it, as CSS selectors (rules 4 and 5). */
   root: string;
   groups: Record<string, string>;
+  /** When a press on this screen acts: when the finger lands, or when it lifts (rule 14 is asked in that order). */
+  pressActs: PressActs;
   /** Something that may lie over the thing it stands on (rule 4's one exception). */
   mayCover?: string;
   /** Written words on the buttons, left off the name-it sheet: a small child cannot read them. */
@@ -106,6 +108,15 @@ const SHOWS_WITHIN_MS = 2000;
 const NOTHING_MS = 120;
 /** How many things she is asked for, at most, before the child who does what is asked gives up. */
 const FOLLOW_PRESSES = 40;
+
+/**
+ * Rule 14, one finger resting on `rest` while a second taps `tap` and lifts, and then the first
+ * lifts: the order the two presses take effect in. On a screen that acts when the finger lands the
+ * resting finger's press is first; on one that acts on the lift the tap is first, because it is
+ * lifted first. The order is known, so only that order passes: a screen that slid from one to the
+ * other is seen wherever the order shows.
+ */
+export const restingOrder = <T>(acts: PressActs, rest: T, tap: T): [T, T] => (acts === 'land' ? [rest, tap] : [tap, rest]);
 
 /** Two frames of the page: what a touch set going has been drawn. */
 const frames = (page: Page): Promise<void> => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
@@ -287,11 +298,12 @@ export async function runFingerPart(page: Page, table: FingerTable, start: strin
       touches += 2;
       const wanted: string[] = [];
       for (const order of orders) wanted.push(await after(hand, taps(...order)));
-      if (!wanted.includes(got)) fail(14, 'finger', what, 'it did not leave the screen as the same presses made one after the other do' + (got === base.get(hand) ? ': both were lost' : ''));
+      if (!wanted.includes(got)) fail(14, 'finger', what, `it did not leave the screen as the same presses made one after the other do${orders.length === 1 ? `, in the order they ${table.pressActs === 'land' ? 'landed' : 'lifted'}` : ''}` + (got === base.get(hand) ? ': both were lost' : ''));
     };
     if (other) {
-      await two('a finger rests on a square, a second taps a square', true, () => f.second(other, aim), [aim, other]);
-      if (piece) await two('a finger rests on a square, a second taps a tool', false, () => f.second(other, piece), [piece, other]);
+      // The order of these two is known (restingOrder); of two fingers that land together it is not, so either passes.
+      await two('a finger rests on a square, a second taps a square', true, () => f.second(other, aim), restingOrder<Point>(table.pressActs, other, aim));
+      if (piece) await two('a finger rests on a square, a second taps a tool', false, () => f.second(other, piece), restingOrder<Point>(table.pressActs, other, piece));
       await two('two fingers land on two squares together', true, () => f.together(aim, other, 150), [aim, other], [other, aim]);
     }
     const rest = await restingPlace(page, table.root);

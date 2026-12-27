@@ -29,6 +29,11 @@ export interface Compared {
   worse: { found: Failure; listed: Failure; over: string[] }[];
   /** On the list for several things by name, and found for fewer of them: those pass now, so their names come off the line. */
   shorter: { found: Failure; listed: Failure; passes: string[] }[];
+  /**
+   * On the list, and this run did not ask its case (no child came to it, or it could not be asked):
+   * the line has not passed, so it stays, and the run is not failed for it. Shown, never counted.
+   */
+  notAsked: Failure[];
 }
 
 /** How far above a listed number a run may go: the line's own slack, or a tenth of the number. */
@@ -46,7 +51,8 @@ function over(found: Failure, listed: Failure): string[] {
 /**
  * What was found against the list. `inRun` says whether a listed line was looked at by this run
  * (a run of two parts says nothing about the third part's lines). `unasked`: what this run met
- * too seldom to call a failure, or could not ask: a listed line among them is not gone.
+ * too seldom to call a failure, or could not ask: a listed line among them is not gone, it is
+ * "not asked this run".
  */
 export function compare(found: readonly Failure[], known: readonly Failure[], inRun: (line: Failure) => boolean, unasked: readonly Failure[] = []): Compared {
   const have = new Map(found.map((f) => [keyOf(f), f]));
@@ -69,7 +75,9 @@ export function compare(found: readonly Failure[], known: readonly Failure[], in
     else fresh.push(f);
   }
   const shortened = new Set(shorter.map((s) => keyOf(s.listed)));
-  return { fresh, gone: known.filter((f) => inRun(f) && !have.has(keyOf(f)) && !quiet.has(keyOf(f)) && !shortened.has(keyOf(f))), worse, shorter };
+  const missing = known.filter((f) => inRun(f) && !have.has(keyOf(f)) && !shortened.has(keyOf(f)));
+  // A line whose case was asked and passed is gone. A line whose case was not asked has not passed.
+  return { fresh, gone: missing.filter((f) => !quiet.has(keyOf(f))), worse, shorter, notAsked: missing.filter((f) => quiet.has(keyOf(f))) };
 }
 
 export const isExact = (c: Compared): boolean => c.fresh.length + c.gone.length + c.worse.length + c.shorter.length === 0;
@@ -166,6 +174,11 @@ export function comparedText(c: Compared, file: string): string[] {
     ...c.gone.map((f) => `  GONE   ${lineText(f)}: it passes now; take the line off ${file}`),
     ...c.shorter.map((s) => `  GONE   ${lineText(s.listed)}: ${s.passes.join(', ')} pass${s.passes.length === 1 ? 'es' : ''} now; take the name${s.passes.length === 1 ? '' : 's'} off the line in ${file}`),
   ];
+}
+
+/** The listed lines a run did not ask, in words. They do not fail the run and do not come off the list. */
+export function notAskedText(c: Compared): string[] {
+  return c.notAsked.map((f) => `  NOT ASKED THIS RUN  ${lineText(f)}: its case did not come up, so it has not passed; the line stays`);
 }
 
 /**

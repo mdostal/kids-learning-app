@@ -15,17 +15,19 @@ import { runCheck, type CheckResult } from '../../tools/table/core/check';
 import { CHILDREN, coverers, makeChild } from '../../tools/table/core/children';
 import { fakeClock } from '../../tools/table/core/clock';
 import { cutsItself, heardInFull, lockOf, sit, tooOften } from '../../tools/table/core/judge';
-import { compare, isExact, knownText, readKnown, settleKnown, shrunk, takeFirstList, type KnownFile } from '../../tools/table/core/known';
+import { restingOrder } from '../../tools/table/core/fingerPart';
+import { compare, isExact, knownText, notAskedText, readKnown, settleKnown, shrunk, takeFirstList, type KnownFile } from '../../tools/table/core/known';
+import { Tally } from '../../tools/table/core/rulesPart';
 import { seeded } from '../../tools/table/core/rng';
 import { allRules, RULES } from '../../tools/table/core/rules';
-import { keyOf, type Failure, type Press, type Said } from '../../tools/table/core/types';
+import { keyOf, type Failure, type Press, type PressActs, type Said } from '../../tools/table/core/types';
 import { train } from '../../tools/table/train/adapter';
 import { clipMs } from '../../tools/table/train/clips';
 import { openDialog } from '../../tools/table/train/dialog';
 import { RIDE, TRAIN_RULES, trainRules } from '../../tools/table/train/rules';
 import { logSpeech } from '../../tools/table/train/speechLog';
 import type { TrainState } from '../../tools/table/train/starts';
-import { toy } from './tableToy';
+import { toy, toyFingers } from './tableToy';
 
 const ROOT = resolve(__dirname, '../..');
 const KNOWN_FILE = resolve(ROOT, 'tools/table/known/train.json');
@@ -164,17 +166,18 @@ describe('the table check: the made-up children', () => {
   it('the table tapper never touches the rack; the row layer takes the line piece and lays whole rows', () => {
     expect(play('table-tapper', 3).every((id) => id.startsWith('square '))).toBe(true);
     const row = play('row-layer', 3);
-    expect(row[0]).toBe('rack straight');
+    expect(row[0]).toBe('rack track');
     expect((row.length - 1) % 8).toBe(0);
   });
 
   it('the coverers are not left to chance: between them they take every track piece, in every order', () => {
     const n = coverers(train.seat('free-empty').things());
-    expect(n).toBe(18);
+    // The rack's five track pieces (Track, Switch, Bridge, Tunnel, Chime), each in three orders.
+    expect(n).toBe(15);
     const plays = Array.from({ length: n }, (_, i) => play('coverer', 99, i + 1));
-    expect(new Set(plays.map((p) => p[0]))).toEqual(new Set(['straight', 'curve', 'bridge', 'tunnel', 'chime', 'switch'].map((p) => 'rack ' + p)));
+    expect(new Set(plays.map((p) => p[0]))).toEqual(new Set(['track', 'bridge', 'tunnel', 'chime', 'switch'].map((p) => 'rack ' + p)));
     // Three orders for each piece: by rows, by columns, and back and forth.
-    expect(new Set(plays.map((p) => p.slice(0, 12).join(','))).size).toBe(18);
+    expect(new Set(plays.map((p) => p.slice(0, 12).join(','))).size).toBe(15);
     expect(plays.every((p) => new Set(p.filter((id) => id.startsWith('square '))).size === 40)).toBe(true);
     // The seed changes nothing she covers with.
     expect(play('coverer', 1, 5).slice(0, 41)).toEqual(play('coverer', 2, 5).slice(0, 41));
@@ -198,20 +201,40 @@ describe('the table check on the train table: the same list whichever children a
   afterEach(() => document.body.replaceChildren());
 
   it('seeds 1 to 5 give one list, and it is the known list', () => {
-    const lists = SEEDS.map((seed) => keys(trainRun(seed).failures));
-    for (const [i, list] of lists.entries()) expect(list, `seed ${SEEDS[i]}`).toEqual(lists[0]);
-    expect(lists[0]).toEqual(keys(KNOWN));
-    // No number of the list got worse under any seed, and no listed line passes.
+    const listed = keys(KNOWN);
     for (const seed of SEEDS) {
       const r = trainRun(seed);
-      expect(isExact(compare(r.failures, KNOWN, () => true, r.unasked)), `seed ${seed}`).toBe(true);
+      const compared = compare(r.failures, KNOWN, () => true, r.unasked);
+      // Nothing new, no number worse, and no listed line passes.
+      expect(isExact(compared), `seed ${seed}`).toBe(true);
+      // What the seed found is the list, but for the lines whose case its children did not come to.
+      expect([...keys(r.failures), ...keys(compared.notAsked)].sort(), `seed ${seed}`).toEqual(listed);
+    }
+    // "Not asked" must not hide a dead line: every listed line is asked, and found failing, under one of the seeds at least.
+    const asked = new Set(SEEDS.flatMap((seed) => keys(trainRun(seed).failures)));
+    expect(listed.filter((key) => !asked.has(key)), 'listed lines that no seed asked: take them off, or make their case one a child comes to').toEqual([]);
+  }, SLOW);
+
+  it('a rule about how something she set going ends is asked only of a child who comes to that end', () => {
+    // Rule 19 is about a ride that ends at a loose end. Each seed says, child by child, whether it was asked.
+    const line = KNOWN.find((f) => f.part === 'dialog' && f.rule === 19 && f.who === 'row-layer');
+    if (!line) return;
+    for (const seed of SEEDS) {
+      const r = trainRun(seed);
+      const found = r.failures.find((f) => keyOf(f) === keyOf(line));
+      const quiet = r.unasked.find((f) => keyOf(f) === keyOf(line));
+      // One or the other, never both and never neither: asked and failing, or not asked.
+      expect(!!found !== !!quiet, `seed ${seed}`).toBe(true);
+      // The count is of the children it was asked of.
+      if (found) expect(found.found, `seed ${seed}`).toMatch(/^\d+ of \d+ row-layers in free-empty; child \d+: the ride ended at a loose end/);
+      else expect(quiet!.found, `seed ${seed}`).toContain('not asked');
     }
   }, SLOW);
 
   it('the rules part plays every child it says it plays', () => {
     const { rules } = trainRun(1);
-    // Two lessons of 300 table tappers; an empty table of 300 tappers, 300 row layers, 18 coverers and 2000 blind children; a full one of 300 and 300.
-    expect(rules!.sittings).toBe(600 + 300 + 300 + 18 + RIDE.blindChildren + 600);
+    // Two lessons of 300 table tappers; an empty table of 300 tappers, 300 row layers, 15 coverers and 2000 blind children; a full one of 300 and 300.
+    expect(rules!.sittings).toBe(600 + 300 + 300 + 15 + RIDE.blindChildren + 600);
     for (const f of rules!.failures) {
       expect(CHILDREN as readonly string[]).toContain(f.who);
       expect(f.seed).toBeGreaterThan(0);
@@ -227,15 +250,18 @@ describe('the table check on the train table: the same list whichever children a
     // One line for each coverer who falls short, in each part: no line stands for two of them.
     for (const part of ['rules', 'dialog'] as const) {
       const found = trainRun(1)[part]!.failures.filter((f) => f.rule === 17 && f.who === 'coverer');
-      expect(found.every((f) => f.found.startsWith('1 of 18 ')), part).toBe(true);
+      expect(found.every((f) => f.found.startsWith('1 of 15 ')), part).toBe(true);
     }
   }, SLOW);
 
   it('rule 17 asks a whole line of eight after a covered table, and one verdict of the blind children', () => {
     expect(RIDE.afterCover).toBe(8);
+    // The blind children are asked as one verdict for a state (75 in 100 with a ride of three squares). Since the
+    // press rules joined what she lays (story tt-03) that verdict is met: it is a figure of the report, not a line.
     for (const seed of SEEDS) {
-      const blind = trainRun(seed).rules!.failures.filter((f) => f.rule === 17 && f.who === 'blind');
-      expect(blind.map((f) => f.where), `seed ${seed}`).toEqual(['free-empty']);
+      const { rules } = trainRun(seed);
+      expect(rules!.failures.filter((f) => f.rule === 17 && f.who === 'blind'), `seed ${seed}`).toEqual([]);
+      expect(rules!.notes.filter((n) => n.rule === 17 && n.where === 'free-empty' && /blind: the ride is 3 squares or more for \d+ in 100/.test(n.text)), `seed ${seed}`).toHaveLength(1);
     }
   }, SLOW);
 
@@ -265,10 +291,10 @@ describe('the table check: the train dialog in a bare page', () => {
     const t = openDialog('lesson-1', { calm: true });
     try {
       t.wait(1000);
-      // A press on a square that is not the gap: the cue is said again, over itself.
-      t.press('square 23');
+      // Say again while the cue is being said: the cue is said again, over itself.
+      t.press('bar say');
       t.wait(500);
-      t.press('square 23');
+      t.press('bar say');
       t.wait(20_000);
       const said = t.speech();
       expect(said.map((l) => l.id)).toEqual(['train.straight', 'train.straight', 'train.straight']);
@@ -305,16 +331,18 @@ describe('the table check: the train dialog in a bare page', () => {
     const t = openDialog('free-empty', { calm: true });
     const read = () => t.read() as TrainState;
     try {
-      expect(read()).toMatchObject({ open: true, mode: 'free play', guided: false, tool: 'rack straight', busy: false, moving: false, train: 'hidden' });
-      const answer = t.press('square 16');
+      // The engine stands on its home mark (square 16) from the start, and Track is in her hand.
+      expect(read()).toMatchObject({ open: true, mode: 'free play', guided: false, tool: 'rack track', busy: false, moving: false, train: 'standing', trainAt: 16 });
+      const answer = t.press('square 20');
       expect(answer).toEqual({ seen: true, tone: true, words: [] });
-      expect(read().squares[16]).toEqual({ kind: 'straight', rot: 0, to: undefined, marks: ['turn'] });
-      t.press('square 17');
+      expect(read().squares[20]).toEqual({ kind: 'straight', rot: 0, to: undefined, marks: [] });
+      t.press('square 21');
       const go = t.things().find((x) => x.tags.includes('go'))!;
+      expect(go.id).toBe('bar go');
       t.press(go.id);
-      expect(read().ride).toEqual({ path: [16, 17], loop: false, loose: true });
+      expect(read().ride).toEqual({ path: [20, 21], loop: false, loose: true });
       t.wait(1000);
-      expect(read()).toMatchObject({ train: 'standing', trainAt: 17 });
+      expect(read()).toMatchObject({ train: 'standing', trainAt: 21 });
       expect(t.kept()!.filter((q) => q.kind).length).toBe(2);
       expect(t.errors()).toEqual([]);
     } finally {
@@ -324,23 +352,24 @@ describe('the table check: the train dialog in a bare page', () => {
 
   it('a coverer whose press on a square got no answer did not cover the table: rule 17 is not asked of her', () => {
     const start = train.starts.find((x) => x.id === 'free-empty')!;
-    // The fourth coverer takes the curve and goes by rows.
+    // The eighth coverer takes the bridge and goes by columns.
     const cover = (dead: boolean) => {
       const t = openDialog('free-empty', { calm: true });
       try {
-        if (dead) document.querySelectorAll<HTMLButtonElement>('dialog.train button.cell')[12].onclick = null;
-        const she = makeChild('coverer', seeded(7), 400, 4);
+        // A square whose press never reaches the table.
+        if (dead) document.querySelectorAll<HTMLButtonElement>('dialog.train button.cell')[12].addEventListener('click', (e) => e.stopPropagation());
+        const she = makeChild('coverer', seeded(7), 400, 8);
         const played = sit(t, (things, state) => she.next(things, state), { everyMs: 1000 });
         return trainRules.onDialog!({ kind: 'coverer', start, table: t, played, chose: she.chose, how: she.how }).filter((f) => f.rule === 17);
       } finally {
         t.dispose();
       }
     };
-    expect(cover(false)).toMatchObject([{ what: 'covered in rack curve, by rows', worst: { 'squares short': 4 } }]);
+    expect(cover(false)).toMatchObject([{ what: 'covered in rack bridge, by columns', worst: { 'squares short': 3 } }]);
     // A square that does nothing leaves a hole, and the ride on a table with a hole says nothing about a covered one:
     // the listed line must not read as fixed. (The dead square itself is rule 11's.)
     const [holed] = cover(true);
-    expect(holed).toMatchObject({ what: 'covered in rack curve, by rows', unasked: true });
+    expect(holed).toMatchObject({ what: 'covered in rack bridge, by columns', unasked: true });
     expect(holed.found).toContain('square 12');
   });
 
@@ -384,6 +413,73 @@ describe('the table check: the known list is exact and only gets shorter', () =>
     expect(compare([], [line(17, 'covered in rack tunnel')], () => true, [line(17, 'covered in rack tunnel')]).gone).toEqual([]);
     // And what could not be asked is never new.
     expect(isExact(compare([], [], () => true, [line(17)]))).toBe(true);
+  });
+
+  it('a listed line whose case did not come up is "not asked this run": it stays, it is shown, and the run is not failed for it', () => {
+    const known = [line(16), line(19)];
+    const quiet = compare([line(16)], known, () => true, [line(19)]);
+    expect(quiet.gone).toEqual([]);
+    expect(quiet.notAsked).toEqual([line(19)]);
+    expect(isExact(quiet)).toBe(true);
+    expect(notAskedText(quiet)).toEqual(['  NOT ASKED THIS RUN  rules rule 19, blind, free-empty: its case did not come up, so it has not passed; the line stays']);
+    // Asked and passed is gone, as before: nothing about it among what could not be asked.
+    const passed = compare([line(16)], known, () => true);
+    expect(passed.gone).toEqual([line(19)]);
+    expect(passed.notAsked).toEqual([]);
+    expect(isExact(passed)).toBe(false);
+    // Writing the list shorter leaves a line that was not asked where it is.
+    expect(shrunk(known, [line(16)], () => true, [line(19)])).toEqual(known);
+    expect(shrunk(known, [line(16)], () => true)).toEqual([line(16)]);
+  });
+
+  it('a case some children come to and others do not is counted over those who did', () => {
+    const of = () => 12;
+    const child = (seed: number, found: string): Failure => ({ part: 'dialog', rule: 19, who: 'layer', where: 'empty', seed, found });
+    // Nobody came to it: not asked.
+    const none = new Tally();
+    for (let seed = 1; seed <= 12; seed++) none.add('layers in empty', child(seed, 'not asked: it did not end there'), { sure: true, unasked: true });
+    expect(none.lines(of).failures).toEqual([]);
+    expect(none.lines(of).unasked).toHaveLength(1);
+    // Three of twelve came to it and failed: a line about those three, whoever was first.
+    const some = new Tally();
+    for (let seed = 1; seed <= 12; seed++) {
+      const asked = seed % 4 === 0;
+      some.add('layers in empty', child(seed, asked ? 'nothing marked the square' : 'not asked: it did not end there'), { sure: true, unasked: !asked });
+    }
+    expect(some.lines(of).unasked).toEqual([]);
+    expect(some.lines(of).failures).toEqual([{ ...child(4, ''), found: '3 of 12 layers in empty; child 4: nothing marked the square' }]);
+  });
+
+  it('a line that every asked child passes is gone, though some children could not be asked', () => {
+    const of = () => 12;
+    const child = (seed: number, found: string): Failure => ({ part: 'dialog', rule: 19, who: 'layer', where: 'empty', seed, found });
+    const listed = [child(4, 'nothing marked the square')];
+    // Whichever comes first, the child who was not asked or the one who was asked and passed.
+    for (const order of [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]]) {
+      const fixed = new Tally();
+      for (const seed of order) {
+        if (seed % 4 === 0) fixed.add('layers in empty', child(seed, 'the square was marked'), { sure: true, passed: true });
+        else fixed.add('layers in empty', child(seed, 'not asked: it did not end there'), { sure: true, unasked: true });
+      }
+      const { failures, unasked } = fixed.lines(of);
+      // Passing is never a line and never a figure, and the children not asked no longer keep the line.
+      expect(failures).toEqual([]);
+      expect(unasked).toEqual([]);
+      const compared = compare(failures, listed, () => true, unasked);
+      expect(compared.gone).toEqual(listed);
+      expect(compared.notAsked).toEqual([]);
+      expect(isExact(compared)).toBe(false);
+    }
+    // One child still fails it: the line stays a failure, counted over those who failed.
+    const part = new Tally();
+    for (let seed = 1; seed <= 12; seed++) {
+      if (seed === 4) part.add('layers in empty', child(seed, 'nothing marked the square'), { sure: true });
+      else if (seed % 4 === 0) part.add('layers in empty', child(seed, 'the square was marked'), { sure: true, passed: true });
+      else part.add('layers in empty', child(seed, 'not asked: it did not end there'), { sure: true, unasked: true });
+    }
+    expect(part.lines(of).unasked).toEqual([]);
+    expect(part.lines(of).failures).toEqual([{ ...child(4, ''), found: '1 of 12 layers in empty; child 4: nothing marked the square' }]);
+    expect(isExact(compare(part.lines(of).failures, listed, () => true, part.lines(of).unasked))).toBe(true);
   });
 
   it('a listed line hides nothing: a number above the listed one by more than a tenth is worse', () => {
@@ -443,6 +539,47 @@ describe('the table check: the known list is exact and only gets shorter', () =>
     const text = knownText({ about: 'about' }, [line(17), line(16, 'b'), line(16, 'a')]);
     expect(text.split('\n').filter((l) => l.startsWith('    {'))).toHaveLength(3);
     expect((JSON.parse(text) as KnownFile).failures.map((f) => [f.rule, f.what])).toEqual([[16, 'a'], [16, 'b'], [17, undefined]]);
+  });
+});
+
+describe('the table check: a finger that rests while a second taps', () => {
+  const ways: PressActs[] = ['land', 'lift'];
+
+  it('the order is known: the resting finger first on a screen that acts on landing, the tap first on one that acts on the lift', () => {
+    expect(restingOrder('land', 'rest', 'tap')).toEqual(['rest', 'tap']);
+    expect(restingOrder('lift', 'rest', 'tap')).toEqual(['tap', 'rest']);
+  });
+
+  it('a toy that acts on landing passes when it says so and fails when it says "lift", and the other way round', () => {
+    for (const acts of ways) {
+      for (const says of ways) {
+        const under = toyFingers(acts);
+        under.second('rest', 'tap');
+        // What the finger part holds it to: the same two presses made one after the other, in the order the adapter's word gives.
+        const wanted = toyFingers(acts);
+        for (const square of restingOrder(says, 'rest', 'tap')) wanted.tap(square);
+        expect(under.look() === wanted.look(), `acts on ${acts}, says ${says}`).toBe(acts === says);
+      }
+    }
+  });
+
+  it('a check that took either order would not notice a screen that slid back to acting on the lift', () => {
+    const slid = toyFingers('lift');
+    slid.second('rest', 'tap');
+    const look = (order: readonly string[]) => {
+      const t = toyFingers('lift');
+      order.forEach(t.tap);
+      return t.look();
+    };
+    // Either order: it passes, and so says nothing.
+    expect([look(['rest', 'tap']), look(['tap', 'rest'])]).toContain(slid.look());
+    // The one order of a screen that says it acts on landing: it fails, as it should.
+    expect(look(restingOrder('land', 'rest', 'tap'))).not.toBe(slid.look());
+  });
+
+  it('the train table says its squares act when the finger lands', () => {
+    // Read from the file: the finger adapter loads the browser driver, which a unit test does not.
+    expect(readFileSync(resolve(ROOT, 'tools/table/train/finger.ts'), 'utf8')).toMatch(/^\s*pressActs: 'land',$/m);
   });
 });
 

@@ -1,8 +1,13 @@
 /*
- * The train table's real dialog (src/ui/train.ts) in a bare page, for the dialog part of the table
- * check. Speech goes through the game's own line player, with a speech log round it (speechLog.ts)
- * and a voice that takes as long as each line's recorded clip; sounds and saves are counted; time is a clock that moves only when
- * told. Nothing is modelled twice: a press here is a click on the dialog's own button.
+ * The train table's real dialog (src/ui/train.ts, the screen in src/ui/train/) in a bare page, for
+ * the dialog part of the table check. Speech goes through the game's own line player, with a speech
+ * log round it (speechLog.ts) and a voice that takes as long as each line's recorded clip; sounds
+ * and saves are counted; time is a clock that moves only when told. Nothing is modelled twice: a
+ * press here is a click on the dialog's own button.
+ *
+ * The table opens on her railway. A lesson is reached as a child reaches it: the free-play line is
+ * heard out, Cards is pressed, and then the lesson's card. The check's clock and its speech log
+ * start with that last press, so a lesson is judged from the moment it opens, as before.
  */
 import { LINES } from '../../../src/content';
 import type { TrainSave } from '../../../src/core/lantern/train';
@@ -21,8 +26,10 @@ import { boardOf, joinsAlong, keptFrom, rackTags } from './table';
 /** How long the narrator takes over a line: as long as its recorded clip (clips.ts). */
 const lineMs = (line: Line): number => clipMs(line.text);
 
-/** Pieces that look the same however they are turned. */
-const SAME_ALL_ROUND = new Set(['cottage']);
+/** The card that opens each lesson. */
+const LESSON_CARD: Record<string, string> = { 'lesson-1': 'lesson-1', 'lesson-2': 'lesson-2' };
+/** What the bar's buttons are for, in the core's words (tools/table/core/types.ts Thing.tags). */
+const BAR_TAGS: Record<string, readonly string[]> = { go: ['go'], new: ['sweep'], undo: ['undo'] };
 
 type Stubbed = { animate?: unknown };
 
@@ -41,7 +48,7 @@ export function openDialog(start: string, { calm }: { calm: boolean }): TrainDia
   lend(proto, 'showModal', function (this: HTMLDialogElement) { this.open = true; });
   lend(proto, 'close', function (this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); });
   lend(window, 'matchMedia', () => ({ matches: false }));
-  // The page cannot draw: without this every square's picture is an error in the page's log, forty to a press.
+  // The page cannot draw: without this every picture is an error in the page's log, many to a press.
   lend(HTMLCanvasElement.prototype, 'getContext', () => null, true);
   let moves = 0;
   lend(HTMLElement.prototype as Stubbed, 'animate', () => (moves++, { cancel() {} }));
@@ -50,7 +57,7 @@ export function openDialog(start: string, { calm }: { calm: boolean }): TrainDia
   Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
 
   const clock = fakeClock();
-  const t0 = clock.now();
+  let t0 = clock.now();
   const errors: string[] = [];
   const onError = (e: ErrorEvent) => errors.push(String(e.error?.message ?? e.message));
   window.addEventListener('error', onError);
@@ -72,16 +79,30 @@ export function openDialog(start: string, { calm }: { calm: boolean }): TrainDia
   const dismiss = openTrainTable(svc, () => {});
   const dialog = document.querySelector<HTMLDialogElement>('dialog.train')!;
   const track = dialog.querySelector<HTMLElement>('.track')!;
-  const engine = dialog.querySelector<HTMLElement>('.engine')!;
   const isOpen = () => dialog.isConnected && dialog.open;
-  // The bar and the rack are built once; the squares are built again when the table changes size.
-  const barButtons = [...dialog.querySelectorAll<HTMLButtonElement>('header button')];
-  const rackButtons = [...dialog.querySelectorAll<HTMLButtonElement>('.train-rack button')];
-  const bar = () => barButtons;
-  const rack = () => rackButtons;
+  // The bar is built once. The rack and the squares are built again when the table changes (her railway, a lesson).
+  const barButtons = [...dialog.querySelectorAll<HTMLButtonElement>('.train-bar button')];
+  const cardButtons = [...dialog.querySelectorAll<HTMLButtonElement>('.train-cards .card')];
+  const tray = dialog.querySelector<HTMLElement>('.train-cards')!;
+  const rack = () => [...dialog.querySelectorAll<HTMLButtonElement>('.train-rack button')];
   let squareButtons: HTMLButtonElement[] = [];
   const cells = () => (squareButtons[0]?.isConnected ? squareButtons : (squareButtons = [...dialog.querySelectorAll<HTMLButtonElement>('button.cell')]));
   const cols = () => Number(track.style.getPropertyValue('--cols')) || 1;
+  const at = (el: Element, name: string) => el.getAttribute(name) ?? '';
+  const off = (el: HTMLButtonElement) => el.disabled || at(el, 'aria-disabled') === 'true';
+
+  if (LESSON_CARD[start]) {
+    // The free-play line is heard out, as a child who waits hears it; then Cards, then the lesson's card.
+    for (let ms = 0; ms < 20_000 && lines.speaking; ms += 250) clock.advance(250);
+    barButtons.find((b) => at(b, 'data-bar') === 'cards')?.click();
+    clock.advance(0);
+    // The lesson is judged from here: what was said and sounded on the way in is not part of it.
+    t0 = clock.now();
+    said.length = 0;
+    tones = moves = 0;
+    cardButtons.find((b) => at(b, 'data-card') === LESSON_CARD[start])?.click();
+    clock.advance(0);
+  }
 
   /**
    * The screen read once: the things on it, its state, and everything a child could see change as
@@ -92,7 +113,6 @@ export function openDialog(start: string, { calm }: { calm: boolean }): TrainDia
   let pressed = 0;
   let seen: Seen | undefined;
   let last: TrainState | undefined;
-  const at = (el: Element, name: string) => el.getAttribute(name) ?? '';
   const see = (): Seen => {
     const stamp = pressed + ' ' + clock.ran() + ' ' + isOpen();
     if (seen?.stamp === stamp) return seen;
@@ -102,40 +122,46 @@ export function openDialog(start: string, { calm }: { calm: boolean }): TrainDia
     }
     const things: Thing[] = [];
     const looks: string[] = [];
-    bar().forEach((el, i) => {
-      if (el.hidden) return void looks.push('-');
-      const name = nameOf(el);
-      const tags = name === 'Go' ? ['go'] : name === 'Clear' ? ['sweep'] : name === 'Undo' ? ['undo'] : [];
-      things.push({ id: 'bar ' + (i + 1), role: name === 'Back' ? 'leave' : 'control', tags, name, picture: at(el, 'data-pic'), off: el.disabled });
-      looks.push(name + '~' + at(el, 'data-pic') + '~' + el.className);
-    });
-    for (const el of rack()) {
+    // While the card tray is open it lies over the table and the rack: only the bar and the cards can be pressed.
+    const trayOpen = !tray.hidden;
+    for (const el of barButtons) {
       if (el.hidden) {
         looks.push('-');
         continue;
       }
-      const name = nameOf(el);
-      things.push({ id: 'rack ' + name, role: 'tool', tags: rackTags(name), name, picture: at(el, 'data-pic'), off: el.disabled, asked: el.classList.contains('hint') });
+      const [id, name] = [at(el, 'data-bar'), nameOf(el)];
+      things.push({ id: 'bar ' + id, role: id === 'back' ? 'leave' : 'control', tags: BAR_TAGS[id] ?? [], name, picture: at(el, 'data-pic'), off: off(el) });
+      looks.push(id + '~' + el.className + '~' + off(el) + '~' + [...el.querySelectorAll<HTMLElement>('.dot')].map((d) => d.hidden).join());
+    }
+    for (const el of trayOpen ? cardButtons : []) {
+      things.push({ id: 'card ' + at(el, 'data-card'), role: 'control', tags: [], name: nameOf(el), picture: at(el, 'data-pic'), off: off(el) });
+      looks.push(at(el, 'data-card') + '~' + at(el, 'aria-current') + '~' + el.className + '~' + off(el));
+    }
+    for (const el of rack()) {
+      // A rack item goes by its picture: Track in free play and Straight in a lesson are one picture, and one thing.
+      const [id, name] = [at(el, 'data-pic'), nameOf(el)];
+      if (!trayOpen) things.push({ id: 'rack ' + id, role: 'tool', tags: rackTags(at(el, 'data-item')), name, picture: id, off: off(el), asked: el.classList.contains('asked') });
       looks.push(name + '~' + at(el, 'aria-pressed') + '~' + el.className);
     }
     const n = cols();
     const squares = cells().map((el, i): Square => {
-      const [kind, rot, to, mark] = [at(el, 'data-kind'), at(el, 'data-rot'), el.getAttribute('data-to'), at(el, 'data-mark')];
+      const [kind, rot, to] = [at(el, 'data-kind'), at(el, 'data-rot'), el.getAttribute('data-to')];
       const name = nameOf(el);
-      things.push({ id: 'square ' + i, role: 'square', tags: [], name, off: el.disabled, asked: el.classList.contains('hint'), at: i, col: i % n, row: Math.floor(i / n) });
-      looks.push(name + '~' + (SAME_ALL_ROUND.has(kind) ? '' : rot) + '~' + (to ?? '') + '~' + el.className);
-      return { kind, rot: Number(rot || 0), to: to === null ? undefined : Number(to), marks: mark ? mark.split(' ') : [] };
+      if (!trayOpen) things.push({ id: 'square ' + i, role: 'square', tags: [], name, off: off(el), asked: el.classList.contains('asked'), at: i, col: i % n, row: Math.floor(i / n) });
+      looks.push(name + '~' + el.className);
+      return { kind, rot: Number(rot || 0), to: to === null ? undefined : Number(to), marks: [] };
     });
-    looks.push(engine.hidden ? 'no train' : engine.style.left + '~' + engine.style.top + '~' + engine.textContent);
     const d = (name: string) => dialog.getAttribute('data-' + name);
+    looks.push([d('mode'), d('level'), d('step'), d('tool'), d('riders'), d('train'), d('train-at'), d('ride-path'), d('tray')].join('~'));
     const path = d('ride-path');
     const trainAt = d('train-at');
     const running = (d('train') as TrainState['train']) ?? 'hidden';
+    const tool = rack().find((el) => at(el, 'data-item') === d('tool'));
     last = {
       open: true,
       mode: modeWords(d('mode') === 'free'),
       guided: d('mode') !== 'free',
-      tool: d('tool') ? 'rack ' + d('tool') : '',
+      tool: tool ? 'rack ' + at(tool, 'data-pic') : '',
       busy: !!d('busy'),
       moving: running === 'running',
       squares,
@@ -148,8 +174,9 @@ export function openDialog(start: string, { calm }: { calm: boolean }): TrainDia
   const element = (id: string): HTMLElement | undefined => {
     const [role, name] = [id.slice(0, id.indexOf(' ')), id.slice(id.indexOf(' ') + 1)];
     if (role === 'square') return cells()[Number(name)];
-    if (role === 'bar') return bar()[Number(name) - 1];
-    return rack().find((el) => !el.hidden && nameOf(el) === name);
+    if (role === 'bar') return barButtons.find((el) => !el.hidden && at(el, 'data-bar') === name);
+    if (role === 'card') return cardButtons.find((el) => at(el, 'data-card') === name);
+    return rack().find((el) => at(el, 'data-pic') === name);
   };
 
   return {
