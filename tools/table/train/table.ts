@@ -8,8 +8,8 @@ import type { Square } from '../core/types';
 /** What each rack item is for, in the core's words (tools/table/core/types.ts Thing.tags). */
 export function rackTags(tool: string): string[] {
   if (tool === 'rubber') return ['eraser'];
-  if (tool === 'straight') return ['line', 'track'];
-  return isTrack(tool as Piece) ? ['track'] : [];
+  if (tool === 'straight') return ['line', 'path'];
+  return isTrack(tool as Piece) ? ['path'] : [];
 }
 
 export const squareOf = (tile: Tile | null | undefined): Square => ({ kind: tile?.kind ?? '', rot: tile?.rot ?? 0, to: tile?.kind === 'switch' ? tile.to ?? 0 : undefined, marks: [] });

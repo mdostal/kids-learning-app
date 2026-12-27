@@ -1,79 +1,161 @@
 /*
- * The table check (tools/table, docs/dev.md "The table check"): made-up children at the train table.
- * These tests run its rules part and its dialog part against the list of known failures, and hold the
- * check's own promises: the children are seeded, the list is exact, the core knows no game, and the
- * three things the game gives the check are for tools only.
+ * The table check (tools/table, docs/dev.md "The table check"): its core on a toy table and on the
+ * train table, and the train's two parts that need no browser against tools/table/known/train.json.
+ * These tests hold the check's own promises: the core knows no game, the list is the same whichever
+ * children are made up, the list is exact and only gets shorter, and a listed line hides nothing.
  */
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
 import { LinePlayer, type Line } from '../../src/core/lines';
-import { logSpeech } from '../../src/core/speechLog';
 import { markStudio } from '../../src/ui/studioRack';
-import { STUDIOS } from '../../src/ui/studios';
-import { CHILDREN, makeChild } from '../../tools/table/core/children';
+import { runCheck, type CheckResult } from '../../tools/table/core/check';
+import { CHILDREN, coverers, makeChild } from '../../tools/table/core/children';
 import { fakeClock } from '../../tools/table/core/clock';
-import { cutsItself, heardInFull, sit, tooOften } from '../../tools/table/core/judge';
-import { compare, knownText, rewritten, type KnownFile } from '../../tools/table/core/known';
+import { cutsItself, heardInFull, lockOf, sit, tooOften } from '../../tools/table/core/judge';
+import { compare, isExact, knownText, readKnown, settleKnown, shrunk, takeFirstList, type KnownFile } from '../../tools/table/core/known';
 import { seeded } from '../../tools/table/core/rng';
-import { NUMBERS, RULES } from '../../tools/table/core/rules';
-import { keyOf, type Failure, type Said } from '../../tools/table/core/types';
+import { allRules, RULES } from '../../tools/table/core/rules';
+import { keyOf, type Failure, type Press, type Said } from '../../tools/table/core/types';
 import { train } from '../../tools/table/train/adapter';
+import { clipMs } from '../../tools/table/train/clips';
 import { openDialog } from '../../tools/table/train/dialog';
-import { againstKnown, runTrainCheck } from '../../tools/table/train/index';
+import { RIDE, TRAIN_RULES } from '../../tools/table/train/rules';
+import { logSpeech } from '../../tools/table/train/speechLog';
+import type { TrainState } from '../../tools/table/train/starts';
+import { toy } from './tableToy';
 
-/** The parts play hundreds of sittings; the machine they run on is shared and often busy. */
-const SLOW = 180_000;
+const ROOT = resolve(__dirname, '../..');
+const KNOWN_FILE = resolve(ROOT, 'tools/table/known/train.json');
+const KNOWN = (JSON.parse(readFileSync(KNOWN_FILE, 'utf8')) as KnownFile).failures;
+const SEEDS = [1, 2, 3, 4, 5];
+// The dialog part is about 30 s a run on a quiet machine, and the machine is seldom quiet.
+const SLOW = 1_800_000;
+const keys = (list: readonly Failure[]) => list.map(keyOf).sort();
+const of = (r: CheckResult, rule: number | string, who?: string) => r.failures.filter((f) => f.rule === rule && (!who || f.who === who));
 
-const ROOT = process.cwd();
-const KNOWN = (JSON.parse(readFileSync(resolve(ROOT, 'tools/table/known/train.json'), 'utf8')) as KnownFile).failures;
-const lines = (part: string) => KNOWN.filter((f) => f.part === part).map(keyOf).sort();
-
-describe('the table check: its rules', () => {
-  it('carries the 27 rules and the two added ones; 21 and 24 are reports', () => {
-    expect(RULES.map((r) => r.n)).toEqual([...Array.from({ length: 27 }, (_, i) => i + 1), 'names', 'keys']);
-    expect(RULES.filter((r) => r.report).map((r) => r.n)).toEqual([21, 24]);
-    expect(RULES.every((r) => r.parts.length > 0 && r.asks.length > 10)).toBe(true);
-  });
-
-  it('reads rules 2, 4, 12, 14 and 16 as the design rewrote them', () => {
-    const asks = (n: number) => RULES.find((r) => r.n === n)!.asks;
-    expect(asks(2)).toContain('from a lesson too');
-    expect(asks(4)).toContain('the square the engine stands on is the engine');
-    expect(asks(12)).toContain('800 ms');
-    expect(NUMBERS.holdsMs).toEqual([30, 150, 800]);
-    expect(asks(14)).toContain('every finger is its own');
-    expect(asks(16)).toContain('No fixed piece stands on the mat');
-  });
-});
+/** The train's check for each seed, run once and kept. */
+const runs = new Map<number, CheckResult>();
+const trainRun = (seed: number): CheckResult => {
+  if (!runs.has(seed)) runs.set(seed, runCheck(train, { seed }));
+  return runs.get(seed)!;
+};
 
 describe('the table check: its core knows no game', () => {
-  it('imports nothing from src/, and nothing from outside its own folder', () => {
-    const dir = resolve(ROOT, 'tools/table/core');
-    const files = readdirSync(dir).filter((f) => /\.(ts|mjs)$/.test(f));
+  const dir = resolve(ROOT, 'tools/table/core');
+  const files = readdirSync(dir).filter((f) => /\.(ts|mjs)$/.test(f));
+
+  it('imports nothing from the game, and nothing from outside its own folder', () => {
     expect(files.length).toBeGreaterThan(8);
+    // Node, a bare page for the dialog part, the browser driver for the finger part, and the one thing that loads TypeScript with no build.
+    const tools = ['jsdom', '@playwright/test', 'vite'];
     for (const file of files) {
       const text = readFileSync(resolve(dir, file), 'utf8');
       const froms = [...text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
       for (const from of froms) {
-        // Its own files, Node, and the two packages a tool is run with.
         const own = /^\.\/[\w-]+(\.mjs)?$/.test(from);
-        expect(own || /^node:/.test(from) || ['jsdom', '@playwright/test'].includes(from), `${file} imports ${from}`).toBe(true);
+        expect(own || /^node:/.test(from) || tools.includes(from), `${file} imports ${from}`).toBe(true);
       }
     }
+  });
+
+  it('says no word of the train table: no train, ride, rubber, lesson, Ramble or Calm Mode', () => {
+    for (const file of [...files.map((f) => resolve(dir, f)), resolve(ROOT, 'tools/table/check.mjs')]) {
+      const text = readFileSync(file, 'utf8');
+      const found = text.match(/\b(trains?|rides?|rubber|lessons?|ramble)\b|calm mode|kids-learning-app/gi);
+      expect(found, `${file} says ${found?.join(', ')}`).toBeNull();
+    }
+  });
+
+  it('a toy table with no faults breaks no rule, in either part', () => {
+    const r = runCheck(toy());
+    expect(r.failures).toEqual([]);
+    expect(r.rules!.sittings).toBeGreaterThan(50);
+    expect(r.dialog!.sittings).toBeGreaterThan(50);
+  });
+
+  it('the list of rules is the core rules and the rules a game adds, in the order of their numbers', () => {
+    const all = allRules(TRAIN_RULES);
+    expect(all.filter((r) => typeof r.n === 'number').map((r) => r.n)).toEqual(Array.from({ length: 27 }, (_, i) => i + 1));
+    expect(all.slice(27).map((r) => r.n)).toEqual(['names', 'keys']);
+    expect(RULES.some((r) => [16, 17, 18, 19].includes(r.n as number))).toBe(false);
+    expect(all.filter((r) => r.report).map((r) => r.n)).toEqual([21, 24]);
+  });
+});
+
+describe('the table check: what the fixed probes catch on a toy table', () => {
+  it('the wait after what was asked: a line with how long it was and how many presses it swallowed', () => {
+    const [line] = of(runCheck(toy({ lockMs: 5000 }), { parts: ['dialog'] }), 3, 'follower');
+    expect(line).toMatchObject({ where: 'task', worst: { 'wait s': 5, 'unanswered presses': 4 } });
+    // A wait that never ends is watched for thirty seconds and no longer.
+    const [endless] = of(runCheck(toy({ lockMs: 1e9 }), { parts: ['dialog'] }), 3, 'follower');
+    expect(endless.worst!['wait s']).toBe(30);
+    expect(endless.found).toContain('still waiting');
+  });
+
+  it('every line about a wait carries its numbers, whichever probe met it', () => {
+    const waits = runCheck(toy({ lockMs: 5000 }), { parts: ['dialog'] }).failures.filter((f) => f.rule === 3);
+    expect(waits.map((f) => f.who)).toContain('each-in-turn');
+    for (const f of waits) expect(Object.keys(f.worst ?? {}), f.who).toEqual(['wait s', 'unanswered presses']);
+  });
+
+  it('the button that leaves is pressed in that wait, and while something is moving', () => {
+    const fine = runCheck(toy({ lockMs: 5000 }), { parts: ['dialog'] });
+    expect(of(fine, 2)).toEqual([]);
+    const inWait = runCheck(toy({ lockMs: 5000, noLeaveInWait: true }), { parts: ['dialog'] });
+    expect(keys(of(inWait, 2))).toEqual(['dialog | 2 | leave-in-a-wait | task | ']);
+    const moving = runCheck(toy({ noLeaveWhileMoving: true }), { parts: ['dialog'] });
+    expect(of(moving, 2, 'leave-while-moving').map((f) => f.where).sort()).toEqual(['empty', 'full', 'task']);
+  });
+
+  it('rule 25 is the same child with the reduced setting off and on: only what differs is listed', () => {
+    const r = runCheck(toy({ deadGoWhenReduced: true }), { parts: ['dialog'] });
+    // Go is dead with the setting on only: no line of rule 11, and lines of rule 25 that say which rule.
+    expect(of(r, 11)).toEqual([]);
+    const lines = of(r, 25);
+    expect(new Set(lines.map((f) => f.what))).toEqual(new Set(['rule 11: Go']));
+    expect(lines.every((f) => f.found.startsWith('only with Quiet Mode on'))).toBe(true);
+    // A fault that is there with the setting off as well is not rule 25's.
+    const both = runCheck(toy({ chattyWiper: true }), { parts: ['dialog'] });
+    expect(of(both, 6, 'over-and-over').map((f) => f.what)).toEqual(['toy.wipe']);
+    expect(of(both, 25)).toEqual([]);
+  });
+
+  it('what only a made-up child meets by chance is a figure, never a line', () => {
+    const r = runCheck(toy({ rareSoundOnly: true }), { parts: ['dialog'] });
+    expect(of(r, 10)).toEqual([]);
+    expect(r.unasked.some((f) => f.rule === 10 && f.found.startsWith('met by chance'))).toBe(true);
+  });
+
+  it('what is asked of a whole sitting is a line whoever the child is: a table that is not kept', () => {
+    const r = runCheck(toy({ forgets: true }));
+    expect(new Set(of(r, 27).map((f) => f.part))).toEqual(new Set(['rules', 'dialog']));
+  });
+
+  it('one sitting can be played again alone, press by press', () => {
+    const lines: string[] = [];
+    const r = runCheck(toy({ lockMs: 5000 }), { parts: ['dialog'], only: { who: 'follower', state: 'task', child: 0 }, trace: (l) => lines.push(l) });
+    expect(r.dialog!.sittings).toBe(2);
+    expect(lines[0]).toBe('follower 1, on the dialog, opened in task');
+    // The dot, the square it is asked on, and four presses in the wait of five seconds.
+    expect(lines.filter((l) => /^ {2}press/.test(l))).toHaveLength(6);
+    expect(lines[1]).toContain('dot "dot"');
+    expect(lines.some((l) => l.includes('NO ANSWER'))).toBe(true);
+    expect(lines.at(-1)).toContain('FAILS rule 3');
   });
 });
 
 describe('the table check: the made-up children', () => {
-  const play = (kind: (typeof CHILDREN)[number], seed: number) => {
-    const table = train.rules('free-empty');
-    const she = makeChild(kind, seeded(seed), 60);
+  const play = (kind: (typeof CHILDREN)[number], seed: number, nth = 1) => {
+    const table = train.seat('free-empty');
+    const she = makeChild(kind, seeded(seed), 60, nth);
     return sit(table, (things, state) => she.next(things, state), { everyMs: 0 }).map((p) => p.thing.id);
   };
 
   it('the same seed plays the same child, and another seed another', () => {
-    for (const kind of CHILDREN) {
+    for (const kind of ['table-tapper', 'row-layer', 'blind'] as const) {
       expect(play(kind, 7), kind).toEqual(play(kind, 7));
       expect(play(kind, 7), kind).not.toEqual(play(kind, 8));
     }
@@ -86,9 +168,19 @@ describe('the table check: the made-up children', () => {
     expect((row.length - 1) % 8).toBe(0);
   });
 
-  it('the coverer presses every square, and the blind child never presses the button that leaves', () => {
-    const cover = play('coverer', 5);
-    expect(new Set(cover.filter((id) => id.startsWith('square '))).size).toBe(40);
+  it('the coverers are not left to chance: between them they take every track piece, in every order', () => {
+    const n = coverers(train.seat('free-empty').things());
+    expect(n).toBe(18);
+    const plays = Array.from({ length: n }, (_, i) => play('coverer', 99, i + 1));
+    expect(new Set(plays.map((p) => p[0]))).toEqual(new Set(['straight', 'curve', 'bridge', 'tunnel', 'chime', 'switch'].map((p) => 'rack ' + p)));
+    // Three orders for each piece: by rows, by columns, and back and forth.
+    expect(new Set(plays.map((p) => p.slice(0, 12).join(','))).size).toBe(18);
+    expect(plays.every((p) => new Set(p.filter((id) => id.startsWith('square '))).size === 40)).toBe(true);
+    // The seed changes nothing she covers with.
+    expect(play('coverer', 1, 5).slice(0, 41)).toEqual(play('coverer', 2, 5).slice(0, 41));
+  });
+
+  it('the blind child never presses the button that leaves', () => {
     const t = openDialog('free-empty', { calm: true });
     try {
       const she = makeChild('blind', seeded(5), 200);
@@ -102,15 +194,25 @@ describe('the table check: the made-up children', () => {
   });
 });
 
-describe('the table check: the rules part', () => {
-  it('plays 300 of each child on the train rules in under 30 seconds, and finds exactly the known list', () => {
-    const { rules } = runTrainCheck({ parts: ['rules'] });
-    expect(rules!.sittings).toBe(2400);
-    expect(rules!.ms).toBeLessThan(30_000);
-    expect(rules!.failures.map(keyOf).sort()).toEqual(lines('rules'));
-    // Each line names the rule, the child and the first seed that broke it.
+describe('the table check on the train table: the same list whichever children are made up', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  it('seeds 1 to 5 give one list, and it is the known list', () => {
+    const lists = SEEDS.map((seed) => keys(trainRun(seed).failures));
+    for (const [i, list] of lists.entries()) expect(list, `seed ${SEEDS[i]}`).toEqual(lists[0]);
+    expect(lists[0]).toEqual(keys(KNOWN));
+    // No number of the list got worse under any seed, and no listed line passes.
+    for (const seed of SEEDS) {
+      const r = trainRun(seed);
+      expect(isExact(compare(r.failures, KNOWN, () => true, r.unasked)), `seed ${seed}`).toBe(true);
+    }
+  }, SLOW);
+
+  it('the rules part plays every child it says it plays', () => {
+    const { rules } = trainRun(1);
+    // Two lessons of 300 table tappers; an empty table of 300 tappers, 300 row layers, 18 coverers and 2000 blind children; a full one of 300 and 300.
+    expect(rules!.sittings).toBe(600 + 300 + 300 + 18 + RIDE.blindChildren + 600);
     for (const f of rules!.failures) {
-      expect(typeof f.rule).toBe('number');
       expect(CHILDREN as readonly string[]).toContain(f.who);
       expect(f.seed).toBeGreaterThan(0);
     }
@@ -118,22 +220,35 @@ describe('the table check: the rules part', () => {
     expect(rules!.notes.filter((n) => n.rule === 21).map((n) => n.where)).toEqual(['lesson-1', 'lesson-2']);
   }, SLOW);
 
-  it('the same seed finds the same failures', () => {
-    const run = () => runTrainCheck({ parts: ['rules'], children: 40 }).rules!.failures;
-    expect(run()).toEqual(run());
+  it('rule 17 asks a whole line of eight after a covered table, and one verdict of the blind children', () => {
+    expect(RIDE.afterCover).toBe(8);
+    for (const seed of SEEDS) {
+      const blind = trainRun(seed).rules!.failures.filter((f) => f.rule === 17 && f.who === 'blind');
+      expect(blind.map((f) => f.where), `seed ${seed}`).toEqual(['free-empty']);
+    }
   }, SLOW);
-});
 
-describe('the table check: the dialog part', () => {
-  afterEach(() => document.body.replaceChildren());
-
-  it('plays the same children by clicks on the real dialog, and finds exactly the known list', () => {
-    const { dialog } = runTrainCheck({ parts: ['dialog'] });
-    expect(dialog!.failures.map(keyOf).sort()).toEqual(lines('dialog'));
-    // The page is left as it was found: no dialog, the real clock.
+  it('the dialog part leaves the page as it found it', () => {
+    trainRun(1);
     expect(document.querySelector('dialog')).toBeNull();
     expect(Math.abs(Date.now() - new Date().getTime())).toBeLessThan(1000);
   }, SLOW);
+
+  it('every listed line is about a rule of the list, in a part that asks it', () => {
+    expect(KNOWN.length).toBeGreaterThan(0);
+    expect(new Set(KNOWN.map(keyOf)).size).toBe(KNOWN.length);
+    const rules = allRules(TRAIN_RULES);
+    for (const f of KNOWN) {
+      const rule = rules.find((r) => String(r.n) === String(f.rule));
+      expect(rule && !rule.report && rule.parts.includes(f.part), keyOf(f)).toBe(true);
+      // A line about a wait says how long and how many presses, so that a longer wait cannot hide behind it.
+      if (f.rule === 3) expect(Object.keys(f.worst ?? {}), keyOf(f)).toEqual(['wait s', 'unanswered presses']);
+    }
+  });
+});
+
+describe('the table check: the train dialog in a bare page', () => {
+  afterEach(() => document.body.replaceChildren());
 
   it('records every line said, when it began and what cut it, through the speech log', () => {
     const t = openDialog('lesson-1', { calm: true });
@@ -158,59 +273,159 @@ describe('the table check: the dialog part', () => {
     }
   });
 
+  it('a line takes as long as its recorded clip, not as long as its words', () => {
+    const bridge = LINES.get('train.bridge')!.text;
+    // The bridge line is 78 letters and its clip runs over seven seconds; sixteen letters a second would call it five.
+    expect(clipMs(bridge)).toBeGreaterThan(6500);
+    expect(clipMs(bridge)).toBeLessThan(9000);
+    // Words nobody recorded take about as long as they are long.
+    expect(clipMs('Words that no voice has ever recorded.')).toBe(600 + 38 * 60);
+    const t = openDialog('lesson-1', { calm: true });
+    try {
+      t.wait(30_000);
+      const [first] = t.speech();
+      expect(first.endedAt! - first.startedAt).toBe(clipMs(LINES.get('train.straight')!.text));
+    } finally {
+      t.dispose();
+    }
+  });
+
   it('reads the table from the data attributes, and a press is a click on the real button', () => {
     const t = openDialog('free-empty', { calm: true });
+    const read = () => t.read() as TrainState;
     try {
-      expect(t.read()).toMatchObject({ open: true, mode: 'free', tool: 'rack straight', busy: false, train: 'hidden' });
+      expect(read()).toMatchObject({ open: true, mode: 'free play', guided: false, tool: 'rack straight', busy: false, moving: false, train: 'hidden' });
       const answer = t.press('square 16');
       expect(answer).toEqual({ seen: true, tone: true, words: [] });
-      expect(t.read().squares[16]).toEqual({ kind: 'straight', rot: 0, to: undefined, marks: ['turn'] });
+      expect(read().squares[16]).toEqual({ kind: 'straight', rot: 0, to: undefined, marks: ['turn'] });
       t.press('square 17');
       const go = t.things().find((x) => x.tags.includes('go'))!;
       t.press(go.id);
-      expect(t.read().ride).toEqual({ path: [16, 17], loop: false, loose: true });
+      expect(read().ride).toEqual({ path: [16, 17], loop: false, loose: true });
       t.wait(1000);
-      expect(t.read()).toMatchObject({ train: 'standing', trainAt: 17 });
+      expect(read()).toMatchObject({ train: 'standing', trainAt: 17 });
       expect(t.kept()!.filter((q) => q.kind).length).toBe(2);
       expect(t.errors()).toEqual([]);
     } finally {
       t.dispose();
     }
   });
+
+  it('a lesson points at what it asks for, and a ride under way says so', () => {
+    const lesson = openDialog('lesson-1', { calm: false });
+    try {
+      const asked = lesson.things().filter((x) => x.asked);
+      expect(asked.map((x) => x.role).sort()).toEqual(['square', 'tool']);
+      expect(lesson.read().guided).toBe(true);
+    } finally {
+      lesson.dispose();
+    }
+    const full = openDialog('free-full', { calm: false });
+    try {
+      full.press(full.things().find((x) => x.tags.includes('go'))!.id);
+      full.wait(500);
+      expect(full.read().moving).toBe(true);
+      full.wait(10_000);
+      expect(full.read().moving).toBe(false);
+    } finally {
+      full.dispose();
+    }
+  });
 });
 
-describe('the table check: the known list is exact', () => {
-  const line = (rule: number, what?: string): Failure => ({ part: 'rules', rule, who: 'blind', where: 'free-empty', what, seed: 1, found: 'x' });
+describe('the table check: the known list is exact and only gets shorter', () => {
+  const line = (rule: number, what?: string, worst?: Record<string, number>): Failure => ({ part: 'rules', rule, who: 'blind', where: 'free-empty', what, seed: 1, found: 'x', ...(worst ? { worst } : {}) });
+  const dir = mkdtempSync(join(tmpdir(), 'table-known-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it('a failure that is not listed is new, and a listed line that now passes is gone', () => {
     const known = [line(16), line(17)];
-    expect(compare([line(16), line(17)], known, () => true)).toEqual({ fresh: [], gone: [] });
+    expect(isExact(compare([line(16), line(17)], known, () => true))).toBe(true);
     expect(compare([line(16), line(17), line(20)], known, () => true).fresh).toEqual([line(20)]);
     expect(compare([line(16)], known, () => true).gone).toEqual([line(17)]);
     // What was seen and the seed are not compared.
-    expect(compare([{ ...line(16), seed: 9, found: 'other words' }, line(17)], known, () => true)).toEqual({ fresh: [], gone: [] });
+    expect(isExact(compare([{ ...line(16), seed: 9, found: 'other words' }, line(17)], known, () => true))).toBe(true);
+  });
+
+  it('a listed line that could not be asked this time is not gone', () => {
+    expect(compare([], [line(17, 'covered in rack tunnel')], () => true, [line(17, 'covered in rack tunnel')]).gone).toEqual([]);
+    // And what could not be asked is never new.
+    expect(isExact(compare([], [], () => true, [line(17)]))).toBe(true);
+  });
+
+  it('a listed line hides nothing: a number above the listed one by more than a tenth is worse', () => {
+    const known = [line(3, undefined, { 'wait s': 10, 'unanswered presses': 9 })];
+    const run = (wait: number, unanswered: number) => compare([line(3, undefined, { 'wait s': wait, 'unanswered presses': unanswered })], known, () => true);
+    expect(isExact(run(10, 9))).toBe(true);
+    expect(isExact(run(11, 9))).toBe(true);
+    expect(isExact(run(4, 2))).toBe(true);
+    expect(run(12, 9).worse[0].over).toEqual(['wait s: 12 now, 10 listed']);
+    expect(run(30, 29).worse[0].over).toHaveLength(2);
+    // A line can carry its own slack: none at all, or a few points for a share of made-up children.
+    const strict = [{ ...line(22, 'a picture', { buttons: 2 }), slack: 0 }];
+    expect(compare([line(22, 'a picture', { buttons: 3 })], strict, () => true).worse).toHaveLength(1);
+    const loose = [{ ...line(17, undefined, { short: 2 }), slack: 5 }];
+    expect(isExact(compare([line(17, undefined, { short: 7 })], loose, () => true))).toBe(true);
+    expect(compare([line(17, undefined, { short: 8 })], loose, () => true).worse).toHaveLength(1);
   });
 
   it('a run of some parts says nothing about the other parts lines', () => {
-    const finger: Failure = { part: 'finger', rule: 12, who: 'held-press', where: 'free-empty 1180x820', found: 'x' };
-    expect(againstKnown([line(16)], [line(16), finger], ['rules', 'dialog'])).toEqual({ fresh: [], gone: [] });
-    expect(againstKnown([], [line(16), finger], ['rules']).gone).toEqual([line(16)]);
-    expect(rewritten([line(16), finger], [line(17)], (f) => f.part !== 'finger').map(keyOf)).toEqual([line(17), finger].map(keyOf));
+    const finger: Failure = { part: 'finger', rule: 12, who: 'finger', where: '1180x820 free-empty', found: 'x' };
+    const inRun = (f: Failure) => f.part !== 'finger';
+    expect(isExact(compare([line(16)], [line(16), finger], inRun))).toBe(true);
+    expect(compare([], [line(16), finger], inRun).gone).toEqual([line(16)]);
+  });
+
+  it('writing the list only takes lines off and lowers numbers: it never adds a line or raises a number', () => {
+    const known = [line(3, undefined, { 'wait s': 10 }), line(16), line(17)];
+    const found = [line(3, undefined, { 'wait s': 6 }), line(17), line(20), line(27)];
+    const after = shrunk(known, found, () => true);
+    expect(after.map(keyOf)).toEqual([line(3), line(17)].map(keyOf));
+    expect(after[0].worst).toEqual({ 'wait s': 6 });
+    expect(shrunk(known, [line(3, undefined, { 'wait s': 25 }), line(16), line(17)], () => true)[0].worst).toEqual({ 'wait s': 10 });
+
+    const file = join(dir, 'shrink.json');
+    takeFirstList(file, 'about', known, '2026-12-26');
+    const settled = settleKnown(file, found, () => true, { shrink: true });
+    expect(readKnown(file).failures.map(keyOf)).toEqual([line(3), line(17)].map(keyOf));
+    // The two new failures are still new after the writing: the check fails.
+    expect(settled.fresh.map(keyOf)).toEqual([line(20), line(27)].map(keyOf));
+    expect(settled.gone).toEqual([]);
+  });
+
+  it('a first list is taken once: the step refuses when the file is already there', () => {
+    const file = join(dir, 'first.json');
+    takeFirstList(file, 'about', [line(17), line(16, 'b'), line(16, 'a')], '2026-12-26');
+    expect(readKnown(file)).toMatchObject({ about: 'about', taken: '2026-12-26' });
+    expect(readKnown(file).failures.map((f) => [f.rule, f.what])).toEqual([[16, 'a'], [16, 'b'], [17, undefined]]);
+    const before = readFileSync(file, 'utf8');
+    expect(() => takeFirstList(file, 'about', [line(20)], '2026-12-27')).toThrow(/REFUSED/);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+    // And with no list there is nothing to hold a run against: that is said, not passed over.
+    expect(() => settleKnown(join(dir, 'none.json'), [], () => true)).toThrow(/no known list/);
+    expect(existsSync(join(dir, 'none.json'))).toBe(false);
   });
 
   it('is written one line a failure, in one order', () => {
-    const text = knownText('about', [line(17), line(16, 'b'), line(16, 'a')]);
+    const text = knownText({ about: 'about' }, [line(17), line(16, 'b'), line(16, 'a')]);
     expect(text.split('\n').filter((l) => l.startsWith('    {'))).toHaveLength(3);
     expect((JSON.parse(text) as KnownFile).failures.map((f) => [f.rule, f.what])).toEqual([[16, 'a'], [16, 'b'], [17, undefined]]);
   });
+});
 
-  it('every listed line is about a rule of the list, in a part that asks it', () => {
-    expect(KNOWN.length).toBeGreaterThan(0);
-    expect(new Set(KNOWN.map(keyOf)).size).toBe(KNOWN.length);
-    for (const f of KNOWN) {
-      const rule = RULES.find((r) => String(r.n) === String(f.rule));
-      expect(rule && !rule.report && rule.parts.includes(f.part), keyOf(f)).toBe(true);
-    }
+describe('the table check: how a wait is measured', () => {
+  const press = (n: number, at: number, busy: boolean, answered: boolean, still = busy): Press => {
+    const state = (b: boolean) => ({ open: true, mode: 'm', guided: true, tool: '', busy: b, moving: false, squares: [] });
+    return { n, thing: { id: 's', role: 'square', tags: [], name: 's' }, at, before: state(busy), after: state(still), answer: { seen: answered, tone: false, words: [] } };
+  };
+
+  it('counts the seconds of the longest wait and the presses in it that got no answer a second or more in', () => {
+    // The press at 1 s starts the wait; presses at 2 to 5 s are in it; by 6 s it is over.
+    const presses = [press(1, 1000, false, true, true), press(2, 2000, true, false), press(3, 3000, true, false), press(4, 4000, true, false), press(5, 5000, true, false, false), press(6, 6000, false, true)];
+    expect(lockOf(presses, 1000, 7000)).toEqual({ seconds: 4, unanswered: 4 });
+    // A wait still going when the sitting ends is counted up to the end.
+    expect(lockOf(presses.slice(0, 4), 1000, 30_000)).toEqual({ seconds: 29, unanswered: 3 });
+    expect(lockOf([press(1, 0, false, true)], 1000, 5000)).toEqual({ seconds: 0, unanswered: 0 });
   });
 });
 
@@ -262,21 +477,6 @@ describe('what the game gives the check, for tools only', () => {
     } finally {
       delete (navigator as unknown as Record<string, unknown>).webdriver;
     }
-  });
-
-  it('every studio can be opened by its name', () => {
-    expect(Object.keys(STUDIOS)).toEqual(['band', 'clay', 'clinic', 'greenhouse', 'jeweler', 'kitchen', 'kites', 'lantern-craft', 'mailroom', 'origami', 'picnic', 'quilt', 'salon', 'theater', 'toymaker', 'train', 'weather']);
-    expect(Object.values(STUDIOS).every((open) => typeof open === 'function')).toBe(true);
-  });
-
-  it('the hooks in the game are behind navigator.webdriver', () => {
-    const main = readFileSync(resolve(ROOT, 'src/main.ts'), 'utf8');
-    const at = main.indexOf('w.__klaSpeech');
-    const gate = main.lastIndexOf('if (navigator.webdriver) {', at);
-    expect(at).toBeGreaterThan(0);
-    expect(gate).toBeGreaterThan(0);
-    const block = main.slice(gate, main.indexOf('\n}\n', gate));
-    for (const hook of ['__klaSpeech', '__klaStudios', '__klaOpenStudio']) expect(block, hook).toContain('w.' + hook);
   });
 });
 

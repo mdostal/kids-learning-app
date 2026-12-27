@@ -1,102 +1,172 @@
 /*
  * The rules part of the table check: made-up children on the game's rules alone, with no page and
- * no clock (docs/dev.md "The table check"). It asks whether what a child builds joins up, whether
- * the train goes anywhere on it, and whether it is kept.
+ * no clock (docs/dev.md "The table check"). It asks whether what a child builds is kept, how many
+ * presses the table tapper needs to do what the game asks, and the rules only the game has.
+ *
+ * There is no button that leaves here and no wait: those are asked on the dialog and with fingers.
  */
 import type { TableAdapter } from './adapter';
-import { CHILDREN, makeChild, type ChildKind } from './children';
-import { pieceCount, rideLength, sameSquares, sit } from './judge';
+import { CHILDREN, coverers, makeChild, type ChildKind } from './children';
+import { did, sameSquares, sit, sortOf } from './judge';
 import { mixSeed, seeded } from './rng';
-import type { Failure, Note } from './types';
+import { keyOf, type Failure, type Finding, type Note, type Press, type Words, type Worst } from './types';
 
 export interface PartResult {
   failures: Failure[];
+  /** Met by chance by some made-up children, or not asked this time: figures, never lines. A listed line among them is not called gone. */
+  unasked: Failure[];
   notes: Note[];
   /** How many sittings were played. */
   sittings: number;
   ms: number;
 }
 
-/** A failure met by some of the children: the line carries the first of them and how many there were. */
+/** One sitting to play alone, press by press (`--child <kind> --state <state> --seed <n>`). */
+export interface Only {
+  who: string;
+  state: string;
+  child: number;
+  reduced?: boolean;
+}
+
+export interface PartOpts {
+  children?: number;
+  seed?: number;
+  only?: Only;
+  /** Where a sitting played alone is written, line by line. */
+  trace?: (line: string) => void;
+}
+
+/** One press in words, for a sitting played alone. */
+export function pressText(p: Press, words: Words): string {
+  const a = p.answer;
+  const act = did(p);
+  const unheard = act ? `it did: ${act}` : sameSquares(p.before.squares, p.after.squares) ? 'the table is as it was' : 'the table changed';
+  const answer = !a ? unheard : [a.seen ? 'the screen changed' : '', a.tone ? 'a tone' : '', a.words.length ? 'said ' + a.words.join(', ') : ''].filter(Boolean).join(', ') || 'NO ANSWER';
+  const state = [p.before.busy ? 'in a wait' : '', p.before.moving ? 'something moving' : ''].filter(Boolean).join(', ');
+  return `press ${String(p.n).padStart(3)}  ${(p.at / 1000).toFixed(1).padStart(6)} s  ${p.before.mode}${state ? ' (' + state + ')' : ''}: ${p.thing.id} "${p.thing.name}" (${sortOf(p, words)}) -> ${answer}${act && a ? ` [${act}]` : ''}`;
+}
+
+interface Met {
+  line: Failure;
+  n: number;
+  /** How many children met it, by the group they played in (their kind and the state they began in). */
+  groups: Map<string, number>;
+  sure: boolean;
+  asked: boolean;
+  whole: boolean;
+}
+
+const worse = (a: Worst, b: Worst): Worst => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, Math.max(a[k] ?? 0, b[k] ?? 0)]));
+
+/**
+ * Failures as they are met, and the lines they make. What is asked the same way every run is a
+ * line (`sure`). What made-up children meet by chance is a figure and never a line: a line must be
+ * the same whichever children were made up.
+ */
 export class Tally {
-  private readonly lines = new Map<string, { line: Failure; n: number }>();
-  add(line: Failure): void {
-    const key = [line.part, line.rule, line.who, line.where, line.what ?? ''].join('|');
-    const have = this.lines.get(key);
-    if (have) have.n++;
-    else this.lines.set(key, { line, n: 1 });
+  private readonly met = new Map<string, Met>();
+
+  /**
+   * `group`: who played and where she began. `sure`: every such finding is a line. `whole`: it is
+   * about all the children of the group at once, so it is not counted child by child.
+   */
+  add(group: string, line: Failure, opts: { sure: boolean; unasked?: boolean; whole?: boolean }): void {
+    const have = this.met.get(keyOf(line)) ?? { line, n: 0, groups: new Map<string, number>(), sure: false, asked: false, whole: !!opts.whole };
+    have.n++;
+    have.groups.set(group, (have.groups.get(group) ?? 0) + 1);
+    have.sure ||= opts.sure;
+    have.asked ||= !opts.unasked;
+    // The line shows the worst that was met.
+    if (have.line.worst && line.worst) have.line = { ...(sum(line.worst) > sum(have.line.worst) ? line : have.line), worst: worse(have.line.worst, line.worst) };
+    this.met.set(keyOf(line), have);
   }
-  /** `of`: how many children of that kind played in each state. */
-  list(of?: number): Failure[] {
-    return [...this.lines.values()].map(({ line, n }) => ({ ...line, found: `${n}${of ? ` of ${of}` : ''} ${n === 1 && !of ? 'child' : 'children'}; child ${line.seed}: ${line.found}` }));
+
+  /** `of`: how many children played in a group. */
+  lines(of: (group: string) => number): { failures: Failure[]; unasked: Failure[] } {
+    const failures: Failure[] = [];
+    const unasked: Failure[] = [];
+    for (const { line, n, groups, sure, asked, whole } of this.met.values()) {
+      const [group, most] = [...groups].reduce((a, b) => (b[1] / of(b[0]) > a[1] / of(a[0]) ? b : a));
+      const counted = line.seed === undefined || whole ? line.found : `${most} of ${of(group)} ${group}${n > most ? ` (${n} children in all)` : ''}; child ${line.seed}: ${line.found}`;
+      if (asked && sure) failures.push({ ...line, found: counted });
+      else {
+        // A number met by chance is no measure.
+        unasked.push({ ...line, worst: undefined, slack: undefined, found: asked ? `met by chance (${counted})` : counted });
+      }
+    }
+    return { failures, unasked };
   }
 }
 
+const sum = (w: Worst): number => Object.values(w).reduce((a, b) => a + b, 0);
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
 
-export function runRulesPart(adapter: TableAdapter, opts: { children?: number; seed?: number } = {}): PartResult {
+export function runRulesPart(adapter: TableAdapter, opts: PartOpts = {}): PartResult {
   const started = Date.now();
-  const n = opts.children ?? 300;
   const run = opts.seed ?? 1;
   const N = adapter.numbers;
+  const own = adapter.own;
   const tally = new Tally();
-  const failures: Failure[] = [];
+  const counts = new Map<string, number>();
   const notes: Note[] = [];
   let sittings = 0;
 
   for (const start of adapter.starts) {
     const where = start.id;
+    if (opts.only && opts.only.state !== where) continue;
     for (const kind of CHILDREN) {
+      if (opts.only && opts.only.who !== kind) continue;
       // The row layer and the coverer build on a table with nothing on it.
-      if ((kind === 'row-layer' || kind === 'coverer') && !(start.mode === 'free' && start.empty)) continue;
-      // On the rules a lesson is only played for the report of rule 21, which is about the table tapper.
-      if (start.mode === 'lesson' && kind !== 'table-tapper') continue;
-      const fail = (rule: number | string, seed: number, found: string, what?: string) => tally.add({ part: 'rules', rule, who: kind, where, what, seed, found });
-      const rides: number[] = [];
+      if ((kind === 'row-layer' || kind === 'coverer') && !(!start.guided && start.empty)) continue;
+      // Where the game asks for one thing at a time, the rules alone are played for the report of rule 21, which is about the table tapper.
+      if (start.guided && kind !== 'table-tapper') continue;
+      const plan = own?.plays?.(kind, start);
+      const n = kind === 'coverer' ? coverers(adapter.seat(where).things()) : (opts.children ?? plan?.children ?? N.children);
+      const group = `${kind}s in ${where}`;
+      counts.set(group, n);
+      const add = (f: Finding, child?: number, whole = false) => tally.add(group, { part: 'rules', rule: f.rule, who: kind, where: f.where ?? where, what: f.what, seed: child, found: f.found, worst: f.worst, slack: f.slack }, { sure: true, unasked: f.unasked, whole });
+      const figures: number[] = [];
       const finishedIn: number[] = [];
       for (let child = 1; child <= n; child++) {
-        const table = adapter.rules(where);
-        const rng = seeded(mixSeed(run, adapter.name, where, kind, child));
-        // A lesson is played until it is done (the report of rule 21); the blind child until she has her pieces.
-        const presses = start.mode === 'lesson' ? 600 : kind === 'blind' ? 400 : N.leaveAfter;
-        const she = makeChild(kind as ChildKind, rng, presses);
-        const until = start.mode === 'lesson' ? () => table.finished() : kind === 'blind' && start.empty ? (s: Parameters<typeof pieceCount>[0]) => pieceCount(s) >= N.blindPieces : undefined;
+        if (opts.only && opts.only.child !== child) continue;
+        const table = adapter.seat(where);
+        const presses = plan?.presses ?? (start.guided ? 600 : N.leaveAfter);
+        const she = makeChild(kind as ChildKind, seeded(mixSeed(run, adapter.name, where, kind, child)), presses, child);
+        const until = start.guided ? () => table.finished() : plan?.until;
         const played = sit(table, (things, state) => she.next(things, state), { everyMs: 0, until });
         sittings++;
-        const state = table.read();
+        if (opts.trace) {
+          opts.trace(`${kind}, child ${child}, on the rules alone, opened in ${where}`);
+          for (const p of played) opts.trace('  ' + pressText(p, adapter.words));
+        }
 
-        if (start.mode === 'lesson') {
+        if (start.guided) {
           if (table.finished()) finishedIn.push(played.length);
+          opts.trace?.(table.finished() ? `  done in ${played.length} presses` : `  not done after ${played.length} presses`);
           continue;
         }
         const kept = table.kept();
-        if (kept && !sameSquares(kept, state.squares)) fail(27, child, 'the table opened again does not hold the same pieces');
-        const ride = rideLength(table.ride());
-        rides.push(ride);
-        if (kind === 'row-layer') {
-          const cols = Math.max(...table.things().filter((t) => t.role === 'square').map((t) => (t.col ?? 0) + 1));
-          const rows = [...new Set(played.filter((p) => p.thing.role === 'square').map((p) => p.thing.row ?? 0))];
-          const loose = rows.map((row) => ({ row, joins: table.joinsAlong(row) })).filter((r) => r.joins < cols - 1);
-          if (loose.length) fail(16, child, `row ${loose[0].row + 1} has ${loose[0].joins} joins of ${cols - 1}`);
-          if (ride < cols) fail(17, child, `the ride passes ${ride} squares of a row of ${cols}`);
+        if (kept && !sameSquares(kept, table.read().squares)) add({ rule: 27, found: 'the table opened again does not hold the same pieces' }, child);
+        const asked = own?.onRules?.({ kind, start, table, played, chose: she.chose });
+        for (const f of asked?.findings ?? []) {
+          add(f, child);
+          opts.trace?.(`  ${f.unasked ? 'not asked' : 'FAILS'} rule ${f.rule}${f.what ? ', ' + f.what : ''}: ${f.found}`);
         }
-        if (kind === 'coverer' && ride < N.rideAfterCover) fail(17, child, `the ride passes ${ride} squares on a covered table`, she.chose && `covered in ${she.chose}`);
+        if (asked?.figure !== undefined) figures.push(asked.figure);
       }
+      if (opts.only) continue;
 
-      if (start.mode === 'lesson') {
-        if (kind === 'table-tapper') {
-          notes.push({ part: 'rules', rule: 21, where, text: `${finishedIn.length} of ${n} table tappers finished it without touching the rack; presses needed: least ${Math.min(...finishedIn)}, middle ${median(finishedIn)}, most ${Math.max(...finishedIn)}` });
-        }
+      if (start.guided) {
+        const text = finishedIn.length ? `; presses needed: least ${Math.min(...finishedIn)}, middle ${median(finishedIn)}, most ${Math.max(...finishedIn)}` : '';
+        notes.push({ part: 'rules', rule: 21, where, text: `${finishedIn.length} of ${n} table tappers did what was asked, pressing squares only${text}` });
         continue;
       }
-      const far = rides.filter((r) => r >= N.blindRide).length;
-      const share = Math.round((far * 100) / n);
-      if (kind === 'blind' && start.empty && share < N.blindShare) {
-        failures.push({ part: 'rules', rule: 17, who: kind, where, seed: rides.findIndex((r) => r < N.blindRide) + 1, found: `${share} in 100 blind children with ${N.blindPieces} pieces had a ride of ${N.blindRide} squares or more; the rule asks ${N.blindShare}` });
-      }
-      notes.push({ part: 'rules', rule: 17, where, text: `${kind}: the ride is ${N.blindRide} squares or more for ${share} in 100; middle ${median(rides)}, longest ${Math.max(...rides)}` });
+      const all = own?.ofAll?.(kind, start, figures);
+      for (const f of all?.findings ?? []) add(f, f.child, true);
+      for (const note of all?.notes ?? []) notes.push({ part: 'rules', rule: note.rule, where, text: note.text });
     }
   }
-  failures.push(...tally.list(n));
-  return { failures, notes, sittings, ms: Date.now() - started };
+  const { failures, unasked } = tally.lines((group) => counts.get(group) ?? 1);
+  return { failures, unasked, notes, sittings, ms: Date.now() - started };
 }

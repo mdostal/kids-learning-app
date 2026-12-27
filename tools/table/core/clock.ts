@@ -1,7 +1,7 @@
 /*
  * A clock that only moves when it is told to, for playing a dialog in a bare page: a made-up child's
- * five minutes pass in a moment, and every wait of the screen (a ride, a celebration, a line being
- * said) falls where it would. It stands in for the page's timers and Date.now while installed.
+ * five minutes pass in a moment, and every wait of the screen (something moving, a celebration, a
+ * line being said) falls where it would. It stands in for the page's timers and Date.now while installed.
  */
 
 interface Timer {

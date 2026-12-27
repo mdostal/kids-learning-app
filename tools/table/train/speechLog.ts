@@ -1,6 +1,6 @@
-import type { LinePlayer } from './lines';
+import type { LinePlayer } from '../../../src/core/lines';
 
-/** One line the game asked for, as the tools read it (tools/table, docs/dev.md "The table check"). */
+/** One line the game asked for, as the table check reads it (docs/dev.md "The table check"). */
 export interface SpokenLine {
   id: string;
   text: string;
@@ -15,8 +15,8 @@ export interface SpokenLine {
 
 /**
  * Keep a list of every line asked of this player: when it began, when it ended and what cut it.
- * For tools and tests only (the game calls it under navigator.webdriver): it changes nothing that is
- * said. `now` is the clock the times are read from.
+ * It wraps the game's own line player for the dialog part of the check (dialog.ts) and changes
+ * nothing that is said; the game itself never loads it. `now` is the clock the times are read from.
  */
 export function logSpeech(lines: LinePlayer, now: () => number): SpokenLine[] {
   const log: SpokenLine[] = [];

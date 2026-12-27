@@ -9,8 +9,8 @@ import { answerCard } from '../../../tests/e2e/lantern-helpers';
 import { waitFor } from '../../../tests/e2e/test';
 import { TEST_GAME_GLOBAL } from '../../../src/core/look';
 import type { Aim, FingerTable, Placed, Seen } from '../core/fingerPart';
-import type { Square, TableState } from '../core/types';
-import { NAME, saveFor, STARTS, TRAIN_NUMBERS } from './starts';
+import type { Square } from '../core/types';
+import { modeWords, NAME, saveFor, STARTS, TRAIN_NUMBERS, type TrainState } from './starts';
 import { rackTags } from './table';
 
 const ROOT = 'dialog.train';
@@ -58,7 +58,7 @@ const raw = (page: Page): Promise<Page1 | null> =>
 
 /** A cottage looks the same whichever way it is turned. */
 const SAME_ALL_ROUND = new Set(['cottage']);
-let last: TableState = { open: false, mode: '', tool: '', busy: false, squares: [], train: 'hidden' };
+let last: TrainState = { open: false, mode: '', guided: false, tool: '', busy: false, moving: false, squares: [], train: 'hidden' };
 
 async function see(page: Page): Promise<Seen> {
   const p = await raw(page);
@@ -77,24 +77,27 @@ async function see(page: Page): Promise<Seen> {
       looks.push('-');
       continue;
     }
-    things.push({ id: 'rack ' + r.name, role: 'tool', tags: rackTags(r.name), name: r.name, picture: r.pic, off: r.off, ...box(r) });
+    things.push({ id: 'rack ' + r.name, role: 'tool', tags: rackTags(r.name), name: r.name, picture: r.pic, off: r.off, asked: /\bhint\b/.test(r.cls), ...box(r) });
     looks.push(r.name + '~' + r.pressed + '~' + r.cls);
   }
   const squares = p.cells.map((c, i): Square => {
-    things.push({ id: 'square ' + i, role: 'square', tags: [], name: c.name, off: c.off, at: i, col: i % p.cols, row: Math.floor(i / p.cols), ...box(c) });
+    things.push({ id: 'square ' + i, role: 'square', tags: [], name: c.name, off: c.off, asked: /\bhint\b/.test(c.cls), at: i, col: i % p.cols, row: Math.floor(i / p.cols), ...box(c) });
     looks.push(c.name + '~' + (SAME_ALL_ROUND.has(c.kind) ? '' : c.rot) + '~' + (c.to ?? '') + '~' + c.cls);
     return { kind: c.kind, rot: Number(c.rot || 0), to: c.to === null ? undefined : Number(c.to), marks: c.mark ? c.mark.split(' ') : [] };
   });
   const d = p.data;
   // Nothing the clock alone changes: whether a train is out and where it was sent, not where it is now.
   looks.push([d.mode, d.level, d.step, d.tool, d.undo, d.riders, d.train === 'hidden' ? 'no train' : 'train', d.ridePath].join('~'));
+  const running = (d.train as TrainState['train']) ?? 'hidden';
   last = {
     open: true,
-    mode: d.mode ?? '',
+    mode: modeWords(d.mode === 'free'),
+    guided: d.mode !== 'free',
     tool: d.tool ? 'rack ' + d.tool : '',
     busy: !!d.busy,
+    moving: running === 'running',
     squares,
-    train: (d.train as TableState['train']) ?? 'hidden',
+    train: running,
     trainAt: d.trainAt === undefined ? undefined : Number(d.trainAt),
     ride: d.ridePath ? { path: d.ridePath.split(' ').map(Number), loop: d.rideLoop === '1', loose: d.rideLoose === '1' } : undefined,
   };
@@ -118,7 +121,7 @@ async function again(page: Page, start: string): Promise<void> {
 }
 
 const game = (page: Page) => page.locator('#game');
-const inLesson = (start: string) => STARTS.find((s) => s.id === start)?.mode === 'lesson';
+const inLesson = (start: string) => !!STARTS.find((s) => s.id === start)?.guided;
 
 export const fingerTable: FingerTable = {
   name: NAME,
@@ -142,9 +145,9 @@ export const fingerTable: FingerTable = {
     await expectScene(page, 'home');
     await byHook(page);
     // A child still in her lessons is shown the lesson first: Build shows the table she builds freely.
-    if ((await see(page)).state.mode !== 'free') await page.evaluate((root) => document.querySelector<HTMLButtonElement>(root + ' header button[aria-label="Build"]')?.click(), ROOT);
+    if ((await see(page)).state.guided) await page.evaluate((root) => document.querySelector<HTMLButtonElement>(root + ' header button[aria-label="Build"]')?.click(), ROOT);
     const now = await see(page);
-    return now.state.mode === 'free' ? now.state.squares : null;
+    return now.state.guided ? null : now.state.squares;
   },
   see,
   async ready(page, start) {

@@ -1,31 +1,32 @@
 /*
  * The train table's real dialog (src/ui/train.ts) in a bare page, for the dialog part of the table
- * check. Speech goes through the game's own line player and speech log, with a voice that takes as
- * long as the words are long; sounds and saves are counted; time is a clock that moves only when
+ * check. Speech goes through the game's own line player, with a speech log round it (speechLog.ts)
+ * and a voice that takes as long as each line's recorded clip; sounds and saves are counted; time is a clock that moves only when
  * told. Nothing is modelled twice: a press here is a click on the dialog's own button.
  */
 import { LINES } from '../../../src/content';
 import type { TrainSave } from '../../../src/core/lantern/train';
 import { LinePlayer, type Line } from '../../../src/core/lines';
-import { logSpeech } from '../../../src/core/speechLog';
 import type { Services } from '../../../src/services';
 import { openTrainTable } from '../../../src/ui/train';
-import type { DialogTable } from '../core/adapter';
 import { fakeClock } from '../core/clock';
 import { arrowReach, nameOf } from '../core/dom';
-import type { Answer, Square, TableState, Thing } from '../core/types';
-import { saveFor } from './starts';
+import type { Answer, Square, Thing } from '../core/types';
+import { clipMs } from './clips';
+import type { TrainDialogTable } from './rules';
+import { logSpeech } from './speechLog';
+import { modeWords, saveFor, type TrainState } from './starts';
 import { boardOf, joinsAlong, keptFrom, rackTags } from './table';
 
-/** How long the narrator takes over a line: about 16 letters a second (the longest clip is 7.9 s for 95 letters). */
-const lineMs = (text: string): number => 600 + text.length * 60;
+/** How long the narrator takes over a line: as long as its recorded clip (clips.ts). */
+const lineMs = (line: Line): number => clipMs(line.text);
 
 /** Pieces that look the same however they are turned. */
 const SAME_ALL_ROUND = new Set(['cottage']);
 
 type Stubbed = { animate?: unknown };
 
-export function openDialog(start: string, { calm }: { calm: boolean }): DialogTable {
+export function openDialog(start: string, { calm }: { calm: boolean }): TrainDialogTable {
   if (document.querySelector('dialog.train')) throw new Error('a train table is already open in this page: dispose() it first');
   // A bare page has no dialog methods, no media query and no animations: stand-ins, taken away again by dispose().
   const proto = HTMLDialogElement.prototype;
@@ -56,7 +57,7 @@ export function openDialog(start: string, { calm }: { calm: boolean }): DialogTa
 
   let talking = 0;
   const voice = {
-    speak(line: Line, onEnd: () => void) { talking = window.setTimeout(onEnd, lineMs(line.text)); },
+    speak(line: Line, onEnd: () => void) { talking = window.setTimeout(onEnd, lineMs(line)); },
     cancel() { clearTimeout(talking); },
   };
   const lines = new LinePlayer(LINES, voice, { unlocked: true, muted: false, onMuteChange: () => () => {} });
@@ -87,16 +88,16 @@ export function openDialog(start: string, { calm }: { calm: boolean }): DialogTa
    * one line of text (two looks that differ are a change on screen). It is read again only after a
    * press or after a timer of the page has run.
    */
-  interface Seen { stamp: string; things: Thing[]; state: TableState; look: string }
+  interface Seen { stamp: string; things: Thing[]; state: TrainState; look: string }
   let pressed = 0;
   let seen: Seen | undefined;
-  let last: TableState | undefined;
+  let last: TrainState | undefined;
   const at = (el: Element, name: string) => el.getAttribute(name) ?? '';
   const see = (): Seen => {
     const stamp = pressed + ' ' + clock.ran() + ' ' + isOpen();
     if (seen?.stamp === stamp) return seen;
     if (!isOpen()) {
-      const state: TableState = { ...(last ?? { mode: '', tool: '', busy: false, squares: [], train: 'hidden' as const }), open: false };
+      const state: TrainState = { ...(last ?? { mode: '', guided: false, tool: '', busy: false, moving: false, squares: [], train: 'hidden' as const }), open: false };
       return (seen = { stamp, things: [], state, look: 'closed' });
     }
     const things: Thing[] = [];
@@ -114,14 +115,14 @@ export function openDialog(start: string, { calm }: { calm: boolean }): DialogTa
         continue;
       }
       const name = nameOf(el);
-      things.push({ id: 'rack ' + name, role: 'tool', tags: rackTags(name), name, picture: at(el, 'data-pic'), off: el.disabled });
+      things.push({ id: 'rack ' + name, role: 'tool', tags: rackTags(name), name, picture: at(el, 'data-pic'), off: el.disabled, asked: el.classList.contains('hint') });
       looks.push(name + '~' + at(el, 'aria-pressed') + '~' + el.className);
     }
     const n = cols();
     const squares = cells().map((el, i): Square => {
       const [kind, rot, to, mark] = [at(el, 'data-kind'), at(el, 'data-rot'), el.getAttribute('data-to'), at(el, 'data-mark')];
       const name = nameOf(el);
-      things.push({ id: 'square ' + i, role: 'square', tags: [], name, off: el.disabled, at: i, col: i % n, row: Math.floor(i / n) });
+      things.push({ id: 'square ' + i, role: 'square', tags: [], name, off: el.disabled, asked: el.classList.contains('hint'), at: i, col: i % n, row: Math.floor(i / n) });
       looks.push(name + '~' + (SAME_ALL_ROUND.has(kind) ? '' : rot) + '~' + (to ?? '') + '~' + el.className);
       return { kind, rot: Number(rot || 0), to: to === null ? undefined : Number(to), marks: mark ? mark.split(' ') : [] };
     });
@@ -129,13 +130,16 @@ export function openDialog(start: string, { calm }: { calm: boolean }): DialogTa
     const d = (name: string) => dialog.getAttribute('data-' + name);
     const path = d('ride-path');
     const trainAt = d('train-at');
+    const running = (d('train') as TrainState['train']) ?? 'hidden';
     last = {
       open: true,
-      mode: d('mode') ?? '',
+      mode: modeWords(d('mode') === 'free'),
+      guided: d('mode') !== 'free',
       tool: d('tool') ? 'rack ' + d('tool') : '',
       busy: !!d('busy'),
+      moving: running === 'running',
       squares,
-      train: (d('train') as TableState['train']) ?? 'hidden',
+      train: running,
       trainAt: trainAt === null ? undefined : Number(trainAt),
       ride: path ? { path: path.split(' ').map(Number), loop: d('ride-loop') === '1', loose: d('ride-loose') === '1' } : undefined,
     };
@@ -170,7 +174,7 @@ export function openDialog(start: string, { calm }: { calm: boolean }): DialogTa
     speech: () => said.map((l) => ({ ...l })),
     errors: () => [...errors, ...clock.errors.map((e) => String((e as Error)?.message ?? e))],
     joinsAlong: (row) => joinsAlong(boardOf(see().state.squares, cols()), row),
-    kept: () => (see().state.mode === 'free' ? keptFrom(saved) : null),
+    kept: () => (see().state.guided ? null : keptFrom(saved)),
     arrowReach: () => arrowReach(cells()),
     dispose() {
       try {

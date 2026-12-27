@@ -1,13 +1,14 @@
 /*
  * The train table for the table check (docs/dev.md "The table check"): the one file of the check
- * that knows this game's rules. `rules` is how a made-up child presses the rules alone
- * (src/core/lantern/train.ts); the dialog is in dialog.ts.
+ * that knows this game's rules. `seat` is how a made-up child presses the rules alone
+ * (src/core/lantern/train.ts); the dialog is in dialog.ts; the rules only a train table has are in rules.ts.
  */
 import { journey, pieces, TrainTable, type Piece } from '../../../src/core/lantern/train';
-import type { Action, DialogTable, RulesTable, TableAdapter } from '../core/adapter';
-import type { TableState, Thing } from '../core/types';
+import type { Action, DialogTable, TableAdapter } from '../core/adapter';
+import type { Thing } from '../core/types';
 import { openDialog } from './dialog';
-import { NAME, saveFor, STARTS, TRAIN_NUMBERS } from './starts';
+import { trainRules, type TrainRulesTable } from './rules';
+import { modeWords, NAME, saveFor, STARTS, TRAIN_NUMBERS, TRAIN_WORDS, type TrainState } from './starts';
 import { joinsAlong, keptSquares, rackTags, squareOf } from './table';
 
 type Tool = Piece | 'rubber';
@@ -16,15 +17,17 @@ type Tool = Piece | 'rubber';
  * The rules alone. A press does what the dialog's tap does (src/ui/train.ts `tap`), without its
  * clocks: there is no double-tap guard and no celebration here.
  */
-function rules(start: string): RulesTable {
+function seat(start: string): TrainRulesTable {
   const game = new TrainTable(saveFor(start));
   // Free play always has the straight piece in hand; a lesson has none until she picks.
   let hand: Tool | undefined = game.free ? 'straight' : undefined;
-  const read = (): TableState => ({
+  const read = (): TrainState => ({
     open: true,
-    mode: game.free ? 'free' : 'lesson',
+    mode: modeWords(game.free),
+    guided: !game.free,
     tool: hand ? 'rack ' + hand : '',
     busy: false,
+    moving: false,
     squares: game.board.tiles.map(squareOf),
     train: 'hidden',
   });
@@ -32,8 +35,9 @@ function rules(start: string): RulesTable {
     things() {
       const board = game.board;
       const tools: Tool[] = game.free ? [...pieces, 'rubber'] : [...pieces];
-      const rack = tools.map((tool): Thing => ({ id: 'rack ' + tool, role: 'tool', tags: rackTags(tool), name: tool }));
-      const squares = board.tiles.map((tile, at): Thing => ({ id: 'square ' + at, role: 'square', tags: [], name: `${tile?.kind ?? board.ground[at]} ${(at % board.cols) + 1} ${Math.floor(at / board.cols) + 1}`, at, col: at % board.cols, row: Math.floor(at / board.cols) }));
+      const goal = game.goal;
+      const rack = tools.map((tool): Thing => ({ id: 'rack ' + tool, role: 'tool', tags: rackTags(tool), name: tool, asked: tool === goal?.kind }));
+      const squares = board.tiles.map((tile, at): Thing => ({ id: 'square ' + at, role: 'square', tags: [], name: `${tile?.kind ?? board.ground[at]} ${(at % board.cols) + 1} ${Math.floor(at / board.cols) + 1}`, asked: goal?.at === at, at, col: at % board.cols, row: Math.floor(at / board.cols) }));
       return [...rack, ...squares];
     },
     read,
@@ -105,10 +109,12 @@ export const train: TableAdapter = {
   name: NAME,
   starts: STARTS,
   numbers: TRAIN_NUMBERS,
+  words: TRAIN_WORDS,
   // The seven lesson cues, the free-play line and the Help line.
   instructions: [...CUES, 'free', 'help'].map((key) => 'train.' + key),
   lineSort: (id) => (CUES.some((key) => id === 'train.' + key) ? 'a lesson cue' : id),
   actions: ACTIONS,
-  rules,
-  dialog: openDialog,
+  own: trainRules,
+  seat,
+  screen: (start, { reduced }) => openDialog(start, { calm: reduced }),
 };

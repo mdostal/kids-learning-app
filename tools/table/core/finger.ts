@@ -177,7 +177,7 @@ export interface Reach {
 /**
  * Rules 4 and 5: every button under `root`, with its size, and whether a tap at its middle and at
  * four points a quarter in from its corners reaches it. `groups` names the buttons by selector.
- * `mayCover`: things that may lie over what they stand on (an engine on its square).
+ * `mayCover`: things that may lie over what they stand on (a figure standing on its square).
  */
 export async function reach(page: Page, root: string, groups: Record<string, string>, mayCover = ''): Promise<Reach[]> {
   return page.evaluate(

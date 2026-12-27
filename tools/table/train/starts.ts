@@ -1,27 +1,43 @@
 /*
  * The states the train table is opened in for the check, each as the child's save that gives it
- * (src/core/lantern/train.ts TrainSave), and the numbers its rules are asked with. Used by all
- * three parts, so nothing here needs a page or the game's build.
+ * (src/core/lantern/train.ts TrainSave), with its numbers, its words and the shape of its state.
+ * Used by all three parts, so nothing here needs a page or the game's build.
  */
-import { FREE_ROWS, type TrainSave } from '../../../src/core/lantern/train';
+import type { TrainSave } from '../../../src/core/lantern/train';
 import type { Start } from '../core/adapter';
 import { NUMBERS, type Numbers } from '../core/rules';
+import type { TableState, Words } from '../core/types';
 
-/** The name the known list goes by (tools/table/known/train.json). */
+/** The name the known lists go by (tools/table/known/train.json and train-finger.json). */
 export const NAME = 'train';
 
-/**
- * The numbers the rules are asked with here. One differs from the core's: a child who covers the
- * table column by column lays lines as long as the table is tall, so "a ride after the coverer"
- * is a whole line of this table, not eight squares.
- */
-export const TRAIN_NUMBERS: Numbers = { ...NUMBERS, rideAfterCover: FREE_ROWS };
+/** The words at the top of the train's known lists. */
+export const ABOUT =
+  'The train table: what the table check finds failing (docs/dev.md, The table check). One line per rule, child or probe, state and thing. The check passes only when what it finds is this list exactly. The list only gets shorter: a story of the train table redo that fixes a fault takes its lines off. seed is the first child who met it; found is what was seen when the line was written, for the reader, and is not compared; things are the names a line stands for, and worst holds numbers that must not grow.';
+
+/** The numbers the core's rules are asked with here: the core's own. The train's own rules have theirs (rules.ts RIDE). */
+export const TRAIN_NUMBERS: Numbers = { ...NUMBERS };
+
+/** The game's own words, as the failing lines say them. */
+export const TRAIN_WORDS: Words = { reduced: 'Calm Mode', eraser: 'the rubber', piece: 'a piece', tool: 'the rack item' };
+
+/** The mode she is in, as the failing lines say it. */
+export const modeWords = (free: boolean): string => (free ? 'free play' : 'a lesson');
+
+/** The table's state with what only a train table has: the train, and its last ride. */
+export interface TrainState extends TableState {
+  /** The train: hidden, standing or running; where it stands. */
+  train: 'hidden' | 'standing' | 'running';
+  trainAt?: number;
+  /** The last ride: the squares passed, whether it was a loop, whether it ended at a loose end. */
+  ride?: { path: number[]; loop: boolean; loose: boolean };
+}
 
 export const STARTS: readonly Start[] = [
-  { id: 'lesson-1', mode: 'lesson', empty: false },
-  { id: 'lesson-2', mode: 'lesson', empty: false },
-  { id: 'free-empty', mode: 'free', empty: true },
-  { id: 'free-full', mode: 'free', empty: false },
+  { id: 'lesson-1', guided: true, empty: false },
+  { id: 'lesson-2', guided: true, empty: false },
+  { id: 'free-empty', guided: false, empty: true },
+  { id: 'free-full', guided: false, empty: false },
 ];
 
 const straight = (at: number): TrainSave['table'][number] => ({ at, kind: 'straight', rot: 0 });

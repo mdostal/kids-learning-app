@@ -1,12 +1,14 @@
 /*
  * The made-up children of the table check (docs/dev.md "The table check").
  *
- *   table-tapper  never touches the rack: presses squares at random.
+ *   table-tapper  never takes a tool in hand: presses squares at random.
  *   row-layer     takes the piece a line is laid with and presses a row from one end to the other,
- *                 then the next row, then sends the train.
+ *                 then the next row, then presses the button that sets things going.
  *   coverer       takes one piece and presses every square; then another piece on what is left;
- *                 then sends the train. (What the founder's daughter did.)
- *   blind         presses anything: half the time a square, half the time a button or a rack item.
+ *                 then presses the button that sets things going. (What a real child of four did.)
+ *                 The coverers are not made up by chance: between them they take every piece
+ *                 that makes a path, in every order (coverers()), so a few of them ask it all.
+ *   blind         presses anything: half the time a square, half the time a button or a tool.
  *                 She never presses the button that leaves; the check does that when she is done.
  *
  * Each is seeded, so the same seed plays the same child. A child knows nothing of the game: she is
@@ -26,6 +28,11 @@ export interface Child {
 }
 
 const squaresOf = (things: readonly Thing[]) => things.filter((t) => t.role === 'square');
+const ORDERS = ['rows', 'columns', 'snake'] as const;
+const pathTools = (things: readonly Thing[]) => things.filter((t) => t.role === 'tool' && t.tags.includes('path'));
+
+/** How many coverers it takes to cover the table in every piece that makes a path, in every order. */
+export const coverers = (things: readonly Thing[]): number => pathTools(things).length * ORDERS.length;
 const tagged = (things: readonly Thing[], tag: string) => things.filter((t) => t.tags.includes(tag));
 
 /** Runs a list of steps one after another; a step that has nothing to press is passed over. */
@@ -40,7 +47,8 @@ function inTurn(steps: ((things: readonly Thing[], state: TableState) => string 
   };
 }
 
-export function makeChild(kind: ChildKind, rng: Rng, presses: number): Child {
+/** `nth`: which child of her kind she is, from 1 (the coverer's piece and order go by it). */
+export function makeChild(kind: ChildKind, rng: Rng, presses: number, nth = 1): Child {
   if (kind === 'table-tapper') {
     let n = 0;
     return {
@@ -100,12 +108,12 @@ export function makeChild(kind: ChildKind, rng: Rng, presses: number): Child {
       if (!plan) {
         const squares = squaresOf(things);
         const tools = things.filter((t) => t.role === 'tool');
-        const track = tagged(tools, 'track');
-        const first = track.length ? pick(rng, track) : undefined;
+        const paths = pathTools(things);
+        const first = paths.length ? paths[Math.floor((nth - 1) / ORDERS.length) % paths.length] : undefined;
         chose = first?.id;
         const others = tools.filter((t) => t !== first && !t.tags.includes('eraser'));
         const second = others.length ? pick(rng, others) : undefined;
-        const order = pick(rng, ['rows', 'columns', 'snake'] as const);
+        const order = ORDERS[(nth - 1) % ORDERS.length];
         const sorted = [...squares].sort((a, b) => {
           const [ar, ac, br, bc] = [a.row ?? 0, a.col ?? 0, b.row ?? 0, b.col ?? 0];
           if (order === 'columns') return ac - bc || ar - br;
