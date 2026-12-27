@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { MemoryMatch } from '../../src/core/activities/calm/memory';
 import { SoundMatch } from '../../src/core/activities/calm/soundMatch';
 import { SightMemory } from '../../src/core/activities/letters/sight-memory';
-import { HELP_LOOK_MS, helpNote, helpThreshold, LOOK_MS, PairBoard, type Press } from '../../src/core/activities/pairs';
+import { forgotAllowed, HELP_LOOK_MS, helpAnyway, helpThreshold, LOOK_MS, PairBoard, type Press } from '../../src/core/activities/pairs';
 import { IGNORED, seededRng, shuffle, type Outcome } from '../../src/core/activities/rules';
 import { LearningSessionStore } from '../../src/core/learningSession';
 import { newChild } from '../../src/core/progress';
 import { SittingBook } from '../../src/core/sitting';
-import type { RoundResult } from '../../src/core/skills';
+import { adapt, type RoundResult } from '../../src/core/skills';
+import { measureMemory, playMemory } from '../../tools/guess/memory';
 
 /*
  * Finding pairs (backlog t-118; founder, 2026-12-26, after watching a child play the 12 cards):
@@ -78,7 +79,7 @@ describe('when help comes: late, and by the size of the board', () => {
     expect(b.helpAt).toBe(18);
   });
 
-  it('no help before every card still face down was turned once, however many misses', () => {
+  it('no help at the threshold before every card still face down was turned once', () => {
     const b = plain(12);
     // 25 misses on cards 0 to 9: cards 10 and 11 were never turned.
     for (let k = 0; k < 25; k++) expect(miss(b, (2 * k) % 10, ((2 * k) % 10) + 1).help, `miss ${k + 1}`).toBeNull();
@@ -112,7 +113,7 @@ describe('when help comes: late, and by the size of the board', () => {
     expect(b.matched.size).toBe(0);
   });
 
-  it('the look shows only cards she has turned; at 21 misses that is all of them, by the rule', () => {
+  it('the look-help shows every card still face down', () => {
     const b = plain(6);
     // Six cards: help at 11.
     for (let k = 0; k < 10; k++) expect(round(b, k).help).toBeNull();
@@ -166,10 +167,163 @@ describe('when help comes: late, and by the size of the board', () => {
     expect(b.press(2)).toMatchObject({ kind: 'miss', help: 'look' });
   });
 
-  it('what a help writes for the pair that follows it: the look is a hint, the glow is the answer shown', () => {
-    expect(helpNote('look')).toBe('hint');
-    expect(helpNote('glow')).toBe('glow');
-    expect(helpNote(null)).toBeNull();
+  it('a child stuck on a few cards: help comes anyway at round(1.5 x the threshold): 17 for 6 cards, 21 for 8, 32 for 12, 42 for 16', () => {
+    expect(helpAnyway(6)).toBe(17);
+    expect(helpAnyway(8)).toBe(21);
+    expect(helpAnyway(12)).toBe(32);
+    expect(helpAnyway(16)).toBe(42);
+    expect(helpAnyway(20)).toBe(53);
+    for (let n = 2; n <= 60; n += 2) expect(helpAnyway(n)).toBeGreaterThan(helpThreshold(n));
+    expect(plain(12).helpAnywayAt).toBe(32);
+  });
+
+  it('a child who only ever turns the same four of twelve cards gets the look-help at the 32nd miss, not before, and it shows every face-down card', () => {
+    const b = plain(12);
+    // Cards 0 to 3, over and over: none of them pair (0 goes with 6, 1 with 7, 2 with 8, 3 with 9).
+    const four = (k: number): Press => (k % 2 === 0 ? miss(b, 0, 1) : miss(b, 2, 3));
+    for (let k = 0; k < 31; k++) expect(four(k).help, `miss ${k + 1}`).toBeNull();
+    expect(b.misses).toBe(31);
+    expect([...b.seen].sort((x, y) => x - y)).toEqual([0, 1, 2, 3]);
+    b.press(2);
+    expect(b.press(3)).toMatchObject({ kind: 'miss', help: 'look' });
+    // Every face-down card shows, turned before or not.
+    expect([...b.looking].sort((x, y) => x - y)).toEqual([0, 1, 4, 5, 6, 7, 8, 9, 10, 11]);
+    for (let i = 0; i < 12; i++) expect(b.faceUp(i)).toBe(true);
+    // Now she has seen them all.
+    expect(b.seen.size).toBe(12);
+    b.endLook();
+    expect(b.misses).toBe(0);
+    expect(b.helps).toBe(1);
+    // So the second help, the glow, is due at the threshold: 21 more misses on her four cards.
+    for (let k = 0; k < 21; k++) expect(four(k).help).toBeNull();
+    expect(b.helps).toBe(2);
+    expect(b.press(0)).toMatchObject({ kind: 'first', help: 'glow' });
+  });
+
+  it('a child who has turned every card gets the look-help at the threshold, not at one and a half times it', () => {
+    for (const n of [6, 8, 12, 16]) {
+      const b = plain(n);
+      const at = helpThreshold(n);
+      for (let k = 0; k < at - 1; k++) expect(round(b, k).help, `${n} cards, miss ${k + 1}`).toBeNull();
+      expect(round(b, at - 1).help, `${n} cards, miss ${at}`).toBe('look');
+    }
+  });
+});
+
+describe('moving up takes memory, not luck: how a pair is written', () => {
+  /** Turn a card and its partner. Returns what the pair was written as. */
+  const pair = (b: PairBoard, i: number): RoundResult | null => {
+    b.endLook();
+    expect(b.press(i).kind).toBe('first');
+    const second = b.press(b.partner(i));
+    expect(second.kind).toBe('match');
+    return second.result;
+  };
+
+  it('the games allow no forgot-miss: the allowance measured best (docs/decisions.md, 2026-12-26)', () => {
+    for (const left of [2, 4, 6, 8, 12, 16, 20]) expect(forgotAllowed(left)).toBe(0);
+  });
+
+  it('a clean miss: neither card, nor the first card\'s partner, had been turned before; it never counts against her', () => {
+    const b = plain(12);
+    // Cards 0 and 1, then 2 and 3, then 4 and 5: all new, and no partner seen (they are 6 to 11).
+    for (const a of [0, 2, 4]) expect(miss(b, a, a + 1)).toMatchObject({ kind: 'miss', forgot: false });
+    expect(b.forgot).toBe(0);
+    // A card she turned before as the FIRST card, its partner not seen, and a new second card: still clean.
+    expect(miss(b, 0, 10)).toMatchObject({ forgot: false });
+    expect(b.forgot).toBe(0);
+    // Then a pair: right first time, whatever the count of misses.
+    expect(b.misses).toBe(4);
+    expect(pair(b, 0)).toBe('first');
+  });
+
+  it('a forgot-miss: the second card had already been turned before this turn', () => {
+    const b = plain(12);
+    miss(b, 0, 1);
+    expect(miss(b, 2, 1)).toMatchObject({ kind: 'miss', forgot: true });
+    expect(b.forgot).toBe(1);
+    expect(pair(b, 3)).toBe('hint');
+    // The count is since the last pair: the next pair starts clean.
+    expect(b.forgot).toBe(0);
+    expect(pair(b, 4)).toBe('first');
+  });
+
+  it('a forgot-miss: the first card\'s partner had already been turned before this turn', () => {
+    const b = plain(12);
+    miss(b, 6, 1);
+    // Card 0 pairs with 6, which she has seen; she turns a new card instead.
+    expect(miss(b, 0, 2)).toMatchObject({ kind: 'miss', forgot: true });
+    expect(pair(b, 0)).toBe('hint');
+  });
+
+  it('"before this turn": a card turned as the first card of this turn is not one she had seen', () => {
+    const b = plain(12);
+    // First card 0, new; second card 1, new: clean, though both are "seen" once pressed.
+    expect(miss(b, 0, 1).forgot).toBe(false);
+    // A third card during the look starts a new turn: card 2 is new, and so is card 3.
+    b.press(4);
+    b.press(5);
+    expect(b.press(2).kind).toBe('first');
+    expect(b.press(3)).toMatchObject({ kind: 'miss', forgot: false });
+  });
+
+  it('a pair found after the look-help is "hint", after the glow "glow", whatever the forgot-misses', () => {
+    const b = plain(6);
+    for (let k = 0; k < 11; k++) round(b, k);
+    expect(b.helps).toBe(1);
+    expect(pair(b, 0)).toBe('hint');
+    // Four cards left (1, 2, 4, 5): the look at 7, then the glow from 14.
+    for (let k = 0; k < 14; k++) miss(b, k % 2 ? 4 : 1, k % 2 ? 5 : 2);
+    expect(b.helps).toBe(2);
+    expect(pair(b, 1)).toBe('glow');
+  });
+
+  it('the last pair cannot be missed, so it is not a free "first": it takes the result of the pair before it', () => {
+    const b = plain(6);
+    expect(pair(b, 0)).toBe('first');
+    miss(b, 1, 2);
+    miss(b, 1, 2);
+    expect(pair(b, 1)).toBe('hint');
+    expect(b.left).toBe(2);
+    expect(pair(b, 2)).toBe('hint');
+    expect(b.done).toBe(true);
+    // And "first" when the pair before it was.
+    const c = plain(6);
+    for (const i of [0, 1, 2]) expect(pair(c, i)).toBe('first');
+    // A glow before it is a glow.
+    const d = plain(6);
+    for (let k = 0; k < 11; k++) round(d, k);
+    expect(pair(d, 0)).toBe('hint');
+    for (let k = 0; k < 14; k++) miss(d, k % 2 ? 4 : 1, k % 2 ? 5 : 2);
+    expect(pair(d, 1)).toBe('glow');
+    expect(pair(d, 2)).toBe('glow');
+  });
+
+  it('"hint" blocks moving up and never moves down: a board found by trying around stays at its level', () => {
+    const tried: RoundResult[] = ['hint', 'hint', 'first', 'hint', 'hint', 'first', 'hint', 'hint'];
+    for (let n = 1; n <= tried.length; n++) expect(adapt(tried.slice(0, n), 1, 3)).toBeNull();
+    expect(adapt(['first', 'first', 'hint', 'first', 'first'], 1, 3)).toBe('up');
+  });
+
+  it('the made-up children (tools/guess/memory.ts): perfect memory is always "first"; a blind child rarely moves up; a forgetful one does', () => {
+    const cells = measureMemory({ children: 150 }).filter((c) => c.allowance === '0');
+    expect(cells.length).toBe(16);
+    for (const c of cells) {
+      const where = `${c.board} cards, ${c.child}`;
+      expect(c.unended, where).toBe(0);
+      if (c.child === 'perfect') expect(c.firstIn100, where).toBe(100);
+      // Most runs of three sittings move the child who knows a card 3 times in 4 up.
+      if (c.child === 'forgetful') expect(c.upOfThreeIn100, where).toBeGreaterThan(90);
+      // The blind child: the share of sittings that move her up (it was every one before ruling M9).
+      if (c.child === 'blind') expect(c.upIn100, where).toBeLessThan(c.board >= 12 ? 12 : 20);
+    }
+  });
+
+  it('a sitting of the made-up children writes one round a pair, by the game\'s own rules', () => {
+    for (const n of [6, 8, 12, 16]) {
+      const rounds = playMemory(n, 'forgetful', forgotAllowed, seededRng(n));
+      expect(rounds?.length).toBe(n / 2);
+    }
   });
 });
 
@@ -305,7 +459,7 @@ describe('no press is lost', () => {
 
 describe('a miss is looking, not a wrong answer: in all three games', () => {
   /** What the panel writes for a sitting (ActivityScene.feedback and noteRound), from the rules' own answers. */
-  function sitting(): { book: SittingBook; saved: RoundResult[]; take(press: { out: Outcome; help: Press['help'] }): void } {
+  function sitting(): { book: SittingBook; saved: RoundResult[]; take(press: { out: Outcome; result: RoundResult | null }): void } {
     const saved: RoundResult[] = [];
     const book = new SittingBook((r) => {
       saved.push(r);
@@ -315,8 +469,8 @@ describe('a miss is looking, not a wrong answer: in all three games', () => {
       book,
       saved,
       take(press) {
-        const note = helpNote(press.help);
-        if (note) book.note(note);
+        // A pair's result is noted as it is found (the views do so before the shared feedback).
+        if (press.result) book.note(press.result);
         book.answer(press.out);
       },
     };
@@ -361,7 +515,8 @@ describe('a miss is looking, not a wrong answer: in all three games', () => {
       expect(g.points).toBe(0);
       expect(s.book.current).toBeNull();
       expect(s.saved).toEqual([]);
-      // Then she finds every pair: each is right first time, whatever came before.
+      // Then she finds every pair. The first comes after misses on cards she had turned: "hint", which
+      // moves her nowhere. Every pair after it is found with no miss: "first".
       while (!g.done) {
         const a = g.cards.findIndex((_, i) => !g.board.matched.has(i));
         s.take(g.press(a));
@@ -370,6 +525,23 @@ describe('a miss is looking, not a wrong answer: in all three games', () => {
         s.take(second);
       }
       expect(g.star).toBe(true);
+      expect(s.saved).toEqual(Array.from({ length: g.cards.length / 2 }, (_, k) => (k === 0 ? 'hint' : 'first')));
+    });
+
+  for (const [name, make] of games)
+    it(`${name}: a child who never misses a card she has seen has every pair written "first"`, () => {
+      const g = make();
+      const s = sitting();
+      while (!g.done) {
+        g.hideMiss();
+        const down = g.cards.map((_, i) => i).filter((i) => !g.board.matched.has(i));
+        const seen = (i: number): boolean => g.board.seen.has(i);
+        // A pair she knows, else a new card; its partner when she has seen it, else another new card.
+        const a = down.find((i) => seen(i) && seen(g.partner(i))) ?? down.find((i) => !seen(i))!;
+        const knew = seen(g.partner(a));
+        s.take(g.press(a));
+        s.take(g.press(knew ? g.partner(a) : down.find((i) => i !== a && !seen(i))!));
+      }
       expect(s.saved).toEqual(Array.from({ length: g.cards.length / 2 }, () => 'first'));
     });
 
@@ -406,7 +578,7 @@ describe('a miss is looking, not a wrong answer: in all three games', () => {
     expect(new LearningSessionStore(null).recordClosed(child, closed(before), undefined, false, 1_700_000_000_000).struggled).toBe(true);
   });
 
-  it('a pair found after the look is written "hint", after the glow "glow", and the next pair "first" again', () => {
+  it('a pair found after the look is written "hint", after the glow "glow", and the last pair as the one before it', () => {
     const g = new MemoryMatch('easy', seededRng(4), 1);
     const s = sitting();
     const missOnce = (m: number): Press['help'] => {
@@ -435,7 +607,7 @@ describe('a miss is looking, not a wrong answer: in all three games', () => {
     const d = g.cards.findIndex((_, i) => !g.board.matched.has(i));
     s.take(g.press(d));
     s.take(g.press(g.partner(d)));
-    expect(s.saved).toEqual(['hint', 'glow', 'first']);
+    expect(s.saved).toEqual(['hint', 'glow', 'glow']);
     expect(g.done).toBe(true);
   });
 });

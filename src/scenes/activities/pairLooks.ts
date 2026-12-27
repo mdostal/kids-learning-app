@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { HELP_LOOK_MS, helpNote, LOOK_MS, type PairBoard, type Press } from '../../core/activities/pairs';
+import { HELP_LOOK_MS, LOOK_MS, type PairBoard, type Press } from '../../core/activities/pairs';
+import type { Outcome } from '../../core/activities/rules';
 import { reducedMotion } from '../../core/motion';
 import { markState } from '../../services';
 import type { ActivityScene } from './ActivityScene';
@@ -121,17 +122,15 @@ export interface PairTable {
  *
  * - after a miss both cards stay up for the look, then flip back together; a press that does
  *   something in that time ends the look at once (the rules flipped the two back);
- * - the look-help shows every card she has turned for HELP_LOOK_MS: taps wait, and a tap gets the
- *   guide's listening cue; the pair found after it is written "hint";
- * - the glow lights the partner of a first card; the pair found after it is written "glow".
+ * - the look-help shows every face-down card for HELP_LOOK_MS: taps wait, and a tap gets the
+ *   guide's listening cue;
+ * - the glow lights the partner of a first card;
+ * - a pair found is noted in her record as the rules wrote it ("first"; "hint" when she forgot a
+ *   card or the look-help came; "glow" after the glow) before the view hands it to the panel.
  *
  * Nothing here judges a miss: no hint line, no "oops", no wait on the next tap.
  *
- * It also marks the board for the browser tests: `open`, `matched`, `up` (every card face up by the
- * rules), `drawn` (every card whose face is drawn now) and `turning` (cards in the middle of a
- * flip: once it is 0, `drawn` is `up`), `turnHow` and `lookHow` (flip, fade or now), `misses`, `helpAt`, `help`, `looks`,
- * `glows`, `presses` (fingers down on a card) and `lost` (a press on a face-down card that turned
- * nothing: there should be none).
+ * It also marks the board for the browser tests (listed in docs/dev.md "The marks of a pair game").
  */
 export class PairLooks {
   private timer?: Phaser.Time.TimerEvent;
@@ -181,13 +180,21 @@ export class PairLooks {
   }
 
   /**
+   * A pair was found: hand it to the panel. It is noted in her record as the rules wrote it, and
+   * then goes the shared way, which saves the round. (Sound memory calls this once the pair's
+   * sound has played out, so each pair's note stays with its own round.)
+   */
+  answer(turn: Press & { out: Outcome }): void {
+    if (turn.result) this.s.noteRound(turn.result);
+    this.s.feedback(turn.out, { say: '', show: () => undefined });
+  }
+
+  /**
    * After the view has drawn a press and played its sound: start the look a miss calls for, or the
    * help the press brought. `lookMs`: how long this miss shows (a sound card: as long as its sound).
    */
   after(turn: Press, lookMs = LOOK_MS): void {
     this.mark();
-    const note = helpNote(turn.help);
-    if (note) this.s.noteRound(note);
     if (turn.help === 'glow') {
       const at = this.table.spot(this.board.partner(this.board.open[0]!));
       this.s.glow(at.x, at.y, at.r);
@@ -221,7 +228,9 @@ export class PairLooks {
     markState('matched', String(b.matched.size));
     markState('up', up.join(','));
     markState('misses', b.misses);
+    markState('forgot', b.forgot);
     markState('helpAt', b.helpAt);
+    markState('helpAnywayAt', b.helpAnywayAt);
     markState('help', b.helpShowing ? 'look' : b.helps >= 2 ? 'glow' : 'none');
     markState('looks', this.looks);
     markState('glows', this.glows);

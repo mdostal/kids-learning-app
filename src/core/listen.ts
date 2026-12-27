@@ -32,8 +32,11 @@
  *   after each round is drawn.
  *
  * A game of finding pairs (memory match, word memory, sound memory; activities/pairs.ts, backlog t-118)
- * is the exception: a press there is looking, not answering, and none may be lost. It holds a tap
- * only for the first hearing of its opening and for its own look-help (`ActivityScene.findsPairs`).
+ * holds its opening exactly as every game does (the first hearing to its end; in a later sitting the
+ * first tap cuts the explanation short and is not a turn), so that whatever shows a child "the guide
+ * is talking" means the same thing there. After the opening a press is looking, not answering, and
+ * nothing holds it but the game's own look-help: not a miss, not a pair found, not a card's word
+ * (`ActivityScene.findsPairs`).
  *
  * A tap that has to wait still answers (a soft sound, the guide bobs): a child never taps and gets
  * nothing back. A finger that rests on the game through a wait is not judged when it lifts.

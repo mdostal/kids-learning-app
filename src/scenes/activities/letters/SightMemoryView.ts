@@ -2,6 +2,7 @@ import { line } from '../../../content';
 import { SightMemory } from '../../../core/activities/letters/sight-memory';
 import { SIGHT_PICTURES } from '../../../core/activities/letters/sight';
 import { Palette } from '../../../core/palette';
+import { SaidInTurn } from '../../../core/saidInTurn';
 import { Tones } from '../../../core/sound';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
@@ -19,17 +20,29 @@ import { memoryCard, memoryCardAt } from './layout';
  * back: no hint sound and no hint line, and a press on another card flips them
  * back at once. Help comes late and by the size of the board (backlog t-118;
  * src/core/activities/pairs.ts): 14 misses on 8 cards, 21 on 12. First every
- * card she has turned shows for a moment, then the partner of her first card
- * glows, silently. Nothing here holds a tap but the first hearing of the
- * opening and that look: a card's word and "A match!" are said as she plays on.
+ * face-down card shows for a moment, then the partner of her first card
+ * glows, silently. Nothing here holds a tap but the opening and that look: a
+ * card's word and "A match!" are said as she plays on.
+ *
+ * The word is what this game teaches, so a word is never cut by the next
+ * card's word (src/core/saidInTurn.ts): a word that comes while another is
+ * being said waits and is said right after it, one at most; "A match!" is
+ * left out when its word has to wait; and a card that has flipped back by the
+ * time its turn comes is not said.
  */
 export class SightMemoryView implements ActivityView {
   private readonly game: SightMemory;
   private readonly points: Points;
   private readonly cards: FlipCard[] = [];
   private readonly looks: PairLooks;
+  /** The cards' words, said in turn through the panel's own chain of lines. */
+  private readonly said: SaidInTurn;
 
   constructor(private readonly s: ActivityScene) {
+    this.said = new SaidInTurn({
+      speaking: () => s.svc.lines.speaking?.id ?? null,
+      chain: (ids, then) => s.sayChain(ids, then),
+    });
     this.game = new SightMemory(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.findsPairs();
@@ -55,6 +68,7 @@ export class SightMemoryView implements ActivityView {
       tapZone(s, at.x, at.y, w, h, () => this.press(i)).setName(`card-${i}`);
     });
     markState('cards', String(n));
+    markState('wordsWaited', 0);
     this.looks = new PairLooks(s, this.game.board, {
       draw: (help) => this.draw(help),
       spot: (i) => ({ ...memoryCardAt(i, n), r: Math.min(w, h) / 2 }),
@@ -80,19 +94,22 @@ export class SightMemoryView implements ActivityView {
     if (turn.kind !== 'match') {
       // A card turned, the first of a turn or the second of a miss: nothing is judged.
       this.s.svc.sound.play(Tones.tap);
-      // The card says its word (level 1). It holds no tap: the next card may be turned while it is said.
-      if (this.game.config.speak) this.s.say(sightLine(card.word));
+      // The card says its word (level 1). It holds no tap: the next card may be turned while it is
+      // said, and that card's word waits for this one to end (if the card is still up by then).
+      if (this.game.config.speak) this.said.word(sightLine(card.word), () => this.game.faceUp(i));
+      markState('wordsWaited', this.said.waited);
       this.looks.after(turn);
       return;
     }
-    this.s.feedback(turn.out, { say: '', show: () => undefined });
+    this.looks.answer(turn);
     this.looks.after(turn);
     this.points.set(this.game.points);
     for (const j of [i, this.game.partner(i)]) this.s.pop(this.cards[j].box);
     if (turn.out.done) {
       this.s.locked = true;
-      this.s.sayChain([sightLine(card.word)], () => this.s.finish(line('letters.sightmemory.done')));
+      this.said.word(sightLine(card.word), undefined, () => this.s.finish(line('letters.sightmemory.done')));
       this.s.time.delayedCall(3500, () => this.s.finish(line('letters.sightmemory.done')));
-    } else this.s.sayChain([line('letters.sightmemory.match'), sightLine(card.word)]);
+    } else this.said.pair(line('letters.sightmemory.match'), sightLine(card.word));
+    markState('wordsWaited', this.said.waited);
   }
 }

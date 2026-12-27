@@ -21,9 +21,10 @@
  *   that nothing learns from answers she could only guess.
  *
  * - In a game of finding pairs (src/core/activities/pairs.ts, backlog t-118) two cards that do not
- *   match are not an answer and write nothing. Each pair found is a round: "first", or "hint" when
- *   the look-help came before it, or "glow" when her card's partner was lit (the view notes the help
- *   with `note`, the pair goes through `answer`).
+ *   match are not an answer and write nothing. Each pair found is a round: "first" when she found
+ *   it without forgetting a card she had turned, "hint" when she forgot one or the look-help came
+ *   before it, "glow" when her card's partner was lit; the last pair goes as the one before it (the
+ *   rules say which, the view notes it with `note`, and the pair goes through `answer`).
  *
  * Games answer through one of three doors, and each keeps its own count of wrong tries:
  *

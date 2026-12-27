@@ -37,8 +37,8 @@ export const SOUND_TEX: Record<SoundThing, string> = {
  * answer (backlog t-118; src/core/activities/pairs.ts): no hint line, no
  * "oops", no wait. They stay open while the second sound plays out and turn
  * back, and a press on another card turns them back at once. Help comes at 11
- * misses on the 6 cards: first every card she has opened shows its picture for
- * a moment, then the partner of her first card glows.
+ * misses on the 6 cards: first every face-down card shows its picture for a
+ * moment, then the partner of her first card glows.
  */
 export class SoundMatchView implements ActivityView {
   private readonly game: SoundMatch;
@@ -245,7 +245,7 @@ export class SoundMatchView implements ActivityView {
     const now = this.s.time.now;
     this.reactAt = Math.max(this.reactAt, now + soundMs);
     this.s.time.delayedCall(this.reactAt - now, () => {
-      this.s.feedback(turn.out, { say: '', show: () => undefined });
+      looks.answer(turn);
       this.points.set(this.game.points);
       if (!isCalm(this.s)) for (const j of [i, this.game.partner(i)]) this.s.pop(this.cards[j].box);
       if (turn.out.done) this.s.finish(line('calm.sound.done'));

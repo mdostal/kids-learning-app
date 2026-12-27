@@ -19,8 +19,8 @@ import { cardAt, cardSize } from './layout';
  * Two cards that do not match are looking, not a wrong answer (backlog t-118;
  * src/core/activities/pairs.ts): no hint line, no "oops", no wait. They show
  * for a moment and flip back, and a press on another card flips them back at
- * once. Help comes late (21 misses on the 12 cards): first every card she has
- * turned shows for a moment, then the partner of her first card glows.
+ * once. Help comes late (21 misses on the 12 cards): first every face-down
+ * card shows for a moment, then the partner of her first card glows.
  */
 export class MemoryView implements ActivityView {
   private readonly game: MemoryMatch;
@@ -77,7 +77,7 @@ export class MemoryView implements ActivityView {
       this.looks.after(turn);
       return;
     }
-    this.s.feedback(turn.out, { say: '', show: () => undefined });
+    this.looks.answer(turn);
     this.looks.after(turn);
     this.points.set(this.game.points);
     for (const j of [i, this.game.partner(i)]) this.s.pop(this.cards[j].box);

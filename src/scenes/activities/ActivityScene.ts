@@ -393,7 +393,7 @@ export class ActivityScene extends Phaser.Scene {
    */
   private readonly resting = new Set<Phaser.Input.Pointer>();
   private heldTaps = 0;
-  /** A game of finding pairs: only the first hearing of its opening and its own look-help hold a tap (`findsPairs`). */
+  /** A game of finding pairs: only its opening and its own look-help hold a tap (`findsPairs`). */
   private pairGame = false;
   /** The name plate's box, one of the places the shield leaves free. */
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
@@ -791,17 +791,19 @@ export class ActivityScene extends Phaser.Scene {
 
   /**
    * This game is one of finding pairs (memory match, word memory, sound memory; src/core/activities/pairs.ts,
-   * backlog t-118). A press there is looking, not answering, and none may be lost: taps wait only
-   * while a child hears the opening for the first time, and during the game's own look-help
-   * (`holdLook`). A later sitting's opening, a card's word and "A match!" are said without holding a
-   * tap. A view says so as it is made.
+   * backlog t-118). A press there is looking, not answering. Its opening is held the way every game
+   * holds it (the first hearing to its end; in a later sitting the first tap cuts the explanation
+   * short and is not a turn), and taps wait during the game's own look-help (`holdLook`). Nothing
+   * else holds a tap: not a miss, not a pair, not a card's word, not "A match!", and not the short
+   * question said after a cut, so the tap after the one that cut the opening turns a card. A view
+   * says so as it is made.
    */
   findsPairs(): void {
     this.pairGame = true;
   }
 
   /**
-   * The look-help of a pair game: taps wait `ms` while the cards she has turned show, whatever is
+   * The look-help of a pair game: taps wait `ms` while every face-down card shows, whatever is
    * said meanwhile. A tap in that time gets the listening cue (the guide bobs), as in every wait.
    */
   holdLook(ms: number): void {
@@ -989,8 +991,8 @@ export class ActivityScene extends Phaser.Scene {
     if (!listeningOn() || this.finished || !this.shield) return;
     const round = kind === 'opening' || kind === 'ask';
     const silent = !this.soundOn();
-    // A pair game holds a tap for the first hearing of its opening and for its look-help, and for nothing else.
-    if (this.pairGame && !o.look && !(kind === 'opening' && this.firstHearing)) {
+    // A pair game holds a tap for its opening, as every game does, and for its look-help, and for nothing else.
+    if (this.pairGame && !o.look && kind !== 'opening') {
       if (round && silent && this.byEar) this.showSpeaker();
       return;
     }
