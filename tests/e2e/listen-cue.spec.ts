@@ -482,13 +482,44 @@ test.describe('the listening cue', () => {
     await openGame(page, 'find-letter');
     const cloths = await hung(page);
     await page.waitForTimeout(400);
-    const rings = named(await pieces(page), 'cue-sound').length;
+    // When each ring of sound begins (a ring that was not there, or is smaller than it was) and when each held tap is counted, on the game's own clock.
+    await page.evaluate(() => {
+      const w = window as unknown as Hooks & { __rings: number[]; __taps: number[] };
+      const el = document.getElementById('game')!;
+      const size = new Map<unknown, number>();
+      let t = 0;
+      let held = el.dataset.heldTaps;
+      w.__rings = [];
+      w.__taps = [];
+      w.__klaGame.events.on('poststep', (_time, delta) => {
+        t += delta;
+        for (const o of w.__klaGame.scene.getScene('activity').children.list) {
+          if (o.name !== 'cue-sound' || !o.visible) continue;
+          if (o.displayWidth < (size.get(o) ?? Infinity) - 1) w.__rings.push(t);
+          size.set(o, o.displayWidth);
+        }
+        if (el.dataset.heldTaps !== held) w.__taps.push(t);
+        held = el.dataset.heldTaps;
+      });
+    });
+    const rings = (): Promise<{ rings: number[]; taps: number[] }> => page.evaluate(() => ({ rings: (window as unknown as { __rings: number[] }).__rings.slice(), taps: (window as unknown as { __taps: number[] }).__taps.slice() }));
     await forget(page);
-    await holdDesign(page, cloths[1]!.x, cloths[1]!.y, 300);
-    await expect(game).toHaveAttribute('data-held-taps', '1');
+    // While she speaks a ring leaves her every second. One that begins with the tap, sooner than that after the one before, is the answer to the tap.
+    let answered = false;
+    let taps = 0;
+    for (; taps < 6 && !answered; taps++) {
+      const before = (await rings()).rings.length;
+      await expect.poll(async () => (await rings()).rings.length, { intervals: [50], timeout: waitFor(5000) }).toBeGreaterThan(before);
+      await page.waitForTimeout(400);
+      await holdDesign(page, cloths[1]!.x, cloths[1]!.y, 300);
+      await expect(game).toHaveAttribute('data-held-taps', String(taps + 1));
+      const got = await rings();
+      const tap = got.taps[got.taps.length - 1]!;
+      answered = got.rings.some((r, i) => i > 0 && Math.abs(r - tap) <= 60 && r - got.rings[i - 1]! < 950);
+    }
+    expect(answered, 'a ring of sound left the guide with the tap').toBe(true);
     await expect(game).toHaveAttribute('data-listen', 'hold');
     await expect(game).toHaveAttribute('data-points', '0');
-    await expect.poll(async () => named(await pieces(page), 'cue-sound').length, { timeout: waitFor(3000) }).toBeGreaterThan(rings);
     const how = await watched(page);
     expect(how.frames).toBeGreaterThan(5);
     expect(how.clothMoved, 'the curtain under the finger stays as it hangs').toBe(false);
@@ -499,9 +530,9 @@ test.describe('the listening cue', () => {
       expect(Math.abs(c.x - cloths[i]!.x), `curtain ${i} left or right`).toBeLessThanOrEqual(1);
       expect(Math.abs(c.y - cloths[i]!.y), `curtain ${i} up or down`).toBeLessThanOrEqual(1);
     });
-    // A second finger, at once, is counted too.
+    // Another finger, at once, is counted too.
     await holdDesign(page, cloths[0]!.x, cloths[0]!.y, 150);
-    await expect(game).toHaveAttribute('data-held-taps', '2');
+    await expect(game).toHaveAttribute('data-held-taps', String(taps + 1));
     await letItFinish(page);
     await nothingLeft(page);
   });

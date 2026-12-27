@@ -268,7 +268,13 @@ async function called(v, game, wait, what_) {
   const call = () => v.page.evaluate((w) => window.__cue.call(w), what_);
   // A tap before this may have been the game's last answer: the call's own line then runs the step that ends the game. Opened again, once.
   if (!(await call()) && !((await again()) && (await call()))) return notReached(`the scene's own call started no wait`);
-  const hit = await v.trap([what_ === 'ask' ? 'ask' : what_ === 'wrong' ? 'wrong' : 'other'], MID[wait], 4000);
+  const caught = () => v.trap([what_ === 'ask' ? 'ask' : what_ === 'wrong' ? 'wrong' : 'other'], MID[wait], 4000);
+  let hit = await caught();
+  // The tap before this was still at work (the guide walked to the thing and asked about it): once more, when all is quiet.
+  if (!hit && (await ready(v))) {
+    await sleep(800 * slow);
+    if (await call()) hit = await caught();
+  }
   if (!hit) return notReached('the wait the call started was over before it could be pictured');
   return look(v, game.kind, wait, hit, 'called');
 }

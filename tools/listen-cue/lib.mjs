@@ -134,7 +134,8 @@ export function pageSetup({ card }) {
             const b = tapBox(o);
             // On a spot the view keeps free (ActivityScene.keepFree): it takes its tap all along, like the bar.
             const kept = !!b && free.some((f) => Math.abs(b.x - f.x) <= f.w / 2 && Math.abs(b.y - f.y) <= f.h / 2);
-            if (b) taps.push({ name, type: o.type, key: o.texture?.key ?? '', ...b, marked: mark || kept, notAnswer: mark, sheet: b.w >= 1080 && b.h >= 640, drag: !!o.input.draggable, drop: !!o.input.dropZone });
+            // (A thing still growing in from nothing, or shrinking away, has no size a finger could land on.)
+            if (b && b.w >= 8 && b.h >= 8) taps.push({ name, type: o.type, key: o.texture?.key ?? '', ...b, marked: mark || kept, notAnswer: mark, sheet: b.w >= 1080 && b.h >= 640, drag: !!o.input.draggable, drop: !!o.input.dropZone });
           } else if (!inAnswer && ['Text', 'Image', 'Sprite', 'BitmapText'].includes(o.type) && (o.alpha ?? 1) > 0.2) {
             const b = seenBox(o);
             if (b && b.y >= TOP && b.y <= 800) {
