@@ -1,7 +1,7 @@
 id: tt-01-the-check
 epic: train-table
 title: The child-at-the-table check
-status: pending
+status: complete  # 2026-12-26: merged into dev as PR 372; the known lists (63 lines rules and dialog, 34 finger) are the redo's work list
 complexity: high
 methodology: tdd
 depends_on: []

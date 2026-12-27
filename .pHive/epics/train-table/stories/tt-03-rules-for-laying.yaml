@@ -1,7 +1,7 @@
 id: tt-03-rules-for-laying
 epic: train-table
 title: Rules for laying, turning, rubbing out and undo
-status: pending
+status: complete  # 2026-12-26: merged into feat/train-table-floor as PR 369
 complexity: high
 methodology: tdd
 depends_on: []

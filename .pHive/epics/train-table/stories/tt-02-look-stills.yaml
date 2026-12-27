@@ -1,7 +1,7 @@
 id: tt-02-look-stills
 epic: train-table
 title: The look, as stills
-status: built; redrawn to draft 3 (6b6b48af); in pull request 365
+status: complete  # 2026-12-26: built, redrawn to draft 3 (6b6b48af), merged into dev with the plan as PR 365; the look still needs the founder's yes before the floor reaches dev
 complexity: low
 methodology: tdd
 depends_on: []

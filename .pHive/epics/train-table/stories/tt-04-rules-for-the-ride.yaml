@@ -1,7 +1,7 @@
 id: tt-04-rules-for-the-ride
 epic: train-table
 title: Rules for the ride
-status: pending
+status: complete  # 2026-12-26: merged into feat/train-table-floor as PR 366
 complexity: high
 methodology: tdd
 depends_on: []
