@@ -28,6 +28,8 @@ export class WriteWordsView implements ActivityView {
   constructor(private readonly s: ActivityScene) {
     const style = s.svc.progress.child.style;
     this.a = new WriteWords(s.mode, s.rng, s.level + 1, style);
+    // With the picture hidden the word is only said: a question for the ear (src/core/listen.ts).
+    s.askByEar(this.a.hearOnly);
     s.setInstruction(line('writing.write-words.intro'));
     this.frame = s.add.graphics().setDepth(1);
     this.runner = new TraceRunner(s, this.a, {

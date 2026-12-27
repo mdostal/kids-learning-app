@@ -35,6 +35,8 @@ export class SightPopView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new SightPop(s.mode, s.rng, s.level + 1);
+    // The word to find is only said: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     s.input.on(Phaser.Input.Events.POINTER_DOWN, () => (this.held = true));
     s.input.on(Phaser.Input.Events.POINTER_UP, () => (this.held = false));

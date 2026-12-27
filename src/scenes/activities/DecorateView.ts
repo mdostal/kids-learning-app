@@ -49,6 +49,8 @@ export class DecorateView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new DecorateGame(s.mode, s.rng);
+    // Hard names the colour and shows nothing: a question for the ear (src/core/listen.ts).
+    s.askByEar(s.mode === 'hard');
     s.add.image(380, 785, Tex.FirTree).setOrigin(0.5, 1);
     this.ring = s.add.graphics();
     this.game.tray.forEach((color, i) => {
@@ -112,6 +114,6 @@ export class DecorateView implements ActivityView {
     this.s.tweens.add({ targets: g, x: spot.x, y: spot.y, duration: 450, ease: 'Quad.easeOut' });
     this.showSpot();
     if (out.done) this.s.finish(line('christmas.tree.done'));
-    else this.s.say(FIND[this.game.target!]);
+    else this.s.hear([FIND[this.game.target!]]);
   }
 }

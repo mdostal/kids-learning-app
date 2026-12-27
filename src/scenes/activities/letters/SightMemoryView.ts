@@ -111,7 +111,8 @@ export class SightMemoryView implements ActivityView {
       if (this.game.open.length === openBefore) return; // A tap that changed nothing.
       this.s.svc.sound.play(Tones.tap);
       this.sync();
-      if (this.game.config.speak) this.s.say(sightLine(card.word));
+      // The card's word is heard before the next card is turned.
+      if (this.game.config.speak) this.s.sayAndWait([sightLine(card.word)]);
       // After three misses in a row, the partner of this first card glows (no sound).
       const glow = this.game.glow;
       if (glow !== undefined) {
@@ -138,6 +139,6 @@ export class SightMemoryView implements ActivityView {
       this.s.locked = true;
       this.s.sayChain([sightLine(card.word)], () => this.s.finish(line('letters.sightmemory.done')));
       this.s.time.delayedCall(3500, () => this.s.finish(line('letters.sightmemory.done')));
-    } else this.s.sayChain([line('letters.sightmemory.match'), sightLine(card.word)]);
+    } else this.s.sayAndWait([line('letters.sightmemory.match'), sightLine(card.word)]);
   }
 }
