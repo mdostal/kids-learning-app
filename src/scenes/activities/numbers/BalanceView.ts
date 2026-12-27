@@ -84,7 +84,7 @@ export class BalanceView implements ActivityView {
     this.updateTarget();
     // The guide button says this round's own question again, after the game's opening line.
     this.s.setAsk(this.asks());
-    if (ask) this.s.sayChain(this.asks());
+    if (ask) this.s.hear(this.asks());
   }
 
   /** The stand, the beam and two pans; things or weights in the pans. */

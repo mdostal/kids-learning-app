@@ -60,7 +60,7 @@ export class ShapeHuntView implements ActivityView {
     this.s.setTarget(right.x, right.y);
     // The guide button says this round's own question again, after the game's opening line.
     this.s.setAsk([line('cove.shape-hunt.ask'), shapeLine(r.target)]);
-    if (ask) this.s.sayChain([line('cove.shape-hunt.ask'), shapeLine(r.target)]);
+    if (ask) this.s.hear([line('cove.shape-hunt.ask'), shapeLine(r.target)]);
   }
 
   private tap(i: number): void {

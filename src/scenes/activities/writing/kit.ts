@@ -317,7 +317,8 @@ export class TraceRunner {
     const lines = this.hooks.itemLines(item, first);
     // The guide button says this item's own lines (which letter or number) after the game's opening line.
     this.s.setAsk(lines);
-    if (lines.length > 0 && !first) this.s.sayChain(lines);
+    // Each new letter, number or word is asked and heard before the pen writes (the first rides on the opening).
+    if (lines.length > 0 && !first) this.s.hear(lines);
   }
 
   /** Draw the model for the current item and stroke. */

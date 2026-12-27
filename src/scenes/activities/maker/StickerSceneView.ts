@@ -85,7 +85,7 @@ export class StickerSceneView implements ActivityView {
     const tray = sceneTray(earned);
     const next = tray.earned ? line('maker.scene.stickers') : line('maker.scene.empty');
     this.s.setInstruction(next);
-    this.s.sayChain([next, line('maker.scene.tell')]);
+    this.s.hear([next, line('maker.scene.tell')]);
 
     const tell = this.s.add.image(TELL_AT.x, TELL_AT.y, guideScale(this.s) < 1 ? Tex.Guide : Tex.GuideTalk).setDepth(32);
     tell.setScale(TELL_SIZE / Math.max(tell.width, tell.height));

@@ -20,6 +20,8 @@ export class BlendItView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new BlendIt(s.mode, s.rng, s.level + 1);
+    // The word's sounds are only said: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     this.robot = s.add.image(ROBOT.x, ROBOT.y, Tex.Robot).setScale(2);
     tapZone(s, ROBOT.x, ROBOT.y, 260, 260, () => {
