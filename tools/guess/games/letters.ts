@@ -35,7 +35,7 @@ import { WordFamily } from '../../../src/core/activities/letters/word-family';
 import { ALPHABET } from '../../../src/core/activities/letters/words';
 import { shuffle, type Rng } from '../../../src/core/activities/rules';
 import type { Mode } from '../../../src/core/progress';
-import { answer, pairPicks, row, seat, type Driver, type Kept, type Mark, type Pick } from '../types';
+import { answer, pairPicks, pairPress, row, seat, type Driver, type Kept, type Mark, type Pick } from '../types';
 
 /** The level tables of content/letters/levels.json count from 1. */
 const lv = (level: number) => level + 1;
@@ -171,7 +171,7 @@ export const sightMemory: Driver = {
       // (docs/decisions.md: a sight-word memory miss is not a wrong answer), so nothing she turns is judged wrong.
       g.hideMiss();
       const down = g.cards.map((_, c) => c).filter((c) => !g.matched.has(c));
-      return pairPicks(down, (c) => g.partner(c), (c) => answer(g.turn(c)));
+      return pairPicks(down, (c) => g.partner(c), (c) => g.board.seen.has(c), (c) => pairPress(g.press(c)));
     });
   },
 };

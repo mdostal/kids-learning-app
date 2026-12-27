@@ -267,8 +267,14 @@ export class LinePlayer {
     return () => this.captionListeners.delete(fn);
   }
 
+  /**
+   * Tell the listeners that were listening when this happened, and only those. A listener added
+   * while a line's end is being told (a chain says its next line from inside that event) must not
+   * hear that end too: when the next line is the same line again (a card's word, then the same word
+   * for its pair), it took the new saying as already over, and whatever came next cut it (t-118).
+   */
   private emit(line: Line, speaking: boolean): void {
-    this.listeners.forEach((fn) => fn(line, speaking));
+    for (const fn of [...this.listeners]) if (this.listeners.has(fn)) fn(line, speaking);
   }
 }
 

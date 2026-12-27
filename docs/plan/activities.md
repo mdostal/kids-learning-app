@@ -373,7 +373,7 @@ Letters are drawn from the shared stroke data and always spoken with their name;
 - **Reward:** sticker `card`.
 - **Lines:** sight word lines, `.intro`, `.match`, `.done`.
 - **Assets:** card back.
-- **Accept:** a "wrong" pair is not a wrong answer (cards flip back, no hint sound); the star comes for finding all pairs.
+- **Accept:** a "wrong" pair is not a wrong answer (cards flip back after 1.2 s, no hint sound); the star comes for finding all pairs. The rules are the "finding pairs" rules of section 5.6: a third card flips the two back at once, help comes at 14 misses on 8 cards and 21 on 12 (first every face-down card shows for 2.5 s, then the partner of her first card glows), and no card's word or "A match!" holds the next tap. A word is never cut by the next card's word: a word that comes while another is being said waits its turn. A found pair's word is always said, and two that wait are both said, in the order she found them; of the plain cards' words one waits at most, the newest, and it gives way to its own pair's word; "A match!" is left out when its word has to wait; a card that has flipped back by its turn is not said (`src/core/saidInTurn.ts`). The last pair's word waits its turn too and the game ends after it: the 3.5 s that end the game when a word cannot be said run from when the word begins.
 - **Story:** K11.
 
 #### SP-14 `letters/sentence-builder` Sentence builder
@@ -1195,7 +1195,23 @@ All use the decorate engine: a tray of pieces, drag onto the scene, pinch or two
 
 ### 5.6 Calm and creative (10): Cloud Meadow
 
-No stars for speed and no wrong answers except where noted (mazes, dot-to-dot, memory match). Soft music that can be turned off. Every calm activity can be opened from the grown-up area's "quiet time" list.
+No stars for speed and no wrong answers except where noted (mazes, dot-to-dot). Soft music that can be turned off. Every calm activity can be opened from the grown-up area's "quiet time" list.
+
+**Finding pairs** (memory match CA-09, sound memory in CA-06, and sight word memory SP-13 in the Letter Garden) share one set of rules, `src/core/activities/pairs.ts` (backlog t-118, 2026-12-26). Two terms: a **miss** is a turn whose two cards do not match; the **look** is the 1.2 s both then stay face up before they flip back together.
+
+- A miss is looking, not a wrong answer. Nothing is judged: no hint line, no "oops" sound, no wait on the next tap, no "Slow down. Listen first.", no step toward the glow, and nothing in the child's record. Each pair found is a round.
+- Moving up takes memory, not luck. A **forgot-miss** is a miss where she could have known better: the first card's partner had already been turned before this turn, or the second card had already been turned before this turn. A miss where neither is true is a **clean miss** (she is still finding out what is there) and never counts against her. A pair is written "right first time" when there was no forgot-miss since the last pair, and "hint" when there was one: "hint" blocks moving up and never moves her down. A **guessed pair** is "hint" too: her first card one she had turned before, her second one she had never turned (she turned a card she knew and guessed where its partner was). A new card and then its partner she had seen is remembering, and a pair on two cards both new to her is finding out what is there: both stay "right first time". (Measured: `npm run guess:memory`, docs/decisions.md 2026-12-26.)
+- The last pair is neutral. With two cards left it cannot be missed, so it is written "hint" (neither up nor down), never "right first time", and it is not one of the rounds the learning engine hears of: it is never help she needed. A board of two cards would be all last pair; no game has one.
+- No press is lost. A press on a third face-down card during the look flips the two back at once and turns the third as the first card of a new turn. A press on a card that is face up does nothing. Two fingers down at once are a turn. There are never more than two unmatched cards face up.
+- The opening is held as in every game: the first hearing to its end; in a later sitting the first tap cuts the explanation short and is not a turn, and the next tap turns a card. After the opening taps wait only during the look-help below: a miss, a pair found, a card's word and "A match!" hold nothing, and nothing is held after the tap that cut the opening.
+- Help comes late and by the size of the board. Misses are counted since the last pair found. Help is due when the count reaches max(6, round(1.75 x the cards still face down)) and every card still face down has been turned at least once. A child stuck on a few cards still gets it: at one and a half times that number help is due whether or not she has turned every card.
+
+  | Cards still face down | 6 | 8 | 12 | 16 | 20 |
+  |---|---|---|---|---|---|
+  | Misses before help, every card turned | 11 | 14 | 21 | 28 | 35 |
+  | Misses before help in any case | 17 | 21 | 32 | 42 | 53 |
+
+- The help has two steps. First **the look-help**: every face-down card shows together for 2.5 s (all of them turned before, except for the stuck child) and all flip back (a fade, not a flip, in Calm Mode and with reduced motion); taps wait and a tap gets the guide's listening cue; the count starts again; the pair found next is written "hint". Where a line is said with it ("Remember where they are!" in memory match and sound memory; in sound memory once the card's sound is over), the cards stay up and taps wait until the line has been said, so her next card never talks over it; with the sound off it is 2.5 s. If help is due again with no pair found in between, **the glow**: the partner of each first card she turns glows until she finds a pair, and that pair is written "glow". The glow is one ring round the edge of the partner card, wide and warm, and it belongs to the turn: it stays until her next press that does something, or until the look after a miss ends, and there is never more than one. It pulses; in Calm Mode and with reduced motion it is steady. A pair found resets everything.
 
 #### CA-01 `calm/coloring` Tap to color
 - **Where:** Cloud Meadow, Crayon Hill. **Ages:** A, B, C. **Skill:** `create`. **Mechanic:** paint (tap-fill).
@@ -1250,9 +1266,9 @@ No stars for speed and no wrong answers except where noted (mazes, dot-to-dot, m
 - **Where:** Music Pond. **Ages:** A, B. **Skill:** `listening`. **Mechanic:** choice.
 - **Goal:** careful listening.
 - **Play:** hear an animal or thing sound, then tap its picture; L3 pairs two cards with the same sound.
-- **Levels:** L1 two pictures; L2 four; L3 sound memory pairs.
+- **Levels:** L1 two pictures; L2 four; L3 sound memory: 6 cards, 3 pairs, by the "finding pairs" rules above. A card plays its sound when it opens; two that sound different stay open until the second sound has played out (1.2 s at least) and turn back. Help at 11 misses (17 for a child who keeps to a few cards): the look-help shows the picture of every face-down card. It is the top level, so nothing moves up from it; its pairs are written by the same rule.
 - **Reward:** sticker `ear`.
-- **Lines:** `.intro`, `.again`, `.done`.
+- **Lines:** `.intro`, `.pairs`, `.again`, `.done`; `.miss` ("Those sound different. Remember where they are!") is said once, with the look-help, not at every miss.
 - **Assets:** sounds from public domain or CC0 libraries, each recorded in `docs/sources.md`, or made by us.
 - **A11y:** captions for every sound (a picture caption for band A).
 - **Story:** K18.
@@ -1280,11 +1296,11 @@ No stars for speed and no wrong answers except where noted (mazes, dot-to-dot, m
 #### CA-09 `calm/memory` Memory match
 - **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `memory`. **Mechanic:** choice.
 - **Goal:** visual memory (PANT-1550).
-- **Play:** turn cards two at a time to find pairs.
-- **Levels:** L1 6 cards; L2 12; L3 16, or pairs of a picture and its word.
+- **Play:** turn cards two at a time to find pairs, by the "finding pairs" rules above: two that do not match show for 1.2 s and flip back, and nothing is judged.
+- **Levels:** L1 6 cards; L2 12; L3 16. Help comes at 11, 21 and 28 misses since the last pair, once she has turned every card (17, 32 and 42 if she has not). (A bigger board is a later story; the rules have no biggest board.)
 - **Reward:** sticker `cards`.
-- **Lines:** `.intro`, `.match`, `.done`.
-- **Accept:** layouts are seeded and solvable; no move counter shown to the child.
+- **Lines:** `.intro`, `.match`, `.done`; `.again` ("Not a match. Remember where they are!") is said once, with the look-help, not at every miss.
+- **Accept:** layouts are seeded and solvable; no move counter shown to the child; a miss is never a wrong try; no press on a face-down card is lost.
 - **Story:** K17.
 
 #### CA-10 `calm/jigsaw` Jigsaw

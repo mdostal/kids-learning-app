@@ -71,6 +71,38 @@ const catalog = buildCatalog({
   '/content/lines/worlds.json': { lines: { 'stub.arrive': { text: 'Sunny!', audio: 'voice/stub-arrive.mp3' } } },
 });
 
+describe('LinePlayer listeners', () => {
+  it('a listener added while a line\'s end is being told does not hear that end; one removed meanwhile is not called', () => {
+    const voice = fakeVoice();
+    const player = new LinePlayer(catalog, voice, fakeGate());
+    const late: string[] = [];
+    const removed: string[] = [];
+    const offRemoved: { off?: () => void } = {};
+    let again = false;
+    player.onSpeak((l, speaking) => {
+      if (speaking || l.id !== 'guide.hi') return;
+      // As a chain does: on the end of a line, say the next (here the same line again) and listen for its end.
+      offRemoved.off?.();
+      if (again) return;
+      again = true;
+      player.say('guide.hi');
+      player.onSpeak((l2, sp) => void (!sp && late.push(l2.id)));
+    });
+    offRemoved.off = player.onSpeak((l) => void removed.push(l.id));
+    player.say('guide.hi');
+    removed.length = 0;
+    voice.pending.shift()!();
+    // The first saying ended: the late listener was added during that end and did not hear it.
+    expect(late).toEqual([]);
+    expect(removed).toEqual([]);
+    expect(player.speaking?.id).toBe('guide.hi');
+    // The second saying ends: now it hears it.
+    voice.pending.shift()!();
+    expect(late).toEqual(['guide.hi']);
+    expect(player.speaking).toBeNull();
+  });
+});
+
 describe('buildCatalog', () => {
   it('names lines "<file>.<key>" and keeps text and audio', () => {
     expect([...catalog.keys()].sort()).toEqual(['guide.hello.1', 'guide.hello.2', 'guide.hi', 'worlds.stub.arrive']);
