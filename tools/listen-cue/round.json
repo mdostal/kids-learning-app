@@ -1,0 +1,1681 @@
+{
+  "recommended": "a2",
+  "criteria": [
+    {
+      "short": "not her turn",
+      "label": "Sees it is not her turn"
+    },
+    {
+      "short": "her turn",
+      "label": "Sees when it is her turn"
+    },
+    {
+      "short": "not told off",
+      "label": "Does not feel told off"
+    },
+    {
+      "short": "question in view",
+      "label": "Keeps the question in view"
+    },
+    {
+      "short": "calm",
+      "label": "Calm enough"
+    },
+    {
+      "short": "parent gets it",
+      "label": "A parent understands it without being told"
+    }
+  ],
+  "variants": [
+    {
+      "id": "off",
+      "short": "Today",
+      "name": "Today: the guide bobs",
+      "idea": "What the game does now. Nothing shows the wait until a child taps; then the guide bobs for a tenth of a second and a soft click plays. Nothing marks the moment taps open."
+    },
+    {
+      "id": "a",
+      "short": "A curtains",
+      "name": "A. Curtains",
+      "idea": "A little curtain hangs in front of each answer, and the guide steps forward with rings of sound round her while she speaks. When she has finished the curtains go up, one after another, each answer pops, and \"your turn\" sounds."
+    },
+    {
+      "id": "b",
+      "short": "B asleep",
+      "name": "B. Asleep",
+      "idea": "Each answer is asleep: a sleeping moon at its corner and, at a game's opening, a quilt tucked over its foot. When the guide has finished the quilts slide off, the moons go, and the answers wake one after another."
+    },
+    {
+      "id": "c",
+      "short": "C the light",
+      "name": "C. The light",
+      "idea": "The answers sit in dusk and the guide holds a light. While she speaks the light travels a dotted way towards the answers, so a child can see how long is left; it lands as taps open and the answers light up."
+    },
+    {
+      "id": "a2",
+      "short": "A, second pass",
+      "name": "A2. Curtains, second pass",
+      "idea": "Option A after the judges' frictions: thin cloth between a striped band and a striped hem, so the answer is plain to see and the curtain shows on any colour; after a wrong try the cloth fades in and does not drop; a tapped curtain does nothing (the guide answers); a quieter guide; the one-second wait gets the quick form; a longer glow in Calm."
+    }
+  ],
+  "cohorts": [
+    {
+      "id": 1,
+      "name": "The youngest, first time (3 to 4, cannot read)",
+      "was": "first-time evaluators, zero hand-holding",
+      "how": "The person who gives a tool 90 seconds became the child who gives a screen no time at all: she taps before she looks."
+    },
+    {
+      "id": 2,
+      "name": "Children who play every day (5 to 7)",
+      "was": "daily power users, speed and density",
+      "how": "Speed and repetition: the child who knows the game, has the answer early, plays twenty rounds and is bored by any wait."
+    },
+    {
+      "id": 3,
+      "name": "Children who need it clearer or calmer",
+      "was": "accessibility, contrast and ergonomics auditors",
+      "how": "Low vision, Calm Mode, hard of hearing, the device's reduced-motion setting, colour-blind: the same five lenses, on a child."
+    },
+    {
+      "id": 4,
+      "name": "Devices and places",
+      "was": "mobile, tablet and compact viewport users",
+      "how": "A small old tablet, a phone, the sound off, a slow tablet, and two children on one screen."
+    },
+    {
+      "id": 5,
+      "name": "Grown-ups who know the craft",
+      "was": "design, motion and craft critics",
+      "how": "The minimalist, motion designer, typographer, delight advocate and onboarding specialist became a teacher, an illustrator, a children's motion designer, a speech and language therapist and a preschool game designer."
+    },
+    {
+      "id": 6,
+      "name": "Parents and the people who decide",
+      "was": "technical decision makers and buyers",
+      "how": "Whoever decides whether this app stays on the tablet: a parent over a shoulder, a grandparent, the parent of an anxious child, the founder, a parent choosing in the store."
+    }
+  ],
+  "personas": [
+    {
+      "n": 1,
+      "cohort": 1,
+      "name": "Mia, 3",
+      "lens": "Mashes the screen with a flat hand the moment anything appears."
+    },
+    {
+      "n": 2,
+      "cohort": 1,
+      "name": "Leo, 3",
+      "lens": "Taps the brightest, biggest thing. Never looks at the guide."
+    },
+    {
+      "n": 3,
+      "cohort": 1,
+      "name": "Ada, 4",
+      "lens": "First time on a tablet game. Watches; afraid of doing it wrong."
+    },
+    {
+      "n": 4,
+      "cohort": 1,
+      "name": "Sam, 4",
+      "lens": "Plays in the car with the sound low. Follows pictures only."
+    },
+    {
+      "n": 5,
+      "cohort": 1,
+      "name": "Noor, 3",
+      "lens": "On a lap. Copies whatever moves."
+    },
+    {
+      "n": 6,
+      "cohort": 2,
+      "name": "Ben, 5",
+      "lens": "Waits properly. Wants a clear signal before he touches."
+    },
+    {
+      "n": 7,
+      "cohort": 2,
+      "name": "Zoe, 6",
+      "lens": "Knows the game; has the answer before the question ends; taps the instant she may."
+    },
+    {
+      "n": 8,
+      "cohort": 2,
+      "name": "Kai, 7",
+      "lens": "Bored by waiting. Wants to know how long."
+    },
+    {
+      "n": 9,
+      "cohort": 2,
+      "name": "Ivy, 6",
+      "lens": "Twenty rounds a sitting. Anything that repeats every round wears thin."
+    },
+    {
+      "n": 10,
+      "cohort": 2,
+      "name": "Max, 7",
+      "lens": "Reads. Taps during the wait on purpose to see what happens."
+    },
+    {
+      "n": 11,
+      "cohort": 3,
+      "name": "Tess, 6, low vision",
+      "lens": "Holds the tablet close. Small or pale changes are lost."
+    },
+    {
+      "n": 12,
+      "cohort": 3,
+      "name": "Omar, 5, Calm Mode on",
+      "lens": "Upset by sudden pops and flashes."
+    },
+    {
+      "n": 13,
+      "cohort": 3,
+      "name": "Lily, 5, hard of hearing",
+      "lens": "Needs the picture to say who is talking and when it ends."
+    },
+    {
+      "n": 14,
+      "cohort": 3,
+      "name": "Finn, 7, reduced motion",
+      "lens": "The device asks for reduced motion. Nothing may bounce."
+    },
+    {
+      "n": 15,
+      "cohort": 3,
+      "name": "Jo, 6, colour-blind",
+      "lens": "Red-green. A change of colour alone does not reach him."
+    },
+    {
+      "n": 16,
+      "cohort": 4,
+      "name": "Eli, 4, a small old tablet",
+      "lens": "1024 by 768: everything smaller and closer together."
+    },
+    {
+      "n": 17,
+      "cohort": 4,
+      "name": "Rosa, 5, a phone held sideways",
+      "lens": "Her finger covers a whole answer."
+    },
+    {
+      "n": 18,
+      "cohort": 4,
+      "name": "Theo, 6, sound off",
+      "lens": "A waiting room. Nothing is said; one second per round."
+    },
+    {
+      "n": 19,
+      "cohort": 4,
+      "name": "Pia, 4, a slow tablet",
+      "lens": "About 30 frames a second; clips start late."
+    },
+    {
+      "n": 20,
+      "cohort": 4,
+      "name": "Gus (3) and Nell (6), one tablet",
+      "lens": "He taps while she listens."
+    },
+    {
+      "n": 21,
+      "cohort": 5,
+      "name": "Early-years teacher",
+      "lens": "Turn-taking and listening, taught without shame."
+    },
+    {
+      "n": 22,
+      "cohort": 5,
+      "name": "Picture-book illustrator",
+      "lens": "Does it belong to this painted world?"
+    },
+    {
+      "n": 23,
+      "cohort": 5,
+      "name": "Children's motion designer",
+      "lens": "One clear beat, right timing, no noise."
+    },
+    {
+      "n": 24,
+      "cohort": 5,
+      "name": "Speech and language therapist",
+      "lens": "Eyes on the speaker and on the thing spoken about."
+    },
+    {
+      "n": 25,
+      "cohort": 5,
+      "name": "Preschool game designer",
+      "lens": "Do the answers look untappable, then tappable?"
+    },
+    {
+      "n": 26,
+      "cohort": 6,
+      "name": "A parent over a shoulder",
+      "lens": "Has read nothing. Has five seconds."
+    },
+    {
+      "n": 27,
+      "cohort": 6,
+      "name": "A grandparent helping",
+      "lens": "Thinks the tablet froze when taps do nothing."
+    },
+    {
+      "n": 28,
+      "cohort": 6,
+      "name": "Parent of an anxious child",
+      "lens": "Alert to anything that feels like a telling-off."
+    },
+    {
+      "n": 29,
+      "cohort": 6,
+      "name": "The founder",
+      "lens": "\"The children need to know ... clears that completely.\" Hates the messy after-effects."
+    },
+    {
+      "n": 30,
+      "cohort": 6,
+      "name": "A parent choosing in the store",
+      "lens": "The first 30 seconds; polish."
+    }
+  ],
+  "scores": {
+    "off": {
+      "1": [
+        1,
+        1,
+        6,
+        10,
+        6,
+        2,
+        "Nothing tells her to wait; her taps bob a guide she is not looking at, then land on answers."
+      ],
+      "2": [
+        1,
+        1,
+        7,
+        10,
+        7,
+        2,
+        "The flowers are the brightest thing and look ready."
+      ],
+      "3": [
+        2,
+        1,
+        5,
+        10,
+        8,
+        2,
+        "Taps once, nothing happens, thinks she did it wrong."
+      ],
+      "4": [
+        1,
+        1,
+        7,
+        10,
+        8,
+        2,
+        "With the sound low there is no sign that anyone is talking."
+      ],
+      "5": [
+        2,
+        2,
+        7,
+        10,
+        8,
+        3,
+        "The bob is the only thing that moves, and only after a tap."
+      ],
+      "6": [
+        2,
+        1,
+        8,
+        10,
+        9,
+        2,
+        "Waits, but never knows when waiting is over."
+      ],
+      "7": [
+        2,
+        2,
+        7,
+        10,
+        9,
+        2,
+        "Taps early, gets a bob, taps again and again until one counts."
+      ],
+      "8": [
+        2,
+        1,
+        6,
+        10,
+        8,
+        2,
+        "No idea how long; hammers."
+      ],
+      "9": [
+        3,
+        2,
+        7,
+        10,
+        9,
+        2,
+        "Has learnt the rhythm by ear, not from the screen."
+      ],
+      "10": [
+        3,
+        2,
+        8,
+        10,
+        9,
+        3,
+        "Finds the bob; it says 'not yet' only after he asks."
+      ],
+      "11": [
+        1,
+        1,
+        7,
+        10,
+        9,
+        2,
+        "A bob of 8% for a tenth of a second is invisible to her."
+      ],
+      "12": [
+        2,
+        1,
+        8,
+        10,
+        10,
+        2,
+        "Calm: no bob at all, only a click."
+      ],
+      "13": [
+        1,
+        1,
+        7,
+        10,
+        9,
+        2,
+        "Cannot hear the voice end; nothing shows it."
+      ],
+      "14": [
+        2,
+        1,
+        8,
+        10,
+        10,
+        2,
+        "Reduced motion: the bob is off; nothing is left."
+      ],
+      "15": [
+        2,
+        1,
+        8,
+        10,
+        9,
+        2,
+        "No colour problem: there is nothing to see."
+      ],
+      "16": [
+        1,
+        1,
+        7,
+        10,
+        8,
+        2,
+        "As on a big tablet: nothing."
+      ],
+      "17": [
+        1,
+        1,
+        7,
+        10,
+        8,
+        2,
+        "Her finger is already on an answer."
+      ],
+      "18": [
+        1,
+        1,
+        6,
+        10,
+        8,
+        2,
+        "Sound off: silent, still, and it ignores him for a second each round."
+      ],
+      "19": [
+        1,
+        1,
+        7,
+        10,
+        8,
+        2,
+        "Late clips make the wait longer with nothing to show for it."
+      ],
+      "20": [
+        1,
+        1,
+        6,
+        10,
+        6,
+        2,
+        "He mashes through her question; she has nothing to point at to say 'wait'."
+      ],
+      "21": [
+        2,
+        1,
+        7,
+        10,
+        8,
+        2,
+        "The rule is kept but never shown: no model of taking turns."
+      ],
+      "22": [
+        2,
+        2,
+        8,
+        10,
+        9,
+        3,
+        "The bob is charming and tiny."
+      ],
+      "23": [
+        2,
+        1,
+        8,
+        10,
+        9,
+        2,
+        "No beat marks the change of turn."
+      ],
+      "24": [
+        2,
+        1,
+        7,
+        10,
+        9,
+        2,
+        "The speaker is not marked; a child looks at the answers, not at who is talking."
+      ],
+      "25": [
+        1,
+        1,
+        7,
+        10,
+        9,
+        2,
+        "The answers look live while they are dead."
+      ],
+      "26": [
+        2,
+        1,
+        7,
+        10,
+        8,
+        2,
+        "'Why isn't it working?'"
+      ],
+      "27": [
+        1,
+        1,
+        6,
+        10,
+        8,
+        1,
+        "Thinks it froze; taps harder."
+      ],
+      "28": [
+        2,
+        1,
+        5,
+        10,
+        8,
+        2,
+        "Taps that are ignored feel like failing."
+      ],
+      "29": [
+        1,
+        1,
+        6,
+        10,
+        6,
+        2,
+        "This is the mess he reported."
+      ],
+      "30": [
+        2,
+        1,
+        7,
+        10,
+        8,
+        3,
+        "Looks unresponsive in the first 30 seconds."
+      ]
+    },
+    "a": {
+      "1": [
+        7,
+        9,
+        8,
+        8,
+        7,
+        9,
+        "Curtains are a thing she knows; but a tapped curtain swings, which is fun to do again."
+      ],
+      "2": [
+        8,
+        9,
+        8,
+        8,
+        7,
+        9,
+        "The bright flowers go behind cloth and the guide becomes the biggest thing."
+      ],
+      "3": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "A closed curtain is plainly 'not yet', not 'you did wrong'."
+      ],
+      "4": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "Works without sound: rings while she speaks, curtains up when done."
+      ],
+      "5": [
+        8,
+        9,
+        8,
+        8,
+        7,
+        9,
+        "The guide growing and the curtains rising are big moves to copy."
+      ],
+      "6": [
+        9,
+        10,
+        8,
+        8,
+        8,
+        9,
+        "Exactly the signal he wants: curtain up, chime."
+      ],
+      "7": [
+        8,
+        9,
+        7,
+        6,
+        7,
+        9,
+        "She wants to read the answers while she listens; the cloth is in her way."
+      ],
+      "8": [
+        8,
+        9,
+        6,
+        7,
+        7,
+        9,
+        "Clear, but nothing says how long: six seconds of curtain."
+      ],
+      "9": [
+        8,
+        9,
+        7,
+        7,
+        6,
+        8,
+        "Curtains down and up every round is a lot of cloth by round twenty."
+      ],
+      "10": [
+        8,
+        9,
+        8,
+        7,
+        7,
+        9,
+        "Taps the curtain, it swings; he does it again."
+      ],
+      "11": [
+        6,
+        8,
+        8,
+        6,
+        8,
+        8,
+        "Lilac cloth on lilac cards and a lilac flower is nearly lost; letters under cloth are harder."
+      ],
+      "12": [
+        8,
+        7,
+        8,
+        8,
+        8,
+        9,
+        "Calm: the cloth fades in and out; the glow at the end is brief."
+      ],
+      "13": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "Rings round the guide show the voice; curtains show its end."
+      ],
+      "14": [
+        8,
+        7,
+        8,
+        8,
+        9,
+        9,
+        "The still form reads; its 'your turn' is a fade, a little quiet."
+      ],
+      "15": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "Shape, not colour: a rod and a hem."
+      ],
+      "16": [
+        8,
+        9,
+        8,
+        7,
+        7,
+        9,
+        "Rods of neighbours nearly touch; still clear."
+      ],
+      "17": [
+        8,
+        9,
+        8,
+        7,
+        7,
+        9,
+        "The cloth is as big as the answer, so it shows round her finger."
+      ],
+      "18": [
+        7,
+        8,
+        8,
+        7,
+        6,
+        8,
+        "One second: the cloth drops and lifts at once. Busy for so short a wait."
+      ],
+      "19": [
+        8,
+        8,
+        8,
+        8,
+        7,
+        9,
+        "At 30 frames the drop is four or five frames; still reads."
+      ],
+      "20": [
+        8,
+        9,
+        8,
+        8,
+        7,
+        9,
+        "Nell can point: 'the curtains are closed'."
+      ],
+      "21": [
+        9,
+        9,
+        7,
+        7,
+        8,
+        9,
+        "A shared picture of listening time; but after a wrong try, cloth coming down on everything is like having it taken away."
+      ],
+      "22": [
+        8,
+        9,
+        8,
+        7,
+        7,
+        8,
+        "A puppet-theatre curtain suits the book; plain lilac is flat and clashes with lilac things."
+      ],
+      "23": [
+        8,
+        9,
+        8,
+        8,
+        6,
+        8,
+        "The rise is a clear beat; rings, glow, talking bob and sway are one move too many in one corner."
+      ],
+      "24": [
+        8,
+        9,
+        8,
+        6,
+        7,
+        9,
+        "The speaker is well marked; but in 'which number is bigger' the numbers are what she speaks about, and they are behind cloth."
+      ],
+      "25": [
+        9,
+        10,
+        8,
+        7,
+        7,
+        9,
+        "Strong untappable-then-tappable; the swing on a tap rewards the wrong thing."
+      ],
+      "26": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "Understood at a glance."
+      ],
+      "27": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        10,
+        "Curtains closed, wait; curtains open, go."
+      ],
+      "28": [
+        8,
+        9,
+        6,
+        8,
+        7,
+        8,
+        "After a wrong answer every choice is covered at once; her child may read that as a punishment."
+      ],
+      "29": [
+        9,
+        9,
+        7,
+        7,
+        7,
+        9,
+        "An overlay that comes off and clears completely, as asked; worries that it hides the numbers."
+      ],
+      "30": [
+        8,
+        9,
+        8,
+        8,
+        7,
+        9,
+        "Looks made, not default."
+      ]
+    },
+    "b": {
+      "1": [
+        6,
+        8,
+        9,
+        8,
+        8,
+        7,
+        "Sleeping things are for poking, and the moon rocks when poked."
+      ],
+      "2": [
+        5,
+        8,
+        9,
+        8,
+        8,
+        7,
+        "The flowers are still the brightest thing; a small moon does not stop him."
+      ],
+      "3": [
+        8,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Gentle; she waits for them to wake."
+      ],
+      "4": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Reads without sound at the opening; in a round it is only a small moon."
+      ],
+      "5": [
+        6,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Little moves, and the guide stays small."
+      ],
+      "6": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Understands 'asleep'; in a round he is not sure they are."
+      ],
+      "7": [
+        6,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Can read every answer; barely notices the moon and taps early."
+      ],
+      "8": [
+        6,
+        8,
+        8,
+        8,
+        8,
+        7,
+        "No sense of how long. 'Wake up!'"
+      ],
+      "9": [
+        7,
+        8,
+        9,
+        9,
+        9,
+        7,
+        "Light enough for every round."
+      ],
+      "10": [
+        6,
+        8,
+        9,
+        8,
+        8,
+        7,
+        "Pokes the moon to make it rock."
+      ],
+      "11": [
+        4,
+        7,
+        9,
+        8,
+        9,
+        6,
+        "A small moon and a faint shade are lost on her; the quilt is lilac on lilac cards."
+      ],
+      "12": [
+        7,
+        8,
+        9,
+        8,
+        10,
+        7,
+        "The calmest of the three."
+      ],
+      "13": [
+        6,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "The guide has rings but stays small; in a round the answers show little."
+      ],
+      "14": [
+        7,
+        7,
+        9,
+        8,
+        10,
+        7,
+        "The still form is nearly the same picture, which is good."
+      ],
+      "15": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Moon and quilt are shapes."
+      ],
+      "16": [
+        5,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "The moon is very small on a small tablet."
+      ],
+      "17": [
+        5,
+        7,
+        9,
+        7,
+        9,
+        7,
+        "Her finger covers the moon; the quilt covers the dots under the number."
+      ],
+      "18": [
+        6,
+        7,
+        9,
+        8,
+        9,
+        6,
+        "A second of quilt; but why are they asleep when nobody speaks?"
+      ],
+      "19": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Small moves survive a slow tablet."
+      ],
+      "20": [
+        6,
+        8,
+        9,
+        8,
+        8,
+        7,
+        "'Shh, they're sleeping' works on him about half the time."
+      ],
+      "21": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Kind; but it is about answers sleeping, not about listening to someone."
+      ],
+      "22": [
+        8,
+        8,
+        9,
+        8,
+        9,
+        8,
+        "The most storybook of the three; quilt and moon belong."
+      ],
+      "23": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Soft and well paced; in a round it says too little."
+      ],
+      "24": [
+        6,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "The speaker is weakly marked; the quilt hides the dots that carry the number."
+      ],
+      "25": [
+        6,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Cute, but asleep is not clearly untappable: children wake sleeping things."
+      ],
+      "26": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Gets it on the second look."
+      ],
+      "27": [
+        6,
+        7,
+        9,
+        8,
+        9,
+        6,
+        "'Is it bedtime mode?'"
+      ],
+      "28": [
+        7,
+        8,
+        9,
+        8,
+        10,
+        7,
+        "Nothing here can be read as a telling-off."
+      ],
+      "29": [
+        6,
+        8,
+        9,
+        8,
+        9,
+        7,
+        "Sweet, but not the solid cue he asked for; fast tappers will go through it."
+      ],
+      "30": [
+        7,
+        8,
+        9,
+        8,
+        9,
+        8,
+        "Charming pictures."
+      ]
+    },
+    "c": {
+      "1": [
+        5,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "Dimmed answers still look like buttons; she chases the moving light."
+      ],
+      "2": [
+        6,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "The light is the brightest thing: he taps the light."
+      ],
+      "3": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        6,
+        "Watches the light come; taps when it lands."
+      ],
+      "4": [
+        6,
+        7,
+        8,
+        7,
+        7,
+        6,
+        "Nothing shows the guide is speaking, only a glow."
+      ],
+      "5": [
+        6,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "Follows the light with her finger."
+      ],
+      "6": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        7,
+        "Likes seeing it come nearer."
+      ],
+      "7": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        7,
+        "Reads the answers through the dusk and times her tap."
+      ],
+      "8": [
+        8,
+        8,
+        9,
+        7,
+        7,
+        7,
+        "The only one that tells him how long."
+      ],
+      "9": [
+        6,
+        7,
+        8,
+        7,
+        5,
+        6,
+        "A light hopping across every round is tiring."
+      ],
+      "10": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        7,
+        "Works out the dots at once."
+      ],
+      "11": [
+        5,
+        7,
+        8,
+        5,
+        7,
+        6,
+        "Dusk makes the letters harder to read; the light is small."
+      ],
+      "12": [
+        7,
+        7,
+        8,
+        8,
+        8,
+        6,
+        "Calm: the dots fill, nothing travels; fine."
+      ],
+      "13": [
+        5,
+        8,
+        8,
+        7,
+        7,
+        6,
+        "Nothing marks the voice itself."
+      ],
+      "14": [
+        7,
+        7,
+        8,
+        8,
+        9,
+        6,
+        "The still form is clear enough."
+      ],
+      "15": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        6,
+        "Dark and light, not hue: works."
+      ],
+      "16": [
+        6,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "The dots and the light are tiny."
+      ],
+      "17": [
+        6,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "The light lands between the answers, under nothing she touches."
+      ],
+      "18": [
+        6,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "A one-second dash."
+      ],
+      "19": [
+        6,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "A late clip: the light hovers, and that reads as stuck."
+      ],
+      "20": [
+        5,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "He tries to catch the light."
+      ],
+      "21": [
+        6,
+        7,
+        8,
+        6,
+        6,
+        6,
+        "The moving light competes with the thing they should look at."
+      ],
+      "22": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        7,
+        "A lantern light fits Ramble Hollow; the patches of dusk look like a fault."
+      ],
+      "23": [
+        7,
+        8,
+        8,
+        7,
+        6,
+        7,
+        "The landing is a good beat; the long glide has no reason a child would know."
+      ],
+      "24": [
+        5,
+        7,
+        8,
+        6,
+        6,
+        6,
+        "Attention goes to a moving dot, away from the speaker and the question."
+      ],
+      "25": [
+        7,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "Dim reads as 'not ready' to grown-ups more than to three-year-olds; in the fish game the light lands on the fish."
+      ],
+      "26": [
+        7,
+        7,
+        8,
+        7,
+        7,
+        6,
+        "Sees dim, guesses 'loading'."
+      ],
+      "27": [
+        6,
+        7,
+        8,
+        7,
+        7,
+        5,
+        "Does not connect the light with waiting."
+      ],
+      "28": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        6,
+        "Neutral."
+      ],
+      "29": [
+        6,
+        7,
+        8,
+        7,
+        6,
+        6,
+        "Too quiet for the mess he saw; likes being able to see how long."
+      ],
+      "30": [
+        7,
+        8,
+        8,
+        7,
+        7,
+        7,
+        "Pretty, not obvious."
+      ]
+    },
+    "a2": {
+      "1": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Tapping a curtain does nothing now; the guide answers, so her eyes go to the guide."
+      ],
+      "2": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "The guide is still the biggest, brightest thing while she speaks."
+      ],
+      "3": [
+        9,
+        9,
+        9,
+        9,
+        8,
+        9,
+        "Closed curtain, clear and kind; after a miss nothing drops."
+      ],
+      "4": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Reads without sound."
+      ],
+      "5": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Big moves to copy, fewer small ones."
+      ],
+      "6": [
+        9,
+        10,
+        9,
+        9,
+        8,
+        9,
+        "The signal he wants."
+      ],
+      "7": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "Reads the answers through the cloth while she listens."
+      ],
+      "8": [
+        8,
+        9,
+        7,
+        8,
+        8,
+        9,
+        "Still nothing says how long."
+      ],
+      "9": [
+        8,
+        9,
+        8,
+        8,
+        7,
+        8,
+        "Lighter, but still a curtain every round."
+      ],
+      "10": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "The curtain is no longer a toy."
+      ],
+      "11": [
+        7,
+        8,
+        8,
+        7,
+        8,
+        8,
+        "The striped bands show on every colour; the thin middle is faint for her."
+      ],
+      "12": [
+        8,
+        8,
+        9,
+        9,
+        9,
+        9,
+        "Calm: fades only, and the glow stays long enough to see."
+      ],
+      "13": [
+        9,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Rings mark the voice; curtains mark its end."
+      ],
+      "14": [
+        8,
+        8,
+        9,
+        9,
+        9,
+        9,
+        "The still form now has a clear 'your turn'."
+      ],
+      "15": [
+        9,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Stripes and shape, not hue."
+      ],
+      "16": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "The bands are small but there."
+      ],
+      "17": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "Shows round her finger."
+      ],
+      "18": [
+        8,
+        8,
+        8,
+        8,
+        7,
+        8,
+        "The one-second wait gets the quick form."
+      ],
+      "19": [
+        8,
+        8,
+        8,
+        9,
+        8,
+        9,
+        "A fade and one rise: fine at 30 frames."
+      ],
+      "20": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "'The curtains are closed.'"
+      ],
+      "21": [
+        9,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Listening time is shown; a miss is not punished."
+      ],
+      "22": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "Striped awnings belong in this village."
+      ],
+      "23": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "One beat in, one beat out; the corner is quiet."
+      ],
+      "24": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        9,
+        "The speaker is marked; what she speaks about stays readable."
+      ],
+      "25": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "The affordance holds and tapping is not rewarded; thin cloth is a shade less 'closed'."
+      ],
+      "26": [
+        9,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Understood at a glance."
+      ],
+      "27": [
+        9,
+        9,
+        8,
+        9,
+        8,
+        10,
+        "Curtains closed, wait; curtains open, go."
+      ],
+      "28": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "After a miss the cloth fades in while the hint is said; nothing slams."
+      ],
+      "29": [
+        9,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Comes off and clears completely; the numbers stay readable."
+      ],
+      "30": [
+        9,
+        9,
+        8,
+        9,
+        8,
+        9,
+        "Looks made for this game."
+      ]
+    }
+  },
+  "frictions": {
+    "off": [
+      "Nothing on the screen shows the wait until a child has already tapped. A child who waits sees nothing at all.",
+      "Nothing marks the moment taps open: no picture, no sound. Children find it by tapping until one counts.",
+      "The bob is 8% for a tenth of a second, on a guide the child is not looking at, and it is switched off in Calm and under reduced motion. A grown-up thinks the tablet froze."
+    ],
+    "a": [
+      "The cloth hides some of what the answers show. In \"which number is bigger\" the numbers are the thing the guide speaks about. Twelve of the 30 judges marked it.",
+      "Plain lilac cloth is nearly lost on lilac things (the memory cards, a lilac flower) and looks flat against the painted world.",
+      "After a wrong try the cloth drops on every answer at once, which can read as \"taken away\". Also: a tapped curtain swings, which makes tapping the fun part; and rings, glow, talking bob and sway are too much in the guide's corner."
+    ],
+    "b": [
+      "In a round (the short form) it is one small moon and a faint shade: fast tappers go straight through it.",
+      "It is about the answers sleeping, not about someone speaking. The guide stays small, and children poke sleeping things to wake them.",
+      "The moon is too small for low vision and small tablets, and the quilt covers the dots under a number."
+    ],
+    "c": [
+      "The travelling light pulls the eye away from the guide and the question, and the youngest chase or tap it.",
+      "Dim answers still look tappable to a three-year-old, and nothing shows that the guide is the one speaking.",
+      "The light lands in the middle of the answers (on the fish, in the fish game), hovers when a clip is late (reads as stuck), and hops across every round."
+    ],
+    "a2": [
+      "Still nothing says how long a long first hearing will be (Kai, 7). The light's dotted way from option C would do it, quietly, for the opening only.",
+      "It is still a curtain on every answer every round: by round twenty it may wear (Ivy, 6). A later round could show only the striped band.",
+      "For low vision the thin middle of the cloth is faint; the signal rests on the rod, the band and the hem. Many answers (a big memory board) means many striped bands."
+    ]
+  },
+  "text": {
+    "lead": "Backlog t-117. While the guide is speaking and taps wait, a child should see that it is the guide's turn; when touching is open again, the cue should leave completely and say \"your turn\". Three ideas were built in the real game behind a switch only the test tools can set, played in four games, judged by 30 written judges, and the best was improved once and judged again. <b>My pick is the curtains, in their second-pass form (A2).</b>",
+    "words": "<p><b>A wait</b>: the time when taps on the game do not count because the guide is speaking. Four kinds, as the game has them today: a game's <b>opening</b> the first time it is heard (5 to 8 seconds), each round's <b>question</b> (1 to 3 seconds), the <b>hint</b> after a wrong try (up to 4 seconds; 6 to 8 with \"Slow down. Listen first.\"), and one second per round with the <b>sound off</b>.</p><p><b>An answer</b>: anything in the game that takes a tap. The cue finds these by itself and draws only over them, so the thing being asked about (a sign, a picture, the fish) is never covered and no game had to be edited.</p><p><b>The full form</b> is for the opening. <b>The short form</b> is for a question, a hint and the silent second: the same picture, quicker. A wait under 0.6 seconds, and a card's own word in memory, show only on the guide: anything more would be a flash. <b>The bar</b> (say it again, how to play, close) is never touched and works all the while.</p><p>The three ideas, each at a game's opening:</p>",
+    "pick": "<p><b>Build A2, the curtains in their second-pass form.</b> It scores highest on the two things the founder asked for: a child sees it is not her turn (8.3 of 10; today 1.6) and sees the moment it is (8.9; today 1.2). A grown-up reads it in one look (8.9; today 2.1): curtains closed, wait; curtains up, go. It gives up a little to B on kindness (8.1 against 9.0) and calm (8.0 against 8.9), and to today's game on keeping everything in view (8.6 against 10, because today nothing is drawn at all).</p><ul><li><b>Why not B (asleep).</b> It is the kindest and the calmest, and the best to look at. But it says \"the answers are asleep\", not \"someone is speaking\", in a round it is one small moon, and small children poke sleeping things. It does not stop a fast tapper, which is the problem we have.</li><li><b>Why not C (the light).</b> Seeing how long is left is a real gain for a seven-year-old. But a moving light is the brightest thing on the screen while the child should be looking at the guide and the question, and the youngest tap it.</li><li><b>What I would take from B:</b> its gentleness after a wrong try. That is already in A2: the cloth fades in and nothing drops. And its waking order, one answer after another, which all three share.</li><li><b>What I would take from C:</b> a quiet sense of how long, for the first hearing only: C's dotted way under the bar, with no travelling light, the dots filling as the guide speaks. Not built; it answers A2's first remaining friction.</li></ul><p>What a held tap gets under A2: the soft click as today, the guide bobs (she is bigger now, so it is seen) and a ring of sound leaves her. The curtain under the finger does nothing, on purpose.</p><p>The first time, with the how-to card: the card covers the game, so the curtain hangs on its \"Let's play!\" button, which is the thing that waits there. When the voice ends that curtain goes up and \"your turn\" sounds. When the card closes, the answers behind it pop once with the short sound.</p>",
+    "scores": "Each judge gave each option six scores from 1 to 10. The judges are written lenses, not people: I scored for each one from the stills, the frame strips and the clips on this page. No child has seen any of this yet. Scores for A, B and C were given before the second pass was built.",
+    "second": "<p>The method's second pass: the best option (A) was changed once against its frictions and judged again by the same 30.</p><table class=\"scores\"><thead><tr><th>Friction with A</th><th>What changed in A2</th></tr></thead><tbody><tr><th>Cloth hides what the answers show</th><td style=\"text-align:left;white-space:normal\">Thin cloth: the letter, the number and its dots are plain to see through it.</td></tr><tr><th>Lilac on lilac; flat</th><td style=\"text-align:left;white-space:normal\">A striped band at the top and a striped hem, cream and lilac, with a darker edge: one of the two shows on any colour. No stripe crosses a letter.</td></tr><tr><th>Drops on everything after a wrong try</th><td style=\"text-align:left;white-space:normal\">After a wrong try the cloth fades in where it hangs, a quarter second after the tap. Nothing comes down.</td></tr><tr><th>A tapped curtain swings</th><td style=\"text-align:left;white-space:normal\">It does nothing. The guide answers: her bob, and a ring of sound.</td></tr><tr><th>Too much in the guide's corner</th><td style=\"text-align:left;white-space:normal\">No talking bob, no sway, a smaller glow, a ring every second instead of every 0.8.</td></tr><tr><th>Busy for a one-second wait</th><td style=\"text-align:left;white-space:normal\">A wait expected to be over within 1.5 seconds gets the quick form even at an opening.</td></tr><tr><th>Calm: \"your turn\" is too quiet</th><td style=\"text-align:left;white-space:normal\">The still glow stays 0.76 seconds instead of 0.52.</td></tr></tbody></table><p>Every cohort's mean and lowest score went up or held from A to A2 (the table above).</p>",
+    "numbers": "\n<h3>Size</h3>\n<p>The whole download is counted by the game's own budget check at the end of <code>npm run build</code>.</p>\n<table><thead><tr><th>Build</th><th>Bytes</th><th>Of the 55.00 MB limit</th></tr></thead><tbody>\n<tr><th>Where this branch started (commit 5c89bc34)</th><td>57,398,291</td><td>54.74 MB</td></tr>\n<tr><th>This branch, all four cues in it (A, B, C, A2)</th><td>57,419,055</td><td>54.76 MB</td></tr>\n<tr><th>Added</th><td><b>20,764</b> (7,069 when compressed for the wire)</td><td>0.24 MB of room left</td></tr>\n</tbody></table>\n<p>No picture, sound or font was added: every piece of every cue is painted in code when a game opens. The limit for this work was 30,000 bytes. The one cue that is built in the second round will add less than these four together; my estimate is about 9,000 bytes, not measured.</p>\n<h3>Frame rate</h3>\n<p>Measured in the built game, in a headless browser, during a first hearing (the full form, the busiest), for 2.5 seconds, three times for each cue, taking turns so that a busy moment on the machine hits all of them alike. The table gives the middle of the three. \"The game's work per frame\" is the time the game spends in one step of its loop: its own sums and its drawing calls.</p>\n<ul>\n<li><b>Canvas</b> (what an old tablet without a graphics chip uses): the cue adds <b>0.3 to 0.9 ms</b> to each frame (A2: 0.5 and 0.6 ms). A frame at 60 a second has 16.7 ms; the game used 2.8 to 2.9 ms without the cue and 3.2 to 3.6 ms with one. The frame rate read lower with a cue (find-letter 34 without, 29 to 33 with; memory 39 without, 29 to 36 with). The machine was shared and at a load of 24 to 30 during the run, so the rate was set by the machine, not by the game; but the direction is the same in both games, so I do not call it nothing.</li>\n<li><b>WebGL</b> (a graphics chip): find-letter held 59 to 60 with and without a cue. Memory, with 12 cards and 36 cue pieces, read 47 without and 43 to 47 with; the three runs of one cue differ from each other by more than the cues differ (78 to 143 frames in the same 2.5 s), so no difference can be read from it.</li>\n<li><b>What that means.</b> The cue is not free on Canvas, and it is small: about half a millisecond while the guide speaks, nothing at all when taps are open (no piece is left, and nothing is drawn). It needs one check on a real tablet in the second round, in a quiet minute, before it ships. The numbers here compare with and without in one run; they are not a promise of 60.</li>\n</ul>",
+    "timings": "\n<p>All of this is in <code>src/core/listenCue.ts</code> (the rules, no Phaser) and <code>src/scenes/activities/listenCue.ts</code> (the pictures). Times are for A2; where A differs it says so.</p>\n<table><thead><tr><th>Part</th><th>Opening (full form)</th><th>Question, hint, silent second (short form)</th><th>Calm or reduced motion</th></tr></thead><tbody>\n<tr><th>The cue comes in</th><td>320 ms; each answer 70 ms after the one to its left</td><td>180 ms; 40 ms apart. After a wrong try it starts 240 ms after the tap</td><td>240 ms fade, all together</td></tr>\n<tr><th>The curtain</th><td>Drops from its rod (height 4% to 100%, ease-out cubic); fully opaque at 45% of the way</td><td>The same, quicker. After a wrong try it fades in and does not drop (A: it drops)</td><td>Fades in where it hangs</td></tr>\n<tr><th>The guide</th><td colspan=\"2\">A copy of her picture grows to 130% and steps 6 px right, 14 px down (ease-out with a small overshoot), over a warm glow 128 px across (A: 156). It follows her own hop and bob. A ring of sound leaves her every 1.0 s (A: 0.8 s) while a voice is sounding, never otherwise: each grows for 1.6 s and fades (ease-out cubic)</td><td>Her bigger picture fades in; two still rings while a voice is sounding</td></tr>\n<tr><th>Taps open</th><td>From the first frame. Sound: D5, G5, B5 (587, 784, 988 Hz; 80, 90, 170 ms; triangle wave; about half the usual loudness)</td><td>From the first frame. Sound: D5, G5 (70, 130 ms; 0.4 of the usual loudness)</td><td>The same sounds</td></tr>\n<tr><th>The cue leaves</th><td>Curtains go up in 260 ms, 70 ms apart; the guide steps back in 260 ms; rings of sound fade within 200 ms</td><td>200 ms, 40 ms apart</td><td>240 ms fade</td></tr>\n<tr><th>The answers come alive</th><td>A ring of light pops on each as its curtain goes: 420 ms, from 70% to 120% of the answer's size, fading (ease-out cubic), with three small stars</td><td>The ring only, 340 ms</td><td>A still glow on each that fades in and out over 760 ms (A: 520). Nothing changes size</td></tr>\n<tr><th>All gone</th><td>About 0.7 s after taps open with three answers</td><td>About 0.4 s</td><td>0.76 s</td></tr>\n</tbody></table>\n<ul>\n<li><b>Nothing flashes.</b> The fastest thing in any form is the 180 ms way in and 200 ms way out of the short form, and a wait has to be 0.6 s long to get it: under 1.5 changes a second. A unit test holds this.</li>\n<li><b>Colour is never the only signal.</b> Curtain: a rod, a striped band and a scalloped hem. The guide: bigger and nearer. Taps open: movement, a ring, a sound.</li>\n<li><b>Sound off.</b> The same cue for the one-second wait, in the quick form; no rings of sound (nobody is speaking); the game's own speaker-off picture sits at the guide's shoulder where the question is only a sound, as it does today.</li>\n<li><b>A card's own word</b> (memory) and any wait under 0.6 s: only the guide steps forward. No curtain, no \"your turn\" sound. If such a wait runs past 1.2 s with more to come, the answers get the short form.</li>\n<li><b>A wait followed at once by another</b> (a hint, then its question) is one cue, not two: the cue takes its leave one frame late, and stays if a new wait has begun.</li>\n</ul>\n<h3>How the studios would use it</h3>\n<p>The studios (the train table and the others in <code>src/ui</code>) are web pages laid over the game, with their own speech. Nothing was built in them. The plan:</p>\n<ul>\n<li>The rules file has no game engine in it, so a studio imports the same <code>cueForm</code>, <code>CUE_TIMING</code> and <code>YOUR_TURN</code>.</li>\n<li>One small helper, <code>src/ui/listenCue.ts</code> (about 60 lines): a studio calls <code>hold(kind, expectedMs)</code> when its voice starts and <code>open()</code> when it ends. The helper sets <code>data-cue=\"hold\"</code> and <code>data-cue-form</code> on the studio's root, plays <code>YOUR_TURN</code> through the same sound switch, and removes both when the cue has left.</li>\n<li>One shared stylesheet, <code>src/ui/listenCue.css</code>: every element the studio marks <code>data-cue-answer</code> gets the curtain as a <code>::before</code> picture (the same rod, band and hem, as an inline SVG), let down with <code>transform: scaleY</code> over <code>--cue-in</code> and staggered by <code>--cue-i</code>; <code>pointer-events: none</code> on the answers while it hangs; the studio's guide picture gets the step forward and the rings as CSS animations. Under <code>prefers-reduced-motion</code> and <code>[data-calm=\"1\"]</code> (the page already carries it) the same stylesheet fades only.</li>\n<li>A studio marks its own answers; nothing is found for it. That is the one difference from the games.</li>\n</ul>",
+    "panel": "<p>The persona panel is written for web apps. Its six cohorts were kept, five judges each, and recast for a game played by children who cannot read:</p>",
+    "not": "\n<h3>What is risky</h3>\n<ul>\n<li><b>The judges are written, not real.</b> Thirty lenses, scored by me from the pictures. The real test is the founder's daughter: does she stop tapping when the curtains are down, and start when they go up?</li>\n<li><b>\"An answer is anything that takes a tap\"</b> was checked in seven of about a hundred games. A game where the thing asked about also takes a tap (a picture that says its word again) would get a curtain on its question. The second round needs one sweep of every game's opening still (the capture tool takes <code>--games</code>) and a way for a view to say \"this is not an answer\".</li>\n<li><b>Games that listen to the whole screen</b> (drawing and tracing) have no answers to find. The cue then frames the play area with one band along its top. It is the weakest form; see the extra stills under each option.</li>\n<li><b>The second after a right answer.</b> Between rounds a game ignores taps for about a second while it cheers. That is not a listening wait, so no cue is drawn there. If a child taps in that second she still gets nothing. Worth deciding in the second round.</li>\n<li><b>Frame rates</b> were measured in a headless browser on a shared, loaded machine, not on a tablet. They compare with and without the cue in the same run; they are not a promise of 60.</li>\n<li><b>The \"your turn\" sound every round</b> may wear over twenty rounds, and it sounds twice the first time (when \"Let's play!\" wakes, and when the card closes).</li>\n<li><b>The guide's bigger picture</b> sits close to the Easy button and the star counter in the corner. It was only looked at in the painted look and in games opened from the home map.</li>\n</ul>\n<h3>What was not done</h3>\n<ul>\n<li>Nothing was built in the studios, and no game view was edited.</li>\n<li>No sweep of every game; no test on a real tablet or the Android emulator; the flat Classic look was not looked at.</li>\n<li>No browser test of the cue itself: the rules have unit tests, and one existing browser spec was run to show the game is unchanged with the switch off.</li>\n<li>C's \"how long\" was not added to A2; it is a suggestion for the second round.</li>\n<li>The brand folder named in the brief (<code>.pHive/brand/</code>) is not in this checkout, so colours come from the game's one palette file and the guide's own picture.</li>\n<li>Nothing was pushed.</li>\n</ul>"
+  }
+}

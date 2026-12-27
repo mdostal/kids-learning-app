@@ -343,6 +343,18 @@ The rule is in docs/decisions.md (2026-12-25 and 2026-12-26) and in `src/core/li
 
 **Markers** on `#game`, for the browser tests and the sweeps: `data-listen` (hold, open, none), `data-hold-kind` (opening, ask, wrong, other), `data-hold-end` (heard, short, quiet, cap, cut, done), `data-hold-ms` (how long the last wait lasted on the panel's clock), `data-held-taps`, `data-first-hearing` (yes, no), `data-heard` (the game, once saved), `data-opening-cut`, `data-slow-down`, `data-speaker` (shown, none), `data-recorded` (yes, no), `data-tutorial-waits`. Every spec but `listen.spec.ts` and `question-heard.spec.ts` pins the wait off (`pinListen` in `tests/e2e/test.ts`).
 
+### The listening cue (a design round, off by default)
+
+Backlog t-117: while taps wait, a child should see that it is the guide's turn, and when they open the cue should leave completely with a clear "your turn". It is a design round: three options and the second pass of one, behind a switch only a tool's browser can set. On a child's device nothing is drawn and the game is as it was.
+
+- **The switch.** `cueOption()` in `src/core/listenCue.ts` answers only when `navigator.webdriver` is true: the page global `__klaTestCue` or `?cue=` in the address, with `a` (curtains), `b` (asleep), `c` (the light) or `a2` (the curtains after the panel's second pass).
+- **The rules** are in `src/core/listenCue.ts` (no Phaser): which form a wait gets (`cueForm`: `full` for an opening, `short` for a question, a hint and the silent second, `guide` for a card's word and anything under 0.6 s), the timings (`CUE_TIMING`), the sound (`YOUR_TURN`, played by the game's own tone player), and which things are the answers (`cueAnswers`).
+- **The pictures** are in `src/scenes/activities/listenCue.ts`. The panel tells the cue when a wait begins (`beginHold`), ends (`endListen`) and when a tap had to wait (`heldTap`); no view is edited. The answers are everything in the game that takes a tap, so what is asked about is never covered. The cue never touches a game's own things: it draws over them, and over a copy of the guide. Nothing in it is a tween; every piece is placed each frame from the time since the cue came in or began to leave.
+- **Markers** on `#game`: `data-cue` (`hold:full`, `hold:short`, `hold:guide`, `open`, `none`), `data-cue-option`, and `data-cue-things` (how many cue pieces are drawn: 0 once it has left).
+- **A view whose question takes a tap** (a picture that says its word again) would get a curtain: name that thing with a name starting `game-` or keep it off the list another way when the cue is built for real. A game that listens to the whole scene (the writing games) has no answers to find; the cue then frames the play area.
+
+`node tools/listen-cue/capture.mjs --out <dir>` (after `npm run build`; port 4409 unless `--port`) plays the built game with each option and keeps stills, frame strips, a clip and the frame rates; `node tools/listen-cue/page.mjs --review <dir>` makes the review page from them and from the round's scores (`tools/listen-cue/round.json`). Both are described at the top of the files.
+
 ## Spoken lines
 
 Every word the app says is in `content/lines/*.json`:

@@ -13,6 +13,8 @@ import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { firstTimeTutorialsOn } from '../../core/tutorials';
 import { answerAt, FIRST_LINE_MS, hintDue, Hold, HINT_LONGEST_MS, lineMs, listeningOn, opensQuestion, QUIET_MS, sayingMs, SOUND_OFF_MS, wrongHold, WrongPace, type HoldEnd, type HoldKind, type TapAt } from '../../core/listen';
+import { cueOption } from '../../core/listenCue';
+import { ListenCue } from './listenCue';
 import { bounce, hop, wiggle } from '../steady';
 import { reducedMotion } from '../../core/motion';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
@@ -393,6 +395,8 @@ export class ActivityScene extends Phaser.Scene {
    */
   private readonly resting = new Set<Phaser.Input.Pointer>();
   private heldTaps = 0;
+  /** The listening cue (src/core/listenCue.ts): a design round, drawn only when a tool's browser asks for an option. */
+  private cue: ListenCue | null = null;
   /** The name plate's box, one of the places the shield leaves free. */
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
   /**
@@ -459,6 +463,7 @@ export class ActivityScene extends Phaser.Scene {
     this.resting.clear();
     this.lineFromWall = 0;
     this.heldTaps = 0;
+    this.cue = null;
     this.voiceBusy = null;
   }
 
@@ -477,6 +482,15 @@ export class ActivityScene extends Phaser.Scene {
     this.addHelpButton();
 
     this.addShield();
+    const option = cueOption();
+    if (option)
+      this.cue = new ListenCue(this, option, {
+        still: () => reducedMotion(this.svc.progress.child.calm),
+        play: (tones) => void this.svc.sound.play(tones),
+        speaking: () => this.svc.lines.speaking !== null,
+        leftMs: () => this.hold?.rule.expectedLeftMs(this.clockMs) ?? 0,
+        cardUp: () => this.tutorial !== null,
+      });
     // The first time this child opens this game its opening is heard to the end; after that a tap may cut it short.
     this.firstHearing = !this.svc.progress.hasHeardGame(this.launch.kind);
     markState('firstHearing', this.firstHearing ? 'yes' : 'no');
@@ -542,6 +556,8 @@ export class ActivityScene extends Phaser.Scene {
       this.shield = undefined;
       this.resting.clear();
       this.speakerMark = undefined;
+      this.cue?.destroy();
+      this.cue = null;
       markState('listen', 'none');
       markState('speaker', 'none');
       markState('activity', 'none');
@@ -769,6 +785,7 @@ export class ActivityScene extends Phaser.Scene {
     this.view?.update?.(delta);
     this.tickHold();
     if (this.resting.size) this.lowerShield();
+    this.cue?.update(delta);
   }
 
   // Listening first (src/core/listen.ts) ---------------------------------------------------
@@ -841,7 +858,7 @@ export class ActivityScene extends Phaser.Scene {
       .setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT), hitAreaCallback: (_area: Phaser.Geom.Rectangle, x: number, y: number) => !free(x, y) })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
         this.resting.add(p);
-        this.heldTap();
+        this.heldTap(p);
       });
     this.shield.disableInteractive();
     markState('listen', 'open');
@@ -859,13 +876,14 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   /** A tap on the game while it waits. */
-  private heldTap(): void {
+  private heldTap(p: Phaser.Input.Pointer): void {
     const hold = this.hold;
     // A later sitting: a tap cuts the explanation short. It is not judged, and the question is still heard.
     if (hold?.skip && this.svc.lines.speaking && !this.sayingQuestion()) return this.cutOpening();
     // The tap still answers (a child never taps and gets nothing back): a soft sound, and the guide,
     // who is the one talking, bobs. It counts for nothing: no try, no hint.
     markState('heldTaps', ++this.heldTaps);
+    this.cue?.nudge(p.x, p.y);
     const guide = this.children.getByName('activity-guide') as Phaser.GameObjects.Image | null;
     if (guide) tapNudge(this, guide, 'listen');
     else this.svc.sound.play(Tones.tap);
@@ -976,6 +994,7 @@ export class ActivityScene extends Phaser.Scene {
     this.shield.setInteractive();
     markState('listen', 'hold');
     markState('holdKind', this.hold.kind);
+    this.cue?.hold(this.hold.kind, rule.expectedLeftMs(this.clockMs));
     if (round && silent && this.byEar) this.showSpeaker();
   }
 
@@ -1008,6 +1027,8 @@ export class ActivityScene extends Phaser.Scene {
     if (!hold) return;
     this.hold = null;
     this.lowerShield();
+    // Nothing opens when the game is done: the cue just goes.
+    this.cue?.open(why !== 'done' && !this.finished);
     markState('listen', 'open');
     markState('holdEnd', why);
     // How long this wait lasted on the panel's clock, for the browser tests and the sweep's measures.
