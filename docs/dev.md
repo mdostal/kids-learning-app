@@ -37,7 +37,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Android debug APK (`build/android/`) | `bash scripts/android-build.sh` |
 | Android signed release AAB + APK | `bash scripts/android-build.sh release` (docs/android.md) |
 | The 3D turn proof (dev only, not in the build; PANT-1808) | `npm run dev`, then `/proof/turn.html` (docs/lantern/turn-3d-decision.md) |
-| Made-up children play the train table (its rules, then its dialog); fails on a failure that is not on the known list, and on a listed line that now passes (`tools/table`) | `npm run table:check` |
+| Made-up children play the train table (its rules, then its dialog); fails on a failure that is not on the known list, on a listed line that got worse, and on a listed line that now passes (`tools/table`) | `npm run table:check` |
 
 The e2e run uses 6 workers at a time (set `E2E_WORKERS=<n>` to change it). Each worker is a Chrome drawing in software, so on a busy machine more of them slow every test until walks and fades time out; 6 finish the suite as fast as 16. The test server builds the app first; on a busy machine give it longer with `E2E_SERVER_TIMEOUT=<ms>` (default 120000).
 
@@ -282,66 +282,108 @@ The warm-up paths are on the pass list only: there nothing she draws is wrong, b
 
 ## The table check (does the train table hold up when a small child plays it?)
 
-`npm run table:check` (`tools/table/check.mjs`) and one browser test play the Meadow Overlook train table the way a small child does and hold what she meets to 27 rules and two more. It was made first in the train table redo (2026-12-26): the founder's daughter "just covered the thing in train tracks" and the train went two squares, and no test played the table that way. Every later story of that epic removes lines from its list. It changes nothing a player sees or hears. Run it after any change to the table's rules (`src/core/lantern/train.ts`) or its dialog (`src/ui/train.ts`, `src/ui/studioRack.ts`).
+`npm run table:check` (`tools/table/check.mjs`) and one browser test play the Meadow Overlook train table the way a small child does and hold what she meets to 27 rules and two more. It was made first in the train table redo (2026-12-26): the founder's daughter "just covered the thing in train tracks" and the train went two squares, and no test played the table that way. Every later story of that epic removes lines from its lists. It changes nothing a player sees or hears. Run it after any change to the table's rules (`src/core/lantern/train.ts`) or its dialog (`src/ui/train.ts`, `src/ui/studioRack.ts`).
 
 ```sh
 npm run table:check                               # the rules part and the dialog part, against the known list
 npm run table:check -- --only rules               # one part; the list is compared for that part only
-npm run table:check -- --write-known              # write what those two parts found into the list
+npm run table:check -- --seed 3                   # other made-up children; the list must come out the same
+npm run table:check -- --write-known              # make the list shorter: take off what passes now
+npm run table:check -- --child coverer --state free-empty --seed 4    # see one sitting again, press by press
 export TMPDIR=/pantheon/scratch/tmp PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_PORT=<your port>
 npx playwright test tests/e2e/table-finger.spec.ts                        # the finger part
-TABLE_WRITE_KNOWN=1 npx playwright test tests/e2e/table-finger.spec.ts    # write what the finger part found into the list
+TABLE_WRITE_KNOWN=1 npx playwright test tests/e2e/table-finger.spec.ts    # make the finger list shorter
 ```
 
-The command prints a short table and writes `report.json` to `/pantheon/scratch/kids-learning-app/table-check/<date-time>/` (`--out` to change; `--help` lists `--children`, `--dialog-children` and `--seed`). The finger part writes one report for each state and a name-it sheet into the test's own folder (`TABLE_OUT=<folder>` to change). The first two parts also run inside `npx vitest run` (`tests/unit/tableCheck.test.ts`).
+The command prints a short table and writes `report.json` to `/pantheon/scratch/kids-learning-app/table-check/<date-time>/` (`--out` to change; `--help` lists `--children` and `--dialog-children`). The finger part writes one report for each state into the test's own folder (`TABLE_OUT=<folder>` to change). The first two parts also run inside `npx vitest run` (`tests/unit/tableCheck.test.ts`, about two minutes: it plays seeds 1 to 5).
 
 **The three parts.**
 
 | Part | Runs in | Takes | Plays |
 | --- | --- | --- | --- |
-| rules | Node | 2 to 3 s | 300 of each child, in each state, on the rules alone |
-| dialog | the unit tests' bare page | 4 s, up to 45 s on a very busy dragon | 3 of each child by clicks on the real dialog (2 more with Calm Mode on), on a clock that moves only when told, with the game's own line player and a log of every line said |
-| finger | a real browser, the built game | about 2 minutes a state on a busy dragon, 15 tests | real touches at 1180 by 820 and 1024 by 768: a one-frame tap, presses held 30, 150 and 800 ms, slides of 20, 60 and 300 px, two taps, two fingers at once, a piece dragged from the rack, a walk in from the sign with an 800 ms press, and 60 presses by the blind child before one press of Back. At 844 by 390 the same runs as a report that cannot fail. |
+| rules | Node | 5 to 11 s on a busy dragon | 3,818 sittings on the rules alone: 300 of each child in each state she can play, the 18 coverers, and 2,000 blind children on the empty table |
+| dialog | the unit tests' bare page | 16 to 60 s on a busy dragon | about 500 sittings by clicks on the real dialog, with Calm Mode off and with it on: 12 of each child in each state she can play, the 18 coverers, and the fixed probes below. The clock moves only when told; the game's own line player speaks, each line as long as its recorded clip, and every line said is logged. |
+| finger | a real browser, the built game | 2 min 40 s with the build, 8 tests, 2 workers | real touches at 1180 by 820: a one-frame tap and a 20 px slide on every button and square, presses held 30, 150 and 800 ms once on each sort of button, slides of 60 and 300 px, two taps, two fingers at once, a piece dragged from the rack, a walk in from the sign with an 800 ms press, Back pressed in the wait after a lesson and in the middle of a ride, and 60 presses by the blind child before one press of Back. At 1024 by 768 only what depends on the size: the walk in from the sign (rule 1) and whether every square and button can be reached and is big enough (rules 4 and 5). |
+
+The design asked for the first two parts in under a second. That was given up for a list that does not depend on which children are made up: the two parts take 20 to 70 s together.
 
 **The states** (`tools/table/train/starts.ts`): `lesson-1` (a child who has never played), `lesson-2`, `free-empty`, and `free-full` (a free table with a line of eight, a small loop and one of each other piece).
 
-**The children** (`tools/table/core/children.ts`), each seeded so a failing child can be played again:
+**The children** (`tools/table/core/children.ts`), each seeded so a child can be played again:
 
 | Child | What she does |
 | --- | --- |
 | table tapper | Presses squares only, anywhere, and never touches the rack. |
 | row layer | Takes the straight piece, presses along a row from one end to the other, then the next row (one row or more), then presses Go. |
-| coverer | Takes one track piece and presses every square, by rows, by columns or back and forth; then takes another piece for the squares still empty; then presses Go. What the founder's daughter did. |
+| coverer | Takes one track piece and presses every square, by rows, by columns or back and forth; then takes another piece for the squares still empty; then presses Go. What the founder's daughter did. The coverers are not left to chance: there are 18, one for each of the six track pieces in each of the three orders. |
 | blind | Presses anything: half the time a square, half the time a button or a rack item. She never presses Back; the check does when she is done. |
 
-**The rules** are in `tools/table/core/rules.ts`, each with the parts that ask it: the 27 of the research report (`.pHive/epics/train-table/docs/research/toddler-sim-cover.md`, section 6) as the design discussion rewrote five of them, and two added (every button has a name a screen reader says; the arrow keys reach every square). Rules 21 and 24 are reports and never fail: 21 is the figures the command prints, 24 is the name-it sheet (a picture of each button with a number and no name, `sheet.html`, and the names apart in `key.json`), for a reader who is not told the names. The numbers the rules are asked with (60 presses, 1 s, 88 px, 40 px and so on) are in the same file; the train's one change to them is in `starts.ts`.
+**The fixed probes** (`tools/table/core/dialogPart.ts`) press the same things in every run, so what they meet does not depend on a seed:
+
+| Probe | What it does | Rules it gives lines for |
+| --- | --- | --- |
+| `each-in-turn` | Every button once on a fresh screen; every square twice, with nothing in hand, with a piece and with the rubber. | 3, 6 to 11 |
+| `over-and-over` | Each button, one empty square and one laid square, pressed five times running. | 6 to 11 |
+| `one-piece-then-go` | Lays one piece and presses Go. | 6 to 11 |
+| `follower` | Does what a lesson asks, hearing each line out first. Then it presses once a second through the wait that follows and measures it. | 3 (with numbers), 6 to 11 |
+| `leave-in-a-wait` | Does what a lesson asks and presses Back one second into the wait that follows. | 2 |
+| `leave-while-moving` | Presses Go and presses Back half a second later, while the train is still moving. | 2 |
+| `arrow-keys`, `double-tap`, `stray-press`, `actions`, `every button` | The arrow keys over the squares; two taps 0 and 300 ms apart; one press of Clear; each thing a child can do, asked whether the screen shows how; the pictures and names of all the buttons. | keys, 15, 20, 23, 22 and names |
+
+The finger part has the same two leave probes, with real touches.
+
+**A line or a figure.** What a made-up child meets press by press (rules 3 and 6 to 11) depends on which child was made up, so it is never a line: it is counted and printed as a figure ("met by chance"), and `report.json` has it under `unasked`. Lines for those rules come from the fixed probes. What is asked of a child's whole sitting is a line whoever she is: Back closes the table (rule 2), the train's own rules (16 to 19), and the table is kept (26, 27). A unit test runs seeds 1 to 5 and fails if the lists differ.
+
+**Calm Mode (rule 25).** Every sitting is played twice, the same child with the same presses, with Calm Mode off and on. Only what the second sitting fails and the first does not is a rule 25 line; its `what` names the rule it failed ("rule 10: Go"). The two are compared up to the first press where the screens differ.
+
+**The rules.** The core's are in `tools/table/core/rules.ts` (1 to 15 and 20 to 27, a name for every button, the arrow keys); the train's own are in `tools/table/train/rules.ts` (16 to 19: the joins of a laid row, how far the train goes, what the screen says when it stops short). They are the 27 of the research report (`.pHive/epics/train-table/docs/research/toddler-sim-cover.md`, section 6) as the design discussion rewrote five of them, and two added. Rules 21 and 24 are reports and never fail: 21 is the figures the command prints, 24 is the name-it sheet (below). The numbers the rules are asked with (60 presses, 1 s, 88 px, 40 px and so on) are in the same two files. Rule 17 asks three things: the whole of a laid row; 8 squares or more after a coverer; and 3 squares or more for 75 in 100 of 2,000 blind children who laid 16 pieces (today 69 to 73 in 100, whichever seed).
 
 **Reading a failure.** One line is one thing the table fails:
 
 ```json
-{"part":"dialog","rule":10,"who":"blind","where":"free play","what":"Go","seed":1,"found":"3 of 3 children; child 1: ..."}
+{"part":"dialog","rule":3,"who":"follower","where":"lesson-1","worst":{"wait s":8,"unanswered presses":7},"found":"after what was asked was done the screen waited 8 s; ..."}
+{"part":"finger","rule":13,"who":"finger","where":"1180x820 free-empty","what":"a press that slides 20 px on a top button","things":["the Friend button","the Lessons button"],"found":"..."}
 ```
 
-`part`, `rule`, `who` (the child, or the name of a fixed probe such as `finger` or `measure`), `where` (the state it began in, or the mode at the press; in the finger part the window's size and the state) and `what` (the thing, line or picture it is about) are the line's name: two runs agree on a line when those five agree. `seed` is the first child who met it, and `found` says what was seen; neither is compared. The run fails in two ways, and prints which:
+`part`, `rule`, `who` (the child, or the probe), `where` (the state it began in, or the mode at the press; in the finger part the window's size and the state), `what` (the thing, line or picture it is about) and `things` (the names of the buttons a line stands for, when it is one line for a sort of button) are the line's name: two runs agree on a line when those agree. `seed` is the first child who met it and `found` says what was seen; neither is compared. `worst` holds numbers that must not grow, and `slack` how far above the listed number a run may be before it counts (a tenth of the number when no slack is written). The run fails in three ways, and prints which:
 
-- **NEW**: the table fails something the list does not have. The change broke it. Fix the table; do not add the line.
-- **GONE**: a listed line passes now. Take it out of the list (`--write-known`, or `TABLE_WRITE_KNOWN=1` for a finger line), look at the diff, and commit it with the change that fixed it.
+- **NEW**: the table fails something the list does not have, or a line has a button's name the list does not. The change broke it. Fix the table; a line is never added.
+- **WORSE**: a listed line's number grew by more than its slack. The fault is the same and bigger: fix the table.
+- **GONE**: a listed line, or one of its names, passes now. Take it off (`--write-known`, or `TABLE_WRITE_KNOWN=1` for a finger line), look at the diff, and commit it with the change that fixed it.
 
-To see one child again, run the part with the same `--seed` (the run's seed, 1 unless you changed it) and read `report.json`; in the unit tests' page, `train.dialog(start, { calm })` from `tools/table/train/adapter.ts` opens the table and `sit()` from `tools/table/core/judge.ts` plays a child on it.
+The lines with a number today: rule 3 (the seconds of the wait and the presses in it that got no answer), rules 6, 10 and 11 from the probes (how many times), rule 17 (squares short of 8 after a coverer, no slack; how far the blind children are below 75 in 100, slack 5), rule 22 (how many buttons share a picture, no slack) and the arrow keys (squares not reached). In the finger part rule 4 would carry the points lost and rule 5 the count of small squares; there is no such line today.
 
-**How the list shrinks.** `tools/table/known/train.json` was first written from the table as it stood on `dev` on 2026-12-26. It is exact, so it only ever gets shorter by a story that fixes something: the story's change makes lines GONE, the story writes the list again and the diff shows only removals. A diff that adds a line is a new fault, whatever the reason given. The epic's measure is the number of lines for the two tablet sizes; it ends at none.
+**See one sitting again.** `npm run table:check -- --child <who> --state <state> --seed <n>` plays that one sitting and prints every press with what the game answered (what changed on screen, what was said, what sounded) and then what it fails. `<who>` is a kind of child (`table-tapper`, `row-layer`, `coverer`, `blind`) or a probe's name; `<n>` is the `seed` on her line of the list (for a probe, which of its openings; leave it out for all of them). `--reduced` plays her with Calm Mode on, `--only dialog` leaves the rules part out, and `--run-seed` is the seed of the run she was made up in (1 unless you changed it).
+
+**How the lists shrink.** There are two: `tools/table/known/train.json` (rules and dialog) and `tools/table/known/train-finger.json` (finger). Both were taken from the table as it stood on `dev` (their `taken` date is UTC's). They are exact, so they only ever get shorter, by a story that fixes something: the story's change makes lines GONE, the story runs `--write-known` and the diff shows only removals and lower numbers. Writing the list cannot add a line or a name, and cannot raise a number. The epic's measure is the number of lines; it ends at none.
+
+A first list is taken by a step of its own, once, when a table's check is first made: `npm run table:check -- --take-first-list`, and `TABLE_TAKE_FIRST_LIST=1 npx playwright test tests/e2e/table-finger.spec.ts`. **Both refuse when the list file is already there.** If you find yourself wanting to delete a list to take it again, the table has a new fault: fix the table.
 
 **What the game gives the check**, for tools only (each is behind `navigator.webdriver`, so no child can reach it), the same for every studio:
 
-- `window.__klaSpeech()`: every line asked for since the page loaded, with when it began, when it ended and what cut it short (`src/core/speechLog.ts`).
-- `window.__klaStudios()` and `window.__klaOpenStudio(id)`: the studios by name (`src/ui/studios.ts`), and one opened over the place showing, the way its sign opens it.
+- `window.__klaOpenStudio(id)`: one studio opened over the place showing, the way its sign opens it (`openStudioOver` in `src/scenes/lantern/studioSign.ts`, which the sign calls too).
 - State as `data-*` attributes (`markStudio` in `src/ui/studioRack.ts`). On the train's dialog: `data-mode` (free, lesson), `data-level`, `data-step`, `data-tool`, `data-busy` (cheer while presses are held back), `data-undo`, `data-riders`, `data-train` (hidden, standing, running), `data-train-at`, `data-ride` (idle, running, stopped), `data-ride-path`, `data-ride-loop`, `data-ride-loose`. On each square: `data-kind`, `data-ground`, `data-rot`, `data-to`, `data-mark` (the marks it shows, by name: `turn` today; rule 19 looks for `end` on the square where a ride stopped). On each button: `data-pic`, the picture it shows, in words.
 
-**The core and the game.** `tools/table/core/` knows nothing of this game and imports nothing from `src/` (a unit test holds that), so it can be lifted into the shared tools (backlog t-109). A game's own folder (`tools/table/train/`) says how its screen is opened in each state, what can be pressed and how its state is read: `adapter.ts` for the rules and the dialog, `finger.ts` for the browser.
+The log of what was said is not in the game: the dialog part wraps the game's line player in its own log (`tools/table/train/speechLog.ts`), and a line there takes as long as its recorded clip (`tools/table/train/clips.ts` reads the length from the file).
 
-**What real touches send** is a measuring tool beside the check, not part of it: `E2E_MEASURE=1 E2E_MEASURE_OUT=<folder> npx playwright test train-fingers.measure.ts` writes every event of each kind of touch; `docs/audit/train-fingers.md` is the report made from it.
+**The core and the game.** `tools/table/core/` knows nothing of this game: it imports nothing from `src/` and says none of the game's words (a unit test holds both), so it can be lifted into the shared tools (backlog t-109). A game hands the core an adapter (`tools/table/core/adapter.ts`): its states, how its screen is opened in each, what can be pressed, how its state is read, its own words (what its reduced setting, its eraser and its pieces are called), and its own rules with how they are asked. The train's is in `tools/table/train/` (`adapter.ts` and `rules.ts` for the first two parts, `finger.ts` for the browser). `check.mjs` is given the adapter, the list and the output folder as arguments; the npm script passes the train's. The comparing and writing of the finger list is the core's too (`tools/table/core/known.ts`).
 
-**What it does not know.** The finger part's touches are sent to headless Chromium on a desktop. It gives a click after a press of any length and has no long-press of its own, so rule 12 passing there does not show that a tablet's long press is safe; the emulator gate at the end of the epic asks that with Android's own touches. The blind child's five minutes are played in the dialog part, on the made-up clock; in the browser she makes 60 presses.
+**Reports beside the check.** They cannot fail and do not run by default:
+
+```sh
+E2E_MEASURE=1 E2E_MEASURE_OUT=<folder> npx playwright test table-reports.measure.ts   # the finger part at 844 by 390, and the name-it sheets
+E2E_MEASURE=1 E2E_MEASURE_OUT=<folder> npx playwright test train-fingers.measure.ts   # every event of each kind of touch
+```
+
+The name-it sheet (rule 24) is a picture of each button with a number and no name (`sheet.html`), and the names apart in `key.json`, for a reader who is not told the names. `docs/audit/train-fingers.md` is the report made from the second.
+
+**What it does not know.**
+
+- The rules part has no Back button and no wait: leaving, and the wait after a lesson, are asked in the dialog and finger parts only.
+- The finger part does not hear the game. What is said and what sounds (rules 6 to 11) is checked in the dialog part.
+- The finger part's touches are sent to headless Chromium on a desktop. It gives a click after a press of any length and has no long-press of its own, so rule 12 passing there does not show that a tablet's long press is safe; the emulator gate at the end of the epic asks that with Android's own touches.
+- At 1024 by 768 only reach and size are asked; a fault in a slide or a held press that shows at that size alone is not seen.
+- The blind child's long sittings are played in the dialog part, on the made-up clock; in the browser she makes 60 presses.
 
 ## Layout
 
