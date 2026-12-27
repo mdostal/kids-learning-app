@@ -282,7 +282,7 @@ describe('the jigsaw with real pieces', () => {
     });
   });
 
-  it("with a piece picked, a tap anywhere on its shape at its place is right: on its knob as the board draws it, in a corner of its place", () => {
+  it("with a piece picked, a tap anywhere on its shape at its place is right: on its knob as the board draws it, in a corner of its place, on a neighbour's knob where it crosses its square", () => {
     JIGSAW_LEVELS.forEach((level, l) => {
       for (let seed = 1; seed <= 12; seed++) {
         const out: Record<Side, Pt> = { n: { x: 0, y: -1 }, e: { x: 1, y: 0 }, s: { x: 0, y: 1 }, w: { x: -1, y: 0 } };
@@ -313,9 +313,10 @@ describe('the jigsaw with real pieces', () => {
               const j = fresh();
               expect(j.tap(id, head.x, head.y).verdict, `${label} knob ${side}`).toBe('right');
               expect(j.piece(id)).toMatchObject({ placed: true, ...h });
-            } else if (Math.hypot(head.x - h.x, head.y - h.y) > cell * SNAP) {
-              // A neighbour's knob in this piece's cell is not this piece's place.
-              expect(fresh().tap(id, head.x, head.y).verdict, `${label} hollow ${side}`).toBe('wrong');
+            } else {
+              // A neighbour's knob crosses this piece's square: the square is still this piece's place.
+              expect(Math.max(Math.abs(head.x - h.x), Math.abs(head.y - h.y)), `${label} hollow ${side}`).toBeLessThan(cell / 2);
+              expect(fresh().tap(id, head.x, head.y).verdict, `${label} hollow ${side}`).toBe('right');
             }
           }
           // Another piece's place is still a wrong try, and a tap off the board is nothing and moves nothing.
@@ -329,6 +330,67 @@ describe('the jigsaw with real pieces', () => {
       }
     });
   });
+
+  it("a tap is right inside the picked piece's drawn outline or its own square, and nowhere else: every point of a lattice over the board", () => {
+    JIGSAW_LEVELS.forEach((level, l) => {
+      for (let seed = 1; seed <= 2; seed++) {
+        const j = game(l, seed);
+        const cell = j.cell;
+        for (const id of ids(level.grid)) {
+          const h = j.home(id);
+          const was = { ...j.piece(id)! };
+          let right = 0;
+          for (let y = JIGSAW_BOARD.y - 30; y <= JIGSAW_BOARD.y + JIGSAW_BOARD.size + 30; y += 15)
+            for (let x = JIGSAW_BOARD.x - 30; x <= JIGSAW_BOARD.x + JIGSAW_BOARD.size + 30; x += 15) {
+              const inSquare = Math.abs(x - h.x) <= cell / 2 && Math.abs(y - h.y) <= cell / 2;
+              const want = j.cut.covers(id, x - h.x, y - h.y) || inSquare ? 'right' : j.onBoard(x, y) ? 'wrong' : 'ignored';
+              const got = j.tap(id, x, y).verdict;
+              if (got !== want) expect(got, `level ${l + 1} seed ${seed} piece ${id} tapped at ${x}, ${y}`).toBe(want);
+              if (got === 'right') {
+                right++;
+                // Taken out again for the next tap (a wrong tap changes nothing a verdict depends on).
+                Object.assign(j.piece(id)!, was);
+              }
+            }
+          // The whole square and its knobs answered: more points than the square alone holds only if it has a knob.
+          expect(right, `level ${l + 1} seed ${seed} piece ${id}`).toBeGreaterThanOrEqual(Math.floor(cell / 15) ** 2);
+        }
+      }
+    });
+  }, 30_000);
+
+  it('a piece is judged where it comes to rest: moved onto its own place by the resting area, it goes in, and being moved is never a wrong try', () => {
+    // The second review's two cases: let go just above the board, over its own column.
+    const one = game(0, 11);
+    const top = one.home(1);
+    expect(one.drop(1, top.x, 245)).toMatchObject({ verdict: 'right' });
+    expect(one.piece(1)).toMatchObject({ placed: true, ...top });
+    const three = game(2, 11);
+    const there = three.home(1);
+    expect(three.drop(1, there.x, 245)).toMatchObject({ verdict: 'right' });
+    expect(three.piece(1)).toMatchObject({ placed: true, ...there });
+    // Everywhere: let go at every point of a lattice over the whole screen, no piece is left loose
+    // within the snap of its own place, and a drop off the board is never a wrong try.
+    JIGSAW_LEVELS.forEach((level, l) => {
+      for (let seed = 1; seed <= 2; seed++) {
+        const j = game(l, seed);
+        for (const id of ids(level.grid)) {
+          const h = j.home(id);
+          const was = { ...j.piece(id)! };
+          for (let y = 0; y <= 820; y += 53)
+            for (let x = 0; x <= 1180; x += 59) {
+              const out = j.drop(id, x, y);
+              const p = j.piece(id)!;
+              const label = `level ${l + 1} seed ${seed} piece ${id} let go at ${x}, ${y}: rests at ${p.x}, ${p.y}`;
+              if (!j.onBoard(x, y)) expect(out.verdict, label).not.toBe('wrong');
+              if (p.placed) expect(out.verdict, label).toBe('right');
+              else expect(Math.hypot(p.x - h.x, p.y - h.y), label).toBeGreaterThan(j.cell * SNAP);
+              Object.assign(p, was);
+            }
+        }
+      }
+    });
+  }, 30_000);
 
   it('a dropped piece never rests on the bar row, on the X, on the picture button or off the screen: its whole outline stays in the resting area', () => {
     // Clear of the bar's buttons (88 px across, the X's ring 56 px) and of the picture button, and inside the panel's play area.
@@ -354,7 +416,11 @@ describe('the jigsaw with real pieces', () => {
         const j = game(l, seed);
         for (const id of ids(level.grid))
           for (const at of drops) {
-            expect(j.drop(id, at.x, at.y).verdict).toBe('ignored');
+            // Moved by the resting area onto its own place, a piece goes in (the test above); these are the ones that rest.
+            if (j.drop(id, at.x, at.y).verdict === 'right') {
+              j.piece(id)!.placed = false;
+              continue;
+            }
             const p = j.piece(id)!;
             const b = j.cut.box(id);
             const k = j.looseScale;
@@ -383,6 +449,7 @@ describe('the jigsaw with real pieces', () => {
     expect(peekTimeUp(200, false)).toBe(false);
   });
 
+  // The game asks this of both kinds of press (JigsawView: the sheet under the picture's taps with `false`, a press on a loose piece with `true`).
   it('a tap puts the picture away, but not in its first 0.6 s (a double tap must not flash it); a press on a loose piece always does', () => {
     expect(JIGSAW_PEEK.graceMs).toBe(600);
     expect(peekPressCloses(100, false)).toBe(false);

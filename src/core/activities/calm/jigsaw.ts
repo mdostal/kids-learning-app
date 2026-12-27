@@ -446,31 +446,43 @@ export class Jigsaw extends Activity {
     return this.right(true, this.left.length === 0);
   }
 
-  /** Drop a piece with its middle at (x, y). */
+  /**
+   * Drop a piece with its middle at (x, y). Off the board it stays where it was dropped, moved as
+   * far as it must be to lie with its whole outline inside the resting area; and it is judged
+   * where it comes to rest: moved onto its own place, it goes in. (Let go just above the board it
+   * was slid down to 44 px from its place and left loose there.) Being moved is never a wrong try.
+   */
   drop(id: number, x: number, y: number): Outcome {
     const p = this.piece(id);
     if (this.done || !p || p.placed) return IGNORED;
     if (this.near(id, x, y)) return this.snap(p);
     if (this.onBoard(x, y)) return this.wrong();
-    // Off the board: it stays where it was dropped, its whole outline inside the resting area.
     const b = this.cut.box(id);
     const k = this.looseScale;
     const r = JIGSAW_REST;
-    p.x = Math.min(Math.floor(r.right - b.right * k), Math.max(Math.ceil(r.left - b.left * k), Math.round(x)));
-    p.y = Math.min(Math.floor(r.bottom - b.bottom * k), Math.max(Math.ceil(r.top - b.top * k), Math.round(y)));
+    const rest = {
+      x: Math.min(Math.floor(r.right - b.right * k), Math.max(Math.ceil(r.left - b.left * k), Math.round(x))),
+      y: Math.min(Math.floor(r.bottom - b.bottom * k), Math.max(Math.ceil(r.top - b.top * k), Math.round(y))),
+    };
+    if (this.near(id, rest.x, rest.y)) return this.snap(p);
+    p.x = rest.x;
+    p.y = rest.y;
     return IGNORED;
   }
 
   /**
-   * A tap at (x, y) with a piece picked. Anywhere on the piece's shape at its place is right: its
-   * knob as the board draws it (in the next place's square), a corner of its own square. So is the
-   * old distance from the middle. Anywhere else on the board is a wrong try; off the board, nothing.
+   * A tap at (x, y) with a piece picked. Right: anywhere on the piece's shape at its place (its
+   * knob as the board draws it, in the next place's square), and anywhere in its own square, a
+   * neighbour's knob that crosses the square included (she tapped the place, not the knob). The old
+   * distance from the middle lies inside the square. Anywhere else on the board is a wrong try; off
+   * the board, nothing.
    */
   tap(id: number, x: number, y: number): Outcome {
     const p = this.piece(id);
     if (this.done || !p || p.placed) return IGNORED;
     const h = this.home(id);
-    if (this.near(id, x, y) || this.cut.covers(id, x - h.x, y - h.y)) return this.snap(p);
+    const inSquare = Math.abs(x - h.x) <= this.cell / 2 && Math.abs(y - h.y) <= this.cell / 2;
+    if (inSquare || this.near(id, x, y) || this.cut.covers(id, x - h.x, y - h.y)) return this.snap(p);
     return this.onBoard(x, y) ? this.wrong() : IGNORED;
   }
 }
