@@ -124,7 +124,7 @@ export function pageSetup({ card }) {
           const name = o.name ?? '';
           if (/^cue-/.test(name)) {
             const b = seenBox(o);
-            if (b) cue.push({ name, ...b, alpha: round(o.alpha), key: o.texture?.key ?? '' });
+            if (b) cue.push({ name, ...b, alpha: round(o.alpha), key: o.texture?.key ?? '', depth: d });
             continue;
           }
           if (d >= 88 || NOT_GAME.test(name)) continue;
@@ -613,6 +613,63 @@ export async function tapWrong(v, mid, freeze = true) {
   await v.h.tapDesign(p.wrong.x, p.wrong.y);
   hit = await v.trap(['wrong'], mid, 1500, freeze);
   return hit;
+}
+
+/**
+ * A child who finds no pair, for the games of finding pairs (memory match, sight word memory, sound
+ * memory): each call of the function this gives back turns two cards that do not match, cards she
+ * has not turned yet first, so that every card has been turned as soon as can be. It resolves with
+ * the game's marks once the two are open (or the look-help has begun), and with null when there
+ * was no card to turn. `between`, when given, is run with the marks while her first card is open and
+ * the second is not yet turned: the glow that helps a turn is up only then. `cards` is how many
+ * cards the board has.
+ */
+export async function pairMisser(v) {
+  const data = () => v.page.evaluate(() => ({ ...document.getElementById('game').dataset }));
+  const until = async (test, ms) => {
+    const end = Date.now() + ms * v.slow;
+    for (;;) {
+      const d = await data();
+      if (test(d)) return d;
+      if (Date.now() > end) return null;
+      await sleep(60);
+    }
+  };
+  const list = (text) => (text ? text.split(',').map(Number) : []);
+  const at = await v.page.evaluate(() =>
+    window.__klaGame.scene
+      .getScene('activity')
+      .children.list.filter((o) => /^card-\d+$/.test(o.name))
+      .map((o) => ({ i: Number(o.name.slice(5)), x: o.x, y: o.y }))
+      .sort((p, q) => p.i - q.i),
+  );
+  const turned = new Set();
+  let from = 0;
+  const order = (not) => {
+    const round = at.map((_, k) => (from + k) % at.length).filter((i) => !not.includes(i));
+    return [...round.filter((i) => !turned.has(i)), ...round.filter((i) => turned.has(i))];
+  };
+  const miss = async (between) => {
+    if (!(await until((d) => d.listen !== 'hold', 15_000))) return null;
+    await sleep(250 * v.slow);
+    let d = await data();
+    const a = order(list(d.up))[0];
+    if (a === undefined) return null;
+    await v.h.tapDesign(at[a].x, at[a].y);
+    d = await until((x) => x.open === String(a), 5000);
+    if (!d) return null;
+    if (between) await between(d);
+    // The game points at the open card's partner: any other card is a miss.
+    const [tx, ty] = (d.target ?? '').split(',').map(Number);
+    const partner = at.findIndex((p) => Math.abs(p.x - tx) <= 1 && Math.abs(p.y - ty) <= 1);
+    const c = order([a, partner])[0];
+    if (c === undefined) return null;
+    await v.h.tapDesign(at[c].x, at[c].y);
+    turned.add(a).add(c);
+    from = (c + 1) % at.length;
+    return until((x) => x.open === `${a},${c}` || x.help === 'look', 5000);
+  };
+  return Object.assign(miss, { cards: at.length, data, until });
 }
 
 /**

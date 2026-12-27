@@ -597,7 +597,8 @@ test.describe('the listening cue', () => {
     await letItFinish(page);
     await nothingLeft(page);
     expect((await watched(page)).dropped, 'and faded away').toBe(false);
-    expect(await seen(page)).toEqual(['hold:guide', 'hold:short', 'open', 'none']);
+    // The two began in one frame, so the lit guide alone was never on the screen: the wrong try's form is up from the start.
+    expect(await seen(page)).toEqual(['hold:short', 'open', 'none']);
 
     // Curtains already hang for a line in the middle of a round when the wrong try comes: they stay as they hang, and fade away.
     await page.evaluate(() => {
@@ -763,46 +764,66 @@ test.describe('the listening cue', () => {
     expect(await pieces(page)).toEqual([]);
   });
 
-  test('two waits a frame apart are one wait: "your turn" sounds once, at the end of the second (ruling L22)', async ({ page }) => {
+  test('two waits that follow each other are one wait: "your turn" sounds once, at the end of the second (ruling L22)', async ({ page }) => {
     await start(page);
     await openGame(page, 'find-letter');
     await hung(page);
     await letItFinish(page);
     await nothingLeft(page);
     await page.waitForTimeout(500);
+    /** A hint, then its question: the second wait begins `gapMs` (on the game's clock) after the first is over; 0 is the very next frame. */
+    const twoWaits = (gapMs: number): Promise<number> =>
+      page.evaluate(
+        (gap) =>
+          new Promise<number>((done) => {
+            const w = window as unknown as Hooks;
+            const sc = w.__klaGame.scene.getScene('activity');
+            const el = document.getElementById('game')!;
+            let begun = 1;
+            let open = 0;
+            sc.hear([sc.shortAsk]);
+            const step = (_time: number, delta: number): void => {
+              w.__held.splice(0).forEach((u) => u.onend?.(new Event('end') as SpeechSynthesisEvent));
+              if (el.dataset.listen !== 'open') return;
+              if (begun === 1) {
+                if (open < gap) return void (open += delta);
+                begun = 2;
+                sc.hear([sc.shortAsk]);
+                return;
+              }
+              w.__klaGame.events.off('poststep', step);
+              done(begun);
+            };
+            w.__klaGame.events.on('poststep', step);
+          }),
+        gapMs,
+      );
+
+    // The frame after: the curtains have not begun to go up, and stay as they hang. One cue, one sound.
     await forget(page);
-    const before = await turns(page);
-    // A hint, then its question: the second wait begins on the frame after the first is over.
-    const waits = await page.evaluate(
-      () =>
-        new Promise<number>((done) => {
-          const w = window as unknown as Hooks;
-          const sc = w.__klaGame.scene.getScene('activity');
-          const el = document.getElementById('game')!;
-          let begun = 1;
-          sc.hear([sc.shortAsk]);
-          const step = (): void => {
-            w.__held.splice(0).forEach((u) => u.onend?.(new Event('end') as SpeechSynthesisEvent));
-            if (el.dataset.listen !== 'open') return;
-            if (begun === 1) {
-              begun = 2;
-              sc.hear([sc.shortAsk]);
-              return;
-            }
-            w.__klaGame.events.off('poststep', step);
-            done(begun);
-          };
-          w.__klaGame.events.on('poststep', step);
-        }),
-    );
-    expect(waits).toBe(2);
+    let before = await turns(page);
+    expect(await twoWaits(0)).toBe(2);
     await nothingLeft(page);
     await page.waitForTimeout(700);
     expect(await turns(page), 'one "your turn" for the two').toBe(before + 1);
-    expect(await seen(page)).toEqual(['hold:short', 'open', 'hold:short', 'open', 'none']);
+    let marks = await seen(page);
+    expect(marks[0]).toBe('hold:short');
+    expect(marks.slice(-2)).toEqual(['open', 'none']);
+    expect(marks.filter((m) => m === 'none'), 'the cue was gone once, at the end').toHaveLength(1);
+
+    // A moment later, while the curtains are going up and before "your turn" has sounded: the sound waits for the end of the second.
+    await page.waitForTimeout(600);
+    await forget(page);
+    before = await turns(page);
+    expect(await twoWaits(120)).toBe(2);
+    await nothingLeft(page);
+    await page.waitForTimeout(700);
+    expect(await turns(page), 'one "your turn" for the two').toBe(before + 1);
+    marks = await seen(page);
+    expect(marks).toEqual(['hold:short', 'open', 'hold:short', 'open', 'none']);
   });
 
-  test('a right answer: no cue comes up in the second after it', async ({ page }) => {
+  test('a right answer: no cue comes up while the game cheers, only with the next question', async ({ page }) => {
     await start(page);
     const game = page.locator('#game');
     await openGame(page, 'find-letter');
@@ -811,13 +832,113 @@ test.describe('the listening cue', () => {
     await nothingLeft(page);
     await page.waitForTimeout(500);
     await forget(page);
+    // Every change of data-cue from here on, with what taps were doing at that moment.
+    await page.evaluate(() => {
+      const w = window as unknown as Hooks & { __cueWith: string[] };
+      const el = document.getElementById('game')!;
+      w.__cueWith = [];
+      new MutationObserver(() => w.__cueWith.push(`${el.dataset.cue}@${el.dataset.listen}:${el.dataset.holdKind}`)).observe(el, { attributes: true, attributeFilter: ['data-cue'] });
+    });
     const right = await target(page);
     await holdDesign(page, right.x, right.y, 150);
     await expect(game).toHaveAttribute('data-points', '1', { timeout: waitFor(10_000) });
-    await page.waitForTimeout(1000);
-    expect(await seen(page), 'data-cue did not change').toEqual([]);
+    // The cheer: the game takes no answer, and that is not a listening wait. Nothing of the cue.
+    expect(await seen(page), 'data-cue did not change while the game cheers').toEqual([]);
     expect((await watched(page)).names, 'nothing of the cue was drawn').toEqual([]);
     await expect(game).toHaveAttribute('data-listen', 'open');
+    // Then the next round's question is said and held: that is a wait, and only with it does the cue come.
+    await expect(game).toHaveAttribute('data-listen', 'hold', { timeout: waitFor(10_000) });
+    await expect(game).toHaveAttribute('data-cue', 'hold:short');
+    const withWhat = await page.evaluate(() => (window as unknown as { __cueWith: string[] }).__cueWith.slice());
+    expect(withWhat.length).toBeGreaterThan(0);
+    for (const m of withWhat) expect(m, 'the cue came with the question\'s wait').toBe('hold:short@hold:ask');
+    await letItFinish(page);
+    await nothingLeft(page);
+  });
+
+  test('a game of finding pairs: a miss holds nothing and shows no cue, the look-help is shown by the cards (the lit guide, no curtain, no "your turn"), and the glow for a turn is drawn above the cloth', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'memory');
+    // The opening is held like any game's: a curtain on every card.
+    const cloth = await hung(page);
+    const clothDepth = Math.max(...cloth.map((c) => c.depth));
+    await letItFinish(page);
+    await nothingLeft(page);
+    const turnsAfterOpening = await turns(page);
+    const at = await page.evaluate(() =>
+      (window as unknown as Hooks).__klaGame.scene
+        .getScene('activity')
+        .children.list.filter((o) => /^card-\d+$/.test(o.name))
+        .map((o) => ({ i: Number(o.name.slice(5)), x: o.x, y: o.y }))
+        .sort((p, q) => p.i - q.i),
+    );
+    expect(at.length, 'the cards of the board').toBe(cloth.length);
+    const list = (v: string | null): number[] => (v ? v.split(',').map(Number) : []);
+    const turned = new Set<number>();
+    let from = 0;
+    // A child who has found no pair yet: cards she has not turned first, and never the open card's partner.
+    const order = (not: number[]): number[] => {
+      const round = at.map((_, k) => (from + k) % at.length).filter((i) => !not.includes(i));
+      return [...round.filter((i) => !turned.has(i)), ...round.filter((i) => turned.has(i))];
+    };
+    let misses = 0;
+    let looks = 0;
+    let glows = 0;
+    for (let n = 0; n < 40 && !(looks && glows && misses); n++) {
+      await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(15_000) });
+      const a = order(list(await attr(page, 'up')))[0]!;
+      await holdDesign(page, at[a]!.x, at[a]!.y, 120);
+      await expect(game).toHaveAttribute('data-open', String(a), { timeout: waitFor(5000) });
+      const t = await target(page);
+      const partner = at.findIndex((p) => Math.abs(p.x - t.x) <= 1 && Math.abs(p.y - t.y) <= 1);
+      if ((await attr(page, 'glow-up')) === '1') {
+        // The glow that helps this turn (up from her first card until her second) is help: it is drawn above where the cloth hangs, and nothing is held.
+        glows++;
+        const rings = await page.evaluate(() =>
+          (window as unknown as Hooks).__klaGame.scene
+            .getScene('activity')
+            .children.list.filter((o) => o.name === 'glow-turn')
+            .map((o) => o.depth),
+        );
+        expect(rings.length, 'the glow is up').toBe(1);
+        expect(rings[0]!, 'the glow is drawn above the cloth').toBeGreaterThan(clothDepth);
+        expect(await attr(page, 'listen'), 'the glow holds no tap').toBe('open');
+        expect(await pieces(page), 'nothing of the cue with the glow').toEqual([]);
+      }
+      const c = order([a, partner])[0]!;
+      await forget(page);
+      await holdDesign(page, at[c]!.x, at[c]!.y, 120);
+      await expect(game).toHaveAttribute('data-open', `${a},${c}`, { timeout: waitFor(5000) });
+      turned.add(a).add(c);
+      from = (c + 1) % at.length;
+      if ((await attr(page, 'help')) === 'look') {
+        // The look-help: taps wait, and the cards themselves show it. The guide is lit; no curtain hangs.
+        looks++;
+        await expect(game).toHaveAttribute('data-listen', 'hold');
+        await expect(game).toHaveAttribute('data-cue', 'hold:own');
+        await page.waitForTimeout(700);
+        const up = await pieces(page);
+        expect(named(up, 'cue-guide').length, 'the guide is lit').toBe(1);
+        for (const name of ['cue-cloth', 'cue-surface', 'cue-rod']) expect(named(up, name), `${name} during the look-help`).toEqual([]);
+        // Its end is the cards turning back: no "your turn", no ring of light, nothing left.
+        await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(15_000) });
+        await nothingLeft(page);
+        const got = await watched(page);
+        expect(got.names.filter((name) => /^cue-(cloth|surface|rod|pop|spark)$/.test(name)), 'no curtain and no "your turn" light in the whole look-help').toEqual([]);
+        expect(await seen(page)).not.toContain('hold:short');
+        expect(await seen(page)).not.toContain('hold:full');
+        continue;
+      }
+      // A miss: the two cards she studies are bare, and nothing is held.
+      await page.waitForTimeout(400);
+      expect(await attr(page, 'listen'), 'a miss holds no tap').toBe('open');
+      expect(await attr(page, 'cue')).toBe('none');
+      expect(await pieces(page), 'nothing of the cue on a miss').toEqual([]);
+      misses++;
+    }
+    expect({ misses: misses > 0, looks: looks > 0, glows: glows > 0 }, 'a miss, the look-help and the glow were all met').toEqual({ misses: true, looks: true, glows: true });
+    expect(await turns(page), '"your turn" sounded for the opening only').toBe(turnsAfterOpening);
   });
 
   test('an answer that moves takes its curtain with it, while it hangs and while it goes up (ruling L26)', async ({ page }) => {

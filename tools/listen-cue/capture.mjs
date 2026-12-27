@@ -28,7 +28,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CANVAS_ARGS, KID_HOST, kidHostArgs, serveDist, sleep, slowFactor } from '../taps/harness.mjs';
-import { arg, log, tapRight, tapWrong, untilOpen, visit } from './lib.mjs';
+import { arg, log, pairMisser, tapRight, tapWrong, untilOpen, visit } from './lib.mjs';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
 const out = resolve(arg('out', '/pantheon/scratch/kids-learning-app/listen-cue/capture'));
@@ -148,15 +148,23 @@ const CLIPS = [
     },
   },
   {
-    id: 'memory',
+    id: 'pairs',
     game: 'memory',
-    title: 'Many answers: Memory match',
-    look: 'Six cards, six curtains; later, when a card says its own word, only the guide shows she is speaking.',
-    run: async (v) => {
+    title: 'A game of finding pairs: Memory match',
+    look: 'Here a miss is looking, not a wrong try: nothing is held, so no curtain comes and the two cards she studies stay bare. After a few misses the game turns every card up for a moment. Taps wait then, and the cards themselves show it: the guide is lit, no curtain hangs, and the cards turning back are the "your turn".',
+    before: async (v) => {
       await v.open('memory', { first: true, sound: true });
-      await untilOpen(v, 1000);
-      await tapAnAnswer(v);
-      await sleep(2600);
+      await untilOpen(v, 900);
+    },
+    run: async (v) => {
+      const miss = await pairMisser(v);
+      for (let n = 0; n < 10; n++) {
+        const d = await miss();
+        if (d?.help === 'look' || (await miss.until((x) => x.help === 'look', 400))) break;
+        await sleep(900);
+      }
+      await miss.until((x) => x.help !== 'look', 8000);
+      await sleep(900);
     },
   },
   {

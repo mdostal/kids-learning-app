@@ -45,7 +45,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CANVAS_ARGS, KID_HOST, kidHostArgs, serveDist, sleep, slowFactor } from '../taps/harness.mjs';
-import { arg, BAR, dragWrong, has, log, ready, tapRight, tapWrong, visit } from './lib.mjs';
+import { arg, BAR, dragWrong, has, log, pairMisser, ready, tapRight, tapWrong, visit } from './lib.mjs';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
 const out = resolve(arg('out', '/pantheon/scratch/kids-learning-app/listen-cue/sweep'));
@@ -53,7 +53,7 @@ const port = Number(arg('port', '4409'));
 const dist = resolve(arg('dist', join(root, 'dist')));
 const workers = Math.max(1, Number(arg('workers', '2')));
 const wantGames = arg('games', '');
-const WAITS = ['first', 'wrong', 'ask', 'other', 'drag', 'replay'];
+const WAITS = ['first', 'wrong', 'ask', 'other', 'drag', 'replay', 'miss', 'look', 'glow'];
 const only = new Set(arg('only', WAITS.join(',')).split(','));
 
 /** A wait this long or longer shows curtains from its start; a shorter one may show the lit guide alone (ruling L13). */
@@ -61,7 +61,7 @@ const SHORTEST_MS = 600;
 /** Nothing of the cue is left this long after taps count (ruling L16). */
 const LIFT_LIMIT_MS = 500;
 /** How far into each wait the game is frozen and pictured. */
-const MID = { first: 1800, wrong: 750, ask: 450, other: 420, drag: 750, replay: 420 };
+const MID = { first: 1800, wrong: 750, ask: 450, other: 420, drag: 750, replay: 420, look: 1200 };
 /**
  * The views that start a wait in the middle of a round (`sayAndWait`, `listen`, `sayThenAsk`), and
  * the games each one draws: the sweep reaches such a wait in every one of them. Two views in the
@@ -86,6 +86,21 @@ const MID_ROUND = {
   SoundMatchView: ['sound-match'],
 };
 const MID_ROUND_GAMES = new Set(Object.values(MID_ROUND).flat());
+/**
+ * The games of finding pairs (backlog t-118). They hold a tap for their opening and for their own
+ * look-help and for nothing else, so the sweep looks at three moments of their own: a miss (nothing
+ * is held: nothing of the cue may show, and the two cards she studies are bare), the look-help (a
+ * wait the cards themselves show: the lit guide, no curtain) and the glow that lasts a turn (help,
+ * drawn above where the cloth hangs).
+ *
+ * The number is the level at which the game lays cards face down: sound match is a game of
+ * choosing at its first level (swept like any other game) and sound memory from its third.
+ */
+const PAIRS = new Map([
+  ['memory', 0],
+  ['sight-memory', 0],
+  ['sound-match', 2],
+]);
 
 if (!existsSync(join(dist, 'index.html'))) throw new Error(`No build at ${dist}: run \`npm run build\` first.`);
 mkdirSync(join(out, 'stills'), { recursive: true });
@@ -235,7 +250,8 @@ async function look(v, kind, wait, hit, how) {
   if (guideOnly && curtains) checks.a.unshift(`a wait of ${holdMs} ms showed the lit guide alone ${MID[wait]} ms in (${SHORTEST_MS} ms or more gets curtains)`);
   // What was drawn of the cue in the middle of the wait, for whoever reads a fault.
   result.cue = facts.cue.map((c) => `${c.name} ${c.key} at ${c.x},${c.y} (${c.w}x${c.h}) alpha ${c.alpha}`);
-  return { ...result, brief, ...checks, d, g, holdMs, lift: lift.opened ? { again: !!lift.again, goneMs: lift.goneMs ?? null, goneWallMs: lift.goneWallMs ?? null, pieces: lift.pieces ?? null } : null };
+  const clothDepth = Math.max(-Infinity, ...facts.cue.filter((c) => c.name === 'cue-cloth' || c.name === 'cue-surface').map((c) => c.depth));
+  return { ...result, brief, ...checks, d, g, holdMs, clothDepth: Number.isFinite(clothDepth) ? clothDepth : null, lift: lift.opened ? { again: !!lift.again, goneMs: lift.goneMs ?? null, goneWallMs: lift.goneWallMs ?? null, pieces: lift.pieces ?? null } : null };
 }
 
 const notReached = (why) => ({ reached: false, why });
@@ -282,6 +298,59 @@ async function rightThenWaits(v, game, r, rounds) {
   }
 }
 
+/** A moment in which no tap is held: pictured as it is. Nothing of the cue may be drawn in it. */
+async function lookFree(v, kind, wait, what_, clothDepth) {
+  const base = join(out, 'stills', `${kind}-${wait}`);
+  const got = await v.frozen(async () => {
+    await v.picture(`${base}-hold.jpg`);
+    return {
+      facts: await v.facts(),
+      marks: await v.marks(),
+      rings: await v.page.evaluate(() => window.__klaGame.scene.getScene('activity').children.list.filter((o) => o.name === 'glow-turn').map((o) => ({ depth: o.depth, x: Math.round(o.x), y: Math.round(o.y) }))),
+    };
+  });
+  const a = [];
+  const b = [];
+  const f = [];
+  const pieces = got.facts.cue.filter((c) => c.alpha > 0.02);
+  if (got.marks.listen === 'hold' && !pieces.length) a.push(`${what_}: taps are held (${got.marks.kind}) and nothing shows it`);
+  if (got.marks.listen !== 'hold' && pieces.length) b.push(`${what_} holds no tap, and ${pieces.length} piece(s) of the cue are drawn: ${[...new Set(pieces.map((c) => c.name))].join(', ')}`);
+  if (wait === 'glow') {
+    if (!got.rings.length) f.push('the glow that lasts the turn is not drawn');
+    for (const ring of got.rings) if (clothDepth !== null && ring.depth <= clothDepth) f.push(`the glow at ${ring.x},${ring.y} is drawn at depth ${ring.depth}, under the cloth (${clothDepth})`);
+  }
+  return { reached: true, how: 'tap', kind: 'none', form: got.marks.cue, stills: { hold: `stills/${kind}-${wait}-hold.jpg` }, a, b, c: [], d: [], e: [], f, g: [], holdMs: 0, lift: null, cue: got.facts.cue.map((c) => `${c.name} ${c.key} at ${c.x},${c.y} (${c.w}x${c.h}) alpha ${c.alpha}`), ...(wait === 'glow' ? { rings: got.rings } : {}) };
+}
+
+/** A game of finding pairs: miss after miss, as a child who has not found a pair yet, and a look at what each one brings. */
+async function pairsWaits(v, game, r) {
+  const miss = await pairMisser(v);
+  const clothDepth = r.waits.first?.clothDepth ?? null;
+  const wanted = ['miss', 'look', 'glow'].filter((w) => only.has(w));
+  for (const w of wanted) r.waits[w] = notReached(miss.cards ? 'no miss brought it' : 'no cards were found');
+  if (!miss.cards) return;
+  // The help comes after about as many misses as the board has pairs times four, and the glow after as many again.
+  for (let n = 0; n < 40 && !wanted.every((w) => r.waits[w].reached); n++) {
+    // The glow is up from her first card of a turn until her second.
+    const d = await miss(async (one) => {
+      if (one.glowUp !== '1' || !only.has('glow') || r.waits.glow.reached) return;
+      await sleep(300);
+      r.waits.glow = await lookFree(v, game.kind, 'glow', 'the glow that lasts a turn', clothDepth);
+    });
+    if (!d) continue;
+    if (d.help === 'look') {
+      // The look-help: a wait, which the cards themselves show.
+      const hit = await v.trap(['other'], MID.look, 6000);
+      if (hit && only.has('look') && !r.waits.look.reached) r.waits.look = await look(v, game.kind, 'look', hit, 'tap');
+      else if (hit) await v.thaw();
+      continue;
+    }
+    // The two cards she studies stay up 1.2 s: look while they do.
+    await sleep(250);
+    if (only.has('miss') && !r.waits.miss.reached) r.waits.miss = await lookFree(v, game.kind, 'miss', 'a miss', clothDepth);
+  }
+}
+
 async function sweepGame(v, game) {
   const r = { kind: game.kind, family: '', waits: {}, marked: [] };
   await v.open(game.kind, { first: true, sound: true });
@@ -292,6 +361,10 @@ async function sweepGame(v, game) {
   }
   await ready(v);
   await sleep(500 * slow);
+  if (PAIRS.get(game.kind) === 0) {
+    await pairsWaits(v, game, r);
+    return r;
+  }
   if (only.has('wrong')) {
     const hit = await tapWrong(v, MID.wrong);
     r.waits.wrong = hit ? await look(v, game.kind, 'wrong', hit, 'tap') : await called(v, game, 'wrong', 'wrong');
@@ -326,6 +399,14 @@ async function sweepGame(v, game) {
       } else await sleep(300 * slow);
     }
     for (const t of things.slice(8)) r.marked.push({ name: t.name || t.type, x: Math.round(t.x), y: Math.round(t.y), w: Math.round(t.w), h: Math.round(t.h), judged: null, wait: null });
+  }
+  // A game that lays cards face down from a later level on: that level, opened as a first hearing.
+  if (PAIRS.get(game.kind)) {
+    await v.open(game.kind, { first: true, sound: true, level: PAIRS.get(game.kind) });
+    if (await ready(v, 30_000)) {
+      await sleep(500 * slow);
+      await pairsWaits(v, game, r);
+    }
   }
   // A thing marked "not an answer" whose tap the game judged is an answer with no curtain: check a.
   const judgedOnes = r.marked.filter((m) => m.judged?.length);
@@ -408,7 +489,7 @@ const midRound = Object.fromEntries(
   Object.entries(MID_ROUND).map(([view, kinds]) => {
     const got = results.filter((r) => kinds.includes(r.kind));
     const by = (wait) => got.filter((r) => r.waits[wait]?.reached).map((r) => `${r.kind}${r.waits[wait].how === 'called' ? ' (called)' : ''}`);
-    return [view, { other: by('other'), replay: by('replay') }];
+    return [view, { other: [...by('other'), ...by('look').map((k) => `${k}: the look-help, the only wait in the middle of a pairs game`)], replay: by('replay') }];
   }),
 );
 writeFileSync(join(out, 'sweep.json'), JSON.stringify({ at: new Date().toISOString(), slow, games: results.length, reached, totals, slowestLift, liftsTimed, midRound, results }, null, 1));
@@ -431,11 +512,11 @@ const LABEL = 30;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 mkdirSync(join(out, 'sheets'), { recursive: true });
 const sheets = [];
-const TITLES = { first: 'first hearing', wrong: 'a wrong try', ask: "a round's question", other: 'in the middle of a round', drag: 'a wrong drag', replay: "a tap on the question's picture" };
-// The first three waits get the wait and the moment after it; the others the wait alone.
-const cells = WAITS.filter((w) => only.has(w)).flatMap((w) => (['first', 'wrong', 'ask'].includes(w) ? [[w, 'hold'], [w, 'after']] : [[w, 'hold']]));
+const TITLES = { first: 'first hearing', wrong: 'a wrong try', ask: "a round's question", other: 'in the middle of a round', drag: 'a wrong drag', replay: "a tap on the question's picture", miss: 'pairs: a miss (nothing held)', look: 'pairs: the look-help', glow: 'pairs: the glow for a turn' };
 for (const family of [...new Set(results.map((r) => r.family || 'not run'))]) {
   const rows = results.filter((r) => (r.family || 'not run') === family);
+  // The first three waits get the wait and the moment after it; the others the wait alone. A wait no game of the family has gets no column.
+  const cells = WAITS.filter((w) => only.has(w) && (['first', 'wrong', 'ask'].includes(w) || rows.some((r) => r.waits[w]))).flatMap((w) => (['first', 'wrong', 'ask'].includes(w) ? [[w, 'hold'], [w, 'after']] : [[w, 'hold']]));
   const width = cells.length * (W + 4) + 8;
   const height = 64 + rows.length * (H + LABEL + 6);
   const parts = [];
@@ -474,5 +555,11 @@ if (only.has('other')) {
 }
 console.log(`Report: ${join(out, 'sweep.json')}; ${join(out, 'not-answers.txt')}; ${sheets.length} contact sheets in ${join(out, 'sheets')}`);
 const missed = only.has('other') && wantGames === '' ? Object.entries(midRound).filter(([, got]) => !got.other.length && !got.replay.length) : [];
-if (failed || missed.length) process.exit(1);
+// The games of finding pairs: the look-help and the glow must each have been reached and pictured in one of them.
+const pairsRun = results.filter((r) => PAIRS.has(r.kind) && !r.error);
+const pairsMissed = wantGames === '' ? ['look', 'glow'].filter((w) => only.has(w) && !pairsRun.some((r) => r.waits[w]?.reached)) : [];
+if (pairsRun.length) console.log(`The games of finding pairs: ${pairsRun.map((r) => `${r.kind} (${['miss', 'look', 'glow'].map((w) => `${w} ${r.waits[w]?.reached ? 'pictured' : 'not reached'}`).join(', ')})`).join('; ')}`);
+for (const [view] of missed) console.log(`NOT REACHED: a wait in the middle of a round in ${view}`);
+for (const w of pairsMissed) console.log(`NOT REACHED: ${TITLES[w]}`);
+if (failed || missed.length || pairsMissed.length) process.exit(1);
 if (notRun.length > results.length * 0.2) process.exit(2);
