@@ -119,7 +119,7 @@ export class BlockHouseView implements ActivityView {
     this.draw();
     if (h.phase === 'card') {
       this.aimBlock();
-      this.s.say(ASK[h.wantBlock!]);
+      this.s.hear([ASK[h.wantBlock!]]);
       return;
     }
     for (const o of this.temp.splice(0)) o.destroy();
@@ -128,7 +128,7 @@ export class BlockHouseView implements ActivityView {
     if (h.step) this.showSlots();
     else this.decorate();
     this.s.setInstruction(next);
-    this.s.sayThen(line('maker.block-house.built'), next);
+    this.s.sayThenAsk(line('maker.block-house.built'), () => this.s.hear([next]));
   }
 
   // Position words -------------------------------------------------------------
@@ -166,14 +166,14 @@ export class BlockHouseView implements ActivityView {
     if (!isCalm(this.s)) this.s.pop(view);
     if (h.step) {
       this.aimSlot();
-      this.s.say(GOAL[h.step.id]);
+      this.s.hear([GOAL[h.step.id]]);
       return;
     }
     for (const o of this.temp.splice(0)) o.destroy();
     this.s.praise();
     this.decorate();
     this.s.setInstruction(line('maker.block-house.decorate'));
-    this.s.say(line('maker.block-house.decorate'));
+    this.s.hear([line('maker.block-house.decorate')]);
   }
 
   // Decorate -------------------------------------------------------------------

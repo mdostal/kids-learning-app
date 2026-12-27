@@ -30,7 +30,7 @@ test('Picture Pond has no Clay Hut sign, and a tap where it stood opens nothing'
   await walkToZone(page, 'world:letters:block-bridge', wayOn('sprout-patch-shed'));
   await walkToZone(page, 'world:letters:picture-pond', wayOn('block-bridge-playroom'));
   await expect(game).toHaveAttribute('data-place', 'picture-pond-clearing', { timeout: waitFor(15_000) });
-  // Where the sign stood (WorldScene addClaySign): on the far bank, between the bubble and the lily pad.
+  // Where the sign stood (src/scenes/lantern/studioSigns.ts, `clay`): on the far bank, between the bubble and the lily pad.
   await tapDesign(page, 680, 255);
   await page.waitForTimeout(1500);
   await expect(page.getByRole('dialog', { name: 'Riverbank Clay Hut' })).toHaveCount(0);

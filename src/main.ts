@@ -27,6 +27,7 @@ import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
+import { findStudio, studioRoom, studioStands } from './core/lantern/studioList';
 import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
 import { FinlandScene } from './scenes/FinlandScene';
@@ -46,7 +47,7 @@ import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { STICKER_TEX } from './scenes/stickers';
 import { ACTIVITY_CLOSED, ActivityScene } from './scenes/activities/ActivityScene';
 import { ShopScene } from './scenes/ShopScene';
-import { FIRST_TAP, markState, setServices, watchState } from './services';
+import { FIRST_TAP, markState, services, setServices, watchState } from './services';
 import { gamePicture } from './core/gameList';
 import { LearningSessionStore, type ActivityClosed } from './core/learningSession';
 import { LearningTrailOverlay } from './ui/learningTrailOverlay';
@@ -70,6 +71,8 @@ import { mirrors } from './ui/a11yMirrors';
 import { CaptionBar } from './ui/captionBar';
 import { motionProbe } from './ui/motionProbe';
 import { watchMotion } from './ui/motionWatch';
+import { openStudioOver } from './scenes/lantern/studioSign';
+import { STUDIO_SIGNS } from './scenes/lantern/studioSigns';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
@@ -203,7 +206,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
-  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
+  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open, studio: place.studio });
   else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
@@ -309,6 +312,12 @@ game.events.on(ACTIVITY_CLOSED, (payload: ActivityClosed) => {
   });
 });
 
+/**
+ * True from the moment the grown-ups' area closes with a change (another child, a setting, a reset)
+ * until the place it asked to be redrawn has been: the redraw is queued for the next step.
+ */
+let redrawQueued = false;
+
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
   trail.forceClose();
@@ -317,7 +326,10 @@ function parentJump(go: () => void): void {
     game.scene.stop(SceneKey.Activity);
     if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
   }
-  go();
+  // A jump made after a change: the queued redraw would start the place again without what the jump
+  // asked it to open (a game, a studio), so the jump goes once the redraw has happened (t-110 review).
+  if (redrawQueued) game.events.once(Phaser.Core.Events.POST_STEP, go);
+  else go();
 }
 
 /** From home the map walks to the door; jumpTo only works once a world is already open. */
@@ -463,6 +475,16 @@ const parent = new ParentArea(gameHost, {
       if (nav.openActivity(worldId, activityId)) return;
       if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
     }),
+    // Studios stand only in the painted look's places (src/core/lantern/studioList.ts).
+    ...(look === 'lantern'
+      ? {
+          studio: (studioId: string) => parentJump(() => {
+            const studio = findStudio(studioId);
+            const room = studio && studioStands(studio.id) ? studioRoom(studio) : undefined;
+            if (room) nav.openStudio(room.worldId, room.zoneId, studioId);
+          }),
+        }
+      : {}),
   },
   onClose: ({ reset, changed }) => {
     holdGameInput('parent', false);
@@ -491,8 +513,12 @@ const parent = new ParentArea(gameHost, {
     trail.forceClose();
     for (const key of [SceneKey.Hub, SceneKey.World]) {
       const scene = game.scene.getScene(key);
-      if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
+      if (scene && (scene.scene.isActive() || scene.scene.isPaused())) {
+        scene.scene.restart();
+        redrawQueued = true;
+      }
     }
+    if (redrawQueued) game.events.once(Phaser.Core.Events.POST_STEP, () => (redrawQueued = false));
   },
 });
 setServices(game, {
@@ -614,6 +640,17 @@ if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTwe
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaMotion = watchMotion(game);
 // Browser tests only: say a line by its id through the game's own player, so a test can hear which voice speaks it.
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaSay = (id: string) => lines.say(id);
+// Browser tests and tools only (tools/table, docs/dev.md "The table check"): open a studio by its id over the
+// place showing, by the very steps its sign takes (studioSign.ts). False when it cannot (no place, or a dialog is open).
+if (navigator.webdriver) {
+  (window as unknown as Record<string, unknown>).__klaOpenStudio = (id: string): boolean => {
+    const sign = STUDIO_SIGNS[id];
+    const under = [SceneKey.World, SceneKey.Hub].map((key) => game.scene.getScene(key)).find((s) => s?.scene.isActive());
+    if (!sign || !under || document.querySelector('dialog[open]')) return false;
+    openStudioOver(under, services(under), id, sign);
+    return true;
+  };
+}
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) {

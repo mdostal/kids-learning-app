@@ -92,6 +92,7 @@ export class MemoryView implements ActivityView {
   private turn(i: number): void {
     if (this.s.locked) return;
     const before = this.game.open.length;
+    const first = this.game.open[0];
     const out = this.game.turn(i);
     if (out.verdict === 'ignored') {
       if (before === 0 && this.game.open.length === 1) {
@@ -103,6 +104,8 @@ export class MemoryView implements ActivityView {
       return;
     }
     this.s.feedback(out, {
+      // The answer is the pair turned over, not the second card alone.
+      answer: [first ?? i, i].sort((a, b) => a - b).join('+'),
       say: line('calm.memory.again'),
       show: () => undefined,
     });

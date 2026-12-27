@@ -1,6 +1,6 @@
 {
   "name": "kids-learning-app",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "private": true,
   "type": "module",
   "description": "Tablet learning app for little kids: hub world, doors to worlds, learning activities. See README.md.",
@@ -22,6 +22,7 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:webgl": "playwright test -c playwright.webgl.config.ts",
+    "test:live": "playwright test -c playwright.live.config.ts",
     "test": "npm run test:unit && npm run test:e2e",
     "check:guide": "node scripts/guide-check.mjs",
     "screenshots": "playwright test --config playwright.media.config.ts",
@@ -36,6 +37,7 @@
     "motion:sweep": "node tools/motion/sweep.mjs",
     "guess:sweep": "node tools/guess/sweep.mjs",
     "scribble:sweep": "node tools/scribble/sweep.mjs",
+    "table:check": "node tools/table/check.mjs --adapter tools/table/train/index.ts --known tools/table/known/train.json --out /pantheon/scratch/kids-learning-app/table-check",
     "howto:sweep": "node tools/howto/sweep.mjs",
     "story:capture": "node tools/story/capture.mjs",
     "story:then": "node tools/story/then-and-now.mjs",

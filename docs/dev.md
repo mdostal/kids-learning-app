@@ -20,6 +20,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Type check | `npm run typecheck` |
 | Lint + types + all tests | `npm run check` |
 | Check a deployed site on a real GPU (screenshots + frame checks) | `npm run deploy-check -- --target prod\|dev\|preview` |
+| Run browser specs against a deployed site (no local server) | `LIVE_URL=https://… npm run test:live -- tests/e2e/<file>.spec.ts` |
 | Before opening a PR: lint, types, unit, touched browser specs, preview check | `npm run verify:pr` |
 | At the end of an epic: full Canvas and WebGL suites, dev and prod checks | `npm run verify:epic` |
 | Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
@@ -36,6 +37,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Android debug APK (`build/android/`) | `bash scripts/android-build.sh` |
 | Android signed release AAB + APK | `bash scripts/android-build.sh release` (docs/android.md) |
 | The 3D turn proof (dev only, not in the build; PANT-1808) | `npm run dev`, then `/proof/turn.html` (docs/lantern/turn-3d-decision.md) |
+| Made-up children play the train table (its rules, then its dialog); fails on a failure that is not on the known list, on a listed line that got worse, and on a listed line that now passes (`tools/table`) | `npm run table:check` |
 
 The e2e run uses 6 workers at a time (set `E2E_WORKERS=<n>` to change it). Each worker is a Chrome drawing in software, so on a busy machine more of them slow every test until walks and fades time out; 6 finish the suite as fast as 16. The test server builds the app first; on a busy machine give it longer with `E2E_SERVER_TIMEOUT=<ms>` (default 120000).
 
@@ -213,11 +215,11 @@ Checks c and d are also worked out exactly, without playing (`tools/guess/exact.
 **The browser part** (`--browser`, `tools/guess/browser.mjs`) plays two children the rules cannot, because what they meet is the panel's timing. It needs a build (`--build`, or an existing `dist/`), serves it itself and opens each game with the tap sweep's hooks (`__klaOpenGame`).
 
 - **The child who waits** opens a game at its first level with the sound on, hears the guide out and then does nothing for 15 seconds. Check `wait` fails when anything points at the answer meanwhile (the quiet ring, `data-guide-ring`). The 15 seconds run from the moment the guide has finished, where the ring's own clock starts, so the line does not flip with the length of a game's opening words.
-- **The child who taps early** opens a game and taps the answer one second later, while the guide is still asking, at the first and the top level, with the sound on (check `early-on`) and off (`early-off`). She taps where the game marks its answer (`data-target`), or else the first thing in the game that takes a tap. The line fails when her tap is **let through at a level that asks something**: the listening wait (`src/core/listen.ts`) did not hold it, so it reached the game, whose rules judge every tap on an answer. A game of strokes, a free game and a free level judge no tap; a tap let through there is counted in the table, not failed. What the game showed after the tap (the hint, the answer's place, the round or the end changing within 1.5 seconds) is kept in `found` and in the report as `seen`, for the reader only: it comes and goes with the deal (6 of 72 rows differed between two runs), so it cannot decide a line of an exact list.
+- **The child who taps early** opens a game and taps the answer while the guide is still asking, at the first and the top level: one second after opening with the sound on (check `early-on`), half a second after with it off (`early-off`). With the sound off nothing is said and taps wait one second after a round is drawn (`SOUND_OFF_MS`), so a tap at one second would land on the moment that pause ends; half a second is inside it. She taps where the game marks its answer (`data-target`), or else the first thing in the game that takes a tap. The line fails when her tap is **let through at a level that asks something**: the listening wait (`src/core/listen.ts`) did not keep it, so it reached the game, whose rules judge every tap on an answer. A tap that cut a later sitting's explanation short was kept too (`data-opening-cut` went up): it is not judged, and the short question is then said and held. A game of strokes, a free game and a free level judge no tap; a tap let through there is counted in the table, not failed. What the game showed after the tap (the hint, the answer's place, the round or the end changing within 1.5 seconds) is kept in `found` and in the report as `seen`, for the reader only: it comes and goes with the deal (6 of 72 rows differed between two runs), so it cannot decide a line of an exact list.
 
 Their failures go in the same known list. Without `--browser` the list's `wait` and `early` lines are left alone, neither NEW nor GONE.
 
-**How long it takes.** A full browser run takes about 28 minutes at two pages on a busy dragon (measured 2026-12-26, three runs of all 118 games: 28.8, 28.4 and 27.6 minutes, about 14 seconds a game for one waiting child and four early taps). That is under an hour, so nothing is sampled: every game is played at its first and top level. Two full runs gave the same 204 browser lines. Keep it at two pages on a shared machine (`--pages`); `--only` with a handful of games takes a minute or two. Today's list: 38 games point at the answer while she waits, no early tap is let through with the sound on, and with the sound off every early tap is (166 lines, at every level that asks something), because the listening wait only holds taps while a voice is heard.
+**How long it takes.** A full browser run takes about 28 minutes at two pages on a busy dragon (measured 2026-12-26, three runs of all 118 games: 28.8, 28.4 and 27.6 minutes, about 14 seconds a game for one waiting child and four early taps). That is under an hour, so nothing is sampled: every game is played at its first and top level. Two full runs gave the same 204 browser lines. Keep it at two pages on a shared machine (`--pages`); `--only` with a handful of games takes a minute or two. Today's list: 38 games point at the answer while she waits, and no early tap is let through, with the sound on or off (166 of 166 levels that ask something, each way; measured 2026-12-26 after "the question is heard", when the 166 `early-off` lines left the list). In that run her tap landed 1.04 to 1.22 s after opening with the sound on and 0.54 to 1.00 s with it off, and the waiting child, on her first hearing, heard the guide out in 3.6 to 15.1 s (middle 7.0 s; the longest are the cursive and print letter games, which name the letter group and the first letter, and fly-away). The run took 26.6 minutes.
 
 **One game is opened another way.** The season tree has no sign in any world: it starts from the tree on the home map, so `__klaOpenGame` cannot open it. The browser part starts it the way the home map does (`HOME_GAMES` in `tools/guess/browser.mjs`); a new game that starts from the home map goes in that table.
 
@@ -278,6 +280,111 @@ The warm-up paths are on the pass list only: there nothing she draws is wrong, b
 
 **What it does not know.** The lists are a picture of a child's hand made from the audit and the design discussion; nobody has measured a real child's line on a tablet yet. When that is done, change or add an entry in `tools/scribble/lists.ts` with its reason and write the known list again. The unit tests are in `tests/unit/scribbleSweep.test.ts`.
 
+## The table check (does the train table hold up when a small child plays it?)
+
+`npm run table:check` (`tools/table/check.mjs`) and one browser test play the Meadow Overlook train table the way a small child does and hold what she meets to 27 rules and two more. It was made first in the train table redo (2026-12-26): the founder's daughter "just covered the thing in train tracks" and the train went two squares, and no test played the table that way. Every later story of that epic removes lines from its lists. It changes nothing a player sees or hears. Run it after any change to the table's rules (`src/core/lantern/train.ts`) or its dialog (`src/ui/train.ts`, `src/ui/studioRack.ts`).
+
+```sh
+npm run table:check                               # the rules part and the dialog part, against the known list
+npm run table:check -- --only rules               # one part; the list is compared for that part only
+npm run table:check -- --seed 3                   # other made-up children; the list must come out the same
+npm run table:check -- --write-known              # make the list shorter: take off what passes now
+npm run table:check -- --child coverer --state free-empty --seed 4    # see one sitting again, press by press
+export TMPDIR=/pantheon/scratch/tmp PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_PORT=<your port>
+npx playwright test tests/e2e/table-finger.spec.ts                        # the finger part
+TABLE_WRITE_KNOWN=1 npx playwright test tests/e2e/table-finger.spec.ts    # make the finger list shorter
+```
+
+The command prints a short table and writes `report.json` to `/pantheon/scratch/kids-learning-app/table-check/<date-time>/` (`--out` to change; `--help` lists `--children` and `--dialog-children`). The finger part writes one report for each state into the test's own folder (`TABLE_OUT=<folder>` to change). The first two parts also run inside `npx vitest run` (`tests/unit/tableCheck.test.ts`, about two minutes: it plays seeds 1 to 5).
+
+**The three parts.**
+
+| Part | Runs in | Takes | Plays |
+| --- | --- | --- | --- |
+| rules | Node | 5 to 11 s on a busy dragon | 3,818 sittings on the rules alone: 300 of each child in each state she can play, the 18 coverers, and 2,000 blind children on the empty table |
+| dialog | the unit tests' bare page | 16 to 60 s on a busy dragon | about 500 sittings by clicks on the real dialog, with Calm Mode off and with it on: 12 of each child in each state she can play, the 18 coverers, and the fixed probes below. The clock moves only when told; the game's own line player speaks, each line as long as its recorded clip, and every line said is logged. |
+| finger | a real browser, the built game | 2 min 40 s with the build, 8 tests, 2 workers | real touches at 1180 by 820: a one-frame tap and a 20 px slide on every button and square, presses held 30, 150 and 800 ms once on each sort of button, slides of 60 and 300 px, two taps, two fingers at once, a piece dragged from the rack, a walk in from the sign with an 800 ms press, Back pressed in the wait after a lesson and in the middle of a ride, and 60 presses by the blind child before one press of Back. At 1024 by 768 only what depends on the size: the walk in from the sign (rule 1) and whether every square and button can be reached and is big enough (rules 4 and 5). |
+
+The design asked for the first two parts in under a second. That was given up for a list that does not depend on which children are made up: the two parts take 20 to 70 s together.
+
+**The states** (`tools/table/train/starts.ts`): `lesson-1` (a child who has never played), `lesson-2`, `free-empty`, and `free-full` (a free table with a line of eight, a small loop and one of each other piece).
+
+**The children** (`tools/table/core/children.ts`), each seeded so a child can be played again:
+
+| Child | What she does |
+| --- | --- |
+| table tapper | Presses squares only, anywhere, and never touches the rack. |
+| row layer | Takes the straight piece, presses along a row from one end to the other, then the next row (one row or more), then presses Go. |
+| coverer | Takes one track piece and presses every square, by rows, by columns or back and forth; then takes another piece for the squares still empty; then presses Go. What the founder's daughter did. The coverers are not left to chance: there are 18, one for each of the six track pieces in each of the three orders, and a line about one names both ("covered in rack curve, by rows"), so a second order falling short is a new line. |
+| blind | Presses anything: half the time a square, half the time a button or a rack item. She never presses Back; the check does when she is done. |
+
+**The fixed probes** (`tools/table/core/dialogPart.ts`) press the same things in every run, so what they meet does not depend on a seed:
+
+| Probe | What it does | Rules it gives lines for |
+| --- | --- | --- |
+| `each-in-turn` | Every button once on a fresh screen; every square twice, with nothing in hand, with a piece and with the rubber. | 3, 6 to 11 |
+| `over-and-over` | Each button, one empty square and one laid square, pressed five times running. | 6 to 11 |
+| `one-piece-then-go` | Lays one piece and presses Go. | 6 to 11 |
+| `follower` | Does what a lesson asks, hearing each line out first. Then it presses once a second through the wait that follows and measures it. | 3 (with numbers), 6 to 11 |
+| `leave-in-a-wait` | Does what a lesson asks and presses Back one second into the wait that follows. | 2 |
+| `leave-while-moving` | Presses Go and presses Back half a second later, while the train is still moving. | 2 |
+| `arrow-keys`, `double-tap`, `stray-press`, `actions`, `every button` | The arrow keys over the squares; two taps 0 and 300 ms apart; one press of Clear; each thing a child can do, asked whether the screen shows how; the pictures and names of all the buttons. | keys, 15, 20, 23, 22 and names |
+
+The finger part has the same two leave probes, with real touches.
+
+**A line or a figure.** What a made-up child meets press by press (rules 3 and 6 to 11) depends on which child was made up, so it is never a line: it is counted and printed as a figure ("met by chance"), and `report.json` has it under `unasked`. Lines for those rules come from the fixed probes. What is asked of a child's whole sitting is a line whoever she is: Back closes the table (rule 2), the train's own rules (16 to 19), and the table is kept (26, 27). A unit test runs seeds 1 to 5 and fails if the lists differ.
+
+**Calm Mode (rule 25).** Every sitting is played twice, the same child with the same presses, with Calm Mode off and on. Only what the second sitting fails and the first does not is a rule 25 line; its `what` names the rule it failed ("rule 10: Go"). The two are compared up to the first press where the screens differ.
+
+**The rules.** The core's are in `tools/table/core/rules.ts` (1 to 15 and 20 to 27, a name for every button, the arrow keys); the train's own are in `tools/table/train/rules.ts` (16 to 19: the joins of a laid row, how far the train goes, what the screen says when it stops short). They are the 27 of the research report (`.pHive/epics/train-table/docs/research/toddler-sim-cover.md`, section 6) as the design discussion rewrote five of them, and two added. Rules 21 and 24 are reports and never fail: 21 is the figures the command prints, 24 is the name-it sheet (below). The numbers the rules are asked with (60 presses, 1 s, 88 px, 40 px and so on) are in the same two files. Rule 17 asks three things: the whole of a laid row; 8 squares or more after a coverer; and 3 squares or more for 75 in 100 of 2,000 blind children who laid 16 pieces (today 69 to 73 in 100, whichever seed). Today six of the 18 coverers fall short: the straight, the bridge, the tunnel and the chime laid by columns ride 5 squares, and the curve rides 4 by rows and by columns. A coverer whose press on a square got no answer at all is not asked this: her table has a hole, and the ride on it says nothing about a covered one (the dead press is rule 11's).
+
+**Reading a failure.** One line is one thing the table fails:
+
+```json
+{"part":"dialog","rule":3,"who":"follower","where":"lesson-1","worst":{"wait s":8,"unanswered presses":7},"found":"after what was asked was done the screen waited 8 s; ..."}
+{"part":"finger","rule":13,"who":"finger","where":"1180x820 free-empty","what":"a press that slides 20 px on a top button","things":["the Friend button","the Lessons button"],"found":"..."}
+```
+
+`part`, `rule`, `who` (the child, or the probe), `where` (the state it began in, or the mode at the press; in the finger part the window's size and the state), `what` (the thing, line or picture it is about) and `things` (the names of the buttons a line stands for, when it is one line for a sort of button) are the line's name: two runs agree on a line when those agree. `seed` is the first child who met it and `found` says what was seen; neither is compared. `worst` holds numbers that must not grow, and `slack` how far above the listed number a run may be before it counts (a tenth of the number when no slack is written). The run fails in three ways, and prints which:
+
+- **NEW**: the table fails something the list does not have, or a line has a button's name the list does not. The change broke it. Fix the table; a line is never added.
+- **WORSE**: a listed line's number grew by more than its slack. The fault is the same and bigger: fix the table.
+- **GONE**: a listed line, or one of its names, passes now. Take it off (`--write-known`, or `TABLE_WRITE_KNOWN=1` for a finger line), look at the diff, and commit it with the change that fixed it.
+
+The lines with a number today: rule 3 (the seconds of the wait and the presses in it that got no answer), rules 6, 10 and 11 from the probes (how many times), rule 17 (squares short of 8 after a coverer, no slack; how far the blind children are below 75 in 100, slack 5), rule 22 (how many buttons share a picture, no slack) and the arrow keys (squares not reached). In the finger part rule 4 would carry the points lost and rule 5 the count of small squares; there is no such line today.
+
+**See one sitting again.** `npm run table:check -- --child <who> --state <state> --seed <n>` plays that one sitting and prints every press with what the game answered (what changed on screen, what was said, what sounded) and then what it fails. `<who>` is a kind of child (`table-tapper`, `row-layer`, `coverer`, `blind`) or a probe's name; `<n>` is the `seed` on her line of the list (for a probe, which of its openings; leave it out for all of them). `--reduced` plays her with Calm Mode on, `--only dialog` leaves the rules part out, and `--run-seed` is the seed of the run she was made up in (1 unless you changed it).
+
+**How the lists shrink.** There are two: `tools/table/known/train.json` (rules and dialog) and `tools/table/known/train-finger.json` (finger). Both were taken from the table as it stood on `dev` (their `taken` date is UTC's). They are exact, so they only ever get shorter, by a story that fixes something: the story's change makes lines GONE, the story runs `--write-known` and the diff shows only removals and lower numbers. Writing the list cannot add a line or a name, and cannot raise a number. The epic's measure is the number of lines; it ends at none.
+
+A first list is taken by a step of its own, once, when a table's check is first made: `npm run table:check -- --take-first-list`, and `TABLE_TAKE_FIRST_LIST=1 npx playwright test tests/e2e/table-finger.spec.ts`. **Both refuse when the list file is already there.** If you find yourself wanting to delete a list to take it again, the table has a new fault: fix the table.
+
+**What the game gives the check**, for tools only (each is behind `navigator.webdriver`, so no child can reach it), the same for every studio:
+
+- `window.__klaOpenStudio(id)`: one studio opened over the place showing, the way its sign opens it (`openStudioOver` in `src/scenes/lantern/studioSign.ts`, which the sign calls too).
+- State as `data-*` attributes (`markStudio` in `src/ui/studioRack.ts`). On the train's dialog: `data-mode` (free, lesson), `data-level`, `data-step`, `data-tool`, `data-busy` (cheer while presses are held back), `data-undo`, `data-riders`, `data-train` (hidden, standing, running), `data-train-at`, `data-ride` (idle, running, stopped), `data-ride-path`, `data-ride-loop`, `data-ride-loose`. On each square: `data-kind`, `data-ground`, `data-rot`, `data-to`, `data-mark` (the marks it shows, by name: `turn` today; rule 19 looks for `end` on the square where a ride stopped). On each button: `data-pic`, the picture it shows, in words.
+
+The log of what was said is not in the game: the dialog part wraps the game's line player in its own log (`tools/table/train/speechLog.ts`), and a line there takes as long as its recorded clip (`tools/table/train/clips.ts` reads the length from the file).
+
+**The core and the game.** `tools/table/core/` knows nothing of this game: it imports nothing from `src/` and says none of the game's words (a unit test holds both), so it can be lifted into the shared tools (backlog t-109). A game hands the core an adapter (`tools/table/core/adapter.ts`): its states, how its screen is opened in each, what can be pressed, how its state is read, its own words (what its reduced setting, its eraser and its pieces are called), and its own rules with how they are asked. The train's is in `tools/table/train/` (`adapter.ts` and `rules.ts` for the first two parts, `finger.ts` for the browser). `check.mjs` is given the adapter, the list and the output folder as arguments; the npm script passes the train's. The comparing and writing of the finger list is the core's too (`tools/table/core/known.ts`).
+
+**Reports beside the check.** They cannot fail and do not run by default:
+
+```sh
+E2E_MEASURE=1 E2E_MEASURE_OUT=<folder> npx playwright test table-reports.measure.ts   # the finger part at 844 by 390, and the name-it sheets
+E2E_MEASURE=1 E2E_MEASURE_OUT=<folder> npx playwright test train-fingers.measure.ts   # every event of each kind of touch
+```
+
+The name-it sheet (rule 24) is a picture of each button with a number and no name (`sheet.html`), and the names apart in `key.json`, for a reader who is not told the names. `docs/audit/train-fingers.md` is the report made from the second.
+
+**What it does not know.**
+
+- The rules part has no Back button and no wait: leaving, and the wait after a lesson, are asked in the dialog and finger parts only.
+- The finger part does not hear the game. What is said and what sounds (rules 6 to 11) is checked in the dialog part.
+- The finger part's touches are sent to headless Chromium on a desktop. It gives a click after a press of any length and has no long-press of its own, so rule 12 passing there does not show that a tablet's long press is safe; the emulator gate at the end of the epic asks that with Android's own touches.
+- At 1024 by 768 only reach and size are asked; a fault in a slide or a held press that shows at that size alone is not seen.
+- The blind child's long sittings are played in the dialog part, on the made-up clock; in the browser she makes 60 presses.
+
 ## Layout
 
 - `src/core/`: plain TypeScript game logic with no Phaser import, so it is unit tested directly: `layout.ts` (1180x820 design size, 64 px touch minimum), `navigation.ts` (hub/world scene manager), `sound.ts` (no sound before first tap, mute), `walk.ts`, `worlds.ts` (world registry: add a world and its 3 to 6 activity spots here), `progress.ts` (stars, stickers and mode, saved in `localStorage` under `kla.progress`), `gate.ts` (the grown-up gate: hold 3 seconds, then a sum).
@@ -319,6 +426,28 @@ Everything the app remembers lives in this browser's `localStorage`: `kla.progre
 **Words on signs** (triage t-008) is a per-child switch next to the captions switch: `signWords` in `kla.progress`, off for a new child and for any save without it, kept by reset progress. Off, the home map (`HomeScene`) and the classic hub (`HubScene`) draw no word labels under the signs and game signs; the pictures stay. On, the labels show as before and still hide under the book, the map, a game, today's path and the gate. Changing it restarts the map when the grown-up goes back, so it takes effect with no reload. `#game` carries `data-sign-words` (`on` / `off`) and `data-labels-shown` (`1` only when words are on and nothing covers the map); `data-place-labels` and `data-game-labels` list the words either way. E2e specs that need the words call `signWordsOn(page)` from `tests/e2e/helpers.ts`; `tests/e2e/sign-words.spec.ts` covers the switch.
 
 Finishing an activity in a scene is one call: `this.svc.progress.complete(worldId, activityId)` (it returns false if the star was already earned). The HUD counter, the door stars and the sticker book read from `Progress`. The `#game` element carries `data-stars`, `data-stickers`, `data-book`, `data-book-page`, `data-finds`, `data-parent`, `data-map`, `data-who`, `data-season` and `data-scroll` for the e2e tests.
+
+## Listening first: how a game asks
+
+The rule is in docs/decisions.md (2026-12-25 and 2026-12-26) and in `src/core/listen.ts`; the panel (`ActivityScene`) keeps it. What a view calls:
+
+- `intro()` returns the opening; the panel says it and holds taps (a view with `start()` says its own, and the wait follows its lines).
+- `s.hear(ids)` asks a round's question: it is said, and taps wait until it has been said (one second with the sound off). Every game whose question changes from round to round asks each round with it. `s.instruct(id)` is the same for a new step's "what to do now" line, and the guide button then repeats it.
+- `s.sayThenAsk(id, next)` says a line that leads up to the next question ("Night two!") with taps waiting from that moment; `next` asks it.
+- `s.sayAndWait(ids)` is for something to hear that is not a question (the word on a card just turned). `s.listen(capMs, floorMs)` is for a view's own sounds or a round still being drawn. `s.hearSound(ms, again)` is for a question that is a sound the view plays itself (sound-match).
+- `s.setAsk(ids)` and `s.setInstruction(id)` say what the guide button repeats. `s.setQuestion(ids)` names the short question for a view whose opening line holds it: it is what a later sitting hears when the opening is cut short. A view that names none gets the lines after the first line of its opening, or the game's short question (`games.ask.<kind>`) when the opening is one line.
+- `s.askByEar()` marks a question nothing on the screen shows. With the sound off the panel then shows the speaker picture and the sitting is not recorded.
+- `s.afterOpening(run)` runs a step once the opening has been said, for a line that must not cut into it.
+- A wrong try goes through `s.feedback` or `s.react` as before; the panel works out the wait (`WrongPace`, `wrongHold`). "The same wrong answer again" is the thing tapped and the place, which is right for a game answered by one tap on one thing. A game where the tap does not say what was answered passes `answer` to `s.feedback`: the thing picked and the place it was put (`` `${flag.n}>${bucket}` `` in match-amount), both cards of a pair (memory), or the count behind a button (ten-frame's sail, syllable-clap's drum).
+- The 1.5 seconds of a hasty tap are counted from the end of a question (`opening` or `ask`), not from the end of every wait: the word on a card (`sayAndWait`), a view's own sounds (`listen`) and the hint after a wrong try do not start them again.
+- A finger that goes down on the game during a wait is remembered, and the shield stays up for that finger until it lifts, even when the wait has ended meanwhile (`data-listen` already says `open`). Many views answer on the lift; without this the lift of a resting finger was judged.
+- "Heard" needs the voice to have lasted: of the lines of a wait whose clip length is known, four fifths of their length together has to have been said (`HEARD_SHARE`, measured on the wall clock), or the wait ends as `short`, which is not a hearing. That is a clip that failed on a device with no other voice. A line the device speaks has no known length and is not counted.
+- A save from before "heard" was kept has no `heardGames` list. It is made once, when the save is read, from the games that child has a star or a level record in (`heardFromRecords` in `src/core/progress.ts`); from then on every child has the list, empty or not, and it is never made again.
+- A sitting that is not recorded says so twice: `SittingBook.unrecorded()` stops rounds reaching her level, and `ACTIVITY_CLOSED` carries `recorded: false`, on which the learning model changes no skill and reads no struggle (`LearningSessionStore.recordClosed`).
+
+**Clip lengths.** `content/voice-lengths.json` holds every clip's length in 50 ms steps, two characters a clip in the order of the voice set's hashes. After adding, changing or removing a clip run `node tools/voice/clip-lengths.mjs` (`--check` only compares; `tests/unit/clipLengths.test.ts` fails when the file is out of date). `tests/unit/hintLengths.test.ts` fails a try-again or hint line whose clip is over 4 seconds unless it is in `content/hints-too-long.json`, a list that may only shrink: record the line shorter, then take it off the list.
+
+**Markers** on `#game`, for the browser tests and the sweeps: `data-listen` (hold, open, none), `data-hold-kind` (opening, ask, wrong, other), `data-hold-end` (heard, short, quiet, cap, cut, done), `data-hold-ms` (how long the last wait lasted on the panel's clock), `data-held-taps`, `data-first-hearing` (yes, no), `data-heard` (the game, once saved), `data-opening-cut`, `data-slow-down`, `data-speaker` (shown, none), `data-recorded` (yes, no), `data-tutorial-waits`. Every spec but `listen.spec.ts` and `question-heard.spec.ts` pins the wait off (`pinListen` in `tests/e2e/test.ts`).
 
 ## Spoken lines
 
@@ -447,6 +576,14 @@ npm run deploy-check -- --url https://… --target mine # any URL
 - **Options:** `--runs N` walks N times (median timings), `--software` draws WebGL in software (no GPU; slow, and C6 timings are meaningless), `--canvas` lets C10 accept Canvas (for trying the script on a local build only), `--out <dir>` changes where screenshots go.
 - **Output:** `/pantheon/scratch/kids-learning-app/deploy-check/<date>-<target>/` (`-2`, `-3` if the folder exists; `DEPLOY_CHECK_OUT` changes the root). It holds every screenshot, the boot frames, the guide crops, `report.json` and `report.md`. Exit 0 all passed, 1 a check failed, 2 the site could not be checked.
 - **Environment:** `VERCEL_AUTOMATION_BYPASS_SECRET` is needed for previews and the dev alias. They are behind Vercel deployment protection, and without the secret the script stops with exit 2 rather than screenshot the login page. The secret comes from the Vercel project, Settings > Deployment Protection > Protection Bypass for Automation. `DEPLOY_URL_<TARGET>` (e.g. `DEPLOY_URL_DEV`) overrides a target's URL. `WEBGL_ARGS` overrides the browser flags; on a Mac use `WEBGL_ARGS="--use-angle=metal --ignore-gpu-blocklist --enable-gpu"`.
+
+**Browser specs on the deployed site.** The deploy check walks one fixed route. To check what a merge changed, run that change's own specs against the site:
+
+```bash
+LIVE_URL=https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app/ npm run test:live -- tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+```
+
+`playwright.live.config.ts` is the everyday config with no server of its own: every test opens `LIVE_URL`, one worker, and the run stops if `LIVE_URL` is missing (it never falls back to a local build). Previews and the dev alias need `VERCEL_AUTOMATION_BYPASS_SECRET`, as above; the public site does not. Run it from a checkout of the commit that was deployed, and for a few specs, not the whole suite. Add `--output <dir>` to keep failure pictures out of the checkout.
 
 ### The three tiers (`scripts/verify.mjs`)
 

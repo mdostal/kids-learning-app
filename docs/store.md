@@ -55,7 +55,7 @@ In Play Console, open **Policy and programs, App content**:
 - [ ] Tablet screenshots (7-inch and 10-inch sections): landscape captures from `npm run screenshots` (1180x820). Play takes 16:9 or 9:16 up to 2:1 at 320 to 3840 px a side, so crop or pad them to 16:9 (for example 1920 x 1080) before uploading. Phone screenshots are required too: the app is built for tablets, so use the same landscape images.
 - [ ] Category: Education (or Games, Educational). Tags: kids, learning.
 - [ ] Contact email (required, shown publicly) and optional website.
-- [ ] **Teacher Approved** is optional and decided by Google's reviewers after launch. Nothing to apply for.
+- [ ] **Teacher Approved** is optional and decided by Google's reviewers after launch. Nothing to apply for; check the status under Policy and programs, Teacher approved (docs/reach/teacher-approved.md).
 
 **Release:**
 

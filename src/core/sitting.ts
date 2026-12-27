@@ -16,6 +16,9 @@
  * - A round is saved when it ends, and never after the game has finished (`close`).
  * - A puzzle game (src/core/puzzleRound.ts) writes one round for the whole sitting: the panel
  *   counts the sitting and hands the round over with the answer that ends the game.
+ * - A sitting that is not recorded (`unrecorded`: a question that is only a sound was put with the
+ *   sound off, story 05) writes no round to her record, and says so to whoever hears it closed, so
+ *   that nothing learns from answers she could only guess.
  *
  * Games answer through one of three doors, and each keeps its own count of wrong tries:
  *
@@ -47,6 +50,7 @@ export class SittingBook {
   private readonly written: RoundResult[] = [];
   private up = false;
   private closed = false;
+  private counts = true;
 
   /**
    * `save` writes a finished round to the child's record. `puzzle`: the round is the whole thing
@@ -65,6 +69,16 @@ export class SittingBook {
   /** How the round being played stands: null when no answer has been given in it. */
   get current(): RoundResult | null {
     return this.round;
+  }
+
+  /** False once the sitting was marked "not recorded": its rounds are not to move her level or her mastery. */
+  get recorded(): boolean {
+    return this.counts;
+  }
+
+  /** From now on this sitting writes nothing to her record. It stays so until the game is opened again. */
+  unrecorded(): void {
+    this.counts = false;
   }
 
   /** A saved round of this sitting moved her up a level: the guide cheers at the end. */
@@ -130,7 +144,7 @@ export class SittingBook {
   endRound(): LevelStep | null {
     if (this.round === null || this.closed) return null;
     this.written.push(this.round);
-    const step = this.save(this.round) ?? 'stay';
+    const step = (this.counts ? this.save(this.round) : null) ?? 'stay';
     this.round = null;
     if (step === 'up') this.up = true;
     return step;

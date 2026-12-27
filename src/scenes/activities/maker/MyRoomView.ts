@@ -76,6 +76,6 @@ export class MyRoomView implements ActivityView {
       return;
     }
     this.s.setInstruction(GOAL[d.id]);
-    this.s.say(GOAL[d.id]);
+    this.s.hear([GOAL[d.id]]);
   }
 }

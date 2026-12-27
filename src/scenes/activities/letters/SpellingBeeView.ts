@@ -31,6 +31,8 @@ export class SpellingBeeView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new SpellingBee(s.mode, s.rng, s.level + 1);
+    // The word to spell is only said: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     const bee = s.add.image(BEE_SPOT.x, BEE_SPOT.y, Tex.BeeBadge).setScale(1.4).setName('bee');
     bee.setInteractive({ useHandCursor: true });

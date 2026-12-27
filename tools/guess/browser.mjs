@@ -9,14 +9,18 @@
  *                         The 15 seconds run from the moment the guide has finished and taps are let
  *                         through, not from the opening: the ring's own clock starts there, and a wait
  *                         counted from the opening would pass or fail by how long the guide talks.
- *   the child who taps    opens a game and taps the answer one second later, while the guide would
- *   early                 still be asking. At the first and the top level, with the sound on (check
- *                         `early-on`) and off (check `early-off`). It fails when the tap is let
- *                         through at a level that asks something: the listening wait
- *                         (src/core/listen.ts) did not hold it, so it reached the game, whose rules
- *                         judge every tap on an answer. A game of strokes, a free game and a free
- *                         level (tools/guess/exempt.json) judge no tap, so a tap let through there
- *                         is counted, not failed.
+ *   the child who taps    opens a game and taps the answer while the guide would still be asking:
+ *   early                 one second later with the sound on (check `early-on`), half a second later
+ *                         with it off (check `early-off`), where nothing is said and taps wait one
+ *                         second after a round is drawn (SOUND_OFF_MS, src/core/listen.ts): a tap at
+ *                         one second would land on the moment that pause ends. At the first and the
+ *                         top level. It fails when the tap is let through at a level that asks
+ *                         something: the listening wait did not keep it, so it reached the game,
+ *                         whose rules judge every tap on an answer. A tap that cut a later sitting's
+ *                         explanation short was kept too: it is not judged, and the short question
+ *                         is then said (`data-opening-cut`). A game of strokes, a free game and a
+ *                         free level (tools/guess/exempt.json) judge no tap, so a tap let through
+ *                         there is counted, not failed.
  *
  * The game is opened by the hooks the tap and motion sweeps use (src/main.ts: __klaGames, __klaOpenGame),
  * the level is set in the child's own record, and the sound is turned on and off with the game's own
@@ -29,10 +33,11 @@ import { installTapProbe } from '../taps/probe.mjs';
 
 /** How long the waiting child waits once the guide has finished, in ms. */
 export const WAIT_MS = 15_000;
-/** The longest the guide is given to finish (the listening wait's own cap is 25 seconds, src/core/listen.ts). */
+/** The longest the guide is given to finish (the listening wait lasts as long as its lines and a margin, src/core/listen.ts). */
 const GUIDE_MS = 30_000;
-/** How long after a game opens the early child taps, in ms. */
+/** How long after a game opens the early child taps, in ms: with the sound on, and with it off (inside the one-second pause). */
 export const EARLY_MS = 1000;
+export const EARLY_OFF_MS = 500;
 const VIEW = { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true };
 /** Things on the game's bar: they leave the game, restart it or say it again, and are never an answer. */
 const BAR = /^(activity-|game-|mode-|level-|listen-shield|help|say-again)/;
@@ -119,7 +124,7 @@ export async function runBrowser(o) {
     const marks = (v) =>
       v.page.evaluate(() => {
         const d = document.getElementById('game')?.dataset ?? {};
-        return { listen: d.listen ?? '', held: Number(d.heldTaps ?? 0), hint: d.hint ?? '', target: d.target ?? '', round: d.round ?? '', ring: d.guideRing ?? '', activity: d.activity ?? '', level: d.level ?? '' };
+        return { listen: d.listen ?? '', held: Number(d.heldTaps ?? 0), cut: Number(d.openingCut ?? 0), hint: d.hint ?? '', target: d.target ?? '', round: d.round ?? '', ring: d.guideRing ?? '', activity: d.activity ?? '', level: d.level ?? '' };
       });
 
     /** The child who waits. */
@@ -165,7 +170,7 @@ export async function runBrowser(o) {
       const opened = Date.now();
       const at = await answerAt(v);
       if (!at) return { verdict: 'nothing to tap' };
-      await sleep(Math.max(0, EARLY_MS - (Date.now() - opened)));
+      await sleep(Math.max(0, (sound ? EARLY_MS : EARLY_OFF_MS) - (Date.now() - opened)));
       const before = await marks(v);
       await v.h.tapPage(at.x, at.y);
       const tapped = Date.now();
@@ -174,7 +179,7 @@ export async function runBrowser(o) {
       while (Date.now() - tapped < WATCH_MS && !held && !seen.length) {
         await sleep(120);
         const now = await marks(v);
-        held = now.held > before.held;
+        held = now.held > before.held || now.cut > before.cut;
         for (const k of ['hint', 'target', 'round', 'activity']) if (now[k] !== before[k]) seen.push(k);
       }
       return { tapped: at.what, afterMs: tapped - opened, listen: before.listen, held, seen, verdict: held ? 'held' : 'let through' };
