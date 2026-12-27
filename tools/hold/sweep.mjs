@@ -544,8 +544,10 @@ async function sweepGame(lane, game) {
     // The same kind of thing on another open: the first of its kind, or the last. The deal may differ.
     const find = async (vv, same) => {
       if (same && (await vv.page.evaluate((id) => window.__tapProbe.whereIs(id), same.id))) return same;
-      const now = sampleKinds(inGame(await vv.page.evaluate(() => window.__tapProbe.list())));
-      return now.find((p) => p.kind === pick.kind && (p.nth === 1) === (pick.nth === 1))?.thing ?? null;
+      const things = inGame(await vv.page.evaluate(() => window.__tapProbe.list()));
+      const like = sampleKinds(things).find((p) => p.kind === pick.kind && (p.nth === 1) === (pick.nth === 1))?.thing;
+      // A thing cut or drawn to another size on every deal (a jigsaw piece, a ribbon to measure) is found by its name.
+      return like ?? things.find((t) => t.name && t.name === pick.thing.name && t.scene === pick.thing.scene && t.type === pick.thing.type) ?? null;
     };
     const r = await tryThing({ open, find, long: false, shotName: `${where}-${name}`.replace(/[^\w.-]+/g, '-') }).catch((e) => ({ result: 'not compared', differences: [], tries: {}, notes: [String(e?.message ?? e).split('\n')[0].slice(0, 200)] }));
     result.things.push({ thing: name, ...r });

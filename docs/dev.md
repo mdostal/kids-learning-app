@@ -242,13 +242,22 @@ A finger stays on the glass for 50 to 200 ms. A test's tap sends the press and t
 | `stroke-end` | Ends a line being drawn; with none begun it does nothing. |
 | `scroll-end` | Ends a scroll, or the guide following a held finger. |
 | `swallow` | Only stops the lift from going further (a page over the game, a shield over a how-to); nothing acts on it. |
-| `any-lift` | Any lift over the thing acts, wherever the press began. Each names a triage entry. This is the kind that can be a fault. |
+| `any-lift` | Any lift over the thing acts for a press that began anywhere in the same scene. Each names a triage entry. This is the kind that can be a fault. |
 
 `tests/unit/holdSweep.test.ts` reads `src` with the TypeScript parser (`tools/hold/lifts.mjs`) and holds the list to it. It fails when `src` has a lift handler the list does not hold, when the list holds one that is gone, when a line has no kind or no reason, and when an `any-lift` line names no triage entry. It also fails when there are more `any-lift` lines than today (32): that number only goes down.
 
-**When the test fails after your change.** A handler is named by its file, the function it is in (`in`), what it listens on (`on`), the event, and its number among those that share all four (`n`), so moving lines changes nothing. A new handler, or a renamed function, needs its line: the failure message names it the way the list does (`file#in#on.event#n`) with the line it is on today. Read the handler and give it its kind and a reason. **A new handler must not be `any-lift`** (docs/decisions.md, 2026-12-26): make the lift count only for a press that began on the same thing, as `CardPress` does. A handler you removed: take its line out.
+**When the test fails after your change.** A handler is named by its file, the function it is in (`in`), what it listens on (`on`), the event, and its number among those that share all four (`n`), so moving lines changes nothing. A new handler, or a renamed function, needs its line: the failure message names it the way the list does (`file#in#on.event#n`) with the line it is on today. Read the handler and give it its kind and a reason. **A new handler must not be `any-lift`** (docs/decisions.md, 2026-12-27): make the lift count only for a press that began on the same thing, as `CardPress` does. A handler you removed: take its line out.
 
-**What the check cannot see.** It says how a handler treats a lift; it does not say what is under a finger when a thing goes away. A button that acts when the finger goes down and takes its screen away leaves the lift to whatever is underneath; the browser sweep finds those.
+**What the check cannot see.** It says how a handler treats a lift; it does not say what is under a finger when a thing goes away. A button that acts when the finger goes down and takes its screen away leaves the lift to whatever is underneath. The next part stops that between two scenes; within one scene the browser sweep finds it.
+
+### A lift belongs to the scene the finger landed in
+
+Phaser gives a lift to whatever lies under the finger, in whichever scene hears fingers by then. `src/scenes/ownLifts.ts` (the rule is `src/core/liftOwner.ts`) changes that for every scene: a lift acts on the things of a scene only when that scene heard the same finger land and has not been paused, put to sleep or shut down since. So a close button may act on the press, a game may end by itself, and nothing on the map under it answers the lift. A scene needs to do nothing for it. Two things to know when you write one:
+
+- The scene's own `POINTER_UP` still comes for a lift it does not own, with an empty list of things under it, so a walk, a stroke or a carry always ends. Do not start something there.
+- A scene that is paused does not hear a lift at all. If a held finger drives something in it, end that on the scene's `PAUSE` too, as `endWalk` does in `src/scenes/WalkScene.ts` and `src/scenes/lantern/HomeScene.ts`.
+
+`tests/e2e/held-close.spec.ts` holds it.
 
 ### The browser sweep (`npm run hold:sweep`)
 
@@ -290,9 +299,18 @@ It writes `report.json` and a side-by-side picture of where each side of a diffe
 
 The sweep exits 0 only when what it finds is exactly the list. A difference not on it prints `NEW` and exits 1: look at the picture, then fix the thing, or give the line a verdict. A listed line that ends the same now prints `GONE` and exits 1 too: **take the line off the list in the same pull request**. A run of some screens or games judges only the lines of what it ran (`--only` and `--max`: only the things pressed). `--write-known` rewrites the lines of what was run, keeps a verdict already given, and leaves a new line's verdict empty, which the unit test and the next run refuse until you fill it in.
 
-**A fix found this way.** If the handler is `any-lift`, make it `paired` with the rule of `CardPress` (the press notes the thing; the lift acts only when the note is that thing), change its line in `lifts.json`, and add a browser test that presses with `holdDesign` (`tests/e2e/helpers.ts`), as `tests/e2e/writing.spec.ts` does for the name card. A test that taps with `tapDesign` cannot fail on these.
+**A fix found this way.** If the handler is `any-lift`, make it `paired` with the rule of `CardPress` (the press notes the thing; the lift acts only when the note is that thing), change its line in `lifts.json`, and add a browser test that presses with `holdDesign` (`tests/e2e/helpers.ts`), as `tests/e2e/writing.spec.ts` does for the name card. A test that taps with `tapDesign` cannot fail on these. If the lift falls into another scene, the rule for every scene already stops it; a new one of that kind means `ownLifts.ts` has a hole.
 
-**How long it takes.** @@TIMING@@
+**How long it takes.** About 15 hours for everything on a busy dragon (2 pages at once, load 20 to 95): 7.9 hours for the 31 screens with touch, 5.9 for the 117 games, 1 for the five screens tried with a mouse. So it is run by group: a game takes 4 to 12 minutes, a room 30 to 50, the home map with all its stops, the map sheet and the gate 2 hours 25.
+
+**What was run when, on which code.**
+
+- **All of it, 2026-12-26 17:04 to 2026-12-27 08:36 UTC**, on this branch before dev was merged in (game code of dev `4aafa13c`; the fix below was not there). Touch: 31 screens, 567 things pressed; 117 games, 1,015 kinds of thing pressed. Mouse: the writing room, the gate, today's path, the map sheet and the book's play page, 82 things. Nothing on a screen ended differently because it was held. In every one of the 117 games one thing did, the same one: the close button (the lift fell on the Kwanzaa sign of the map under it). Two more lines were timing: a block in spin blocks, whose round is judged about a second after the press, and the way home in the numbers room, where the map was still easing at 1 s (the comparison now reads a scroll at 3 s only).
+- **Again after the fix and after dev was merged in (dev `926158ee`), 2026-12-27**: 12 games (color hunt, treasure map, memory, sight memory, jigsaw, spin blocks, sound bench, count and tap, trace shapes, sticker scene, breathing, my name), the home map at the Kwanzaa sign, the map sheet and the writing room, and the way home in the numbers room. No difference, the close button included. The other 105 games, the other screens and the mouse were not run again: what changed for them is one rule for every scene, held by `tests/e2e/held-close.spec.ts`.
+
+The known list is empty. The blocks of spin blocks are not on it: the same press ends two ways there at 1 s, so the sweep prints them as COULD NOT COMPARE. A line for them could come and go by chance.
+
+**What it did not press or could not compare.** Two places (the maker village and the shore) have no room of their own; their games are on the home map and were run there. The season tree starts from the map, not from a sign, so the sweep does not open it. No "again" try is made where the quick press leaves the place or cannot be put away by one close button (the sticker book and the map opened from a room or the home map, the walker's tray, the cocoa delivery, the sled ride). In a few games a thing has another name on every deal (a letter on a car of the train, a seed of letter pairs, a word's picture in letter tiles, a gap in missing number), and some of those were not there again for the held try. Blocks that are judged a second after the press (spin blocks, holiday words, big blocks) and one treasure on the home map ended two ways by themselves.
 
 **Proved on the real fault.** Against a build of 1.1.2 (`--dist`, main `e5bc1f93`) the sweep reports the writing room's first game sign on the "again" try ("gameCard is writing/warm-up-lines after the quick press, closed after the held one made again") and exits 1; against a build with the fix the same run finds nothing.
 

@@ -1,7 +1,7 @@
 id: gdd-02b-hold-sweep
 epic: games-deep-dive
 title: The held-press sweep
-status: pending
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:
