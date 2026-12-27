@@ -363,7 +363,7 @@ export class ActivityScene extends Phaser.Scene {
    * `skip`: a later sitting's opening, which a tap may cut short. `later`: the hint, said once the
    * growth after a hasty wrong tap is over.
    */
-  private hold: { rule: Hold; kind: HoldKind; skip: boolean; from: number; later?: { at: number; run: () => void } } | null = null;
+  private hold: { rule: Hold; kind: HoldKind; skip: boolean; from: number; look?: boolean; later?: { at: number; run: () => void } } | null = null;
   /** The panel's own clock for the waits (ms played since it opened): it stops with the scene, as its timers do. */
   private clockMs = 0;
   /**
@@ -399,6 +399,8 @@ export class ActivityScene extends Phaser.Scene {
   private heldTaps = 0;
   /** The listening cue (src/core/listenCue.ts): the curtains over the answers while taps wait, and "your turn" when they open. */
   private cue: ListenCue | null = null;
+  /** A game of finding pairs: only its opening and its own look-help hold a tap (`findsPairs`). */
+  private pairGame = false;
   /** The name plate's box, one of the places the shield leaves free. */
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
   /** A view's own help buttons, which the shield leaves free as it does the bar's (keepFree). */
@@ -472,6 +474,7 @@ export class ActivityScene extends Phaser.Scene {
     this.lineFromWall = 0;
     this.heldTaps = 0;
     this.cue = null;
+    this.pairGame = false;
     this.voiceBusy = null;
     this.freeSpots = [];
     this.freeBoxes = [];
@@ -820,6 +823,33 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   /**
+   * This game is one of finding pairs (memory match, word memory, sound memory; src/core/activities/pairs.ts,
+   * backlog t-118). A press there is looking, not answering. Its opening is held the way every game
+   * holds it (the first hearing to its end; in a later sitting the first tap cuts the explanation
+   * short and is not a turn), and taps wait during the game's own look-help (`holdLook`). Nothing
+   * else holds a tap: not a miss, not a pair, not a card's word, not "A match!", and nothing after a
+   * cut: the wait ends with the tap that cut the opening (`cutOpening`), whoever said it, so the
+   * very next tap turns a card. A view says so as it is made.
+   */
+  findsPairs(): void {
+    this.pairGame = true;
+  }
+
+  /**
+   * The look-help of a pair game: taps wait while every face-down card shows, whatever is said
+   * meanwhile, until the view ends it (`endLook`), or `capMs` at the latest. A tap in that time gets
+   * the listening cue (the guide bobs), as in every wait.
+   */
+  holdLook(capMs: number): void {
+    this.beginHold('other', capMs, { floorMs: capMs, fixedCap: true, look: true });
+  }
+
+  /** The look-help is over: the cards have turned back, and taps go through again. */
+  endLook(): void {
+    if (this.hold?.look) this.endListen();
+  }
+
+  /**
    * A view's own queue of sounds is being said (SlideVoice): the guide's "say it again" would cut the
    * sound in the middle and could end the wait before the word, so until the queue is done the guide
    * only bobs.
@@ -972,7 +1002,8 @@ export class ActivityScene extends Phaser.Scene {
   /**
    * Cut the opening's explanation short (a later sitting only). Where the panel says the opening,
    * the round's question is then said and held; where the view speaks for itself, the line being
-   * said ends and the view goes on to its next one, which is held like any other.
+   * said ends and the view goes on to its next one, which is held like any other. In a game of
+   * finding pairs nothing is held after the cut (findsPairs).
    */
   private cutOpening(): void {
     const hold = this.hold;
@@ -982,6 +1013,8 @@ export class ActivityScene extends Phaser.Scene {
     hold.skip = false;
     if (!this.openingIds) {
       this.svc.lines.stop();
+      // A pair game says nothing more that holds a tap: the wait ends here, not a moment of quiet later.
+      if (this.pairGame) this.endListen('cut');
       return;
     }
     this.hush();
@@ -1035,20 +1068,26 @@ export class ActivityScene extends Phaser.Scene {
    * Start a wait. With the sound off nothing is said: a round's question (and the opening) then
    * waits SOUND_OFF_MS, anything else only a moment.
    */
-  private beginHold(kind: HoldKind, capMs: number, o: { floorMs?: number; fixedCap?: boolean } = {}): void {
+  private beginHold(kind: HoldKind, capMs: number, o: { floorMs?: number; fixedCap?: boolean; look?: boolean } = {}): void {
     if (!listeningOn() || this.finished || !this.shield) return;
     const round = kind === 'opening' || kind === 'ask';
     const silent = !this.soundOn();
+    // A pair game holds a tap for its opening, as every game does, and for its look-help, and for nothing else.
+    if (this.pairGame && !o.look && kind !== 'opening') {
+      if (round && silent && this.byEar) this.showSpeaker();
+      return;
+    }
     const rule = new Hold(this.clockMs, { capMs, floorMs: o.floorMs, fixedCap: o.fixedCap, quietMs: silent && round ? SOUND_OFF_MS : QUIET_MS });
     const said = this.svc.lines.speaking;
     if (said) rule.began(this.clockMs, lineMs(said, CLIP_MS), CLIP_MS(said.audio));
     // A question asked while the opening is still held belongs to the opening: it ends as one wait.
     const opening = this.hold?.kind === 'opening' && kind !== 'opening' && kind !== 'wrong';
-    this.hold = { rule, kind: opening ? 'opening' : kind, skip: opening ? this.hold!.skip : kind === 'opening' && !this.firstHearing, from: opening ? this.hold!.from : this.clockMs };
+    this.hold = { rule, kind: opening ? 'opening' : kind, skip: opening ? this.hold!.skip : kind === 'opening' && !this.firstHearing, from: opening ? this.hold!.from : this.clockMs, look: o.look };
     this.shield.setInteractive();
     markState('listen', 'hold');
     markState('holdKind', this.hold.kind);
-    this.cue?.hold(this.hold.kind, rule.expectedLeftMs(this.clockMs));
+    // The look-help of a pair game is a wait the cards themselves show: the guide alone, no curtain, no "your turn".
+    this.cue?.hold(this.hold.kind, rule.expectedLeftMs(this.clockMs), !!o.look);
     if (round && silent && this.byEar) this.showSpeaker();
   }
 
@@ -1428,17 +1467,40 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   /**
-   * A pulsing golden ring: "here it is". With `shape` (points from x, y) the ring is that outline, not a circle.
-   * It is drawn over the listening cue's curtains (CUE_OVER): help shown while taps wait is never under the cloth.
+   * A pulsing golden ring: "here it is". With `shape` (points from x, y) the ring is that outline,
+   * not a circle. It pulses four times and is gone, and the ring is given back. It is drawn over
+   * the listening cue's curtains (CUE_OVER): help shown while taps wait is never under the cloth.
+   *
+   * With `stays` the ring belongs to the caller, who ends it with `endGlow` (a pair game: the glow
+   * lasts as long as the turn it helps). It is thicker and warmer, so that it is seen on a board of
+   * cards, and it pulses for as long as it is up; in Calm Mode and with reduced motion it is steady.
    */
-  glow(x: number, y: number, r: number, shape?: readonly { x: number; y: number }[]): void {
+  glow(x: number, y: number, r: number, shape?: readonly { x: number; y: number }[], stays = false): Phaser.GameObjects.Arc | Phaser.GameObjects.Graphics {
     // The answer had to be shown: the round counts as "needed the glow".
     this.book.shown();
+    if (stays) {
+      const ring = this.add.graphics({ x, y }).setDepth(CUE_OVER).setName('glow-turn');
+      // A wide dark-gold band with a bright one inside it: seen on a light card and on a dark one.
+      for (const [width, color] of [[20, Palette.sunDark], [9, Palette.sun]] as const) {
+        ring.lineStyle(width, color, 1);
+        if (shape) ring.strokePoints(shape as Phaser.Types.Math.Vector2Like[], true, true);
+        else ring.strokeCircle(0, 0, r);
+      }
+      if (!reducedMotion(this.svc.progress.child.calm)) this.tweens.add({ targets: ring, scale: 1.05, alpha: 0.6, duration: 420, yoyo: true, repeat: -1 });
+      return ring;
+    }
     const ring = shape
       ? this.add.graphics({ x, y }).lineStyle(10, Palette.sun, 1).strokePoints(shape as Phaser.Types.Math.Vector2Like[], true, true).setDepth(CUE_OVER).setName('glow-shape')
       : this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(CUE_OVER).setName('glow-ring');
     // steady-ok: the ring is made here for this one pulse and destroyed when it ends
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.35, duration: 380, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
+    return ring;
+  }
+
+  /** End a ring that `glow` gave back: at once, wherever its pulse is. */
+  endGlow(ring: Phaser.GameObjects.GameObject): void {
+    this.tweens.killTweensOf(ring);
+    ring.destroy();
   }
 
   /** A little "no" wiggle. */
@@ -1623,9 +1685,14 @@ export class ActivityScene extends Phaser.Scene {
     });
   }
 
-  /** Note an answer in the round being played; the worst one counts (first, then hint, then glow). */
-  noteRound(result: RoundResult): void {
+  /**
+   * Note an answer in the round being played; the worst one counts (first, then hint, then glow).
+   * `free`: this round could not be missed (a memory game's last pair), so it is saved but tells the
+   * learning engine nothing.
+   */
+  noteRound(result: RoundResult, free = false): void {
     this.book.note(result);
+    if (free) this.book.unmissable();
   }
 
   /**
@@ -1647,7 +1714,8 @@ export class ActivityScene extends Phaser.Scene {
     const { worldId, activityId, kind, fromTrail } = this.launch;
     this.chain++;
     const durationMs = Math.max(0, Date.now() - this.startedAtMs);
-    const rounds = this.book.rounds;
+    // The rounds that measure her: a round nobody could miss (a memory game's last pair) is not one.
+    const rounds = this.book.judged;
     let firstCount = 0;
     let hintCount = 0;
     let glowCount = 0;

@@ -39,6 +39,7 @@ import {
   surfaceQuestion,
   WRONG_DELAY_MS,
   YOUR_TURN,
+  type CueAnswer,
   type CueBox,
   type CueNow,
   type CurtainBox,
@@ -146,7 +147,8 @@ describe('the listening cue: timings', () => {
   });
 
   it('when taps count the curtains are gone: the whole leaving takes half a second at most, however many answers there are (ruling L16)', () => {
-    expect(LIFT_MS).toBeLessThanOrEqual(500 - 2 * 17);
+    // Half a second, less room for a slow frame: the cue is cleared on the first frame past LIFT_MS.
+    expect(LIFT_MS).toBeLessThanOrEqual(500 - 100);
     for (const timing of Object.values(CUE_TIMING))
       for (const count of [1, 2, 3, 6, 10, 24, 40]) {
         const t = leaveTiming(timing, count);
@@ -175,6 +177,19 @@ describe('the listening cue: timings', () => {
     for (let at = 0; at < 2 * CUE_TIMING.short.inMs; at += 16) m.tick(16, { still: false, leftMs: 2000, shieldUp: true, answers: 10 });
     expect(m.hung(10)).toBe(true);
     for (let i = 0; i < 10; i++) expect(m.answer(i)).toBe(1);
+  });
+
+  it('a picture that reaches over a curtain\'s corner gets soft cloth, not the strong side line or a knob (the boat by a place to dig)', () => {
+    const spot: CueAnswer = { x: 335, y: 455, w: 110, h: 90, big: false };
+    const alone = curtainOver(spot, { within: PANEL });
+    expect(alone.cut).toBe(false);
+    // The boat stands up and to the left, and its box reaches over the curtain's top left corner.
+    const boat = { x: 230, y: 370, w: 130, h: 130 };
+    const c = curtainOver(spot, { read: [boat], within: PANEL });
+    expect(c.cut).toBe(true);
+    // The answer is still under the cloth, whole.
+    expect(c.x - c.w / 2).toBeLessThanOrEqual(spot.x - spot.w / 2);
+    expect(c.x + c.w / 2).toBeGreaterThanOrEqual(spot.x + spot.w / 2);
   });
 
   it('nothing in any form comes and goes faster than three times a second', () => {

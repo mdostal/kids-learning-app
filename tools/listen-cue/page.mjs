@@ -29,7 +29,6 @@ const cap = read('capture/capture.json') ?? { clips: [] };
 const sweep = read('sweep/sweep.json');
 const cost = read('cost/cost.json');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const one = (v) => (Math.round(v * 10) / 10).toFixed(1);
 
 // The clips -------------------------------------------------------------------------------------
 const clips = cap.clips.filter((c) => existsSync(join(review, 'capture', c.file)));

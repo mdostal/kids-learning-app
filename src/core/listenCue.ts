@@ -78,10 +78,10 @@ export interface CueTiming {
 }
 
 export const CUE_TIMING: Readonly<Record<'full' | 'short' | 'calm', CueTiming>> = {
-  full: { inMs: 320, outMs: 260, stagger: 70, popMs: 420 },
+  full: { inMs: 320, outMs: 260, stagger: 70, popMs: 380 },
   short: { inMs: 180, outMs: 200, stagger: 40, popMs: 340 },
   /** Calm, or the device asks for reduced motion: fades only, nothing moves or changes size, no stagger. The glow that says "your turn" stays as long as the whole leaving may. */
-  calm: { inMs: 240, outMs: 240, stagger: 0, popMs: 440 },
+  calm: { inMs: 240, outMs: 240, stagger: 0, popMs: 400 },
 };
 
 /** The timing of a form. `still`: Calm, or the device asks for reduced motion. */
@@ -93,8 +93,10 @@ export function cueTiming(form: CueForm, still: boolean): CueTiming {
  * When taps count, the curtains are gone: from the moment the cue begins to leave, the last piece
  * of it (the last curtain, the last ring of light, the last star) is off the screen this soon,
  * however many answers there are. A poke at a curtain that still hung was her answer (ruling L16).
+ * The ruling says half a second; the cue is cleared on the first frame past this, so the rest is
+ * room for a slow frame (measured on a busy machine: up to 52 ms).
  */
-export const LIFT_MS = 440;
+export const LIFT_MS = 400;
 
 /** A timing for leaving with `count` answers: one after another as when they came, but closer together when there are many, so the last has left by LIFT_MS. */
 export function leaveTiming(t: CueTiming, count: number): CueTiming {
@@ -818,6 +820,11 @@ export function curtainOver(a: CueAnswer, room: CueRoom = {}): CurtainBox {
       above = 0;
       c = hang(above, below);
     }
+  }
+  // A side of the cloth would lie on a thing that stands beside the answer and reaches over its corner (a boat by a place to dig): soft sides, and no knobs on the rod.
+  if (!c.cut && hits(c.x - c.w / 2 - ROD_PAST, c.x + c.w / 2 + ROD_PAST, c.rodY - ROD_FULL / 2, c.top + c.h)) {
+    cut = true;
+    c = hang(above, below);
   }
   return c;
 }

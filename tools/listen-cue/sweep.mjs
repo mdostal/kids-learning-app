@@ -211,7 +211,9 @@ async function look(v, kind, wait, hit, how) {
   if (!lift.opened) d.push('taps never opened');
   else if (!lift.again && lift.left > 0) g.push(`${lift.left} piece(s) of the cue (${lift.names.join(', ')}) are still drawn ${LIFT_LIMIT_MS} ms after taps counted`);
   // d: gone within 2.5 seconds, by the marks and by counting the scene.
-  const gone = await v.when('cue', 'none', 0, 2500);
+  let gone = await v.when('cue', 'none', 0, 2500);
+  // A wait that followed at once (a count, then its question) keeps the cue up, rightly: look after that one has ended.
+  if (!gone && (await v.when('listen', 'open', 0, 12_000))) gone = await v.when('cue', 'none', 0, 1500);
   await sleep(120);
   const after = await v.frozen(async () => {
     await v.picture(`${base}-after.jpg`);
@@ -220,7 +222,7 @@ async function look(v, kind, wait, hit, how) {
   stills.after = `stills/${kind}-${wait}-after.jpg`;
   // A new wait may have begun since (a game that speaks again at once): then the cue is rightly back.
   if (after.marks.listen === 'open') {
-    if (!gone) d.push(`data-cue is still "${after.marks.cue}" 2.5 s after taps opened`);
+    if (!gone) d.push(`data-cue is still "${after.marks.cue}" 1.5 s after the last wait ended`);
     if (after.facts.cue.length) d.push(`${after.facts.cue.length} piece(s) of the cue left in the scene: ${[...new Set(after.facts.cue.map((c) => c.name))].join(', ')}`);
     if (after.marks.things !== 0) d.push(`data-cue-things is ${after.marks.things}`);
   }
