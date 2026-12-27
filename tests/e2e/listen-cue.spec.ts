@@ -395,7 +395,12 @@ test.describe('the listening cue', () => {
     expect(how.frames).toBeGreaterThan(5);
     expect(how.clothMoved, 'the curtain under the finger stays as it hangs').toBe(false);
     const after = await hung(page);
-    expect(after.map((c) => [Math.round(c.x), Math.round(c.y)])).toEqual(cloths.map((c) => [Math.round(c.x), Math.round(c.y)]));
+    // Where each curtain hangs, to the pixel: the first look may be a frame before the cloth is fully down, so its middle can read half a pixel higher.
+    expect(after).toHaveLength(cloths.length);
+    after.forEach((c, i) => {
+      expect(Math.abs(c.x - cloths[i]!.x), `curtain ${i} left or right`).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.y - cloths[i]!.y), `curtain ${i} up or down`).toBeLessThanOrEqual(1);
+    });
     // A second finger, at once, is counted too.
     await holdDesign(page, cloths[0]!.x, cloths[0]!.y, 150);
     await expect(game).toHaveAttribute('data-held-taps', '2');
