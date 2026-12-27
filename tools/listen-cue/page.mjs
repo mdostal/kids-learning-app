@@ -77,7 +77,7 @@ const costTable = cost?.runs.length
   ? `<table><thead><tr><th>Drawn with</th><th>Game</th><th>Cue pieces</th>${Array.from({ length: most }, (_, i) => `<th>Round ${i + 1}</th>`).join('')}<th>Mean</th><th>Worst round</th><th>Within the limit</th></tr></thead><tbody>${cost.runs
       .map(
         (r) =>
-          `<tr><th>${esc(r.renderer ?? r.run)}</th><td>${esc(r.game)}</td><td class="num">${r.rounds[0]?.pieces ?? ''}</td>${Array.from({ length: most }, (_, i) => `<td class="num">${r.rounds[i] ? r.rounds[i].costMs.toFixed(2) : ''}</td>`).join('')}<td class="num"><b>${r.meanMs === null ? '' : r.meanMs.toFixed(2)}</b></td><td class="num">${r.worstMs === null ? '' : r.worstMs.toFixed(2)}</td><td>${r.kept === null ? 'no limit set' : r.kept ? 'yes' : '<b>no</b>'}</td></tr>`,
+          `<tr><th>${esc(r.renderer ?? r.run)}</th><td>${esc(r.game)}</td><td class="num">${r.rounds[0]?.pieces ?? ''}</td>${Array.from({ length: most }, (_, i) => `<td class="num">${r.rounds[i] ? r.rounds[i].costMs.toFixed(2) : ''}</td>`).join('')}<td class="num"><b>${r.meanMs === null ? '' : r.meanMs.toFixed(2)}</b></td><td class="num">${r.worstMs === null ? '' : r.worstMs.toFixed(2)}</td><td>${r.kept === null ? 'no limit set' : r.kept ? 'yes' : '<b>no</b>'}</td></tr><tr class="small"><td colspan="3">whole frame, with less without</td>${Array.from({ length: most }, (_, i) => `<td class="num">${r.rounds[i] ? r.rounds[i].switchedMs.toFixed(2) : ''}</td>`).join('')}<td class="num">${r.meanSwitchedMs === null ? '' : r.meanSwitchedMs.toFixed(2)}</td><td></td><td></td></tr>`,
       )
       .join('\n')}</tbody></table>`
   : '<p>No cost run yet.</p>';

@@ -776,7 +776,8 @@ export function curtainOver(a: CueAnswer, room: CueRoom = {}): CurtainBox {
     else if (O.t >= A.b - 4) floor = Math.min(floor, A.b + shareGap(O.t - A.b).below);
   }
   const w = (cut ? floor8 : size8)(right - left);
-  const x = (left + right) / 2;
+  // On whole pixels: a cloth between two pixels is blurred, and takes three times as long to paint.
+  const x = Math.round((left + right) / 2);
 
   /** The curtain with this much room above the answer and below it. */
   const hang = (above: number, below: number): CurtainBox => {

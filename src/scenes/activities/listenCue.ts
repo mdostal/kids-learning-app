@@ -149,7 +149,8 @@ const WALK_EVERY = 30;
 const STEP = 0.22;
 const STEP_X = 8;
 const FEET = ACTIVITY_AREA.top - 1;
-const GLOW = 116;
+/** The glow behind her at her full size: painted at that size, so on Canvas a frame does not have to resize it. */
+const GLOW = 142;
 /** How see-through a rod with no room clear of the answer is. */
 const GHOST = 0.36;
 /** The cloth's edge line where it lies on or beside an answer: soft, so the cloth and its edge together still show what is under them. */
@@ -622,8 +623,8 @@ export class ListenCue {
     const half = (guide.displayHeight * step) / 2;
     const cy = Math.min(rest.y - (guide.displayHeight * (step - 1)) / 2 + (guide.y - rest.y) * step, FEET - half);
     this.halo
-      .setPosition(cx, cy + 4)
-      .setDisplaySize(GLOW * step, GLOW * step)
+      .setPosition(Math.round(cx), Math.round(cy + 4))
+      .setScale(step / (1 + STEP))
       .setAlpha(0.85 * k);
     this.copy
       .setPosition(cx, cy)
@@ -647,9 +648,9 @@ export class ListenCue {
     const rest = this.rest;
     if (!rest) return;
     this.lastRing = this.machine.now;
-    // From her head, growing evenly; by the time a ring has grown past the bar row (about half way) it is a sixth as strong, so it hides nothing of the game under her.
+    // From her head, growing evenly; by the time a ring has grown past the bar row (about half way) it is a sixth as strong, so it hides nothing of the game under her. It ends when it has faded too far to be seen (a twentieth), so there is seldom a second one to paint.
     const img = this.take(this.soundTex(), 'cue-sound', DEPTH + 1.3).setPosition(rest.x + STEP_X, rest.y - 10).setAlpha(0);
-    this.fx.push({ img, from: this.machine.now, life: 1600, sound: true, step: (p, i) => i.setScale(0.4 + 0.58 * p).setAlpha(0.8 * (1 - p) ** 2.5) });
+    this.fx.push({ img, from: this.machine.now, life: 1100, sound: true, step: (p, i) => i.setScale(0.4 + 0.4 * p).setAlpha(0.8 * (1 - 0.69 * p) ** 2.5 * unit((1 - p) * 8)) });
   }
 
   // The pictures, painted once -----------------------------------------------------------------
@@ -790,13 +791,14 @@ export class ListenCue {
   }
 
   private glowTex(): string {
-    return this.paint('cue.glow', 200, 200, (c) => {
-      const g = c.createRadialGradient(100, 100, 10, 100, 100, 100);
+    const r = GLOW / 2;
+    return this.paint('cue.glow', GLOW, GLOW, (c) => {
+      const g = c.createRadialGradient(r, r, r / 10, r, r, r);
       g.addColorStop(0, rgba(P.flameCore, 0.95));
       g.addColorStop(0.45, rgba(P.sun, 0.6));
       g.addColorStop(1, rgba(P.sun, 0));
       c.fillStyle = g;
-      c.fillRect(0, 0, 200, 200);
+      c.fillRect(0, 0, GLOW, GLOW);
     });
   }
 

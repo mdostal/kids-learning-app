@@ -483,36 +483,108 @@ export function pageSetup({ card }) {
       return true;
     },
     /**
-     * The game's own work per frame (its whole step: every update and the drawing) for `ms`, the
-     * first `skip` frames left out: the mean, the middle value and how many frames.
+     * What the cue adds to a frame, measured in one run of `ms`: the cue is there for a few frames,
+     * then away for as many (`cueSwitch`), and so on, so whatever else the machine is doing falls on
+     * both alike. The first two frames after each switch are left out. A frame's work is the game's
+     * whole step (every update and the drawing) and, on Canvas, the painting: there the browser may
+     * only note the drawing down during the step and paint it later, or paint it inside the step when
+     * it has noted down enough, so one pixel is read back to have every frame painted inside its own
+     * measure. (WebGL hands its frame to the graphics card; only the handing over is counted.)
+     *
+     * The slowest tenth of each kind of frame is left out of the means (the machine was busy with
+     * something else, and which kind it falls on is chance). `codeMs`: how much of it is the cue's
+     * own code.
      */
-    work(ms, skip = 3) {
+    compare(ms, block = 8) {
       return new Promise((done) => {
         // The loop keeps its own bound copy of the game's step, so that is the one to time.
         const loop = game().loop;
         const step = loop.callback;
-        const all = [];
+        const canvas = document.querySelector('#game canvas');
+        const paint = data().renderer === 'canvas' ? canvas.getContext('2d') : null;
+        const work = { on: [], off: [] };
+        const code = [];
+        const cue = scene().cue;
+        if (!cue) return done(null);
+        const real = cue.update;
+        const timed = function (delta) {
+          const a = performance.now();
+          real.call(cue, delta);
+          code.push(performance.now() - a);
+        };
+        cue.update = timed;
+        let on = true;
+        let n = 0;
         loop.callback = (time, delta) => {
           const a = performance.now();
           step(time, delta);
-          all.push(performance.now() - a);
+          paint?.getImageData(0, 0, 1, 1);
+          if (n >= 2) work[on ? 'on' : 'off'].push(performance.now() - a);
+          if (++n < block) return;
+          n = 0;
+          on = !on;
+          this.cueSwitch(on);
         };
         const from = performance.now();
         setTimeout(() => {
           loop.callback = step;
           const took = performance.now() - from;
-          const work = all.slice(skip);
-          const sorted = [...work].sort((a, b) => a - b);
+          this.cueSwitch(true);
+          cue.update = real;
           const r3 = (v) => Math.round(v * 1000) / 1000;
-          done({
-            frames: work.length,
-            fps: Math.round((all.length / took) * 10000) / 10,
-            meanMs: r3(work.reduce((n, v) => n + v, 0) / Math.max(1, work.length)),
-            midMs: r3(sorted[Math.floor(sorted.length / 2)] ?? 0),
-            listen: data().listen,
-          });
+          const mean = (list) => {
+            const kept = [...list].sort((a, b) => a - b).slice(0, Math.max(1, Math.ceil(list.length * 0.9)));
+            return kept.reduce((t, v) => t + v, 0) / kept.length;
+          };
+          done({ frames: work.on.length + work.off.length, fps: Math.round((((work.on.length + work.off.length) * block) / (block - 2) / took) * 1000), onMs: r3(mean(work.on)), offMs: r3(mean(work.off)), codeMs: r3(mean(code)), listen: data().listen });
         }, ms);
       });
+    },
+    /**
+     * What painting the cue takes on Canvas, by itself: the game is frozen and the pieces that are
+     * drawn now are painted by Phaser's own Canvas drawing onto a spare picture of the game's size,
+     * and one pixel is read back so the painting is really done, 10 times over in each of 80 goes.
+     * The middle go, in ms a frame; for all the pieces, and for each kind. Null on WebGL.
+     */
+    paint() {
+      const g = game();
+      const r = g.renderer;
+      if (data().renderer !== 'canvas') return null;
+      const sc = scene();
+      const cam = sc.cameras.main;
+      const spare = document.createElement('canvas');
+      spare.width = g.canvas.width;
+      spare.height = g.canvas.height;
+      const c = spare.getContext('2d');
+      const was = r.currentContext;
+      c.imageSmoothingEnabled = was.imageSmoothingEnabled;
+      const drawn = sc.children.list.filter((o) => /^cue-/.test(o.name ?? '') && o.visible && o.alpha > 0);
+      const time = (list) => {
+        const goes = [];
+        for (let n = 0; n < 80; n++) {
+          const a = performance.now();
+          for (let k = 0; k < 10; k++) {
+            for (const o of list) o.renderCanvas(r, o, cam, null);
+            c.getImageData(0, 0, 1, 1);
+          }
+          goes.push((performance.now() - a) / 10);
+        }
+        goes.sort((a, b) => a - b);
+        return Math.round(goes[40] * 1000) / 1000;
+      };
+      g.loop.sleep();
+      r.currentContext = c;
+      try {
+        // All of them three times, spread out, and the middle one kept: a busy machine can spoil one of them.
+        const all = [time(drawn)];
+        const kinds = {};
+        for (const name of new Set(drawn.map((o) => o.name))) kinds[name] = time(drawn.filter((o) => o.name === name));
+        all.push(time(drawn), time(drawn));
+        return { ms: all.sort((a, b) => a - b)[1], kinds, drawn: drawn.length };
+      } finally {
+        r.currentContext = was;
+        g.loop.wake();
+      }
     },
   };
 }
