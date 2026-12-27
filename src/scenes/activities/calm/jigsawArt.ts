@@ -28,6 +28,10 @@ import { makePiece } from '../maker/pieces';
  * canvases. So nothing here is kept in a texture the GPU painted: `<key>-paint` lives only for the
  * moment between the painting and the read-back. A read-back made while the context is lost comes
  * back empty; it is tried once more on the next frame, and after that the puzzle is not made.
+ *
+ * An error while the picture is painted is another thing, and is never swallowed: `makeJigsawArt`
+ * hands it to whoever asked (JigsawView puts one of the game's own pictures in the place of a
+ * picture of hers that cannot be painted, and writes a console warning).
  */
 
 /** What a puzzle is cut from: a scene and the things standing on it, in stage design pixels. */
@@ -79,24 +83,42 @@ function trace(ctx: CanvasRenderingContext2D, pts: readonly Pt[], close: boolean
 
 const paintKey = (key: string): string => `${key}-paint`;
 
-/** Draw the finished picture, `size` design px square, into the GPU's texture `<key>-paint` at `res` pixels a design pixel. */
+/**
+ * Draw the finished picture, `size` design px square, into the GPU's texture `<key>-paint` at `res`
+ * pixels a design pixel. Whatever it made on the way is removed again, also when it throws.
+ */
 function paint(scene: Phaser.Scene, key: string, size: number, res: number, pic: PuzzleSource): Phaser.Textures.DynamicTexture | null {
   const px = Math.round(size * res);
   if (scene.textures.exists(paintKey(key))) scene.textures.remove(paintKey(key));
   const tex = scene.textures.addDynamicTexture(paintKey(key), px, px);
   if (!tex) return null;
   const k = (size / PUZZLE_CROP.size) * res;
-  const g = scene.make.graphics({}, false);
-  pic.draw(g);
-  g.setScale(k);
-  tex.draw(g, -PUZZLE_CROP.left * k, -PUZZLE_CROP.top * k);
-  g.destroy();
-  for (const p of pic.pieces) {
-    const c = makePiece(scene, p.kind, 0, 0).setScale(p.scale * k).setAngle(p.angle);
-    tex.draw(c, (p.x - PUZZLE_CROP.left) * k, (p.y - PUZZLE_CROP.top) * k);
-    c.destroy();
+  const made: Phaser.GameObjects.GameObject[] = [];
+  try {
+    const g = scene.make.graphics({}, false);
+    made.push(g);
+    pic.draw(g);
+    g.setScale(k);
+    tex.draw(g, -PUZZLE_CROP.left * k, -PUZZLE_CROP.top * k);
+    for (const p of pic.pieces) {
+      const c = makePiece(scene, p.kind, 0, 0);
+      made.push(c);
+      c.setScale(p.scale * k).setAngle(p.angle);
+      tex.draw(c, (p.x - PUZZLE_CROP.left) * k, (p.y - PUZZLE_CROP.top) * k);
+    }
+  } catch (error) {
+    if (scene.textures.exists(paintKey(key))) scene.textures.remove(paintKey(key));
+    throw error;
+  } finally {
+    for (const thing of made) thing.destroy();
   }
   return tex;
+}
+
+/** Whether the GPU's context is lost now (never, where a 2D canvas draws the game). */
+function contextLost(scene: Phaser.Scene): boolean {
+  const gl = (scene.renderer as Partial<Phaser.Renderer.WebGL.WebGLRenderer>).gl;
+  return !!gl && gl.isContextLost();
 }
 
 /** Whether a read-back has nothing in it: a scene fills its whole picture, so a lost context is the only way to an empty one. */
@@ -111,16 +133,19 @@ function empty(ctx: CanvasRenderingContext2D, px: number): boolean {
 /**
  * Make a puzzle's textures: paint the finished picture, read it back, and cut it into the board
  * and the pieces. The read-back takes a moment, so the art comes by `done`: null when the picture
- * could not be made (the GPU's context is lost and a second try a frame later was empty too, or
- * whoever asked is gone). Whatever was made for a null is removed again.
+ * could not be made, and whatever was made for a null is removed again. A null alone is an empty
+ * read-back (the GPU's context is lost and a second try a frame later was empty too) or an asker
+ * who is gone. A null with `error` is a picture that could not be painted: the error the painting
+ * threw, with the GPU's context in place (with it lost, anything may throw, and that is the empty
+ * read-back).
  */
-export function makeJigsawArt(scene: Phaser.Scene, order: ArtOrder, done: (art: JigsawArt | null) => void): void {
+export function makeJigsawArt(scene: Phaser.Scene, order: ArtOrder, done: (art: JigsawArt | null, error?: unknown) => void): void {
   const { key, cut, res, alive } = order;
   const size = cut.grid * cut.cell;
   const px = Math.round(size * res);
-  const fail = (): void => {
+  const fail = (error?: unknown): void => {
     dropArt(scene, key);
-    done(null);
+    done(null, error);
   };
   // Nothing to read: once more on the next frame (a context that was only just restored paints again by then), then not at all.
   const nothing = (again: boolean): void => {
@@ -132,7 +157,8 @@ export function makeJigsawArt(scene: Phaser.Scene, order: ArtOrder, done: (art: 
     let painted: Phaser.Textures.DynamicTexture | null;
     try {
       painted = paint(scene, key, size, res, order.pic);
-    } catch {
+    } catch (error) {
+      if (!contextLost(scene)) return fail(error ?? new Error('the picture could not be painted'));
       painted = null;
     }
     if (!painted) return nothing(again);

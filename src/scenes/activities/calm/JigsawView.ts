@@ -25,6 +25,7 @@ import { markState } from '../../../services';
 import { mirror } from '../../../ui/a11yMirrors';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
+import { knownPiece } from '../maker/pieces';
 import { Points } from '../letters/kit';
 import { isCalm } from '../numbers/kit';
 import { dropArt, makeJigsawArt, pieceFrame, type JigsawArt, type PuzzleSource } from './jigsawArt';
@@ -85,11 +86,19 @@ interface PieceView {
   under: Phaser.GameObjects.Image;
 }
 
+/** The lifts and cancels of the page, heard on the window: no scene above the game can take one of these away. */
+const LIFTS = ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup'] as const;
+
+/** Whether a pointer is still in the press it began at `downTime` (a pointer is used again for the next finger). */
+const stillDown = (pointer: Phaser.Input.Pointer, downTime: number): boolean => pointer.isDown && pointer.downTime === downTime;
+
 /** A piece under a finger: it belongs to the pointer that pressed it, and to no other. */
 interface Press {
   pv: PieceView;
-  /** The pointer that picked it up (Phaser's pointer id). */
-  pointer: number;
+  /** The pointer that picked it up. */
+  pointer: Phaser.Input.Pointer;
+  /** When that pointer went down: the press it is held by. */
+  downTime: number;
   x: number;
   y: number;
   dx: number;
@@ -105,7 +114,9 @@ interface Peek {
   /** The scene's clock when it opened. */
   openedAt: number;
   /** The pointer that opened it, while that finger is still down; null once it lifted (or a keyboard opened it). */
-  opener: number | null;
+  opener: Phaser.Input.Pointer | null;
+  /** When the opener went down. */
+  openerDown: number;
   /** Its time is up: it goes as soon as the opening finger lifts. */
   due: boolean;
   timer: Phaser.Time.TimerEvent;
@@ -119,7 +130,14 @@ interface Peek {
  * picture in the bar shows the finished picture for a moment, as often as she likes.
  *
  * Fingers: a piece belongs to the pointer that picked it up. Another finger's moves and lifts never
- * move, drop, place or un-pick it, and one piece is in the air at a time.
+ * move, drop, place or un-pick it, and one piece is in the air at a time. A piece is never left
+ * hanging: the view lets go of it as soon as its finger is no longer down, whoever took the lift
+ * (the corner buttons' scene, the "how to play" card), and judges it where it is (`watch`).
+ *
+ * A press the game ignores on purpose still answers with the guide's soft bob (the scene's
+ * `ignoredPress`, the one the listening sheet gives): another piece or the picture button while a
+ * piece is held, the board with a piece picked while a finger rests on another, and any press in
+ * the finished picture's first moment that does not put it away.
  */
 export class JigsawView implements ActivityView {
   private readonly game: Jigsaw;
@@ -137,6 +155,9 @@ export class JigsawView implements ActivityView {
   private readonly misses = new Map<number, number>();
   private hints = 0;
   private ready = false;
+  /** One of the game's own pictures, for when a picture of hers cannot be painted. */
+  private spare: Picture | null = null;
+  private readonly onLift = (): void => this.watch();
   /**
    * The panel closed or began again. The scene object lives on and is active again after a restart,
    * so a view asks this, never the scene, before it builds anything late (the picture is cut a
@@ -159,8 +180,10 @@ export class JigsawView implements ActivityView {
     s.input.on(E.POINTER_MOVE, this.onMove, this);
     s.input.on(E.POINTER_UP, this.onUp, this);
     s.input.on(E.POINTER_UP_OUTSIDE, this.onUp, this);
+    for (const lift of LIFTS) window.addEventListener(lift, this.onLift);
     s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.dead = true;
+      for (const lift of LIFTS) window.removeEventListener(lift, this.onLift);
       s.input.off(E.POINTER_DOWN, this.onDown, this);
       s.input.off(E.POINTER_MOVE, this.onMove, this);
       s.input.off(E.POINTER_UP, this.onUp, this);
@@ -189,29 +212,56 @@ export class JigsawView implements ActivityView {
     return reducedMotion(isCalm(this.s));
   }
 
-  /** One of the jigsaw's own pictures, or (half the time, when there are any) one of the child's. */
+  /** Every frame: a piece or the picture whose finger is gone is let go, whoever took the lift. */
+  update(): void {
+    this.watch();
+  }
+
+  /**
+   * One of the jigsaw's own pictures, or (half the time, when there are any) one of the child's.
+   * A thing in her picture of a kind this build has no drawing for (a sticker or a shape renamed or
+   * removed since she made it) is left out and the rest is painted; a console warning names the kind.
+   */
   private async choose(): Promise<Picture> {
-    const own = PUZZLE_PICTURES[Math.floor(this.s.rng() * PUZZLE_PICTURES.length)];
-    const all = await this.s.svc.pictures.list().catch((): SavedPicture[] => []);
-    const mine = all.filter((p) => savedScene(p) !== null && p.pieces.length > 0);
-    if (mine.length && this.s.rng() < 0.5) {
-      const saved = mine[Math.floor(this.s.rng() * mine.length)];
-      return { id: 'mine', draw: savedScene(saved) as Draw, pieces: saved.pieces, saved };
-    }
-    return { id: own.id, draw: (g) => drawPuzzleScene(g, own.scene), pieces: puzzlePieces(own) };
+    const s = this.s;
+    const made = PUZZLE_PICTURES[Math.floor(s.rng() * PUZZLE_PICTURES.length)];
+    const own: Picture = { id: made.id, draw: (g) => drawPuzzleScene(g, made.scene), pieces: puzzlePieces(made) };
+    const all = await s.svc.pictures.list().catch((): SavedPicture[] => []);
+    const known = (kind: string): boolean => knownPiece(s, kind);
+    const mine = all.filter((p) => savedScene(p) !== null && p.pieces.some((piece) => known(piece.kind)));
+    if (!mine.length || s.rng() >= 0.5) return own;
+    const saved = mine[Math.floor(s.rng() * mine.length)];
+    const unknown = [...new Set(saved.pieces.filter((piece) => !known(piece.kind)).map((piece) => piece.kind))];
+    if (unknown.length) console.warn(`Jigsaw: a saved picture has ${unknown.map((kind) => `"${kind}"`).join(', ')}, which this build cannot draw. Left out; the rest is painted.`);
+    this.spare = own;
+    return { id: 'mine', draw: savedScene(saved) as Draw, pieces: saved.pieces.filter((piece) => known(piece.kind)), saved };
   }
 
   /**
    * Draw the picture once, at the screen's own resolution, and cut it; the pieces come when the cut
-   * is done. No picture (the GPU's context is lost, and a second try was empty too): the game ends
-   * as one that cannot load, never a board that waits for ever.
+   * is done. A picture of hers that cannot be painted (any error): one of the game's own takes its
+   * place, with a console warning that names the error. No picture at all (the read-back was empty
+   * twice: the GPU's context is lost): the game ends as one that cannot load, never a board that
+   * waits for ever. That is the only way to "cannot load" for her; an error in painting one of the
+   * game's own pictures is a fault in the build, which nothing can stand in for, and ends the same
+   * way with its own warning.
    */
   private build(pic: Picture): void {
     const s = this.s;
-    makeJigsawArt(s, { key: this.key, pic, cut: this.game.cut, res: DPR, faint: this.game.level.outline, alive: () => !this.dead }, (art) => {
+    makeJigsawArt(s, { key: this.key, pic, cut: this.game.cut, res: DPR, faint: this.game.level.outline, alive: () => !this.dead }, (art, error) => {
       if (this.dead) return;
-      if (art) this.show(pic, art);
-      else s.cannotLoad();
+      if (art) return this.show(pic, art);
+      const spare = this.spare;
+      this.spare = null;
+      if (error !== undefined) {
+        const why = error instanceof Error ? error.message : String(error);
+        if (pic.saved && spare) {
+          console.warn(`Jigsaw: a saved picture could not be painted (${why}). One of the game's own pictures is used.`);
+          return this.build(spare);
+        }
+        console.warn(`Jigsaw: the picture "${pic.id}" could not be painted (${why}).`);
+      }
+      s.cannotLoad();
     });
   }
 
@@ -348,7 +398,10 @@ export class JigsawView implements ActivityView {
    */
   private peek(by: Phaser.Input.Pointer | null): void {
     const s = this.s;
-    if (!this.art || !this.ready || this.dead || this.peeking || this.pressed || s.locked || this.game.done) return;
+    if (!this.art || !this.ready || this.dead || this.peeking || s.locked || this.game.done) return;
+    this.watch();
+    // A piece is in a hand: the picture waits, and the press is answered.
+    if (this.pressed) return s.ignoredPress();
     s.svc.sound.play(Tones.tap);
     const b = JIGSAW_BOARD;
     const f = JIGSAW_FRAME;
@@ -367,7 +420,8 @@ export class JigsawView implements ActivityView {
     const up: Peek = {
       things: [big, catcher],
       openedAt: s.time.now,
-      opener: by ? by.id : null,
+      opener: by,
+      openerDown: by ? by.downTime : 0,
       due: false,
       timer: s.time.delayedCall(JIGSAW_PEEK.ms, () => {
         up.due = true;
@@ -376,6 +430,8 @@ export class JigsawView implements ActivityView {
     };
     catcher.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (peekPressCloses(s.time.now - up.openedAt, false)) this.endPeek();
+      // In its first moment the picture stays (a double tap would only flash it): the press is answered.
+      else s.ignoredPress();
     });
     this.peeking = up;
     if (!this.still) {
@@ -423,21 +479,44 @@ export class JigsawView implements ActivityView {
     if (this.s.onBar(pt.x, pt.y)) this.endPeek();
   }
 
+  /**
+   * Let go of what a finger that is no longer down still holds: a piece, judged as a drop where it
+   * is, and the finished picture's hold. A lift is heard by `onUp` when it reaches this scene; a
+   * scene above can take it (a piece carried up to the corner buttons, the "how to play" card
+   * opened by another finger), so this asks the pointer itself: every frame, on every lift or
+   * cancel the window hears, and before a new press is judged.
+   */
+  private watch(): void {
+    if (this.dead) return;
+    const up = this.peeking;
+    if (up?.opener && !stillDown(up.opener, up.openerDown)) {
+      up.opener = null;
+      this.settlePeek();
+    }
+    const d = this.pressed;
+    if (d && !stillDown(d.pointer, d.downTime)) this.letGo(d);
+  }
+
   private press(pv: PieceView, p: Phaser.Input.Pointer): void {
-    // One piece in the air at a time: a second finger on another piece is not heard.
-    if (this.dead || this.s.locked || !this.ready || pv.piece.placed || this.pressed) return;
+    if (this.dead || this.s.locked || !this.ready) return;
+    // A press is never eaten by a piece that nobody holds.
+    this.watch();
+    if (pv.piece.placed) return;
+    // One piece in the air at a time: a second finger on another piece is answered, and picks nothing.
+    if (this.pressed) return this.s.ignoredPress();
     // The finished picture is up and she pressed a piece beside it: the picture goes, the piece is hers.
-    const fromPeek = this.peeking !== null;
-    this.endPeek();
+    const up = this.peeking;
+    const fromPeek = up !== null;
+    if (up && peekPressCloses(this.s.time.now - up.openedAt, true)) this.endPeek();
     const pt = screenAt(p);
-    this.pressed = { pv, pointer: p.id, x: pt.x, y: pt.y, dx: pv.view.x - pt.x, dy: pv.view.y - pt.y, moved: false, fromPeek };
+    this.pressed = { pv, pointer: p, downTime: p.downTime, x: pt.x, y: pt.y, dx: pv.view.x - pt.x, dy: pv.view.y - pt.y, moved: false, fromPeek };
     pv.view.setDepth(30);
     pv.under.setDepth(29);
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
     const d = this.pressed;
-    if (!d || p.id !== d.pointer || !p.isDown) return;
+    if (!d || p !== d.pointer || !stillDown(p, d.downTime)) return;
     const pt = screenAt(p);
     if (!d.moved) {
       if (Phaser.Math.Distance.Between(pt.x, pt.y, d.x, d.y) < DRAG_START) return;
@@ -453,16 +532,17 @@ export class JigsawView implements ActivityView {
     this.ring.clear();
   }
 
-  /** A finger lifted, or its touch was cancelled. Only the finger that holds the piece lets it go. */
-  private onUp(p: Phaser.Input.Pointer): void {
-    const up = this.peeking;
-    if (up && up.opener === p.id) {
-      // The finger that opened the picture: its lift only ends the hold, and touches no piece.
-      up.opener = null;
-      this.settlePeek();
-    }
-    const d = this.pressed;
-    if (!d || p.id !== d.pointer) return;
+  /**
+   * A finger lifted, or its touch was cancelled, and this scene heard it. Only the finger that
+   * holds the piece lets it go, and only the one that opened the picture ends its hold: by now the
+   * pointer is no longer down, so `watch` finds exactly those.
+   */
+  private onUp(): void {
+    this.watch();
+  }
+
+  /** The finger that held a piece is gone: a press that never moved was a tap, a carried piece is dropped where it is. */
+  private letGo(d: Press): void {
     this.pressed = null;
     d.pv.view.setDepth(10);
     d.pv.under.setDepth(9);
@@ -475,13 +555,15 @@ export class JigsawView implements ActivityView {
       return;
     }
     this.selected = null;
-    const pt = screenAt(p);
-    this.judge(d.pv, this.game.drop(d.pv.piece.id, pt.x + d.dx, pt.y + d.dy));
+    this.judge(d.pv, this.game.drop(d.pv.piece.id, d.pv.view.x, d.pv.view.y));
   }
 
   private tapBoard(p: Phaser.Input.Pointer): void {
+    this.watch();
     const pv = this.selected;
-    if (!pv || this.s.locked || this.pressed) return;
+    if (!pv || this.s.locked) return;
+    // A finger rests on another piece: the picked one stays picked, and the tap is answered.
+    if (this.pressed) return this.s.ignoredPress();
     this.selected = null;
     const pt = screenAt(p);
     this.judge(pv, this.game.tap(pv.piece.id, pt.x, pt.y));

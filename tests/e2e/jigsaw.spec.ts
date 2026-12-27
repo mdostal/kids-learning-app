@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, waitFor, type Page } from './test';
 import { JIGSAW_BOARD, JIGSAW_LEVELS, JIGSAW_PEEK, JIGSAW_REST } from '../../src/core/activities/calm/jigsaw';
+import { CANNOT_LOAD } from '../../src/core/activities/rules';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { DESIGN, endSpeech, expectScene, holdDesign, playToEnd, recordSpeech, spoken, tapDesign } from './helpers';
+import { DESIGN, endSpeech, expectScene, holdDesign, openSign, playToEnd, recordSpeech, spoken, tapDesign } from './helpers';
 
 /*
  * The jigsaw is a true jigsaw (founder, 2026-12-26: "you made the jigsaw puzzle harder than any true
@@ -15,28 +16,42 @@ import { DESIGN, endSpeech, expectScene, holdDesign, playToEnd, recordSpeech, sp
  * pieces on screen those shapes and the right parts of the picture, does a finger on a knob pick
  * the piece up, do placed pieces meet, does a piece stay with the finger that holds it, does the
  * third miss glow in the piece's shape, and does the small framed picture show the finished one:
- * for a finger that rests on it, as often as she likes, at no cost, whoever is talking.
+ * for a finger that rests on it, as often as she likes, at no cost, whoever is talking. And the
+ * second review's four: a carried piece is never left hanging, a piece is judged where it comes
+ * to rest, a picture of hers that cannot be painted never throws her out, and every press the
+ * game ignores on purpose still answers.
+ *
+ * Waits are for the state itself or on the game's own clock and frames, never a guess in wall
+ * time: this machine is shared and slow at times. (The short waits inside `fingerDrag` and
+ * `finger` pace the touches as a hand does; nothing is judged by them.)
  */
 
 type Pt = { x: number; y: number };
 type Hooks = {
   __klaOpenGame(world: string, id: string): boolean;
-  __peekLog: { v: string; t: number }[];
+  __peekLog: { v: string; t: number; frame: number }[];
+  /** The game's frame at every lift of a finger. */
+  __lifts: number[];
+  __said: string[];
+  __cannot: { t: number }[];
+  __blankPictures: boolean;
   __klaGame: {
     renderer: { gl?: WebGLRenderingContext };
-    textures: { getTextureKeys(): string[]; get(key: string): Tex };
+    loop: { frame: number };
+    textures: { getTextureKeys(): string[]; get(key: string): Tex; addDynamicTexture(...args: unknown[]): { snapshot: unknown } | null };
     scene: {
       getScene(k: string): {
         svc: {
           progress: { setLevel(w: string, a: string, k: string, l: number): void };
-          pictures: { save(activity: string, scene: Record<string, string>, pieces: unknown[]): Promise<unknown> };
-          lines: { speaking: { id: string } | null };
+          pictures: { save(activity: string, scene: Record<string, string>, pieces: unknown[]): Promise<unknown>; list: () => Promise<unknown[]> };
+          lines: { speaking: { id: string } | null; say(id: string, speaker?: string): boolean };
+          areaLock: { set(lock: unknown): unknown };
         };
         children: { list: Thing[] };
         tweens: { getTweens(): { isPlaying(): boolean; targets: { name?: string }[] }[] };
         time: { now: number };
         view: {
-          peeking: { openedAt: number } | null;
+          peeking: { openedAt: number; due: boolean } | null;
           selected: { piece: { id: number } } | null;
           pressed: { pv: { piece: { id: number } } } | null;
           game: {
@@ -111,14 +126,17 @@ async function start(page: Page, speech: { hold?: boolean } = {}): Promise<void>
   await page.evaluate(() => {
     const w = window as unknown as Hooks;
     w.__peekLog = [];
+    w.__lifts = [];
     const game = document.getElementById('game')!;
     let last = game.getAttribute('data-jigsaw-peek');
     new MutationObserver(() => {
       const v = game.getAttribute('data-jigsaw-peek');
       if (v === last || v === null) return;
       last = v;
-      w.__peekLog.push({ v, t: performance.now() });
+      w.__peekLog.push({ v, t: performance.now(), frame: w.__klaGame.loop.frame });
     }).observe(game, { attributes: true, attributeFilter: ['data-jigsaw-peek'] });
+    // Heard before the game hears it, so the frame is the one the lift arrives in.
+    window.addEventListener('touchend', () => w.__lifts.push(w.__klaGame.loop.frame), true);
   });
 }
 
@@ -335,6 +353,135 @@ const moving = (page: Page): Promise<number> =>
     return scene.tweens.getTweens().filter((t) => t.isPlaying() && t.targets.some((o) => /^jigsaw-/.test(o.name ?? ''))).length;
   });
 
+/** Nothing of the jigsaw is in a hand or on its way: what was let go has come to rest, and what was placed has had its pop. */
+const settled = (page: Page) =>
+  expect
+    .poll(async () => ((await hand(page)).held === null ? moving(page) : -1), { timeout: waitFor(15_000), intervals: [50] })
+    .toBe(0);
+
+/** The game's own clock, which a busy machine runs slower than the wall's. */
+const gameClock = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as Hooks).__klaGame.scene.getScene('activity').time.now);
+
+/** Wait until the game has drawn `count` more frames. */
+async function frames(page: Page, count: number): Promise<void> {
+  const from = await page.evaluate(() => (window as unknown as Hooks).__klaGame.loop.frame);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Hooks).__klaGame.loop.frame), { timeout: waitFor(15_000), intervals: [50] }).toBeGreaterThanOrEqual(from + count);
+}
+
+/** The guide's soft bobs so far (tapNudge's mark, "listen:<count>"): one for every press the game ignores on purpose. */
+const bobs = async (page: Page): Promise<number> => Number(/^listen:(\d+)$/.exec((await page.locator('#game').getAttribute('data-tap-nudge')) ?? '')?.[1] ?? 0);
+
+/** A piece's box on the screen, knobs included. */
+const boxOf = (page: Page, id: number): Promise<{ left: number; top: number; right: number; bottom: number }> =>
+  page.evaluate((id) => {
+    const scene = (window as unknown as Hooks).__klaGame.scene.getScene('activity');
+    const view = scene.children.list.find((o) => o.name === `jigsaw-piece-${id}`)!;
+    const box = scene.view.game.cut.box(id);
+    return { left: view.x + box.left * view.scaleX, top: view.y + box.top * view.scaleX, right: view.x + box.right * view.scaleX, bottom: view.y + box.bottom * view.scaleX };
+  }, id);
+
+/** A piece has come to rest, loose, with its whole outline in the resting area. */
+async function restsInside(page: Page, id: number): Promise<void> {
+  await settled(page);
+  const box = await boxOf(page, id);
+  expect(box.top, `piece ${id}`).toBeGreaterThanOrEqual(JIGSAW_REST.top);
+  expect(box.left, `piece ${id}`).toBeGreaterThanOrEqual(JIGSAW_REST.left);
+  expect(box.right, `piece ${id}`).toBeLessThanOrEqual(JIGSAW_REST.right);
+  expect(box.bottom, `piece ${id}`).toBeLessThanOrEqual(JIGSAW_REST.bottom);
+}
+
+/**
+ * Open the jigsaw and say how it went: built (its pieces are there), or ended as a game that
+ * cannot load. The mark is set to "asked" first, so one left by the opening before is never read.
+ */
+async function tryOpen(page: Page): Promise<'built' | 'cannot'> {
+  const game = page.locator('#game');
+  const last = await game.getAttribute('data-jigsaw-key');
+  await page.evaluate(() => {
+    document.getElementById('game')!.setAttribute('data-cannot-load', 'asked');
+    (window as unknown as Hooks).__klaOpenGame('calm', 'jigsaw');
+  });
+  let how: 'built' | 'cannot' | null = null;
+  await expect
+    .poll(
+      async () => {
+        const cannot = await game.getAttribute('data-cannot-load');
+        const key = await game.getAttribute('data-jigsaw-key');
+        how = cannot === 'jigsaw' ? 'cannot' : cannot === 'none' && key !== null && key !== last ? 'built' : null;
+        return how;
+      },
+      { timeout: waitFor(30_000), intervals: [50] },
+    )
+    .not.toBeNull();
+  return how!;
+}
+
+/**
+ * The jigsaw's own console warnings, as a grown-up with the browser's tools open would read them.
+ * (Phaser writes one of its own each time these tests open a game over a game: not the jigsaw's.)
+ */
+function warningsOf(page: Page): string[] {
+  const warnings: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'warning' && m.text().startsWith('Jigsaw:')) warnings.push(m.text());
+  });
+  return warnings;
+}
+
+/**
+ * Every picture the jigsaw paints is read back empty from now on, as it is while the screen's GPU
+ * context is lost, for as long as `__blankPictures` is true.
+ */
+const BLANK_PICTURES = (): void => {
+  const w = window as unknown as Hooks;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 4;
+  const blank = new Image();
+  blank.src = canvas.toDataURL();
+  w.__blankPictures = true;
+  const wrap = (game: Hooks['__klaGame']): void => {
+    const make = game.textures.addDynamicTexture.bind(game.textures);
+    game.textures.addDynamicTexture = (...args: unknown[]) => {
+      const tex = make(...args);
+      if (tex && w.__blankPictures)
+        tex.snapshot = (done: (shot: HTMLImageElement) => void) => {
+          setTimeout(() => done(blank), 0);
+          return tex;
+        };
+      return tex;
+    };
+  };
+  // The game is there already, or (set before the page's own scripts ran) it is wrapped the moment it is made.
+  if (w.__klaGame) return wrap(w.__klaGame);
+  let made: Hooks['__klaGame'] | undefined;
+  Object.defineProperty(window, '__klaGame', {
+    configurable: true,
+    get: () => made,
+    set: (game: Hooks['__klaGame']) => {
+      made = game;
+      wrap(game);
+    },
+  });
+};
+
+/** Note every time the game ends as one that cannot load, with the page's clock. */
+const COUNT_CANNOT_LOAD = (): void => {
+  const w = window as unknown as Hooks;
+  w.__cannot = [];
+  const watch = (): void => {
+    const game = document.getElementById('game')!;
+    let last = game.getAttribute('data-cannot-load');
+    new MutationObserver(() => {
+      const v = game.getAttribute('data-cannot-load');
+      if (v === last) return;
+      last = v;
+      if (v === 'jigsaw') w.__cannot.push({ t: performance.now() });
+    }).observe(game, { attributes: true, attributeFilter: ['data-cannot-load'] });
+  };
+  if (document.getElementById('game')) watch();
+  else document.addEventListener('DOMContentLoaded', watch);
+};
+
 /**
  * The picture's first moment is over (a tap does not put it away before): by the game's own clock,
  * which a busy machine runs slower than the wall's.
@@ -456,14 +603,14 @@ test.describe('the jigsaw is a true jigsaw', () => {
     await fingerDrag(page, knob, { x: to.x + off.x, y: to.y + off.y });
     await expect(game).toHaveAttribute('data-placed', '1');
     await expect(game).toHaveAttribute('data-hint', 'none');
-    await page.waitForTimeout(900); // its little pop ends
+    await settled(page); // its little pop ends
     // A neighbour goes in by a tap on the piece and a tap on its place.
     const next = piece!.id === 0 ? 1 : 0;
     const loose = (await see(page)).pieces[next];
     await tapDesign(page, loose.x, loose.y);
     await tapDesign(page, home(2, next).x, home(2, next).y);
     await expect(game).toHaveAttribute('data-placed', '2');
-    await page.waitForTimeout(900);
+    await settled(page);
     const after = await see(page);
     for (const id of [piece!.id, next]) {
       const p = after.pieces[id];
@@ -553,12 +700,34 @@ test.describe('the jigsaw is a true jigsaw', () => {
     const alone = (await showings(page))[shown];
     expect(alone).toBeGreaterThanOrEqual(JIGSAW_PEEK.ms - 100);
 
-    // A finger that stays on the button past the six seconds keeps the picture: it goes when the finger lifts.
-    const rest = JIGSAW_PEEK.ms + 1500;
-    await holdDesign(page, JIGSAW_PEEK.x, JIGSAW_PEEK.y, rest);
-    await peekIsAway(page, 30_000);
+    // A finger that stays on the button past the six seconds keeps the picture. The wait is for the
+    // game's own six seconds to have run out (the picture's time is up, and it is still there), not
+    // for a guess in wall time; and it goes in the very frame the finger lifts, not some time after.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await onPage(page, JIGSAW_PEEK)] });
+    await peekIsUp(page);
+    await page.waitForFunction(
+      () => {
+        const up = (window as unknown as Hooks).__klaGame.scene.getScene('activity').view.peeking;
+        return !up || up.due;
+      },
+      null,
+      { timeout: waitFor(60_000) },
+    );
+    await frames(page, 10);
+    expect(await page.evaluate(() => (window as unknown as Hooks).__klaGame.scene.getScene('activity').view.peeking?.due ?? null), 'its time is up and it is still shown').toBe(true);
+    await peekIsUp(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+    await peekIsAway(page);
+    const went = await page.evaluate(() => {
+      const w = window as unknown as Hooks;
+      return { closed: w.__peekLog[w.__peekLog.length - 1], lift: w.__lifts[w.__lifts.length - 1] };
+    });
+    expect(went.closed.v).toBe('closed');
+    expect(went.closed.frame, 'it goes in the frame of the lift').toBe(went.lift);
     const rested = (await showings(page))[shown + 1];
-    expect(rested).toBeGreaterThanOrEqual(rest - 200);
+    expect(rested).toBeGreaterThanOrEqual(JIGSAW_PEEK.ms - 100);
 
     // A keyboard or a switch opens and closes it by its mirror.
     for (const state of ['open', 'closed']) {
@@ -610,7 +779,7 @@ test.describe('the jigsaw is a true jigsaw', () => {
     // half, with the picture up, only puts the picture away; with it away, the same press picks the piece.
     const edge = { x: JIGSAW_BOARD.x + JIGSAW_BOARD.size + 8, y: 520 };
     await fingerDrag(page, c, edge);
-    await page.waitForTimeout(400);
+    await settled(page);
     const lying = (await see(page)).pieces[c.id];
     expect(lying.live).toBe(true);
     const under = { x: lying.x - 20, y: lying.y };
@@ -696,27 +865,129 @@ test.describe('the jigsaw is a true jigsaw', () => {
     expect(thrown.get(page)).toEqual([]);
   });
 
+  test('a carried piece is never left hanging: a lift that another part of the game takes still lets it go, where it is, and the next press is not eaten', async ({ page }) => {
+    await start(page);
+    await openAt(page, 1);
+    const game = page.locator('#game');
+    const dealt = (await see(page)).pieces;
+    const a = dealt[0];
+
+    // Carried up to the sound button in the corner of the screen and let go there: the corner
+    // buttons' own scene takes that lift, and the jigsaw never hears it.
+    await fingerDrag(page, a, { x: 1116, y: 64 });
+    // Let go all the same, and judged as a drop there: it comes to rest under the bar row, loose.
+    await restsInside(page, a.id);
+    expect((await see(page)).pieces[a.id]).toMatchObject({ scale: a.scale, live: true, shadow: true });
+    await expect(game).toHaveAttribute('data-placed', '0');
+    await expect(game).toHaveAttribute('data-hint', 'none');
+    // The other pieces these steps use: the three that lie furthest from where it came to rest, so none is under it.
+    const rested = (await see(page)).pieces[a.id];
+    const [b, c, d] = dealt.filter((p) => p.id !== a.id).sort((p, q) => Math.hypot(q.x - rested.x, q.y - rested.y) - Math.hypot(p.x - rested.x, p.y - rested.y));
+    // The next tap on a piece picks that piece.
+    await tapDesign(page, b.x, b.y);
+    expect(await hand(page)).toEqual({ picked: b.id, held: null });
+
+    // One finger carries a piece; another taps "?"; the first lifts over the how-to card, which takes every touch.
+    await finger(page, 'touchstart', 1, c);
+    let held = { x: c.x, y: c.y };
+    for (let k = 1; k <= 4; k++) {
+      held = { x: c.x + 6 * k, y: c.y + 6 * k };
+      await finger(page, 'touchmove', 1, held);
+    }
+    expect((await hand(page)).held).toBe(c.id);
+    await finger(page, 'touchstart', 2, ACTIVITY_BAR.help, [{ id: 1, at: held }]);
+    await finger(page, 'touchend', 2, ACTIVITY_BAR.help, [{ id: 1, at: held }]);
+    await expect(game).toHaveAttribute('data-tutorial', 'replay');
+    expect((await hand(page)).held).toBe(c.id);
+    await finger(page, 'touchend', 1, held);
+    // Let go where it was, with the card still up.
+    await restsInside(page, c.id);
+    await expect(game).toHaveAttribute('data-tutorial', 'replay');
+    expect((await see(page)).pieces[c.id]).toMatchObject({ scale: c.scale, live: true, shadow: true });
+    await tapDesign(page, CARD.play, CARD.y);
+    await expect(game).toHaveAttribute('data-tutorial', 'none');
+    await tapDesign(page, d.x, d.y);
+    expect(await hand(page)).toEqual({ picked: d.id, held: null });
+    await expect(game).toHaveAttribute('data-placed', '0');
+    await expect(game).toHaveAttribute('data-hint', 'none');
+    expect(thrown.get(page)).toEqual([]);
+  });
+
+  test('a piece let go above the board is moved down into the resting area, onto its own place: it goes in, and that is no wrong try', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    // The top right piece on level 1, and a top row piece on level 3: let go over its own column,
+    // above the board. The resting area begins lower, and what is moved into it lies within the snap.
+    for (const [level, id] of [
+      [0, 1],
+      [2, 1],
+    ]) {
+      await openAt(page, level);
+      const grid = JIGSAW_LEVELS[level].grid;
+      const piece = (await see(page)).pieces[id];
+      const place = home(grid, id);
+      await fingerDrag(page, piece, { x: place.x, y: 245 });
+      await expect(game, `level ${level + 1}`).toHaveAttribute('data-placed', '1');
+      await expect(game, `level ${level + 1}`).toHaveAttribute('data-hint', 'none');
+      await settled(page);
+      expect((await see(page)).pieces[id], `level ${level + 1}`).toMatchObject({ ...place, scale: 1, live: false, shadow: false });
+    }
+    expect(thrown.get(page)).toEqual([]);
+  });
+
+  test('every press the game ignores on purpose still answers with the soft bob: another piece or the picture button while a piece is held, and the board while a finger rests on another piece', async ({ page }) => {
+    await start(page);
+    await openAt(page, 1);
+    const game = page.locator('#game');
+    const [a, b] = (await see(page)).pieces;
+    const one = [{ id: 1, at: a }];
+
+    // Finger 1 rests on a piece. Finger 2 presses another piece: not picked, and answered.
+    await finger(page, 'touchstart', 1, a);
+    let count = await bobs(page);
+    await finger(page, 'touchstart', 2, b, one);
+    expect(await bobs(page)).toBe(count + 1);
+    await finger(page, 'touchend', 2, b, one);
+    expect(await hand(page)).toEqual({ picked: null, held: a.id });
+    // Finger 2 presses the picture button: the picture stays closed, and the press is answered.
+    count = await bobs(page);
+    await finger(page, 'touchstart', 2, JIGSAW_PEEK, one);
+    expect(await bobs(page)).toBe(count + 1);
+    await finger(page, 'touchend', 2, JIGSAW_PEEK, one);
+    await peekIsAway(page);
+    expect((await showings(page)).length).toBe(0);
+    // Finger 1 lifts: that was a tap, and the piece is picked.
+    await finger(page, 'touchend', 1, a);
+    expect(await hand(page)).toEqual({ picked: a.id, held: null });
+
+    // Finger 1 rests on another piece. Finger 2 taps the board, on the picked piece's own place:
+    // nothing is placed, nothing is a try, the picked piece stays picked, and the tap is answered.
+    const other = [{ id: 1, at: b }];
+    await finger(page, 'touchstart', 1, b);
+    count = await bobs(page);
+    const place = home(3, a.id);
+    await finger(page, 'touchstart', 2, place, other);
+    expect(await bobs(page)).toBe(count + 1);
+    await finger(page, 'touchend', 2, place, other);
+    expect(await hand(page)).toEqual({ picked: a.id, held: b.id });
+    await expect(game).toHaveAttribute('data-placed', '0');
+    await expect(game).toHaveAttribute('data-hint', 'none');
+    await finger(page, 'touchend', 1, b);
+    expect(await hand(page)).toEqual({ picked: b.id, held: null });
+    // A press the game takes does not bob.
+    count = await bobs(page);
+    await tapDesign(page, home(3, b.id).x, home(3, b.id).y);
+    await expect(game).toHaveAttribute('data-placed', '1');
+    expect(await bobs(page)).toBe(count);
+    expect(thrown.get(page)).toEqual([]);
+  });
+
   test('a piece dropped on the bar row comes to rest under it: the picture button and the X keep their taps, and no piece rests off the screen', async ({ page }) => {
     await start(page);
     await openAt(page, 0);
     const game = page.locator('#game');
     const [a, b, c] = (await see(page)).pieces;
-    /** A piece's box on the screen, knobs included. */
-    const boxOf = (id: number): Promise<{ left: number; top: number; right: number; bottom: number }> =>
-      page.evaluate((id) => {
-        const scene = (window as unknown as Hooks).__klaGame.scene.getScene('activity');
-        const view = scene.children.list.find((o) => o.name === `jigsaw-piece-${id}`)!;
-        const box = scene.view.game.cut.box(id);
-        return { left: view.x + box.left * view.scaleX, top: view.y + box.top * view.scaleX, right: view.x + box.right * view.scaleX, bottom: view.y + box.bottom * view.scaleX };
-      }, id);
-    const rests = async (id: number): Promise<void> => {
-      await page.waitForTimeout(500); // it glides to where it rests
-      const box = await boxOf(id);
-      expect(box.top, `piece ${id}`).toBeGreaterThanOrEqual(JIGSAW_REST.top);
-      expect(box.left, `piece ${id}`).toBeGreaterThanOrEqual(JIGSAW_REST.left);
-      expect(box.right, `piece ${id}`).toBeLessThanOrEqual(JIGSAW_REST.right);
-      expect(box.bottom, `piece ${id}`).toBeLessThanOrEqual(JIGSAW_REST.bottom);
-    };
+    const rests = (id: number): Promise<void> => restsInside(page, id);
     // Onto the picture button, onto the X, and off the bottom right corner of the screen.
     await fingerDrag(page, a, { x: JIGSAW_PEEK.x, y: 150 });
     await rests(a.id);
@@ -745,17 +1016,17 @@ test.describe('the jigsaw is a true jigsaw', () => {
     const wrong = home(3, 8);
     const hints = ['1', '2', '2'];
     for (const [i, hint] of ['say', 'say', 'show'].entries()) {
-      await tapDesign(page, piece.x, piece.y);
-      await tapDesign(page, wrong.x, wrong.y);
+      // Carried there and let go: the piece has left where it lay, so "it goes back" is something it does.
+      await fingerDrag(page, piece, wrong);
       await expect(game).toHaveAttribute('data-hint', hint);
       // Once more after the second miss with this piece, and not after the first or the third.
       await expect(game).toHaveAttribute('data-jigsaw-peek-hint', hints[i]);
-      await page.waitForTimeout(400);
+      // Back where it lay, loose, at its loose size.
+      await settled(page);
+      expect((await see(page)).pieces[0], `after miss ${i + 1}`).toMatchObject({ x: piece.x, y: piece.y, scale: piece.scale, live: true, shadow: true });
     }
     const seen = await see(page);
     expect(seen.glow).toEqual({ type: 'Graphics', ...home(3, 0) });
-    // Still loose, where it lay, at its loose size.
-    expect(seen.pieces[0]).toMatchObject({ x: piece.x, y: piece.y, scale: piece.scale, live: true, shadow: true });
     await expect(game).toHaveAttribute('data-placed', '0');
     // A wiggle, not the steady ring that Calm gets.
     expect(await page.evaluate(() => (window as unknown as Hooks).__klaGame.scene.getScene('activity').children.list.some((o) => o.name === 'jigsaw-peek-glow'))).toBe(false);
@@ -792,6 +1063,112 @@ test.describe('the jigsaw is a true jigsaw', () => {
     expect(thrown.get(page)).toEqual([]);
   });
 
+  test('a saved picture with a thing this build cannot draw still makes a puzzle: the thing is left out, a console warning names its kind, and she is never thrown out', async ({ page }) => {
+    const warnings = warningsOf(page);
+    await start(page);
+    await open(page);
+    // A picture of hers with a sticker and a thing no build draws any more (renamed or removed since she made it).
+    await page.evaluate(async () => {
+      const pieces = [
+        { uid: 1, kind: 'sticker-kite', x: 300, y: 400, scale: 1.2, angle: 0 },
+        { uid: 2, kind: 'old-windmill', x: 500, y: 450, scale: 1, angle: 0 },
+      ];
+      await (window as unknown as Hooks).__klaGame.scene.getScene('activity').svc.pictures.save('maker/sticker-scene', { backdrop: 'beach' }, pieces);
+    });
+    const game = page.locator('#game');
+    let mine = 0;
+    for (let i = 0; i < 14; i++) {
+      expect(await tryOpen(page), `opening ${i + 1}`).toBe('built');
+      if ((await game.getAttribute('data-jigsaw')) !== 'mine') continue;
+      mine++;
+      // Her picture, cut into pieces, with the rest of it painted.
+      const seen = await see(page);
+      expect(seen.pieces).toHaveLength(4);
+      for (const share of seen.board) expect(share).toBeGreaterThan(0.4);
+    }
+    // Half the openings are her picture; each wrote its one warning, and the warning names the kind.
+    expect(mine).toBeGreaterThan(0);
+    expect(warnings.filter((text) => text.includes('old-windmill'))).toHaveLength(mine);
+    // Nothing of a picture that was not used stays behind.
+    const key = (await game.getAttribute('data-jigsaw-key'))!;
+    expect(await page.evaluate(() => (window as unknown as Hooks).__klaGame.textures.getTextureKeys().filter((k) => /^jigsaw-\d+/.test(k)).sort())).toEqual([key, `${key}-board`, `${key}-face`, `${key}-under`]);
+    expect(thrown.get(page)).toEqual([]);
+  });
+
+  test("a picture of hers that cannot be painted gives way to one of the game's own, with a console warning that names the error", async ({ page }) => {
+    const warnings = warningsOf(page);
+    await start(page);
+    await open(page);
+    // Her one saved picture holds a thing that throws when it is painted.
+    await page.evaluate(() => {
+      const bad = {
+        uid: 1,
+        kind: 'sticker-kite',
+        x: 300,
+        y: 400,
+        angle: 0,
+        get scale(): number {
+          throw new Error('a thing with no size');
+        },
+      };
+      (window as unknown as Hooks).__klaGame.scene.getScene('activity').svc.pictures.list = () => Promise.resolve([{ id: 'p1', activity: 'maker/sticker-scene', scene: { backdrop: 'beach' }, pieces: [bad], savedAt: 0 }]);
+    });
+    const game = page.locator('#game');
+    let stoodIn = 0;
+    for (let i = 0; i < 14; i++) {
+      const before = warnings.length;
+      expect(await tryOpen(page), `opening ${i + 1}`).toBe('built');
+      // Never her picture: it cannot be painted.
+      await expect(game).toHaveAttribute('data-jigsaw', 'world');
+      expect(await game.getAttribute('data-jigsaw-picture')).not.toBe('mine');
+      if (warnings.length === before) continue;
+      stoodIn++;
+      expect(warnings.slice(before)).toHaveLength(1);
+      expect(warnings[before]).toContain('a thing with no size');
+      expect((await see(page)).pieces).toHaveLength(4);
+    }
+    // Half the openings chose her picture, and one of the game's own stood in.
+    expect(stoodIn).toBeGreaterThan(0);
+    const key = (await game.getAttribute('data-jigsaw-key'))!;
+    expect(await page.evaluate(() => (window as unknown as Hooks).__klaGame.textures.getTextureKeys().filter((k) => /^jigsaw-\d+/.test(k)).sort())).toEqual([key, `${key}-board`, `${key}-face`, `${key}-under`]);
+    expect(thrown.get(page)).toEqual([]);
+  });
+
+  test('locked to the jigsaw, a picture that reads back empty is tried again three times, 2 s apart, and the opening line is said once; then the panel closes as after the X', async ({ page }) => {
+    await start(page);
+    await open(page);
+    const game = page.locator('#game');
+    await page.evaluate(BLANK_PICTURES);
+    await page.evaluate(COUNT_CANNOT_LOAD);
+    await page.evaluate(() => {
+      const w = window as unknown as Hooks;
+      const svc = w.__klaGame.scene.getScene('activity').svc;
+      // A grown-up locked her to this one game.
+      svc.areaLock.set({ kind: 'activity', worldId: 'calm', activityId: 'jigsaw' });
+      // Every line the game asks for from here on (asked for whether or not the voice may speak yet).
+      w.__said = [];
+      const say = svc.lines.say.bind(svc.lines);
+      svc.lines.say = (id: string, speaker?: string) => {
+        w.__said.push(id);
+        return say(id, speaker);
+      };
+      w.__klaOpenGame('calm', 'jigsaw');
+    });
+    // It gives up by itself: the panel closes.
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(60_000) });
+    const { cannot, said } = await page.evaluate(() => {
+      const w = window as unknown as Hooks;
+      return { cannot: w.__cannot.map((c) => c.t), said: w.__said };
+    });
+    // The opening and three more tries, each two seconds after the last (the game's clock never runs ahead of the wall's).
+    expect(cannot).toHaveLength(1 + CANNOT_LOAD.reopens);
+    for (let i = 1; i < cannot.length; i++) expect(cannot[i] - cannot[i - 1], `try ${i + 1}`).toBeGreaterThanOrEqual(CANNOT_LOAD.waitMs - 100);
+    // The opening line was asked for once, by the first opening, and nothing else was said.
+    expect(said).toHaveLength(1);
+    expect(await page.evaluate(() => (window as unknown as Hooks).__klaGame.textures.getTextureKeys().filter((k) => /^jigsaw-\d+/.test(k)))).toEqual([]);
+    expect(thrown.get(page)).toEqual([]);
+  });
+
   test('a puzzle that was closed or begun again before its picture was cut builds nothing and leaves no textures', async ({ page }) => {
     await start(page);
     await open(page);
@@ -806,7 +1183,9 @@ test.describe('the jigsaw is a true jigsaw', () => {
       await page.waitForTimeout(i * 15);
     }
     await open(page);
-    await page.waitForTimeout(1500); // anything late has had its time
+    // Anything late has had its time: a second and a half on the game's own clock.
+    const from = await gameClock(page);
+    await expect.poll(async () => (await gameClock(page)) - from, { timeout: waitFor(30_000), intervals: [100] }).toBeGreaterThanOrEqual(1500);
     const game = page.locator('#game');
     const key = (await game.getAttribute('data-jigsaw-key'))!;
     const found = await page.evaluate(() => {
@@ -1000,6 +1379,72 @@ test.describe('the picture button is free while the guide talks', () => {
     await tapDesign(page, wrong.x, wrong.y);
     await expect(game).toHaveAttribute('data-hint', 'show');
     expect(thrown.get(page)).toEqual([]);
+  });
+
+  test("while the guide talks, a tap on a loose piece in the picture's first moment is answered with the soft bob, and the picture stays", async ({ page }) => {
+    await start(page, { hold: true });
+    const game = page.locator('#game');
+    await tapDesign(page, 60, 780);
+    await openAt(page, 1);
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    const piece = (await see(page)).pieces[0];
+    // The tap has to land in the picture's first 0.6 s on the game's clock: tried until one did
+    // (the picture is still up after it), and that one is answered.
+    await expect(async () => {
+      if ((await game.getAttribute('data-jigsaw-peek')) !== 'open') await tapDesign(page, JIGSAW_PEEK.x, JIGSAW_PEEK.y);
+      await peekIsUp(page);
+      const count = await bobs(page);
+      await tapDesign(page, piece.x, piece.y);
+      expect(await game.getAttribute('data-jigsaw-peek'), 'the tap came after the first moment and put the picture away: once more').toBe('open');
+      expect(await bobs(page)).toBe(count + 1);
+    }).toPass({ timeout: waitFor(60_000) });
+    // Nothing was picked, and nothing was a try.
+    expect(await hand(page)).toEqual({ picked: null, held: null });
+    await expect(game).toHaveAttribute('data-hint', 'none');
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    expect(thrown.get(page)).toEqual([]);
+  });
+});
+
+test.describe('a child a grown-up has locked to the jigsaw', () => {
+  test.setTimeout(waitFor(240_000));
+
+  test('when the picture cannot be read back, the game gives up after three more tries and she is in its room: no way home from there, and its sign opens the game again', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await recordSpeech(page);
+    // The app starts locked, as it does on a tablet a grown-up locked to this one game.
+    await page.addInitScript(() => {
+      (window as unknown as Record<string, unknown>).__klaTapSweep = true;
+      localStorage.setItem('kla.areaLock.v1', JSON.stringify({ kind: 'activity', worldId: 'calm', activityId: 'jigsaw' }));
+    });
+    await page.addInitScript(BLANK_PICTURES);
+    await page.addInitScript(COUNT_CANNOT_LOAD);
+    await page.goto('./');
+    const game = page.locator('#game');
+    // It opens the game by itself, and the game cannot load.
+    await expect(game).toHaveAttribute('data-cannot-load', 'jigsaw', { timeout: waitFor(90_000) });
+    // The opening and three more tries; then the panel is closed.
+    await expect.poll(() => page.evaluate(() => (window as unknown as Hooks).__cannot.length), { timeout: waitFor(60_000) }).toBe(1 + CANNOT_LOAD.reopens);
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
+    // And it stays closed.
+    const from = await page.evaluate(() => (window as unknown as Hooks).__klaGame.loop.frame);
+    await expect.poll(() => page.evaluate(() => (window as unknown as Hooks).__klaGame.loop.frame), { timeout: waitFor(60_000), intervals: [250] }).toBeGreaterThanOrEqual(from + 200);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    expect(await page.evaluate(() => (window as unknown as Hooks).__cannot.length)).toBe(1 + CANNOT_LOAD.reopens);
+    // What she sees: the game's own room in its world, with no way home and no way to another room.
+    await expect(game).toHaveAttribute('data-scene', /^world:calm/);
+    await expect(game).toHaveAttribute('data-way-home', 'none');
+    await expect(game).toHaveAttribute('data-zone-next', 'none');
+    await expect(game).toHaveAttribute('data-zone-back', 'none');
+    // The picture can be read again (the screen is back): a tap on the game's sign opens it.
+    await page.evaluate(() => {
+      (window as unknown as Hooks).__blankPictures = false;
+    });
+    await openSign(page, { x: 290, y: 520 }, 'jigsaw');
+    await expect(game).toHaveAttribute('data-jigsaw', /^(world|mine)$/, { timeout: waitFor(20_000) });
+    expect((await see(page)).pieces.length).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
   });
 });
 

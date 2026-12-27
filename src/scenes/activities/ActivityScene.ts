@@ -8,7 +8,7 @@ import type { Mode, RoundResult } from '../../core/progress';
 import { isPuzzleRound, PuzzleSitting } from '../../core/puzzleRound';
 import { SittingBook, type LevelStep } from '../../core/sitting';
 import { KINDS } from '../../core/skills';
-import type { Outcome, Rng } from '../../core/activities/rules';
+import { CANNOT_LOAD, type Outcome, type Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { firstTimeTutorialsOn } from '../../core/tutorials';
 import { listeningOn, OPENING_HOLD_MS, QUIET_MS, sayingTime, WRONG_HOLD_MS } from '../../core/listen';
@@ -143,6 +143,8 @@ export interface ActivityLaunch {
   kind: ActivityKind;
   /** Set when the child just switched Easy / Hard (the panel restarts in the new mode). */
   switched?: boolean;
+  /** How many times this game has been opened again because it could not load (cannotLoad); unset on a first opening. */
+  reload?: number;
   /** The scene that opened the panel and resumes when it closes (the hub's corner; default the world). */
   from?: SceneKey;
   /** Opened from a hub with no cloud button in its top bar (the lantern home map): the name plate keeps its usual place. */
@@ -422,8 +424,11 @@ export class ActivityScene extends Phaser.Scene {
     } else {
       const intro = this.view.intro();
       const opening = this.launch.switched ? [modeLine, ...intro] : intro;
-      this.sayChain(opening);
-      this.listen(this.sayingTimeOf(opening));
+      // Opened again because it could not load: she heard the opening line the first time, and it is not said again.
+      if (!this.launch.reload) {
+        this.sayChain(opening);
+        this.listen(this.sayingTimeOf(opening));
+      }
     }
     const off = this.svc.lines.onSpeak((spoken, speaking) => {
       if (speaking) this.linesBegun++;
@@ -702,16 +707,33 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   /**
-   * A game that could not make what it needs (the jigsaw's picture, with the screen's GPU gone):
-   * back to where she came from, as the X would take her, with nothing earned and nothing saved.
-   * Never a panel that waits for ever. Locked to this one game, it opens again in a moment.
+   * A game that could not make what it needs (the jigsaw's picture, read back empty with the
+   * screen's GPU gone): back to where she came from, as the X would take her, with nothing earned
+   * and nothing saved. Never a panel that waits for ever. Locked to this one game, it opens again
+   * by itself, CANNOT_LOAD.reopens times at most and CANNOT_LOAD.waitMs apart, with the opening
+   * line not said again; if it still cannot load, the panel closes as after the X and she is in the
+   * game's room, where its sign opens it again.
    */
   cannotLoad(): void {
     if (this.finished) return;
     markState('cannotLoad', this.launch.kind);
     this.svc.lines.stop();
-    if (this.svc.areaLock.allowsActivityClose()) this.closePanel(false);
-    else this.time.delayedCall(2000, () => this.scene.restart({ ...this.launch }));
+    const reloads = this.launch.reload ?? 0;
+    if (this.svc.areaLock.allowsActivityClose() || reloads >= CANNOT_LOAD.reopens) this.closePanel(false);
+    else this.time.delayedCall(CANNOT_LOAD.waitMs, () => this.scene.restart({ ...this.launch, switched: false, reload: reloads + 1 }));
+  }
+
+  /**
+   * A press a game ignores on purpose still answers (a child never taps and gets nothing back):
+   * the soft sound, and the guide bobs. It counts for nothing: no try, no hint. The listening
+   * sheet gives it for a tap that waits; a view gives it for its own (the jigsaw: another piece
+   * while one is held).
+   */
+  ignoredPress(): void {
+    markState('heldTaps', ++this.heldTaps);
+    const guide = this.children.getByName('activity-guide') as Phaser.GameObjects.Image | null;
+    if (guide) tapNudge(this, guide, 'listen');
+    else this.svc.sound.play(Tones.tap);
   }
 
   /**
@@ -726,14 +748,8 @@ export class ActivityScene extends Phaser.Scene {
       .setDepth(90)
       .setName('listen-shield')
       .setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT), hitAreaCallback: (_area: Phaser.Geom.Rectangle, x: number, y: number) => !free(x, y) })
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        // The tap still answers (a child never taps and gets nothing back): a soft sound, and the guide,
-        // who is the one talking, bobs. It counts for nothing: no try, no hint.
-        markState('heldTaps', ++this.heldTaps);
-        const guide = this.children.getByName('activity-guide') as Phaser.GameObjects.Image | null;
-        if (guide) tapNudge(this, guide, 'listen');
-        else this.svc.sound.play(Tones.tap);
-      });
+      // The tap still answers: the guide, who is the one talking, bobs.
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.ignoredPress());
     this.shield.disableInteractive();
     markState('listen', 'open');
   }

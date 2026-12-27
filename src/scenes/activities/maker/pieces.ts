@@ -450,10 +450,28 @@ export function makePiece(scene: Phaser.Scene, kind: string, x = 0, y = 0): Phas
   else if (isSticker(kind)) c.add(fitImage(scene, STICKER_TEX[kind.slice(8) as StickerArt], STICKER_BOX));
   else {
     const g = scene.add.graphics();
-    if (!drawShape(g, kind)) throw new Error(`No drawing for piece "${kind}"`);
+    if (!drawShape(g, kind)) {
+      // Nothing of a piece that could not be made stays in the scene.
+      g.destroy();
+      c.destroy();
+      throw new Error(`No drawing for piece "${kind}"`);
+    }
     c.add(g);
   }
   const box = Math.max(64, pieceBox(kind));
   c.setSize(box, box);
   return c;
+}
+
+/**
+ * Whether this build has a drawing for a piece kind (`makePiece` throws for one it has not). A
+ * picture she saved can hold a kind a later build no longer has: a sticker or a shape renamed or
+ * removed since she made it.
+ */
+export function knownPiece(scene: Phaser.Scene, kind: string): boolean {
+  if (TEXTURE_PIECES[kind] || isSticker(kind)) return true;
+  const g = scene.make.graphics({}, false);
+  const known = drawShape(g, kind);
+  g.destroy();
+  return known;
 }
