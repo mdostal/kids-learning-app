@@ -140,7 +140,7 @@ describe('tools/hold/lifts.json is true to src today', () => {
     expect(Object.keys(listed.kinds).sort()).toEqual([...LIFT_KINDS].sort());
   });
 
-  // The rule for new handlers (docs/decisions.md, 2026-12-26): a lift counts only on the thing the press
+  // The rule for new handlers (docs/decisions.md, 2026-12-27): a lift counts only on the thing the press
   // began on. The ones that act on any lift were found on that day; the number only goes down.
   it('no new handler acts on any lift: 32 did when the list was made', () => {
     expect(listed.lifts.filter((l) => l.kind === 'any-lift').length).toBeLessThanOrEqual(32);
