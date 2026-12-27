@@ -1,7 +1,7 @@
 id: tt-05-the-screen
 epic: train-table
 title: 'The screen: layout, look, fingers and buttons'
-status: pending
+status: complete
 complexity: high
 methodology: tdd
 depends_on:

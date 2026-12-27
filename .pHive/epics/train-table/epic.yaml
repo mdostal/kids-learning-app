@@ -86,7 +86,7 @@ stories:
   - tt-01-the-check
   - tt-02-look-stills
   - tt-03-rules-for-laying
-  status: pending
+  status: complete
 - id: tt-06-the-train-on-the-table
   title: The train on the table
   complexity: high
