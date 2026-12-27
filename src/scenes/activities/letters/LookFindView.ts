@@ -32,6 +32,8 @@ export class LookFindView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new LookFindGame(s.mode, s.rng, s.level + 1);
+    // Which thing is wanted is only said: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     this.spots = shuffle(s.rng, LOOK_SPOTS).slice(0, this.game.finds.length);
     this.drawMeadow();

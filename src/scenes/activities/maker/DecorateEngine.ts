@@ -484,7 +484,9 @@ export class DecorateEngine {
       this.s.svc.sound.play(Tones.sparkle);
       this.s.praise();
       const next = this.s.mode === 'play' ? undefined : this.openGoals[0];
-      if (next && this.o.goalLine) this.s.sayThen(line('maker.goal-yes'), this.o.goalLine(next));
+      // The next goal is a new question: taps wait from "Yes!" to the end of it.
+      const goal = next && this.o.goalLine ? this.o.goalLine(next) : undefined;
+      if (goal) this.s.sayThenAsk(line('maker.goal-yes'), () => this.s.hear([goal]));
       else this.s.say(line('maker.goal-yes'));
       markState('goal', met[met.length - 1].id);
     } else if (!this.saidReady && this.canFinish) {

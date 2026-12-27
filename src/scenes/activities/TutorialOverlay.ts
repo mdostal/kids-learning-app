@@ -60,6 +60,20 @@ export interface TutorialOverlayHost {
   /** The level being played, from 0: some games are played another way on a later level. */
   level?: number;
   playTone(tone: typeof Tones.tap): void;
+  /**
+   * May "Let's play!" or a tap beside the card close it now? Not while a child hears a game's opening
+   * for the first time (src/core/listen.ts): the card stays until the voice has finished. The arrows
+   * and "Again" work all the while, and a first-time card still closes by itself after its star.
+   */
+  mayClose?: () => boolean;
+  /** A tap that wanted to close the card and has to wait: the host answers it (a soft sound). */
+  onWait?: () => void;
+  /**
+   * While the card waits: a tap at (x, y) beside it. True when it was on the game's own close button
+   * and the host has left the game: a child is never kept in a game, and a hearing cut off by leaving
+   * is said in full next time.
+   */
+  leaveAt?: (x: number, y: number) => boolean;
   onDismiss?: () => void;
 }
 
@@ -95,6 +109,8 @@ export class TutorialOverlay {
   /** Resting at the end of a held step: milliseconds left before it plays again (null: not resting). */
   private rest: number | null = null;
   private paused = false;
+  /** Taps that wanted to close the card while the voice had to be heard out. */
+  private waits = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -109,10 +125,12 @@ export class TutorialOverlay {
     // The game goes dim behind the card, and a shield over everything takes every tap (see the top of this file).
     const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.48).setOrigin(0).setDepth(DEPTH).setName('tutorial-scrim');
     this.shield = scene.add.zone(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT).setDepth(DEPTH).setName('tutorial-shield').setInteractive();
-    this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => {
+    this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer, _x: unknown, _y: unknown, e: Stop) => {
       e?.stopPropagation();
+      // The card has to wait for the voice, and the tap is on the game's X: the game closes.
+      if (!(this.host.mayClose?.() ?? true) && this.host.leaveAt?.(p.x, p.y)) return;
       // Beside the card: the instructions close. Nothing under them hears the tap.
-      this.close(true);
+      this.wantClose();
     });
     this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => e?.stopPropagation());
     this.topObjects.push(dim);
@@ -184,7 +202,7 @@ export class TutorialOverlay {
       this.touched = true;
       this.show(0, false);
     });
-    this.play = this.pillButton(CONTROLS.play.x, y, CONTROLS.play.width, "Let's play!", 'play', Palette.grass, Palette.leafDark, 'tutorial-close', "Let's play", () => this.close(true));
+    this.play = this.pillButton(CONTROLS.play.x, y, CONTROLS.play.width, "Let's play!", 'play', Palette.grass, Palette.leafDark, 'tutorial-close', "Let's play", () => this.wantClose());
 
     markState('tutorial', mode);
     markState('tutorialDemo', this.spec.demo);
@@ -328,6 +346,14 @@ export class TutorialOverlay {
   private nudge(): void {
     if (this.destroyed || this.host.calm) return;
     thereAndBack(this.scene, this.play.look, { scale: 1.08 }, { duration: 130, ease: 'Sine.easeOut' });
+  }
+
+  /** "Let's play!" or a tap beside the card: close, unless the voice has to be heard out first; then the tap is answered and waits. */
+  private wantClose(): void {
+    if (this.host.mayClose?.() ?? true) return this.close(true);
+    markState('tutorialWaits', ++this.waits);
+    this.host.onWait?.();
+    this.nudge();
   }
 
   /** Close the instructions (the scene calls this when it shuts down or opens them again). */

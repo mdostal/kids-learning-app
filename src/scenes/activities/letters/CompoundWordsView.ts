@@ -165,6 +165,8 @@ export class CompoundWordsView implements ActivityView {
     if (!r) return;
     const out = this.game.answer(piece.word);
     this.s.feedback(out, {
+      // Every piece is put in the one gap: the answer is the piece.
+      answer: piece.word,
       say: line('letters.compound.hint'),
       show: () => {
         const at = compoundPieceAt(r.choices.indexOf(r.answer), r.choices.length);

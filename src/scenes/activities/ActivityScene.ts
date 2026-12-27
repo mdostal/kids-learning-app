@@ -1,7 +1,8 @@
 import { guideScale, paintGuide } from '../lantern/guidePortrait';
 import Phaser from 'phaser';
 import type { Feedback } from '../../core/activity';
-import { line, lineGroup, LINES } from '../../content';
+import type { ActivityClosed } from '../../core/learningSession';
+import { CLIP_MS, line, lineGroup, LINES } from '../../content';
 import { ACTIVITY_BAR, ACTIVITY_NAME, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Palette, PaletteHex } from '../../core/palette';
 import type { Mode, RoundResult } from '../../core/progress';
@@ -11,7 +12,7 @@ import { KINDS } from '../../core/skills';
 import { CANNOT_LOAD, type Outcome, type Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { firstTimeTutorialsOn } from '../../core/tutorials';
-import { listeningOn, OPENING_HOLD_MS, QUIET_MS, sayingTime, WRONG_HOLD_MS } from '../../core/listen';
+import { answerAt, FIRST_LINE_MS, hintDue, Hold, HINT_LONGEST_MS, lineMs, listeningOn, opensQuestion, QUIET_MS, sayingMs, SOUND_OFF_MS, wrongHold, WrongPace, type HoldEnd, type HoldKind, type TapAt } from '../../core/listen';
 import { bounce, hop, wiggle } from '../steady';
 import { reducedMotion } from '../../core/motion';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
@@ -135,7 +136,7 @@ export const ACTIVITY_DONE = 'activity-done';
 /** Game event: an activity closed (either completed or exited early), carrying telemetry for Adaptive Learning Mode. */
 export const ACTIVITY_CLOSED = 'activity-closed';
 
-export type { ActivityClosed } from '../../core/learningSession';
+export type { ActivityClosed };
 
 export interface ActivityLaunch {
   worldId: string;
@@ -172,6 +173,11 @@ export interface ActivityView {
   /** Called every frame while the panel is open. */
   update?(deltaMs: number): void;
 }
+
+/** The line being said, as the wait needs it. */
+type SaidNow = { text: string; audio?: string };
+/** Where the speaker picture sits when a question is only a sound and the sound is off: at the guide's shoulder. */
+const SPEAKER_AT = { x: ACTIVITY_BAR.guide.x + 50, y: ACTIVITY_BAR.guide.y - 42 } as const;
 
 /** A line waiting to be followed by a step, and a timer that runs the step anyway if the voice never reports the end. */
 interface ThenChain {
@@ -322,6 +328,17 @@ export class ActivityScene extends Phaser.Scene {
   /** What is being asked right now (which letter, which number), said after the instruction when the guide is tapped. */
   private ask: readonly string[] = [];
   private askAlone = false;
+  /**
+   * This round's question in its short form, where it is not what the guide button repeats (setQuestion):
+   * a game whose opening line holds the question says "How many dots?" when that opening is cut short.
+   */
+  private question: readonly string[] = [];
+  /** How the view plays this round's question again, where the question is a sound it makes itself (hearSound). */
+  private soundAsk: (() => void) | null = null;
+  /** The question inside the opening, for a view that names none (create). */
+  private openingAsk: readonly string[] = [];
+  /** Steps waiting for the opening to have been said (afterOpening). */
+  private openingThen: (() => void)[] = [];
   private then: ThenChain | null = null;
   private finished = false;
   /** When the "all done" cue came up, on the scene's clock (null: not yet). */
@@ -338,10 +355,45 @@ export class ActivityScene extends Phaser.Scene {
   private book!: SittingBook;
   private tutorial: TutorialOverlay | null = null;
   private startedAtMs = 0;
-  /** Taps on the game wait while the guide says something the child has to hear first (src/core/listen.ts). */
-  private hold: { cap: Phaser.Time.TimerEvent; quiet?: Phaser.Time.TimerEvent } | null = null;
+  /**
+   * Taps on the game wait while the guide says something the child has to hear first (src/core/listen.ts).
+   * `kind`: the game's opening, a round's question, the hint after a wrong try, or a view's own sounds.
+   * `skip`: a later sitting's opening, which a tap may cut short. `later`: the hint, said once the
+   * growth after a hasty wrong tap is over.
+   */
+  private hold: { rule: Hold; kind: HoldKind; skip: boolean; from: number; later?: { at: number; run: () => void } } | null = null;
+  /** The panel's own clock for the waits (ms played since it opened): it stops with the scene, as its timers do. */
+  private clockMs = 0;
+  /**
+   * When a question was last heard out and taps opened, on that clock (null: none yet). A wrong tap
+   * soon after is hasty. The end of any other wait (a card's word, a hint) does not move it.
+   */
+  private openedAt: number | null = null;
+  /** When the line being said began, on the wall clock: a clip plays on through a slow frame, the panel's clock does not. */
+  private lineFromWall = 0;
+  /** The growing wait after wrong tries, for the question being asked. */
+  private readonly pace = new WrongPace();
+  /** This child has not yet heard this game's opening to the end: it cannot be cut short. */
+  private firstHearing = false;
+  /** The opening's lines when the panel says them itself (null: the view speaks for itself, `start`). */
+  private openingIds: readonly string[] | null = null;
+  /** The opening's lines were all said to the end. */
+  private openingDone = false;
+  /** A bar button cut into the opening (the name plate, "?"): that is not a hearing. */
+  private openingCut = false;
+  /** What is asked now can only be heard: nothing on screen shows it (askByEar). */
+  private byEar = false;
+  private speakerMark?: Phaser.GameObjects.Image;
+  private slowDowns = 0;
+  private cuts = 0;
   /** Lies over the game while taps wait: it takes the tap, so nothing under it does. The bar's own buttons stay free. */
   private shield?: Phaser.GameObjects.Zone;
+  /**
+   * Fingers that went down on the shield and have not lifted yet. The shield stays up for each of
+   * them when the wait ends: the lift of a finger that was resting through the wait belongs to the
+   * wait, and must not land on the answer under it.
+   */
+  private readonly resting = new Set<Phaser.Input.Pointer>();
   private heldTaps = 0;
   /** The name plate's box, one of the places the shield leaves free. */
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
@@ -381,6 +433,10 @@ export class ActivityScene extends Phaser.Scene {
     this.instruction = null;
     this.ask = [];
     this.askAlone = false;
+    this.question = [];
+    this.openingAsk = [];
+    this.soundAsk = null;
+    this.openingThen = [];
     this.then = null;
     this.finished = false;
     this.cuedAt = null;
@@ -392,7 +448,20 @@ export class ActivityScene extends Phaser.Scene {
     // The record is reached when a round is saved, not now: the services arrive in create.
     this.book = new SittingBook((result) => this.svc.progress.recordRound(data.worldId, data.activityId, data.kind, result), this.puzzle !== null);
     this.hold = null;
+    this.clockMs = 0;
+    this.openedAt = null;
+    this.pace.newQuestion();
+    this.firstHearing = false;
+    this.openingIds = null;
+    this.openingDone = false;
+    this.openingCut = false;
+    this.byEar = false;
+    this.speakerMark = undefined;
+    this.slowDowns = 0;
+    this.cuts = 0;
     this.shield = undefined;
+    this.resting.clear();
+    this.lineFromWall = 0;
     this.heldTaps = 0;
     this.voiceBusy = null;
     this.freeSpots = [];
@@ -413,6 +482,21 @@ export class ActivityScene extends Phaser.Scene {
     this.addHelpButton();
 
     this.addShield();
+    // The first time this child opens this game its opening is heard to the end; after that a tap may cut it short.
+    this.firstHearing = !this.svc.progress.hasHeardGame(this.launch.kind);
+    markState('firstHearing', this.firstHearing ? 'yes' : 'no');
+    markState('heard', '');
+    markState('recorded', 'yes');
+    markState('speaker', 'none');
+    markState('slowDown', 0);
+    markState('openingCut', 0);
+    // Before anything is said: a chain says its next line from inside this same event, and the wait
+    // has to hear "line one ended" before "line two began", not after.
+    const off = this.svc.lines.onSpeak((spoken, speaking) => {
+      if (speaking) this.linesBegun++;
+      if (!speaking && this.then?.id === spoken.id) this.flushThen();
+      this.heard(speaking ? spoken : null);
+    });
     this.view = VIEWS[this.launch.kind](this);
     const modeLine = this.mode === 'play' ? line('activity.mode.play') : this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
     const start = this.view.start?.bind(this.view);
@@ -420,20 +504,25 @@ export class ActivityScene extends Phaser.Scene {
     if (start) {
       if (this.launch.switched) this.sayThen(modeLine, start);
       else start();
-      this.listen(OPENING_HOLD_MS);
+      // The view speaks for itself: the wait follows its lines as they begin.
+      this.beginHold('opening', FIRST_LINE_MS);
     } else {
       const intro = this.view.intro();
-      const opening = this.launch.switched ? [modeLine, ...intro] : intro;
-      // Opened again because it could not load: she heard the opening line the first time, and it is not said again.
-      if (!this.launch.reload) {
-        this.sayChain(opening);
-        this.listen(this.sayingTimeOf(opening));
-      }
+      // Where the view names no question of its own, the opening's is what follows its first line
+      // ("Find the letter", "B"), or the game's short question when the opening is one line.
+      this.openingAsk = intro.length > 1 ? intro.slice(1) : [this.shortAsk];
+      // Opened again because it could not load (cannotLoad): the opening began the first time, and it is not said again.
+      if (!this.launch.reload) this.sayOpening(this.launch.switched ? [modeLine, ...intro] : intro);
     }
-    const off = this.svc.lines.onSpeak((spoken, speaking) => {
-      if (speaking) this.linesBegun++;
-      if (!speaking && this.then?.id === spoken.id) this.flushThen();
-      this.heard(speaking);
+    // The sound came back on while a question that is only a sound was waiting: it is asked now.
+    const offMute = this.svc.sound.onMuteChange((muted) => {
+      if (muted || !this.speakerMark) return;
+      this.hideSpeaker();
+      if (this.finished) return;
+      const q = this.questionNow();
+      if (this.soundAsk) this.soundAsk();
+      else if (q.length) this.hear(q);
+      else if (this.openingIds) this.sayOpening(this.openingIds);
     });
 
     markState('activity', `${this.launch.kind}:play`);
@@ -452,14 +541,16 @@ export class ActivityScene extends Phaser.Scene {
       this.clearTarget();
       this.chain++;
       off();
+      offMute();
       this.then?.timer.remove();
       this.then = null;
-      // The scene's things (the shield among them) are already gone by now: only the clocks are stopped.
-      this.hold?.cap.remove();
-      this.hold?.quiet?.remove();
+      // The scene's things (the shield among them) are already gone by now: only the wait is dropped.
       this.hold = null;
       this.shield = undefined;
+      this.resting.clear();
+      this.speakerMark = undefined;
       markState('listen', 'none');
+      markState('speaker', 'none');
       markState('activity', 'none');
       markState('allDone', '');
       markState('game', 'none');
@@ -522,7 +613,10 @@ export class ActivityScene extends Phaser.Scene {
       .zone(centre, n.y, width + 2 * n.border, n.height + 2 * n.border)
       .setName('game-plate')
       .setInteractive({ useHandCursor: true })
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.say(doId));
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        this.barCut();
+        this.say(doId);
+      });
     mirror(this, plateZone, { label: `${name.text}: what to do`, order: FOCUS.sheet });
     markState('game', this.launch.kind);
     markState('gameName', name.text);
@@ -549,6 +643,7 @@ export class ActivityScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       this.svc.sound.play(Tones.tap);
+      this.barCut();
       this.say(gameDoLine(this.launch.kind));
       this.openTutorial('replay');
     });
@@ -562,6 +657,18 @@ export class ActivityScene extends Phaser.Scene {
       calm: this.svc.progress.child.calm,
       level: this.level,
       playTone: (tone) => this.svc.sound.play(tone),
+      // A first hearing: "Let's play!" and a tap beside the card wait until the voice has finished.
+      mayClose: () => !(this.firstHearing && this.hold?.kind === 'opening'),
+      onWait: () => {
+        markState('heldTaps', ++this.heldTaps);
+        this.svc.sound.play(Tones.tap);
+      },
+      leaveAt: (x, y) => {
+        const at = ACTIVITY_BAR.close;
+        if (Math.hypot(x - at.x, y - at.y) > 56) return false;
+        this.leave();
+        return true;
+      },
       onDismiss: () => {
         this.tutorial = null;
       },
@@ -579,6 +686,10 @@ export class ActivityScene extends Phaser.Scene {
         this.svc.sound.play(Tones.tap);
         return;
       }
+      // A first hearing: the whole opening again, from the start.
+      if (this.firstHearing && this.hold?.kind === 'opening' && this.openingIds) return this.sayOpening(this.openingIds);
+      // Anything else the guide says now is said in place of the opening (a view that speaks for itself): not a hearing of it.
+      this.barCut();
       const again = [...(this.instruction && !this.askAlone ? [this.instruction] : []), ...this.ask];
       if (again.length === 1) this.say(again[0]);
       else this.sayChain(again.length ? again : this.view.intro());
@@ -630,15 +741,18 @@ export class ActivityScene extends Phaser.Scene {
     markState('activityClose', allowsClose ? 'shown' : 'hidden');
     if (allowsClose) {
       const close = this.add.image(b.close.x, b.close.y, Tex.Close).setName('activity-close').setInteractive({ useHandCursor: true }); // 88x88
-      close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        this.svc.sound.play(Tones.tap);
-        this.svc.lines.stop();
-        // Once the game has said "all done" the star is earned, even if the child closes before the last words.
-        if (this.cuedAt !== null) this.endRound();
-        this.closePanel(this.cuedAt !== null);
-      });
+      close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.leave());
       mirror(this, close, { label: 'Close the game', order: FOCUS.back });
     }
+  }
+
+  /** The X: leave the game. */
+  private leave(): void {
+    this.svc.sound.play(Tones.tap);
+    this.svc.lines.stop();
+    // Once the game has said "all done" the star is earned, even if the child closes before the last words.
+    if (this.cuedAt !== null) this.endRound();
+    this.closePanel(this.cuedAt !== null);
   }
 
   /** A kite: Play's own picture, not a count of stars. */
@@ -658,7 +772,10 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.clockMs += delta;
     this.view?.update?.(delta);
+    this.tickHold();
+    if (this.resting.size) this.lowerShield();
   }
 
   // Listening first (src/core/listen.ts) ---------------------------------------------------
@@ -668,9 +785,12 @@ export class ActivityScene extends Phaser.Scene {
     return this.hold !== null;
   }
 
-  /** After a wrong try in a view that answers it itself: the next tap waits while its sound or hint is heard. */
+  /**
+   * After a wrong try in a view that answers it itself: the next tap waits while its sound or hint is
+   * heard, HINT_LONGEST_MS at most.
+   */
   holdAfterWrong(): void {
-    this.listen(WRONG_HOLD_MS);
+    this.beginHold('wrong', HINT_LONGEST_MS, { fixedCap: true });
   }
 
   /**
@@ -680,9 +800,24 @@ export class ActivityScene extends Phaser.Scene {
    */
   voiceBusy: (() => boolean) | null = null;
 
-  /** A generous guess at how long these lines take to say: the cap on a wait for them. */
+  /**
+   * The longest a wait for these lines lasts: what they take to say, from the real length of each
+   * clip (a generous guess for a line the device speaks), and a margin.
+   */
   sayingTimeOf(ids: readonly string[]): number {
-    return sayingTime(ids.map((id) => this.svc.lines.get(id).text.split(/\s+/).length));
+    return sayingMs(
+      ids.map((id) => this.svc.lines.get(id)),
+      CLIP_MS,
+    );
+  }
+
+  /**
+   * What is asked from now on can only be heard: nothing on screen shows it (a letter's sound, a word
+   * to spell). With the sound off such a question cannot be asked, so the game shows the speaker
+   * picture and the sitting is not written to her record. A view says so before it asks.
+   */
+  askByEar(on = true): void {
+    this.byEar = on;
   }
 
   /** Whether a point is on one of the bar's own buttons: say it again, the way of playing, "?", the name plate, close. */
@@ -739,72 +874,313 @@ export class ActivityScene extends Phaser.Scene {
   /**
    * The sheet that takes the taps while the guide is heard out. It lies over the game (above every
    * view's things, under the first-time "how to play" card, the "all done" banner and the star) and
-   * leaves the bar's own buttons free (onBar), and a view's own help button (keepFree).
+   * leaves the bar's own buttons free (onBar), a view's own help button (keepFree), and the speaker
+   * picture when it is up.
    */
   private addShield(): void {
-    const free = (x: number, y: number): boolean => this.onBar(x, y) || this.freeSpots.some((spot) => spot.contains(x, y));
+    const free = (x: number, y: number): boolean =>
+      this.onBar(x, y) || this.freeSpots.some((spot) => spot.contains(x, y)) || (!!this.speakerMark && Math.hypot(x - SPEAKER_AT.x, y - SPEAKER_AT.y) <= 40);
     this.shield = this.add
       .zone(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT)
       .setDepth(90)
       .setName('listen-shield')
       .setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT), hitAreaCallback: (_area: Phaser.Geom.Rectangle, x: number, y: number) => !free(x, y) })
-      // The tap still answers: the guide, who is the one talking, bobs.
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.ignoredPress());
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
+        this.resting.add(p);
+        this.heldTap();
+      });
     this.shield.disableInteractive();
     markState('listen', 'open');
   }
 
   /**
-   * Taps on the game wait from now until the guide has gone quiet (the line or lines being said have
-   * ended and no new one began), or `capMs` at the latest. With the sound off nothing is said and the
-   * wait is over in a moment. Calling it again while it holds moves the cap.
+   * The wait is over: the shield comes down. Not while a finger that went down on it is still
+   * resting there, though: until that finger lifts the shield goes on taking it, so its lift is not
+   * judged as an answer (many games answer on the lift). Asked again every frame while one rests.
    */
-  listen(capMs: number): void {
-    if (!listeningOn() || this.finished || !this.shield) return;
-    this.hold?.cap.remove();
-    this.hold?.quiet?.remove();
-    this.hold = { cap: this.time.delayedCall(capMs, () => this.endListen()) };
-    this.shield.setInteractive();
-    markState('listen', 'hold');
-    // Nothing being said (sound off, or before the first tap unlocked it): only the quiet moment is waited.
-    if (!this.svc.lines.speaking) this.heard(false);
+  private lowerShield(): void {
+    for (const p of this.resting) if (!p.isDown) this.resting.delete(p);
+    if (this.hold || this.resting.size) return;
+    if (this.shield?.scene && this.shield.input?.enabled) this.shield.disableInteractive();
   }
 
-  /** A line began or ended: the wait is over once nothing has been said for a moment. */
-  private heard(speaking: boolean): void {
+  /** A tap on the game while it waits. */
+  private heldTap(): void {
+    const hold = this.hold;
+    // A later sitting: a tap cuts the explanation short. It is not judged, and the question is still heard.
+    if (hold?.skip && this.svc.lines.speaking && !this.sayingQuestion()) return this.cutOpening();
+    // The tap still answers: the guide, who is the one talking, bobs.
+    this.ignoredPress();
+  }
+
+  /** The line being said is the round's own question (setAsk, setQuestion), not the game's explanation. */
+  private sayingQuestion(): boolean {
+    const said = this.svc.lines.speaking;
+    return !!said && this.questionNow().includes(said.id);
+  }
+
+  /** The round's question as it is said on its own: the short form where the view gave one, else what the guide repeats. */
+  private questionNow(): readonly string[] {
+    return this.question.length ? this.question : this.ask.length ? this.ask : this.openingAsk;
+  }
+
+  /**
+   * The round's question in its short form, for a view whose opening line already holds the question
+   * ("The turtle shows dots... How many dots? Tap the number."): said, and held, when a later sitting's
+   * opening is cut short. The guide button goes on repeating what it did. `hear` sets it too.
+   */
+  setQuestion(ids: readonly string[]): void {
+    this.question = ids;
+  }
+
+  /** Run a step once the opening has been said (now, when it already has): a line that must not cut into it. */
+  afterOpening(run: () => void): void {
+    if (this.hold?.kind === 'opening') this.openingThen.push(run);
+    else run();
+  }
+
+  /**
+   * Cut the opening's explanation short (a later sitting only). Where the panel says the opening,
+   * the round's question is then said and held; where the view speaks for itself, the line being
+   * said ends and the view goes on to its next one, which is held like any other.
+   */
+  private cutOpening(): void {
     const hold = this.hold;
     if (!hold) return;
-    hold.quiet?.remove();
-    hold.quiet = undefined;
-    if (speaking) return;
-    hold.quiet = this.time.delayedCall(QUIET_MS, () => {
-      if (!this.svc.lines.speaking) this.endListen();
-    });
+    this.svc.sound.play(Tones.tap);
+    markState('openingCut', ++this.cuts);
+    hold.skip = false;
+    if (!this.openingIds) {
+      this.svc.lines.stop();
+      return;
+    }
+    this.hush();
+    // The opening is over here; the question that follows is a wait of its own.
+    const q = this.questionNow();
+    this.endListen('cut');
+    if (!this.finished && q.length) this.hear(q);
   }
 
-  private endListen(): void {
+  /** A bar button that says something else was tapped during the opening: the opening was not heard out. */
+  private barCut(): void {
+    if (this.hold?.kind === 'opening') this.openingCut = true;
+  }
+
+  /** Say the game's opening and hold its taps: the panel knows the lines, so it knows when all were said. */
+  private sayOpening(ids: readonly string[]): void {
+    this.openingIds = ids;
+    this.openingDone = false;
+    this.openingCut = false;
+    this.sayChain(ids, () => {
+      // Muted part way through, the chain still runs to its end; that is not a hearing.
+      if (this.soundOn()) this.openingDone = true;
+    });
+    this.beginHold('opening', this.sayingTimeOf(ids));
+  }
+
+  private soundOn(): boolean {
+    return this.svc.sound.unlocked && !this.svc.sound.muted;
+  }
+
+  /**
+   * Taps on the game wait from now until the guide has gone quiet (the line or lines being said have
+   * ended and no new one began), or `capMs` at the latest. Calling it again while it holds starts the
+   * wait again. For a view's own sounds; a round's question is asked with `hear`. `floorMs`: the
+   * wait lasts at least this long, said or not (the next round is still being drawn).
+   */
+  listen(capMs: number, floorMs = 0): void {
+    this.beginHold('other', capMs, { floorMs });
+  }
+
+  /**
+   * Say a line that leads up to the next question ("Night two!", the name of the letter the dreidel
+   * landed on): taps wait from now, and `next`, which asks the question, runs when the line ends.
+   */
+  sayThenAsk(id: string, next: () => void): void {
+    this.listen(this.sayingTimeOf([id]));
+    this.sayThen(id, next);
+  }
+
+  /**
+   * Start a wait. With the sound off nothing is said: a round's question (and the opening) then
+   * waits SOUND_OFF_MS, anything else only a moment.
+   */
+  private beginHold(kind: HoldKind, capMs: number, o: { floorMs?: number; fixedCap?: boolean } = {}): void {
+    if (!listeningOn() || this.finished || !this.shield) return;
+    const round = kind === 'opening' || kind === 'ask';
+    const silent = !this.soundOn();
+    const rule = new Hold(this.clockMs, { capMs, floorMs: o.floorMs, fixedCap: o.fixedCap, quietMs: silent && round ? SOUND_OFF_MS : QUIET_MS });
+    const said = this.svc.lines.speaking;
+    if (said) rule.began(this.clockMs, lineMs(said, CLIP_MS), CLIP_MS(said.audio));
+    // A question asked while the opening is still held belongs to the opening: it ends as one wait.
+    const opening = this.hold?.kind === 'opening' && kind !== 'opening' && kind !== 'wrong';
+    this.hold = { rule, kind: opening ? 'opening' : kind, skip: opening ? this.hold!.skip : kind === 'opening' && !this.firstHearing, from: opening ? this.hold!.from : this.clockMs };
+    this.shield.setInteractive();
+    markState('listen', 'hold');
+    markState('holdKind', this.hold.kind);
+    if (round && silent && this.byEar) this.showSpeaker();
+  }
+
+  /** A line began (`said`) or ended (null). */
+  private heard(said: SaidNow | null): void {
+    if (said) this.lineFromWall = performance.now();
+    const hold = this.hold;
+    if (!hold) return;
+    // A clip's real length goes with it: a line that "ends" long before that was not heard (a clip that failed).
+    if (said) hold.rule.began(this.clockMs, lineMs(said, CLIP_MS), CLIP_MS(said.audio));
+    // An end that arrives after the next line has begun (see create) is not a silence.
+    else if (!this.svc.lines.speaking) hold.rule.ended(this.clockMs, performance.now() - this.lineFromWall);
+  }
+
+  /** Every frame: is the wait over? */
+  private tickHold(): void {
+    const hold = this.hold;
+    if (!hold) return;
+    if (hold.later && hintDue(this.clockMs, hold.later.at, this.svc.lines.speaking !== null)) {
+      const run = hold.later.run;
+      hold.later = undefined;
+      run();
+    }
+    const why = hold.rule.tick(this.clockMs);
+    if (why) this.endListen(why);
+  }
+
+  private endListen(why: HoldEnd | 'cut' | 'done' = 'done'): void {
     const hold = this.hold;
     if (!hold) return;
     this.hold = null;
-    hold.cap.remove();
-    hold.quiet?.remove();
-    if (this.shield?.scene) this.shield.disableInteractive();
+    this.lowerShield();
     markState('listen', 'open');
+    markState('holdEnd', why);
+    // How long this wait lasted on the panel's clock, for the browser tests and the sweep's measures.
+    markState('holdMs', Math.round(this.clockMs - hold.from));
+    // Only a question heard out starts the 1.5 seconds of a hasty tap: a card's word or a hint is not one.
+    if (opensQuestion(hold.kind)) this.openedAt = this.clockMs;
+    // "Heard" is saved when the voice reaches the end: not a cap, not a cut, not a closed game, and
+    // not a voice that ended at once (`short`: a clip that failed, with no other voice to say it).
+    if (hold.kind === 'opening' && this.firstHearing && why === 'heard' && !this.openingCut && (this.openingIds === null || this.openingDone)) {
+      if (this.svc.progress.markGameHeard(this.launch.kind)) markState('heard', this.launch.kind);
+    }
     // The quiet pointer to the next thing waits its 8 seconds from the end of the explanation, not from its start.
     if (this.guideTarget && !this.guideRing && !this.finished) {
       this.guideTimer?.remove();
       this.guideTimer = this.time.delayedCall(8000, () => this.showGuideRing());
     }
+    if (hold.kind === 'opening' && this.openingThen.length) {
+      const steps = this.openingThen;
+      this.openingThen = [];
+      if (!this.finished) for (const run of steps) run();
+    }
   }
 
   /**
-   * Say what the child has to hear before answering (the sound to find, the word to read), and hold
-   * the game's taps until it has been said. The letters games ask each round with this.
+   * Say what the child has to hear before answering (this round's question), and hold the game's taps
+   * until it has been said. Every game whose question changes from round to round asks each round
+   * with this. With the sound off nothing is said and taps wait a second (src/core/listen.ts).
    */
   hear(ids: readonly string[], then?: () => void): void {
     if (this.finished || ids.length === 0) return;
+    this.pace.newQuestion();
+    this.question = ids;
+    this.soundAsk = null;
     this.sayChain(ids, then);
-    this.listen(this.sayingTimeOf(ids));
+    this.beginHold('ask', this.sayingTimeOf(ids));
+  }
+
+  /**
+   * This round's question is a sound the game plays itself (an animal's call), `ms` long: taps wait
+   * while it plays. `again` plays it once more (the sound came back on); `fresh` is false for a
+   * replay, which is the same question.
+   */
+  hearSound(ms: number, again: () => void, fresh = true): void {
+    if (this.finished) return;
+    if (fresh) this.pace.newQuestion();
+    this.soundAsk = again;
+    this.beginHold('ask', ms + QUIET_MS, { floorMs: this.soundOn() ? ms : 0 });
+  }
+
+  /**
+   * Say something the child should hear before the next tap that is not a question of its own (the
+   * word on a card just turned over, "A match!"): taps wait while it is said, and only a moment with
+   * the sound off.
+   */
+  sayAndWait(ids: readonly string[], then?: () => void): void {
+    if (this.finished || ids.length === 0) return;
+    this.sayChain(ids, then);
+    this.beginHold('other', this.sayingTimeOf(ids));
+  }
+
+  /**
+   * The speaker picture: this question is only a sound, and the sound is off. A tap on it turns the sound on,
+   * unless a grown-up has locked the sound: then it shakes its head and changes nothing, like the top bar's speaker.
+   */
+  private showSpeaker(): void {
+    if (this.book.recorded) {
+      this.book.unrecorded();
+      markState('recorded', 'no');
+    }
+    if (this.speakerMark) return;
+    const mark = this.add.image(SPEAKER_AT.x, SPEAKER_AT.y, Tex.SpeakerOff).setScale(0.75).setDepth(91).setName('listen-speaker');
+    mark.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (this.svc.sound.locked) {
+        this.svc.sound.toggleMute();
+        markState('muteRefused', String(this.svc.sound.refusals));
+        if (!reducedMotion(this.svc.progress.child.calm)) wiggle(this, mark, 6);
+        return;
+      }
+      this.svc.sound.unlock();
+      this.svc.sound.setMuted(false);
+      this.svc.sound.play(Tones.tap);
+    });
+    this.speakerMark = mark;
+    markState('speaker', 'shown');
+    if (!reducedMotion(this.svc.progress.child.calm)) bounce(this, mark, 1.2);
+  }
+
+  private hideSpeaker(): void {
+    this.speakerMark?.destroy();
+    this.speakerMark = undefined;
+    markState('speaker', 'none');
+  }
+
+  /**
+   * Where this tap landed: the top thing under the finger and the place (the growing wait asks "the
+   * same answer again?"). Right for a game answered by one tap on one thing; a game where the tap
+   * does not say what was answered names the answer itself (`feedback`'s `answer`).
+   */
+  private tapAt(): TapAt | null {
+    const p = this.input.activePointer;
+    if (!p) return null;
+    const under = this.input.sortGameObjects(this.input.hitTestPointer(p), p);
+    return { key: under[0] ?? null, x: p.x, y: p.y };
+  }
+
+  /**
+   * After a wrong try: say the hint and hold the next tap while it is said, HINT_LONGEST_MS at most.
+   * A hasty wrong tap, or the same wrong answer again, first gets "Slow down. Listen first." and a
+   * wait that is GROW_MS longer (twice at most); not in Play. `tapped` is false where the game itself
+   * judged (a block left resting on a wrong letter): nobody tapped, so nothing waits. `answer`: what
+   * was answered, where the view names it (else it is where the tap landed).
+   */
+  private afterWrong(ids: readonly string[], tapped: boolean, answer?: string | number): void {
+    const sayHint = (): void => {
+      if (ids.length === 1) this.say(ids[0]!);
+      else if (ids.length) this.sayChain(ids);
+    };
+    if (!tapped || !listeningOn() || this.finished) return sayHint();
+    const hintMs = ids.reduce((sum, id) => sum + lineMs(this.svc.lines.get(id), CLIP_MS), 0);
+    const extra = this.mode === 'play' ? 0 : this.pace.wrong(this.openedAt === null ? null : this.clockMs - this.openedAt, answer === undefined ? this.tapAt() : answerAt(answer));
+    if (extra <= 0) {
+      sayHint();
+      this.beginHold('wrong', wrongHold(hintMs, 0).capMs, { fixedCap: true });
+      return;
+    }
+    markState('slowDown', ++this.slowDowns);
+    this.say(line('activity.slow-down'));
+    const { capMs, floorMs } = wrongHold(hintMs, extra);
+    this.beginHold('wrong', capMs, { floorMs, fixedCap: true });
+    if (this.hold) this.hold.later = { at: this.clockMs + extra, run: () => void (!this.finished && sayHint()) };
+    else sayHint();
   }
 
   /**
@@ -860,10 +1236,22 @@ export class ActivityScene extends Phaser.Scene {
     next(0);
   }
 
-  /** Say the line that tells the child what to do now; the guide button repeats it. */
+  /**
+   * Say the line that tells the child what to do now; the guide button repeats it. It is this step's
+   * question, so taps wait until it has been said (`hear`).
+   */
   instruct(id: string): void {
     this.instruction = id;
-    this.say(id);
+    this.hear([id]);
+  }
+
+  /**
+   * The game's own short question (the name plate's second line: "How many dots?", "Which number is
+   * bigger?"), for a game that asks the same thing of every round's things. Such a game says its
+   * opening once and asks each later round with `hear([shortAsk])`.
+   */
+  get shortAsk(): string {
+    return gameAskLine(this.launch.kind);
   }
 
   /** Change what the guide button repeats, without saying it now. */
@@ -938,11 +1326,11 @@ export class ActivityScene extends Phaser.Scene {
       if (this.book.react(fb).point) this.showGuideRing();
       this.svc.sound.play(Tones.oops);
       markState('hint', fb.hint);
-      this.say(hintLine(fb.hint));
-      this.listen(WRONG_HOLD_MS);
+      this.afterWrong([hintLine(fb.hint)], true);
       if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
       this.hideGuideRing();
+      this.pace.newQuestion();
       const over = fb.kind === 'done' && !more;
       // The end has its own sound (allDone); two at once would blur it.
       if (!over) this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
@@ -968,19 +1356,25 @@ export class ActivityScene extends Phaser.Scene {
   /**
    * The shared response to a tap: right gets a happy sound; wrong gets a soft
    * sound and the hint line (or lines, said in a row), and from the third try `show` makes the answer glow.
-   * After a wrong tap the game's taps wait while the hint is said (WRONG_HOLD_MS at most), so fast wrong
+   * After a wrong tap the game's taps wait while the hint is said (4 seconds at most, longer after a hasty tap: afterWrong), so fast wrong
    * taps do not climb to the glow one after another (src/core/listen.ts).
    *
    * A right answer that is `done` ends the whole game, so the "all done" cue comes up at once
    * (allDone), whatever the view still says or shows before it calls finish. A view whose rules end
    * only a part of the game (a maker's build step, before the decorating) passes `more`.
+   *
+   * `answer` names what was answered, for "the same wrong answer again" (src/core/listen.ts). Left
+   * out, the answer is the thing tapped and where: right for one tap on one thing. A game where that
+   * is not the answer gives it: the thing picked and the place it was put (a flag and a bucket, a
+   * card and a picture), both cards of a pair, the count in the boat when it is sent off.
    */
-  feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }, more = false, hold = true): void {
+  feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void; answer?: string | number }, more = false, hold = true): void {
     if (out.verdict === 'ignored') return;
     // A puzzle game counts the whole sitting: `whole` is its one round, given with the answer that ends the game.
     const whole = this.puzzle?.note(out);
     if (out.verdict === 'right') {
       this.hideGuideRing();
+      this.pace.newQuestion();
       const over = out.done && !more;
       // The end has its own sound (allDone); two at once would blur it.
       if (!over) this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
@@ -994,10 +1388,8 @@ export class ActivityScene extends Phaser.Scene {
     this.book.answer(out, whole);
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
-    if (typeof hint.say === 'string') this.say(hint.say);
-    else this.sayChain(hint.say);
     // `hold` is false where the game itself judged (a block left resting on a wrong letter): nobody tapped.
-    if (hold) this.listen(WRONG_HOLD_MS);
+    this.afterWrong(typeof hint.say === 'string' ? (hint.say ? [hint.say] : []) : hint.say, hold, hint.answer);
     if (out.hint === 'show') hint.show();
   }
 
@@ -1238,7 +1630,9 @@ export class ActivityScene extends Phaser.Scene {
       hintCount,
       glowCount,
       fromTrail: Boolean(fromTrail),
-    });
+      // A sitting that was not recorded (a question that is only a sound, the sound off) teaches the model nothing.
+      recorded: this.book.recorded,
+    } satisfies ActivityClosed);
     const resumeKey = this.launch.from ?? SceneKey.World;
     if (!fromTrail && this.scene.isPaused(resumeKey)) {
       this.scene.resume(resumeKey);

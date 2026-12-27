@@ -29,6 +29,8 @@ export class LetterSoundsView implements ActivityView {
     kind: LetterSoundsKind = 'letter-sounds',
   ) {
     this.game = new LetterSounds(s.mode, s.rng, s.level + 1, kind);
+    // A letter's sound cannot be pictured: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     this.bee = s.add.image(BEE.x, BEE.y, Tex.Bee).setScale(1.7);
     s.tweens.add({ targets: this.bee, y: BEE.y - 18, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
