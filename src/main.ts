@@ -47,7 +47,7 @@ import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { STICKER_TEX } from './scenes/stickers';
 import { ACTIVITY_CLOSED, ActivityScene } from './scenes/activities/ActivityScene';
 import { ShopScene } from './scenes/ShopScene';
-import { FIRST_TAP, markState, setServices, watchState } from './services';
+import { FIRST_TAP, markState, services, setServices, watchState } from './services';
 import { gamePicture } from './core/gameList';
 import { LearningSessionStore, type ActivityClosed } from './core/learningSession';
 import { LearningTrailOverlay } from './ui/learningTrailOverlay';
@@ -71,6 +71,8 @@ import { mirrors } from './ui/a11yMirrors';
 import { CaptionBar } from './ui/captionBar';
 import { motionProbe } from './ui/motionProbe';
 import { watchMotion } from './ui/motionWatch';
+import { openStudioOver } from './scenes/lantern/studioSign';
+import { STUDIO_SIGNS } from './scenes/lantern/studioSigns';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
@@ -638,6 +640,17 @@ if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTwe
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaMotion = watchMotion(game);
 // Browser tests only: say a line by its id through the game's own player, so a test can hear which voice speaks it.
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaSay = (id: string) => lines.say(id);
+// Browser tests and tools only (tools/table, docs/dev.md "The table check"): open a studio by its id over the
+// place showing, by the very steps its sign takes (studioSign.ts). False when it cannot (no place, or a dialog is open).
+if (navigator.webdriver) {
+  (window as unknown as Record<string, unknown>).__klaOpenStudio = (id: string): boolean => {
+    const sign = STUDIO_SIGNS[id];
+    const under = [SceneKey.World, SceneKey.Hub].map((key) => game.scene.getScene(key)).find((s) => s?.scene.isActive());
+    if (!sign || !under || document.querySelector('dialog[open]')) return false;
+    openStudioOver(under, services(under), id, sign);
+    return true;
+  };
+}
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) {
