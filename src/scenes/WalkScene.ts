@@ -132,9 +132,13 @@ export abstract class WalkScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
       if (this.dragging && p.isDown) this.walkTo({ x: p.worldX, y: p.worldY });
     });
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
+    const endWalk = (): void => {
       this.dragging = false;
-    });
+    };
+    this.input.on(Phaser.Input.Events.POINTER_UP, endWalk);
+    // A game or a sheet opened while a finger walked the guide: its lift is not heard here, so the walk ends now.
+    this.events.on(Phaser.Scenes.Events.PAUSE, endWalk);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.PAUSE, endWalk));
 
     this.cameras.main.fadeIn(250, 255, 255, 255);
     markState('leaving', 'no');

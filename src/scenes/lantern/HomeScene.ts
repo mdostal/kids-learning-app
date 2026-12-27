@@ -671,6 +671,16 @@ export class LanternHomeScene extends Phaser.Scene {
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, lift);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, lift);
+    // A game or a sheet opened while a finger walked the guide: its lift is not heard here, so the walk ends now.
+    const endWalk = (): void => {
+      this.dragging = false;
+      this.walkOwner.release();
+    };
+    this.events.on(Phaser.Scenes.Events.PAUSE, endWalk);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.PAUSE, endWalk);
+      endWalk();
+    });
 
     const welcome = () => this.say(line('lantern.welcome'));
     const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;

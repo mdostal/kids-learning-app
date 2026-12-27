@@ -65,6 +65,7 @@ import { captureMiniScreenshot, installErrorLog, readGameContext } from './ui/fe
 import { mountFeedbackUi } from './ui/feedbackPanel';
 import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
+import { installOwnLifts } from './scenes/ownLifts';
 import { boot } from './ui/bootScreen';
 import { isDevMapAllowed } from './core/lantern/devMapEditor';
 import { mirrors } from './ui/a11yMirrors';
@@ -154,6 +155,8 @@ function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
 
   // The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
   installHiDpi();
+  // A finger's lift acts only in the scene that heard it land: not on the map that wakes under a game's close button (scenes/ownLifts.ts).
+  installOwnLifts();
   const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
