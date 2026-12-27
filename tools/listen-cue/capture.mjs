@@ -190,6 +190,16 @@ const CLIPS = [
     },
   },
   {
+    id: 'jigsaw',
+    game: 'jigsaw',
+    title: 'A puzzle: Jigsaw',
+    look: 'Pieces are dragged anywhere between the board and where they lie, so one curtain hangs over all of it and the pieces read through. The small finished picture in the bar is a help button: it stays free, with no cloth near it.',
+    run: async (v) => {
+      await v.open('jigsaw', { first: true, sound: true });
+      await untilOpen(v, 1600);
+    },
+  },
+  {
     id: 'breathing',
     game: 'breathing',
     title: 'A calm game: Balloon breathing',
