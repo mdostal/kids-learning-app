@@ -469,7 +469,10 @@ const COUNT_CANNOT_LOAD = (): void => {
   const w = window as unknown as Hooks;
   w.__cannot = [];
   const watch = (): void => {
-    const game = document.getElementById('game')!;
+    // This script also runs in documents that are not the game (a deployed preview adds a frame of
+    // its own): nothing to count there.
+    const game = document.getElementById('game');
+    if (!game) return;
     let last = game.getAttribute('data-cannot-load');
     new MutationObserver(() => {
       const v = game.getAttribute('data-cannot-load');
