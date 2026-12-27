@@ -18,6 +18,21 @@ export function control(parent: HTMLElement, name: string, picture = '', css = '
 }
 
 /**
+ * Keep a touch on `el` from becoming a click. `el` acts on the finger itself (its press and its
+ * lift), and its lift can put something else under the finger: the click a browser sends after a
+ * touch would land on that. The touch is refused where it lands, so no click follows it.
+ *
+ * Never refuse the lift alone. The game under a dialog hears every touch on the page that is not
+ * refused, and a finger it heard land and never heard lift it counts as down for good; it counts
+ * three, and then answers none (src/core/lostFingers.ts, docs/dev.md "Dialogs and the game's fingers").
+ */
+export function noClickAfterTouch(el: HTMLElement): void {
+  el.addEventListener('touchstart', (e) => {
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+}
+
+/**
  * A studio's voice: `say` speaks one of its `prefix` lines with slots filled, then runs `next`
  * once the line ends (straight away when nothing is spoken). With `always`, `next` also runs
  * when the line does not exist. `hush` drops the pending `next` and stops listening.
