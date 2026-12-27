@@ -92,13 +92,6 @@ export class SoundMatch extends Activity {
     return this.cards.findIndex((f, j) => j !== i && f === this.cards[i]);
   }
 
-  /** A pair to turn next: the partner of the open card, or a whole unmatched pair. */
-  get hint(): number[] {
-    if (this.open.length === 1) return [this.partner(this.open[0])];
-    const i = this.cards.findIndex((_, j) => !this.matched.has(j));
-    return i < 0 ? [] : [i, this.partner(i)];
-  }
-
   /** Pairs level. A finger went down on card i: what it did on the board, and the answer when it found a pair. */
   press(i: number): Press & { out: Outcome } {
     const press = this.done || !this.pairs ? this.board.press(-1) : this.board.press(i);
@@ -107,12 +100,11 @@ export class SoundMatch extends Activity {
     return { ...press, out: this.right(true, this.board.done) };
   }
 
-  /** The same press, as the answer alone: only a pair is judged (a first card and a miss are not). */
-  turn(i: number): Outcome {
-    return this.press(i).out;
-  }
-
-  /** The look is over: the two cards that did not match turn back (and whatever the look-help showed). */
+  /**
+   * The look is over: the two cards that did not match turn back (and whatever the look-help
+   * showed). No view calls this (PairLooks ends the look on the board itself); the guess sweep's
+   * made-up children do, who play on the rules with no view (tools/guess/games/calm.ts), and the tests.
+   */
   hideMiss(): void {
     this.board.endLook();
   }

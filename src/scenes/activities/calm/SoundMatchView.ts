@@ -207,8 +207,10 @@ export class SoundMatchView implements ActivityView {
     markState('cards', String(this.game.cards.length));
     this.looks = new PairLooks(s, this.game.board, {
       draw: (help) => this.drawCards(help),
-      spot: (i) => ({ ...cardAt(i, cols, rows), r: Math.min(w, h) / 2 }),
+      spot: (i) => ({ ...cardAt(i, cols, rows), width: w, height: h }),
       cards: this.cards,
+      // "Those sound different. Remember where they are!": said once, with the look-help, when the card's sound is over.
+      lookLine: line('calm.sound.miss'),
     });
   }
 
@@ -232,12 +234,12 @@ export class SoundMatchView implements ActivityView {
     const tones = SOUND_THINGS[this.game.cards[i]].tones;
     this.s.svc.sound.play(tones);
     const soundMs = tuneMs(tones) + 150;
+    markState('soundMs', soundMs);
     this.drawCards(turn.help === 'look');
     if (turn.kind !== 'match') {
-      // The first card of a turn, or two that sound different: nothing is judged. The two stay open at least as long as the sound.
-      looks.after(turn, soundMs);
-      // "Those sound different. Remember where they are!": once, with the look-help, when the card's sound is over.
-      if (turn.help === 'look') this.s.time.delayedCall(soundMs, () => this.s.say(line('calm.sound.miss')));
+      // The first card of a turn, or two that sound different: nothing is judged. The two stay open at least as
+      // long as the sound, and the look-help's line waits for the sound to end.
+      looks.after(turn, soundMs, soundMs);
       return;
     }
     looks.after(turn);

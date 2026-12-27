@@ -26,10 +26,18 @@ import { memoryCard, memoryCardAt } from './layout';
  *
  * The word is what this game teaches, so a word is never cut by the next
  * card's word (src/core/saidInTurn.ts): a word that comes while another is
- * being said waits and is said right after it, one at most; "A match!" is
- * left out when its word has to wait; and a card that has flipped back by the
- * time its turn comes is not said.
+ * being said waits its turn. A found pair's word is always said, however
+ * fast she finds the next; of the plain cards' words one at most waits;
+ * "A match!" is left out when its word has to wait; and a card that has
+ * flipped back by the time its turn comes is not said. The last pair's word
+ * waits its turn too, and the game ends after it.
  */
+
+/** The game ends this long after the last pair's word began, said out or not. */
+const LAST_WORD_MS = 3500;
+/** While the last word still waits its turn: how often to look whether it has begun. */
+const LAST_WORD_LOOK_MS = 250;
+
 export class SightMemoryView implements ActivityView {
   private readonly game: SightMemory;
   private readonly points: Points;
@@ -71,7 +79,7 @@ export class SightMemoryView implements ActivityView {
     markState('wordsWaited', 0);
     this.looks = new PairLooks(s, this.game.board, {
       draw: (help) => this.draw(help),
-      spot: (i) => ({ ...memoryCardAt(i, n), r: Math.min(w, h) / 2 }),
+      spot: (i) => ({ ...memoryCardAt(i, n), width: w, height: h }),
       cards: this.cards,
     });
   }
@@ -107,9 +115,33 @@ export class SightMemoryView implements ActivityView {
     for (const j of [i, this.game.partner(i)]) this.s.pop(this.cards[j].box);
     if (turn.out.done) {
       this.s.locked = true;
-      this.said.word(sightLine(card.word), undefined, () => this.s.finish(line('letters.sightmemory.done')));
-      this.s.time.delayedCall(3500, () => this.s.finish(line('letters.sightmemory.done')));
+      this.lastWord(sightLine(card.word));
     } else this.said.pair(line('letters.sightmemory.match'), sightLine(card.word));
     markState('wordsWaited', this.said.waited);
+  }
+
+  /**
+   * The last pair's word, then the end. The word waits its turn behind the words of the pairs before
+   * it, so the backstop (the game must end even when a word cannot be said) runs from when the word
+   * begins, not from now: a child who finds the last pairs fast still hears the last word.
+   */
+  private lastWord(word: string): void {
+    const done = (): void => this.s.finish(line('letters.sightmemory.done'));
+    let begun = false;
+    this.said.pair(null, word, {
+      began: () => {
+        begun = true;
+        this.s.time.delayedCall(LAST_WORD_MS, done);
+      },
+      then: done,
+    });
+    // Still waiting its turn: look again while the words before it are being said. If something else
+    // cut them, nothing of ours is being said and the word will not come: end.
+    const look = (): void => {
+      if (begun) return;
+      if (this.said.busy) this.s.time.delayedCall(LAST_WORD_LOOK_MS, look);
+      else done();
+    };
+    if (!begun) this.s.time.delayedCall(LAST_WORD_LOOK_MS, look);
   }
 }

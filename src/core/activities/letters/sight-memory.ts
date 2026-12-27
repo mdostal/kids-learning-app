@@ -88,12 +88,11 @@ export class SightMemory extends Activity {
     return { ...press, out: press.kind === 'match' ? this.right(true, this.board.done) : IGNORED };
   }
 
-  /** The same press, as the answer alone: only a pair is judged (a first card and a miss are not). */
-  turn(i: number): Outcome {
-    return this.press(i).out;
-  }
-
-  /** The look is over: flip the two cards that did not match back over (and whatever the look-help showed). */
+  /**
+   * The look is over: flip the two cards that did not match back over (and whatever the look-help
+   * showed). No view calls this (PairLooks ends the look on the board itself); the guess sweep's
+   * made-up children do, who play on the rules with no view (tools/guess/games/letters.ts), and the tests.
+   */
   hideMiss(): void {
     this.board.endLook();
   }

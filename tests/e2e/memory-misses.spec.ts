@@ -1,5 +1,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
-import { helpAnyway, helpThreshold } from '../../src/core/activities/pairs';
+import { HELP_LOOK_MS, helpAnyway, helpThreshold, LOOK_MS } from '../../src/core/activities/pairs';
+import { ACTIVITY_BAR } from '../../src/core/layout';
+import { recordTimeline, timeline, type TimelineEvent } from './endTimeline';
 import { endSpeech, expectScene, recordSpeech, spoken, tapDesign, DESIGN } from './helpers';
 import { expect, test, waitFor, type Page } from './test';
 
@@ -18,11 +20,19 @@ import { expect, test, waitFor, type Page } from './test';
  *   - a fast tapper: no tap on a face-down card is lost, the board is never in a state that cannot
  *     be, and the round can still be finished;
  *   - a third card during the look, a double tap, two fingers at once, a tap during the flip back;
- *   - a careful child finishes every board size, and every pair is written "first";
+ *   - a careful child finishes every board size, and every pair is written "first" but the last,
+ *     which cannot be missed: "hint" in her record, and not told to the learning engine;
  *   - a child who misses 30 times on 12 cards: the look-help comes at 21 and not before, and the
- *     glow only when the count has reached 21 again;
+ *     glow only when the count has reached 21 again. The glow is one ring that lasts her turn;
  *   - a child stuck on four of the twelve cards: the look-help comes at 32, and shows every card;
- *   - a fast tapper in sight word memory: every word that starts is heard to its end.
+ *   - a fast tapper in sight word memory: every word that starts is heard to its end, every pair's
+ *     word is said, and the last word is said before the game ends;
+ *   - the look and the look-help last what the rules say, on the page's own clock; in sound memory a
+ *     look lasts as long as its card's sound, and the look-help as long as its line (the recorded
+ *     clip, played for real);
+ *   - with the sound off a whole game is played with nothing said;
+ *   - a child who leaves in the middle of a look, of the look-help, or with the glow up, and opens
+ *     the game again meets a new board with nothing left over.
  *
  * The game marks its board on #game (src/scenes/activities/pairLooks.ts). MEMORY_SHOTS=<folder>
  * saves pictures of the look, the look-help and the glow there.
@@ -33,11 +43,22 @@ const SHOTS = process.env.MEMORY_SHOTS;
 const LINES = JSON.parse(readFileSync('content/lines/calm.json', 'utf8')) as { lines: Record<string, { text: string }> };
 const NOT_A_MATCH = LINES.lines['memory.again']!.text;
 
+/** What a closed game tells the learning engine (ACTIVITY_CLOSED). */
+interface Closed {
+  kind: string;
+  rounds: string[];
+  firstCount: number;
+  hintCount: number;
+  glowCount: number;
+}
+type Thing = { name: string; x: number; y: number; scale: number; alpha: number };
 type Hooks = {
   __klaGame: {
     registry: { get(k: string): { sound: { setMuted(m: boolean): void; unlock(): void }; progress: { childId: string; updateChild(id: string, s: { calm: boolean }): void; setLevel(w: string, a: string, k: string, l: number): void } } };
-    scene: { getScene(k: string): { children: { list: { name: string; x: number; y: number }[] } } };
+    scene: { getScene(k: string): { children: { list: Thing[] }; tweens: { getTweensOf(o: unknown): unknown[] } } };
+    events: { on(name: string, fn: (c: Closed) => void): void };
   };
+  __closed: Closed[];
   __klaGames(): { worldId: string; activityId: string; kind: string }[];
   __klaOpenGame(w: string, a: string): boolean;
   __held: SpeechSynthesisUtterance[];
@@ -122,6 +143,8 @@ async function start(page: Page): Promise<string[]> {
   await page.addInitScript(() => {
     (window as unknown as Record<string, unknown>).__klaTapSweep = true;
   });
+  // The page's own stopwatch: every mark the game sets, and every clip, with the page's clock.
+  await recordTimeline(page);
   await recordSpeech(page, { hold: true });
   await page.goto('./');
   await expectScene(page, 'hub');
@@ -132,8 +155,42 @@ async function start(page: Page): Promise<string[]> {
     setInterval(() => {
       if (!w.__holdSpeech) w.__held.splice(0).forEach((u) => u.onend?.(new Event('end') as SpeechSynthesisEvent));
     }, 300);
+    // What each closed game tells the learning engine.
+    w.__closed = [];
+    w.__klaGame.events.on('activity-closed', (c) => w.__closed.push({ kind: c.kind, rounds: [...c.rounds], firstCount: c.firstCount, hintCount: c.hintCount, glowCount: c.glowCount }));
   });
   return errors;
+}
+
+const closedGames = (page: Page): Promise<Closed[]> => page.evaluate(() => (window as unknown as Hooks).__closed);
+
+/** The glow rings that are up now (src/scenes/activities/ActivityScene.ts `glow` with `stays`), and whether each is pulsing. */
+async function rings(page: Page): Promise<{ pulsing: boolean; scale: number; alpha: number; x: number; y: number }[]> {
+  return page.evaluate(() => {
+    const scene = (window as unknown as Hooks).__klaGame.scene.getScene('activity');
+    return scene.children.list.filter((o) => o.name === 'glow-turn').map((o) => ({ pulsing: scene.tweens.getTweensOf(o).length > 0, scale: o.scale, alpha: o.alpha, x: o.x, y: o.y }));
+  });
+}
+
+/** Every time the game set mark `key`, on the page's clock, from event `from` of the stopwatch on. */
+async function marks(page: Page, key: string, from = 0): Promise<{ t: number; value: string }[]> {
+  return (await timeline(page)).slice(from).flatMap((e) => (e.type === 'mark' && e.key === key ? [{ t: e.t, value: e.value ?? '' }] : []));
+}
+
+/** How long mark `key` stayed at a value that passes `is`, the last time it did: from when it came to when it next changed. Null while it has not ended. */
+async function lasted(page: Page, key: string, is: (value: string) => boolean): Promise<number | null> {
+  const all = await marks(page, key);
+  let begin = -1;
+  for (let i = all.length - 1; i >= 0 && begin < 0; i--) if (is(all[i]!.value) && (i === 0 || !is(all[i - 1]!.value))) begin = i;
+  if (begin < 0) return null;
+  const end = all.slice(begin).find((e) => !is(e.value));
+  return end ? end.t - all[begin]!.t : null;
+}
+
+/** Leave by the X. */
+async function leave(page: Page): Promise<void> {
+  await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', 'none', { timeout: waitFor(40_000) });
 }
 
 const holdSpeech = (page: Page, on: boolean): Promise<void> =>
@@ -141,21 +198,21 @@ const holdSpeech = (page: Page, on: boolean): Promise<void> =>
     (window as unknown as { __holdSpeech: boolean }).__holdSpeech = v;
   }, on);
 
-/** Open a game by the sweeps' own hook (src/main.ts) at a level (counted from 0), sound on. Returns its key in the child's record. */
-async function openGame(page: Page, kind: string, level: number): Promise<string> {
+/** Open a game by the sweeps' own hook (src/main.ts) at a level (counted from 0), sound on (or off). Returns its key in the child's record. */
+async function openGame(page: Page, kind: string, level: number, sound = true): Promise<string> {
   await holdSpeech(page, true);
   const key = await page.evaluate(
-    ([k, l]) => {
+    ([k, l, on]) => {
       const w = window as unknown as Hooks;
       const svc = w.__klaGame.registry.get('services');
-      svc.sound.setMuted(false);
+      svc.sound.setMuted(!on);
       svc.sound.unlock();
       const g = w.__klaGames().find((x) => x.kind === k);
       if (!g) return null;
       svc.progress.setLevel(g.worldId, g.activityId, g.kind, l as number);
       return w.__klaOpenGame(g.worldId, g.activityId) ? `${g.worldId}/${g.activityId}` : null;
     },
-    [kind, level] as const,
+    [kind, level, sound] as const,
   );
   expect(key, `the game "${kind}" opens`).not.toBeNull();
   const game = page.locator('#game');
@@ -213,7 +270,9 @@ async function hearOpening(page: Page, kind: string, card: Spot): Promise<void> 
 
 /**
  * A later sitting (she has heard this opening): the opening is held as in every game, the first tap
- * on a card cuts the explanation short and turns no card, and the next tap turns one.
+ * on a card cuts the explanation short and turns no card, and the very next tap turns one: nothing
+ * is held after the cut, not the short question (the test still holds the voice, so it is being
+ * said) and not a moment of quiet.
  */
 async function cutOpening(page: Page, card: Spot, what: string): Promise<void> {
   const game = page.locator('#game');
@@ -221,19 +280,15 @@ async function cutOpening(page: Page, card: Spot, what: string): Promise<void> {
   await expect(game, what).toHaveAttribute('data-listen', 'hold');
   await expect(game, what).toHaveAttribute('data-hold-kind', 'opening');
   const before = await board(page);
+  // Two taps, one right after the other: the first cuts, the second turns the card.
+  await tap(page, card);
   await tap(page, card);
   await expect(game, what).toHaveAttribute('data-opening-cut', String(before.openingCut + 1));
-  let b = await board(page);
-  expect(b, `${what}: the tap that cut the opening turned no card`).toMatchObject({ presses: before.presses, open: [], up: [], lost: 0 });
-  // The explanation is over (where the view speaks for itself, once its line has gone quiet).
-  await holdSpeech(page, false);
-  await expect(game, what).toHaveAttribute('data-listen', 'open', { timeout: waitFor(15_000) });
-  // The next tap turns a card, though the short question may still be being said.
-  await tap(page, card);
   await expect(game, what).toHaveAttribute('data-presses', String(before.presses + 1));
-  b = await board(page);
-  expect(b.open, what).toHaveLength(1);
-  expect(b, what).toMatchObject({ lost: 0, heldTaps: before.heldTaps });
+  const b = await board(page);
+  expect(b.open, `${what}: the tap after the cut turned a card`).toHaveLength(1);
+  expect(b, `${what}: the tap after the cut was not held`).toMatchObject({ lost: 0, heldTaps: before.heldTaps, listen: 'open' });
+  await holdSpeech(page, false);
 }
 
 /** A later sitting, for a test about something else: let the opening be said out, then taps are open. */
@@ -330,6 +385,52 @@ function misser(page: Page, at: Spot[]): () => Promise<Board> {
     from = (c + 1) % at.length;
     return board(page);
   };
+}
+
+type Said = { text: string; at: number; ended?: number; cut?: number };
+
+/**
+ * A device voice whose every line lasts `__lineMs` (700 ms to begin with), and which writes down a
+ * line that was cut before its end. The page is loaded again with it. Returns what was said so far.
+ */
+async function wholeLineVoice(page: Page): Promise<() => Promise<Said[]>> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __said: Said[]; __lineMs: number };
+    type Said = { text: string; at: number; ended?: number; cut?: number };
+    w.__said = [];
+    w.__lineMs = 700;
+    let live: { said: Said; timer: number } | null = null;
+    const stop = (): void => {
+      if (!live) return;
+      clearTimeout(live.timer);
+      live.said.cut = performance.now();
+      live = null;
+    };
+    const synth = {
+      speak(u: SpeechSynthesisUtterance) {
+        stop();
+        const said: Said = { text: u.text, at: performance.now() };
+        w.__said.push(said);
+        const timer = window.setTimeout(() => {
+          said.ended = performance.now();
+          live = null;
+          u.onend?.(new Event('end') as SpeechSynthesisEvent);
+        }, w.__lineMs);
+        live = { said, timer };
+      },
+      cancel: stop,
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  });
+  await page.reload();
+  await expectScene(page, 'hub');
+  return () => page.evaluate(() => (window as unknown as { __said: Said[] }).__said);
+}
+
+/** What the tests measured, for the run's log and report. */
+function measured(what: string): void {
+  test.info().annotations.push({ type: 'measured', description: what });
+  console.log(`measured: ${what}`);
 }
 
 test.describe('a miss in a memory game is looking, not a wrong answer', () => {
@@ -474,7 +575,7 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a careful child finishes every board size of the three games; every pair is written "first"; a later sitting\'s first tap cuts the opening and turns no card', async ({ page }) => {
+  test('a careful child finishes every board size of the three games; every pair is written "first" but the last, which is neutral; a later sitting\'s first tap cuts the opening and the next turns a card', async ({ page }) => {
     const errors = await start(page);
     const game = page.locator('#game');
     const boards: [kind: string, level: number, cards: number][] = [
@@ -483,6 +584,8 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
       ['memory', 2, 16],
       ['sight-memory', 0, 8],
       ['sight-memory', 1, 12],
+      ['sound-match', 2, 6],
+      // Sound memory again: a later sitting, where the view itself says the opening.
       ['sound-match', 2, 6],
     ];
     const heard = new Set<string>();
@@ -503,12 +606,18 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
       await finish(page);
       expect(await board(page), what).toMatchObject({ matched: cards, lost: 0, looks: 0, glows: 0 });
       await expect(game, what).toHaveAttribute('data-all-done', kind, { timeout: waitFor(15_000) });
-      // Every pair is a round, right first time (the record keeps the last few rounds only).
+      // Every pair is a round, right first time (the record keeps the last few rounds only); the last
+      // pair cannot be missed, and is "hint": neither up nor down.
       const saved = await rounds(page, key);
       const mine = saved.slice(-Math.min(cards / 2, saved.length));
       expect(mine.length, what).toBeGreaterThan(0);
-      expect(mine.every((r) => r === 'first'), `${what}: ${mine.join(' ')}`).toBe(true);
+      expect(mine.at(-1), `${what}: ${mine.join(' ')}`).toBe('hint');
+      expect(mine.slice(0, -1).every((r) => r === 'first'), `${what}: ${mine.join(' ')}`).toBe(true);
       await expect(game, what).toHaveAttribute('data-activity', 'none', { timeout: waitFor(40_000) });
+      // What the learning engine hears: the pairs that could be missed, all right first time. The last pair is not help she needed.
+      const told = (await closedGames(page)).at(-1)!;
+      expect(told, what).toMatchObject({ kind, firstCount: cards / 2 - 1, hintCount: 0, glowCount: 0 });
+      expect(told.rounds, what).toEqual(Array.from({ length: cards / 2 - 1 }, () => 'first'));
     }
     expect(errors).toEqual([]);
   });
@@ -567,14 +676,43 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
     // No second look: the partner of the next first card glows.
     b = await settled(page);
     expect(b.up).toEqual([]);
+    expect(await rings(page)).toEqual([]);
     await tap(page, at[0]!);
     await expect(game).toHaveAttribute('data-glows', '1');
     await expect(game).toHaveAttribute('data-open', '0');
     await expect(game).toHaveAttribute('data-turning', '0', { timeout: waitFor(5_000) });
-    await shot(page, '12-cards-glow');
+    // The glow: one ring round the partner, pulsing, and it belongs to the turn: it is still there
+    // long after a single pulse would have gone (before, it was gone in three seconds).
     b = await board(page);
+    const lit = cardAtTarget(b, at);
+    let up = await rings(page);
+    expect(up).toHaveLength(1);
+    expect(up[0]).toMatchObject({ pulsing: true, x: at[lit]!.x, y: at[lit]!.y });
+    await page.waitForTimeout(4500);
+    up = await rings(page);
+    expect(up).toHaveLength(1);
+    expect(up[0]!.alpha, 'the ring never fades out of sight').toBeGreaterThanOrEqual(0.55);
+    await expect(game).toHaveAttribute('data-glow-up', '1');
+    await shot(page, '12-cards-glow');
+    // A card that is not the partner: the ring goes with that press, while the two still show.
+    const notIt = at.findIndex((_, i) => i !== 0 && i !== lit);
+    await tap(page, at[notIt]!);
+    await expect(game).toHaveAttribute('data-open', `0,${notIt}`);
+    expect(await rings(page)).toEqual([]);
+    await expect(game).toHaveAttribute('data-glow-up', '0');
+    // A third card during the look is a new first card: its partner glows, one ring and no more.
+    const next = at.findIndex((_, i) => i !== 0 && i !== lit && i !== notIt);
+    await tap(page, at[next]!);
+    await expect(game).toHaveAttribute('data-open', String(next));
+    await expect(game).toHaveAttribute('data-glows', '2');
+    b = await board(page);
+    up = await rings(page);
+    expect(up).toHaveLength(1);
+    expect(up[0]).toMatchObject({ x: at[cardAtTarget(b, at)]!.x, y: at[cardAtTarget(b, at)]!.y });
     await tap(page, at[cardAtTarget(b, at)]!);
     await expect(game).toHaveAttribute('data-matched', '2');
+    // The pair found: the ring is gone at once.
+    expect(await rings(page)).toEqual([]);
     // A match resets everything; the pair found with the answer shown is written "glow".
     await expect(game).toHaveAttribute('data-help', 'none');
     expect(await rounds(page, key)).toEqual(['glow']);
@@ -584,7 +722,10 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
 
     await finish(page);
     await expect(game).toHaveAttribute('data-all-done', 'memory', { timeout: waitFor(10_000) });
-    expect(await rounds(page, key)).toEqual(['glow', 'first', 'first', 'first', 'first', 'first']);
+    // The last pair cannot be missed: "hint", which moves her neither way.
+    expect(await rounds(page, key)).toEqual(['glow', 'first', 'first', 'first', 'first', 'hint']);
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(40_000) });
+    expect((await closedGames(page)).at(-1)).toMatchObject({ rounds: ['glow', 'first', 'first', 'first', 'first'], hintCount: 0 });
     expect(errors).toEqual([]);
   });
 
@@ -639,48 +780,18 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
     expect((await settled(page)).up).toEqual([]);
     expect(await rounds(page, key)).toEqual([]);
 
-    // She finishes. The pair after the look-help is "hint"; the rest she finds with no miss: "first".
+    // She finishes. The pair after the look-help is "hint"; the rest she finds with no miss: "first";
+    // the last cannot be missed: "hint".
     await finish(page);
     await expect(game).toHaveAttribute('data-all-done', 'memory', { timeout: waitFor(10_000) });
-    expect(await rounds(page, key)).toEqual(['hint', 'first', 'first', 'first', 'first', 'first']);
+    expect(await rounds(page, key)).toEqual(['hint', 'first', 'first', 'first', 'first', 'hint']);
     expect(errors).toEqual([]);
   });
 
   test('a fast tapper in sight word memory hears whole words: a word waits for the word before it, and none is cut', async ({ page }) => {
     const errors = await start(page);
     // A voice whose every line lasts 700 ms, and which writes down a line that was cut before its end.
-    await page.addInitScript(() => {
-      const w = window as unknown as { __said: Said[]; __lineMs: number };
-      type Said = { text: string; at: number; ended?: number; cut?: number };
-      w.__said = [];
-      w.__lineMs = 700;
-      let live: { said: Said; timer: number } | null = null;
-      const stop = (): void => {
-        if (!live) return;
-        clearTimeout(live.timer);
-        live.said.cut = performance.now();
-        live = null;
-      };
-      const synth = {
-        speak(u: SpeechSynthesisUtterance) {
-          stop();
-          const said: Said = { text: u.text, at: performance.now() };
-          w.__said.push(said);
-          const timer = window.setTimeout(() => {
-            said.ended = performance.now();
-            live = null;
-            u.onend?.(new Event('end') as SpeechSynthesisEvent);
-          }, w.__lineMs);
-          live = { said, timer };
-        },
-        cancel: stop,
-      };
-      Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
-    });
-    await page.reload();
-    await expectScene(page, 'hub');
-    type Said = { text: string; at: number; ended?: number; cut?: number };
-    const said = (): Promise<Said[]> => page.evaluate(() => (window as unknown as { __said: Said[] }).__said);
+    const said = await wholeLineVoice(page);
 
     // Level 1: 8 cards, and each card says its word as it turns.
     await openGame(page, 'sight-memory', 0);
@@ -735,8 +846,8 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
     expect(cuts, 'lines cut before their end').toEqual([]);
     // And a whole word is its full length.
     for (const s of lines) expect(s.ended! - s.at, s.text).toBeGreaterThanOrEqual(650);
-    // The words of this board were among them ("Said.", "The."): one word and a full stop.
-    expect(lines.filter((s) => /^[A-Z][a-z]*\.$/.test(s.text)).length).toBeGreaterThan(5);
+    // The words of this board were among them ("Said.", "The.", or for a number "Two. One, two!"): a word and a full stop.
+    expect(lines.filter((s) => /^[A-Z][a-z]*\./.test(s.text)).length).toBeGreaterThan(5);
     expect(errors).toEqual([]);
   });
 
@@ -771,10 +882,282 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
       await shot(page, `6-cards-look-help-${way === 'Calm Mode' ? 'calm' : 'reduced-motion'}`);
       await expect(game, way).toHaveAttribute('data-help', 'none', { timeout: waitFor(15_000) });
       expect((await settled(page)).up, way).toEqual([]);
+      // Eleven more misses with no pair: the glow. Here it is a steady ring: no pulse.
+      for (let k = 12; k <= 21; k++) expect((await miss()).help, `${way}, miss ${k}`).toBe('none');
+      expect((await miss()).help, way).toBe('glow');
+      await settled(page);
+      await tap(page, at[0]!);
+      await expect(game, way).toHaveAttribute('data-glow-up', '1');
+      await expect(game, way).toHaveAttribute('data-turning', '0', { timeout: waitFor(5_000) });
+      const lit = cardAtTarget(await board(page), at);
+      for (const wait of [0, 900]) {
+        await page.waitForTimeout(wait);
+        expect(await rings(page), way).toEqual([{ pulsing: false, scale: 1, alpha: 1, x: at[lit]!.x, y: at[lit]!.y }]);
+      }
+      await shot(page, `6-cards-glow-${way === 'Calm Mode' ? 'calm' : 'reduced-motion'}`);
+      await tap(page, at[lit]!);
+      await expect(game, way).toHaveAttribute('data-matched', '2');
+      expect(await rings(page), way).toEqual([]);
       await finish(page);
       await expect(game, way).toHaveAttribute('data-all-done', 'memory', { timeout: waitFor(10_000) });
       await expect(game, way).toHaveAttribute('data-activity', 'none', { timeout: waitFor(40_000) });
     }
+    expect(errors).toEqual([]);
+  });
+
+  test('sight word memory, every pair found fast: each pair\'s word is said to its end, in the order she found them, and the last word before the game ends', async ({ page }) => {
+    const errors = await start(page);
+    const said = await wholeLineVoice(page);
+    await openGame(page, 'sight-memory', 0);
+    const game = page.locator('#game');
+    const at = await spots(page);
+    expect(at).toHaveLength(8);
+    await expect(game).toHaveAttribute('data-heard', 'sight-memory', { timeout: waitFor(30_000) });
+    await expect(game).toHaveAttribute('data-listen', 'open');
+    const opening = (await said()).length;
+    // From here a line lasts 4 s: far longer than it takes her to find all four pairs.
+    await page.evaluate(() => {
+      (window as unknown as { __lineMs: number }).__lineMs = 4000;
+    });
+    for (let pair = 1; pair <= 4; pair++) {
+      let b = await board(page);
+      const first = at.findIndex((_, i) => !b.up.includes(i));
+      await tap(page, at[first]!);
+      await expect(game).toHaveAttribute('data-open', String(first), { timeout: waitFor(5_000) });
+      b = await board(page);
+      await tap(page, at[cardAtTarget(b, at)]!);
+      await expect(game).toHaveAttribute('data-matched', String(2 * pair), { timeout: waitFor(5_000) });
+    }
+    const found = await page.evaluate(() => performance.now());
+    const DONE = /^You found every pair/;
+    await expect.poll(async () => (await said()).some((s) => DONE.test(s.text)), { timeout: waitFor(90_000) }).toBe(true);
+    await expect(game).toHaveAttribute('data-all-done', 'sight-memory', { timeout: waitFor(15_000) });
+    const all = (await said()).slice(opening);
+    // The game's closing lines: "Good job! All done!" and then "You found every pair!".
+    const end = all.findIndex((s) => /^Good job/.test(s.text) || DONE.test(s.text));
+    // Before them, her first card's word, which was being said, and then the word of each pair she
+    // found: the four pairs' words are four different words, none was dropped for a later one, and
+    // nothing else got in (no "A match!": every pair's word had to wait). A word is "Look.", or with
+    // its picture "Two. One, two!".
+    const words = all.slice(0, end);
+    expect(words.map((w) => w.text), all.map((l) => l.text).join(' | ')).toHaveLength(5);
+    expect(words[1]!.text).toBe(words[0]!.text);
+    expect(new Set(words.slice(1).map((w) => w.text)).size).toBe(4);
+    for (const l of words) {
+      expect(l.cut, `"${l.text}" was cut`).toBeUndefined();
+      expect(l.ended! - l.at, l.text).toBeGreaterThanOrEqual(3900);
+    }
+    // The last word had to wait its turn far longer than the 3.5 s the game used to give it from the
+    // moment the pair was found, and it was said out before the game's closing lines.
+    const last = words.at(-1)!;
+    expect(last.at - found).toBeGreaterThan(3500);
+    expect(all[end]!.at).toBeGreaterThanOrEqual(last.ended!);
+    measured(`sight word memory: the last pair's word began ${Math.round(last.at - found)} ms after the last pair was found and was said out (${Math.round(last.ended! - last.at)} ms); the game's closing line began ${Math.round(all[end]!.at - last.ended!)} ms after it ended`);
+    expect((await board(page)).wordsWaited).toBeGreaterThanOrEqual(4);
+    expect(errors).toEqual([]);
+  });
+
+  test('the look and the look-help last what the rules say, on the page\'s own clock', async ({ page }) => {
+    const errors = await start(page);
+    await openGame(page, 'memory', 0);
+    const at = await spots(page);
+    await hearOpening(page, 'memory', at[0]!);
+    const game = page.locator('#game');
+    const miss = misser(page, at);
+    // Three misses left alone: the two flip back by themselves.
+    const looks: number[] = [];
+    for (let k = 1; k <= 3; k++) {
+      await miss();
+      await expect(game).toHaveAttribute('data-open', '', { timeout: waitFor(10_000) });
+      looks.push(Math.round((await lasted(page, 'open', (v) => v.includes(',')))!));
+    }
+    measured(`memory match: three looks lasted ${looks.join(', ')} ms (LOOK_MS ${LOOK_MS})`);
+    for (const ms of looks) {
+      expect(ms).toBeGreaterThanOrEqual(LOOK_MS - 60);
+      expect(ms).toBeLessThanOrEqual(LOOK_MS + waitFor(700));
+    }
+    // The look-help at the 11th miss.
+    for (let k = 4; k <= 10; k++) await miss();
+    expect(await miss()).toMatchObject({ looks: 1 });
+    await expect(game).toHaveAttribute('data-help', 'none', { timeout: waitFor(20_000) });
+    const help = Math.round((await lasted(page, 'help', (v) => v === 'look'))!);
+    measured(`memory match: the look-help lasted ${help} ms (HELP_LOOK_MS ${HELP_LOOK_MS}; its line is the test's device voice, which ends within 300 ms)`);
+    expect(help).toBeGreaterThanOrEqual(HELP_LOOK_MS - 60);
+    expect(help).toBeLessThanOrEqual(HELP_LOOK_MS + waitFor(900));
+    // Taps were held exactly as long: they open when the cards have turned back.
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: 2_000 });
+    expect((await settled(page)).up).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('with the sound off a whole game of pairs is played with nothing said, and the look-help lasts 2.5 s', async ({ page }) => {
+    const errors = await start(page);
+    const game = page.locator('#game');
+    const clips = async (): Promise<number> => (await timeline(page)).filter((e) => e.type === 'clip').length;
+    const boards: [kind: string, level: number, cards: number][] = [
+      ['memory', 0, 6],
+      ['sight-memory', 0, 8],
+      ['sound-match', 2, 6],
+    ];
+    for (const [kind, level, cards] of boards) {
+      const before = { spoken: (await spoken(page)).length, clips: await clips() };
+      await openGame(page, kind, level, false);
+      const at = await spots(page);
+      expect(at, kind).toHaveLength(cards);
+      await expect(game, kind).toHaveAttribute('data-listen', 'open', { timeout: waitFor(20_000) });
+      if (kind !== 'sight-memory') {
+        // Six cards: the look-help at the 11th miss. No line can be said, so it is 2.5 s, as before.
+        const miss = misser(page, at);
+        for (let k = 1; k <= 10; k++) await miss();
+        expect(await miss(), kind).toMatchObject({ looks: 1 });
+        await expect(game, kind).toHaveAttribute('data-help', 'none', { timeout: waitFor(20_000) });
+        const help = Math.round((await lasted(page, 'help', (v) => v === 'look'))!);
+        measured(`${kind}, sound off: the look-help lasted ${help} ms`);
+        expect(help, kind).toBeGreaterThanOrEqual(HELP_LOOK_MS - 60);
+        expect(help, kind).toBeLessThanOrEqual(HELP_LOOK_MS + waitFor(900));
+        await settled(page, kind !== 'sound-match');
+      }
+      await finish(page);
+      await expect(game, kind).toHaveAttribute('data-all-done', kind, { timeout: waitFor(20_000) });
+      await expect(game, kind).toHaveAttribute('data-activity', 'none', { timeout: waitFor(40_000) });
+      expect({ spoken: (await spoken(page)).length, clips: await clips() }, `${kind}: nothing was said`).toEqual(before);
+      expect((await board(page)).lost, kind).toBe(0);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('leaving in the middle of a look, of the look-help, or with the glow up: the game opened again has nothing left over', async ({ page }) => {
+    const errors = await start(page);
+    const game = page.locator('#game');
+    /** A new board with nothing on it, and nothing comes onto it while what was left behind would have ended. */
+    const fresh = async (what: string, waitMs: number): Promise<void> => {
+      const clean = { open: [], up: [], drawn: [], turning: 0, matched: 0, misses: 0, looks: 0, glows: 0, presses: 0, lost: 0, help: 'none' };
+      await expect.poll(async () => (await board(page)).drawn, { message: what, timeout: waitFor(5_000) }).toEqual([]);
+      expect(await board(page), what).toMatchObject(clean);
+      expect(await rings(page), what).toEqual([]);
+      await page.waitForTimeout(waitMs);
+      expect(await board(page), `${what}, ${waitMs} ms later`).toMatchObject(clean);
+      expect(await rings(page), `${what}, ${waitMs} ms later`).toEqual([]);
+    };
+
+    // In the middle of a look: two cards that do not match are showing.
+    await openGame(page, 'memory', 0);
+    const at = await spots(page);
+    await hearOpening(page, 'memory', at[0]!);
+    expect((await misser(page, at)()).open).toHaveLength(2);
+    await leave(page);
+    await openGame(page, 'memory', 0);
+    await fresh('opened again after leaving in a look', LOOK_MS + 800);
+    await openingOver(page);
+
+    // In the middle of the look-help: every card is showing, and taps wait.
+    let miss = misser(page, at);
+    for (let k = 1; k <= 10; k++) await miss();
+    expect(await miss()).toMatchObject({ looks: 1 });
+    await expect(game).toHaveAttribute('data-help', 'look');
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    await leave(page);
+    await openGame(page, 'memory', 0);
+    await fresh('opened again after leaving in the look-help', HELP_LOOK_MS + 1500);
+    await openingOver(page);
+
+    // With the glow up: the ring is round a card of the board she left.
+    miss = misser(page, at);
+    for (let k = 1; k <= 10; k++) await miss();
+    expect(await miss()).toMatchObject({ looks: 1 });
+    await expect(game).toHaveAttribute('data-help', 'none', { timeout: waitFor(20_000) });
+    await settled(page);
+    for (let k = 12; k <= 21; k++) await miss();
+    expect((await miss()).help).toBe('glow');
+    await settled(page);
+    await tap(page, at[0]!);
+    await expect(game).toHaveAttribute('data-glow-up', '1');
+    expect(await rings(page)).toHaveLength(1);
+    await leave(page);
+    await openGame(page, 'memory', 0);
+    await fresh('opened again after leaving with the glow up', 1500);
+    await openingOver(page);
+
+    // And the new game plays: a card turns, and the board can be finished.
+    await tap(page, at[0]!);
+    await expect(game).toHaveAttribute('data-open', '0');
+    await finish(page);
+    await expect(game).toHaveAttribute('data-all-done', 'memory', { timeout: waitFor(10_000) });
+    expect((await board(page)).lost).toBe(0);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('sound memory with the recorded voice', () => {
+  // The recorded clips, played for real: what a line's end is must be measured, not guessed.
+  test.use({ pinVoice: null });
+  test.setTimeout(waitFor(420_000));
+
+  test('a look lasts as long as its card\'s sound, and the look-help until its line has been said: her next card does not talk over it', async ({ page }) => {
+    const errors = await start(page);
+    await openGame(page, 'sound-match', 2);
+    const game = page.locator('#game');
+    const at = await spots(page);
+    expect(at).toHaveLength(6);
+    // The first hearing: the recorded opening is heard to its end.
+    await expect(game).toHaveAttribute('data-first-hearing', 'yes');
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(60_000) });
+    await holdSpeech(page, false);
+
+    // Three misses left alone: the two stay open at least as long as the second card's sound.
+    const miss = misser(page, at);
+    const looks: string[] = [];
+    for (let k = 1; k <= 3; k++) {
+      await miss();
+      const soundMs = Number(await game.getAttribute('data-sound-ms'));
+      expect(soundMs).toBeGreaterThan(0);
+      await expect(game).toHaveAttribute('data-open', '', { timeout: waitFor(15_000) });
+      const ms = Math.round((await lasted(page, 'open', (v) => v.includes(',')))!);
+      looks.push(`${ms} (sound ${soundMs})`);
+      expect(ms, `look ${k}`).toBeGreaterThanOrEqual(Math.max(LOOK_MS, soundMs) - 60);
+    }
+    measured(`sound memory: three looks lasted ${looks.join(', ')} ms`);
+
+    // The 11th miss: the look-help. Its line is said when the card's sound is over.
+    for (let k = 4; k <= 10; k++) await miss();
+    const from = (await timeline(page)).length;
+    expect(await miss()).toMatchObject({ looks: 1 });
+    await expect(game).toHaveAttribute('data-help', 'look');
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    // A tap while it shows waits: it gets the listening cue and turns nothing.
+    const before = await board(page);
+    expect(before.up).toHaveLength(6);
+    await tap(page, at[2]!);
+    await expect(game).toHaveAttribute('data-held-taps', String(before.heldTaps + 1));
+    expect((await board(page)).presses).toBe(before.presses);
+    await expect(game).toHaveAttribute('data-help', 'none', { timeout: waitFor(40_000) });
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: 2_000 });
+
+    const events: TimelineEvent[] = (await timeline(page)).slice(from);
+    const began = events.find((e) => e.type === 'mark' && e.key === 'help' && e.value === 'look')!;
+    const over = events.find((e) => e.type === 'mark' && e.key === 'help' && e.value === 'none' && e.t > began.t)!;
+    const playing = events.find((e) => e.type === 'clip-playing' && e.t >= began.t);
+    expect(playing, 'the look-help\'s line was said with a recorded clip').toBeDefined();
+    const ended = events.find((e) => e.type === 'clip-end' && e.what === playing!.what && e.t >= playing!.t);
+    expect(ended, 'the clip was heard to its end').toBeDefined();
+    const clipMs = Math.round(ended!.t - playing!.t);
+    const helpMs = Math.round(over.t - began.t);
+    measured(`sound memory: "Those sound different. Remember where they are!" began ${Math.round(playing!.t - began.t)} ms into the look-help and its clip lasted ${clipMs} ms; the look-help lasted ${helpMs} ms and ended ${Math.round(over.t - ended!.t)} ms after the line`);
+    // A real line, not a clip that failed.
+    expect(clipMs).toBeGreaterThan(1500);
+    // The cards stayed up, and taps waited, until the line had ended; and 2.5 s at least.
+    expect(over.t).toBeGreaterThanOrEqual(ended!.t - 30);
+    expect(helpMs).toBeGreaterThanOrEqual(HELP_LOOK_MS - 60);
+    // It ended with the line, not at some longest time: soon after whichever came later.
+    expect(over.t).toBeLessThanOrEqual(Math.max(ended!.t, began.t + HELP_LOOK_MS) + waitFor(900));
+    // Before, the look-help was 2.5 s whatever the line: this line is longer than what was left of it.
+    expect(playing!.t - began.t + clipMs).toBeGreaterThan(HELP_LOOK_MS);
+
+    // Every card is face down again, and the board can be finished.
+    expect((await settled(page, false)).up).toEqual([]);
+    await finish(page);
+    await expect(game).toHaveAttribute('data-all-done', 'sound-match', { timeout: waitFor(20_000) });
+    expect((await board(page)).lost).toBe(0);
     expect(errors).toEqual([]);
   });
 });

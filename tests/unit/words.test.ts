@@ -203,7 +203,7 @@ describe('SP-13 sight word memory', () => {
       expect(g.press(b)).toMatchObject({ kind: 'miss', help: null, out: IGNORED });
       expect(g.missShowing).toBe(true);
       // While the miss shows, a tap on one of the two does nothing.
-      expect(g.turn(a)).toBe(IGNORED);
+      expect(g.press(a).out).toBe(IGNORED);
       expect(g.open).toEqual([a, b]);
       g.hideMiss();
       expect(g.open).toEqual([]);
@@ -213,27 +213,27 @@ describe('SP-13 sight word memory', () => {
     expect(g.hints.wrong()).toBe('say');
     // The 21st: the look-help, every card she has turned.
     const [a, b] = missPair(21);
-    g.turn(a);
+    g.press(a);
     expect(g.press(b)).toMatchObject({ kind: 'miss', help: 'look' });
     for (let i = 0; i < g.cards.length; i++) expect(g.faceUp(i)).toBe(true);
     g.hideMiss();
     const first = g.cards.findIndex((_, i) => !g.matched.has(i));
     expect(g.press(first)).toMatchObject({ kind: 'first', help: null });
-    expect(g.turn(g.partner(first))).toMatchObject({ verdict: 'right', done: false });
+    expect(g.press(g.partner(first)).out).toMatchObject({ verdict: 'right', done: false });
     expect(g.board.misses).toBe(0);
   });
 
   it('finding every pair gives the star; turning a card twice does nothing', () => {
     for (const seed of SEEDS) {
       const g = new SightMemory('easy', seededRng(seed), 1);
-      expect(g.turn(0)).toBe(IGNORED);
-      expect(g.turn(0)).toBe(IGNORED);
+      expect(g.press(0).out).toBe(IGNORED);
+      expect(g.press(0).out).toBe(IGNORED);
       expect(g.open).toEqual([0]);
-      let out = g.turn(g.partner(0));
+      let out = g.press(g.partner(0)).out;
       for (let i = 0; i < g.cards.length; i++) {
         if (g.matched.has(i)) continue;
-        g.turn(i);
-        out = g.turn(g.partner(i));
+        g.press(i);
+        out = g.press(g.partner(i)).out;
       }
       expect(out.done).toBe(true);
       expect(g.done).toBe(true);

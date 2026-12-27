@@ -28,7 +28,7 @@ function faceDown(g: { cards: readonly unknown[]; open: number[]; matched: Set<n
 export const memory: Driver = {
   open(level, mode, rng) {
     const g = new MemoryMatch(mode, rng, lv(level));
-    return seat(() => g.done, () => pairPicks(faceDown(g), (i) => g.partner(i), (i) => pairPress(g.press(i))));
+    return seat(() => g.done, () => pairPicks(faceDown(g), (i) => g.partner(i), (i) => g.board.seen.has(i), (i) => pairPress(g.press(i))));
   },
 };
 
@@ -38,7 +38,7 @@ export const soundMatch: Driver = {
     const g = new SoundMatch(mode, rng, lv(level));
     if (!g.pairs) return seat(() => g.done, () => row(g.choices, g.answer, (id) => g.pick(id)));
     // Two cards that sound different are not judged (backlog t-118); a pair goes the shared way.
-    return seat(() => g.done, () => pairPicks(faceDown(g), (i) => g.partner(i), (i) => pairPress(g.press(i))));
+    return seat(() => g.done, () => pairPicks(faceDown(g), (i) => g.partner(i), (i) => g.board.seen.has(i), (i) => pairPress(g.press(i))));
   },
 };
 

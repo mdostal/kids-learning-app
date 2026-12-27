@@ -134,6 +134,47 @@ describe('the sitting book: what a round writes', () => {
   });
 });
 
+describe('the sitting book: a round that could not be missed (a memory game\'s last pair)', () => {
+  it('is saved to her record as it was noted, and is not one of the rounds that measure her', () => {
+    const saved: RoundResult[] = [];
+    const book = new SittingBook((r) => {
+      saved.push(r);
+      return null;
+    });
+    book.note('first');
+    book.endRound();
+    book.note('hint');
+    book.unmissable();
+    book.endRound();
+    expect(saved).toEqual(['first', 'hint']);
+    expect(book.rounds).toEqual(['first', 'hint']);
+    expect(book.judged).toEqual(['first']);
+  });
+
+  it('marks only the round being played: the next round is judged again', () => {
+    const book = new SittingBook(() => null);
+    book.note('hint');
+    book.unmissable();
+    book.endRound();
+    book.note('glow');
+    book.endRound();
+    expect(book.rounds).toEqual(['hint', 'glow']);
+    expect(book.judged).toEqual(['glow']);
+  });
+
+  it('a sitting with no such round is judged on every round', () => {
+    const book = new SittingBook(() => null);
+    for (const r of ['first', 'hint', 'glow'] as const) {
+      book.note(r);
+      book.endRound();
+    }
+    expect(book.judged).toEqual(book.rounds);
+    // A copy: nobody changes the book through it.
+    book.judged.push('first');
+    expect(book.judged).toEqual(['first', 'hint', 'glow']);
+  });
+});
+
 describe('the sitting book: games that report a Feedback (the whole game is one round)', () => {
   it('right steps save nothing until "done"; one round for the game', () => {
     const { b, saved } = book();

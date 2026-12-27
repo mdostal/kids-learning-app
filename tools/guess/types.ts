@@ -129,31 +129,36 @@ export function row<T>(values: readonly T[], want: T | ((v: T) => boolean), tap:
 }
 
 /**
- * Picks for cards lying face down, two to a turn. One pick is one whole turn: a pair of cards. The
- * first card of a turn only flips over (nobody judges it), so a child cannot be asked which single
- * card is "right"; which pair is. `down`: the cards still face down, in the order on screen;
- * `turn`: the rule's own method, called for the first card and then the second, whose answer is
- * the turn's answer.
+ * Picks for cards lying face down, two to a turn. One pick is one whole turn: a first card and a
+ * second. The first card of a turn only flips over (nobody judges it), so a child cannot be asked
+ * which single card is "right"; which turn is. `down`: the cards still face down, in the order on
+ * screen; `turned`: she has turned this card before; `turn`: the rule's own method, called for the
+ * first card and then the second, whose answer is the turn's answer.
+ *
+ * Every two cards are two picks, one for each order, because the order says something
+ * (src/core/activities/pairs.ts): a card she had turned before and then one she never had is a
+ * guess, not something she knew. So the right picks, the ones the child who knows it takes, are the
+ * pairs in an order that is not a guess. The picks in screen order come first and the same turns the
+ * other way round after them, so the child who tries each in turn meets every two cards once before
+ * she meets any twice.
  */
-export function pairPicks(down: readonly number[], partner: (i: number) => number, turn: (i: number) => Mark[]): Pick[] {
+export function pairPicks(down: readonly number[], partner: (i: number) => number, turned: (i: number) => boolean, turn: (i: number) => Mark[]): Pick[] {
+  const pick = (first: number, second: number): Pick => ({
+    right: partner(first) === second && !(turned(first) && !turned(second)),
+    // Both cards' marks: a first card can bring one of its own (its partner glows).
+    tap: () => [...turn(first), ...turn(second)],
+  });
   const picks: Pick[] = [];
-  for (let a = 0; a < down.length; a++)
-    for (let b = a + 1; b < down.length; b++)
-      picks.push({
-        right: partner(down[a]) === down[b],
-        tap() {
-          // Both cards' marks: a first card can bring one of its own (its partner glows).
-          return [...turn(down[a]), ...turn(down[b])];
-        },
-      });
+  for (let a = 0; a < down.length; a++) for (let b = a + 1; b < down.length; b++) picks.push(pick(down[a]!, down[b]!));
+  for (let a = 0; a < down.length; a++) for (let b = a + 1; b < down.length; b++) picks.push(pick(down[b]!, down[a]!));
   return picks;
 }
 
 /**
  * A press in a game of finding pairs (src/core/activities/pairs.ts), as its view hands it to the panel
- * (PairLooks): the glow is lit, a pair found is noted as the rules wrote it ("first", or "hint" when
- * she forgot a card or the look-help came, or "glow") and goes the shared way, and a first card or a
- * miss is not judged at all.
+ * (PairLooks): the glow is lit, a pair found is noted as the rules wrote it ("first"; "hint" when
+ * she forgot a card, guessed, or the look-help came, and for the last pair; or "glow") and goes the
+ * shared way, and a first card or a miss is not judged at all.
  */
 export function pairPress(press: { out: Outcome; help: PairHelp; result: RoundResult | null }): Mark[] {
   const marks: Mark[] = [];

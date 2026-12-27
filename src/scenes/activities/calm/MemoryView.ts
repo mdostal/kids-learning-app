@@ -50,7 +50,7 @@ export class MemoryView implements ActivityView {
     markState('cards', String(this.game.cards.length));
     this.looks = new PairLooks(s, this.game.board, {
       draw: (help) => this.draw(help),
-      spot: (i) => ({ ...cardAt(i, cols, rows), r: Math.min(w, h) / 2 }),
+      spot: (i) => ({ ...cardAt(i, cols, rows), width: w, height: h }),
       cards: this.cards,
       // "Not a match. Remember where they are!": said once, with the look-help, not at every miss.
       lookLine: line('calm.memory.again'),

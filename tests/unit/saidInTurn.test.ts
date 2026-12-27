@@ -3,10 +3,12 @@ import { buildCatalog, LinePlayer, type Line } from '../../src/core/lines';
 import { SaidInTurn, type TurnVoice } from '../../src/core/saidInTurn';
 
 /*
- * Sight word memory, ruling M10 (backlog t-118): a card's word is never cut by the next card's
- * word. The word of a card that turns while another word is being said waits, and is said right
- * after it; at most one waits; "A match!" is dropped when its word has to wait; a word is not said
- * for a card that has flipped back by the time its turn comes.
+ * Sight word memory, rulings M10 and M12 (backlog t-118): a card's word is never cut by the next
+ * card's word. The word of a card that turns while another word is being said waits its turn. A
+ * found pair's word is always said: nothing takes its place, and two pairs' words waiting are both
+ * said. Only a plain card's word can be dropped: at most one of those waits. "A match!" is dropped
+ * when its word has to wait; a word is not said for a card that has flipped back by the time its
+ * turn comes.
  */
 
 /** A voice that says one line at a time, as the panel's chain does: a new chain cuts the one before it. */
@@ -69,21 +71,21 @@ describe('words said in turn (sight word memory)', () => {
     s.word('said');
     s.word('the');
     expect(v.said).toEqual(['said']);
-    expect(s.waiting).toBe('the');
+    expect(s.waiting).toEqual(['the']);
     v.end();
     expect(v.said).toEqual(['said', 'the']);
-    expect(s.waiting).toBeNull();
+    expect(s.waiting).toEqual([]);
     expect(v.cut).toEqual([]);
   });
 
-  it('at most one waits: a newer word takes the waiting one\'s place', () => {
+  it('at most one plain card\'s word waits: a newer one takes the waiting one\'s place', () => {
     const v = voice();
     const s = new SaidInTurn(v);
     s.word('said');
     s.word('the');
     s.word('was');
     s.word('you');
-    expect(s.waiting).toBe('you');
+    expect(s.waiting).toEqual(['you']);
     v.end();
     v.end();
     v.end();
@@ -124,11 +126,100 @@ describe('words said in turn (sight word memory)', () => {
     const s = new SaidInTurn(v);
     s.word('said');
     s.pair('match', 'said');
-    expect(s.waiting).toBe('said');
+    expect(s.waiting).toEqual(['said']);
     v.end();
     v.end();
     expect(v.said).toEqual(['said', 'said']);
     expect(v.cut).toEqual([]);
+  });
+
+  it('a found pair\'s word is always said: a later card\'s word waits behind it and does not take its place (M12)', () => {
+    const v = voice();
+    const s = new SaidInTurn(v);
+    s.word('said');
+    s.pair('match', 'the');
+    s.word('was');
+    expect(s.waiting).toEqual(['the', 'was']);
+    v.end();
+    expect(v.said).toEqual(['said', 'the']);
+    v.end();
+    expect(v.said).toEqual(['said', 'the', 'was']);
+    v.end();
+    expect(v.cut).toEqual([]);
+    expect(s.busy).toBe(false);
+  });
+
+  it('two pairs\' words waiting are both said in turn, and three pairs found fast are all said', () => {
+    const v = voice();
+    const s = new SaidInTurn(v);
+    s.pair('match', 'said');
+    s.pair('match', 'the');
+    s.pair('match', 'was');
+    expect(s.waiting).toEqual(['the', 'was']);
+    for (let k = 0; k < 4; k++) v.end();
+    // "A match!" for the first, which had nothing to wait for; the words of all three.
+    expect(v.said).toEqual(['match', 'said', 'the', 'was']);
+    expect(v.cut).toEqual([]);
+    expect(s.busy).toBe(false);
+  });
+
+  it('only a plain card\'s word can be dropped: a newer card\'s word takes its place, behind the pairs', () => {
+    const v = voice();
+    const s = new SaidInTurn(v);
+    s.word('said');
+    s.word('the');
+    s.pair('match', 'was');
+    expect(s.waiting).toEqual(['the', 'was']);
+    s.word('you');
+    expect(s.waiting).toEqual(['was', 'you']);
+    s.pair('match', 'make');
+    s.word('where');
+    expect(s.waiting).toEqual(['was', 'make', 'where']);
+    for (let k = 0; k < 4; k++) v.end();
+    expect(v.said).toEqual(['said', 'was', 'make', 'where']);
+    expect(v.cut).toEqual([]);
+  });
+
+  it('her first card\'s word, still waiting when its pair is found, gives way to the pair\'s word: it is said once', () => {
+    const v = voice();
+    const s = new SaidInTurn(v);
+    s.word('said');
+    s.word('the');
+    s.pair('match', 'the');
+    expect(s.waiting).toEqual(['the']);
+    v.end();
+    v.end();
+    expect(v.said).toEqual(['said', 'the']);
+    expect(s.busy).toBe(false);
+  });
+
+  it('a pair with no lead says its word alone (the last pair, before the game\'s last line)', () => {
+    const v = voice();
+    const s = new SaidInTurn(v);
+    s.pair(null, 'said');
+    expect(v.said).toEqual(['said']);
+  });
+
+  it('`began` runs when the word begins, not when it is asked for: the last pair\'s word waits its turn first (M15)', () => {
+    const v = voice();
+    const s = new SaidInTurn(v);
+    const log: string[] = [];
+    s.pair('match', 'said');
+    s.pair('match', 'the');
+    s.pair(null, 'was', { began: () => log.push('began'), then: () => log.push('then') });
+    expect(log).toEqual([]);
+    v.end();
+    v.end();
+    expect(v.said).toEqual(['match', 'said', 'the']);
+    expect(log).toEqual([]);
+    v.end();
+    expect(v.said).toEqual(['match', 'said', 'the', 'was']);
+    expect(log).toEqual(['began']);
+    v.end();
+    expect(log).toEqual(['began', 'then']);
+    // With nothing to wait for it begins at once.
+    s.pair(null, 'you', { began: () => log.push('began 2') });
+    expect(log).toEqual(['began', 'then', 'began 2']);
   });
 
   it('a card turned while "A match!" or the pair\'s word is being said waits for both', () => {
@@ -153,7 +244,7 @@ describe('words said in turn (sight word memory)', () => {
     up = false;
     v.end();
     expect(v.said).toEqual(['said']);
-    expect(s.waiting).toBeNull();
+    expect(s.waiting).toEqual([]);
     expect(s.busy).toBe(false);
   });
 
@@ -183,7 +274,7 @@ describe('words said in turn (sight word memory)', () => {
     v.other('guide');
     expect(s.busy).toBe(false);
     s.word('was');
-    expect(s.waiting).toBeNull();
+    expect(s.waiting).toEqual([]);
     expect(v.said).toEqual(['said', 'guide', 'was']);
     v.end();
     expect(v.said).toEqual(['said', 'guide', 'was']);
@@ -195,8 +286,9 @@ describe('words said in turn (sight word memory)', () => {
     const s = new SaidInTurn(quiet);
     s.word('said');
     s.word('the');
-    expect(s.waiting).toBeNull();
-    expect(thens.length).toBe(2);
+    s.pair('match', 'was');
+    expect(s.waiting).toEqual([]);
+    expect(thens.length).toBe(3);
   });
 });
 
@@ -262,7 +354,7 @@ describe('words said in turn, over the game\'s own line player', () => {
     // was fixed (a listener added while a line's end was announced heard that end too).
     expect(p.said.busy).toBe(true);
     p.said.word(WHERE);
-    expect(p.said.waiting).toBe(WHERE);
+    expect(p.said.waiting).toEqual([WHERE]);
     expect(p.cut).toEqual([]);
     p.end();
     expect(p.spoken).toEqual([MAKE, MAKE, WHERE]);
@@ -279,7 +371,18 @@ describe('words said in turn, over the game\'s own line player', () => {
       else p.said.word(w);
       if (k % 3 === 2) p.end();
     });
-    for (let k = 0; k < 6; k++) p.end();
+    for (let k = 0; k < 12; k++) p.end();
+    expect(p.cut).toEqual([]);
+    expect(p.said.busy).toBe(false);
+  });
+
+  it('three pairs found fast over the line player: all three words are said, each to its end', () => {
+    const p = panel();
+    p.said.pair('words.match', MAKE);
+    p.said.pair('words.match', WHERE);
+    p.said.pair('words.match', MAKE);
+    for (let k = 0; k < 4; k++) p.end();
+    expect(p.spoken).toEqual(['words.match', MAKE, WHERE, MAKE]);
     expect(p.cut).toEqual([]);
     expect(p.said.busy).toBe(false);
   });

@@ -7,6 +7,13 @@ import { BreathingBuddy } from '../../src/core/activities/calm/breathing';
 import { CALM_LEVELS } from '../../src/core/activities/calm/levels';
 import { TEMPO, beatTimes } from '../../src/core/tune';
 
+/** A pair to turn next in a pair game: the partner of the open card, or a whole pair still face down. */
+function nextPair(g: { cards: readonly unknown[]; open: number[]; matched: Set<number>; partner(i: number): number }): number[] {
+  if (g.open.length === 1) return [g.partner(g.open[0]!)];
+  const i = g.cards.findIndex((_, j) => !g.matched.has(j));
+  return i < 0 ? [] : [i, g.partner(i)];
+}
+
 describe('CA-05 rainbow xylophone', () => {
   it('free play: each new bar is a point, all eight earn the star, nothing is wrong', () => {
     const x = new Xylophone('easy', seededRng(1), 1);
@@ -73,7 +80,7 @@ describe('CA-06 sound match', () => {
     expect(m.cards).toHaveLength(6);
     for (const c of m.cards) expect(m.cards.filter((d) => d === c)).toHaveLength(2);
     const miss = m.cards.findIndex((c) => c !== m.cards[0]);
-    m.turn(0);
+    m.press(0);
     // Two that sound different are a miss, not a wrong answer (t-118): nothing is judged.
     expect(m.press(miss)).toMatchObject({ kind: 'miss', help: null, out: { verdict: 'ignored' } });
     expect(m.hints.tries).toBe(0);
@@ -81,12 +88,12 @@ describe('CA-06 sound match', () => {
     expect(m.press(0).kind).toBe('none');
     const third = m.cards.findIndex((_, i) => i !== 0 && i !== miss);
     expect(m.press(third)).toMatchObject({ kind: 'first', closed: [0, miss] });
-    expect(m.turn(m.partner(third)).verdict).toBe('right');
+    expect(m.press(m.partner(third)).out.verdict).toBe('right');
     m.hideMiss();
     while (!m.done) {
-      const [a, b] = m.hint;
-      m.turn(a);
-      m.turn(b);
+      const [a, b] = nextPair(m);
+      m.press(a);
+      m.press(b);
     }
     expect(m.points).toBe(3);
   });

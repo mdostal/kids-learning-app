@@ -23,9 +23,11 @@
  *   due whether or not every card has been turned.
  * - The help has two steps, a teaching hint and then the answer. First **the look-help**: every
  *   face-down card shows together for HELP_LOOK_MS (all of them have been turned, except when it
- *   came for a stuck child), then all flip back; taps wait while it shows, and the count starts
- *   again. If help is due again with no match in between, **the glow**: the partner of each first
- *   card she turns glows, until she finds a pair. A match resets everything.
+ *   came for a stuck child), and until the line said with it has ended when that is later; then
+ *   all flip back. Taps wait while it shows, and the count starts again. If help is due again with
+ *   no match in between, **the glow**: the partner of each first card she turns glows, until she
+ *   finds a pair. The glow belongs to the turn: one ring, up until her next press that does
+ *   something. A match resets everything.
  * - Moving up takes memory, not luck (ruling M9). A **forgot-miss** is a miss where she could have
  *   known better: the first card's partner had already been turned before this turn, or the second
  *   card had already been turned before this turn. A miss where neither is true is a **clean miss**

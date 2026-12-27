@@ -13,6 +13,13 @@ import { Pictures, memoryBackend, validPicture } from '../../src/core/pictures';
 import * as L from '../../src/scenes/activities/calm/layout';
 import { ACTIVITY_AREA, ACTIVITY_BAR } from '../../src/core/layout';
 
+/** A pair to turn next in a pair game: the partner of the open card, or a whole pair still face down. */
+function nextPair(g: { cards: readonly unknown[]; open: number[]; matched: Set<number>; partner(i: number): number }): number[] {
+  if (g.open.length === 1) return [g.partner(g.open[0]!)];
+  const i = g.cards.findIndex((_, j) => !g.matched.has(j));
+  return i < 0 ? [] : [i, g.partner(i)];
+}
+
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levels = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -342,16 +349,16 @@ describe('CA-09 memory match', () => {
     const g = new MemoryMatch('easy', seededRng(4));
     const a = 0;
     const miss = g.cards.findIndex((f) => f !== g.cards[a]);
-    expect(g.turn(a).verdict).toBe('ignored');
+    expect(g.press(a).out.verdict).toBe('ignored');
     expect(g.faceUp(a)).toBe(true);
-    expect(g.turn(a).verdict).toBe('ignored');
+    expect(g.press(a).out.verdict).toBe('ignored');
     // Before t-118 a miss was a wrong try: a hint line twice, and from the third the partner glowed.
     for (let m = 1; m <= 5; m++) {
       if (m > 1) expect(g.press(a)).toMatchObject({ kind: 'first', help: null });
       expect(g.press(miss)).toMatchObject({ kind: 'miss', help: null, out: { verdict: 'ignored', hint: 'none' } });
       expect(g.missShowing).toBe(true);
       // One of the two showing does nothing.
-      expect(g.turn(a).verdict).toBe('ignored');
+      expect(g.press(a).out.verdict).toBe('ignored');
       expect(g.open).toEqual([a, miss]);
       g.hideMiss();
       expect(g.faceUp(a)).toBe(false);
@@ -360,19 +367,19 @@ describe('CA-09 memory match', () => {
     expect(g.hints.tries).toBe(0);
     expect(g.points).toBe(0);
     // A third card while two show: they flip back at once and it is the first card of a new turn.
-    g.turn(a);
-    g.turn(miss);
+    g.press(a);
+    g.press(miss);
     const third = g.cards.findIndex((_, i) => i !== a && i !== miss);
     expect(g.press(third)).toMatchObject({ kind: 'first', closed: [a, miss] });
     expect(g.open).toEqual([third]);
-    expect(g.hint).toEqual([g.partner(third)]);
-    expect(g.turn(g.partner(third))).toMatchObject({ verdict: 'right', done: false });
+    expect(nextPair(g)).toEqual([g.partner(third)]);
+    expect(g.press(g.partner(third)).out).toMatchObject({ verdict: 'right', done: false });
     expect(g.board.misses).toBe(0);
     let out: Outcome | undefined;
     while (!g.done) {
-      const [i, j] = g.hint;
-      g.turn(i);
-      out = g.turn(j);
+      const [i, j] = nextPair(g);
+      g.press(i);
+      out = g.press(j).out;
     }
     expect(out!.done).toBe(true);
     expect(g.points).toBe(3);

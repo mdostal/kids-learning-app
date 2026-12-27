@@ -171,7 +171,7 @@ export const sightMemory: Driver = {
       // (docs/decisions.md: a sight-word memory miss is not a wrong answer), so nothing she turns is judged wrong.
       g.hideMiss();
       const down = g.cards.map((_, c) => c).filter((c) => !g.matched.has(c));
-      return pairPicks(down, (c) => g.partner(c), (c) => pairPress(g.press(c)));
+      return pairPicks(down, (c) => g.partner(c), (c) => g.board.seen.has(c), (c) => pairPress(g.press(c)));
     });
   },
 };

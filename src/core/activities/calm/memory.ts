@@ -8,9 +8,9 @@
  * - Second card, same picture: a pair, a point; the last pair earns the star.
  * - Second card, another picture: a miss. A miss is looking, not a wrong answer
  *   (../pairs.ts, backlog t-118): nothing is judged, the two show for a moment
- *   and flip back (the view calls hideMiss), and a press on a third card flips
- *   them back at once. Help comes late and by the size of the board: 11 misses
- *   on 6 cards, 21 on 12, 28 on 16.
+ *   and flip back (the view's PairLooks times the look and ends it on the
+ *   board), and a press on a third card flips them back at once. Help comes
+ *   late and by the size of the board: 11 misses on 6 cards, 21 on 12, 28 on 16.
  */
 
 import type { Mode } from '../../progress';
@@ -69,25 +69,17 @@ export class MemoryMatch extends Activity {
     return this.cards.findIndex((f, j) => j !== i && f === this.cards[i]);
   }
 
-  /** A pair to turn next: the partner of the open card, or a whole pair still face down. */
-  get hint(): number[] {
-    if (this.open.length === 1) return [this.partner(this.open[0])];
-    const i = this.cards.findIndex((_, j) => !this.matched.has(j));
-    return i < 0 ? [] : [i, this.partner(i)];
-  }
-
   /** A finger went down on card i: what it did on the board, and the answer when it found a pair. */
   press(i: number): Press & { out: Outcome } {
     const press = this.done ? this.board.press(-1) : this.board.press(i);
     return { ...press, out: press.kind === 'match' ? this.right(true, this.board.done) : IGNORED };
   }
 
-  /** The same press, as the answer alone: only a pair is judged (a first card and a miss are not). */
-  turn(i: number): Outcome {
-    return this.press(i).out;
-  }
-
-  /** The look is over: flip the two cards that did not match back over (and whatever the look-help showed). */
+  /**
+   * The look is over: flip the two cards that did not match back over (and whatever the look-help
+   * showed). No view calls this (PairLooks ends the look on the board itself); the guess sweep's
+   * made-up children do, who play on the rules with no view (tools/guess/games/calm.ts), and the tests.
+   */
   hideMiss(): void {
     this.board.endLook();
   }
