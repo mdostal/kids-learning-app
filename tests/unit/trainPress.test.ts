@@ -568,6 +568,33 @@ describe('the game gives track its shape (AC3, ruling R2)', () => {
     expect(ring(t.board, 16)).toBe(true);
   });
 
+  it('rows tapped in the order 5, 1, 2, 3, then 4: the last row lies between two separate lines and makes them one track (ruling R24)', () => {
+    const t = openTable();
+    taps(t, [...row(4), ...row(0), ...row(1), ...row(2).reverse()]);
+    // Rows 1 and 2 are a ring of sixteen; row 3 and row 5 are two separate lines.
+    expect(bits(t.board)).toEqual([16, 8, 8]);
+    taps(t, row(3));
+    // The first piece of row 4 stands upright and joins the ends of rows 3 and 5 (two bends, R2). With
+    // two joins it is never changed, so the row's second piece cannot join it; the rest of the row
+    // lies as a line and hooks on to row 5 at its far end. Left as it is: the taps do not say whether
+    // she meant a row or the link between two rows, and this way all three rows are one track.
+    expect(picture(t)).toEqual([
+      '┌──────┐',
+      '└──────┘',
+      '┌───────',
+      '│──────┐',
+      '└──────┘',
+    ]);
+    expect(joined(t.board, sq(0, 3), 'e')).toBe(false);
+    expect(row(3).map((at) => joins(t.board, at))).toEqual([2, 1, 2, 2, 2, 2, 2, 2]);
+    // One track of twenty-four: row 3, down the upright piece, along row 5, up at its far end and back along row 4.
+    expect(together(t.board, [...row(2), ...row(3), ...row(4)])).toBe(true);
+    expect(bits(t.board)).toEqual([24, 16]);
+    // The other way of settling it was tried and dropped: a first piece that joins only one of the two
+    // ends keeps this row whole but leaves a ring tapped in scrambled order open (138 of 200 closed; the
+    // test "prints how a ring tapped in scrambled order..." below still asks for 200 of 200).
+  });
+
   it('a stray tap below the end of a row bends that end, the row then stops there, and Undo takes it back', () => {
     const t = openTable();
     taps(t, row(1, 0, 3));
@@ -687,6 +714,41 @@ describe('the game gives track its shape (AC3, ruling R2)', () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(100);
+  });
+});
+
+describe('two presses beside one loose end: the order they are made in shows (story tt-05, the finger check\'s rule 14)', () => {
+  // The table the check calls free-full (tools/table/train/starts.ts): a line of eight along row 2, whose
+  // loose end is square 15. Squares 7 (above it) and 23 (below it) both touch that end, and the first of the
+  // two to be laid takes it. So a screen that acts when the finger lands and one that acts on the lift
+  // leave different tables here, and the check can tell them apart.
+  const full = (): FreeTable =>
+    openTable([piece(2, 'cottage'), ...row(1).map((at) => piece(at, 'straight')), piece(19, 'bridge', 1), piece(24, 'chime'), piece(25, 'switch', 0, 0), piece(26, 'tunnel'), piece(29, 'curve', 1), piece(30, 'curve', 2), piece(37, 'curve', 0), piece(38, 'curve', 3)]);
+  const near = (t: FreeTable) => look(t, [7, 15, 23]);
+  /** A tap: the press, and the lift that closes its line. */
+  const tap = (t: FreeTable, at: number) => endPath(t, [at], press(t, 'track', at).step);
+
+  it('7 then 23, and 23 then 7, are two different tables', () => {
+    const [a, b] = [full(), full()];
+    tap(a, 7);
+    tap(a, 23);
+    tap(b, 23);
+    tap(b, 7);
+    expect(near(a)).toEqual(['straight1', 'curve3', 'straight0']);
+    expect(near(b)).toEqual(['straight0', 'curve2', 'straight1']);
+  });
+
+  it('a finger rests on 23, a second taps 7 and lifts, the first lifts: the same as 23 then 7', () => {
+    const [rested, one] = [full(), full()];
+    // The screen acts on landing: the resting finger's press is first, and its lift comes last.
+    const rest = press(rested, 'track', 23);
+    const second = press(rested, 'track', 7);
+    endPath(rested, [7], second.step);
+    endPath(rested, [23], rest.step);
+    tap(one, 23);
+    tap(one, 7);
+    expect(tablePieces(rested)).toEqual(tablePieces(one));
+    expect(near(rested)).toEqual(['straight0', 'curve2', 'straight1']);
   });
 });
 

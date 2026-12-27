@@ -54,6 +54,8 @@ interface Sat {
   findings: Finding[];
   /** What the play found after her presses (leaving, what was kept): left out when two sittings are compared part way. */
   extra: Finding[];
+  /** What was asked of her and she passed (Finding.passed). Kept apart: it is not a failure, and is never compared as one. */
+  passed: Finding[];
 }
 
 const sameFinding = (f: Finding): string => [f.rule, f.where ?? '', f.what ?? ''].join(' | ');
@@ -275,11 +277,13 @@ export function runDialogPart(adapter: TableAdapter, opts: PartOpts = {}): PartR
         looking = play.sure ? look(where, reduced) : () => {};
         saidBeforeLeaving = undefined;
         looking(t.things());
-        const { presses, extra } = play.run(t);
+        const ran = play.run(t);
+        const presses = ran.presses;
+        const extra = ran.extra.filter((f) => !f.passed);
         sittings++;
         const said = saidBeforeLeaving ?? t.speech();
         const read = play.leaving ? [] : judge(presses, said, adapter).filter((f) => !(play.measured && f.rule === 3));
-        return { presses, said, extra, findings: [...read, ...extra] };
+        return { presses, said, extra, findings: [...read, ...extra], passed: ran.extra.filter((f) => f.passed) };
       } finally {
         t.dispose();
       }
@@ -300,9 +304,10 @@ export function runDialogPart(adapter: TableAdapter, opts: PartOpts = {}): PartR
         tally.add(
           group,
           { part: 'dialog', rule: f.rule, who: play.who, where: f.where ?? where, what: f.what, seed: play.child, found: f.where && play.child !== undefined ? `began in ${where}; ${f.found}` : f.found, worst: f.worst, slack: f.slack },
-          { sure: play.sure || !BY_CHANCE.has(of), unasked: f.unasked },
+          { sure: play.sure || !BY_CHANCE.has(of), unasked: f.unasked, passed: f.passed },
         );
       for (const f of plain.findings) add(f);
+      for (const f of plain.passed) add(f);
 
       // Rule 25: the same child, the same presses. Where the two sittings part ways, only what came before is compared.
       const same = plain.presses.findIndex((p, i) => p.thing.id !== reduced.presses[i]?.thing.id);
@@ -326,6 +331,7 @@ export function runDialogPart(adapter: TableAdapter, opts: PartOpts = {}): PartR
         for (const p of shown.presses) opts.trace('  ' + pressText(p, words));
         for (const l of shown.said) opts.trace(`  said ${(l.startedAt / 1000).toFixed(1).padStart(6)} s  ${l.id}${l.spoken ? '' : ' (not heard)'}${l.cutBy ? `, cut after ${(((l.endedAt ?? l.startedAt) - l.startedAt) / 1000).toFixed(1)} s by ${l.cutBy}` : ''}`);
         for (const f of shown.findings) opts.trace(`  ${f.unasked ? 'not asked' : 'FAILS'} rule ${f.rule}${f.where ? ', ' + f.where : ''}${f.what ? ', ' + f.what : ''}: ${f.found}`);
+        for (const f of shown.passed) opts.trace(`  passes rule ${f.rule}${f.what ? ', ' + f.what : ''}: ${f.found}`);
         if (!shown.findings.length) opts.trace('  fails nothing');
       }
     }

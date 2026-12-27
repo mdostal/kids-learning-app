@@ -1,7 +1,7 @@
 id: tt-05-the-screen
 epic: train-table
 title: 'The screen: layout, look, fingers and buttons'
-status: pending
+status: complete
 complexity: high
 methodology: tdd
 depends_on:
@@ -66,7 +66,7 @@ acceptance_criteria:
 - id: AC18
   text: 'Calm Mode and the device''s reduce-motion setting: wobbles are a ring that shows and goes; nothing bounces.'
 - id: AC19
-  text: 'tests/unit/trainUi.test.ts and tests/e2e/train.spec.ts are rewritten for the new screen; tests/e2e/find-studio.spec.ts passes unchanged. The check runs against the new screen: the rules part has no known failure, and the dialog and finger lists only shrink.'
+  text: 'tests/unit/trainUi.test.ts and tests/e2e/train.spec.ts are rewritten for the new screen; tests/e2e/find-studio.spec.ts passes unchanged. The check runs against the new screen: the rules part has no known failure (with ruling R25), and the dialog and finger lists only shrink.'
 - id: AC20
   text: The screen is a folder, src/ui/train/, with parts (table, rack, lessons, train, look) and the shared bar in src/ui/studioBar.ts, so stories tt-06 and tt-07 change different files. src/ui/train.ts keeps its export openTrainTable(services, resume).
 steps:

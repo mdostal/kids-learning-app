@@ -1,7 +1,8 @@
 /**
  * The code-drawn look of the train table (epic train-table, design-discussion.md draft 3, 3.7): a wooden railway
  * on a felt mat, seen from the front and a little above. Everything here is drawn with plain canvas calls.
- * No emoji, no picture files, no game imports beyond two types, so the build story can lift it as it is.
+ * No emoji, no picture files, no game imports beyond two types. The game's screen (src/ui/train/) and the
+ * stills tool (tools/look/) both draw with it.
  *
  * What it draws is told to it (`LookTable`): the squares' ground, each piece and the sides its rail ends
  * on, the train's route, the held tool. It decides nothing about the rules. The ground refuses nothing:
@@ -10,7 +11,7 @@
  * Sizes are CSS pixels. `lookLayout` holds the sums of the design's size table; every drawing scales
  * with the square.
  */
-import type { Dir, Ground } from '../../src/core/lantern/train';
+import type { Dir, Ground } from '../../core/lantern/train';
 
 export type LookKind = 'track' | 'switch' | 'bridge' | 'tunnel' | 'chime' | 'cottage' | 'bakery' | 'cabin' | 'shore' | 'buffer';
 
@@ -22,6 +23,8 @@ export interface LookPiece {
   to?: 0 | 1;
   /** A piece caught part of the way through a quarter turn: how far it still has to go, in radians. */
   spin?: number;
+  /** A cottage whose door stands open for a moment: its own answer to a press. */
+  open?: boolean;
 }
 
 /** Free play's rack, in reading order: two columns of four. Turn and Rubber are the tools. */
@@ -39,7 +42,12 @@ export interface LookTrain {
   route: readonly number[];
   /** How far along the route the engine's middle is, in squares of rail. */
   at: number;
-  /** The colours of the friends in the wagon, up to four. */
+  /**
+   * Used in place of `at` when given: how far along the route in squares, whatever their rail's length.
+   * 0.5 is the middle of the first square, 2.5 the middle of the third.
+   */
+  step?: number;
+  /** The colours of the friends in the wagon, up to four. With no wagon (the home mark) they stand beside the engine. */
   friends?: readonly string[];
 }
 
@@ -57,6 +65,12 @@ export interface LookTable {
   glowItem?: RackItem;
   /** The square a piece was lifted from a moment ago: the pop. */
   pop?: number;
+  /** Squares drawn a few pixels off their place for a moment: a wobble. */
+  shift?: ReadonlyMap<number, readonly [number, number]>;
+  /** Squares that show a ring for a moment: Calm Mode's wobble, and the home mark when GO finds no train to run. A square named twice shows two rings. */
+  rings?: readonly number[];
+  /** A tool's picture shown at her finger for a moment (it found nothing to turn or lift); `k` is how strongly, 0 to 1. */
+  blink?: { at: number; tool: 'turn' | 'rubber'; k: number };
   /** In her hand: the rack item with the ring. Nothing, in a lesson before she picks. */
   held?: RackItem;
   hand: 'left' | 'right';
@@ -83,7 +97,7 @@ export interface LookLayout {
   /** The caption strip: under the table when there is room, else across the mat's bottom edge. */
   caption: Box;
   square: number;
-  /** The side of a button: 88, or 56 in the small form. */
+  /** The side of a button: 88, or 56 in the small form (less in a window under 336 high). */
   unit: number;
   buttons: { id: BarButton; box: Box }[];
   items: { id: RackItem; box: Box }[];
@@ -126,7 +140,8 @@ interface Cell { x: number; y: number; s: number }
  * bar 88 high, an 8 px gap, a rack of two columns of four 88 px items on the child's hand side, and the
  * largest even square that lets the table fit beside the rack and under the bar: 120 at 1180 by 820, 100
  * at 1024 by 768, 92 at 960 by 600. A window under 600 high or 920 wide is the small form: the same
- * screen with 56 px buttons (squares of 60 at 844 by 390).
+ * screen with 56 px buttons (squares of 60 at 844 by 390), and smaller buttons still where the window
+ * is too low for four rows of them.
  *
  * A lesson's mat is 6 by 4. Its square is the same sum, but never over 140 and with 12 px of the table
  * top left above and below the mat: 140, 134 and 114, as the size table says.
@@ -136,7 +151,10 @@ interface Cell { x: number; y: number; s: number }
  */
 export function lookLayout(width: number, height: number, t: Pick<LookTable, 'hand' | 'cols' | 'rows' | 'lesson'>): LookLayout {
   const small = height < 600 || width < 920;
-  const unit = small ? 56 : 88, go = small ? 76 : 120, step = unit + GAP;
+  // The small form's buttons are 56. In a window too low for the bar and the rack's four rows (under
+  // 336 high) they are smaller still, down to 40, so the rack's last row is not off the bottom.
+  const unit = small ? Math.max(40, Math.min(56, Math.floor((height - 2 * MARGIN - 4 * GAP) / 5))) : 88;
+  const go = small ? Math.round((unit * 76) / 56) : 120, step = unit + GAP;
   const ids: readonly RackItem[] = t.lesson ?? rackItems;
   const rackW = 2 * unit + GAP;
   const w = width - 2 * MARGIN, h = height - 2 * MARGIN - step;
@@ -167,8 +185,9 @@ export function lookLayout(width: number, height: number, t: Pick<LookTable, 'ha
   return { bar, grid, rack, caption, square, unit, buttons, items };
 }
 
-function cellOf(L: LookLayout, t: { cols: number }, at: number): Cell {
-  return { x: L.grid.x + (at % t.cols) * L.square, y: L.grid.y + Math.floor(at / t.cols) * L.square, s: L.square };
+function cellOf(L: LookLayout, t: Pick<LookTable, 'cols' | 'shift'>, at: number): Cell {
+  const [dx, dy] = t.shift?.get(at) ?? [0, 0];
+  return { x: L.grid.x + (at % t.cols) * L.square + dx, y: L.grid.y + Math.floor(at / t.cols) * L.square + dy, s: L.square };
 }
 
 // Small helpers --------------------------------------------------------------
@@ -350,7 +369,7 @@ export function drawMat(g: G, L: LookLayout, t: LookTable) {
   for (let c = 1; c < t.cols; c++) line(g, m.x + c * s, m.y, m.x + c * s, m.y + m.h);
   for (let r = 1; r < t.rows; r++) line(g, m.x, m.y + r * s, m.x + m.w, m.y + r * s);
   g.setLineDash([]);
-  if (t.home !== undefined) homeMark(g, cellOf(L, t, t.home));
+  if (t.home !== undefined) homeMark(g, cellOf(L, { cols: t.cols }, t.home));
   g.restore();
   // The hem.
   g.strokeStyle = 'rgba(255,255,255,.6)';
@@ -402,7 +421,7 @@ function river(g: G, L: LookLayout, t: LookTable) {
   t.ground.forEach((gr, at) => {
     if (gr !== 'river') return;
     any = true;
-    const c = cellOf(L, t, at), mx = c.x + h, my = c.y + h;
+    const c = cellOf(L, { cols: t.cols }, at), mx = c.x + h, my = c.y + h;
     const col = at % t.cols, row = Math.floor(at / t.cols);
     const next = (d: Dir): number | undefined => {
       const x = col + V[d][0], y = row + V[d][1];
@@ -452,7 +471,7 @@ function river(g: G, L: LookLayout, t: LookTable) {
   g.lineWidth = Math.max(2, s * 0.018);
   t.ground.forEach((gr, at) => {
     if (gr !== 'river') return;
-    const c = cellOf(L, t, at);
+    const c = cellOf(L, { cols: t.cols }, at);
     for (let i = 0; i < 2; i++) {
       const x = c.x + h + (rnd() - 0.5) * w * 0.5, y = c.y + s * (0.2 + 0.5 * i + rnd() * 0.15), r = s * 0.06;
       g.beginPath();
@@ -606,7 +625,7 @@ function block(g: G, x: number, y: number, w: number, d: number, z0: number, z1:
  * A block-built house: walls, an arched door and lamp-lit windows on the near wall, a roof with its ridge
  * running left to right, a chimney. `h` is how tall the walls are.
  */
-function house(g: G, s: number, x: number, y: number, w: number, d: number, h: number, windows: number, tiles = C.red, wall = '#f6dcae') {
+function house(g: G, s: number, x: number, y: number, w: number, d: number, h: number, windows: number, tiles = C.red, wall = '#f6dcae', open = false) {
   const up = h * K, top = y + d - up, o = s * 0.04, rise = s * 0.13;
   g.save();
   soft(g, s, 1.2);
@@ -620,16 +639,24 @@ function house(g: G, s: number, x: number, y: number, w: number, d: number, h: n
   g.fillStyle = shade(wall, -0.2);
   rr(g, dx - s * 0.025, y + d - 2, dw + s * 0.05, s * 0.035 + 2, 2);
   g.fill();
-  g.fillStyle = C.teal;
+  g.fillStyle = open ? C.dark : C.teal;
   rr(g, dx, y + d - dh, dw, dh, [dw / 2, dw / 2, 0, 0]);
   g.fill();
-  lit(g, dx, 0, dw, 0);
+  if (!open) lit(g, dx, 0, dw, 0);
   g.strokeStyle = C.tealDark;
   g.lineWidth = 1.5;
   g.stroke();
-  g.fillStyle = C.gold;
-  disc(g, dx + dw * 0.72, y + d - dh * 0.42, Math.max(1.2, s * 0.013));
-  g.fill();
+  if (open) {
+    // The door swung open: seen edge on, beside the dark doorway.
+    g.fillStyle = C.teal;
+    rr(g, dx - dw * 0.3, y + d - dh * 0.92, dw * 0.3, dh * 0.92, [dw * 0.15, 0, 0, 0]);
+    g.fill();
+    g.stroke();
+  } else {
+    g.fillStyle = C.gold;
+    disc(g, dx + dw * 0.72, y + d - dh * 0.42, Math.max(1.2, s * 0.013));
+    g.fill();
+  }
   for (let i = 0; i < windows; i++) {
     g.fillStyle = '#ffd27a';
     rr(g, x + w * (i ? 0.81 : 0.19) - ww / 2, top + up * 0.3, ww, ww, 2);
@@ -744,12 +771,15 @@ function mound(g: G, c: Cell, mouths: readonly Dir[], stone = false) {
   light.addColorStop(1, C.hillDark);
   g.fillStyle = light;
   g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.5)';
-  g.lineWidth = 1.5;
-  g.setLineDash([5, 5]);
-  g.beginPath();
-  g.ellipse(mx, cy, rx - 5, down - 5, 0, 0.1, Math.PI - 0.1);
-  g.stroke();
+  // The stitches, 5 px inside the edge. On a card's small picture of a table there is no room for them.
+  if (down > 6) {
+    g.strokeStyle = 'rgba(255,255,255,.5)';
+    g.lineWidth = 1.5;
+    g.setLineDash([5, 5]);
+    g.beginPath();
+    g.ellipse(mx, cy, rx - 5, down - 5, 0, 0.1, Math.PI - 0.1);
+    g.stroke();
+  }
   for (const d of mouths) {
     if (d === 'n') continue;
     g.beginPath();
@@ -885,7 +915,7 @@ function paintBehind(g: G, c: Cell, p: LookPiece) {
     g.fillStyle = C.hillLight;
     disc(g, c.x + s * 0.85, my + s * 0.22, s * 0.05);
     g.fill();
-    house(g, s, c.x + s * 0.13, c.y + s * 0.52, s * 0.62, s * 0.3, s * 0.52, 2);
+    house(g, s, c.x + s * 0.13, c.y + s * 0.52, s * 0.62, s * 0.3, s * 0.52, 2, C.red, '#f6dcae', p.open);
   }
   if (stop) {
     // Small enough that a stop in the top row stays clear of the bar.
@@ -1231,7 +1261,11 @@ function routeSegs(L: LookLayout, t: LookTable, route: readonly number[]): Seg[]
     const c = cellOf(L, t, at), ends = t.pieces[at]?.ends ?? [];
     let enter = k > 0 ? side(at, route[k - 1]) : undefined;
     let leave = k < route.length - 1 ? side(at, route[k + 1]) : undefined;
-    if (ends.length === 1) return seg(c, null, ends[0]);
+    if (ends.length === 1) {
+      // A stop at the end of a line: the train leaves it by its one end, or comes in by it.
+      const out = seg(c, null, ends[0]);
+      return k > 0 ? { ...out, x0: out.x1, y0: out.y1, x1: out.x0, y1: out.y0 } : out;
+    }
     if (!leave) leave = enter && ends.includes(BACK[enter]) ? BACK[enter] : (ends.find((d) => d !== enter) ?? (enter ? BACK[enter] : 'e'));
     if (!enter) enter = ends.includes(BACK[leave]) ? BACK[leave] : (ends.find((d) => d !== leave) ?? BACK[leave]);
     return seg(c, enter, leave);
@@ -1253,7 +1287,12 @@ interface Vehicle { x: number; y: number; a: number; wagon: boolean }
 function vehicles(L: LookLayout, t: LookTable): Vehicle[] {
   const tr = t.train;
   if (!tr || !tr.route.length) return [];
-  const s = L.square, segs = routeSegs(L, t, tr.route), d = tr.at * s;
+  const s = L.square, segs = routeSegs(L, t, tr.route);
+  let d = tr.at * s;
+  if (tr.step !== undefined) {
+    const whole = Math.min(segs.length - 1, Math.max(0, Math.floor(tr.step)));
+    d = segs.slice(0, whole).reduce((sum, g) => sum + g.len, 0) + Math.min(1, Math.max(0, tr.step - whole)) * segs[whole].len;
+  }
   const place = (mid: number, base: number, wagon: boolean): Vehicle => {
     const [x0, y0] = along(segs, mid - base / 2), [x1, y1] = along(segs, mid + base / 2);
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, a: Math.atan2(y1 - y0, x1 - x0), wagon };
@@ -1315,8 +1354,17 @@ function paintPegs(g: G, runs: Run[], s: number) {
 
 /** The mat and everything on it. This is the part the game draws on its one canvas. */
 export function drawTable(g: G, L: LookLayout, t: LookTable) {
-  const s = L.square;
   drawMat(g, L, t);
+  drawOnMat(g, L, t);
+}
+
+/**
+ * Everything that lies or stands on the mat: the pieces, the train, and what shows over them.
+ * `only` draws one half of it, so the game can keep the rails as a picture while the train moves:
+ * `rails` is what lies flat (decks, rails, pegs), `rest` is everything that stands up or moves.
+ */
+export function drawOnMat(g: G, L: LookLayout, t: LookTable, only?: 'rails' | 'rest') {
+  const s = L.square;
   const side = (at: number, d: Dir): number | undefined => {
     const x = (at % t.cols) + V[d][0], y = Math.floor(at / t.cols) + V[d][1];
     return x < 0 || y < 0 || x >= t.cols || y >= t.rows ? undefined : y * t.cols + x;
@@ -1331,12 +1379,15 @@ export function drawTable(g: G, L: LookLayout, t: LookTable) {
   t.pieces.forEach((p, at) => {
     if (!p) return;
     const c = cellOf(L, t, at);
-    paintUnder(g, c, p, t.ground[at]);
+    if (only !== 'rest') paintUnder(g, c, p, t.ground[at]);
     if (!p.spin) runs.push(...runsOf(c, p, (d) => loose(at, d)));
     else for (const r of runsOf(c, p, () => true)) turning.push({ ...r, seg: spun(r.seg, c.x + s / 2, c.y + s / 2, -p.spin) });
   });
-  paintTrack(g, runs, s);
-  paintPegs(g, runs, s);
+  if (only !== 'rest') {
+    paintTrack(g, runs, s);
+    paintPegs(g, runs, s);
+  }
+  if (only === 'rails') return;
   // A piece being turned lies over its neighbours, with every end loose.
   paintTrack(g, turning, s);
   paintPegs(g, turning, s);
@@ -1351,7 +1402,19 @@ export function drawTable(g: G, L: LookLayout, t: LookTable) {
       const r = Math.min(t.rows - 1, Math.max(0, Math.floor((v.y - L.grid.y) / s)));
       if (r !== row) continue;
       if (v.wagon) drawWagon(g, v.x, v.y, v.a, s, t.train?.friends);
-      else drawEngine(g, v.x, v.y, v.a, s);
+      else {
+        drawEngine(g, v.x, v.y, v.a, s);
+        // No wagon to sit in (the home mark, a stop): the friends stand in a row in front of the engine.
+        const friends = train.length === 1 ? (t.train?.friends ?? []) : [];
+        const r = s * 0.1;
+        friends.forEach((colour, i) => {
+          const x = v.x + (i - (friends.length - 1) / 2) * r * 2.3, y = v.y + s * 0.3;
+          g.fillStyle = 'rgba(30,45,20,.3)';
+          oval(g, x, y + r * 1.1, r * 0.9, r * 0.35);
+          g.fill();
+          drawFriend(g, x, y, r, colour);
+        });
+      }
     }
     for (let col = 0; col < t.cols; col++) {
       const at = row * t.cols + col, p = t.pieces[at];
@@ -1390,6 +1453,30 @@ export function drawTable(g: G, L: LookLayout, t: LookTable) {
     const c = cellOf(L, t, t.glow.at), d = t.glow.side;
     if (d) glow(g, c.x + s / 2 + V[d][0] * s * 0.44, c.y + s / 2 + V[d][1] * s * 0.44, s * 0.21);
     else ring(g, () => rr(g, c.x + 5, c.y + 5, s - 10, s - 10, 14), 5);
+  }
+  const ringed = new Map<number, number>();
+  for (const at of t.rings ?? []) {
+    // A square named twice shows a second ring inside the first: she pressed again while the first still showed.
+    const n = ringed.get(at) ?? 0;
+    ringed.set(at, n + 1);
+    const c = cellOf(L, { cols: t.cols }, at);
+    ring(g, () => disc(g, c.x + s / 2, c.y + s / 2, s * (0.36 - 0.09 * n)), Math.max(3, s * 0.035), '#fff3a0');
+  }
+  if (t.blink) {
+    // The tool she holds, shown where her finger is: there is nothing here for it.
+    const c = cellOf(L, { cols: t.cols }, t.blink.at), k = s / 100;
+    g.save();
+    g.globalAlpha = Math.min(1, Math.max(0, t.blink.k));
+    g.translate(c.x + s / 2, c.y + s / 2);
+    g.scale(k, k);
+    g.fillStyle = 'rgba(255,253,246,.9)';
+    disc(g, 0, 0, 40);
+    g.fill();
+    g.strokeStyle = C.edge;
+    g.lineWidth = 3;
+    g.stroke();
+    toolPicture(g, t.blink.tool);
+    g.restore();
   }
 }
 
@@ -1634,9 +1721,10 @@ const icons: Record<BarButton, Icon> = {
 
 /**
  * One bar button: its tile, its picture, and its word under it when words are on. The picture is 56 px
- * high with its word, 64 without.
+ * high with its word, 64 without. With `text` off the word's room is left empty: the game writes the word
+ * itself, as real text over the picture.
  */
-export function drawBarButton(g: G, id: BarButton, box: Box, words: boolean, running = false) {
+export function drawBarButton(g: G, id: BarButton, box: Box, words: boolean, running = false, text = true) {
   framed(g, box, (b) => {
     tile(g, b, id === 'go' ? (running ? C.redDark : C.greenDark) : C.edge);
     if (id === 'go') {
@@ -1650,7 +1738,7 @@ export function drawBarButton(g: G, id: BarButton, box: Box, words: boolean, run
     g.scale(k, k);
     icons[id](g, running);
     g.restore();
-    if (!words) return;
+    if (!words || !text) return;
     // 15 px, not the size table's 16: at 16 "Say again" and "New table" reach the edges of an 88 px button.
     let px = 15;
     g.font = `700 ${px}px ${LOOK_FONT}`;
@@ -1688,6 +1776,22 @@ export function drawBar(g: G, L: LookLayout, t: LookTable) {
   }
 }
 
+/** A tool's picture about (0, 0), about 64 px across: the Turn tool's round arrow, or the Rubber. */
+function toolPicture(g: G, id: 'turn' | 'rubber') {
+  if (id === 'turn') return turnArrow(g);
+  // A pink rubber in a paper sleeve.
+  g.translate(0, 4);
+  g.rotate(-0.5);
+  g.save();
+  soft(g, 64, 1.2);
+  block(g, -26, -12, 52, 26, 0, 16, '#f7a3b0', '#d77788', 6);
+  g.restore();
+  g.fillStyle = '#5b8fd0';
+  g.fillRect(-5, -20, 31, 26);
+  g.fillStyle = '#3f6fae';
+  g.fillRect(-5, 6, 31, 8);
+}
+
 /** A rack item's picture: a piece, small, on a patch of the mat; a tool, on the plain tile. */
 function drawItem(g: G, id: RackItem, b: Box) {
   const s = 64, c: Cell = { x: b.x + (b.w - s) / 2, y: b.y + (b.h - 5 - s) / 2, s };
@@ -1695,20 +1799,7 @@ function drawItem(g: G, id: RackItem, b: Box) {
   g.save();
   if (id === 'turn' || id === 'rubber') {
     g.translate(mx, my);
-    if (id === 'turn') turnArrow(g);
-    else {
-      // A pink rubber in a paper sleeve.
-      g.translate(0, 4);
-      g.rotate(-0.5);
-      g.save();
-      soft(g, s, 1.2);
-      block(g, -26, -12, 52, 26, 0, 16, '#f7a3b0', '#d77788', 6);
-      g.restore();
-      g.fillStyle = '#5b8fd0';
-      g.fillRect(-5, -20, 31, 26);
-      g.fillStyle = '#3f6fae';
-      g.fillRect(-5, 6, 31, 8);
-    }
+    toolPicture(g, id);
     g.restore();
     return;
   }
@@ -1755,24 +1846,28 @@ export function drawRack(g: G, L: LookLayout, t: LookTable) {
   g.strokeStyle = 'rgba(255,225,180,.35)';
   rr(g, r.x - 3, r.y - 3, r.w + 6, r.h + 6, 20);
   g.stroke();
-  for (const { id, box } of L.items) {
-    framed(g, box, (b) => {
-      const edge = () => rr(g, b.x + 1, b.y + 1, b.w - 2, b.h - 7, 20);
-      if (id === t.glowItem) {
-        g.save();
-        g.shadowColor = '#fff3a0';
-        g.shadowBlur = 22;
-        g.fillStyle = '#fff3a0';
-        edge();
-        g.fill();
-        g.fill();
-        g.restore();
-      }
-      tile(g, b);
-      drawItem(g, id, b);
-      if (id === t.held || id === t.glowItem) ring(g, edge, 4, id === t.held ? '#ffd447' : '#fff3a0');
-    });
-  }
+  for (const { id, box } of L.items) drawRackItem(g, id, box, id === t.held, id === t.glowItem);
+}
+
+/** One rack item: its tile and its picture, with a ring when it is in her hand and a glow when a lesson asks for it. */
+export function drawRackItem(g: G, id: RackItem, box: Box, held = false, asked = false) {
+  framed(g, box, (b) => {
+    const edge = () => rr(g, b.x + 1, b.y + 1, b.w - 2, b.h - 7, 20);
+    if (asked) {
+      g.save();
+      g.shadowColor = '#fff3a0';
+      // No wider than the canvas reaches past the item (BLEED, studioBar.ts), or its edge would show square.
+      g.shadowBlur = 11;
+      g.fillStyle = '#fff3a0';
+      edge();
+      g.fill();
+      g.fill();
+      g.restore();
+    }
+    tile(g, b);
+    drawItem(g, id, b);
+    if (held || asked) ring(g, edge, 4, held ? '#ffd447' : '#fff3a0');
+  });
 }
 
 /** The caption strip: the words being said. Text only; it is never pressed. */

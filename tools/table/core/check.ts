@@ -9,7 +9,7 @@ import { runDialogPart } from './dialogPart';
 import { runRulesPart, type Only, type PartResult } from './rulesPart';
 import type { Failure, Note, Part } from './types';
 
-export { comparedText, isExact, lineText, readKnown, settleKnown, takeFirstList } from './known';
+export { comparedText, isExact, lineText, notAskedText, readKnown, settleKnown, takeFirstList } from './known';
 export { allRules, ruleWords } from './rules';
 
 export interface CheckOptions {

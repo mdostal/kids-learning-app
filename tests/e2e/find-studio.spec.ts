@@ -110,11 +110,12 @@ test("a child finds the train on Cloud Meadow's card on the map: a held press go
   const table = page.getByRole('dialog', { name: TRAIN });
   await expect(table).toBeVisible({ timeout: waitFor(15_000) });
   await expect(game).toHaveAttribute('data-studio', 'train');
-  // It stays open: it is the lesson's first screen, nothing on it was pressed.
+  // It stays open on her railway, and nothing on it was pressed: the square under the lift is still empty.
   await page.waitForTimeout(1200);
   await expect(table).toBeVisible();
   await expect(game).toHaveAttribute('data-studio', 'train');
-  await expect(table.getByRole('button', { name: 'grass 3 1', exact: true })).toBeVisible();
+  await expect(table.getByRole('button', { name: 'row 1, column 3: empty', exact: true })).toBeVisible();
+  await expect(table.getByRole('button', { name: /: (track|switch|bridge|tunnel|chime|cottage)/ })).toHaveCount(0);
 
   await closeBackToPlace(page, TRAIN, 'world:calm', 'cloud-meadow-sky');
 

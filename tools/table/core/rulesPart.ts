@@ -66,20 +66,35 @@ const worse = (a: Worst, b: Worst): Worst => Object.fromEntries([...new Set([...
  */
 export class Tally {
   private readonly met = new Map<string, Met>();
+  /** The lines some child was asked and passed. */
+  private readonly passed = new Set<string>();
 
   /**
    * `group`: who played and where she began. `sure`: every such finding is a line. `whole`: it is
    * about all the children of the group at once, so it is not counted child by child.
    */
-  add(group: string, line: Failure, opts: { sure: boolean; unasked?: boolean; whole?: boolean }): void {
-    const have = this.met.get(keyOf(line)) ?? { line, n: 0, groups: new Map<string, number>(), sure: false, asked: false, whole: !!opts.whole };
+  add(group: string, line: Failure, opts: { sure: boolean; unasked?: boolean; passed?: boolean; whole?: boolean }): void {
+    const key = keyOf(line);
+    if (opts.passed) {
+      // Asked of her, and she passed: the line was asked this run. A child of whom it could not be
+      // asked no longer keeps it, so when no child fails it the line reads as gone.
+      this.passed.add(key);
+      if (this.met.get(key)?.asked === false) this.met.delete(key);
+      return;
+    }
+    const asked = !opts.unasked;
+    if (!asked && this.passed.has(key)) return;
+    let have = this.met.get(key);
+    // A child of whom it could not be asked says nothing about a line that others were asked: she is not counted with them.
+    if (have?.asked && !asked) return;
+    // The first child it was asked of: the line is hers, and the count begins with her.
+    if (!have || (asked && !have.asked)) have = { line, n: 0, groups: new Map<string, number>(), sure: false, asked, whole: !!opts.whole };
     have.n++;
     have.groups.set(group, (have.groups.get(group) ?? 0) + 1);
     have.sure ||= opts.sure;
-    have.asked ||= !opts.unasked;
     // The line shows the worst that was met.
     if (have.line.worst && line.worst) have.line = { ...(sum(line.worst) > sum(have.line.worst) ? line : have.line), worst: worse(have.line.worst, line.worst) };
-    this.met.set(keyOf(line), have);
+    this.met.set(key, have);
   }
 
   /** `of`: how many children played in a group. */
@@ -125,7 +140,7 @@ export function runRulesPart(adapter: TableAdapter, opts: PartOpts = {}): PartRe
       const n = kind === 'coverer' ? coverers(adapter.seat(where).things()) : (opts.children ?? plan?.children ?? N.children);
       const group = `${kind}s in ${where}`;
       counts.set(group, n);
-      const add = (f: Finding, child?: number, whole = false) => tally.add(group, { part: 'rules', rule: f.rule, who: kind, where: f.where ?? where, what: f.what, seed: child, found: f.found, worst: f.worst, slack: f.slack }, { sure: true, unasked: f.unasked, whole });
+      const add = (f: Finding, child?: number, whole = false) => tally.add(group, { part: 'rules', rule: f.rule, who: kind, where: f.where ?? where, what: f.what, seed: child, found: f.found, worst: f.worst, slack: f.slack }, { sure: true, unasked: f.unasked, passed: f.passed, whole });
       const figures: number[] = [];
       const finishedIn: number[] = [];
       for (let child = 1; child <= n; child++) {
@@ -151,7 +166,7 @@ export function runRulesPart(adapter: TableAdapter, opts: PartOpts = {}): PartRe
         const asked = own?.onRules?.({ kind, start, table, played, chose: she.chose, how: she.how });
         for (const f of asked?.findings ?? []) {
           add(f, child);
-          opts.trace?.(`  ${f.unasked ? 'not asked' : 'FAILS'} rule ${f.rule}${f.what ? ', ' + f.what : ''}: ${f.found}`);
+          opts.trace?.(`  ${f.unasked ? 'not asked' : f.passed ? 'passes' : 'FAILS'} rule ${f.rule}${f.what ? ', ' + f.what : ''}: ${f.found}`);
         }
         if (asked?.figure !== undefined) figures.push(asked.figure);
       }

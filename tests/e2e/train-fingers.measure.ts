@@ -130,7 +130,7 @@ for (const size of SIZES) {
         await page.waitForTimeout(16);
         await send('touchMove', [rest, { x: a.x + i * 10, y: a.y, id: 1 }]);
       }
-      await send('touchEnd', [rest]);
+      await send('touchEnd', [{ x: a.x + 300, y: a.y, id: 1 }]);
       await page.waitForTimeout(200);
       await send('touchEnd', []);
       await cdp.detach();

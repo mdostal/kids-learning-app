@@ -135,7 +135,7 @@ if (has('--take-first-list')) {
     process.exit(2);
   }
   console.log(`\nTHE FIRST LIST IS TAKEN: ${failures.length} lines written to ${knownName}. From now on the list only gets shorter.`);
-  compared = { fresh: [], gone: [], worse: [], shorter: [], listed: failures.length };
+  compared = { fresh: [], gone: [], worse: [], shorter: [], notAsked: [], listed: failures.length };
 } else {
   try {
     compared = core.settleKnown(KNOWN, failures, inRun, { unasked, shrink: has('--write-known') });
@@ -148,7 +148,7 @@ if (has('--take-first-list')) {
 const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
 const OUT = join(resolve(ROOT, need('--out')), stamp);
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'report.json'), JSON.stringify({ when: new Date().toISOString(), table: game.adapter.name, parts, rules: result.rules, dialog: result.dialog, known: { file: knownName, listed: compared.listed, fresh: compared.fresh, gone: compared.gone, worse: compared.worse, shorter: compared.shorter } }, null, 1));
+writeFileSync(join(OUT, 'report.json'), JSON.stringify({ when: new Date().toISOString(), table: game.adapter.name, parts, rules: result.rules, dialog: result.dialog, known: { file: knownName, listed: compared.listed, fresh: compared.fresh, gone: compared.gone, worse: compared.worse, shorter: compared.shorter, notAsked: compared.notAsked } }, null, 1));
 
 console.log(`\ntable check: ${game.adapter.name}`);
 for (const part of parts) {
@@ -170,8 +170,11 @@ if (unasked.length) console.log(`\n${unasked.length} more were met by chance by 
 
 console.log(`\nknown failures: ${compared.listed} listed for ${parts.join(' and ')}; ${failures.length} found in this run.`);
 for (const line of core.comparedText(compared, knownName)) console.log(line);
+// A listed line whose case this run did not come to: it has not passed, and it does not fail the run.
+for (const line of core.notAskedText(compared)) console.log(line);
 for (const f of compared.fresh) console.log(`         rule ${f.rule}: ${core.ruleWords(rules, f.rule)}`);
 console.log(`report: ${join(OUT, 'report.json')}`);
 const exact = core.isExact(compared);
-console.log(exact ? (has('--write-known') ? 'The known list is as short as this run allows, and the run is exactly the list.' : 'The failures found are exactly the known list.') : `FAILED: ${compared.fresh.length} new, ${compared.worse.length} worse, ${compared.gone.length + compared.shorter.length} gone.`);
+const quiet = compared.notAsked.length ? ` ${compared.notAsked.length} listed line${compared.notAsked.length === 1 ? ' was' : 's were'} not asked this run.` : '';
+console.log(exact ? (has('--write-known') ? 'The known list is as short as this run allows, and the run is exactly the list.' : 'The failures found are exactly the known list.') + quiet : `FAILED: ${compared.fresh.length} new, ${compared.worse.length} worse, ${compared.gone.length + compared.shorter.length} gone.` + quiet);
 process.exit(exact ? 0 : 1);

@@ -6,9 +6,10 @@ stills is drawn by code that the build story can lift: no emoji, no picture file
 
 | File | What it is |
 |---|---|
-| `trainLook.ts` | The renderer. Plain drawing on a `CanvasRenderingContext2D`. Its only imports are two types from the game. |
+| `src/ui/train/look.ts` | The renderer, which the game draws its table with too. Plain drawing on a `CanvasRenderingContext2D`. Its only imports are two types from the game. |
 | `page.ts`, `index.html` | The scenes: table states handed to the renderer, picked with `?scene=<name>&w=<width>&h=<height>`. The two lessons are built from the game's own lesson boards. |
 | `shoot.mjs` | Draws every scene in a headless browser, saves PNGs, checks the sizes, and lays the comparison pictures side by side. |
+| `shootGame.mjs` | Pictures of the real table in the built game, in each state at each window size, to hold beside the stills (below). |
 
 ## Make the stills
 
@@ -54,6 +55,35 @@ Out, as `<scene>-<width>.png`:
 the code-drawn loop beside the painted mock-ups.
 
 To look at a scene by hand: `npx vite tools/look --port 4401`, then `http://localhost:4401/?scene=a-loop`.
+
+## Pictures of the game
+
+The stills above are drawings of what the table should look like. `shootGame.mjs` takes pictures of the
+table itself: it opens the built game in a headless browser, opens the train table over the first place
+(the tools' hook `window.__klaOpenStudio`, docs/dev.md "The table check"), puts it in each state and saves
+`<state>-<width>.png`, with the measured square of each in `sizes.txt`.
+
+```sh
+npm run build && npx vite preview --port 4400 --strictPort &     # the built game, on your own port
+LOOK_OUT=/pantheon/scratch/kids-learning-app/<task>/shots GAME_URL=http://localhost:4400/ \
+  node tools/look/shootGame.mjs
+```
+
+`LOOK_ONLY=railway,lesson` takes only those states; `LOOK_SIZES=1180x820,960x600` only those windows
+(default: 1180 by 820, 1024 by 768, 960 by 600 and 844 by 390). It writes only to `LOOK_OUT`, starts no
+server of its own and stops none, and exits 1 if the page threw an error. Each state is the child's own
+save, written to the page's storage before the game loads, and a few presses:
+
+| State | What it shows |
+|---|---|
+| `empty` | A first visit: the empty mat, the engine on its home mark, the dot on Cards. |
+| `railway` | Her railway (a ring with a switch, a spur over the river, a cottage, a chime), with the words on the bar. |
+| `lesson`, `lesson-2` | Lesson 1 two steps in (the bridge is asked for); Lesson 2 after its first piece. |
+| `cards` | The card tray, with Lesson 2 still locked. |
+| `calm` | Calm Mode: a press on laid track as a ring, and the Rubber's picture on an empty square. |
+| `left` | A left-handed child: the rack on the left, the bar the same. |
+| `captions` | Captions on: the words being said, under the table (over the mat's bottom edge at 960 by 600). |
+| `ride` | The train on its way with two friends. |
 
 ## What the renderer is told
 

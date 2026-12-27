@@ -5,7 +5,7 @@
  *   index.html?scene=a-loop&w=1180&h=820
  */
 import { edges, emptyTable, FREE_COLS, LEVELS, type Dir, type Ground } from '../../src/core/lantern/train';
-import { drawEngine, drawLook, drawWagon, type LookKind, type LookPiece, type LookTable, type RackItem } from './trainLook';
+import { drawEngine, drawLook, drawWagon, type LookKind, type LookPiece, type LookTable, type RackItem } from '../../src/ui/train/look';
 
 type Sq = readonly [col: number, row: number];
 const at = ([col, row]: Sq) => row * FREE_COLS + col;
