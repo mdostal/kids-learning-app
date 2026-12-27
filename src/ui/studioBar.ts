@@ -11,6 +11,7 @@
  * The bar knows no game. The studio says which buttons there are, draws each picture, and is told
  * which button was tapped.
  */
+import { settle, wobble } from './steadyDom';
 
 /**
  * Make `el` act on a tap: a press and a lift on it, by any finger. A slide off cancels; a lift alone
@@ -55,9 +56,10 @@ export const PRESS_SHOWS_MS = 320;
 
 /**
  * Show for a moment that `el` was pressed: the class `name` for `ms`, and with motion allowed a
- * small move (`frames`). In Calm Mode nothing moves; the class alone shows it (a ring).
+ * small move (`peaks`, from rest and back to rest: src/ui/steadyDom.ts). In Calm Mode nothing moves;
+ * the class alone shows it (a ring).
  */
-export function flash(el: HTMLElement, name: string, calm: boolean, frames?: Keyframe[], ms = PRESS_SHOWS_MS): void {
+export function flash(el: HTMLElement, name: string, calm: boolean, peaks?: readonly string[], ms = PRESS_SHOWS_MS): void {
   const timers = flashes.get(el) ?? new Map<string, number>();
   flashes.set(el, timers);
   window.clearTimeout(timers.get(name));
@@ -65,16 +67,28 @@ export function flash(el: HTMLElement, name: string, calm: boolean, frames?: Key
   el.classList.toggle('again', el.classList.contains(name) && !el.classList.contains('again'));
   el.classList.add(name);
   timers.set(name, window.setTimeout(() => el.classList.remove(name, 'again'), ms));
-  if (!calm && frames && typeof el.animate === 'function') el.animate(frames, { duration: Math.min(ms, 260), easing: 'ease-out' });
+  if (!calm && peaks) wobble(el, peaks, Math.min(ms, 260));
 }
 const flashes = new WeakMap<HTMLElement, Map<string, number>>();
 
+/** End every press still showing on the buttons inside `root`: the studio is closing, and nothing of it may go on. */
+export function endFlashes(root: HTMLElement): void {
+  for (const el of root.querySelectorAll('button')) {
+    for (const [name, timer] of flashes.get(el) ?? []) {
+      window.clearTimeout(timer);
+      el.classList.remove(name, 'again');
+    }
+    flashes.delete(el);
+    settle(el);
+  }
+}
+
 /** The small dip of a pressed button. */
-export const DIP: Keyframe[] = [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(3px) scale(0.96)' }, { transform: 'translateY(0) scale(1)' }];
+export const DIP: readonly string[] = ['translateY(3px) scale(0.96)'];
 /** A button that says no: it shakes its head. */
-export const SHAKE: Keyframe[] = [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }];
+export const SHAKE: readonly string[] = ['translateX(-7px)', 'translateX(7px)', 'translateX(-4px)'];
 /** A thing that hops to be seen. */
-export const HOP: Keyframe[] = [{ transform: 'translateY(0)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0)' }];
+export const HOP: readonly string[] = ['translateY(-12px)'];
 
 export interface BarItem {
   /** The button's own id, the same in every state of the studio. */

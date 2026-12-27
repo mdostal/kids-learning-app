@@ -29,6 +29,7 @@
  * see the canvas can still tell that the press was answered. The canvas is drawn only when
  * something changed, and every frame only while something moves.
  */
+import { sway } from '../steadyDom';
 import { drawMat, drawOnMat, type Box, type LookLayout, type LookPiece, type LookTable, type LookTrain } from './look';
 
 /** A slide lays on a new square only after the finger has moved this far from where it landed (CSS px). */
@@ -43,9 +44,14 @@ export const KEY_FINGER = -1;
 /** Room round the mat on the canvas, for shadows and for what stands taller than its square. */
 const BLEED = 28;
 
-export type Fx = 'wobble' | 'ring' | 'blink-turn' | 'blink-rubber' | 'pop' | 'door' | 'spin' | 'laid';
-const FX_MS: Record<Fx, number> = { wobble: 320, ring: 600, 'blink-turn': 600, 'blink-rubber': 600, pop: 260, door: 700, spin: 220, laid: 220 };
+/** `visit`: the train stands at this cottage, and its door is open for as long as that lasts. */
+export type Fx = 'wobble' | 'ring' | 'blink-turn' | 'blink-rubber' | 'pop' | 'door' | 'visit' | 'spin' | 'laid';
+const FX_MS: Record<Fx, number> = { wobble: 320, ring: 600, 'blink-turn': 600, 'blink-rubber': 600, pop: 260, door: 700, visit: 1500, spin: 220, laid: 220 };
+/** The answers whose picture changes with every frame (not in Calm Mode). The rest are drawn once when they come and once when they go. */
+const LIVELY: ReadonlySet<Fx> = new Set(['wobble', 'spin', 'blink-turn', 'blink-rubber']);
 const SWEEP_MS = 420;
+/** Calm Mode: how long the picture takes to turn into the next one. */
+const FADE_MS = 280;
 
 export interface TableOptions {
   /** Calm Mode, or the device asks for less motion: a wobble is a ring that shows and goes, and nothing slides or spins. */
@@ -54,8 +60,8 @@ export interface TableOptions {
   onLand(finger: number, at: number): void;
   /** A finger that is down came into another square. */
   onEnter(finger: number, at: number): void;
-  /** The finger lifted (or the browser took it away). */
-  onLift(finger: number): void;
+  /** The finger lifted. `taken`: it did not; the browser took it away, or the table let go of it. */
+  onLift(finger: number, taken: boolean): void;
   /** The train to draw now. */
   train(): LookTrain | undefined;
   /** The train is moving: the picture is drawn every frame. */
@@ -73,8 +79,10 @@ export interface TableView {
   place(L: LookLayout, dx: number, dy: number): void;
   /** What lies on the table now. The train is asked for each time the picture is drawn. */
   show(table: LookTable): void;
-  /** A short answer on a square. */
-  fx(at: number, kind: Fx): void;
+  /** A short answer on a square. `wait`: it begins after this many ms; a spin holds the piece as it was until then. */
+  fx(at: number, kind: Fx, wait?: number): void;
+  /** Calm Mode: whatever the picture shows next, it fades into from the picture as it is now. */
+  fade(): void;
   /** The pieces that were on the table slide off it (New table). */
   sweepOff(pieces: readonly (LookPiece | null)[]): void;
   /** Every finger that is down is let go, as if it had lifted (the card tray opens over the table). */
@@ -124,6 +132,8 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
   const showing = new Map<number, Map<Fx, { began: number; timer: number; again: boolean }>>();
   let sweep: { pieces: readonly (LookPiece | null)[]; began: number } | undefined;
   let sweepTimer = 0;
+  /** A fade under way: the picture it began from, the picture it goes to (drawn once), and when it began. */
+  let fading: { from: HTMLCanvasElement; to?: HTMLCanvasElement; began: number } | undefined;
   let frame = 0;
   /**
    * While the train rides and nothing else changes, only the part of the picture round the train is
@@ -203,7 +213,7 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
   });
   const lift = (e: PointerEvent) => {
     if (!down.delete(e.pointerId)) return;
-    opts.onLift(e.pointerId);
+    opts.onLift(e.pointerId, e.type === 'pointercancel');
   };
   el.addEventListener('pointerup', lift);
   el.addEventListener('pointercancel', lift);
@@ -214,7 +224,7 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
     const at = cell ? cells.indexOf(cell) : -1;
     if (at < 0) return;
     opts.onLand(KEY_FINGER, at);
-    opts.onLift(KEY_FINGER);
+    opts.onLift(KEY_FINGER, false);
   });
 
   // Keys ---------------------------------------------------------------------
@@ -264,10 +274,17 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
     const k = sharp();
     const [w, h] = [L.grid.w + 2 * BLEED, L.grid.h + 2 * BLEED];
     const key = [w, h, k, table.cols, table.rows, table.home ?? '', table.ground.join('')].join(' ');
+    if (fading && now - fading.began >= FADE_MS) {
+      fading = undefined;
+      whole = true;
+    }
+    if (fading?.to && !whole && key === matKey) return mix(g, fading.from, fading.to, (now - fading.began) / FADE_MS);
     const train = opts.train();
     const box = roundTrain(train);
-    // Only the train has moved since the last paint: paint where it was and where it is.
-    const part = !whole && key === matKey && !showing.size && !sweep && opts.moving() && box && trainBox ? union(box, trainBox) : undefined;
+    // Only the train has moved since the last paint: paint where it was and where it is. (What shows still, such as
+    // a glowing end or an open door, is on the canvas already.)
+    const lively = !opts.calm && [...showing.values()].some((kinds) => [...kinds.keys()].some((kind) => LIVELY.has(kind)));
+    const part = !whole && key === matKey && !lively && !sweep && opts.moving() && box && trainBox ? union(box, trainBox) : undefined;
     trainBox = box;
     whole = false;
     if (key !== matKey) {
@@ -284,8 +301,12 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
     g.save();
     if (part) {
       // Everything is drawn as ever, in the same order; the canvas keeps only what falls in this box.
+      // Its edges lie on whole pixels: an edge through a pixel would leave a thin line behind at every frame.
+      const [ox, oy] = [BLEED - L.grid.x, BLEED - L.grid.y];
+      const [x0, y0] = [Math.floor((part.x + ox) * k), Math.floor((part.y + oy) * k)];
+      const [x1, y1] = [Math.ceil((part.x + part.w + ox) * k), Math.ceil((part.y + part.h + oy) * k)];
       g.beginPath();
-      g.rect(part.x, part.y, part.w, part.h);
+      g.rect(x0 / k - ox, y0 / k - oy, (x1 - x0) / k, (y1 - y0) / k);
       g.clip();
     }
     g.save();
@@ -319,35 +340,66 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
     let blink: LookTable['blink'];
     for (const [at, kinds] of showing) {
       for (const [kind, { began, again }] of kinds) {
-        const p = Math.min(1, (now - began) / FX_MS[kind]);
+        const p = Math.min(1, Math.max(0, (now - began) / FX_MS[kind]));
         const piece = pieces[at];
         // A ring asked for again while it shows is two rings: a still ring shown twice would look like nothing.
         const ringHere = () => rings.push(at, ...(again ? [at] : []));
         if (kind === 'wobble') {
           if (opts.calm || !piece) ringHere();
-          else shift.set(at, [Math.sin(p * Math.PI * 4) * (1 - p) * L.square * 0.05, 0]);
-        } else if (kind === 'ring') ringHere();
+          else shift.set(at, [sway(p, 2) * L.square * 0.05, 0]);
+        } else if (kind === 'ring') {
+          if (now >= began) ringHere();
+        }
         else if (kind === 'pop') pop = at;
-        else if (kind === 'door' && piece) pieces[at] = { ...piece, open: p < 0.75 };
+        else if ((kind === 'door' || kind === 'visit') && piece) pieces[at] = { ...piece, open: true };
         else if (kind === 'spin' && piece && !opts.calm) pieces[at] = { ...piece, spin: (1 - p) * (Math.PI / 2) };
         else if (kind === 'blink-turn' || kind === 'blink-rubber') blink = { at, tool: kind === 'blink-turn' ? 'turn' : 'rubber', k: opts.calm ? 1 : Math.sin(Math.min(1, p * 1.1) * Math.PI) };
       }
     }
     drawOnMat(g, L, { ...table, pieces, shift, rings, pop, blink, train });
     g.restore();
-    if (showing.size || sweep || opts.moving()) again();
+    if (fading) {
+      // The picture it goes to is kept, and the first frame of the fade is the picture it came from.
+      fading.to = copy(canvas);
+      return mix(g, fading.from, fading.to, (now - fading.began) / FADE_MS);
+    }
+    const toCome = [...showing.values()].some((kinds) => [...kinds.values()].some((f) => f.began > now));
+    if (lively || toCome || sweep || opts.moving()) again();
   }
 
-  /** The squares the engine and its wagon are on or about to be on, with room for what stands up from them. */
+  const copy = (from: HTMLCanvasElement): HTMLCanvasElement => {
+    const to = document.createElement('canvas');
+    to.width = from.width;
+    to.height = from.height;
+    if (from.width && from.height) context(to)?.drawImage(from, 0, 0);
+    return to;
+  };
+  /** Both pictures at once, `p` of the way from the first to the second. What is the same in both does not change at all. */
+  function mix(g: CanvasRenderingContext2D, from: HTMLCanvasElement, to: HTMLCanvasElement, p: number): void {
+    const k = Math.min(1, Math.max(0, p));
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.globalAlpha = 1 - k;
+    if (from.width && from.height) g.drawImage(from, 0, 0);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = k;
+    if (to.width && to.height) g.drawImage(to, 0, 0);
+    g.restore();
+    again();
+  }
+
+  /** Where the engine and its wagon are, with room for what stands up from them, for a hand's lift and for their shadows. */
   function roundTrain(train: LookTrain | undefined): Box | undefined {
-    if (!L || !train?.route.length) return undefined;
-    const i = Math.min(train.route.length - 1, Math.max(0, Math.floor(train.step ?? train.at)));
+    if (!L || !train?.cars?.length) return undefined;
+    const s = L.square;
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const at of train.route.slice(Math.max(0, i - 2), i + 2)) {
-      const [x, y] = [L.grid.x + (at % cols) * L.square, L.grid.y + Math.floor(at / cols) * L.square];
-      [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x + L.square), Math.max(y1, y + L.square)];
+    for (const car of train.cars) {
+      const [x, y, up] = [L.grid.x + car.x * s, L.grid.y + car.y * s, (car.lift ?? 0) * s];
+      [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y - up), Math.max(x1, x), Math.max(y1, y)];
     }
-    const room = L.square * 0.75;
+    // The friends stand in front of an engine that has no wagon; a waving paw is the highest thing.
+    const room = s * 0.85;
     return { x: x0 - room, y: y0 - room, w: x1 - x0 + 2 * room, h: y1 - y0 + 2 * room };
   }
   const union = (a: Box, b: Box): Box => {
@@ -369,7 +421,7 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
   function release(): void {
     for (const id of [...down.keys()]) {
       down.delete(id);
-      opts.onLift(id);
+      opts.onLift(id, true);
     }
   }
 
@@ -397,6 +449,7 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
       for (const kinds of showing.values()) for (const { timer } of kinds.values()) window.clearTimeout(timer);
       showing.clear();
       sweep = undefined;
+      fading = undefined;
       el.classList.remove('sweeping');
     },
     place(layout, dx, dy) {
@@ -410,7 +463,7 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
       table = t;
       redraw();
     },
-    fx(at, kind) {
+    fx(at, kind, wait = 0) {
       const cell = cells[at];
       if (!cell) return;
       const kinds = showing.get(at) ?? new Map<Fx, { began: number; timer: number; again: boolean }>();
@@ -426,8 +479,8 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
         kinds.delete(kind);
         if (!kinds.size) showing.delete(at);
         redraw();
-      }, FX_MS[kind]);
-      kinds.set(kind, { began: Date.now(), timer, again });
+      }, wait + FX_MS[kind]);
+      kinds.set(kind, { began: Date.now() + wait, timer, again });
       redraw();
     },
     sweepOff(pieces) {
@@ -437,6 +490,12 @@ export function tableView(parent: HTMLElement, opts: TableOptions): TableView {
       el.classList.add('sweeping');
       window.clearTimeout(sweepTimer);
       sweepTimer = window.setTimeout(() => el.classList.remove('sweeping'), SWEEP_MS);
+      redraw();
+    },
+    fade() {
+      if (!canvas.width || !context(canvas)) return;
+      // A fade still under way is what shows now: the next one begins from there.
+      fading = { from: copy(canvas), began: Date.now() };
       redraw();
     },
     release,

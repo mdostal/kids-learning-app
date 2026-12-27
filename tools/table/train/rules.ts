@@ -51,6 +51,13 @@ const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[
  * of them column by column is upright lines side by side that nothing joins, so a whole line there is a column.
  */
 const FIXED: ReadonlySet<string> = new Set(['bridge', 'tunnel', 'chime']);
+/**
+ * Ruling R26 (docs/decisions.md, story tt-06), asked of the real train only: a switch as it is laid is set
+ * straight on. Laid down a column, five of them are an upright line too, and the train, which stands on
+ * her first two pieces and stays there while she builds on (story tt-06, AC3), rides that whole column
+ * there and back. It goes further when she flips one. Covered in any other order it is asked for 8.
+ */
+const FIXED_FOR_THE_TRAIN: ReadonlySet<string> = new Set([...FIXED, 'switch']);
 const rowsOf = (table: Seat): number => Math.max(...table.things().filter((t) => t.role === 'square').map((t) => (t.row ?? 0) + 1));
 const colsOf = (table: Seat): number => Math.max(...table.things().filter((t) => t.role === 'square').map((t) => (t.col ?? 0) + 1));
 
@@ -110,7 +117,7 @@ function rows(s: Sitting<Seat>, joins: (row: number) => number, count = false): 
 }
 
 /** Rule 17, for the two children who build on purpose: the ride after a laid row, and after a covered table. */
-function goes(s: Sitting<Seat>, ride: number): Finding[] {
+function goes(s: Sitting<Seat>, ride: number, fixed = FIXED): Finding[] {
   if (s.kind === 'row-layer') {
     const cols = colsOf(s.table);
     return ride < cols ? [{ rule: 17, found: `the ride passes ${ride} squares of a row of ${cols}` }] : [];
@@ -124,7 +131,7 @@ function goes(s: Sitting<Seat>, ride: number): Finding[] {
   // says nothing about a covered one, so a listed line must not read as fixed. (The dead press itself is rule 11's.)
   const hole = s.played.find((p) => p.thing.role === 'square' && p.answer && !p.answer.seen && !p.answer.tone && !p.answer.words.length);
   if (hole) return [{ rule: 17, what, unasked: true, found: `not asked: her press on ${hole.thing.id} got no answer, so the table was not covered` }];
-  const line = Math.min(RIDE.afterCover, s.how === 'by columns' && FIXED.has(s.chose.replace(/^rack /, '')) ? rowsOf(s.table) : Infinity);
+  const line = Math.min(RIDE.afterCover, s.how === 'by columns' && fixed.has(s.chose.replace(/^rack /, '')) ? rowsOf(s.table) : Infinity);
   return ride < line ? [{ rule: 17, what, found: `the ride passes ${ride} squares on a covered table, of a line of ${line}`, worst: { 'squares short': line - ride }, slack: 0 }] : [];
 }
 
@@ -165,7 +172,7 @@ export const trainRules: OwnRules = {
     if (!last?.thing.tags.includes('go') || (s.kind !== 'row-layer' && s.kind !== 'coverer')) return out;
     const [before, after] = [last.before as TrainState, last.after as TrainState];
     const ride = after.ride;
-    out.push(...goes(s, rideLength(ride?.path)));
+    out.push(...goes(s, rideLength(ride?.path), FIXED_FOR_THE_TRAIN));
     // No train ran: where it would have begun and where it stopped were not asked of her.
     if (!ride) return [...out, { rule: 18, unasked: true, found: 'not asked: no train ran after her last press' }, { rule: 19, unasked: true, found: 'not asked: no train ran after her last press' }];
     if (before.train === 'hidden') out.push({ rule: 18, found: 'there was track, and no train stood on the table before Go' });

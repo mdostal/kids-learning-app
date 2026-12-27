@@ -91,6 +91,36 @@
 /* Pressed again while the ring shows: a wider ring. */
 .train button.again::after { inset: -4px -4px 1px -4px; border-radius: 24px; }
 
+/*
+ * GO's ring: a train could run and has stood still for five seconds. It grows out of the button and
+ * fades, again and again; each time it begins and ends unseen. In Calm Mode it is one still ring.
+ */
+.train button.ready::before {
+  content: "";
+  position: absolute;
+  inset: -3px -3px 2px -3px;
+  border-radius: 23px;
+  pointer-events: none;
+  box-shadow: 0 0 0 5px #ffe45c, 0 0 0 8px rgba(43, 32, 24, 0.6);
+}
+.train:not(.calm) button.ready::before { animation: train-go-ring 2s ease-out infinite; }
+@keyframes train-go-ring {
+  0% { transform: scale(0.94); opacity: 0; }
+  25%, 55% { opacity: 1; }
+  90%, 100% { transform: scale(1.06, 1.09); opacity: 0; }
+}
+
+/* For a screen reader only. */
+.train .train-told {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Everything under the bar. */
 .train .train-floor { position: absolute; left: 0; right: 0; bottom: 0; }
 

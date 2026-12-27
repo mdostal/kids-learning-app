@@ -8,13 +8,13 @@ import type { Services } from '../../src/services';
 import { lookLayout } from '../../src/ui/train/look';
 import { TABLE_TONES } from '../../src/ui/train/sounds';
 import { ENTER_ACROSS, ENTER_ALONG, SLIDE_PX } from '../../src/ui/train/table';
-import { STEP_MS } from '../../src/ui/train/train';
 
 /*
  * The train table's screen (src/ui/train/) in a bare page. The page lays nothing out, so the
  * screen stands where its own size table puts it for the page's window (1024 by 768: squares of
  * 100), and a finger is a pointer event at a point of that layout. What needs a real browser (the
- * sizes as drawn, real touches, the picture) is in tests/e2e/train.spec.ts.
+ * sizes as drawn, real touches, the picture) is in tests/e2e/train.spec.ts. The train itself (where it
+ * stands, the ride, GO, its sounds) is in tests/unit/trainRideUi.test.ts.
  *
  * Speech is modelled as the game's line player does it: one line at a time, a new line stops the
  * one before, and a line lasts until `quiet()` ends it. Sounds and saves are written down.
@@ -93,8 +93,8 @@ function open(save?: TrainSave, { calm = true, hand = 'right', signWords = false
   const laid = () => cells().flatMap((c, at) => (c.dataset.kind ? [`${at} ${c.dataset.kind}`] : []));
   /** The line being said ends, and what was waiting for that happens. */
   const quiet = () => { endSpeech(); vi.advanceTimersByTime(0); };
-  /** A finished lesson's celebration: the track is shown its three seconds, and the line ends. */
-  const cheer = () => { vi.advanceTimersByTime(3000); quiet(); };
+  /** A finished lesson's celebration: the train rides the track once, and the line ends. */
+  const cheer = () => { for (let ms = 0; ms < 9000 && data('train') === 'running'; ms += 100) vi.advanceTimersByTime(100); vi.advanceTimersByTime(3000); quiet(); };
   /** Go to a card by the tray. */
   const go = (id: string) => { bar('cards').click(); card(id).click(); };
 
@@ -700,60 +700,12 @@ describe('Undo and New table', () => {
     t.bar('undo').click();
     expect(t.laid()).toHaveLength(8);
     expect(last(t.saves)).toEqual(line(8).table);
-    // No sentence for either: only the opening line and the first GO's "Toot toot!" were said.
-    expect(t.said).toEqual(['train.free', 'train.whistle']);
+    // No sentence for either: only the opening line was said.
+    expect(t.said).toEqual(['train.free']);
   });
 });
 
 describe('the train', () => {
-  it('GO runs the train along the track as a plain slide, one square each step, and it stands where the ride ends', () => {
-    vi.useFakeTimers();
-    const t = open(line(8), { calm: false });
-    t.quiet();
-    t.bar('go').click();
-    expect(t.data('train')).toBe('running');
-    expect(t.data('ride-path')).toBe('8 9 10 11 12 13 14 15');
-    vi.advanceTimersByTime(8 * STEP_MS - 1);
-    expect(t.data('train')).toBe('running');
-    vi.advanceTimersByTime(1);
-    expect(t.data('train')).toBe('standing');
-    expect(t.data('train-at')).toBe('15');
-    expect(t.cell(15).ariaLabel).toBe('row 2, column 8: the engine, on track, left to right');
-  });
-
-  it('in Calm Mode the train jumps: it is at the end at once, with a ring where it stands', () => {
-    vi.useFakeTimers();
-    const t = open(line(8));
-    t.bar('go').click();
-    vi.advanceTimersByTime(0);
-    expect(t.data('train')).toBe('standing');
-    expect(t.data('train-at')).toBe('15');
-    expect(t.cell(15).classList.contains('fx-ring')).toBe(true);
-    expect(t.moves).toEqual([]);
-  });
-
-  it('GO pressed while the train runs stops it', () => {
-    vi.useFakeTimers();
-    const t = open(line(8), { calm: false });
-    t.bar('go').click();
-    vi.advanceTimersByTime(STEP_MS);
-    t.bar('go').click();
-    expect(t.data('train')).toBe('standing');
-    vi.advanceTimersByTime(8 * STEP_MS);
-    expect(t.data('train')).toBe('standing');
-  });
-
-  it('a press on the engine is a press on GO', () => {
-    vi.useFakeTimers();
-    const t = open(line(8), { calm: false });
-    t.bar('go').click();
-    vi.advanceTimersByTime(8 * STEP_MS);
-    expect(t.data('train-at')).toBe('15');
-    t.tap(15);
-    expect(t.data('train')).toBe('running');
-    expect(t.laid()).toHaveLength(8);
-  });
-
   it('GO with no track to run on says no: GO shakes, the Track item hops, the home mark shows a ring', () => {
     const t = open(EMPTY, { calm: false });
     t.bar('go').click();
@@ -769,51 +721,9 @@ describe('the train', () => {
   it('GO finds a train to run when loose pieces can click together', () => {
     const t = open({ done: 2, table: [{ at: 8, kind: 'straight', rot: 1 }, { at: 9, kind: 'straight', rot: 1 }] });
     t.bar('go').click();
-    expect(t.data('ride-path')).toBe('8 9');
+    // The train is set on the line they make: the wagon on its end, the engine on the next square.
+    expect(t.data('ride-path')).toBe('9 8');
     expect(last(t.saves)).toEqual([{ at: 8, kind: 'straight', rot: 0 }, { at: 9, kind: 'straight', rot: 0 }]);
-  });
-
-  it('the engine goes home when its square loses its track', () => {
-    vi.useFakeTimers();
-    const t = open(EMPTY);
-    t.finger(1).down(0.5, 1.5).to(7.5, 1.5).up();
-    t.bar('go').click();
-    vi.advanceTimersByTime(0);
-    expect(t.data('train-at')).toBe('15');
-    // The Rubber cannot take the square from under it: a press on the engine is GO, whatever is in her hand.
-    t.lay('rubber', 15);
-    vi.advanceTimersByTime(0);
-    expect(t.laid()).toHaveLength(8);
-    // Undo takes the line back, and the engine with nothing under it is on its home mark again.
-    t.bar('undo').click();
-    expect(t.laid()).toEqual([]);
-    expect(t.data('train-at')).toBe('16');
-  });
-
-  it('a piece lifted from under the end of the ride while the train is on its way: the engine does not stand on bare grass', () => {
-    vi.useFakeTimers();
-    const t = open(line(8), { calm: false });
-    t.quiet();
-    t.bar('go').click();
-    vi.advanceTimersByTime(2 * STEP_MS);
-    t.lay('rubber', 15);
-    expect(t.laid()).not.toContain('15 straight');
-    vi.advanceTimersByTime(8 * STEP_MS);
-    expect(t.data('train')).toBe('standing');
-    expect(t.data('train-at')).toBe('16');
-    expect(t.cell(15).ariaLabel).toBe('row 2, column 8: empty');
-    expect(t.cell(16).ariaLabel).toBe('row 3, column 1: the engine, on its home mark');
-    // The same when GO stops it on a square that was lifted from under it.
-    t.rack('track').click();
-    t.tap(15);
-    t.bar('go').click();
-    vi.advanceTimersByTime(3 * STEP_MS + 10);
-    const under = Number(t.data('ride-path')!.split(' ')[3]);
-    expect(t.data('train')).toBe('running');
-    t.bar('go').click();
-    expect(t.data('train')).toBe('standing');
-    expect(t.laid()).toContain(`${under} straight`);
-    expect(t.data('train-at')).toBe(String(under));
   });
 
   it('Friends puts a friend aboard each time, then lets them all off', () => {
@@ -881,39 +791,20 @@ describe('a sound, not a sentence', () => {
     expect(t.tones.length).toBeLessThanOrEqual(4);
   });
 
-  it('the first GO of a visit says "Toot toot!", every later GO only toots; the friend\'s line is said once', () => {
+  it('GO says nothing, however often it is pressed; the friend\'s line is said once', () => {
     vi.useFakeTimers();
     const t = open(RING);
     t.quiet();
-    const count = (id: string) => t.said.filter((s) => s === 'train.' + id).length;
     for (let n = 0; n < 4; n++) {
       t.bar('go').click();
-      t.quiet();
+      vi.advanceTimersByTime(5000);
     }
-    expect(count('whistle')).toBe(1);
     for (let n = 0; n < 3; n++) {
       t.bar('friends').click();
       t.quiet();
     }
-    expect(count('rider')).toBe(1);
-    // The lines of flipping, lifting, sweeping, an empty table and Help are never said.
-    expect(t.said.filter((s) => /train\.(flip|lift|clear|empty|help)$/.test(s))).toEqual([]);
-  });
-
-  it('a ride that ends at a loose end says so once, and never over the line being spoken', () => {
-    vi.useFakeTimers();
-    const t = open(line(2));
-    t.quiet();
-    t.bar('go').click();
-    // Calm Mode: the ride is over at once, and the whistle line is still being said.
-    vi.advanceTimersByTime(100);
-    expect(t.said.at(-1)).toBe('train.whistle');
-    t.quiet();
-    expect(t.said.slice(-2)).toEqual(['train.whistle', 'train.stuck']);
-    t.quiet();
-    t.tap(8);
-    t.quiet();
-    expect(t.said.filter((s) => s === 'train.stuck')).toHaveLength(1);
+    // The lines of GO, a loose end, flipping, lifting, sweeping, an empty table and Help are never said.
+    expect(t.said).toEqual(['train.free', 'train.rider']);
   });
 
   it('Say again says the free-play line once more', () => {
@@ -1178,19 +1069,22 @@ describe('the wait after a lesson, as today', () => {
     return t;
   };
 
-  it('lasts until the celebration line has ended, however long it is, and three seconds at least', () => {
+  it('lasts until the ride and the celebration line are over, however long the line is, and three seconds at least', () => {
     vi.useFakeTimers();
     const t = finished();
-    vi.advanceTimersByTime(7000);
+    vi.advanceTimersByTime(8500);
+    expect(t.data('train')).toBe('standing');
     expect(t.data('level')).toBe('1');
     t.quiet();
     expect(t.data('level')).toBe('2');
     document.body.replaceChildren();
     const early = finished();
     early.quiet();
-    vi.advanceTimersByTime(2900);
+    vi.advanceTimersByTime(3000);
+    // The voice has ended and the train is still on its way round.
+    expect(early.data('train')).toBe('running');
     expect(early.data('level')).toBe('1');
-    vi.advanceTimersByTime(100);
+    vi.advanceTimersByTime(5500);
     expect(early.data('level')).toBe('2');
   });
 
@@ -1221,9 +1115,9 @@ describe('the wait after a lesson, as today', () => {
     expect(t.data('train')).toBe('running');
     t.quiet();
     vi.advanceTimersByTime(3000);
-    // The loop is 12 squares: its ride is longer than the three seconds.
+    // The loop is 14 squares: its ride is longer than the three seconds.
     expect(t.data('level')).toBe('1');
-    vi.advanceTimersByTime(12 * STEP_MS);
+    vi.advanceTimersByTime(6000);
     expect(t.data('level')).toBe('2');
   });
 });

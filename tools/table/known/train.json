@@ -10,10 +10,6 @@
     {"part":"dialog","rule":8,"who":"each-in-turn","where":"every state","what":"a lesson cue","found":"train.straight was cut after 1.0 s by itself, said again"},
     {"part":"dialog","rule":8,"who":"each-in-turn","where":"every state","what":"train.free","found":"train.free was cut after 1.0 s by itself, said again"},
     {"part":"dialog","rule":8,"who":"over-and-over","where":"every state","what":"a lesson cue","found":"train.straight was cut after 1.0 s by itself, said again"},
-    {"part":"dialog","rule":8,"who":"over-and-over","where":"every state","what":"train.free","found":"train.free was cut after 1.0 s by train.straight"},
-    {"part":"dialog","rule":18,"who":"coverer","where":"free-empty","seed":1,"found":"15 of 15 coverers in free-empty; child 1: the train stood on square 16 and its ride began on square 0"},
-    {"part":"dialog","rule":18,"who":"row-layer","where":"free-empty","seed":1,"found":"11 of 12 row-layers in free-empty; child 1: the train stood on square 16 and its ride began on square 8"},
-    {"part":"dialog","rule":19,"who":"coverer","where":"free-empty","seed":1,"found":"17 of 18 coverers in free-empty; child 1: the ride ended at a loose end and nothing marked the square"},
-    {"part":"dialog","rule":19,"who":"row-layer","where":"free-empty","seed":1,"found":"12 of 12 row-layers in free-empty; child 1: the ride ended at a loose end and nothing marked the square"}
+    {"part":"dialog","rule":8,"who":"over-and-over","where":"every state","what":"train.free","found":"train.free was cut after 1.0 s by train.straight"}
   ]
 }

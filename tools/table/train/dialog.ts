@@ -149,7 +149,7 @@ export function openDialog(start: string, { calm }: { calm: boolean }): TrainDia
       const name = nameOf(el);
       if (!trayOpen) things.push({ id: 'square ' + i, role: 'square', tags: [], name, off: off(el), asked: el.classList.contains('asked'), at: i, col: i % n, row: Math.floor(i / n) });
       looks.push(name + '~' + el.className);
-      return { kind, rot: Number(rot || 0), to: to === null ? undefined : Number(to), marks: [] };
+      return { kind, rot: Number(rot || 0), to: to === null ? undefined : Number(to), marks: at(el, 'data-mark').split(' ').filter(Boolean) };
     });
     const d = (name: string) => dialog.getAttribute('data-' + name);
     looks.push([d('mode'), d('level'), d('step'), d('tool'), d('riders'), d('train'), d('train-at'), d('ride-path'), d('tray')].join('~'));

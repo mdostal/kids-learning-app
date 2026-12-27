@@ -350,9 +350,12 @@ describe('the table check: the train dialog in a bare page', () => {
       const go = t.things().find((x) => x.tags.includes('go'))!;
       expect(go.id).toBe('bar go');
       t.press(go.id);
-      expect(read().ride).toEqual({ path: [20, 21], loop: false, loose: true });
-      t.wait(1000);
-      expect(read()).toMatchObject({ train: 'standing', trainAt: 21 });
+      // The engine stood on 21 with its wagon on 20, and rides from there; the frames run on the made-up clock.
+      expect(read().ride).toEqual({ path: [21, 20], loop: false, loose: true });
+      expect(read().moving).toBe(true);
+      t.wait(10_000);
+      expect(read()).toMatchObject({ moving: false, train: 'standing' });
+      expect([20, 21]).toContain(read().trainAt);
       expect(t.kept()!.filter((q) => q.kind).length).toBe(2);
       expect(t.errors()).toEqual([]);
     } finally {
@@ -398,7 +401,9 @@ describe('the table check: the train dialog in a bare page', () => {
       full.press(full.things().find((x) => x.tags.includes('go'))!.id);
       full.wait(500);
       expect(full.read().moving).toBe(true);
-      full.wait(10_000);
+      // GO again stops it on the next square.
+      full.press(full.things().find((x) => x.tags.includes('go'))!.id);
+      full.wait(3000);
       expect(full.read().moving).toBe(false);
     } finally {
       full.dispose();
