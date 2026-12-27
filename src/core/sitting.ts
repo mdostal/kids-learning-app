@@ -16,6 +16,18 @@
  * - A round is saved when it ends, and never after the game has finished (`close`).
  * - A puzzle game (src/core/puzzleRound.ts) writes one round for the whole sitting: the panel
  *   counts the sitting and hands the round over with the answer that ends the game.
+ * - A sitting that is not recorded (`unrecorded`: a question that is only a sound was put with the
+ *   sound off, story 05) writes no round to her record, and says so to whoever hears it closed, so
+ *   that nothing learns from answers she could only guess.
+ *
+ * - In a game of finding pairs (src/core/activities/pairs.ts, backlog t-118) two cards that do not
+ *   match are not an answer and write nothing. Each pair found is a round: "first" when she found
+ *   it without forgetting a card she had turned, "hint" when she forgot one or the look-help came
+ *   before it, "glow" when her card's partner was lit (the rules say which, the view notes it with
+ *   `note`, and the pair goes through `answer`). The last pair cannot be missed: it is written
+ *   "hint", which moves her level neither way, and marked `unmissable`, which keeps it out of
+ *   `judged`: what the sitting tells the learning engine, so that a round nobody could get wrong is
+ *   never read as help she needed.
  *
  * Games answer through one of three doors, and each keeps its own count of wrong tries:
  *
@@ -45,8 +57,13 @@ export class SittingBook {
   /** Wrong tries since the last right answer, on the Outcome path (`answer`). */
   private wrongTries = 0;
   private readonly written: RoundResult[] = [];
+  /** The saved rounds that could have gone wrong: all of them, but a memory game's last pair. */
+  private readonly missable: RoundResult[] = [];
+  /** The round being played could not be missed. */
+  private free = false;
   private up = false;
   private closed = false;
+  private counts = true;
 
   /**
    * `save` writes a finished round to the child's record. `puzzle`: the round is the whole thing
@@ -62,9 +79,32 @@ export class SittingBook {
     return [...this.written];
   }
 
+  /**
+   * The rounds of this sitting that measure her, oldest first (a copy): the saved rounds, without
+   * any that could not be missed. This is what the learning engine hears when the game closes.
+   */
+  get judged(): RoundResult[] {
+    return [...this.missable];
+  }
+
+  /** The round being played could not be missed (a memory game's last pair): it is saved, and not judged. */
+  unmissable(): void {
+    this.free = true;
+  }
+
   /** How the round being played stands: null when no answer has been given in it. */
   get current(): RoundResult | null {
     return this.round;
+  }
+
+  /** False once the sitting was marked "not recorded": its rounds are not to move her level or her mastery. */
+  get recorded(): boolean {
+    return this.counts;
+  }
+
+  /** From now on this sitting writes nothing to her record. It stays so until the game is opened again. */
+  unrecorded(): void {
+    this.counts = false;
   }
 
   /** A saved round of this sitting moved her up a level: the guide cheers at the end. */
@@ -130,8 +170,10 @@ export class SittingBook {
   endRound(): LevelStep | null {
     if (this.round === null || this.closed) return null;
     this.written.push(this.round);
-    const step = this.save(this.round) ?? 'stay';
+    if (!this.free) this.missable.push(this.round);
+    const step = (this.counts ? this.save(this.round) : null) ?? 'stay';
     this.round = null;
+    this.free = false;
     if (step === 'up') this.up = true;
     return step;
   }

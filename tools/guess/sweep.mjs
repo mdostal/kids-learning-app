@@ -30,7 +30,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createServer } from 'vite';
+import { loadTs } from './load.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const HERE = join(ROOT, 'tools/guess');
@@ -58,11 +58,10 @@ if (has('--help') || has('-h')) {
   process.exit(0);
 }
 
-/** The game's TypeScript, loaded as it is: Vite turns each file into JavaScript as it is asked for. */
+/** The game's TypeScript, loaded as it is (tools/guess/load.mjs). */
 async function loadRules() {
-  const server = await createServer({ root: ROOT, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
-  const load = (file) => server.ssrLoadModule(`/tools/guess/${file}`);
-  return { rules: await load('rules.ts'), checks: await load('checks.ts'), close: () => server.close() };
+  const { load, close } = await loadTs(ROOT);
+  return { rules: await load('/tools/guess/rules.ts'), checks: await load('/tools/guess/checks.ts'), close };
 }
 
 /** The games that take longest to play (many taps a sitting): handed out first, so no worker ends on one. */
@@ -190,7 +189,7 @@ async function main() {
     });
     const about = readJson('known-failures.json').about;
     // One line a failure, so a change to the list reads as lines added and lines gone.
-    writeFileSync(join(HERE, 'known-failures.json'), `{\n  "about": ${JSON.stringify(about)},\n  "failures": [\n${all.map((f) => '    ' + JSON.stringify(f)).join(',\n')}\n  ]\n}\n`);
+    writeFileSync(join(HERE, 'known-failures.json'), checks.knownText(about, all));
     console.log(`Wrote ${all.length} lines to tools/guess/known-failures.json.`);
   }
 

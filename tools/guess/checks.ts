@@ -19,7 +19,10 @@
 
 import { ACTIVITY_KINDS, type ActivityKind } from '../../src/core/worlds';
 import { KINDS } from '../../src/core/skills';
+import { compareLines, type Compared } from './known';
 import type { GameReport, RulesReport } from './rules';
+
+export { knownText } from './known';
 
 export const FIRST_AT_MOST = 40;
 export const GUESS_UP_BELOW = 25;
@@ -175,23 +178,14 @@ export function judge(report: RulesReport, exemptFile: ExemptFile, cards: CardsF
   return out;
 }
 
-export interface Compared {
-  /** Found now and not on the list: something broke, or the list was never told. */
-  fresh: Failure[];
-  /** On the list and not found now: it passes, so the line comes off the list. */
-  gone: Failure[];
-}
-
 /**
- * The failures found against the list of known ones. The two must be the same lines exactly.
+ * The failures found against the list of known ones. The two must be the same lines exactly
+ * (tools/guess/known.ts, shared with the scribble sweep).
  * `only`: the games that were played (a run of a few games says nothing about the others' lines).
  * `checks`: the checks that were run (the rules part does not run the browser's two).
  */
-export function compare(found: readonly Failure[], known: readonly Failure[], only: readonly string[] | null, checks: readonly Check[]): Compared {
-  const inRun = (f: Failure) => checks.includes(f.check) && (!only || only.includes(f.game));
-  const have = new Set(found.map(keyOf));
-  const listed = new Set(known.map(keyOf));
-  return { fresh: found.filter((f) => !listed.has(keyOf(f))), gone: known.filter((f) => inRun(f) && !have.has(keyOf(f))) };
+export function compare(found: readonly Failure[], known: readonly Failure[], only: readonly string[] | null, checks: readonly Check[]): Compared<Failure> {
+  return compareLines(found, known, keyOf, (f) => checks.includes(f.check) && (!only || only.includes(f.game)));
 }
 
 /** How many games each made-up child could play, and the games nobody played, by reason. */

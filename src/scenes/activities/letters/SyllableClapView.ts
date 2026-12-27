@@ -84,9 +84,12 @@ export class SyllableClapView implements ActivityView {
     this.settleTimer = null;
     const w = this.game.current;
     if (!w) return;
+    const claps = this.game.taps;
     const out = this.game.settle();
     markState('taps', 0);
     this.s.feedback(out, {
+      // Every try is taps on the drum: the answer is how many.
+      answer: `claps:${claps}`,
       say: [line('letters.clap.again'), beatsLine(w.word)],
       show: () => this.s.glow(DRUM.x, DRUM.y, DRUM_SIZE / 2 + 10),
     });

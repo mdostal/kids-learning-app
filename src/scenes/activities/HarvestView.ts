@@ -118,7 +118,9 @@ export class HarvestView implements ActivityView {
       this.s.locked = false;
       this.showRound();
       const r = this.game.current;
-      if (r) this.s.time.delayedCall(700, () => this.s.say(ASK[r.ask]));
+      // The new round is drawn; its question comes in a moment, and taps wait for it.
+      this.s.listen(1000, 700);
+      if (r) this.s.time.delayedCall(700, () => this.s.hear([ASK[r.ask]]));
     });
   }
 

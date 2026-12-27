@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DONE, RIGHT, wrong } from '../../src/core/activity';
 import { IGNORED, type Outcome } from '../../src/core/activities/rules';
-import { Progress } from '../../src/core/progress';
+import { LearningSessionStore } from '../../src/core/learningSession';
+import { newChild, Progress } from '../../src/core/progress';
 import { PuzzleSitting } from '../../src/core/puzzleRound';
 import { SittingBook } from '../../src/core/sitting';
 import type { RoundResult } from '../../src/core/skills';
@@ -133,6 +134,47 @@ describe('the sitting book: what a round writes', () => {
   });
 });
 
+describe('the sitting book: a round that could not be missed (a memory game\'s last pair)', () => {
+  it('is saved to her record as it was noted, and is not one of the rounds that measure her', () => {
+    const saved: RoundResult[] = [];
+    const book = new SittingBook((r) => {
+      saved.push(r);
+      return null;
+    });
+    book.note('first');
+    book.endRound();
+    book.note('hint');
+    book.unmissable();
+    book.endRound();
+    expect(saved).toEqual(['first', 'hint']);
+    expect(book.rounds).toEqual(['first', 'hint']);
+    expect(book.judged).toEqual(['first']);
+  });
+
+  it('marks only the round being played: the next round is judged again', () => {
+    const book = new SittingBook(() => null);
+    book.note('hint');
+    book.unmissable();
+    book.endRound();
+    book.note('glow');
+    book.endRound();
+    expect(book.rounds).toEqual(['hint', 'glow']);
+    expect(book.judged).toEqual(['glow']);
+  });
+
+  it('a sitting with no such round is judged on every round', () => {
+    const book = new SittingBook(() => null);
+    for (const r of ['first', 'hint', 'glow'] as const) {
+      book.note(r);
+      book.endRound();
+    }
+    expect(book.judged).toEqual(book.rounds);
+    // A copy: nobody changes the book through it.
+    book.judged.push('first');
+    expect(book.judged).toEqual(['first', 'hint', 'glow']);
+  });
+});
+
 describe('the sitting book: games that report a Feedback (the whole game is one round)', () => {
   it('right steps save nothing until "done"; one round for the game', () => {
     const { b, saved } = book();
@@ -202,6 +244,41 @@ describe('the sitting book and the record', () => {
     expect(b.rounds).toEqual(['first', 'hint', 'first', 'first', 'first']);
     expect(progress.levelOf('numbers', 'more-or-less', 'more-or-less')).toBe(1);
     expect(b.wentUp).toBe(true);
+  });
+
+  it('a sitting that is not recorded moves neither her level nor what the game knows of her (a question that is only a sound, with the sound off)', () => {
+    // Her level: five clean rounds would move her up; in a sitting that is not recorded they move nothing.
+    const progress = new Progress(null);
+    const b = new SittingBook((r) => progress.recordRound('letters', 'letter-sounds', 'letter-sounds', r));
+    expect(b.recorded).toBe(true);
+    b.unrecorded();
+    expect(b.recorded).toBe(false);
+    for (let i = 0; i < 5; i++) expect(b.answer(right(true))).toBe('stay');
+    expect(progress.levelOf('letters', 'letter-sounds', 'letter-sounds')).toBe(0);
+    expect(progress.snapshot().children[0].skills).toEqual({});
+    expect(b.wentUp).toBe(false);
+
+    // What the game knows of her: the same closed sitting, told as recorded and as not.
+    const closed = { worldId: 'letters', activityId: 'letter-sounds', kind: 'letter-sounds', earned: true, durationMs: 60_000, rounds: ['glow', 'glow', 'glow'], firstCount: 0, hintCount: 0, glowCount: 3 } as const;
+    const child = newChild('c1', 'owl', { band: 'a' });
+    const t0 = 1_700_000_000_000;
+    const told = new LearningSessionStore(null);
+    const before = JSON.stringify(told.ensureChild(child, undefined, t0).skills);
+    expect(told.recordClosed(child, { ...closed, recorded: false }, undefined, false, t0).struggled).toBe(false);
+    const after = told.ensureChild(child, undefined, t0);
+    expect(JSON.stringify(after.skills)).toBe(before);
+    expect(after.struggleStreak).toBe(0);
+    expect(after.recoveryActive).toBe(false);
+    // An empty list of rounds would not do: the model then makes up a round of its own.
+    const made = new LearningSessionStore(null);
+    made.recordClosed(child, { ...closed, rounds: [], glowCount: 0 }, undefined, false, t0);
+    expect(JSON.stringify(made.ensureChild(child, undefined, t0).skills)).not.toBe(before);
+    // Told as recorded, the same sitting does move it.
+    const counted = new LearningSessionStore(null);
+    expect(counted.recordClosed(child, closed, undefined, false, t0).struggled).toBe(true);
+    expect(JSON.stringify(counted.ensureChild(child, undefined, t0).skills)).not.toBe(before);
+    // The game was still played: it is in what she played lately, so the trail does not offer it straight again.
+    expect(after.recentKeys).toEqual(['letters/letter-sounds']);
   });
 
   it('is plain TypeScript, and the panel keeps no round of its own', () => {

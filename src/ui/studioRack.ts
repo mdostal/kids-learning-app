@@ -9,6 +9,27 @@ export function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLE
   return el;
 }
 
+/**
+ * For the browser tests and the table check only (navigator.webdriver): a studio writes what it is
+ * doing on its dialog, squares and buttons as data attributes, so a tool reads the state and not
+ * the picture (docs/dev.md "The table check"). Nothing a player sees depends on them. A value is
+ * written only when it changed; undefined takes the attribute away.
+ */
+export function markStudio(el: HTMLElement, state: Record<string, string | number | undefined>): void {
+  if (!navigator.webdriver) return;
+  let was = marked.get(el);
+  if (!was) marked.set(el, (was = {}));
+  for (const [key, value] of Object.entries(state)) {
+    const now = value === undefined ? undefined : String(value);
+    if (was[key] === now) continue;
+    was[key] = now;
+    if (now === undefined) delete el.dataset[key];
+    else el.dataset[key] = now;
+  }
+}
+/** What markStudio last wrote on each element, so an unchanged value costs the page nothing. */
+const marked = new WeakMap<HTMLElement, Record<string, string | undefined>>();
+
 /** A large button with a spoken name and a picture. */
 export function control(parent: HTMLElement, name: string, picture = '', css = '') {
   const el = add('button', parent, css);

@@ -22,6 +22,7 @@ import {
 import { zoneLabel } from '../../src/core/areaLock';
 import { MAIN_ROOM_NAMES, MAP, mapSpot, PLACES, placeCaption } from '../../src/core/places';
 import { findWorld, WORLDS, zonesOf } from '../../src/core/worlds';
+import { studiosOf } from '../../src/core/lantern/studioList';
 
 const overlap = (a: Box, b: Box, gap = 0) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
 const inside = (a: Box, b: Box) => a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;
@@ -111,6 +112,36 @@ describe('place card (ui-redo slice 3)', () => {
         expect(roomLabelLines(name, b.right - b.left - 8), `${w.id}/${z.id} "${name}"`).toBeLessThanOrEqual(2);
       });
     }
+  });
+
+  it("puts a room's studios on its picture: big tiles between the name band and the go button, for either hand (triage t-110)", () => {
+    const S = PLACE_CARD.studio;
+    expect(S.size).toBeGreaterThanOrEqual(PLACE_CARD.tile.height);
+    expect(placeCardLayout('right', 2, 3).studios).toEqual([]);
+    for (const hand of ['left', 'right'] as const) {
+      for (let n = 1; n <= S.max + 2; n++) {
+        const L = placeCardLayout(hand, 2, 3, n);
+        // Never more than there is room for.
+        expect(L.studios, `${hand} ${n}`).toHaveLength(Math.min(n, S.max));
+        const band: Box = { left: L.panel.left, right: L.panel.right, top: L.panel.top, bottom: L.panel.top + PLACE_CARD.band.inset + PLACE_CARD.band.height };
+        L.studios.forEach((b, i) => {
+          const what = `${hand} ${n} studio ${i}`;
+          expect(b.right - b.left, what).toBe(S.size);
+          expect(b.bottom - b.top, what).toBe(S.size);
+          expect(inside(b, L.panel), `${what} on the picture`).toBe(true);
+          expect(overlap(b, band), `${what} vs the name band`).toBe(false);
+          expect(overlap(b, L.go), `${what} vs the go button`).toBe(false);
+          expect(overlap(b, closeBox(hand), 8), `${what} vs chevron`).toBe(false);
+          for (const t of L.tiles) expect(overlap(b, t.tile), `${what} vs a game`).toBe(false);
+          for (const r of L.rooms) expect(overlap(b, r), `${what} vs a room tab`).toBe(false);
+          for (let j = i + 1; j < L.studios.length; j++) expect(overlap(b, L.studios[j]!), `${what} vs studio ${j}`).toBe(false);
+        });
+        // One studio sits in the middle of the picture.
+        if (n === 1) expect((L.studios[0]!.left + L.studios[0]!.right) / 2).toBe((L.panel.left + L.panel.right) / 2);
+      }
+    }
+    // Every room that has studios today has room for them all.
+    for (const w of WORLDS) for (const z of zonesOf(w)) expect(studiosOf(w.id, z.id).length, `${w.id}/${z.id}`).toBeLessThanOrEqual(S.max);
   });
 
   const worlds = [...WORLDS.map((w) => ({ id: w.id, zones: zonesOf(w).map((z) => z.activities.length) })), { id: 'house', zones: [1] }];

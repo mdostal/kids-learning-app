@@ -18,7 +18,7 @@ The script:
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.3 / 7. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. On 2026-12-24 the internal testing track got 1.1.1 / 5, built from main `669056e2`. On 2026-12-26 the internal testing track got 1.1.2 / 6, built from main `e5bc1f93`, and the same build was sent to Google for review as the production update. Later on 2026-12-26 the internal testing track got 1.1.3 / 7, the fix release built from main `c18969f6`; production still had 1.1.2 / 6 in Google's review then, so when that is approved the build to promote is 7. The next upload after it needs 8). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.4 / 8. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. On 2026-12-24 the internal testing track got 1.1.1 / 5, built from main `669056e2`. On 2026-12-26 the internal testing track got 1.1.2 / 6, built from main `e5bc1f93`, and the same build was sent to Google for review as the production update. Later on 2026-12-26 the internal testing track got 1.1.3 / 7, the fix release built from main `c18969f6`; production still had 1.1.2 / 6 in Google's review then, so when that is approved the build to promote is 7. In the evening of 2026-12-26 the internal testing track got 1.1.4 / 8, the fix release built from main `b2a6fc57` (the sound lock, the lock that keeps the tablet on the game, the train table in the Jump list and on the map's place card, first aid for the train table); production still had 1.1.2 / 6 in Google's review then and was not touched, so when that is approved the build to promote is 8. The next upload after it needs 9). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
@@ -36,6 +36,37 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 - WebView debugging is on in debug builds and off in release builds (Capacitor's default).
 - Every launch logs "Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')". It comes from Capacitor's own `SystemBars` plugin, which writes `--safe-area-inset-*` values before the page exists. The game uses none of those values, so nothing is lost. Left as it is (triage t-086): switching the plugin's inset handling off would also change how the keyboard and the system bars behave.
 - The grown-ups area speaks about an Android tablet only: its privacy text, credits and "On this tablet" follow `Capacitor.getPlatform()` (`privacyPolicyFor`, `creditsFor` in `src/parent/`). Seen in the emulator on 2026-12-24 with 1.1.1.
+
+## Keep the tablet on Ramble Hollow (the kiosk lock)
+
+Founder, 2026-12-26: "lock the device to the screen ... so that the kid can more easily basically stay on the screen and you can hand it over without worrying that they're going to get into another app" (backlog t-107).
+
+A grown-up turns it on in the grown-ups' area, on the Lock tab ("Keep the tablet on Ramble Hollow", On and Off). What happens then:
+
+- The app asks the tablet to pin it (`Activity.startLockTask()`, through the app's own plugin `StayLockPlugin.java`, named in `MainActivity`). The tablet shows its own question, "App is pinned", with "No thanks" and "Got it". This needs no permission and no setup: it works with the tablet's "App pinning" setting off.
+- While pinned, Home and the list of open apps do nothing, another app cannot be started, and the notification shade stays closed.
+- The switch is kept on the tablet (`kla.stayLock`). While it is on and the screen is not pinned, the game waits behind a cover with one big padlock button ("Pin to play") that asks the tablet again, so a child never plays unpinned: after the app is opened again, after "No thanks", or after she unpins with the tablet's own buttons. The app asks the tablet whether it is still pinned (every two seconds while pinned, twice a second while the game waits, and when the app comes back to the front), because a tablet tells an app nothing when someone unpins it or answers its question. Presses do not reach the game under the cover, which lies over everything in the game and under the grown-ups' area.
+- The app never asks by itself: the tablet's question shows only after a tap on the switch or on the cover's padlock, so a "No thanks" cannot loop. Before handing the tablet over, tap the padlock and "Got it".
+- The switch only goes off by a grown-up's hand. If the tablet refuses when the switch is first turned on, it stays off and the Lock tab says so. If the tablet refuses later, at the cover, the game keeps waiting and the cover says to close anything else on the screen or tap Grown-ups.
+- Leaving: the switch (behind the grown-ups' gate; the cover has a small "Grown-ups" button for it), or the tablet's own unpin, which is hold Back and Overview together, or swipe up and hold on a tablet with no buttons.
+- A lock a child cannot undo needs one tablet setting: Settings, search "App pinning" (some tablets say "Pin app"), and turn on asking for the PIN before unpinning. With it on, both ways of leaving end at the tablet's lock screen.
+
+The logic is in `src/core/stayLock.ts` (the switch) and `src/ui/stayCover.ts` (the cover); the bridge is `nativePinner()` in `src/native.ts`. An iPad and a browser cannot be asked by an app, so the Lock tab there shows the steps for the tablet's own lock (Guided Access, or pinning by hand) and no switch.
+
+Checked in the emulator on 2026-12-26 (Android 16 tablet, debug build of this branch, "App pinning" off in Settings):
+
+| Step | Result |
+|---|---|
+| Switch on | the tablet's "App is pinned" question shows; "Got it" pins (`mLockTaskModeState=PINNED`) |
+| Home key, Recents key, starting Settings from outside, pulling the notification shade | the game stays in front; Settings fails to start (error 101) |
+| The tablet's own unpin | the cover is up within 5 s; a press where the sticker book button is does nothing |
+| "No thanks" on the question | the cover stays |
+| "Got it" from the cover | pinned again, cover gone |
+| App force-stopped and opened again | the cover is there when the map shows |
+| Tablet PIN set and "ask for PIN before unpinning" on, then the tablet's own unpin | the tablet's lock screen shows |
+| The same, then the switch turned off in the game | unpinned, and the tablet's lock screen shows |
+
+Not checked on a real tablet. Tablet makers change the wording of the pin question and where the setting lives (Samsung calls it "Pin app").
 
 ## The device's backup keeps the progress
 
@@ -110,6 +141,8 @@ A new build on the internal testing track (done for every version so far): Test 
 **A production update** (first done on 2026-12-26 for 1.1.2): on the internal testing track, **Promote release**, **Production**; the bundle and its notes come along. The release notes here are public ("What's new" on the listing), so write them for parents, covering everything since the version that is live. **Next**, **Save** (full roll-out), then on Publishing overview **Submit 1 change for review** and **Send changes for review**. Managed publishing is off, so the update goes live by itself when Google approves it. Google quotes up to 7 days; the first review took a day and a half.
 
 **1.1.3 / 7 is the first store build without the voice pack folders** (`scripts/store-web.mjs`). Play Console showed 98.1 MB for a new install, 27.5 MB less than 1.1.2. Before the upload the signed APK was run in the emulator on dragon: it opens on the home map, and in the writing room a 200 ms press on a game's sign, right after closing that game, leaves the name card open (the fault 1.1.2 has).
+
+**1.1.4 / 8** went to the internal testing track on 2026-12-26 at 7:28 PM Central. Play Console showed 98.1 MB for a new install (4.7 KB more than 1.1.3). Before the upload the signed APK was installed in the emulator on dragon: it reports version 1.1.4 (8) and opens on the home map with the grown-ups' padlock and the sound button in place. The lock that keeps the tablet on the game was checked in the emulator on the debug build only (the table above); the release build does not shrink or rename code (`minifyEnabled false`), so the same plugin code is in it.
 
 **When the T3 browser tab is not on anyone's screen** it draws no frames, and Play Console's boxes and menus then open empty (the page waits for a frame before it fills them). What worked on 2026-12-26: load the console page inside an `iframe` made in a console tab (same site, so it is allowed), and before the page's own code runs give the frame's window a `requestAnimationFrame` that is a 16 ms timer. Boxes and menus then fill, and every click can be made from the outer page. Screenshots and snapshots of such a tab time out; read the page text instead.
 

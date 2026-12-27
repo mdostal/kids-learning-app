@@ -1,0 +1,232 @@
+id: tt-05-the-screen
+epic: train-table
+title: 'The screen: layout, look, fingers and buttons'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- tt-01-the-check
+- tt-02-look-stills
+- tt-03-rules-for-laying
+description: 'The train table''s screen, rewritten: the layout of design section 2 (rack of two columns on her hand side, a bar of eight plain buttons, squares of 120, 100 and 92), the code-drawn look on one canvas with a real button over each square, presses that act when the finger lands, a sliding finger that lays a line, every finger its own, Undo and New table, sounds in place of sentences for laying, captions inside the dialog, the card tray, and both lessons playing on the new screen by today''s rules.
+
+
+  This is the largest story. The train''s full ride is story tt-06 and the lessons'' ladder and speech are story tt-07; here GO runs today''s ride as a plain slide of the drawn engine, and the lessons keep today''s rules, so the branch is playable when this story merges. The screen is built as a small folder of parts so tt-06 and tt-07 can work side by side.
+
+
+  The look stills (tt-02) stand in for wireframes: they are the picture this screen is built to, changed as design section 2 says.'
+scope:
+  do:
+  - rewrite the screen as src/ui/train/ with the shared bar
+  - move the look into src/ui/train/look.ts and bring it to draft 3
+  - rewrite the two train test files
+  do_not:
+  - build the stepped ride, the hop, GO's ring or the ride sounds (story tt-06)
+  - change the lessons' rules or add the ladder, the shown move or the hold (story tt-07)
+  - change or remove a spoken line or a clip
+  - add a picture file
+  - change the save form
+  - change what the other studios' racks do
+  - add timers to any press
+acceptance_criteria:
+- id: AC1
+  text: 'Layout, measured in a browser test at 1180 by 820, 1024 by 768 and 960 by 600: squares are 120, 100 and 92; bar buttons 88 by 88 (GO 120 by 88) with their words inside the 88; the rack is two columns of four items of 88; no two things that can be pressed overlap; nothing that can be pressed is in the bottom 12 px or a bottom corner; the dialog follows the browser''s bars (100dvh) and the safe-area insets.'
+- id: AC2
+  text: The rack is on the side of the child's hand setting; the bar is the same for both hands.
+- id: AC3
+  text: 'The small form (a window under 600 high or under 920 wide): at 844 by 390 the squares are 60 and all 40 can be reached; the browser test reports it and does not fail on its sizes.'
+- id: AC4
+  text: 'The look is drawn by code on one canvas from tools/look''s renderer, moved to src/ui/train/look.ts and brought to draft 3: the home mark, a stone arch over track on a hill square, a plank deck under track on a river square, the three lesson stops as small block-built buildings with sign pictures; no shed, no turn mark. No emoji is left anywhere in the dialog and no picture file is added.'
+- id: AC5
+  text: 'Over the canvas lies one real button for each square, named by what is there (''row 2, column 3: track, left to right''; ''empty''; ''the engine''). The table is one tab stop; the arrow keys move among squares; Enter or Space is a press. Rack items and bar buttons are real buttons with names; their words show when the child''s Words on signs switch is on.'
+- id: AC6
+  text: Squares act when the finger lands, by tt-03's press. A press held 800 ms lays exactly one piece. Two fingers that land together each lay a piece. A finger that rests does nothing more until it moves.
+- id: AC7
+  text: 'A finger that slides lays track on each empty square it enters, joined along its path, using the number story tt-01''s report gives (start: a quarter of a square inside); squares that hold something are unchanged; one slide is one Undo step. With the Rubber in hand the same slide lifts. A finger that lands on the end of her line and slides on carries the line on.'
+- id: AC8
+  text: 'The rack: an item is picked by a tap; the picked item has a ring; Track is in her hand when the table opens; what is in her hand changes only when she picks. A piece dragged from the rack is laid only when let go inside a square; tools are not dragged.'
+- id: AC9
+  text: With Turn or the Rubber in hand, a press on an empty square blinks the tool's picture at her finger and the Track item hops (a ring, in Calm Mode).
+- id: AC10
+  text: 'The bar has Back, Say again, Cards, Friends, Whistle, Undo, New table and GO, each a plain picture. They act on a tap (press and lift on the same button; a slide off cancels). The lift of the press that opened the table is swallowed: a held-press test opens the table from the place''s sign and from the map tile with the finger still down. In a lesson only Back, Say again, Cards, Whistle and GO show. Back always closes the table.'
+- id: AC11
+  text: Undo and New table work as tt-03 says, with the broom sound and the pieces sliding off; New table sends the engine to its home mark.
+- id: AC12
+  text: The table opens on her railway. A first visit opens on the empty mat with the engine on its home mark. The Cards button shows a dot until the tray has been opened once. The tray holds My railway, Lesson 1 and Lesson 2; Lesson 2 opens when Lesson 1 is done, as today.
+- id: AC13
+  text: 'Both lessons play on the new screen by today''s rules: steps, cues, glow on the right rack piece and on the gap, order, finish, and a half-done lesson kept where it is kept today. The engine stands at the lesson''s first stop from the start; nothing is in her hand until she picks; a press on a square that is not the gap lays nothing.'
+- id: AC14
+  text: GO, at this story, runs today's ride (first aid's longest track) as a plain slide of the drawn engine; in Calm Mode it jumps, as today.
+- id: AC15
+  text: Laying, lifting, turning, flipping, the nothing-here tick and the broom are sounds made by code, through the game's guard against stacked notes. The lines flip, lift and clear are no longer said (their clips stay until tt-07).
+- id: AC16
+  text: 'Captions are inside the dialog: a strip under the table when there is room, laid over the mat''s bottom edge when there is not; they follow the child''s captions switch; presses pass through.'
+- id: AC17
+  text: 'The save is the same field and the same form: a table saved by the new screen loads in the build on origin/main (a fixture test), and one saved there loads here.'
+- id: AC18
+  text: 'Calm Mode and the device''s reduce-motion setting: wobbles are a ring that shows and goes; nothing bounces.'
+- id: AC19
+  text: 'tests/unit/trainUi.test.ts and tests/e2e/train.spec.ts are rewritten for the new screen; tests/e2e/find-studio.spec.ts passes unchanged. The check runs against the new screen: the rules part has no known failure, and the dialog and finger lists only shrink.'
+- id: AC20
+  text: The screen is a folder, src/ui/train/, with parts (table, rack, lessons, train, look) and the shared bar in src/ui/studioBar.ts, so stories tt-06 and tt-07 change different files. src/ui/train.ts keeps its export openTrainTable(services, resume).
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into the epic branch feat/train-table-floor: types, lint, unit tests, the build and its size, the train browser tests, the check with a known list that only shrinks. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: src/ui/train.ts
+    purpose: 'today''s dialog after first aid: one function; what the new screen replaces'
+  - path: src/ui/train.css
+    purpose: today's layout rules
+  - path: src/ui/studioRack.ts
+    purpose: 'the shared rack: pick by tap, drag (a press that moves 32 px), drop slack of 36 px today'
+  - path: src/core/lantern/train.ts
+    purpose: 'today''s rules after first aid: pieces, joins, fit, settle, journey, the two lessons as data, the free mat (8 by 5; river squares 3,11,19,27,35; hill 32,33), parseTrain and the save form'
+  - path: tools/look/trainLook.ts
+    purpose: the renderer to move in and bring to draft 3
+  - path: src/core/lantern/trainPress.ts
+    purpose: tt-03's rules
+  - path: src/core/captions.ts
+    purpose: the caption bubble; a page layer behind the dialog today
+  - path: src/core/sound.ts
+    purpose: Tones and the guard against stacked notes
+  - path: tests/e2e/find-studio.spec.ts
+    purpose: how the table is opened from the map and from Jump; must keep passing
+  - path: docs/audit/train-fingers.md
+    purpose: 'tt-01''s report: the number for the slide'
+files_to_modify:
+- file: src/ui/train.ts
+  change: becomes a thin entry that opens the new screen
+- file: src/ui/train/**
+  change: 'new: table, rack, lessons, train, look'
+- file: src/ui/studioBar.ts
+  change: 'new: the shared bar'
+- file: src/ui/train.css
+  change: rewritten
+- file: src/ui/studioRack.ts
+  change: two columns; a drop counts only inside a square; tools not dragged; without changing the other studios
+- file: tests/unit/trainUi.test.ts
+  change: rewritten
+- file: tests/e2e/train.spec.ts
+  change: rewritten
+- file: tools/table/**
+  change: the adapter points at the new screen; known lists shrink
+- file: docs/decisions.md
+  change: one dated entry
+design_decisions:
+- decision: One canvas for the picture, real buttons for the fingers
+  rationale: a canvas alone loses screen readers, keys and the test tools
+- decision: Two columns of four in the rack
+  rationale: one column of seven did not fit a 768-high tablet with its browser bars, and put the rubber in a bottom corner
+- decision: Every finger is its own finger; no palm rule, no rest rule
+  rationale: no tablet has been shown to report a contact's width, and a rest rule ignored a child who lands, looks, then drags
+- decision: The bar is the same for both hands
+  rationale: mirroring it put GO beside Back
+risks:
+- severity: high
+  description: A sliding or resting hand lays track she did not mean
+  mitigation: tt-01's report sets the number; one Undo takes back a whole slide; the finger part of the check runs slides and two fingers at both sizes
+- severity: high
+  description: The rewrite breaks a lesson step
+  mitigation: Every lesson step is played start to finish in the dialog tests and once in the browser test before any other work on lessons
+- severity: medium
+  description: The other four open studios use studioRack.ts and change by accident
+  mitigation: Their spec files are in this story's browser run; the rack's new rules are options the train turns on
+- severity: medium
+  description: The story is too large for one pass
+  mitigation: It may be handed over in two commits (layout, look and laying; then cards and lessons) but merges once, playable
+metric:
+  applies: true
+  name: table_check.known_failures
+  direction: down
+  unit: lines in tools/table/known/train.json for the two tablet sizes
+  baseline: the count left by tt-01
+  target: the rules part at 0; dialog and finger parts lower than before
+  window: this story's pull request
+  source:
+    kind: manual
+    ref: tools/table/known/train.json
+  verify_at: integrate
+  owner: reviewer
+checks:
+- 'npx tsc --noEmit: clean'
+- 'npx eslint .: clean'
+- 'npx vitest run: all pass'
+- 'npm run build: first download at or under 54.90 MB, number reported'
+- 'npx playwright test on the train spec files: all pass'
+- 'npm run table:check: no new failure, no listed line that now passes left on the list'
+- independent review of the diff
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '2'
+  relevant_excerpt: Square = the smaller of (width − 24 − 184 − 8) ÷ 8 and (height − 24 − 88 − 8) ÷ 5, rounded down to an even number. That gives 120, 100 and 92
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.2'
+  relevant_excerpt: the press table
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.4'
+  relevant_excerpt: the bar
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.7'
+  relevant_excerpt: One canvas for the picture, real buttons for the fingers.
+ui_design:
+  delegates_to: design
+  status: 'stood in for by story tt-02: the stills are the wireframes, changed as design section 2 says; the founder judges them on the review page'
+notes_from_the_stills:
+- 'The stills were redrawn to draft 3 (commit 6b6b48af, tools/look). They are the picture this screen is built to; stills folder at the time: /pantheon/scratch/kids-learning-app/train-look/stills-d3/ (make them again with tools/look/shoot.mjs).'
+- 'On the home mark the engine stands alone: the mark is in the first column, so there is no room for the wagon behind an engine that faces into the table. The wagon joins when the engine is on track.'
+- 'Lesson squares: the free-play sum capped at 140, with 12 px left above and below the mat; that gives 140, 134 and 114.'
+- 'Bar words are 15 px, not 16: at 16, "Say again" and "New table" reach the edges of an 88 px button.'
+- The table and caption strip are centred in the room under the bar; the rack lines up with the table's top.
+- In a lesson the bar's remaining buttons close up; they leave no holes.
+- At 960 by 600 the caption lies across the mat's bottom edge and covers the lower part of the bottom row while a line is said. Presses pass through it (AC16); check a child can still see what she laid there once the line ends.
+- A stop in the top row stands about 15 px above the mat; nothing that can be pressed is under it.
+- 'Known weak spots of the look, for the review page: the mat is pale and evenly lit beside the painted mock-ups; the engine is small at 100 px; a hill mouth facing left or right is drawn as a ring; the lessons'' stops are mostly roof.'

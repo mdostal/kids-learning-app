@@ -8,7 +8,7 @@ An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. 
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
 - `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
-- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.3 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
+- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.4 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
 - `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen made from the brand art (`docs/brand/icon-4.jpg`) by `python3 scripts/build_brand_icons.py`. The icon has been the brand guide since 1.0; the launch screen still showed the first guide (the green leaf) until 1.1.2.
 - Speech uses iOS's own voices through `@capacitor-community/text-to-speech`, with the `ambient` audio category, so the silent switch mutes it and other audio is not stopped.
@@ -119,6 +119,10 @@ Things that went wrong on the way, so they do not have to be found twice:
 - Apple's API cannot create the app record. It is made once in the App Store Connect website (New App). The upload fails until it exists.
 - Apple refuses "New App" while an updated Apple Developer Program License Agreement is waiting. Only the account holder can accept it, at developer.apple.com/account.
 
+## Keeping the iPad on Ramble Hollow
+
+The Android app has a switch that pins the game to the screen (docs/android.md). An iPad has no such thing an app may ask for: Guided Access is started by the person holding it (three presses of the top or Home button), and an app can start it only on an iPad managed by an organisation. So on iPad the grown-ups' Lock tab shows the three steps for Guided Access, with its passcode, and no switch (`staySection` in `src/parent/parentArea.ts`). Nothing native was added to the iPad app for this.
+
 ## What is and is not verified
 
 - Built, signed and uploaded on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): version 1.0.1, build 1, and later the same day version 1.1.0, build 1 (from main `f6b893d6`). For both, `altool --validate-app` and `--upload-app` gave no errors and one warning (ITMS-90725: from April 2027 uploads need the iOS 27 SDK, so Xcode 27 on the build Mac by then; Apple also sends this as an email after each upload, and it is not a failed build). Apple processed both builds as valid. 1.1.0 (build 1) is attached to the App Store version and is the build in review.
@@ -190,6 +194,14 @@ Checked on 2026-12-24: the signed build is `app.ramblehollow` 1.1.1 (1), passed 
 - 1.1.0 (1) is still waiting for Apple's review and was not touched. When Apple approves it, the version to make and submit is now **1.1.3** with build 1.1.3 (1), following the four steps above; 1.1.1 and 1.1.2 are then skipped.
 - What 1.1.3 changes for the iPad besides the size: in a room, a game's name card stays open when a finger rests on the game's sign for a moment (1.1.2 opened it and closed it again when the finger lifted).
 - Not looked at on an iPad or in the simulator. The same sources were run as the signed Android app in an emulator (opens on the home map; the name card stays open after a 200 ms press).
+
+## Version 1.1.4 on TestFlight (2026-12-26, evening)
+
+- **Build 1.1.4 (1)** was built by path C from main `b2a6fc57` and uploaded (`altool --validate-app` and `--upload-app`: no errors, the one known warning ITMS-90725). Apple processed it as valid and it is in the "Ramble Hollow family" group. The next upload of 1.1.4 would need build number 2.
+- The signed `.ipa` is 100.2 MB. Looked inside it: bundle id `app.ramblehollow`, version 1.1.4, build 1.
+- 1.1.0 (1) is still waiting for Apple's review and was not touched. When Apple approves it, the version to make and submit is now **1.1.4** with build 1.1.4 (1), following the four steps above; 1.1.1, 1.1.2 and 1.1.3 are then skipped.
+- What 1.1.4 changes for the iPad: a grown-up can lock the sound on or off; the train table and the other studios are in the grown-ups' Jump list and on the map's place card; first aid for the train table. The lock that keeps the tablet on the game is for Android; on an iPad the Lock tab explains the iPad's own Guided Access, which does the same job.
+- Not looked at on an iPad or in the simulator. The same sources were run as the signed Android app in an emulator (opens on the home map).
 
 ### An iPad held upright
 
