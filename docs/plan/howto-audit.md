@@ -53,8 +53,8 @@ open it either. Its sample was rewritten from the game's code and is covered by 
 
 ## How to look again
 
-`npm run howto:sweep` (with the dev server running) takes a picture of every sample at the end of step 1 and
-step 2 and makes contact sheets. `tests/unit/tutorials.test.ts` holds the rules: walking games use the walk
+`npm run howto:sweep` (with the dev server running) takes a picture of every sample at the end of each step
+it has before the star (two on most cards, three on the jigsaw's) and makes contact sheets. `tests/unit/tutorials.test.ts` holds the rules: walking games use the walk
 sample and say "your guide walks", no sample drags where the game is tapped, every picture key exists.
 
 ## The table
