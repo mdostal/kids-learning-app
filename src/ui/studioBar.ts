@@ -16,11 +16,14 @@
  * Make `el` act on a tap: a press and a lift on it, by any finger. A slide off cancels; a lift alone
  * does nothing. While one finger is down on it a second finger on it is not a second press: a small
  * hand often lands on a button with two fingers, and two taps would start a thing and stop it again.
+ * A button that is hidden while a finger is on it is not tapped by that finger's lift.
  * A key press (Enter or Space) and a click made by a tool count as a tap too.
  */
 export function tappable(el: HTMLElement, tap: () => void): void {
   const down = new Set<number>();
   el.addEventListener('pointerdown', (e) => {
+    // The first finger of a touch: no other can be down, so one still counted lost its lift.
+    if (e.isPrimary) down.clear();
     if (e.button > 0 || down.size) return;
     down.add(e.pointerId);
     try {
@@ -31,6 +34,8 @@ export function tappable(el: HTMLElement, tap: () => void): void {
   });
   el.addEventListener('pointerup', (e) => {
     if (!down.delete(e.pointerId)) return;
+    // Taken off the screen while the finger was on it (another finger opened a lesson): not a tap.
+    if (el.closest('[hidden]')) return;
     const r = el.getBoundingClientRect();
     // A page that lays nothing out (a test page) has no sizes: there the lift counts.
     const inside = !r.width || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);

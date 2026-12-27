@@ -481,6 +481,48 @@ test.describe('the rack and the bar under real fingers', () => {
     await expect(game).not.toHaveAttribute('data-map', '1');
   });
 
+  test('a finger resting on New table or Undo while another opens a lesson does not change her railway when it lifts', async ({ page }) => {
+    const table = [2, 3, 4, 5, 6].map((at) => ({ at, kind: 'straight', rot: 0 }));
+    await openTable(page, { train: { done: 2, table } });
+    // A step for Undo to take back.
+    await cell(page, 7).tap();
+    await expect.poll(async () => (await saved(page))?.table.length).toBe(6);
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchEnd', touchPoints: (Point & { id: number })[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    for (const id of ['new', 'undo']) {
+      const resting = { ...(await middle(page, `${ROOT} .train-bar button[data-bar="${id}"]`)), id: 0 };
+      await send('touchStart', [resting]);
+      for (const next of [`${ROOT} .train-bar button[data-bar="cards"]`, `${ROOT} .train-cards .card[data-card="lesson-1"]`]) {
+        const at = { ...(await middle(page, next)), id: 1 };
+        await send('touchStart', [resting, at]);
+        await page.waitForTimeout(80);
+        await send('touchEnd', [at]);
+        await page.waitForTimeout(300);
+      }
+      await expect.poll(() => data(page, 'mode')).toBe('lesson');
+      await expect(bar(page, id)).toBeHidden();
+      await send('touchEnd', []);
+      await page.waitForTimeout(300);
+      expect(await data(page, 'mode')).toBe('lesson');
+      expect((await saved(page))?.table.length, `after the lift from ${id}`).toBe(6);
+      await bar(page, 'cards').tap();
+      await card(page, 'railway').tap();
+      await expect.poll(async () => (await laid(page)).length).toBe(6);
+    }
+    await cdp.detach();
+  });
+
+  test('two fingers on two cards open one: the lift from a card already gone does nothing', async ({ page }) => {
+    await openTable(page, { train: { done: 2, table: [] } });
+    await bar(page, 'cards').tap();
+    const f = await finger(page);
+    await f.second(await middle(page, `${ROOT} .card[data-card="lesson-1"]`), await middle(page, `${ROOT} .card[data-card="lesson-2"]`));
+    await f.done();
+    await expect.poll(() => data(page, 'mode')).toBe('lesson');
+    await page.waitForTimeout(300);
+    expect(await data(page, 'level')).toBe('2');
+  });
+
   test('the press that opens the table is not a press on the table: from its sign, and from its tile on the map', async ({ page }) => {
     test.slow();
     const game = page.locator('#game');

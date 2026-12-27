@@ -75,9 +75,11 @@ export async function finger(page: Page): Promise<Finger> {
       const first: Contact = { ...rest, id: 0 };
       await send('touchStart', [first]);
       await wait(restMs);
-      await send('touchStart', [first, { ...at, id: 1 }]);
+      const tapping: Contact = { ...at, id: 1 };
+      await send('touchStart', [first, tapping]);
       await wait(tapMs);
-      await send('touchEnd', [first]);
+      // A lift names the finger that leaves, not the ones that stay (tried in Chromium: the other way round lifts the resting one).
+      await send('touchEnd', [tapping]);
       await wait(restMs);
       await send('touchEnd', []);
     },

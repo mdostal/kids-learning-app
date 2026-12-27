@@ -56,9 +56,9 @@
   position: absolute;
   left: 2px;
   right: 2px;
-  bottom: calc(var(--unit) * 0.125);
+  bottom: calc(var(--unit) * 0.104);
   /* 15 px in an 88 px button: at 16, "Say again" and "New table" reach the edges. */
-  font: 700 calc(var(--unit) * 0.17) / 1 ui-rounded, "Baloo 2", "Nunito", system-ui, sans-serif;
+  font: 700 calc(var(--unit) * 0.17) / 1.25 ui-rounded, "Baloo 2", "Nunito", system-ui, sans-serif;
   letter-spacing: -0.2px;
   text-align: center;
   white-space: nowrap;

@@ -27,7 +27,7 @@ export const RIDE = {
 
 export const TRAIN_RULES: readonly Rule[] = [
   { n: 16, asks: 'A row makes a line: pieces pressed along any row join end to end. No fixed piece stands on the mat.', parts: ['rules', 'dialog'] },
-  { n: 17, asks: `The train goes somewhere: all of a laid row; a whole line (${RIDE.afterCover} squares) or more on a covered table; ${RIDE.blindRide} squares or more for ${RIDE.blindShare} in 100 blind children with ${RIDE.blindPieces} pieces.`, parts: ['rules', 'dialog'] },
+  { n: 17, asks: `The train goes somewhere: all of a laid row; a whole line (${RIDE.afterCover} squares) or more on a covered table (a whole column when it is covered column by column in a piece that only runs straight); ${RIDE.blindRide} squares or more for ${RIDE.blindShare} in 100 blind children with ${RIDE.blindPieces} pieces.`, parts: ['rules', 'dialog'] },
   { n: 18, asks: 'The start is shown before the press: when there is track, the train stands where its ride will begin.', parts: ['dialog'] },
   { n: 19, asks: 'A stop is shown where it happens: when a ride ends at a loose end, that square is marked.', parts: ['dialog'] },
 ];
@@ -46,6 +46,12 @@ export interface TrainDialogTable extends DialogTable {
 /** How many different squares a ride passes. */
 export const rideLength = (path: readonly number[] | undefined): number => new Set(path ?? []).size;
 const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+/**
+ * Ruling R25 (design discussion, section 11): the pieces that only run straight. A table covered in one
+ * of them column by column is upright lines side by side that nothing joins, so a whole line there is a column.
+ */
+const FIXED: ReadonlySet<string> = new Set(['bridge', 'tunnel', 'chime']);
+const rowsOf = (table: Seat): number => Math.max(...table.things().filter((t) => t.role === 'square').map((t) => (t.row ?? 0) + 1));
 const colsOf = (table: Seat): number => Math.max(...table.things().filter((t) => t.role === 'square').map((t) => (t.col ?? 0) + 1));
 
 /** The squares of a row. */
@@ -118,7 +124,8 @@ function goes(s: Sitting<Seat>, ride: number): Finding[] {
   // says nothing about a covered one, so a listed line must not read as fixed. (The dead press itself is rule 11's.)
   const hole = s.played.find((p) => p.thing.role === 'square' && p.answer && !p.answer.seen && !p.answer.tone && !p.answer.words.length);
   if (hole) return [{ rule: 17, what, unasked: true, found: `not asked: her press on ${hole.thing.id} got no answer, so the table was not covered` }];
-  return ride < RIDE.afterCover ? [{ rule: 17, what, found: `the ride passes ${ride} squares on a covered table`, worst: { 'squares short': RIDE.afterCover - ride }, slack: 0 }] : [];
+  const line = Math.min(RIDE.afterCover, s.how === 'by columns' && FIXED.has(s.chose.replace(/^rack /, '')) ? rowsOf(s.table) : Infinity);
+  return ride < line ? [{ rule: 17, what, found: `the ride passes ${ride} squares on a covered table, of a line of ${line}`, worst: { 'squares short': line - ride }, slack: 0 }] : [];
 }
 
 export const trainRules: OwnRules = {

@@ -2,9 +2,6 @@
   "about": "The train table: what the table check finds failing (docs/dev.md, The table check). One line per rule, child or probe, state and thing. The check passes only when what it finds is this list exactly. The list only gets shorter: a story of the train table redo that fixes a fault takes its lines off. seed is the first child who met it; found is what was seen when the line was written, for the reader, and is not compared; things are the names a line stands for, and worst holds numbers that must not grow.",
   "taken": "2026-12-27",
   "failures": [
-    {"part":"rules","rule":17,"who":"coverer","where":"free-empty","what":"covered in rack bridge, by columns","seed":8,"worst":{"squares short":3},"slack":0,"found":"1 of 18 coverers in free-empty; child 8: the ride passes 5 squares on a covered table"},
-    {"part":"rules","rule":17,"who":"coverer","where":"free-empty","what":"covered in rack chime, by columns","seed":14,"worst":{"squares short":3},"slack":0,"found":"1 of 18 coverers in free-empty; child 14: the ride passes 5 squares on a covered table"},
-    {"part":"rules","rule":17,"who":"coverer","where":"free-empty","what":"covered in rack tunnel, by columns","seed":11,"worst":{"squares short":3},"slack":0,"found":"1 of 18 coverers in free-empty; child 11: the ride passes 5 squares on a covered table"},
     {"part":"dialog","rule":3,"who":"each-in-turn","where":"a lesson","worst":{"wait s":8,"unanswered presses":7},"found":"press 32 (an empty square, nothing in hand) came 1 s into a wait and got no answer; nothing looked switched off"},
     {"part":"dialog","rule":3,"who":"follower","where":"lesson-1","worst":{"wait s":8,"unanswered presses":7},"found":"after what was asked was done the screen waited 8 s; 7 presses in the wait got no answer, and nothing looked switched off"},
     {"part":"dialog","rule":3,"who":"follower","where":"lesson-2","worst":{"wait s":8,"unanswered presses":7},"found":"after what was asked was done the screen waited 8 s; 7 presses in the wait got no answer, and nothing looked switched off"},
@@ -14,11 +11,8 @@
     {"part":"dialog","rule":8,"who":"each-in-turn","where":"every state","what":"train.free","found":"train.free was cut after 1.0 s by itself, said again"},
     {"part":"dialog","rule":8,"who":"over-and-over","where":"every state","what":"a lesson cue","found":"train.straight was cut after 1.0 s by itself, said again"},
     {"part":"dialog","rule":8,"who":"over-and-over","where":"every state","what":"train.free","found":"train.free was cut after 1.0 s by train.straight"},
-    {"part":"dialog","rule":17,"who":"coverer","where":"free-empty","what":"covered in rack bridge, by columns","seed":8,"worst":{"squares short":3},"slack":0,"found":"1 of 18 coverers in free-empty; child 8: the ride passes 5 squares on a covered table"},
-    {"part":"dialog","rule":17,"who":"coverer","where":"free-empty","what":"covered in rack chime, by columns","seed":14,"worst":{"squares short":3},"slack":0,"found":"1 of 18 coverers in free-empty; child 14: the ride passes 5 squares on a covered table"},
-    {"part":"dialog","rule":17,"who":"coverer","where":"free-empty","what":"covered in rack tunnel, by columns","seed":11,"worst":{"squares short":3},"slack":0,"found":"1 of 18 coverers in free-empty; child 11: the ride passes 5 squares on a covered table"},
-    {"part":"dialog","rule":18,"who":"coverer","where":"free-empty","seed":1,"found":"18 of 18 coverers in free-empty; child 1: there was track, and no train stood on the table before Go"},
-    {"part":"dialog","rule":18,"who":"row-layer","where":"free-empty","seed":1,"found":"12 of 12 row-layers in free-empty; child 1: there was track, and no train stood on the table before Go"},
+    {"part":"dialog","rule":18,"who":"coverer","where":"free-empty","seed":1,"found":"15 of 15 coverers in free-empty; child 1: the train stood on square 16 and its ride began on square 0"},
+    {"part":"dialog","rule":18,"who":"row-layer","where":"free-empty","seed":1,"found":"11 of 12 row-layers in free-empty; child 1: the train stood on square 16 and its ride began on square 8"},
     {"part":"dialog","rule":19,"who":"coverer","where":"free-empty","seed":1,"found":"17 of 18 coverers in free-empty; child 1: the ride ended at a loose end and nothing marked the square"},
     {"part":"dialog","rule":19,"who":"row-layer","where":"free-empty","seed":1,"found":"12 of 12 row-layers in free-empty; child 1: the ride ended at a loose end and nothing marked the square"}
   ]

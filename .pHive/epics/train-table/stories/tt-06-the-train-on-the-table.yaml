@@ -49,6 +49,8 @@ acceptance_criteria:
   text: One small helper keeps every wobble in the dialog starting from rest and ending at rest (the rule of src/scenes/steady.ts), with a unit test. The check's rule 'nothing is off its rest place two seconds after the last press' passes.
 - id: AC14
   text: Closing the table mid-ride leaves no timer, frame callback or sound running (a unit test).
+- id: AC16
+  text: 'She can carry her line on from the end the train rode to: with the standing engine where a ride left it, a finger that lands on the last square of her line and slides on lays track and does not send the train (a browser test). Found in the review of tt-05, where the engine still parked on the last square.'
 - id: AC15
   text: The check's known lists shrink; none grows.
 steps:

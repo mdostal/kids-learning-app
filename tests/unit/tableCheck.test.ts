@@ -243,15 +243,25 @@ describe('the table check on the train table: the same list whichever children a
     expect(rules!.notes.filter((n) => n.rule === 21).map((n) => n.where)).toEqual(['lesson-1', 'lesson-2']);
   }, SLOW);
 
-  it('a line about a covered table names the piece and the way she covered it, so another way falling short is a new line', () => {
-    const lines = KNOWN.filter((f) => f.rule === 17 && f.who === 'coverer');
-    expect(lines.length).toBeGreaterThan(0);
-    for (const f of lines) expect(f.what).toMatch(/^covered in rack \w+, (by rows|by columns|back and forth)$/);
-    // One line for each coverer who falls short, in each part: no line stands for two of them.
-    for (const part of ['rules', 'dialog'] as const) {
-      const found = trainRun(1)[part]!.failures.filter((f) => f.rule === 17 && f.who === 'coverer');
-      expect(found.every((f) => f.found.startsWith('1 of 15 ')), part).toBe(true);
+  it('a covered table is asked for a whole line: eight, or a column of five in a piece that only runs straight laid by columns (ruling R25)', () => {
+    const start = train.starts.find((x) => x.id === 'free-empty')!;
+    const things = Array.from({ length: 40 }, (_, at) => ({ id: `square ${at}`, role: 'square', col: at % 8, row: Math.floor(at / 8), tags: [] }));
+    const covered = (chose: string, how: string, ride: number) => {
+      const table = { things: () => things, ride: () => Array.from({ length: ride }, (_, at) => at), joinsAlong: () => 0 };
+      const played = [{ thing: things[0], after: { tool: chose } }];
+      return trainRules.onRules!({ kind: 'coverer', start, table, played, chose, how } as unknown as Parameters<NonNullable<typeof trainRules.onRules>>[0]).findings;
+    };
+    for (const piece of ['rack bridge', 'rack tunnel', 'rack chime']) {
+      expect(covered(piece, 'by columns', 5)).toEqual([]);
+      // Short of its column, and in rows short of eight, it still fails. The line names the piece and the way, so another way falling short is a new line.
+      expect(covered(piece, 'by columns', 4)).toMatchObject([{ rule: 17, what: `covered in ${piece}, by columns`, worst: { 'squares short': 1 } }]);
+      expect(covered(piece, 'by rows', 5)).toMatchObject([{ what: `covered in ${piece}, by rows`, worst: { 'squares short': 3 } }]);
     }
+    // Track bends, so its columns join: it is asked for eight either way.
+    expect(covered('rack track', 'by columns', 5)).toMatchObject([{ worst: { 'squares short': 3 } }]);
+    expect(covered('rack track', 'by columns', 8)).toEqual([]);
+    // Today every covering has its line, whichever children are made up.
+    for (const seed of SEEDS) expect(trainRun(seed).failures.filter((f) => f.rule === 17), `seed ${seed}`).toEqual([]);
   }, SLOW);
 
   it('rule 17 asks a whole line of eight after a covered table, and one verdict of the blind children', () => {
@@ -365,9 +375,10 @@ describe('the table check: the train dialog in a bare page', () => {
         t.dispose();
       }
     };
-    expect(cover(false)).toMatchObject([{ what: 'covered in rack bridge, by columns', worst: { 'squares short': 3 } }]);
+    // Five squares, a whole column of a piece that only runs straight (ruling R25): it passes.
+    expect(cover(false)).toEqual([]);
     // A square that does nothing leaves a hole, and the ride on a table with a hole says nothing about a covered one:
-    // the listed line must not read as fixed. (The dead square itself is rule 11's.)
+    // neither passed nor failed. (The dead square itself is rule 11's.)
     const [holed] = cover(true);
     expect(holed).toMatchObject({ what: 'covered in rack bridge, by columns', unasked: true });
     expect(holed.found).toContain('square 12');

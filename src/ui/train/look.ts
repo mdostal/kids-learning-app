@@ -1856,7 +1856,8 @@ export function drawRackItem(g: G, id: RackItem, box: Box, held = false, asked =
     if (asked) {
       g.save();
       g.shadowColor = '#fff3a0';
-      g.shadowBlur = 22;
+      // No wider than the canvas reaches past the item (BLEED, studioBar.ts), or its edge would show square.
+      g.shadowBlur = 11;
       g.fillStyle = '#fff3a0';
       edge();
       g.fill();

@@ -1362,3 +1362,33 @@ describe('the size table', () => {
     }
   });
 });
+
+describe('a lift the browser never sent', () => {
+  const press = (el: Element, type: string, pointerId: number, isPrimary = true) =>
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, button: 0, isPrimary }));
+
+  it('does not leave a bar button dead: the next finger on Back closes the table', () => {
+    const t = open(EMPTY);
+    press(t.bar('back'), 'pointerdown', 4);
+    press(t.bar('back'), 'pointerdown', 5);
+    press(t.bar('back'), 'pointerup', 5);
+    expect(t.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not leave a rack item dead: the next finger picks it', () => {
+    const t = open(EMPTY);
+    press(t.rack('bridge'), 'pointerdown', 4);
+    press(t.rack('bridge'), 'pointerdown', 5);
+    press(t.rack('bridge'), 'pointerup', 5);
+    expect(t.data('tool')).toBe('bridge');
+  });
+
+  it('still counts a second finger beside the first as the same press', () => {
+    const t = open(EMPTY);
+    press(t.bar('friends'), 'pointerdown', 4);
+    press(t.bar('friends'), 'pointerdown', 5, false);
+    press(t.bar('friends'), 'pointerup', 5, false);
+    press(t.bar('friends'), 'pointerup', 4);
+    expect(t.data('riders')).toBe('1');
+  });
+});

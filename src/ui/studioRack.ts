@@ -87,6 +87,8 @@ export interface RackRules {
 export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick: () => void, drop: (i: number) => void, rules: RackRules = {}) {
   let start: PointerEvent | undefined;
   button.onpointerdown = e => {
+    // The first finger of a touch: no other can be down, so one still counted lost its lift.
+    if (rules.anyFinger && e.isPrimary) button.onlostpointercapture!(e);
     if (rules.anyFinger ? !!start || e.button > 0 : !e.isPrimary) return;
     start = e;
     if (rules.anyFinger) {

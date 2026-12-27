@@ -620,6 +620,8 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
     if (id === 'cards') return tray.open ? closeTray() : openTray();
     if (id === 'say') return sayAgain();
     if (id === 'go') return go();
+    // Undo and New table are her railway's: neither is on the bar in a lesson, and neither may reach it from there.
+    if (lesson) return;
     if (id === 'undo') return undoLast();
     if (id === 'new') return newTable();
   }
