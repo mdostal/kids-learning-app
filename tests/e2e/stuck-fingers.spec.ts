@@ -146,6 +146,7 @@ async function openStudio(page: Page, id: string): Promise<void> {
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);
     await page.locator('#parent [data-tab="jump"]').click();
+    await page.locator('#parent .p-jump-search').fill(openStudios().find((s) => s.id === id)!.name);
     await page.locator(`#parent .p-jump-studio[data-studio="${id}"]`).click();
   } else expect(opened, 'the studio opens').toBe(true);
   await expect(page.locator('dialog[open]')).toBeVisible({ timeout: waitFor(15_000) });
