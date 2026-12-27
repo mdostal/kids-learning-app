@@ -325,7 +325,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
       button.classList.toggle('hint', goal?.at === i);
       button.classList.toggle('turn', turns);
       button.dataset.rot = tile ? String(tile.rot) : '';
-      markStudio(button, { kind: tile?.kind ?? '', ground: board.ground[i], to: tile?.kind === 'switch' ? tile.to ?? 0 : undefined, mark: turns ? 'turn' : '' });
+      if (navigator.webdriver) markStudio(button, { kind: tile?.kind ?? '', ground: board.ground[i], to: tile?.kind === 'switch' ? tile.to ?? 0 : undefined, mark: turns ? 'turn' : '' });
     });
     engine.textContent = '🚂' + riders.slice(0, aboard).join('');
     engine.hidden = !onTable;
@@ -333,6 +333,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   }
   /** For the tools only: the table's state on the dialog (docs/dev.md "The table check"). */
   function tell() {
+    if (!navigator.webdriver) return;
     markStudio(dialog, {
       mode: game.free ? 'free' : 'lesson',
       level: game.free ? undefined : game.level + 1,
@@ -466,7 +467,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   function finish(): boolean {
     if (!game.finished) return false;
     say(game.level === 0 ? 'loop' : 'route');
-    let rode = false, told = false;
+    let ridden = false, told = false;
     const wrap = () => {
       if (cheering !== wrap) return;
       cheering = undefined;
@@ -480,12 +481,12 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     };
     // The table stays locked until the ride is over and the celebration line has ended, and for
     // three seconds at least: a voice that ends at once must not skip the celebration.
-    const settle = () => { if (rode && told) wrap(); };
+    const settle = () => { if (ridden && told) wrap(); };
     const ms = run();
     cheering = wrap;
     tell();
     whenQuiet(() => { told = true; settle(); }, CHEER_MAX_MS);
-    timers.push(window.setTimeout(() => { rode = true; settle(); }, Math.max(ms, QUIET_CHEER_MS)));
+    timers.push(window.setTimeout(() => { ridden = true; settle(); }, Math.max(ms, QUIET_CHEER_MS)));
     timers.push(window.setTimeout(wrap, CHEER_MAX_MS));
     return true;
   }
