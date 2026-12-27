@@ -34,7 +34,7 @@ test.use({ pinListen: null });
 const LETS_PLAY = { x: 795, y: 712 };
 
 type Piece = { name: string; x: number; y: number; w: number; h: number; scaleY: number; rotation: number; alpha: number; depth: number; cropped: boolean };
-type Thing = Piece & { visible: boolean; scaleX: number; displayWidth: number; isCropped?: boolean; input?: { enabled: boolean }; getBounds(): { centerX: number; centerY: number; width: number; height: number } };
+type Thing = Piece & { type: string; visible: boolean; scaleX: number; displayWidth: number; isCropped?: boolean; input?: { enabled: boolean }; getBounds(): { centerX: number; centerY: number; width: number; height: number } };
 /** The game's own calls a view makes (src/scenes/activities/ActivityScene.ts), for a wait no tap in these games leads to. */
 type Scene = {
   children: { list: Thing[] };
@@ -725,6 +725,30 @@ test.describe('the listening cue', () => {
       await nothingLeft(page);
     }
     expect(shown, 'the answer glowed after the wrong tries').toBe(true);
+  });
+
+  test('sorting: the thing she has picked up is the question, and is drawn over the curtains wherever it is carried (ruling L17)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'season-sort');
+    await hung(page);
+    await letItFinish(page);
+    await nothingLeft(page);
+    const thing = await target(page);
+    await holdDesign(page, thing.x, thing.y, 150);
+    await expect(game).toHaveAttribute('data-hold-kind', 'ask', { timeout: waitFor(15_000) });
+    const cloth = await hung(page);
+    const over = await page.evaluate(
+      () =>
+        (window as unknown as Hooks).__klaGame.scene
+          .getScene('activity')
+          .children.list.filter((o) => o.type === 'Container' && o.visible && o.depth > 85 && o.depth < 90)
+          .map((o) => o.depth),
+    );
+    expect(over, 'one thing is carried').toHaveLength(1);
+    expect(over[0]!, 'over every curtain').toBeGreaterThan(Math.max(...cloth.map((c) => c.depth)));
+    await letItFinish(page);
+    await nothingLeft(page);
   });
 
   test('a finger resting on the game when the guide finishes: the curtains stay down until it lifts, then "your turn" (ruling L18)', async ({ page }) => {

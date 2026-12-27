@@ -258,12 +258,16 @@ const notReached = (why) => ({ reached: false, why });
 
 /** A wait started with the scene's own call, the game opened again first when it is over. */
 async function called(v, game, wait, what_) {
-  if (await v.page.evaluate(() => window.__cue.over())) {
+  const again = async () => {
     await v.open(game.kind, { first: false, sound: true });
-    if (!(await ready(v))) return notReached('the game did not open again');
+    if (!(await ready(v))) return false;
     await sleep(400 * slow);
-  }
-  if (!(await v.page.evaluate((w) => window.__cue.call(w), what_))) return notReached(`the scene's own call started no wait`);
+    return true;
+  };
+  if ((await v.page.evaluate(() => window.__cue.over())) && !(await again())) return notReached('the game did not open again');
+  const call = () => v.page.evaluate((w) => window.__cue.call(w), what_);
+  // A tap before this may have been the game's last answer: the call's own line then runs the step that ends the game. Opened again, once.
+  if (!(await call()) && !((await again()) && (await call()))) return notReached(`the scene's own call started no wait`);
   const hit = await v.trap([what_ === 'ask' ? 'ask' : what_ === 'wrong' ? 'wrong' : 'other'], MID[wait], 4000);
   if (!hit) return notReached('the wait the call started was over before it could be pictured');
   return look(v, game.kind, wait, hit, 'called');

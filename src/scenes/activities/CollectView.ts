@@ -9,6 +9,7 @@ import type { ActivityScene, ActivityView } from './ActivityScene';
 import { tapZone } from './common';
 import { thereAndBack } from '../steady';
 import { notAnAnswer } from './cueMarks';
+import { CUE_OVER } from './listenCue';
 
 export const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -338,7 +339,8 @@ export class CollectView<K extends string> implements ActivityView {
       this.zones.get(prev.id)?.setInteractive();
     }
     const c = this.pieces.get(f.id)!;
-    c.setDepth(10);
+    // The thing carried is what the question is about: over the listening cue's curtains, wherever she stands with it.
+    c.setDepth(CUE_OVER);
     this.zones.get(f.id)?.disableInteractive();
     this.s.locked = true;
     this.s.tweens.add({
