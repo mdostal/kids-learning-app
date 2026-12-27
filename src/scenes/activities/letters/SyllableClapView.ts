@@ -9,6 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, beatsLine, Points, sayThenRun, wordLine } from './kit';
 import { beatDotAt, CLAP_PICTURE, DRUM, DRUM_SIZE } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /**
  * Syllable clap (SP-15): a picture word; tap the drum once for each beat.
@@ -44,11 +45,11 @@ export class SyllableClapView implements ActivityView {
     markState('word', w.word);
     markState('beats', w.beats.length);
     const pic = addPicture(this.s, w.picture, CLAP_PICTURE.x, CLAP_PICTURE.y, 240, 180);
-    const z = tapZone(this.s, CLAP_PICTURE.x, CLAP_PICTURE.y, 260, 200, () => {
+    const z = notAnAnswer(tapZone(this.s, CLAP_PICTURE.x, CLAP_PICTURE.y, 260, 200, () => {
       if (this.s.locked) return;
       this.s.pop(pic);
       this.s.say(wordLine(w.word));
-    }).setName('clap-picture');
+    }).setName('clap-picture'));
     this.roundObjects.push(pic, z);
     this.dots = Array.from({ length: MAX_TAPS }, (_, i) => {
       const at = beatDotAt(i, MAX_TAPS);

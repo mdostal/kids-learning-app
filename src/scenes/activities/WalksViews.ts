@@ -36,6 +36,7 @@ import { drawLetter } from './letters/draw';
 import { addPicture, nameLine, sayThenRun, soundLine, spelledLines, wordLine } from './letters/kit';
 import { COLOR } from './shapes';
 import { drawLeaf, family } from './WoodsShoreViews';
+import { notAnAnswer } from './cueMarks';
 
 /*
  * The learning walks (plan 5.4, CO-09, CO-14 to CO-17, CO-19 and CO-20, story
@@ -602,7 +603,7 @@ export class ScavengerListView implements ActivityView {
       this.s.add.graphics().setDepth(1).fillStyle(HUNT_GROUND[t.place][0], 1).lineStyle(2, INK, 0.5).fillCircle(x - 46, y + 26, 9).strokeCircle(x - 46, y + 26, 9);
       this.ticks.set(t.id, this.s.add.graphics().setDepth(2));
     });
-    tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.peekList()).setName('list');
+    notAnAnswer(tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.peekList()).setName('list'));
   }
 
   private tick(id: number): void {
@@ -748,7 +749,7 @@ export class TreasureMapView implements ActivityView {
     }
     const card = s.add.graphics();
     card.fillStyle(Palette.cream, 1).fillRoundedRect(CARD.x, CARD.y, CARD.w, CARD.h, 24).lineStyle(STROKE, Palette.woodDark, 1).strokeRoundedRect(CARD.x, CARD.y, CARD.w, CARD.h, 24);
-    tapZone(s, CARD.x + CARD.w / 2, CARD.y + CARD.h / 2, CARD.w, CARD.h, () => this.sayStep()).setName('map');
+    notAnAnswer(tapZone(s, CARD.x + CARD.w / 2, CARD.y + CARD.h / 2, CARD.w, CARD.h, () => this.sayStep()).setName('map'));
     MAP_PLACES.forEach((place, i) => {
       const at = buttonAt(i);
       this.rings.set(place, placeButton(s, at, MAP_ICON[place], place, () => this.tapPlace(place)));

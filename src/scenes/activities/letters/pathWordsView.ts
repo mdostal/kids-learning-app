@@ -24,6 +24,7 @@ import {
   SLIDE_TILE,
   slideTileAt,
 } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 type Shown = Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
 
@@ -183,7 +184,7 @@ export class PathWordsPlay {
 
   private showRead(r: ReadWordRound): void {
     const g = this.wordCard(r.word, PATH_WORD.x, PATH_WORD.y, PATH_WORD_CARD.width, PATH_WORD_CARD.height, Palette.cream);
-    const z = tapZone(this.s, PATH_WORD.x, PATH_WORD.y, PATH_WORD_CARD.width, PATH_WORD_CARD.height, () => this.help(g)).setName('path-word');
+    const z = notAnAnswer(tapZone(this.s, PATH_WORD.x, PATH_WORD.y, PATH_WORD_CARD.width, PATH_WORD_CARD.height, () => this.help(g)).setName('path-word'));
     this.objects.push(z);
     this.pictures(r);
     const target = this.at.get(r.word)!;

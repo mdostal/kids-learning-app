@@ -7,6 +7,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawLetter } from './draw';
 import { addPicture, checkMark, nameLine, Points, roundBox, sayThenRun, spelledLines, wordLine } from './kit';
 import { tileAt, TILES_PICTURE, TILES_PICTURE_BOX, tileSlotAt, tileW } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** A loose tile: its letter, where it started, and its box. */
 interface Tile {
@@ -73,7 +74,7 @@ export class LetterTilesView implements ActivityView {
     markState('check', 'none');
 
     const pic = addPicture(this.s, r.picture, TILES_PICTURE.x, TILES_PICTURE.y, TILES_PICTURE_BOX.width, TILES_PICTURE_BOX.height);
-    pic.setInteractive({ useHandCursor: true });
+    notAnAnswer(pic).setInteractive({ useHandCursor: true });
     pic.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       if (this.s.locked) return;
       this.s.pop(pic);

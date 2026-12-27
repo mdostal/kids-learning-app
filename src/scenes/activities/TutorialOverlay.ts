@@ -107,6 +107,8 @@ export class TutorialOverlay {
   private paused = false;
   /** Taps that wanted to close the card while the voice had to be heard out. */
   private waits = 0;
+  /** "Let's play!" has to wait for the voice: it is pale until then (null: not looked at yet). */
+  private playWaits: boolean | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -201,6 +203,7 @@ export class TutorialOverlay {
 
     markState('tutorial', mode);
     markState('tutorialDemo', this.spec.demo);
+    this.showPlay();
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.tick, this);
     this.show(0, false);
 
@@ -300,9 +303,26 @@ export class TutorialOverlay {
     this.stopAt = hold && step < 2 ? (step + 1) * S - 1 : null;
   }
 
+  /**
+   * "Let's play!" is the listening cue while the card is up (src/core/listenCue.ts): pale, like an
+   * arrow with no step to go to, while the voice has to be heard out, and bright with a little hop
+   * the moment it may be tapped. Marked for the tests as `data-tutorial-play` (waits, ready).
+   */
+  private showPlay(): void {
+    const waits = !(this.host.mayClose?.() ?? true);
+    if (waits === this.playWaits) return;
+    const woke = this.playWaits === true && !waits;
+    this.playWaits = waits;
+    this.play.look.setAlpha(waits ? 0.45 : 1);
+    markState('tutorialPlay', waits ? 'waits' : 'ready');
+    if (woke) this.nudge();
+  }
+
   /** Every frame: play the sample on by the frame's time. */
   private tick(_time: number, delta: number): void {
-    if (this.destroyed || this.paused) return;
+    if (this.destroyed) return;
+    this.showPlay();
+    if (this.paused) return;
     const ms = Math.min(delta, FRAME_CAP);
     if (this.rest !== null) {
       this.rest -= ms;

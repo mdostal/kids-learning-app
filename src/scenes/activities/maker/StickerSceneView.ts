@@ -13,6 +13,7 @@ import { DecorateEngine } from './DecorateEngine';
 import { BACKDROP_AT, BACKDROP_SIZE, TELL_AT, TELL_SIZE } from './layout';
 import { stickerKind } from './pieces';
 import { drawBackdrop } from './stages';
+import { notAnAnswer } from '../cueMarks';
 
 const PROMPT: Readonly<Record<(typeof SCENE_PROMPTS)[number], string>> = {
   who: line('maker.scene.prompt.who'),
@@ -89,7 +90,7 @@ export class StickerSceneView implements ActivityView {
 
     const tell = this.s.add.image(TELL_AT.x, TELL_AT.y, guideScale(this.s) < 1 ? Tex.Guide : Tex.GuideTalk).setDepth(32);
     tell.setScale(TELL_SIZE / Math.max(tell.width, tell.height));
-    tapZone(this.s, TELL_AT.x, TELL_AT.y, TELL_SIZE, TELL_SIZE, () => this.tell(tell)).setDepth(33).setName('scene-tell');
+    notAnAnswer(tapZone(this.s, TELL_AT.x, TELL_AT.y, TELL_SIZE, TELL_SIZE, () => this.tell(tell)).setDepth(33).setName('scene-tell'));
 
     new DecorateEngine(this.s, {
       board: new Board(this.s.mode, (x, y) => stageArea(x, y) && !(Math.abs(x - TELL_AT.x) < TELL_SIZE / 2 + 10 && Math.abs(y - TELL_AT.y) < TELL_SIZE / 2 + 10)),

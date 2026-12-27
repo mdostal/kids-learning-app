@@ -12,6 +12,7 @@ import { addPicture, Points, roundBox } from '../letters/kit';
 import { isCalm } from '../numbers/kit';
 import { drawSoundShape, drawSpeaker } from './musicKit';
 import { CAPTION_AT, CHOICE, SPEAKER, SPEAKER_AT, cardAt, cardSize, choiceAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** Each sound's picture (art already in docs/art). */
 export const SOUND_TEX: Record<SoundThing, string> = {
@@ -81,7 +82,7 @@ export class SoundMatchView implements ActivityView {
     const g = s.add.graphics();
     roundBox(g, SPEAKER_AT.x, SPEAKER_AT.y, SPEAKER, SPEAKER, Palette.skyHigh, Palette.ink, 64);
     drawSpeaker(g, SPEAKER_AT.x, SPEAKER_AT.y, 80);
-    tapZone(s, SPEAKER_AT.x, SPEAKER_AT.y, SPEAKER, SPEAKER, () => this.playAnswer()).setName('speaker');
+    notAnAnswer(tapZone(s, SPEAKER_AT.x, SPEAKER_AT.y, SPEAKER, SPEAKER, () => this.playAnswer()).setName('speaker'));
     const reads = s.svc.progress.child.band !== 'a';
     this.caption = s.add
       .text(CAPTION_AT.x, CAPTION_AT.y - 34, '', { fontFamily: FONT, fontSize: '44px', fontStyle: 'bold', color: '#2b3a55' })

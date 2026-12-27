@@ -10,6 +10,7 @@ import type { LetterStyle } from '../../../core/letters/strokes';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene } from '../ActivityScene';
+import { playSurface } from '../cueMarks';
 import { numberStyle } from '../common';
 import { nameLine, Points, sayThenRun } from '../letters/kit';
 import { numberLine } from '../numbers/kit';
@@ -106,6 +107,16 @@ export class PenInput {
     s.input.on(I.POINTER_MOVE, (p: Phaser.Input.Pointer) => this.move(p));
     s.input.on(I.POINTER_UP, (p: Phaser.Input.Pointer) => this.up(p));
     s.input.on(I.POINTER_UP_OUTSIDE, (p: Phaser.Input.Pointer) => this.up(p));
+  }
+
+  /**
+   * The pen is in use (or put down): a line may start anywhere on the play area, so that is the
+   * surface the listening cue hangs its one curtain over. Off while a game shows buttons instead
+   * (the letter cards of "My name", the stickers of a greeting card): those get their own curtains.
+   */
+  surface(on = true): void {
+    const a = ACTIVITY_AREA;
+    playSurface(this.s, on ? { x: (a.left + a.right) / 2, y: (a.top + a.bottom) / 2, w: a.right - a.left, h: a.bottom - a.top } : null);
   }
 
   private inArea(p: Phaser.Input.Pointer): boolean {
@@ -309,6 +320,7 @@ export class TraceRunner {
 
   private showItem(first: boolean): void {
     const item = this.a.item;
+    this.input.surface();
     this.attempt = [];
     this.kept = [];
     this.ink.clear();
@@ -506,6 +518,7 @@ export class TraceRunner {
     this.input.reset();
     if (item.kind === 'free' && !modelled) this.s.say(this.hooks.free?.yes ?? line('writing.trace.free.yes'));
     this.redrawDone();
+    this.input.surface(false);
     this.hooks.itemDone(item, () => {
       if (out.done) return this.s.finish(this.hooks.doneLine);
       this.a.nextItem();
