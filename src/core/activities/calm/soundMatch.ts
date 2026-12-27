@@ -8,10 +8,14 @@
  * - Choice levels: right picture → a point and the next sound; the last
  *   round earns the star. A wrong picture climbs the hint ladder (second
  *   miss: the right picture glows) and the sound plays again.
- * - Pairs: like Memory match, but the cards show a speaker until matched.
+ * - Pairs: like Memory match, but the cards show a speaker until matched. Two
+ *   cards that sound different are a miss, and a miss is listening, not a
+ *   wrong answer (../pairs.ts, backlog t-118): nothing is judged, and help
+ *   comes at 11 misses on the 6 cards.
  */
 
 import type { Mode } from '../../progress';
+import { PairBoard, type Press } from '../pairs';
 import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
 import { SOUND_IDS, type SoundThing } from '../../tune';
 import { calmLevel } from './levels';
@@ -25,8 +29,8 @@ export class SoundMatch extends Activity {
   choices: SoundThing[] = [];
   /** The sound on each card (pairs level). */
   readonly cards: SoundThing[] = [];
-  readonly matched = new Set<number>();
-  open: number[] = [];
+  /** Pairs level: which cards are open, matched and heard, and when help is due (the rules all pair games share). */
+  readonly board: PairBoard;
 
   constructor(
     mode: Mode,
@@ -41,6 +45,16 @@ export class SoundMatch extends Activity {
     } else {
       this.nextRound();
     }
+    this.board = new PairBoard(this.cards.length, (i) => this.partner(i));
+  }
+
+  get matched(): Set<number> {
+    return this.board.matched;
+  }
+
+  /** Cards open this turn (one, or the two of a miss). */
+  get open(): number[] {
+    return this.board.open;
   }
 
   get pairs(): boolean {
@@ -71,39 +85,27 @@ export class SoundMatch extends Activity {
 
   /** Two unmatched cards are showing (they turn back next). */
   get missShowing(): boolean {
-    return this.open.length === 2;
+    return this.board.missShowing;
   }
 
   partner(i: number): number {
     return this.cards.findIndex((f, j) => j !== i && f === this.cards[i]);
   }
 
-  /** "Show me" for pairs: the partner of the open card, or a whole unmatched pair. */
-  get hint(): number[] {
-    if (this.open.length === 1) return [this.partner(this.open[0])];
-    const i = this.cards.findIndex((_, j) => !this.matched.has(j));
-    return i < 0 ? [] : [i, this.partner(i)];
-  }
-
-  turn(i: number): Outcome {
-    if (this.done || !this.pairs || this.missShowing || i < 0 || i >= this.cards.length) return IGNORED;
-    if (this.matched.has(i) || this.open.includes(i)) return IGNORED;
-    if (this.open.length === 0) {
-      this.open = [i];
-      return IGNORED;
-    }
-    const first = this.open[0];
-    if (this.cards[first] !== this.cards[i]) {
-      this.open = [first, i];
-      return this.wrong();
-    }
-    this.open = [];
-    this.matched.add(first).add(i);
+  /** Pairs level. A finger went down on card i: what it did on the board, and the answer when it found a pair. */
+  press(i: number): Press & { out: Outcome } {
+    const press = this.done || !this.pairs ? this.board.press(-1) : this.board.press(i);
+    if (press.kind !== 'match') return { ...press, out: IGNORED };
     this.round++;
-    return this.right(true, this.matched.size === this.cards.length);
+    return { ...press, out: this.right(true, this.board.done) };
   }
 
+  /**
+   * The look is over: the two cards that did not match turn back (and whatever the look-help
+   * showed). No view calls this (PairLooks ends the look on the board itself); the guess sweep's
+   * made-up children do, who play on the rules with no view (tools/guess/games/calm.ts), and the tests.
+   */
   hideMiss(): void {
-    if (this.missShowing) this.open = [];
+    this.board.endLook();
   }
 }

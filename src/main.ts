@@ -1,5 +1,6 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
 import { countedHold, holdInput } from './core/inputHold';
+import { watchFingers } from './core/lostFingers';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
@@ -194,6 +195,29 @@ if ((window as unknown as Record<string, unknown>)[TEST_GAME_GLOBAL]) {
     return true;
   };
 }
+
+// A finger the game counts as down that is no longer on the glass is let go, the way the game lets go of a
+// touch the browser took away (src/core/lostFingers.ts). `data-lost-fingers` counts them: none, unless a
+// dialog lost a finger's lift (docs/dev.md "Dialogs and the game's fingers").
+let lostCount = 0;
+watchFingers(window, {
+  fingers: () => game.input.pointers.slice(1),
+  letGo: (lost) => {
+    const taken = lost.map((i) => game.input.pointers[i + 1]!);
+    for (const pointer of taken) {
+      // Where it last was: the touch it followed, in the last event the game heard of it.
+      const heard = pointer.event as Partial<TouchEvent> | undefined;
+      const touch = Array.from(heard?.changedTouches ?? []).find((t) => t.identifier === pointer.identifier);
+      (pointer as unknown as { touchcancel(touch: object, event: object): void }).touchcancel(
+        touch ?? { target: game.canvas, pageX: 0, pageY: 0 },
+        { type: 'touchcancel', timeStamp: performance.now() },
+      );
+    }
+    game.input.updateInputPlugins(Phaser.Input.TOUCH_CANCEL, taken);
+    markState('lostFingers', (lostCount += taken.length));
+  },
+  later: (fn) => window.setTimeout(fn, 0),
+});
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
 game.events.once(Phaser.Core.Events.READY, () => {
