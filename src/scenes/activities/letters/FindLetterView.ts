@@ -23,6 +23,8 @@ export class FindLetterView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new FindLetter(s.mode, s.rng, s.level + 1);
+    // With no sign the letter is only named: a question for the ear (src/core/listen.ts).
+    s.askByEar(!this.game.showSign);
     this.points = new Points(s);
     this.showRound();
   }

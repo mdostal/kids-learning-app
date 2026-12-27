@@ -32,9 +32,8 @@ export class MoreOrLessView implements ActivityView {
   constructor(private readonly s: ActivityScene) {
     this.game = new MoreOrLess(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
-    s.setInstruction(this.asks()[0]);
-    // The guide says the whole question again, not only its first line.
-    s.setAsk(this.asks().slice(1));
+    // The guide says the whole question again, and only the question.
+    s.setAsk(this.asks(), true);
     // Nothing is being asked once the game closes.
     s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('askCard', 'none'));
     this.showRound();
@@ -134,10 +133,10 @@ export class MoreOrLessView implements ActivityView {
     this.s.time.delayedCall(1600, () => {
       this.s.locked = false;
       this.showRound();
+      // Each round's question is heard before a net takes a tap (more or fewer changes from round to round).
       const asks = this.asks();
-      this.s.setInstruction(asks[0]);
-      this.s.setAsk(asks.slice(1));
-      this.s.sayChain(asks);
+      this.s.setAsk(asks, true);
+      this.s.hear(asks);
     });
   }
 

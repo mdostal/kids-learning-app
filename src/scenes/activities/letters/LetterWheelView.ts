@@ -108,7 +108,7 @@ export class LetterWheelView implements ActivityView {
     this.s.tweens.add({ targets: g, x: to.x, y: to.y, duration: 380, ease: 'Quad.easeOut' });
     this.s.pop(bubble);
     if (!out.roundDone) {
-      this.s.sayChain([nameLine(letter), line('letters.wheel.next')]);
+      this.s.hear([nameLine(letter), line('letters.wheel.next')]);
       this.updateTarget();
       return;
     }

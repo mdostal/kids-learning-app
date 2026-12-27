@@ -124,7 +124,7 @@ export class MyNameView implements ActivityView {
       this.cards = [];
       this.s.locked = false;
       this.runner.begin();
-      this.s.sayChain([line('writing.my-name.found'), ...this.letterLines(this.a.item)]);
+      this.s.hear([line('writing.my-name.found'), ...this.letterLines(this.a.item)]);
     });
   }
 

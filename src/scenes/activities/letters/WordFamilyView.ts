@@ -61,6 +61,8 @@ export class WordFamilyView implements ActivityView {
     markState('check', 'none');
 
     const key = familyPicture(r.target);
+    // A word with no picture is only said: a question for the ear (src/core/listen.ts).
+    this.s.askByEar(!key);
     if (key) {
       const frame = this.s.add.graphics();
       roundBox(frame, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width + 20, FAMILY_PICTURE_BOX.height + 20, Palette.white, Palette.snowShade, 28);

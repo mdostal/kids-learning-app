@@ -161,6 +161,8 @@ export class LetterTilesView implements ActivityView {
   /** The answer, right or wrong: the tile lands in its slot, or shakes home with a hint. */
   private settle(out: ReturnType<LetterTiles['placeLoose']>, letter: string, box: Phaser.GameObjects.Container, word: string, slot: number | undefined): void {
     this.s.feedback(out, {
+      // The answer is the tile and the slot it was put in (a tapped tile has no slot of its own).
+      answer: `${letter}>${slot ?? 'tap'}`,
       say: [line('letters.tiles.again'), wordLine(word)],
       show: () => {
         const open = this.game.openSlot;

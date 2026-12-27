@@ -78,7 +78,7 @@ export class MeasureView implements ActivityView {
     this.updateTarget();
     // The guide button says the round's own question again (longer or shorter changes from round to round).
     this.s.setAsk(this.asks());
-    if (ask) this.s.sayChain(this.asks());
+    if (ask) this.s.hear(this.asks());
   }
 
   /**
@@ -243,7 +243,9 @@ export class MeasureView implements ActivityView {
     this.row = choiceRow(this.s, r.choices, 'numerals', (n) => this.count(n), MEASURE_CHOICE_Y);
     this.roundObjects.push(...this.row.objects);
     this.s.setAsk([line('cove.measure.ask.count')]);
-    this.s.time.delayedCall(700, () => this.s.say(line('cove.measure.ask.count')));
+    // The number buttons are drawn; their question comes in a moment, and taps wait for it from now.
+    this.s.listen(1000, 700);
+    this.s.time.delayedCall(700, () => this.s.hear([line('cove.measure.ask.count')]));
     this.updateTarget();
   }
 
