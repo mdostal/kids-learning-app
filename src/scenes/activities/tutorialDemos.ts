@@ -11,20 +11,61 @@
  */
 
 import Phaser from 'phaser';
+import { JigsawCut } from '../../core/activities/calm/jigsaw';
+import { PUZZLE_PICTURES, puzzlePieces } from '../../core/activities/calm/jigsawPictures';
 import { CANDLES, LIGHTING_ORDER } from '../../core/activities/kinara';
+import { seededRng } from '../../core/activities/rules';
 import { glyphStrokes, shapeStrokes, warmUpPath } from '../../core/activities/writing/geometry';
 import { GRATE_TAPS } from '../../core/hanukkah/latkes';
 import { HOLDERS } from '../../core/hanukkah/menorah';
 import { Palette, PaletteHex } from '../../core/palette';
 import type { ClockTween, TutorialClock } from '../../core/tutorialClock';
 import type { SampleArt, TutorialSpec } from '../../core/tutorials';
+import { DPR } from '../hiDpi';
 import { Tex } from '../textures';
+import { dropArt, makeJigsawArt, pieceFrame, type JigsawArt } from './calm/jigsawArt';
+import { drawPuzzleScene } from './calm/puzzleScenes';
 import { FONT } from './common';
 import { movePicture } from './DreidelView';
 import { CANDLE_HEIGHT, CUP_Y, holderX, SHAMASH_CUP_Y, SHAMASH_X } from './layout';
 import { pieceBox } from './maker/pieces';
 import { COLOR, drawBead, drawCandle, drawCrayon, drawFlame, drawOrnament, drawPresent, KWANZAA_COLOR } from './shapes';
 import { fitImage, makeArt, resolveTex, stageHeight, WALK_GROUND } from './tutorialArt';
+
+/**
+ * The how-to card's jigsaw: the beach picture cut two by two, small. The cut is the first one whose
+ * waiting pieces (0 and 3) each show a knob, and piece 0 a hollow too, so the film shows both.
+ */
+const HOW_TO_JIGSAW = (() => {
+  const size = 156;
+  for (let seed = 1; ; seed++) {
+    const cut = new JigsawCut(2, size / 2, seededRng(seed));
+    if (cut.kind(0, 'e') === 'tab' && cut.kind(0, 's') === 'blank' && cut.kind(3, 'n') === 'tab') return { cut, size, key: 'jigsaw-how-to' };
+  }
+})();
+/** The card's cut picture: made the first time the card shows it and kept (it is small), so a replay has it at once. */
+let howToArt: { art: JigsawArt | null; waiting: ((art: JigsawArt) => void)[] } | null = null;
+
+function howToJigsawArt(scene: Phaser.Scene, then: (art: JigsawArt) => void): void {
+  const { cut, key } = HOW_TO_JIGSAW;
+  if (howToArt?.art && scene.textures.exists(howToArt.art.face)) return then(howToArt.art);
+  if (howToArt && !howToArt.art) {
+    howToArt.waiting.push(then);
+    return;
+  }
+  const picture = PUZZLE_PICTURES[0];
+  dropArt(scene, key);
+  const made = (howToArt = { art: null as JigsawArt | null, waiting: [then] });
+  // Kept for the next time the card opens, so it is made whoever is still looking.
+  makeJigsawArt(scene, { key, pic: { draw: (g) => drawPuzzleScene(g, picture.scene), pieces: puzzlePieces(picture) }, cut, res: DPR, faint: true, alive: () => true }, (art) => {
+    if (!art) {
+      howToArt = null;
+      return;
+    }
+    made.art = art;
+    for (const fn of made.waiting.splice(0)) fn(art);
+  });
+}
 
 type Hand = Phaser.GameObjects.Image;
 type Graphics = Phaser.GameObjects.Graphics;
@@ -99,7 +140,7 @@ export class TutorialDemo {
     }
   }
 
-  /** Step 3: the star, over the finished sample. */
+  /** The last step: the star, over the finished sample. */
   star(): void {
     const veil = this.gfx();
     veil.fillStyle(Palette.white, 0.72).fillRoundedRect(-286, -99, 572, 198, 20);
@@ -226,8 +267,9 @@ export class TutorialDemo {
     });
   }
 
-  private hide(hand: Hand): void {
-    this.after(this.S * 2 - 120, () => hand.setAlpha(0));
+  /** The hand goes just before the star: after two steps, or after `steps` of them on a card with more. */
+  private hide(hand: Hand, steps = 2): void {
+    this.after(this.S * steps - 120, () => hand.setAlpha(0));
   }
 
   /** Move one hand through a list of taps. */
@@ -818,44 +860,7 @@ export class TutorialDemo {
     const choose = (at: Point) => ring.setPosition(at.x, at.y).setVisible(true);
 
     if (b.jigsaw) {
-      // The picture, faint, on its board; two of its four pieces wait in the tray.
-      const key = resolveTex(this.scene, b.scene.art === 'tex' ? b.scene.key : null) ?? Tex.Star;
-      this.panel(this.gfx(), mid.x, mid.y, 172, 172, Palette.snow, Palette.wood, 10);
-      const ghost = this.image(key, mid.x, mid.y, 156).setAlpha(0.2);
-      const cut = this.gfx();
-      cut.lineStyle(3, Palette.woodDark, 0.6).lineBetween(mid.x, mid.y - 86, mid.x, mid.y + 86).lineBetween(mid.x - 86, mid.y, mid.x + 86, mid.y);
-      const quarter = { x: ghost.displayWidth / 4, y: ghost.displayHeight / 4 };
-      const pieces = [-1, 1].map((side, i) => {
-        // The whole picture, cut down to one quarter; `off` is from the picture's middle to that quarter's.
-        const img = this.image(key, 0, 0, 156);
-        img.setCrop(side < 0 ? 0 : img.width / 2, side < 0 ? 0 : img.height / 2, img.width / 2, img.height / 2);
-        const off = { x: side * quarter.x, y: side * quarter.y };
-        const k = 0.72;
-        img.setScale(img.scale * k).setPosition(slots[i].x - off.x * k, slots[i].y - off.y * k);
-        return { img, off, k };
-      });
-      const home = (i: number) => ({ targets: pieces[i].img, x: mid.x, y: mid.y, scale: pieces[i].img.scale / pieces[i].k });
-      const cell = (i: number): Point => ({ x: mid.x + pieces[i].off.x, y: mid.y + pieces[i].off.y });
-      // Step 1: tap a piece, then tap its place.
-      this.tap(hand, 220, slots[0].x, slots[0].y, () => choose(slots[0]));
-      this.tap(hand, 1050, cell(0).x, cell(0).y, () => {
-        ring.setVisible(false);
-        this.tween({ ...home(0), duration: 380, ease: 'Cubic.easeOut', onComplete: () => this.check(cell(0).x + 30, cell(0).y - 30) });
-      }, 420);
-      // Step 2: or drag one there.
-      this.after(S + 160, () => {
-        this.tween({
-          targets: hand, x: slots[1].x + 6, y: slots[1].y + 10, duration: 280, ease: 'Sine.easeInOut',
-          onComplete: () => {
-            this.ripple(slots[1].x, slots[1].y);
-            this.stage.bringToTop(pieces[1].img);
-            this.stage.bringToTop(hand);
-            this.tween({ ...home(1), duration: 640, ease: 'Cubic.easeInOut' });
-            this.tween({ targets: hand, x: cell(1).x + 6, y: cell(1).y + 10, duration: 640, ease: 'Cubic.easeInOut', onComplete: () => this.check(cell(1).x + 30, cell(1).y - 30) });
-          },
-        });
-      });
-      this.hide(hand);
+      this.demoJigsaw(mid, slots, hand);
       return;
     }
 
@@ -885,6 +890,104 @@ export class TutorialDemo {
     });
     if (tick) this.tap(hand, S * 2 - 620, tick.x, tick.y, () => this.pulse(tick, 1.15), 300, Palette.grass);
     this.hide(hand);
+  }
+
+  /**
+   * The jigsaw, as the game shows it: one of its own pictures cut into four real pieces (the game's
+   * own cut and the game's own way of painting it, jigsawArt.ts), the cut drawn on the board, two
+   * pieces already in and two waiting, and the finished picture small in its frame beside the board.
+   * Step 1 taps a piece and then its place. Step 2 presses the framed picture: the finished picture
+   * comes up big over the board, which still has a hole in it, and goes again as step 3 begins.
+   * Step 3 drags the last piece in.
+   */
+  private demoJigsaw(mid: Point, slots: readonly Point[], hand: Hand): void {
+    const S = this.S;
+    const { cut, size } = HOW_TO_JIGSAW;
+    const k = 0.72;
+    this.panel(this.gfx(), mid.x, mid.y, size + 16, size + 16, Palette.cream, Palette.woodDark, 10);
+    const board = this.add(this.scene.add.container(mid.x, mid.y));
+    const home = (id: number): Point => ({ x: mid.x + ((id % 2) - 0.5) * cut.cell, y: mid.y + (Math.floor(id / 2) - 0.5) * cut.cell });
+    // Pieces 1 and 2 are in; 0 and 3 wait in the tray, smaller, as loose pieces are in the game.
+    const boxes = [0, 1, 2, 3].map((id) => {
+      const loose = id === 0 || id === 3;
+      const at = loose ? slots[id === 0 ? 0 : 1] : home(id);
+      return this.add(this.scene.add.container(at.x, at.y).setScale(loose ? k : 1));
+    });
+    const unders: (Phaser.GameObjects.Image | null)[] = [null, null, null, null];
+    // The game's picture button: wood, yellow and a dark edge round the finished picture.
+    const framed = (inner: number, edge: number): Graphics => {
+      const g = this.scene.add.graphics();
+      const h = inner / 2 + edge;
+      g.fillStyle(Palette.wood, 1).fillRoundedRect(-h - 3, -h - 3, 2 * h + 6, 2 * h + 6, edge + 5);
+      g.fillStyle(Palette.sun, 1).fillRoundedRect(-h, -h, 2 * h, 2 * h, edge + 2);
+      g.fillStyle(Palette.ink, 1).fillRect(-inner / 2 - 2, -inner / 2 - 2, inner + 4, inner + 4);
+      return g;
+    };
+    const peek = { x: -222, y: -52, inner: 40 };
+    const button = this.add(this.scene.add.container(peek.x, peek.y, [framed(peek.inner, 6)]));
+    let made: JigsawArt | null = null;
+    howToJigsawArt(this.scene, (art) => {
+      if (!board.scene) return; // the film was put away while the picture was being cut
+      made = art;
+      button.add(this.scene.add.image(0, 0, art.picture, '__BASE').setDisplaySize(peek.inner, peek.inner).setName('how-to-peek-button'));
+      board.add(this.scene.add.image(0, 0, art.board).setScale(1 / art.res));
+      boxes.forEach((box, id) => {
+        if (!box.scene) return;
+        const loose = box.scale !== 1;
+        if (loose) unders[id] = this.scene.add.image(0, 0, art.under, pieceFrame(id)).setScale(1 / art.res);
+        box.add([...(unders[id] ? [unders[id]] : []), this.scene.add.image(0, 0, art.face, pieceFrame(id)).setScale(1 / art.res)]);
+      });
+    });
+    // The yellow ring round a picked-up piece, in the piece's own shape.
+    const ring = this.gfx().setVisible(false);
+    ring.lineStyle(14, Palette.sun, 1).strokePoints(cut.outline(0), true, true);
+    ring.setPosition(slots[0].x, slots[0].y).setScale(k);
+    this.stage.moveBelow(ring as Phaser.GameObjects.GameObject, boxes[0]);
+    const place = (id: number, duration: number, ease: string, done?: () => void) => {
+      this.stage.bringToTop(boxes[id]);
+      this.tween({
+        targets: boxes[id], ...home(id), scale: 1, duration, ease,
+        onComplete: () => {
+          unders[id]?.setVisible(false);
+          done?.();
+        },
+      });
+    };
+    const tick = (id: number) => this.check(home(id).x + 22, home(id).y - 22);
+    // Step 1: tap a piece, then tap its place.
+    this.tap(hand, 220, slots[0].x, slots[0].y, () => ring.setVisible(true));
+    this.tap(hand, 1050, home(0).x, home(0).y, () => {
+      ring.setVisible(false);
+      place(0, 380, 'Cubic.easeOut', () => tick(0));
+    }, 420);
+    // Step 2: not sure what goes where? Press the framed picture, and the finished one comes up big.
+    let big: Phaser.GameObjects.Container | null = null;
+    this.tap(hand, S + 220, peek.x, peek.y, () => {
+      if (!made) return;
+      big = this.add(this.scene.add.container(mid.x, mid.y, [framed(size, 5), this.scene.add.image(0, 0, made.picture, '__BASE').setDisplaySize(size, size).setName('how-to-peek-big')]));
+      if (!this.calm) {
+        big.setAlpha(0);
+        this.tween({ targets: big, alpha: 1, duration: 140, ease: 'Sine.easeOut' });
+      }
+    }, 420);
+    // Then back to the puzzle: the picture goes as the next step begins.
+    this.after(S * 2 + 40, () => {
+      big?.destroy();
+      big = null;
+    });
+    // Step 3: a piece can be dragged to its place, too.
+    this.after(S * 2 + 160, () => {
+      this.tween({
+        targets: hand, x: slots[1].x + 6, y: slots[1].y + 10, duration: 280, ease: 'Sine.easeInOut',
+        onComplete: () => {
+          this.ripple(slots[1].x, slots[1].y);
+          place(3, 640, 'Cubic.easeInOut');
+          this.stage.bringToTop(hand);
+          this.tween({ targets: hand, x: home(3).x + 6, y: home(3).y + 10, duration: 640, ease: 'Cubic.easeInOut', onComplete: () => tick(3) });
+        },
+      });
+    });
+    this.hide(hand, 3);
   }
 
   // ---- Pick a color, then tap a part of the picture (or draw) ----

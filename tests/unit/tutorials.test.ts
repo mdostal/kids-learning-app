@@ -8,6 +8,7 @@ import {
   TEST_TUTORIALS_GLOBAL,
   TUTORIAL_CARD,
   TUTORIALS,
+  tutorialDots,
   tutorialFor,
   tutorialsOf,
 } from '../../src/core/tutorials';
@@ -37,7 +38,7 @@ describe('universal game tutorials', () => {
     expect(tutorialFor(kind)).toMatchObject({ demo: 'holiday', sample: { board: kind } });
   });
 
-  it('provides a complete 3-step animated tutorial for every game in GAME_LIST', () => {
+  it('provides a complete animated tutorial for every game in GAME_LIST: two steps and the star, and one step more where a game has a help button of its own to show', () => {
     const kinds = allTutorialKinds();
     expect(kinds.length).toBe(Object.keys(GAME_LIST).length);
     expect(kinds.length).toBeGreaterThan(100);
@@ -46,15 +47,26 @@ describe('universal game tutorials', () => {
       const { kind } = spec;
       expect(spec.title.length, `${kind} title`).toBeGreaterThan(0);
       expect(spec.summary.length, `${kind} summary`).toBeGreaterThan(0);
-      expect(spec.steps).toHaveLength(3);
+      // The jigsaw's framed picture is a button nothing else explains: its card has a step for it.
+      expect(spec.steps, kind).toHaveLength(kind === 'jigsaw' ? 4 : 3);
+      expect(spec.steps.map((s) => s.badge), kind).toEqual(kind === 'jigsaw' ? ['Step 1', 'Step 2', 'Step 3', 'Star!'] : ['Step 1', 'Step 2', 'Star!']);
       for (const step of spec.steps) {
         expect(step.badge.length, `${kind} badge`).toBeGreaterThan(0);
         expect(step.caption.length, `${kind} caption`).toBeGreaterThan(8);
         // Three lines of the card at most (about 48 letters a line).
         expect(step.caption.length, `${kind} caption fits: ${step.caption}`).toBeLessThanOrEqual(100);
       }
-      expect(spec.steps[2].caption.toLowerCase(), `${kind} final step mentions star`).toContain('star');
+      expect(spec.steps[spec.steps.length - 1].caption.toLowerCase(), `${kind} final step mentions star`).toContain('star');
     }
+  });
+
+  it("the jigsaw's card has a step for the framed picture, while the board still has a hole in it: press it to see the finished picture", () => {
+    const steps = tutorialFor('jigsaw').steps;
+    expect(steps[0].caption).toMatch(/tap a puzzle piece/i);
+    expect(steps[1].caption).toMatch(/press the little framed picture/i);
+    expect(steps[1].caption).toMatch(/whole picture/i);
+    expect(steps[2].caption).toMatch(/drag/i);
+    for (const step of steps.slice(0, 3)) expect(step.caption).not.toMatch(/star/i);
   });
 
   it('gives picture-word the cat/dog drag-match sample and letter-tiles the C-A-T block sample', () => {
@@ -190,10 +202,18 @@ describe('the card and its controls', () => {
       expect(b.x + b.w / 2, b.name).toBeLessThanOrEqual(card.right - 12);
     }
     const sorted = [...boxes].sort((a, b) => a.x - b.x);
-    // The step dots sit between the two arrows.
-    for (const dot of c.dots) {
-      expect(dot - 12).toBeGreaterThan(c.prev.x + c.size / 2);
-      expect(dot + 12).toBeLessThan(c.next.x - c.size / 2);
+    // The step dots sit between the two arrows, three of them or four, clear of each other (a dot is
+    // 9 px round and the step it shows a quarter bigger).
+    expect(tutorialDots(3)).toEqual([...c.dots]);
+    for (const count of [3, 4]) {
+      const dots = tutorialDots(count);
+      expect(dots).toHaveLength(count);
+      for (const dot of dots) {
+        expect(dot - 12, `${count} dots`).toBeGreaterThan(c.prev.x + c.size / 2);
+        expect(dot + 12, `${count} dots`).toBeLessThan(c.next.x - c.size / 2);
+      }
+      for (let i = 1; i < dots.length; i++) expect(dots[i] - dots[i - 1], `${count} dots`).toBeGreaterThanOrEqual(24);
+      expect((dots[0] + dots[count - 1]) / 2, `${count} dots`).toBe(c.dots[1]);
     }
     for (let i = 1; i < sorted.length; i++) {
       if (sorted[i - 1].name === 'prev') continue;

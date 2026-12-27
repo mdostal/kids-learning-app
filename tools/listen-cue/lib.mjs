@@ -108,6 +108,7 @@ export function pageSetup({ card }) {
       const taps = [];
       const seen = [];
       const cue = [];
+      const free = (sc.freeSpots ?? []).map((r) => ({ x: r.centerX, y: r.centerY, w: r.width, h: r.height }));
       const walk = (list, depth, inAnswer, marked) => {
         for (const o of list) {
           if (o.visible === false) continue;
@@ -123,7 +124,9 @@ export function pageSetup({ card }) {
           const takes = !!o.input?.enabled;
           if (takes) {
             const b = tapBox(o);
-            if (b) taps.push({ name, type: o.type, key: o.texture?.key ?? '', ...b, marked: mark, sheet: b.w >= 1080 && b.h >= 640 });
+            // On a spot the view keeps free (ActivityScene.keepFree): it takes its tap all along, like the bar.
+            const kept = !!b && free.some((f) => Math.abs(b.x - f.x) <= f.w / 2 && Math.abs(b.y - f.y) <= f.h / 2);
+            if (b) taps.push({ name, type: o.type, key: o.texture?.key ?? '', ...b, marked: mark || kept, sheet: b.w >= 1080 && b.h >= 640 });
           } else if (!inAnswer && ['Text', 'Image', 'Sprite', 'BitmapText'].includes(o.type) && (o.alpha ?? 1) > 0.2) {
             const b = seenBox(o);
             if (b && b.y >= TOP && b.y <= 800) seen.push({ name, type: o.type, key: o.texture?.key ?? '', text: typeof o.text === 'string' ? o.text.slice(0, 24) : '', ...b });
@@ -138,7 +141,7 @@ export function pageSetup({ card }) {
         return sc.input.sortGameObjects(hit, { camera: cam })[0]?.name ?? '';
       };
       const speaker = sc.children.getByName('listen-speaker');
-      return { taps, seen, cue, under: (window.__cueBar ?? []).map((b) => ({ id: b.id, top: under(b.x, b.y) })), speaker: speaker ? seenBox(speaker) : null, surface: sc.data?.get('cue.surface') ?? null };
+      return { taps, seen, cue, free: free.map((f) => ({ ...f, top: under(f.x, f.y) })), under: (window.__cueBar ?? []).map((b) => ({ id: b.id, top: under(b.x, b.y) })), speaker: speaker ? seenBox(speaker) : null, surface: sc.data?.get('cue.surface') ?? null };
     },
     /** Resolve `after` ms after the mark `key` has the value `want` (checked every frame), or null when `ms` runs out. */
     when(key, want, after, ms) {

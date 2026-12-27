@@ -5,6 +5,7 @@ import {
   BIG_SHARE,
   biggerForm,
   cueAnswers,
+  notKeptFree,
   curtainOver,
   ROD_ABOVE,
   ROD_PAST,
@@ -357,5 +358,22 @@ describe('the listening cue: only the question takes a tap', () => {
   });
   it('answers found beside the question\'s picture: they get their curtains as ever', () => {
     expect(cueAnswers([{ x: 700, y: 600, w: 120, h: 120 }], area, null, area, true)).toHaveLength(1);
+  });
+});
+
+describe('the listening cue: a spot a view keeps free', () => {
+  const peek = { x: 628, y: 178, w: 88, h: 88 };
+  it('a thing on a kept-free spot is not an answer (the jigsaw\'s finished picture button)', () => {
+    const board = { x: 350, y: 500, w: 480, h: 480 };
+    expect(notKeptFree([board, { x: 628, y: 178, w: 88, h: 88 }], [peek])).toEqual([board]);
+  });
+  it('with nothing kept free every thing found stays', () => {
+    const found = [{ x: 350, y: 500, w: 100, h: 100 }];
+    expect(notKeptFree(found, [])).toEqual(found);
+  });
+  it('a curtain keeps off a kept-free spot as it keeps off the bar', () => {
+    const tool = { x: 728, y: 178, w: 90, h: 90, big: false };
+    const c = curtainOver(tool, [peek]);
+    expect(c.x - c.w / 2 - ROD_PAST).toBeGreaterThanOrEqual(peek.x + peek.w / 2);
   });
 });

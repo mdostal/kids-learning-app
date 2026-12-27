@@ -42,6 +42,7 @@ import {
   cueTiming,
   CUE_TIMING,
   curtainOver,
+  notKeptFree,
   GAP_MS,
   goneAt,
   grownForm,
@@ -74,6 +75,8 @@ export interface CueHost {
   leftMs(): number;
   /** The first-time "how to play" card is up. */
   cardUp(): boolean;
+  /** The spots a view keeps free while the guide speaks (keepFree), by their middle. */
+  free(): readonly CueBox[];
 }
 
 type Img = Phaser.GameObjects.Image;
@@ -357,7 +360,12 @@ export class ListenCue {
   }
 
   private findAnswers(): void {
-    const boxes = cueAnswers(this.found(), CUE_AREA, surfaceOf(this.scene), PANEL, this.questionTaps);
+    const all = this.found();
+    // A spot a view keeps free takes its tap all along, like the bar: no curtain on it, and none may lie on it.
+    const free = this.host.free();
+    const found = notKeptFree(all, free);
+    this.keepOff.push(...free);
+    const boxes = cueAnswers(found, CUE_AREA, surfaceOf(this.scene), PANEL, this.questionTaps || found.length < all.length);
     const near = (a: CueAnswer, b: CueAnswer): boolean => a.big === b.big && Math.abs(a.x - b.x) < 3 && Math.abs(a.y - b.y) < 3 && Math.abs(a.w - b.w) < 3 && Math.abs(a.h - b.h) < 3;
     if (boxes.length === this.slots.length && boxes.every((b, i) => b.big === this.slots[i]!.box.big)) {
       // The same answers, moved or not: the pieces follow them.

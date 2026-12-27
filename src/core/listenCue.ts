@@ -197,6 +197,15 @@ function clip(b: CueBox, area: CueBox): CueBox | null {
 const inside = (p: CueBox, b: CueBox): boolean => Math.abs(p.x - b.x) <= b.w / 2 && Math.abs(p.y - b.y) <= b.h / 2;
 
 /**
+ * The things found, without those a view keeps free (ActivityScene.keepFree: the jigsaw's finished
+ * picture button). A kept-free spot goes on taking its tap while the guide speaks, like the bar, so
+ * a thing whose middle lies on one is not an answer and gets no curtain.
+ */
+export function notKeptFree(found: readonly CueBox[], free: readonly CueBox[]): CueBox[] {
+  return free.length ? found.filter((b) => !free.some((f) => inside(b, f))) : [...found];
+}
+
+/**
  * The answers as the cue draws them, from the boxes of everything in the game that takes a tap:
  * kept inside the play area, two that lie on each other made one (a card and the zone over it), in
  * reading order (left to right, top row first). One that is most of the play area, and the surface

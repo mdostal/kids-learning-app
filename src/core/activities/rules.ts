@@ -29,6 +29,13 @@ export interface Outcome {
 export const IGNORED: Outcome = { verdict: 'ignored', hint: 'none', done: false, roundDone: false };
 
 /**
+ * A game that cannot load what it needs, for a child a grown-up has locked to that one game: it
+ * opens again by itself this many times at most, this far apart, and then closes as after the X
+ * (a game she can leave closes at once).
+ */
+export const CANNOT_LOAD = { reopens: 3, waitMs: 2000 } as const;
+
+/**
  * How many wrong tries in a round before the right answer is shown (it glows). Founder, 2026-12-25:
  * "they have to get it wrong three times before we're going to give them a hint", after a child
  * found that fast wrong taps lit the answer up (in Play on the first wrong tap, else on the second).

@@ -74,6 +74,7 @@ function checkHold(f) {
   for (const c of f.cue.filter((p) => /^cue-(cloth|surface|rod|pop|spark)$/.test(p.name) && p.alpha > 0.05)) {
     for (const bar of BAR) if (overlap(c, bar) > 0) b.push(`${c.name} lies on the bar's ${bar.id} button`);
     if (f.speaker && overlap(c, f.speaker) > 0) b.push(`${c.name} lies on the speaker picture`);
+    for (const spot of f.free ?? []) if (overlap(c, spot) > 0) b.push(`${c.name} lies on a spot the view keeps free at ${Math.round(spot.x)},${Math.round(spot.y)}`);
   }
   for (const t of taps.filter((x) => x.marked)) if (small.some((c) => inside(t, c, 0))) b.push(`a curtain on ${what(t)}, which the view marked as not an answer`);
   for (const c of small) if (!answers.some((t) => inside(t, c))) b.push(`a curtain on nothing at ${Math.round(c.x)},${Math.round(c.y)} (${Math.round(c.w)}x${Math.round(c.h)})`);
@@ -90,6 +91,8 @@ function checkHold(f) {
     // Play is not on every game's bar, and a game opened from the home map has no "?" beside a cloud: only a button that is there is checked.
     if (top !== bar.name && f.barNames.includes(bar.name)) e.push(`a finger on the bar's ${bar.id} button lands on "${top || 'nothing'}"`);
   }
+  // A spot the view keeps free (the jigsaw's finished picture button) is free as the bar is.
+  for (const spot of f.free ?? []) if (!spot.top || spot.top === 'listen-shield') e.push(`a finger on the kept-free spot at ${Math.round(spot.x)},${Math.round(spot.y)} lands on "${spot.top || 'nothing'}"`);
   const copy = f.cue.find((p) => p.name === 'cue-guide');
   if (copy) for (const bar of BAR.filter((x) => x.id !== 'guide')) if (inside(bar, copy, 0)) e.push(`the guide's bigger picture covers the ${bar.id} button`);
   return { a, b, c, e, counts: { answers: answers.length, curtains: small.length, surfaces: surfaces.length, marked: taps.length - answers.length, underSurface, walkerUnderCloth: walkers.filter((s) => small.some((k) => overlap(s, k) > 0.25 * s.w * s.h)).length } };
