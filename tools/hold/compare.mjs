@@ -90,11 +90,12 @@ export function sameSignature(a, b) {
 /**
  * A quick press against a held one. Each try is `{ s1, s3 }`: its signature 1 s and 3 s after the lift.
  * Returns one line for each thing that differs, saying when; empty when the two ended the same.
- * `scroll: false` leaves the scroll offsets out: the "again" try starts where the quick one left the guide,
- * so how far the map then scrolls is not the same question.
+ * A scroll offset is compared 3 s after the lift only: at 1 s the map can still be easing to where it rests.
+ * `scroll: false` leaves the scroll offsets out altogether: the "again" try starts where the quick one left
+ * the guide, so how far the map then scrolls is not the same question.
  */
 export function compareTries(a, b, names = SIDES, { scroll = true } = {}) {
-  const d1 = whatDiffers(a.s1, b.s1, names, scroll);
+  const d1 = whatDiffers(a.s1, b.s1, names, false);
   const d3 = whatDiffers(a.s3, b.s3, names, scroll);
   return [
     ...d1.map((d) => `${d3.includes(d) ? '1 s and 3 s' : '1 s'} after the lift: ${d}`),

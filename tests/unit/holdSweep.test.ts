@@ -216,8 +216,14 @@ describe('where the game ended: a signature of kinds', () => {
     // One press scrolled and the other did not.
     expect(sameSignature(after('-1442', '-1442'), after('-1396', '-1096'))).toBe(false);
     expect(compareTries({ s1: after('0', '0'), s3: after('0', '0') }, { s1: after('40', '340'), s3: after('40', '340') })).toEqual([
-      '1 s and 3 s after the lift: camX is 0 (it moved 0) after the quick press, 340 (it moved 300) after the held one',
+      '3 s after the lift: camX is 0 (it moved 0) after the quick press, 340 (it moved 300) after the held one',
     ]);
+  });
+
+  it('a scroll is compared where it comes to rest, 3 s after the lift: at 1 s the map can still be easing', () => {
+    const at = (one: string, three: string) => ({ s1: signatureOf(page({ camX: one }), sig({ camX: '83' })), s3: signatureOf(page({ camX: three }), sig({ camX: '83' })) });
+    expect(compareTries(at('439', '460'), at('452', '460'))).toEqual([]);
+    expect(compareTries(at('439', '460'), at('452', '520'))).toHaveLength(1);
   });
 
   it('the "again" try starts where the quick one left the guide: its scroll is not compared, what is open still is', () => {

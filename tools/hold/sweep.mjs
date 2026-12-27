@@ -654,6 +654,7 @@ function judge({ results, view, tries, limited, label }) {
   const sampled = reached.flatMap((r) => (r.sampled ?? []).map((s) => `${r.id} ${s}`));
   if (sampled.length) console.log(`  sampled (the first and the last of a kind): ${sampled.length} kinds in ${new Set(sampled.map((s) => s.split(' ')[0])).size} games; report.json results[].sampled`);
   for (const r of results.filter((x) => !x.reached)) console.log(`  NOT RUN  ${r.id}: ${r.why}`);
+  for (const t of things.filter((x) => x.result === 'not pressed')) console.log(`  NOT PRESSED  ${t.id} ${t.thing}: ${t.notes.join('; ')}`);
   for (const t of notCompared) console.log(`  COULD NOT COMPARE  ${t.id} ${t.thing}: ${t.notes.filter((n) => !n.startsWith('no "again"')).join('; ')}`);
 
   // A line is judged only where this run could have found it.
