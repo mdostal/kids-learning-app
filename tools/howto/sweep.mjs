@@ -4,8 +4,8 @@
  * shows the real way to play (docs/plan/howto-audit.md).
  *
  * For every game kind, and every level of it that is played another way, it opens the game, opens its card,
- * drives the card's own clock to just before the end of step 1 and of step 2 (so the frames are exact, however
- * busy the machine is), and takes a picture of the card. Then it makes contact sheets, 24 pictures each.
+ * drives the card's own clock to just before the end of each step it has before the star (so the frames are
+ * exact, however busy the machine is), and takes a picture of the card at each. Then it makes contact sheets, 24 pictures each.
  *
  * It needs the dev server running (`npm run dev -- --port 4462 --strictPort`): it reads the registry straight
  * from /src/core/tutorials.ts. Contact sheets need ImageMagick's `montage`; without it only the single
@@ -72,8 +72,9 @@ for (const { kind, levels } of todo) {
     continue;
   }
   for (const level of [null, ...levels]) {
-    for (const step of [1, 2]) {
-      const info = await page.evaluate(({ level, step }) => {
+    // Every step the card has before its star (the card's last step, the same on every card): two on most, three on the jigsaw's.
+    for (let step = 1, steps = 1; step <= steps; step++) {
+      const { info, shown } = await page.evaluate(({ level, step }) => {
         const s = window.__klaGame.scene.getScene('activity');
         if (level !== null) s.level = level;
         s.openTutorial('replay');
@@ -81,8 +82,9 @@ for (const { kind, levels } of todo) {
         t.root.setAlpha(1);
         t.clock.advance(t.stepMs * step - 70);
         t.paused = true;
-        return `${t.spec.demo}`;
+        return { info: `${t.spec.demo}`, shown: t.spec.steps.length - 1 };
       }, { level, step });
+      steps = shown;
       await page.waitForTimeout(140);
       const name = `${kind}${level === null ? '' : `-L${level + 1}`}-${step}`;
       const file = `${out}/${name}.png`;
