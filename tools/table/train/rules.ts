@@ -66,6 +66,10 @@ function goes(s: Sitting<Seat>, ride: number): Finding[] {
   const what = `covered in ${s.chose}${s.how ? ', ' + s.how : ''}`;
   // A coverer who could not take her piece covered the table in something else: the question was not asked.
   if (s.played[0]?.after.tool !== s.chose) return [{ rule: 17, what, unasked: true, found: `not asked: she pressed ${s.chose} and it was not in her hand` }];
+  // A press on a square that got no answer at all left a hole she did not mean. The ride on a table with a hole
+  // says nothing about a covered one, so a listed line must not read as fixed. (The dead press itself is rule 11's.)
+  const hole = s.played.find((p) => p.thing.role === 'square' && p.answer && !p.answer.seen && !p.answer.tone && !p.answer.words.length);
+  if (hole) return [{ rule: 17, what, unasked: true, found: `not asked: her press on ${hole.thing.id} got no answer, so the table was not covered` }];
   return ride < RIDE.afterCover ? [{ rule: 17, what, found: `the ride passes ${ride} squares on a covered table`, worst: { 'squares short': RIDE.afterCover - ride }, slack: 0 }] : [];
 }
 

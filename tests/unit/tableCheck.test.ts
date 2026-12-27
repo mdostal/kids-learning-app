@@ -22,7 +22,7 @@ import { keyOf, type Failure, type Press, type Said } from '../../tools/table/co
 import { train } from '../../tools/table/train/adapter';
 import { clipMs } from '../../tools/table/train/clips';
 import { openDialog } from '../../tools/table/train/dialog';
-import { RIDE, TRAIN_RULES } from '../../tools/table/train/rules';
+import { RIDE, TRAIN_RULES, trainRules } from '../../tools/table/train/rules';
 import { logSpeech } from '../../tools/table/train/speechLog';
 import type { TrainState } from '../../tools/table/train/starts';
 import { toy } from './tableToy';
@@ -320,6 +320,28 @@ describe('the table check: the train dialog in a bare page', () => {
     } finally {
       t.dispose();
     }
+  });
+
+  it('a coverer whose press on a square got no answer did not cover the table: rule 17 is not asked of her', () => {
+    const start = train.starts.find((x) => x.id === 'free-empty')!;
+    // The fourth coverer takes the curve and goes by rows.
+    const cover = (dead: boolean) => {
+      const t = openDialog('free-empty', { calm: true });
+      try {
+        if (dead) document.querySelectorAll<HTMLButtonElement>('dialog.train button.cell')[12].onclick = null;
+        const she = makeChild('coverer', seeded(7), 400, 4);
+        const played = sit(t, (things, state) => she.next(things, state), { everyMs: 1000 });
+        return trainRules.onDialog!({ kind: 'coverer', start, table: t, played, chose: she.chose, how: she.how }).filter((f) => f.rule === 17);
+      } finally {
+        t.dispose();
+      }
+    };
+    expect(cover(false)).toMatchObject([{ what: 'covered in rack curve, by rows', worst: { 'squares short': 4 } }]);
+    // A square that does nothing leaves a hole, and the ride on a table with a hole says nothing about a covered one:
+    // the listed line must not read as fixed. (The dead square itself is rule 11's.)
+    const [holed] = cover(true);
+    expect(holed).toMatchObject({ what: 'covered in rack curve, by rows', unasked: true });
+    expect(holed.found).toContain('square 12');
   });
 
   it('a lesson points at what it asks for, and a ride under way says so', () => {
