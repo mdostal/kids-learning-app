@@ -64,7 +64,7 @@ if (has('--help') || has('-h')) {
   --write-known      write the differences found to tools/hold/known.json (the lines of what was run; a verdict
                      already given is kept, a new line needs one from you)
   --from <dirs>      no browser: judge the report.json of earlier runs (comma list of their --out folders)
-                     together against the known list, as one run
+                     together against the known list, as one run; a later folder wins, thing by thing
   --build            run \`npm run build\` first (otherwise dist/ must exist)
   --dist <dir>       serve this build instead of dist/ (e.g. one made before a fix, to compare)
   --url <site>       sweep a deployed site, screens only (VERCEL_AUTOMATION_BYPASS_SECRET is sent for a preview)
@@ -110,12 +110,19 @@ if (flag('--from')) {
   let bad = 0;
   for (const view of views) {
     const mine = reports.filter((r) => r.view === view);
-    // A screen or game run in two reports counts as its latest run.
+    // A screen or game run in two reports counts as its latest run; a later run of only some of its things
+    // (--only, --max) replaces those things and keeps the others.
     const latest = new Map();
-    for (const r of mine) for (const res of r.results) latest.set(res.id, { res, r });
-    const results = [...latest.values()].map((x) => x.res);
+    for (const r of mine) {
+      for (const res of r.results) {
+        const old = latest.get(res.id);
+        if (!old || !r.limited || !res.reached) latest.set(res.id, { ...res, limited: r.limited });
+        else latest.set(res.id, { ...old, things: [...old.things.filter((t) => !res.things.some((n) => n.thing === t.thing)), ...res.things] });
+      }
+    }
+    const results = [...latest.values()];
     const tries = [...new Set(mine.flatMap((r) => r.tries))];
-    const limited = mine.some((r) => r.limited);
+    const limited = results.some((r) => r.limited);
     bad += judge({ results, view, tries, limited, label: `${view}: ${results.length} screens and games from ${mine.length} reports` });
   }
   process.exit(bad ? 1 : 0);
@@ -303,7 +310,10 @@ async function putAway(v, base) {
 async function tryThing({ open, find, long, shotName }) {
   const out = { result: 'same', differences: [], notes: [], tries: {} };
   const sides = { held: { a: 'the quick press', b: 'the held one' }, again: { a: 'the quick press', b: 'the held one made again' }, long: { a: `the ${HELD_MS} ms press`, b: `the ${LONG_MS} ms one` } };
-  /** One try from a fresh open. `how`: 'quick', a hold in ms, or 'again' (quick, put away, then held). */
+  /**
+   * One try from a fresh open. `how`: 'quick', a hold in ms, 'again' (quick, put away, then held) or
+   * 'again-quick' (quick, put away, then quick: what a second press does with no finger held).
+   */
   const make = async (how, shot = false) => {
     const m0 = Date.now();
     const v = await open();
@@ -311,18 +321,18 @@ async function tryThing({ open, find, long, shotName }) {
     if (typeof v === 'string') return { error: v };
     const thing = await find(v);
     if (!thing) return { error: 'the thing was not found on a fresh open' };
-    if (how !== 'again') return (await press(v, thing, how, { shot })) ?? { error: 'the thing could not be pressed (gone, or off the page)' };
+    if (how !== 'again' && how !== 'again-quick') return (await press(v, thing, how, { shot })) ?? { error: 'the thing could not be pressed (gone, or off the page)' };
     const first = await press(v, thing, 'quick', { shot });
     if (!first) return { error: 'the thing could not be pressed (gone, or off the page)' };
-    const second = await pressAgain(v, thing, first, find, shot);
+    const second = await pressAgain(v, thing, first, find, shot, how === 'again' ? HELD_MS : 'quick');
     return second.error ? second : { quick: first, ...second };
   };
-  /** After a quick press that opened something: put it away, then the same thing held. */
-  const pressAgain = async (v, thing, first, findIt, shot) => {
+  /** After a quick press that opened something: put it away, then the same thing held (or, as a control, quick). */
+  const pressAgain = async (v, thing, first, findIt, shot, second = HELD_MS) => {
     if (!(await putAway(v, first.before))) return { error: `could not put away what the quick press opened (${openedBy(first.before, first.s3).join(', ')})` };
     const there = await findIt(v, thing);
     if (!there) return { error: 'the thing was not there after what it opened was put away' };
-    return (await press(v, there, HELD_MS, { shot })) ?? { error: 'the thing could not be pressed again' };
+    return (await press(v, there, second, { shot })) ?? { error: 'the thing could not be pressed again' };
   };
   /** The "again" try starts where the quick one left the guide: how far the map scrolls then is not compared. */
   const how = (name) => ({ scroll: name !== 'again' });
@@ -356,7 +366,7 @@ async function tryThing({ open, find, long, shotName }) {
 
   // Each difference is made again before it is believed.
   const unsteady = [];
-  const confirm = async (name, a, b, redoA, redoB) => {
+  const confirm = async (name, a, b, redoA, redoB, control) => {
     const lines = compareTries(a, b, sides[name], how(name));
     if (!lines.length) return;
     const a2 = await redoA();
@@ -365,6 +375,11 @@ async function tryThing({ open, find, long, shotName }) {
     const twice = { a: 'the first time', b: 'the second' };
     if (!stable(name, a, a2)) return unsteady.push(`${name}: ${sides[name].a} ended two ways from two fresh opens (${compareTries(a, a2, twice, how(name))[0]})`);
     if (!stable(name, b, b2)) return unsteady.push(`${name}: ${sides[name].b} ended two ways from two fresh opens (${compareTries(b, b2, twice, how(name))[0]})`);
+    // A second press can end another way than the first with no finger held (the guide now stands on the
+    // thing): then the holding is not what made the difference.
+    const c = control ? await control() : null;
+    if (c?.error) return unsteady.push(`${name}: differed (${lines[0]}), and a second quick press could not be made to compare with (${c.error})`);
+    if (c && stable(name, c, b)) return out.notes.push(`"again" differs from the first press (${lines[0]}), and so does a second quick press, the same way: not from holding`);
     const shot = await savePair(`shots/${shotName}-${name}.jpg`, a2.png, b2.png).catch(() => null);
     out.differences.push({ try: name, found: lines.join('; '), ...(shot ? { shot } : {}) });
   };
@@ -377,7 +392,7 @@ async function tryThing({ open, find, long, shotName }) {
       const r = await both();
       return r.error ? r : r.quick;
     };
-    await confirm('again', quick, againTry, quickSide, both);
+    await confirm('again', quick, againTry, quickSide, both, () => make('again-quick'));
   }
   if (longTry && !longTry.error) await confirm('long', held, longTry, () => make(HELD_MS, true), () => make(LONG_MS, true));
   if (unsteady.length) {
