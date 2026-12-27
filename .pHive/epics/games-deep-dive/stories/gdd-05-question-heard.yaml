@@ -1,7 +1,7 @@
 id: gdd-05-question-heard
 epic: games-deep-dive
 title: The question is heard
-status: pending
+status: complete  # 2026-12-26: merged into dev as PR 370; the leftovers are backlog t-115 and the cue a child can see is backlog t-117
 complexity: high
 methodology: tdd
 depends_on:
