@@ -935,6 +935,25 @@ describe('the listening cue: from one frame to the next', () => {
     expect(run(owed, 1000, { shieldUp: true }).sounds).toEqual([]);
   });
 
+  it('the game is done a moment after its last wait ended: the "your turn" that had not sounded yet never does (ruling L22)', () => {
+    const m = new CueMachine();
+    m.hold('other', 1500);
+    run(m, 1000, { shieldUp: true, leftMs: 500 });
+    m.open(true);
+    expect(run(m, 100).sounds).toEqual([]);
+    m.over();
+    const end = run(m, 1000);
+    expect(end).toMatchObject({ sounds: [], cleared: 1 });
+    // The same with a finger still resting on the game when it is done: the cue goes, and nothing sounds.
+    const finger = new CueMachine();
+    finger.hold('other', 1500);
+    run(finger, 1000, { shieldUp: true, leftMs: 500 });
+    finger.open(true);
+    run(finger, 100, { shieldUp: true });
+    finger.over();
+    expect(run(finger, 1000, { shieldUp: true })).toMatchObject({ sounds: [], lefts: ['quiet'], cleared: 1 });
+  });
+
   it('the game closes in the middle of a wait: nothing is left and nothing sounds, ever', () => {
     const m = new CueMachine();
     m.hold('opening', 6000);

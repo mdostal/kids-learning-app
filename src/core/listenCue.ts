@@ -296,6 +296,16 @@ export class CueMachine {
     this.pending = { fanfare };
   }
 
+  /**
+   * The game is done, or could not load: a cue that waits to leave goes without a sound, and a
+   * "your turn" that has not sounded yet never does (a last word, then "All done!" a frame later).
+   */
+  over(): void {
+    if (this.pending) this.pending.fanfare = false;
+    this.soundAt = null;
+    this.owed = null;
+  }
+
   /** The game closed, or the cue is taken away: nothing is left and nothing sounds. */
   reset(): void {
     this.form = null;

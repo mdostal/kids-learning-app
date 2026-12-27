@@ -45,6 +45,7 @@ type Scene = {
   say(id: string): boolean;
   holdAfterWrong(): void;
   cannotLoad(): void;
+  allDone(): void;
   showGuideRing(): void;
 };
 type Watch = { frames: number; names: string[]; dropped: boolean; popGrew: boolean; soundGrew: boolean; soundStill: number; overCard: string[]; clothMoved: boolean };
@@ -821,6 +822,41 @@ test.describe('the listening cue', () => {
     expect(await turns(page), 'one "your turn" for the two').toBe(before + 1);
     marks = await seen(page);
     expect(marks).toEqual(['hold:short', 'open', 'hold:short', 'open', 'none']);
+  });
+
+  test('the game is done: no "your turn" over "All done!", for a wait that ended just before it or ends just after (ruling L22)', async ({ page }) => {
+    await start(page);
+    for (const doneWhen of ['before the wait ends', 'just after it ended'] as const) {
+      await openGame(page, 'find-letter');
+      if ((await attr(page, 'listen')) === 'hold') await letItFinish(page);
+      await nothingLeft(page);
+      await page.waitForTimeout(600);
+      const before = await turns(page);
+      await onScene(page, 'ask');
+      await hung(page);
+      await page.evaluate(
+        (first) =>
+          new Promise<void>((done) => {
+            const w = window as unknown as Hooks;
+            const sc = w.__klaGame.scene.getScene('activity');
+            const el = document.getElementById('game')!;
+            if (first) sc.allDone();
+            const step = (): void => {
+              w.__held.splice(0).forEach((u) => u.onend?.(new Event('end') as SpeechSynthesisEvent));
+              if (el.dataset.listen !== 'open') return;
+              w.__klaGame.events.off('poststep', step);
+              if (!first) sc.allDone();
+              done();
+            };
+            w.__klaGame.events.on('poststep', step);
+          }),
+        doneWhen === 'before the wait ends',
+      );
+      await nothingLeft(page);
+      await page.waitForTimeout(700);
+      expect(await turns(page), `"All done!" came ${doneWhen}: no "your turn"`).toBe(before);
+      await closeGame(page);
+    }
   });
 
   test('a right answer: no cue comes up while the game cheers, only with the next question', async ({ page }) => {

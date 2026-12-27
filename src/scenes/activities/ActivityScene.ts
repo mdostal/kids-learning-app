@@ -911,6 +911,7 @@ export class ActivityScene extends Phaser.Scene {
     markState('cannotLoad', this.launch.kind);
     // Nothing opens: the wait that ends with the voice gets no "your turn" (the game is about to open again).
     this.broken = true;
+    this.cue?.over();
     this.svc.lines.stop();
     const reloads = this.launch.reload ?? 0;
     if (this.svc.areaLock.allowsActivityClose() || reloads >= CANNOT_LOAD.reopens) this.closePanel(false);
@@ -1570,6 +1571,8 @@ export class ActivityScene extends Phaser.Scene {
   allDone(): void {
     if (this.cuedAt !== null) return;
     this.cuedAt = this.time.now;
+    // A wait that ended a moment ago opens nothing now: no "your turn" over the end's own sound.
+    this.cue?.over();
     this.linesAtCue = this.linesBegun;
     this.hideGuideRing();
     this.svc.sound.play(Tones.allDone);

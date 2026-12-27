@@ -219,6 +219,11 @@ export class ListenCue {
     this.machine.open(fanfare);
   }
 
+  /** The game is done ("All done!"), or could not load: "your turn" does not sound any more for the wait that has just ended. */
+  over(): void {
+    this.machine.over();
+  }
+
   /** A tap that has to wait landed on the game: the guide answers it. The curtain under the finger does not move. */
   nudge(): void {
     const m = this.machine;

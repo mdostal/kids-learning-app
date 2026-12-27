@@ -54,7 +54,7 @@ const MEANING = {
   f: 'No solid part of the cue lies on an answer, the question or anything read: at no point is more than half of what is under the cue covered (measured from the pixels of the cue\'s own pictures)',
   g: 'Half a second after taps count, on the game\'s own clock, no piece of the cue is drawn',
 };
-const WAITS = { first: 'The first hearing', wrong: 'A wrong try', ask: 'A round\'s question', other: 'A wait in the middle of a round', drag: 'A wrong try made by a drag', replay: 'A tap on the question\'s own picture' };
+const WAITS = { first: 'The first hearing', wrong: 'A wrong try', ask: 'A round\'s question', other: 'A wait in the middle of a round', drag: 'A wrong try made by a drag', replay: 'A tap on the question\'s own picture', miss: 'Pairs games: a miss (nothing is held, so nothing of the cue may show)', look: 'Pairs games: the look-help (the cards show it: the lit guide, no curtain)', glow: 'Pairs games: the glow for a turn (drawn above the cloth)' };
 const sheets = existsSync(join(review, 'sweep', 'sheets')) ? readdirSync(join(review, 'sweep', 'sheets')).filter((f) => f.endsWith('.jpg')).sort() : [];
 const sweepBlock = sweep
   ? `<p>${sweep.games} games were opened. The waits looked at, each frozen in its middle, pictured and measured:</p>
