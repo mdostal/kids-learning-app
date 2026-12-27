@@ -1,10 +1,16 @@
 /*
- * What the listening-cue tools share (sweep.mjs, capture.mjs): the page's own helpers, a visit to
- * the built game, and the taps that reach a wrong try and the next round's question.
+ * What the listening-cue tools share (sweep.mjs, capture.mjs, cost.mjs): the page's own helpers, a
+ * visit to the built game, and the taps and drags that reach a wrong try, the next round's question
+ * and a wait in the middle of a round.
  *
  * Everything is driven the way the sweeps drive the game (src/main.ts: __klaGames, __klaOpenGame)
- * and read from #game's data-* marks (data-listen, data-cue, data-cue-things, data-target). The
- * voice is the recorded one, so the waits last what they last for a child.
+ * and read from #game's data-* marks (data-listen, data-hold-kind, data-cue, data-target). The voice
+ * is the recorded one, so the waits last what they last for a child.
+ *
+ * What the tools say about the cue they measure themselves, from the scene's display list: what
+ * takes a tap, what is drawn of the cue and how see-through each piece is (from its picture's own
+ * pixels), and when the sheet that holds the taps is really down. Nothing is taken from the cue's
+ * own account of itself.
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -108,6 +114,8 @@ export function pageSetup({ card }) {
       const taps = [];
       const seen = [];
       const cue = [];
+      // The things themselves, for `cover` to read each one's own pixels (`thing` is its place in this list).
+      const things = (window.__cueThings = []);
       const free = (sc.freeSpots ?? []).map((r) => ({ x: r.centerX, y: r.centerY, w: r.width, h: r.height }));
       const walk = (list, depth, inAnswer, marked) => {
         for (const o of list) {
@@ -116,7 +124,7 @@ export function pageSetup({ card }) {
           const name = o.name ?? '';
           if (/^cue-/.test(name)) {
             const b = seenBox(o);
-            if (b) cue.push({ name, ...b, alpha: round(o.alpha) });
+            if (b) cue.push({ name, ...b, alpha: round(o.alpha), key: o.texture?.key ?? '' });
             continue;
           }
           if (d >= 88 || NOT_GAME.test(name)) continue;
@@ -126,10 +134,13 @@ export function pageSetup({ card }) {
             const b = tapBox(o);
             // On a spot the view keeps free (ActivityScene.keepFree): it takes its tap all along, like the bar.
             const kept = !!b && free.some((f) => Math.abs(b.x - f.x) <= f.w / 2 && Math.abs(b.y - f.y) <= f.h / 2);
-            if (b) taps.push({ name, type: o.type, key: o.texture?.key ?? '', ...b, marked: mark || kept, sheet: b.w >= 1080 && b.h >= 640 });
+            if (b) taps.push({ name, type: o.type, key: o.texture?.key ?? '', ...b, marked: mark || kept, notAnswer: mark, sheet: b.w >= 1080 && b.h >= 640, drag: !!o.input.draggable, drop: !!o.input.dropZone });
           } else if (!inAnswer && ['Text', 'Image', 'Sprite', 'BitmapText'].includes(o.type) && (o.alpha ?? 1) > 0.2) {
             const b = seenBox(o);
-            if (b && b.y >= TOP && b.y <= 800) seen.push({ name, type: o.type, key: o.texture?.key ?? '', text: typeof o.text === 'string' ? o.text.slice(0, 24) : '', ...b });
+            if (b && b.y >= TOP && b.y <= 800) {
+              seen.push({ name, type: o.type, key: o.texture?.key ?? '', text: typeof o.text === 'string' ? o.text.slice(0, 24) : '', ...b, thing: things.length });
+              things.push(o);
+            }
           }
           if (Array.isArray(o.list)) walk(o.list, d, inAnswer || takes, mark);
         }
@@ -142,6 +153,233 @@ export function pageSetup({ card }) {
       };
       const speaker = sc.children.getByName('listen-speaker');
       return { taps, seen, cue, free: free.map((f) => ({ ...f, top: under(f.x, f.y) })), under: (window.__cueBar ?? []).map((b) => ({ id: b.id, top: under(b.x, b.y) })), speaker: speaker ? seenBox(speaker) : null, surface: sc.data?.get('cue.surface') ?? null };
+    },
+    /**
+     * How much of what is under it the cue hides, measured: for every point of each box (design px),
+     * the cue's pieces drawn there are taken from the scene as they stand (where each is, how big,
+     * how see-through it is as a whole) and from the pixels of each one's own picture, and laid over
+     * each other. A point is hidden when more than half of what is under it is covered. A box with
+     * a `thing` (a word or a picture from the last `facts()`) counts only the points where that
+     * thing itself is drawn (its own pixels), not the empty corners of its box. For each box: how
+     * many points are hidden, the most any point is covered, which pieces do it, and where.
+     */
+    cover(boxes) {
+      const sc = scene();
+      const maps = new Map();
+      const mapOf = (img) => {
+        const f = img.frame;
+        const key = `${img.texture.key}|${f.name}`;
+        let m = maps.get(key);
+        if (!m) {
+          const c = document.createElement('canvas');
+          c.width = f.cutWidth;
+          c.height = f.cutHeight;
+          const x = c.getContext('2d', { willReadFrequently: true });
+          x.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight);
+          const d = x.getImageData(0, 0, c.width, c.height).data;
+          m = { w: c.width, h: c.height, a: new Uint8Array(c.width * c.height) };
+          for (let i = 0; i < m.a.length; i++) m.a[i] = d[i * 4 + 3];
+          maps.set(key, m);
+        }
+        return m;
+      };
+      const pieces = [];
+      for (const o of sc.children.list) {
+        if (!/^cue-/.test(o.name ?? '') || o.visible === false || !(o.alpha > 0) || !o.frame) continue;
+        const m = mapOf(o);
+        const b = o.getBounds();
+        // A picture shown only in part (a curtain on its way down) hides nothing where it is not shown.
+        const crop = o.isCropped ? o._crop : null;
+        pieces.push({ name: o.name, alpha: o.alpha, x: o.x, y: o.y, sx: o.scaleX, sy: o.scaleY, cos: Math.cos(-o.rotation), sin: Math.sin(-o.rotation), ox: o.originX * m.w, oy: o.originY * m.h, m, l: b.left, r: b.right, t: b.top, u: b.bottom, cl: crop ? crop.x : 0, ct: crop ? crop.y : 0, cr: crop ? crop.x + crop.width : m.w, cu: crop ? crop.y + crop.height : m.h });
+      }
+      // A word's or a picture's own pixels, and the way from the screen into them. Null: only its box is known.
+      const own = (i) => {
+        const o = window.__cueThings?.[i];
+        const f = o?.frame;
+        if (!o || !f?.source?.image || f.cutWidth !== f.realWidth || f.cutHeight !== f.realHeight || !(o.width > 0) || !(o.height > 0)) return null;
+        const c = document.createElement('canvas');
+        c.width = f.cutWidth;
+        c.height = f.cutHeight;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        try {
+          x.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight);
+        } catch {
+          return null;
+        }
+        const d = x.getImageData(0, 0, c.width, c.height).data;
+        const a = new Uint8Array(c.width * c.height);
+        for (let k = 0; k < a.length; k++) a[k] = d[k * 4 + 3];
+        const m = o.getWorldTransformMatrix();
+        const out = { x: 0, y: 0 };
+        return (px, py) => {
+          m.applyInverse(px, py, out);
+          const lx = Math.floor(((out.x + o.displayOriginX) * c.width) / o.width);
+          const ly = Math.floor(((out.y + o.displayOriginY) * c.height) / o.height);
+          return lx >= 0 && ly >= 0 && lx < c.width && ly < c.height && a[ly * c.width + lx] > 25;
+        };
+      };
+      return boxes.map((box) => {
+        const drawn = box.thing === undefined ? null : own(box.thing);
+        const l = Math.ceil(box.x - box.w / 2);
+        const r = Math.floor(box.x + box.w / 2);
+        const t = Math.ceil(box.y - box.h / 2);
+        const u = Math.floor(box.y + box.h / 2);
+        const near = pieces.filter((p) => p.l < r && p.r > l && p.t < u && p.u > t);
+        let n = 0;
+        let most = 0;
+        const by = new Set();
+        const at = { l: Infinity, t: Infinity, r: -Infinity, u: -Infinity };
+        if (near.length)
+          for (let py = t; py < u; py++)
+            for (let px = l; px < r; px++) {
+              let through = 1;
+              let top = null;
+              let topA = 0;
+              for (const p of near) {
+                const dx = px + 0.5 - p.x;
+                const dy = py + 0.5 - p.y;
+                const lx = Math.floor((dx * p.cos - dy * p.sin) / p.sx + p.ox);
+                const ly = Math.floor((dx * p.sin + dy * p.cos) / p.sy + p.oy);
+                if (lx < p.cl || ly < p.ct || lx >= p.cr || ly >= p.cu) continue;
+                const a = (p.m.a[ly * p.m.w + lx] / 255) * p.alpha;
+                if (a <= 0) continue;
+                through *= 1 - a;
+                if (a > topA) {
+                  topA = a;
+                  top = p.name;
+                }
+              }
+              const hidden = 1 - through;
+              if (hidden <= 0.5 && hidden <= most) continue;
+              if (drawn && !drawn(px + 0.5, py + 0.5)) continue;
+              if (hidden > most) most = hidden;
+              if (hidden > 0.5) {
+                n++;
+                if (top) by.add(top);
+                at.l = Math.min(at.l, px);
+                at.r = Math.max(at.r, px + 1);
+                at.t = Math.min(at.t, py);
+                at.u = Math.max(at.u, py + 1);
+              }
+            }
+        return { n, most: round(most * 100) / 100, by: [...by], at: n ? `${at.l},${at.t} to ${at.r},${at.u}` : '' };
+      });
+    },
+    /**
+     * Freeze the game `after` ms into a wait of one of these kinds (so it can be pictured and
+     * measured where it stands), and say which kind it is; null when no such wait lasts that long
+     * within `ms`. A wait that ends sooner is passed over and the next one is waited for. With
+     * `freeze` false the game is left running (a clip being recorded).
+     */
+    trap(kinds, after, ms, freeze = true) {
+      return new Promise((done) => {
+        const end = performance.now() + ms;
+        let at = null;
+        const tick = () => {
+          const d = data();
+          const now = performance.now();
+          const on = d.listen === 'hold' && kinds.includes(d.holdKind);
+          if (!on) at = null;
+          else if (at === null) at = now;
+          if (on && now - at >= after) {
+            if (freeze) game().loop.sleep();
+            return done({ kind: d.holdKind, form: d.cue });
+          }
+          if (now > end) return done(null);
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
+    },
+    /**
+     * Watch the cue leave, from a wait that is on now: `window.__cueLift` resolves `limit` ms (on
+     * the game's own clock, frame by frame) after the sheet that holds the taps is really down,
+     * with how many pieces of the cue are still drawn then, and when the last one went. `again`: a
+     * new wait began before that, so the cue is rightly back.
+     */
+    armLift(limit) {
+      const g = game();
+      const sc = scene();
+      const up = () => !!sc.shield?.input?.enabled;
+      const left = () => sc.children.list.filter((o) => /^cue-/.test(o.name ?? '') && o.visible !== false);
+      window.__cueLift = new Promise((done) => {
+        if (!up()) return done({ opened: false });
+        let t = null;
+        let wall = 0;
+        let gone = null;
+        let goneWall = null;
+        let most = 0;
+        const from = performance.now();
+        const finish = (r) => {
+          g.events.off('poststep', step);
+          done(r);
+        };
+        const step = (_time, delta) => {
+          const now = performance.now();
+          if (t === null) {
+            if (up()) return now - from > 60_000 ? finish({ opened: false }) : undefined;
+            t = 0;
+            wall = now;
+            most = left().length;
+            if (most === 0) gone = goneWall = 0;
+            return;
+          }
+          t += delta;
+          if (up()) return finish({ opened: true, again: true, atMs: Math.round(t) });
+          const still = left();
+          if (still.length) gone = goneWall = null;
+          else if (gone === null) {
+            gone = Math.round(t);
+            goneWall = Math.round(now - wall);
+          }
+          if (t >= limit) finish({ opened: true, again: false, left: still.length, names: [...new Set(still.map((o) => o.name))], goneMs: gone, goneWallMs: goneWall, wallMs: Math.round(now - wall), pieces: most });
+        };
+        g.events.on('poststep', step);
+      });
+    },
+    /**
+     * What the game judged since `reset()`: every answer it took (`feedback` with a verdict, a
+     * round noted or ended, a wrong try a view answers itself). For "is this thing an answer?".
+     */
+    judge: {
+      log: [],
+      reset() {
+        const sc = scene();
+        if (!sc.__cueJudge) {
+          sc.__cueJudge = true;
+          for (const name of ['feedback', 'holdAfterWrong', 'noteRound', 'endRound']) {
+            const real = sc[name];
+            sc[name] = (...a) => {
+              if (!(name === 'feedback' && a[0]?.verdict === 'ignored')) this.log.push(name === 'feedback' ? `feedback:${a[0]?.verdict}` : name);
+              return real.apply(sc, a);
+            };
+          }
+        }
+        this.log = [];
+      },
+      read() {
+        return this.log.slice();
+      },
+    },
+    /**
+     * Start a wait with the scene's own calls, where no tap leads to one: a round's question
+     * (`hear` with the game's short question), a wrong try a view answers itself (it says its hint,
+     * here the short question, and calls `holdAfterWrong`), or a line in the middle of a round
+     * (`sayAndWait`). False when the game is over and nothing waits.
+     */
+    call(what) {
+      const sc = scene();
+      if (sc.finished) return false;
+      const ask = sc.shortAsk;
+      if (what === 'ask') sc.hear([ask]);
+      else if (what === 'wrong') {
+        sc.say(ask);
+        sc.holdAfterWrong();
+      } else sc.sayAndWait([ask]);
+      return data().listen === 'hold';
+    },
+    over() {
+      return !!scene().finished;
     },
     /** Resolve `after` ms after the mark `key` has the value `want` (checked every frame), or null when `ms` runs out. */
     when(key, want, after, ms) {
@@ -215,29 +453,62 @@ export function pageSetup({ card }) {
         return f;
       },
     },
-    /** Count frames and the game's own work per frame for `ms`. */
-    meter(ms) {
+    /**
+     * For the cost measure: keep the wait that is on from ending (`true`), or let it end as it would
+     * (`false`). The curtains hang still for as long as the measure needs, whatever the voice does.
+     */
+    holdOpen(on) {
+      const sc = scene();
+      if (on) sc.tickHold = () => {};
+      else delete sc.tickHold;
+    },
+    /**
+     * For the cost measure: take the cue away (`false`) or put it back (`true`), in the middle of a
+     * wait. Away means nothing of it is drawn (its pieces leave the display list) and none of its
+     * code runs in a frame; the game, its wait and its voice go on as they were.
+     */
+    cueSwitch(on) {
+      const sc = scene();
+      const cue = sc.cue;
+      if (!cue) return false;
+      if (!on && !this._off) {
+        this._off = { update: cue.update, pieces: sc.children.list.filter((o) => /^cue-/.test(o.name ?? '')) };
+        for (const o of this._off.pieces) o.removeFromDisplayList();
+        cue.update = () => {};
+      } else if (on && this._off) {
+        for (const o of this._off.pieces) o.addToDisplayList();
+        cue.update = this._off.update;
+        this._off = null;
+      }
+      return true;
+    },
+    /**
+     * The game's own work per frame (its whole step: every update and the drawing) for `ms`, the
+     * first `skip` frames left out: the mean, the middle value and how many frames.
+     */
+    work(ms, skip = 3) {
       return new Promise((done) => {
         // The loop keeps its own bound copy of the game's step, so that is the one to time.
         const loop = game().loop;
         const step = loop.callback;
-        const work = [];
+        const all = [];
         loop.callback = (time, delta) => {
           const a = performance.now();
           step(time, delta);
-          work.push(performance.now() - a);
+          all.push(performance.now() - a);
         };
         const from = performance.now();
         setTimeout(() => {
           loop.callback = step;
           const took = performance.now() - from;
+          const work = all.slice(skip);
           const sorted = [...work].sort((a, b) => a - b);
+          const r3 = (v) => Math.round(v * 1000) / 1000;
           done({
-            fps: Math.round((work.length / took) * 10000) / 10,
-            workMs: Math.round((work.reduce((s, v) => s + v, 0) / Math.max(1, work.length)) * 100) / 100,
-            p95Ms: Math.round((sorted[Math.floor(sorted.length * 0.95)] ?? 0) * 100) / 100,
             frames: work.length,
-            things: Number(data().cueThings ?? 0),
+            fps: Math.round((all.length / took) * 10000) / 10,
+            meanMs: r3(work.reduce((n, v) => n + v, 0) / Math.max(1, work.length)),
+            midMs: r3(sorted[Math.floor(sorted.length / 2)] ?? 0),
             listen: data().listen,
           });
         }, ms);
@@ -271,6 +542,27 @@ export async function visit(browser, { baseUrl, slow, size = [1180, 820], card =
   };
   const marks = () => page.evaluate(() => window.__cue.marks());
   const facts = () => page.evaluate(() => window.__cue.facts());
+  const thaw = () => page.evaluate(() => window.__cue.thaw()).catch(() => undefined);
+  /** Freeze the game `after` ms into a wait of one of these kinds; null when none comes within `ms`. The caller thaws. `freeze` false: only wait for it. */
+  const trap = (kinds, after, ms = 9000, freeze = true) => page.evaluate(([k, a, m, f]) => window.__cue.trap(k, a, m, f), [kinds, after, ms * slow, freeze]);
+  /** A finger goes down on one spot, slides to another and lifts (design px). */
+  const drag = async (from, to, steps = 8) => {
+    const box = await h.canvasBox();
+    const at = (p) => ({ x: Math.round(box.x + (p.x / size[0]) * box.width), y: Math.round(box.y + (p.y / size[1]) * box.height) });
+    const cdp = await context.newCDPSession(page);
+    try {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(from)] });
+      await sleep(80);
+      for (let i = 1; i <= steps; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at({ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps })] });
+        await sleep(30);
+      }
+      await sleep(60);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+      await cdp.detach().catch(() => undefined);
+    }
+  };
   /** Freeze the game, run `shot` (a picture, the facts), let it go on. */
   const frozen = async (shot) => {
     await page.evaluate(() => window.__cue.freeze());
@@ -284,40 +576,79 @@ export async function visit(browser, { baseUrl, slow, size = [1180, 820], card =
     mkdirSync(join(file, '..'), { recursive: true });
     await page.screenshot({ path: file, type: file.endsWith('.jpg') ? 'jpeg' : 'png', ...(file.endsWith('.jpg') ? { quality: 82 } : {}) });
   };
-  return { context, page, h, slow, when, open, marks, facts, frozen, picture, errors, close: () => context.close() };
+  return { context, page, h, slow, when, open, marks, facts, frozen, thaw, trap, drag, picture, errors, close: () => context.close() };
 }
 
 export const untilOpen = (v, after = 0) => v.when('listen', 'open', after, 40_000);
 
-/** A wrong try: an answer that is not the one the game marks. A game where things are picked up first gets the thing, then a wrong place. */
-export async function tapWrong(v) {
+/** The game's taps count now, and its things have settled: wait for that (true), or give up (false). */
+export async function ready(v, ms = 40_000) {
+  if (!(await v.when('listen', 'open', 0, ms))) return false;
+  await v.when('cue', 'none', 0, 3000);
+  return true;
+}
+
+/**
+ * A wrong try by taps: an answer that is not the one the game marks. A game where things are picked
+ * up first gets the thing, then a wrong place. True when taps wait for a wrong try afterwards; the
+ * game is then frozen in the middle of that wait (`v.trap`), for the caller to look at and thaw
+ * (`freeze` false: it is left running).
+ */
+export async function tapWrong(v, mid, freeze = true) {
   const pick = async () => {
     const [answers, target] = await v.page.evaluate(() => [window.__cue.answers(), window.__cue.target()]);
     if (!target) return null;
     return { target, wrong: answers.find((a) => Math.hypot(a.x - target.x, a.y - target.y) > 70) ?? null };
   };
   let p = await pick();
-  if (!p?.wrong) return false;
+  if (!p?.wrong) return null;
   await v.h.tapDesign(p.wrong.x, p.wrong.y);
-  if (await v.page.evaluate((ms) => window.__cue.whenKind('wrong', ms), 1500 * v.slow)) return true;
+  let hit = await v.trap(['wrong'], mid, 1500, freeze);
+  if (hit) return hit;
   // Nothing was judged: pick the marked thing up, then put it in a wrong place.
   await v.h.tapDesign(p.target.x, p.target.y);
   await sleep(500 * v.slow);
   p = await pick();
-  if (!p?.wrong) return false;
+  if (!p?.wrong) return null;
   await v.h.tapDesign(p.wrong.x, p.wrong.y);
-  return v.page.evaluate((ms) => window.__cue.whenKind('wrong', ms), 1500 * v.slow);
+  hit = await v.trap(['wrong'], mid, 1500, freeze);
+  return hit;
 }
 
 /**
- * A right answer (twice for a game where a thing is picked up, then placed), then the wait for the next
- * round's question: the game may first say the answer and a cheer (up to 9 seconds).
+ * A wrong try by a drag, for a game whose things are dragged: a thing that is not the marked one
+ * is dragged to a place, or the marked one to a place that is not the marked one, until the game
+ * says "no". Frozen in the wait like tapWrong; null when no drag was judged wrong.
+ */
+export async function dragWrong(v, mid) {
+  const inPlay = (t) => t.y >= 232 && t.y <= 790 && t.x >= 50 && t.x <= 1130 && !t.sheet && !t.marked;
+  for (let n = 0; n < 5; n++) {
+    const [f, target] = await v.page.evaluate(() => [window.__cue.facts(), window.__cue.target()]);
+    const things = f.taps.filter((t) => t.drag && inPlay(t));
+    if (!things.length) return null;
+    const far = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) > d;
+    // A thing that is not the marked one first: wherever it is put, it is wrong.
+    const thing = things.find((t) => !target || far(t, target, 70)) ?? things[0];
+    const places = [...f.taps.filter((t) => t.drop && !t.marked), ...f.taps.filter((t) => !t.drag && inPlay(t)), { x: thing.x, y: 330 }, { x: 590, y: 480 }, { x: thing.x, y: 640 }].filter((p) => far(p, thing, 110) && (!target || far(p, target, 70) || thing !== things[0]));
+    const place = places[n % Math.max(1, places.length)];
+    if (!place) return null;
+    await v.drag(thing, place);
+    const hit = await v.trap(['wrong'], mid, 1200);
+    if (hit) return { ...hit, from: { x: Math.round(thing.x), y: Math.round(thing.y) }, to: { x: Math.round(place.x), y: Math.round(place.y) } };
+    if (!(await ready(v, 12_000))) return null;
+  }
+  return null;
+}
+
+/**
+ * A right answer: a tap on the thing the game marks (twice for a game where a thing is picked up,
+ * then placed). False when the game marks nothing. The caller waits for what the game says next.
  */
 export async function tapRight(v) {
   let target = await v.page.evaluate(() => window.__cue.target());
   if (!target) return false;
   await v.h.tapDesign(target.x, target.y);
-  await sleep(700 * v.slow);
+  await sleep(500 * v.slow);
   const next = await v.page.evaluate(() => window.__cue.target());
   const m = await v.marks();
   // The mark moved and nothing is being said: a thing was picked up, and now it is put in its place.
@@ -325,5 +656,5 @@ export async function tapRight(v) {
     target = next;
     await v.h.tapDesign(target.x, target.y);
   }
-  return v.page.evaluate((ms) => window.__cue.whenKind('ask', ms), 9000 * v.slow);
+  return true;
 }

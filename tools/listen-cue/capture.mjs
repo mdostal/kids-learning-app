@@ -2,7 +2,8 @@
 /*
  * The listening cue, captured (backlog t-117; src/core/listenCue.ts, docs/dev.md "The listening cue").
  *
- * Plays the built game and keeps what a person needs to judge the cue, and what it costs:
+ * Plays the built game and keeps what a person needs to judge the cue (what it costs a frame is
+ * measured by cost.mjs):
  *
  *   clips   short videos of the cue in the situations a child meets: a first hearing in several
  *           games, a round's question, a wrong try, the sound off, Calm, a drawing game, a tracing
@@ -14,48 +15,40 @@
  *           clips already in --out, without opening the game.
  *   stills  the sound off, as a still of the one-second wait, in three games (one of them a
  *           question that is only a sound, with the speaker picture at the guide's shoulder).
- *   fps     frames per second and the game's own work per frame (ms) while the guide speaks, with
- *           the cue and without it, and again after taps open, three times each in turn, on Canvas
- *           and on WebGL. "Without" is the same build with the waiting switched off for the page
- *           (window.__klaTestListen = 'off', as the browser tests do): the game says the same lines
- *           and draws the same things, and no cue is ever drawn.
  *
  * It needs `npm run build` first. No window opens. Nothing is written outside --out.
  *
- *   node tools/listen-cue/capture.mjs --out <dir> [--port 4409] [--dist dist] [--do clips,stills,fps|posters]
- *        [--clips first-letters,wrong,...] [--fps-games find-letter,memory] [--webgl gpu|software|none]
+ *   node tools/listen-cue/capture.mjs --out <dir> [--port 4409] [--dist dist] [--do clips,stills|posters]
+ *        [--clips first-letters,wrong,...]
  *
- * `--out` gets clips/ and capture.json (what was made and the frame rates); tools/listen-cue/page.mjs
- * makes the review page from it.
+ * `--out` gets clips/, stills/ and capture.json (what was made); tools/listen-cue/page.mjs makes the
+ * review page from it.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { CANVAS_ARGS, GPU_ARGS, KID_HOST, kidHostArgs, serveDist, sleep, slowFactor } from '../taps/harness.mjs';
+import { CANVAS_ARGS, KID_HOST, kidHostArgs, serveDist, sleep, slowFactor } from '../taps/harness.mjs';
 import { arg, log, tapRight, tapWrong, untilOpen, visit } from './lib.mjs';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
 const out = resolve(arg('out', '/pantheon/scratch/kids-learning-app/listen-cue/capture'));
 const port = Number(arg('port', '4409'));
 const dist = resolve(arg('dist', join(root, 'dist')));
-const todo = new Set(arg('do', 'clips,stills,fps').split(','));
+const todo = new Set(arg('do', 'clips,stills').split(','));
 const wantClips = arg('clips', '');
-const fpsGames = arg('fps-games', 'find-letter,memory').split(',');
-const webgl = arg('webgl', 'gpu');
-const SOFTWARE_ARGS = ['--use-angle=swiftshader', '--ignore-gpu-blocklist'];
 
 if (!existsSync(join(dist, 'index.html'))) throw new Error(`No build at ${dist}: run \`npm run build\` first.`);
 mkdirSync(join(out, 'clips'), { recursive: true });
 const slow = await slowFactor(0);
 // `--do posters` only reads clips already made: no game, no port.
-const plays = ['clips', 'stills', 'fps'].some((k) => todo.has(k));
+const plays = ['clips', 'stills'].some((k) => todo.has(k));
 const server = plays ? await serveDist(dist, port) : null;
 const baseUrl = `http://${KID_HOST}:${port}/`;
 const { chromium } = await import('@playwright/test');
 const report = existsSync(join(out, 'capture.json')) ? JSON.parse(readFileSync(join(out, 'capture.json'), 'utf8')) : {};
 report.made = new Date().toISOString();
 report.clips ??= [];
-report.fps ??= [];
+delete report.fps;
 const save = () => writeFileSync(join(out, 'capture.json'), JSON.stringify(report, null, 1));
 const browserFor = (args) => chromium.launch({ headless: true, args: [...args, '--mute-audio', '--autoplay-policy=no-user-gesture-required', ...kidHostArgs(port)] });
 
@@ -75,7 +68,7 @@ const CLIPS = [
     id: 'first-letters',
     game: 'find-letter',
     title: 'The first time: Find the letter',
-    look: 'A curtain comes down on each flower while the guide explains, the sign with the letter is never covered, and when she has finished the curtains go up and each flower pops.',
+    look: 'A curtain unrolls in front of each flower while the guide explains: see-through cloth, with its rod and striped band above the flower and its hem below. The sign with the letter is never covered. When she has finished the curtains roll up, each flower pops, and within half a second nothing is left.',
     run: async (v) => {
       await v.open('find-letter', { first: true, sound: true });
       await untilOpen(v, 1600);
@@ -107,7 +100,7 @@ const CLIPS = [
     },
     run: async (v) => {
       await sleep(400);
-      await tapWrong(v);
+      await tapWrong(v, 300, false);
       await untilOpen(v, 1400);
     },
   },
@@ -123,6 +116,24 @@ const CLIPS = [
     run: async (v) => {
       await sleep(300);
       await tapRight(v);
+      // The cheer first, then the next round's question.
+      await v.trap(['ask'], 300, 9000, false);
+      await untilOpen(v, 1400);
+    },
+  },
+  {
+    id: 'mid-round',
+    game: 'picture-word',
+    title: 'In the middle of a round: Picture and word',
+    look: 'A card she taps says its word, and taps wait while it does: the same short curtains come down on every card and go up with "your turn". Every wait is shown, whatever it is for.',
+    before: async (v) => {
+      await v.open('picture-word', { first: true, sound: true });
+      await untilOpen(v, 900);
+    },
+    run: async (v) => {
+      await sleep(300);
+      await tapRight(v);
+      await v.trap(['other'], 200, 6000, false);
       await untilOpen(v, 1400);
     },
   },
@@ -188,7 +199,7 @@ const CLIPS = [
     id: 'trace',
     game: 'trace-shapes',
     title: 'A tracing game: Trace shapes',
-    look: 'A line can start anywhere, so one curtain hangs over the whole play area and the shape to trace reads through the thin cloth.',
+    look: 'A line can start anywhere, so one curtain hangs over the whole play area. It is the same see-through cloth, so the shape to trace reads through it; its rod lies see-through along the top edge.',
     run: async (v) => {
       await v.open('trace-shapes', { first: true, sound: true });
       await untilOpen(v, 1600);
@@ -325,44 +336,6 @@ try {
     }
     await v.close();
     await browser.close();
-  }
-
-  if (todo.has('fps')) {
-    report.fps = [];
-    const runs = [['canvas', CANVAS_ARGS]];
-    if (webgl !== 'none') runs.push(['webgl', webgl === 'software' ? SOFTWARE_ARGS : GPU_ARGS]);
-    for (const [name, args] of runs) {
-      const browser = await browserFor(args);
-      // Two pages of the same build: the cue as a child has it, and the waiting switched off (no cue is ever drawn).
-      const pages = { cue: await visit(browser, { baseUrl, slow }), none: await visit(browser, { baseUrl, slow }) };
-      await pages.none.page.evaluate(() => {
-        window.__klaTestListen = 'off';
-      });
-      for (const kind of fpsGames) {
-        for (let round = 0; round < 3; round++)
-          for (const which of ['none', 'cue']) {
-            const v = pages[which];
-            await v.page.bringToFront();
-            await v.open(kind, { first: true, sound: true, level: kind === 'memory' ? 2 : 0 });
-            await sleep(1100);
-            for (const moment of ['speaking', 'after']) {
-              if (moment === 'after') {
-                // The same moment of the game on both pages: the opening has been said and the cue has left.
-                if (which === 'cue') await untilOpen(v, 1500);
-                else await sleep(9000 * slow);
-              }
-              const m = await v.page.evaluate(() => window.__cue.meter(2500));
-              if (!m.frames) throw new Error(`The meter counted no frames in ${kind}: the numbers would mean nothing.`);
-              const marks = await v.marks();
-              if (moment === 'speaking' && which === 'cue' && m.listen !== 'hold') log(`  ${kind}: the wait ended inside the measure`);
-              log(`fps ${name} ${kind} ${which} ${moment} #${round + 1}: ${m.fps} fps, ${m.workMs} ms work (p95 ${m.p95Ms}), ${m.things} cue pieces`);
-              report.fps.push({ run: name, renderer: marks.renderer, game: kind, which, moment, round, ...m });
-              save();
-            }
-          }
-      }
-      await browser.close();
-    }
   }
 } finally {
   save();

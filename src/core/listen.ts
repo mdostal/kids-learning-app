@@ -186,11 +186,13 @@ export class Hold {
 
   /**
    * About how much longer the wait will last, in ms, for a picture of it (the listening cue): to the
-   * end of the quiet when nothing is being said, else to the end of the lines begun so far.
+   * end of the quiet when nothing is being said, else to the end of the lines begun so far and the
+   * quiet after them.
    */
   expectedLeftMs(now: number): number {
     if (!this.talking && this.quietAt !== null) return Math.max(0, Math.max(this.quietAt, this.floorAt) - now);
-    return Math.max(0, this.floorAt - now, this.capAt - CLIP_MARGIN_MS - now);
+    // The lines begun so far, and the quiet that follows them: taps wait through that too.
+    return Math.max(0, this.floorAt - now, Math.min(this.capAt, this.capAt - CLIP_MARGIN_MS + QUIET_MS) - now);
   }
 
   /** True once a line has been said in this wait. */

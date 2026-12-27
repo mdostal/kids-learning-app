@@ -38,6 +38,8 @@ export class WriteWordsView implements ActivityView {
       itemLines: (item, first) => this.ask(item, first),
       itemDone: (item, next) => this.itemDone(item, next),
       decorate: (item) => this.showPicture(item),
+      // The picture of the word to write.
+      question: { x: WORD_PICTURE.x, y: WORD_PICTURE.y, w: WORD_PICTURE.w, h: WORD_PICTURE.h },
       free: { yes: line('writing.write-words.shine'), again: line('writing.write-words.again'), model: line('writing.write-words.model') },
     });
     this.runner.begin();

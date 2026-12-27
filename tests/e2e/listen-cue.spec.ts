@@ -10,9 +10,14 @@ import { ACTIVITY_BAR } from '../../src/core/layout';
  *
  *   - while the guide speaks and taps wait, a curtain hangs in front of each answer and the guide
  *     steps forward; a game played on a whole surface gets one curtain over that surface;
- *   - when taps open the curtains go up, "your turn" sounds once, and nothing of the cue is left;
+ *   - every wait of 600 ms or more is shown so, whatever it is for (a card's word in the middle of
+ *     a round too); a shorter one gets the lit guide alone;
+ *   - when taps open the curtains go up, "your turn" sounds once, and nothing of the cue is left:
+ *     the whole lift is over within half a second however many answers there are, and with a
+ *     finger resting on the game the curtains stay until it lifts;
  *   - a round's question and the hint after a wrong try get the same picture, quicker; after a
- *     wrong try the cloth fades in and never drops;
+ *     wrong try the cloth fades in and never drops, also in the middle of another wait;
+ *   - the game's own "here it is" glow is drawn over the cloth;
  *   - with the sound off the one-second wait shows the same cue, and the speaker picture gets no curtain;
  *   - Calm, or a device that asks for reduced motion: fades only;
  *   - a later sitting: a tap cuts the explanation short, and the curtains stay for the short question;
@@ -28,12 +33,25 @@ test.use({ pinListen: null });
 /** The how-to card's "Let's play!" (TUTORIAL_CARD.controls in src/core/tutorials.ts; tests/unit/tutorials.test.ts holds it there). */
 const LETS_PLAY = { x: 795, y: 712 };
 
-type Piece = { name: string; x: number; y: number; w: number; h: number; scaleY: number; rotation: number; alpha: number; depth: number };
-type Watch = { frames: number; names: string[]; dropped: boolean; popGrew: boolean; soundGrew: boolean; overCard: string[]; clothMoved: boolean };
+type Piece = { name: string; x: number; y: number; w: number; h: number; scaleY: number; rotation: number; alpha: number; depth: number; cropped: boolean };
+type Thing = Piece & { visible: boolean; scaleX: number; displayWidth: number; isCropped?: boolean; input?: { enabled: boolean }; getBounds(): { centerX: number; centerY: number; width: number; height: number } };
+/** The game's own calls a view makes (src/scenes/activities/ActivityScene.ts), for a wait no tap in these games leads to. */
+type Scene = {
+  children: { list: Thing[] };
+  shield?: { input?: { enabled: boolean } };
+  shortAsk: string;
+  listen(capMs: number, floorMs?: number): void;
+  hear(ids: readonly string[]): void;
+  say(id: string): boolean;
+  holdAfterWrong(): void;
+  cannotLoad(): void;
+  showGuideRing(): void;
+};
+type Watch = { frames: number; names: string[]; dropped: boolean; popGrew: boolean; soundGrew: boolean; soundStill: number; overCard: string[]; clothMoved: boolean };
 type Hooks = {
   __klaGame: {
-    events: { on(e: string, f: () => void): void };
-    scene: { getScene(k: string): { children: { list: (Piece & { visible: boolean; scaleX: number; displayWidth: number; getBounds(): { centerX: number; centerY: number; width: number; height: number } })[] } } };
+    events: { on(e: string, f: (time: number, delta: number) => void): void; off(e: string, f: (time: number, delta: number) => void): void };
+    scene: { getScene(k: string): Scene };
     registry: {
       get(k: string): {
         sound: { setMuted(m: boolean): void; unlock(): void; play(t: { freq: number }[]): boolean };
@@ -45,6 +63,10 @@ type Hooks = {
   __klaOpenGame(w: string, a: string): boolean;
   __cueSeen: string[];
   __turns: number;
+  __held: SpeechSynthesisUtterance[];
+  __cueAtTap: number;
+  __cueGap: number;
+  __playHop: number;
   __cueWatch: Watch & { last: Map<unknown, { w: number; x: number; y: number; r: number }> };
 };
 
@@ -57,7 +79,7 @@ async function pieces(page: Page): Promise<Piece[]> {
       .children.list.filter((o) => typeof o.name === 'string' && o.name.startsWith('cue-') && o.visible && o.alpha > 0.01)
       .map((o) => {
         const b = o.getBounds();
-        return { name: o.name, x: b.centerX, y: b.centerY, w: b.width, h: b.height, scaleY: o.scaleY, rotation: o.rotation, alpha: o.alpha, depth: o.depth };
+        return { name: o.name, x: b.centerX, y: b.centerY, w: b.width, h: b.height, scaleY: o.scaleY, rotation: o.rotation, alpha: o.alpha, depth: o.depth, cropped: !!o.isCropped };
       });
   });
 }
@@ -110,7 +132,7 @@ async function start(page: Page): Promise<void> {
       if (tones[0]?.freq === 587 && tones[1]?.freq === 784) w.__turns++;
       return play(tones);
     };
-    w.__cueWatch = { frames: 0, names: [], dropped: false, popGrew: false, soundGrew: false, overCard: [], clothMoved: false, last: new Map() };
+    w.__cueWatch = { frames: 0, names: [], dropped: false, popGrew: false, soundGrew: false, soundStill: 0, overCard: [], clothMoved: false, last: new Map() };
     w.__klaGame.events.on('poststep', () => {
       const c = w.__cueWatch;
       c.frames++;
@@ -120,13 +142,14 @@ async function start(page: Page): Promise<void> {
         if (o.depth >= 500 && !c.overCard.includes(o.name)) c.overCard.push(o.name);
         const was = c.last.get(o);
         if (o.name === 'cue-cloth' || o.name === 'cue-surface') {
-          if (o.scaleY < 0.999) c.dropped = true;
+          // A curtain on its way down or up is shown in part: it unrolls from its rod.
+          if (o.isCropped || o.scaleY < 0.999) c.dropped = true;
           if (was && (Math.abs(was.x - o.x) > 0.5 || Math.abs(was.y - o.y) > 0.5 || Math.abs(was.r - o.rotation) > 0.001)) c.clothMoved = true;
         }
         if (was && Math.abs(was.w - o.displayWidth) > 0.5) {
           if (o.name === 'cue-pop') c.popGrew = true;
           if (o.name === 'cue-sound') c.soundGrew = true;
-        }
+        } else if (was && o.name === 'cue-sound') c.soundStill++;
         c.last.set(o, { w: o.displayWidth, x: o.x, y: o.y, r: o.rotation });
       }
     });
@@ -136,21 +159,21 @@ async function start(page: Page): Promise<void> {
 const watched = (page: Page): Promise<Watch> =>
   page.evaluate(() => {
     const c = (window as unknown as Hooks).__cueWatch;
-    return { frames: c.frames, names: c.names.slice(), dropped: c.dropped, popGrew: c.popGrew, soundGrew: c.soundGrew, overCard: c.overCard.slice(), clothMoved: c.clothMoved };
+    return { frames: c.frames, names: c.names.slice(), dropped: c.dropped, popGrew: c.popGrew, soundGrew: c.soundGrew, soundStill: c.soundStill, overCard: c.overCard.slice(), clothMoved: c.clothMoved };
   });
 const forget = (page: Page): Promise<void> =>
   page.evaluate(() => {
     const w = window as unknown as Hooks;
-    Object.assign(w.__cueWatch, { frames: 0, names: [], dropped: false, popGrew: false, soundGrew: false, overCard: [], clothMoved: false });
+    Object.assign(w.__cueWatch, { frames: 0, names: [], dropped: false, popGrew: false, soundGrew: false, soundStill: 0, overCard: [], clothMoved: false });
     w.__cueSeen.length = 0;
   });
 const seen = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as Hooks).__cueSeen.slice());
 const turns = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as Hooks).__turns);
 
 /** Open any game by the sweeps' own hook (src/main.ts): the sound on or off, Calm on or off, heard before or not. */
-async function openGame(page: Page, kind: string, o: { sound?: boolean; calm?: boolean; heard?: boolean } = {}): Promise<void> {
+async function openGame(page: Page, kind: string, o: { sound?: boolean; calm?: boolean; heard?: boolean; level?: number } = {}): Promise<void> {
   const ok = await page.evaluate(
-    ([k, on, calm, heard]) => {
+    ([k, on, calm, heard, level]) => {
       const w = window as unknown as Hooks;
       const svc = w.__klaGame.registry.get('services');
       svc.sound.setMuted(!on);
@@ -159,10 +182,10 @@ async function openGame(page: Page, kind: string, o: { sound?: boolean; calm?: b
       if (heard) svc.progress.markGameHeard(k as string);
       const g = w.__klaGames().find((x) => x.kind === k);
       if (!g) return false;
-      svc.progress.setLevel(g.worldId, g.activityId, g.kind, 0);
+      svc.progress.setLevel(g.worldId, g.activityId, g.kind, level as number);
       return w.__klaOpenGame(g.worldId, g.activityId);
     },
-    [kind, o.sound ?? true, o.calm ?? false, o.heard ?? false] as const,
+    [kind, o.sound ?? true, o.calm ?? false, o.heard ?? false, o.level ?? 0] as const,
   );
   expect(ok, `the game "${kind}" opens`).toBe(true);
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(20_000) });
@@ -187,10 +210,55 @@ async function hung(page: Page, name = 'cue-cloth'): Promise<Piece[]> {
     list = named(await pieces(page), name);
     expect(list.length).toBeGreaterThan(0);
     for (const c of list) expect(c.alpha).toBeGreaterThan(0.98);
-    for (const c of list) expect(c.scaleY).toBeGreaterThan(0.98);
+    for (const c of list) expect(c.cropped, 'the curtain is all the way down').toBe(false);
   }).toPass({ timeout: waitFor(8000), intervals: [100] });
   return list;
 }
+
+/** Run one of the game's own calls on the scene. */
+const onScene = (page: Page, what: 'listen-long' | 'listen-short' | 'harvest-pause' | 'ask' | 'wrong' | 'cannot-load'): Promise<void> =>
+  page.evaluate((w) => {
+    const sc = (window as unknown as Hooks).__klaGame.scene.getScene('activity');
+    if (w === 'listen-long') sc.listen(1700);
+    // The pause after a harvest basket or a measured thing: `listen(1000, 700)`.
+    else if (w === 'harvest-pause') sc.listen(1000, 700);
+    else if (w === 'listen-short') sc.listen(400);
+    else if (w === 'ask') sc.hear([sc.shortAsk]);
+    else if (w === 'wrong') {
+      // A view that answers a wrong try itself says its hint and holds the next tap.
+      sc.say(sc.shortAsk);
+      sc.holdAfterWrong();
+    } else sc.cannotLoad();
+  }, what);
+
+/**
+ * Watch the cue leave, frame by frame, from a wait that is on now. Resolves when nothing of the cue
+ * is drawn any more: how long that was after the sheet that holds the taps came down, on the game's
+ * own clock, and how many pieces there were then.
+ */
+const watchLift = (page: Page): Promise<{ ms: number; pieces: number }> =>
+  page.evaluate(
+    () =>
+      new Promise<{ ms: number; pieces: number }>((done) => {
+        const game = (window as unknown as Hooks).__klaGame;
+        const sc = game.scene.getScene('activity');
+        let t: number | null = null;
+        let most = 0;
+        const step = (_time: number, delta: number): void => {
+          const n = sc.children.list.filter((o) => typeof o.name === 'string' && o.name.startsWith('cue-') && o.visible).length;
+          if (t === null) {
+            if (sc.shield?.input?.enabled) return;
+            t = 0;
+            most = n;
+          } else t += delta;
+          if (n === 0 || t > 5000) {
+            game.events.off('poststep', step);
+            done({ ms: Math.round(t), pieces: most });
+          }
+        };
+        game.events.on('poststep', step);
+      }),
+  );
 
 test.describe('the listening cue', () => {
   test.setTimeout(waitFor(240_000));
@@ -225,7 +293,9 @@ test.describe('the listening cue', () => {
         const copy = named(all, 'cue-guide')[0]!;
         expect(copy, 'the guide\'s bigger picture').toBeTruthy();
         expect(Math.hypot(copy.x - ACTIVITY_BAR.guide.x, copy.y - ACTIVITY_BAR.guide.y)).toBeLessThan(40);
-        expect(copy.h).toBeGreaterThan(94 * 1.2);
+        expect(copy.h).toBeGreaterThan(94 * 1.15);
+        // Her part of the cue stays in the bar row: nothing of it lies on the game.
+        expect(copy.y + copy.h / 2, 'the guide\'s feet').toBeLessThanOrEqual(226);
         // The bar's own buttons are free: nothing of the cue but the guide's part is in the bar row.
         for (const p of all.filter((x) => !['cue-guide', 'cue-halo', 'cue-sound'].includes(x.name))) expect(p.y + p.h / 2, `${p.name} is under the bar`).toBeGreaterThan(226);
         expect(await turns(page), 'no "your turn" while taps wait').toBe(before);
@@ -297,6 +367,9 @@ test.describe('the listening cue', () => {
     const how = await watched(page);
     expect(how.names).toEqual(expect.arrayContaining(['cue-cloth', 'cue-guide']));
     expect(how.names, 'nobody is speaking: no rings of sound').not.toContain('cue-sound');
+    // With the sound off "your turn" cannot be heard: she gets the lift and the light.
+    expect(how.dropped, 'the curtains came down and went up').toBe(true);
+    expect(how.names, 'a ring of light on each answer when taps open').toContain('cue-pop');
     await expect(game).toHaveAttribute('data-speaker', 'none');
     await closeGame(page);
 
@@ -357,6 +430,30 @@ test.describe('the listening cue', () => {
     });
   });
 
+  test('Calm switched off in the middle of a wait: its two still rings go, and the moving ones take over (ruling L26)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'find-letter', { calm: true });
+    await expect(game).toHaveAttribute('data-cue', 'hold:full');
+    await hung(page);
+    await expect.poll(async () => named(await pieces(page), 'cue-sound').length, { timeout: waitFor(5000) }).toBe(2);
+    await page.evaluate(() => {
+      const svc = (window as unknown as Hooks).__klaGame.registry.get('services');
+      svc.progress.updateChild(svc.progress.child.id, { calm: false });
+    });
+    // A few frames for the switch, then look at a second and a half of it.
+    await page.waitForTimeout(200);
+    await forget(page);
+    await expect.poll(async () => (await watched(page)).soundGrew, { timeout: waitFor(6000) }).toBe(true);
+    await page.waitForTimeout(1500);
+    const how = await watched(page);
+    expect(how.frames).toBeGreaterThan(10);
+    expect(how.soundStill, 'frames in which a ring of sound stood still').toBe(0);
+    await letItFinish(page);
+    await nothingLeft(page);
+    expect((await watched(page)).dropped, 'with Calm off the curtains go up').toBe(true);
+  });
+
   test('a later sitting: a tap cuts the explanation short, the curtains stay for the short question, and go up when it has been said', async ({ page }) => {
     await start(page);
     const game = page.locator('#game');
@@ -408,8 +505,405 @@ test.describe('the listening cue', () => {
     await nothingLeft(page);
   });
 
+  test('a wait in the middle of a round is shown like any other: curtains from its start when it lasts, the lit guide alone when it is over in a moment (ruling L13)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'find-letter');
+    await hung(page);
+    await letItFinish(page);
+    await nothingLeft(page);
+
+    // The pause a view asks for with nothing said (a harvest basket, a measured thing): 700 ms to a second.
+    await forget(page);
+    let before = await turns(page);
+    await onScene(page, 'harvest-pause');
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(8000) });
+    await nothingLeft(page);
+    expect(await seen(page), 'curtains from the first moment, never the guide alone').toEqual(['hold:short', 'open', 'none']);
+    expect((await watched(page)).names).toEqual(expect.arrayContaining(['cue-cloth', 'cue-rod', 'cue-guide', 'cue-pop']));
+    expect(await turns(page), '"your turn" at its end').toBe(before + 1);
+
+    // A line said in the middle of a round, 1.7 seconds at most.
+    await forget(page);
+    before = await turns(page);
+    await page.evaluate(() => {
+      const sc = (window as unknown as Hooks).__klaGame.scene.getScene('activity');
+      sc.say(sc.shortAsk);
+      sc.listen(1700);
+    });
+    await expect(game).toHaveAttribute('data-hold-kind', 'other');
+    await expect(game).toHaveAttribute('data-cue', 'hold:short');
+    expect(await hung(page), 'a curtain for each answer').toHaveLength(3);
+    expect(await turns(page)).toBe(before);
+    await letItFinish(page);
+    await nothingLeft(page);
+    expect(await seen(page)).toEqual(['hold:short', 'open', 'none']);
+    expect(await turns(page)).toBe(before + 1);
+
+    // A wait that is over in a moment (300 ms of quiet): the lit guide alone, no curtain, no sound. Curtains would be a flash.
+    await forget(page);
+    before = await turns(page);
+    await onScene(page, 'listen-short');
+    await expect(game).toHaveAttribute('data-listen', 'open', { timeout: waitFor(8000) });
+    await nothingLeft(page);
+    expect(await seen(page)).toEqual(['hold:guide', 'open', 'none']);
+    const brief = await watched(page);
+    expect(brief.names).toContain('cue-guide');
+    expect(brief.names).not.toContain('cue-cloth');
+    expect(brief.names).not.toContain('cue-pop');
+    await page.waitForTimeout(600);
+    expect(await turns(page), 'no "your turn" for a wait she did not sit through').toBe(before);
+    await closeGame(page);
+
+    // In a real round: a card's word in picture-word holds the taps while it is said.
+    await openGame(page, 'picture-word');
+    await hung(page);
+    await letItFinish(page);
+    await nothingLeft(page);
+    await forget(page);
+    before = await turns(page);
+    const card = await target(page);
+    await holdDesign(page, card.x, card.y, 150);
+    await expect(game).toHaveAttribute('data-hold-kind', 'other', { timeout: waitFor(8000) });
+    await expect(game).toHaveAttribute('data-listen', 'hold');
+    await expect(game).toHaveAttribute('data-cue', 'hold:short');
+    expect((await hung(page)).length, 'curtains while the word is said').toBeGreaterThan(0);
+    expect(await turns(page)).toBe(before);
+    await letItFinish(page);
+    await nothingLeft(page);
+    expect(await turns(page)).toBe(before + 1);
+  });
+
+  test('a wrong try in the middle of another wait: the cloth fades in and fades away, it never comes down (ruling L15)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'find-letter');
+    await hung(page);
+    await letItFinish(page);
+    await nothingLeft(page);
+
+    // A short wait is up with the lit guide alone, and in the same frame a view answers a wrong try.
+    await forget(page);
+    await page.evaluate(() => {
+      const sc = (window as unknown as Hooks).__klaGame.scene.getScene('activity');
+      sc.listen(400);
+      sc.say(sc.shortAsk);
+      sc.holdAfterWrong();
+    });
+    await expect(game).toHaveAttribute('data-hold-kind', 'wrong');
+    await expect(game).toHaveAttribute('data-cue', 'hold:short');
+    expect(await hung(page)).toHaveLength(3);
+    expect((await watched(page)).dropped, 'the cloth faded in where it hangs').toBe(false);
+    await letItFinish(page);
+    await nothingLeft(page);
+    expect((await watched(page)).dropped, 'and faded away').toBe(false);
+    expect(await seen(page)).toEqual(['hold:guide', 'hold:short', 'open', 'none']);
+
+    // Curtains already hang for a line in the middle of a round when the wrong try comes: they stay as they hang, and fade away.
+    await page.evaluate(() => {
+      const sc = (window as unknown as Hooks).__klaGame.scene.getScene('activity');
+      sc.say(sc.shortAsk);
+      sc.listen(1700);
+    });
+    const cloths = await hung(page);
+    await forget(page);
+    await onScene(page, 'wrong');
+    await expect(game).toHaveAttribute('data-hold-kind', 'wrong');
+    await page.waitForTimeout(500);
+    const after = await hung(page);
+    expect(after.map((c) => [Math.round(c.x), Math.round(c.y)])).toEqual(cloths.map((c) => [Math.round(c.x), Math.round(c.y)]));
+    await letItFinish(page);
+    await nothingLeft(page);
+    const how = await watched(page);
+    expect(how.dropped, 'nothing came down or went up after the wrong try').toBe(false);
+    expect(how.clothMoved).toBe(false);
+  });
+
+  test('when taps count the curtains are gone: the whole lift takes half a second at most with 3, 10 and 20 answers, and a tap during it counts (ruling L16)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    for (const g of [
+      { kind: 'find-letter', least: 3 },
+      { kind: 'number-line', least: 10 },
+      { kind: 'pattern-quilt', least: 18 },
+    ]) {
+      await test.step(g.kind, async () => {
+        await openGame(page, g.kind);
+        await expect(game).toHaveAttribute('data-listen', 'hold');
+        const cloths = await hung(page);
+        expect(cloths.length, `${g.kind}: curtains`).toBeGreaterThanOrEqual(g.least);
+        const lift = watchLift(page);
+        await letItFinish(page);
+        const took = await lift;
+        test.info().annotations.push({ type: 'lift', description: `${g.kind}: ${cloths.length} curtains, ${took.pieces} pieces, gone ${took.ms} ms after taps counted` });
+        expect(took.pieces, 'the cue was still up when taps began to count').toBeGreaterThan(0);
+        expect(took.ms, `${g.kind}: from taps counting to the last piece gone`).toBeLessThanOrEqual(500);
+        await nothingLeft(page);
+        await closeGame(page);
+      });
+    }
+
+    // A tap that lands while the curtains are still going up is her answer.
+    await openGame(page, 'find-letter');
+    await hung(page);
+    const right = await target(page);
+    await page.evaluate(() => {
+      const w = window as unknown as Hooks;
+      w.__cueAtTap = -1;
+      const sc = w.__klaGame.scene.getScene('activity');
+      document.querySelector('#game canvas')!.addEventListener('touchstart', () => (w.__cueAtTap = sc.children.list.filter((o) => typeof o.name === 'string' && /^cue-(cloth|rod)$/.test(o.name) && o.visible).length), { once: true, capture: true });
+    });
+    // End the voice in the page and come back the frame taps count, so the finger can land at once.
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const w = window as unknown as Hooks;
+          const sc = w.__klaGame.scene.getScene('activity');
+          const step = (): void => {
+            w.__held.splice(0).forEach((u) => u.onend?.(new Event('end') as SpeechSynthesisEvent));
+            if (sc.shield?.input?.enabled) return;
+            w.__klaGame.events.off('poststep', step);
+            done();
+          };
+          w.__klaGame.events.on('poststep', step);
+        }),
+    );
+    await holdDesign(page, right.x, right.y, 60);
+    await expect(game).toHaveAttribute('data-points', '1', { timeout: waitFor(10_000) });
+    const atTap = await page.evaluate(() => (window as unknown as Hooks).__cueAtTap);
+    test.info().annotations.push({ type: 'tap during the lift', description: `${atTap} curtain pieces were still drawn when the finger landed` });
+    expect(atTap, 'the finger landed (the curtains may already have gone on a slow machine)').toBeGreaterThanOrEqual(0);
+  });
+
+  test('help is never under the cloth: the pointing ring and the "here it is" glow are drawn over the curtains (ruling L17)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'hungry-fish');
+    const cloths = await hung(page);
+    await letItFinish(page);
+    await nothingLeft(page);
+    const depths = (names: RegExp): Promise<number[]> =>
+      page.evaluate((src) => {
+        const re = new RegExp(src);
+        return (window as unknown as Hooks).__klaGame.scene
+          .getScene('activity')
+          .children.list.filter((o) => typeof o.name === 'string' && re.test(o.name) && o.visible)
+          .map((o) => o.depth);
+      }, names.source);
+
+    // The quiet pointer to the answer is up (it comes by itself after 8 seconds), and then a wrong try.
+    await page.evaluate(() => (window as unknown as Hooks).__klaGame.scene.getScene('activity').showGuideRing());
+    await expect(game).not.toHaveAttribute('data-guide-ring', '');
+    const right = await target(page);
+    const wrong = cloths.find((c) => Math.abs(c.x - right.x) > 60)!;
+    let shown = false;
+    for (let n = 0; n < 4 && !shown; n++) {
+      await holdDesign(page, wrong.x, wrong.y, 150);
+      await expect(game).toHaveAttribute('data-hold-kind', 'wrong');
+      await expect(game).toHaveAttribute('data-listen', 'hold');
+      await hung(page);
+      const cloth = Math.max(...(await depths(/^cue-(cloth|surface|rod)$/)));
+      if (n === 0) {
+        const ring = await depths(/^guide-ring$/);
+        expect(ring, 'the pointing ring is still up').toHaveLength(1);
+        expect(ring[0], 'the pointing ring is over the cloth').toBeGreaterThan(cloth);
+        expect(ring[0], 'and under the sheet that holds the taps').toBeLessThan(90);
+      }
+      if ((await attr(page, 'hint')) === 'show') {
+        // From the third wrong try the answer glows: over the cloth, where she can see it.
+        const glow = await depths(/^glow-(ring|shape)$/);
+        expect(glow.length, 'the glow is drawn while the curtains hang').toBeGreaterThan(0);
+        for (const d of glow) {
+          expect(d, 'the glow is over the cloth').toBeGreaterThan(cloth);
+          expect(d).toBeLessThan(90);
+        }
+        shown = true;
+      }
+      await letItFinish(page);
+      await nothingLeft(page);
+    }
+    expect(shown, 'the answer glowed after the wrong tries').toBe(true);
+  });
+
+  test('a finger resting on the game when the guide finishes: the curtains stay down until it lifts, then "your turn" (ruling L18)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'find-letter');
+    const cloths = await hung(page);
+    const before = await turns(page);
+    await holdDesign(page, cloths[0]!.x, cloths[0]!.y, async () => {
+      await expect(game).toHaveAttribute('data-held-taps', '1');
+      await letItFinish(page);
+      await page.waitForTimeout(800);
+      // The wait is over, but the sheet is still up under the finger: its lift must not be an answer.
+      expect(await page.evaluate(() => !!(window as unknown as Hooks).__klaGame.scene.getScene('activity').shield?.input?.enabled), 'the sheet is still up').toBe(true);
+      expect(await hung(page), 'the curtains are still down').toHaveLength(3);
+      expect(await attr(page, 'cue')).toBe('hold:full');
+      expect(await turns(page), 'no "your turn" yet').toBe(before);
+    });
+    await nothingLeft(page);
+    expect(await turns(page)).toBe(before + 1);
+    await expect(game).toHaveAttribute('data-points', '0');
+    expect((await watched(page)).names).toContain('cue-pop');
+  });
+
+  test('a game that cannot load does not say "your turn" (ruling L19)', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'find-letter');
+    await hung(page);
+    await forget(page);
+    const before = await turns(page);
+    await onScene(page, 'cannot-load');
+    await expect(game).toHaveAttribute('data-cannot-load', 'find-letter');
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(20_000) });
+    await page.waitForTimeout(1200);
+    expect(await turns(page), 'nothing opened: no "your turn"').toBe(before);
+    expect((await watched(page)).names, 'and no ring of light').not.toContain('cue-pop');
+    expect(await pieces(page)).toEqual([]);
+  });
+
+  test('two waits a frame apart are one wait: "your turn" sounds once, at the end of the second (ruling L22)', async ({ page }) => {
+    await start(page);
+    await openGame(page, 'find-letter');
+    await hung(page);
+    await letItFinish(page);
+    await nothingLeft(page);
+    await page.waitForTimeout(500);
+    await forget(page);
+    const before = await turns(page);
+    // A hint, then its question: the second wait begins on the frame after the first is over.
+    const waits = await page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          const w = window as unknown as Hooks;
+          const sc = w.__klaGame.scene.getScene('activity');
+          const el = document.getElementById('game')!;
+          let begun = 1;
+          sc.hear([sc.shortAsk]);
+          const step = (): void => {
+            w.__held.splice(0).forEach((u) => u.onend?.(new Event('end') as SpeechSynthesisEvent));
+            if (el.dataset.listen !== 'open') return;
+            if (begun === 1) {
+              begun = 2;
+              sc.hear([sc.shortAsk]);
+              return;
+            }
+            w.__klaGame.events.off('poststep', step);
+            done(begun);
+          };
+          w.__klaGame.events.on('poststep', step);
+        }),
+    );
+    expect(waits).toBe(2);
+    await nothingLeft(page);
+    await page.waitForTimeout(700);
+    expect(await turns(page), 'one "your turn" for the two').toBe(before + 1);
+    expect(await seen(page)).toEqual(['hold:short', 'open', 'hold:short', 'open', 'none']);
+  });
+
+  test('a right answer: no cue comes up in the second after it', async ({ page }) => {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'find-letter');
+    await hung(page);
+    await letItFinish(page);
+    await nothingLeft(page);
+    await page.waitForTimeout(500);
+    await forget(page);
+    const right = await target(page);
+    await holdDesign(page, right.x, right.y, 150);
+    await expect(game).toHaveAttribute('data-points', '1', { timeout: waitFor(10_000) });
+    await page.waitForTimeout(1000);
+    expect(await seen(page), 'data-cue did not change').toEqual([]);
+    expect((await watched(page)).names, 'nothing of the cue was drawn').toEqual([]);
+    await expect(game).toHaveAttribute('data-listen', 'open');
+  });
+
+  test('an answer that moves takes its curtain with it, while it hangs and while it goes up (ruling L26)', async ({ page }) => {
+    await start(page);
+    await openGame(page, 'find-letter');
+    const cloths = await hung(page);
+    // Slide the thing under the first curtain 60 px to the side, and back 40 px on the frame taps count.
+    const moved = await page.evaluate((at) => {
+      const w = window as unknown as Hooks;
+      const sc = w.__klaGame.scene.getScene('activity');
+      const thing = sc.children.list.find((o) => o.input?.enabled && typeof o.name === 'string' && !/^(activity-|game-|mode-|listen-|tutorial-|cue-)/.test(o.name) && Math.abs(o.getBounds().centerX - at.x) < 30 && Math.abs(o.getBounds().centerY - at.y) < 60) as (Thing & { x: number }) | undefined;
+      if (!thing) return false;
+      const cloth = sc.children.list.filter((o) => o.name === 'cue-cloth' && o.visible).sort((a, b) => Math.abs(a.x - at.x) - Math.abs(b.x - at.x))[0]!;
+      const gap = cloth.x - thing.getBounds().centerX;
+      thing.x += 60;
+      w.__cueGap = 0;
+      let lifting = false;
+      const step = (): void => {
+        if (!lifting && !sc.shield?.input?.enabled) {
+          lifting = true;
+          thing.x -= 40;
+          return;
+        }
+        // From the frame after a move, the curtain is where its answer is.
+        if (cloth.visible && cloth.name === 'cue-cloth') w.__cueGap = Math.max(w.__cueGap, Math.abs(cloth.x - thing.getBounds().centerX - gap));
+        else if (lifting) w.__klaGame.events.off('poststep', step);
+      };
+      w.__klaGame.events.on('poststep', step);
+      return true;
+    }, { x: cloths[0]!.x, y: cloths[0]!.y });
+    expect(moved, 'the thing under the first curtain was found').toBe(true);
+    await expect.poll(async () => Math.round(named(await pieces(page), 'cue-cloth').sort((a, b) => a.x - b.x)[0]!.x - cloths.slice().sort((a, b) => a.x - b.x)[0]!.x), { timeout: waitFor(3000) }).toBe(60);
+    await letItFinish(page);
+    await nothingLeft(page);
+    expect(await page.evaluate(() => (window as unknown as Hooks).__cueGap), 'the most the curtain was ever away from its answer, in px').toBeLessThanOrEqual(1);
+  });
+
+  /** "Let's play!" on the how-to card: how big it was ever drawn, from now on (1 when it never hopped; -1 when it was not found). */
+  async function watchLetsPlay(page: Page): Promise<void> {
+    await page.evaluate((at) => {
+      type Node = { type?: string; x: number; y: number; scaleX: number; input?: unknown; list?: Node[] };
+      const w = window as unknown as Hooks;
+      const find = (list: Node[]): Node | null => {
+        for (const o of list) {
+          if (o.type === 'Container' && !o.input && Math.abs(o.x - at.x) < 2 && Math.abs(o.y - at.y) < 2) return o;
+          const inside = Array.isArray(o.list) ? find(o.list) : null;
+          if (inside) return inside;
+        }
+        return null;
+      };
+      const look = find(w.__klaGame.scene.getScene('activity').children.list as unknown as Node[]);
+      w.__playHop = look ? 1 : -1;
+      if (look) w.__klaGame.events.on('poststep', () => (w.__playHop = Math.max(w.__playHop, look.scaleX)));
+    }, LETS_PLAY);
+  }
+
+  /** A tap on "Let's play!" that has to wait, and then the voice ending under the card: how big the button was ever drawn. */
+  async function letsPlayHop(page: Page): Promise<number> {
+    await start(page);
+    const game = page.locator('#game');
+    await openGame(page, 'find-letter');
+    await expect(game).toHaveAttribute('data-tutorial', 'auto');
+    await expect(game).toHaveAttribute('data-tutorial-play', 'waits');
+    await watchLetsPlay(page);
+    await holdDesign(page, LETS_PLAY.x, LETS_PLAY.y, 150);
+    await expect(game).toHaveAttribute('data-tutorial-waits', '1');
+    await page.waitForTimeout(400);
+    await letItFinish(page);
+    await expect(game).toHaveAttribute('data-tutorial-play', 'ready');
+    await page.waitForTimeout(500);
+    return page.evaluate(() => (window as unknown as Hooks).__playHop);
+  }
+
   test.describe('with the how-to card', () => {
     test.use({ pinTutorials: null });
+
+    test('"Let\'s play!" gives a little hop when a tap on it has to wait and when it wakes', async ({ page }) => {
+      expect(await letsPlayHop(page)).toBeGreaterThan(1.03);
+    });
+
+    test.describe('on a device that asks for reduced motion', () => {
+      test.use({ contextOptions: { reducedMotion: 'reduce' } });
+      test('"Let\'s play!" does not hop: not for a tap that waits, not when it wakes (ruling L21)', async ({ page }) => {
+        expect(await letsPlayHop(page)).toBe(1);
+      });
+    });
 
     test('the voice ends under the card: "Let\'s play!" was pale and wakes, "your turn" sounds once, and closing the card makes no second sound', async ({ page }) => {
       await start(page);

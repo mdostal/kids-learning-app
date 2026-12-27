@@ -1,0 +1,46 @@
+{
+  "yourTurn": {
+    "full": [
+      {
+        "freq": 587,
+        "ms": 80,
+        "wave": "triangle",
+        "vol": 0.55
+      },
+      {
+        "freq": 784,
+        "ms": 90,
+        "wave": "triangle",
+        "vol": 0.55
+      },
+      {
+        "freq": 988,
+        "ms": 170,
+        "wave": "triangle",
+        "vol": 0.45
+      }
+    ],
+    "short": [
+      {
+        "freq": 587,
+        "ms": 70,
+        "wave": "triangle",
+        "vol": 0.4
+      },
+      {
+        "freq": 784,
+        "ms": 130,
+        "wave": "triangle",
+        "vol": 0.4
+      }
+    ]
+  },
+  "peakGain": 0.25,
+  "text": {
+    "what": "While the guide is speaking and taps do not count, a little curtain of see-through cloth hangs in front of each thing a child could tap, and the guide grows a little so it is plain who is talking. When taps count again the curtains roll up, each thing pops, a soft \"your turn\" sounds once, and within half a second nothing of the cue is left on the screen. The rule it is held to: <b>a curtain is down if and only if a tap on that thing would be held, and nothing she must read is ever hidden.</b> It is the same in every game and for every wait of more than half a second: the first explanation, each round's question, a wait in the middle of a round, the hint after a wrong try (where the cloth only fades in and away), the sound off, and Calm Mode (where it only fades).",
+    "before": "The game as it was. The guide explains for about six seconds. Taps do not count, and the only sign of it is that she bobs when a tap lands.",
+    "judges": "The curtains were picked in a design round: 30 written judges in six groups scored stills and clips of three ideas from 1 to 10. Means, with the lowest single score in brackets: the game as it was 5.0 (1), curtains 8.1 (6), asleep 7.8 (4), the light 6.9 (5), the curtains' second pass, which is what was built, 8.5 (7). They are written judges, not children: no child has seen the cue yet, and the test that counts is whether a real child stops tapping when the curtains are down and starts when they go up. The numbers by question are in docs/decisions.md (2026-12-27).",
+    "special": "<h3>Where a game needed a word from its view</h3>\n<p>The cue finds the answers by itself. These are the places where it could not tell, and the view says so:</p>\n<ul>\n<li><b>Not an answer, so no curtain</b> (the thing takes a tap, but it is the question, or a free help button): the picture or word that says itself again, the \"hear it again\" bees, a walk's list and map, the card that shows what to find. The tool taps every one of them in every game and fails if the game judges the tap as an answer; the whole list, game by game, is in <a href=\"sweep/not-answers.txt\">not-answers.txt</a>.</li>\n<li><b>One curtain over a surface</b>: every tracing and writing game (the play area, because a line may start anywhere), the letter wheel, the jigsaw's board and loose pieces. The cloth starts below what shows the question (the row of name boxes, the letter card, the picture of the word), and it is the same see-through cloth, so the model shape reads through it.</li>\n<li><b>Question and answer in one, kept under see-through cloth on purpose</b>: the word a child slides the sled along (Slide Sled, the Story Book, the Sound Bench), the cars of the ABC train and the seed of letter pairs. Each is the first thing to touch, so it has to say \"wait\" and then \"your turn\"; each reads through the cloth.</li>\n<li><b>The bar stays free</b>: a curtain that would touch one of the bar's buttons or the name plate starts lower or is cut short on that side.</li>\n<li><b>No room for a rod or a hem</b>: where an answer has a neighbour, the panel's edge or something to read right above or below it, the band and the hem get shorter and then see-through, and the rod is drawn see-through. Nothing solid ever lies on an answer.</li>\n</ul>",
+    "cost": "<p>Measured inside one wait that is kept from ending: the game's own work for each frame with the curtains hanging, and with the cue taken away, in turn, four stretches of a second and a half each way. A round's number is the mean with the cue less the mean without it. Each round opens the game afresh. The limit is a mean of 0.6 ms a frame on Canvas (what a tablet with no graphics chip uses), with no round over 0.9. The test machine is shared and busy, so a single round can come out below zero: that is noise, not a saving.</p>"
+  }
+}

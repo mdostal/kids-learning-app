@@ -6,7 +6,7 @@ import { Palette } from '../../../core/palette';
 import { KINDS } from '../../../core/skills';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { nameLine } from '../letters/kit';
-import { drawLine, TraceRunner } from './kit';
+import { BANNER_ROW, drawLine, TraceRunner } from './kit';
 
 /** The tiny model's card in the corner (L1). */
 const CARD = { w: 150, h: 150 } as const;
@@ -45,6 +45,8 @@ export class FreeLettersView implements ActivityView {
       itemLines: (item) => this.ask(item),
       itemDone: (item, next) => this.itemDone(item, next),
       decorate: (item) => this.drawCorner(item),
+      // The row of letters along the top, and the small model in the corner where it is shown.
+      question: this.a.corner ? { ...BANNER_ROW, y: (BANNER_ROW.y - BANNER_ROW.h / 2 + CORNER_AT.y + CARD.h / 2) / 2, h: CORNER_AT.y + CARD.h / 2 - (BANNER_ROW.y - BANNER_ROW.h / 2) } : BANNER_ROW,
       free: { yes: line('writing.free-letters.shine'), again: line('writing.free-letters.again'), model: line('writing.free-letters.model') },
     });
     this.runner.begin();

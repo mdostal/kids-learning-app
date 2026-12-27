@@ -12,10 +12,11 @@ import { KINDS } from '../../core/skills';
 import { CANNOT_LOAD, type Outcome, type Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { firstTimeTutorialsOn } from '../../core/tutorials';
+import type { CueBox } from '../../core/listenCue';
 import { answerAt, FIRST_LINE_MS, hintDue, Hold, HINT_LONGEST_MS, lineMs, listeningOn, opensQuestion, QUIET_MS, sayingMs, SOUND_OFF_MS, wrongHold, WrongPace, type HoldEnd, type HoldKind, type TapAt } from '../../core/listen';
-import { ListenCue } from './listenCue';
+import { CUE_OVER, ListenCue } from './listenCue';
 import { bounce, hop, wiggle } from '../steady';
-import { reducedMotion } from '../../core/motion';
+import { reducedMotion, watchReducedMotion } from '../../core/motion';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
 import { tapNudge } from '../tapNudge';
@@ -402,6 +403,10 @@ export class ActivityScene extends Phaser.Scene {
   private plateBox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
   /** A view's own help buttons, which the shield leaves free as it does the bar's (keepFree). */
   private freeSpots: Phaser.Geom.Rectangle[] = [];
+  /** The same spots as the listening cue reads them (by their middle): one list, so the cue can ask every frame. */
+  private freeBoxes: CueBox[] = [];
+  /** The game could not load and is about to open again (cannotLoad): the wait that ends now opens nothing. */
+  private broken = false;
   /**
    * For a game whose round is the whole thing made (a jigsaw, a maze, a quilt, a page, the tree):
    * the count of this sitting, which gives the book its one round when the game is done
@@ -469,6 +474,8 @@ export class ActivityScene extends Phaser.Scene {
     this.cue = null;
     this.voiceBusy = null;
     this.freeSpots = [];
+    this.freeBoxes = [];
+    this.broken = false;
   }
 
   create(): void {
@@ -486,13 +493,16 @@ export class ActivityScene extends Phaser.Scene {
     this.addHelpButton();
 
     this.addShield();
+    // The cue asks every frame: the device's reduced-motion setting is read once and kept by its change event.
+    const motion = watchReducedMotion();
     this.cue = new ListenCue(this, {
-      still: () => reducedMotion(this.svc.progress.child.calm),
+      still: () => this.svc.progress.child.calm || motion.reduced,
       play: (tones) => void this.svc.sound.play(tones),
       speaking: () => this.svc.lines.speaking !== null,
       leftMs: () => this.hold?.rule.expectedLeftMs(this.clockMs) ?? 0,
       cardUp: () => this.tutorial !== null,
-      free: () => this.freeSpots.map((r) => ({ x: r.centerX, y: r.centerY, w: r.width, h: r.height })),
+      free: () => this.freeBoxes,
+      shieldUp: () => !!this.shield?.input?.enabled,
     });
     // The first time this child opens this game its opening is heard to the end; after that a tap may cut it short.
     this.firstHearing = !this.svc.progress.hasHeardGame(this.launch.kind);
@@ -563,6 +573,7 @@ export class ActivityScene extends Phaser.Scene {
       this.speakerMark = undefined;
       this.cue?.destroy();
       this.cue = null;
+      motion.stop();
       markState('listen', 'none');
       markState('speaker', 'none');
       markState('activity', 'none');
@@ -849,6 +860,7 @@ export class ActivityScene extends Phaser.Scene {
    */
   keepFree(x: number, y: number, width: number, height: number): void {
     this.freeSpots.push(new Phaser.Geom.Rectangle(x - width / 2, y - height / 2, width, height));
+    this.freeBoxes.push({ x, y, w: width, h: height });
   }
 
   /** True while the "how to play" card is up. */
@@ -867,6 +879,8 @@ export class ActivityScene extends Phaser.Scene {
   cannotLoad(): void {
     if (this.finished) return;
     markState('cannotLoad', this.launch.kind);
+    // Nothing opens: the wait that ends with the voice gets no "your turn" (the game is about to open again).
+    this.broken = true;
     this.svc.lines.stop();
     const reloads = this.launch.reload ?? 0;
     if (this.svc.areaLock.allowsActivityClose() || reloads >= CANNOT_LOAD.reopens) this.closePanel(false);
@@ -1067,8 +1081,9 @@ export class ActivityScene extends Phaser.Scene {
     if (!hold) return;
     this.hold = null;
     this.lowerShield();
-    // Nothing opens when the game is done: the cue just goes.
-    this.cue?.open(why !== 'done' && !this.finished);
+    // Nothing opens when the game is done ("All done!" is up, or it could not load): the cue just goes.
+    // Else it leaves when the shield is really down: with a finger resting on it, not before that finger lifts.
+    this.cue?.open(why !== 'done' && !this.finished && this.cuedAt === null && !this.broken);
     markState('listen', 'open');
     markState('holdEnd', why);
     // How long this wait lasted on the panel's clock, for the browser tests and the sweep's measures.
@@ -1412,13 +1427,16 @@ export class ActivityScene extends Phaser.Scene {
     if (out.hint === 'show') hint.show();
   }
 
-  /** A pulsing golden ring: "here it is". With `shape` (points from x, y) the ring is that outline, not a circle. */
+  /**
+   * A pulsing golden ring: "here it is". With `shape` (points from x, y) the ring is that outline, not a circle.
+   * It is drawn over the listening cue's curtains (CUE_OVER): help shown while taps wait is never under the cloth.
+   */
   glow(x: number, y: number, r: number, shape?: readonly { x: number; y: number }[]): void {
     // The answer had to be shown: the round counts as "needed the glow".
     this.book.shown();
     const ring = shape
-      ? this.add.graphics({ x, y }).lineStyle(10, Palette.sun, 1).strokePoints(shape as Phaser.Types.Math.Vector2Like[], true, true).setDepth(50).setName('glow-shape')
-      : this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(50);
+      ? this.add.graphics({ x, y }).lineStyle(10, Palette.sun, 1).strokePoints(shape as Phaser.Types.Math.Vector2Like[], true, true).setDepth(CUE_OVER).setName('glow-shape')
+      : this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(CUE_OVER).setName('glow-ring');
     // steady-ok: the ring is made here for this one pulse and destroyed when it ends
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.35, duration: 380, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
   }
@@ -1453,7 +1471,7 @@ export class ActivityScene extends Phaser.Scene {
     // While the guide is still explaining, the pointer waits: endListen starts its 8 seconds again.
     if (!this.guideTarget || this.guideRing || this.finished || this.listening) return;
     const {x,y} = this.guideTarget;
-    const ring = this.guideRing = this.add.circle(x,y,56).setStrokeStyle(6,Palette.sun).setDepth(49);
+    const ring = this.guideRing = this.add.circle(x,y,56).setStrokeStyle(6,Palette.sun).setDepth(CUE_OVER - 0.1).setName('guide-ring');
     markState('guideRing', Math.round(x) + ',' + Math.round(y));
     if (!this.svc.progress.child.calm) {
       this.tweens.add({targets:ring,scale:1.13,alpha:.55,duration:800,yoyo:true,repeat:-1});

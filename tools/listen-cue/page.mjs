@@ -4,17 +4,18 @@
  *
  * Makes one short page a person can open to judge the built cue: what it is, playable clips of it
  * in the situations a child meets (each with one line on what to look for), "your turn" to hear,
- * the picture from before, then folded away every game's contact sheet from the sweep and what it
- * costs, and at the bottom the design round's scores. The page links to the files beside it and asks nothing of the
- * network.
+ * the picture from before, then folded away every game's contact sheet from the sweep and what the
+ * cue costs a frame, round by round, and at the bottom the design round's scores. The page links to
+ * the files beside it and asks nothing of the network.
  *
  *   node tools/listen-cue/page.mjs [--review /pantheon/scratch/kids-learning-app/listen-cue/review]
  *
  * `--review` gets index.html, and holds what the page shows:
  *   capture/   the capture tool's --out (capture.json, clips/, stills/)
- *   sweep/     the sweep's sweep.json and sheets/ (its stills can stay where the sweep wrote them)
+ *   sweep/     the sweep's sweep.json, not-answers.txt and sheets/ (its stills can stay where the sweep wrote them)
+ *   cost/      the cost tool's cost.json
  *   before/    before.webm and before.jpg: the game before the cue, if they were kept
- * The words and the scores are in tools/listen-cue/round.json.
+ * The page's words and the notes of "your turn" are in tools/listen-cue/page.json.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -22,14 +23,13 @@ import { arg } from './lib.mjs';
 
 const review = resolve(arg('review', '/pantheon/scratch/kids-learning-app/listen-cue/review'));
 const here = resolve(new URL('.', import.meta.url).pathname);
-const round = JSON.parse(readFileSync(join(here, 'round.json'), 'utf8'));
+const words = JSON.parse(readFileSync(join(here, 'page.json'), 'utf8'));
 const read = (rel) => (existsSync(join(review, rel)) ? JSON.parse(readFileSync(join(review, rel), 'utf8')) : null);
-const cap = read('capture/capture.json') ?? { clips: [], fps: [] };
+const cap = read('capture/capture.json') ?? { clips: [] };
 const sweep = read('sweep/sweep.json');
+const cost = read('cost/cost.json');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const one = (v) => (Math.round(v * 10) / 10).toFixed(1);
-const mean = (list) => list.reduce((s, v) => s + v, 0) / Math.max(1, list.length);
-const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 
 // The clips -------------------------------------------------------------------------------------
 const clips = cap.clips.filter((c) => existsSync(join(review, 'capture', c.file)));
@@ -45,62 +45,47 @@ const soundOff = stills.length
   : '';
 
 // Every game ------------------------------------------------------------------------------------
-const LETTERS = ['a', 'b', 'c', 'd', 'e'];
+const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const MEANING = {
-  a: 'Every thing that takes a tap has a curtain, or lies under one',
-  b: 'Nothing that is not an answer has one (the bar, the speaker picture, a marked thing; no curtain on nothing)',
+  a: 'Every thing that takes a tap has a curtain, or lies under one; and nothing a view marked "not an answer" is judged as one when it is tapped',
+  b: 'Nothing that is not an answer has one (the bar, the speaker picture, a kept-free spot, a marked thing; no curtain on nothing)',
   c: 'Nothing seen that takes no tap (the question) lies under an answer\'s curtain',
   d: 'After taps open nothing of the cue is left, by the marks and by counting the scene',
   e: 'The bar\'s buttons are free: a finger on each lands on the button',
+  f: 'No solid part of the cue lies on an answer, the question or anything read: at no point is more than half of what is under the cue covered (measured from the pixels of the cue\'s own pictures)',
+  g: 'Half a second after taps count, on the game\'s own clock, no piece of the cue is drawn',
 };
+const WAITS = { first: 'The first hearing', wrong: 'A wrong try', ask: 'A round\'s question', other: 'A wait in the middle of a round', drag: 'A wrong try made by a drag', replay: 'A tap on the question\'s own picture' };
 const sheets = existsSync(join(review, 'sweep', 'sheets')) ? readdirSync(join(review, 'sweep', 'sheets')).filter((f) => f.endsWith('.jpg')).sort() : [];
 const sweepBlock = sweep
-  ? `<p>${sweep.games} games were opened. Waits looked at: ${sweep.reached.first} first hearings, ${sweep.reached.ask} round's questions, ${sweep.reached.wrong} wrong tries (a game of dragging or drawing has no wrong try a tap can reach).</p>
+  ? `<p>${sweep.games} games were opened. The waits looked at, each frozen in its middle, pictured and measured:</p>
+<table><thead><tr><th>Wait</th><th>Games it was reached in</th><th>Of those, started by the scene's own call</th></tr></thead><tbody>${Object.entries(WAITS)
+      .filter(([w]) => sweep.reached[w])
+      .map(([w, label]) => `<tr><th>${esc(label)}</th><td class="num">${sweep.reached[w].games}</td><td class="num">${sweep.reached[w].called}</td></tr>`)
+      .join('')}</tbody></table>
+<p class="small">A wait is reached the way a child reaches it (a tap, a drag). Where no tap leads to one, it is started with the call a view itself uses, and counted in the last column.</p>
 <table><thead><tr><th>Check</th><th>What it means</th><th>Passed</th></tr></thead><tbody>${LETTERS.map((k) => `<tr><th>${k}</th><td>${esc(MEANING[k])}</td><td class="num">${sweep.totals[k].checked - sweep.totals[k].failed} of ${sweep.totals[k].checked}</td></tr>`).join('')}</tbody></table>
-${round.text.special ?? ''}
-<h3>Every game, by kind: the wait, and after it</h3>
-<p class="small">One sheet per kind of game. Each row is a game; for each situation the left picture is the wait and the right one is after the cue has left.</p>
+<p>At the slowest the cue was gone ${sweep.slowestLift.ms} ms after taps counted (${esc(sweep.slowestLift.game)}); ${sweep.liftsTimed} lifts were timed.${existsSync(join(review, 'sweep', 'not-answers.txt')) ? ' Every thing a view marked "not an answer", and what a tap on it did: <a href="sweep/not-answers.txt">the list</a>.' : ''}</p>
+${words.text.special ?? ''}
+<h3>Every game, by kind</h3>
+<p class="small">One sheet per kind of game. Each row is a game: the wait and the moment after it for the first hearing, a wrong try and a round's question, then the other waits it has.</p>
 <div class="sheets">${sheets.map((f) => `<a href="sweep/sheets/${f}"><img loading="lazy" src="sweep/sheets/${f}" alt=""><span>${esc(f.replace('.jpg', ''))}</span></a>`).join('')}</div>`
   : '<p>No sweep yet.</p>';
 
 // What it costs ----------------------------------------------------------------------------------
-const fpsRows = [];
-for (const run of [...new Set(cap.fps.map((f) => f.run))])
-  for (const game of [...new Set(cap.fps.filter((f) => f.run === run).map((f) => f.game))])
-    for (const moment of ['speaking', 'after']) {
-      const rows = cap.fps.filter((f) => f.run === run && f.game === game && f.moment === moment);
-      const none = rows.filter((f) => f.which === 'none');
-      const cue = rows.filter((f) => f.which === 'cue');
-      if (!none.length || !cue.length) continue;
-      const diff = median(cue.map((f) => f.workMs)) - median(none.map((f) => f.workMs));
-      fpsRows.push(
-        `<tr><th>${esc(cue[0].renderer ?? run)}</th><td>${esc(game)}</td><td>${moment === 'speaking' ? 'while the guide speaks' : 'after taps open'}</td><td class="num">${median(none.map((f) => f.workMs)).toFixed(2)}</td><td class="num">${median(cue.map((f) => f.workMs)).toFixed(2)}</td><td class="num"><b>${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</b></td><td class="num">${one(median(none.map((f) => f.fps)))}</td><td class="num">${one(median(cue.map((f) => f.fps)))}</td><td class="num">${median(cue.map((f) => f.things))}</td></tr>`,
-      );
-    }
-const fpsTable = fpsRows.length
-  ? `<table><thead><tr><th>Drawn with</th><th>Game</th><th>When</th><th>Work per frame, no cue (ms)</th><th>With the cue (ms)</th><th>The cue adds (ms)</th><th>Frames a second, no cue</th><th>With the cue</th><th>Cue pieces</th></tr></thead><tbody>${fpsRows.join('\n')}</tbody></table>`
-  : '<p>No frame-rate run yet.</p>';
-
-// The design round's scores ------------------------------------------------------------------------
-const shown = round.variants.map((v) => v.id);
-const name = Object.fromEntries(round.variants.map((v) => [v.id, v.name]));
-const scoresOf = (variant, cohort = null) =>
-  round.personas.filter((p) => cohort === null || p.cohort === cohort).flatMap((p) => round.scores[variant]?.[String(p.n)]?.slice(0, round.criteria.length) ?? []);
-const cell = (variant, cohort) => {
-  const s = scoresOf(variant, cohort);
-  return s.length ? `<td class="num"><b>${one(mean(s))}</b> <span class="min">(${Math.min(...s)})</span></td>` : '<td>–</td>';
-};
-const cohortTable = `<table><thead><tr><th>Cohort (5 written judges each)</th>${shown.map((v) => `<th>${esc(name[v])}</th>`).join('')}</tr></thead><tbody>
-${round.cohorts.map((c) => `<tr><th>${c.id}. ${esc(c.name)}</th>${shown.map((v) => cell(v, c.id)).join('')}</tr>`).join('\n')}
-<tr class="all"><th>All 30</th>${shown.map((v) => cell(v, null)).join('')}</tr></tbody></table>`;
-const byCriterion = `<table><thead><tr><th>What was scored</th>${shown.map((v) => `<th>${esc(name[v])}</th>`).join('')}</tr></thead><tbody>
-${round.criteria
-  .map((c, i) => `<tr><th>${esc(c.label)}</th>${shown.map((v) => `<td class="num"><b>${one(mean(round.personas.map((p) => round.scores[v][String(p.n)][i])))}</b></td>`).join('')}</tr>`)
-  .join('\n')}</tbody></table>`;
+const most = cost ? Math.max(...cost.runs.map((r) => r.rounds.length)) : 0;
+const costTable = cost?.runs.length
+  ? `<table><thead><tr><th>Drawn with</th><th>Game</th><th>Cue pieces</th>${Array.from({ length: most }, (_, i) => `<th>Round ${i + 1}</th>`).join('')}<th>Mean</th><th>Worst round</th><th>Within the limit</th></tr></thead><tbody>${cost.runs
+      .map(
+        (r) =>
+          `<tr><th>${esc(r.renderer ?? r.run)}</th><td>${esc(r.game)}</td><td class="num">${r.rounds[0]?.pieces ?? ''}</td>${Array.from({ length: most }, (_, i) => `<td class="num">${r.rounds[i] ? r.rounds[i].costMs.toFixed(2) : ''}</td>`).join('')}<td class="num"><b>${r.meanMs === null ? '' : r.meanMs.toFixed(2)}</b></td><td class="num">${r.worstMs === null ? '' : r.worstMs.toFixed(2)}</td><td>${r.kept === null ? 'no limit set' : r.kept ? 'yes' : '<b>no</b>'}</td></tr>`,
+      )
+      .join('\n')}</tbody></table>`
+  : '<p>No cost run yet.</p>';
 
 const before = existsSync(join(review, 'before', 'before.webm'))
-  ? `<div class="two"><figure class="clip"><video controls muted playsinline preload="metadata" src="before/before.webm"></video><figcaption><b>Before: Find the letter, the first time</b><br>${esc(round.text.before)}</figcaption></figure>${existsSync(join(review, 'before', 'before.jpg')) ? '<figure class="clip"><img src="before/before.jpg" alt=""><figcaption>The same moment as a still: the guide is speaking, taps wait, and nothing on the screen says so.</figcaption></figure>' : ''}</div>`
-  : `<p>${esc(round.text.before)}</p>`;
+  ? `<div class="two"><figure class="clip"><video controls muted playsinline preload="metadata" src="before/before.webm"></video><figcaption><b>Before: Find the letter, the first time</b><br>${esc(words.text.before)}</figcaption></figure>${existsSync(join(review, 'before', 'before.jpg')) ? '<figure class="clip"><img src="before/before.jpg" alt=""><figcaption>The same moment as a still: the guide is speaking, taps wait, and nothing on the screen says so.</figcaption></figure>' : ''}</div>`
+  : `<p>${esc(words.text.before)}</p>`;
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The listening cue: curtains</title>
@@ -123,7 +108,7 @@ details{margin:10px 0;border:2px solid var(--wood);border-radius:14px;background
 ul{max-width:82ch}li{margin:4px 0}code{background:#f3e9cf;padding:1px 5px;border-radius:5px;font-size:.92em}
 </style></head><body><main>
 <h1>The listening cue: curtains</h1>
-<p class="lead">${round.text.what}</p>
+<p class="lead">${words.text.what}</p>
 
 <h2>See it</h2>
 <p>${clips.length} short clips of the real game, in ${clipGames.size} games. Press play on each. The recordings have no sound (the test browser is muted); the voice was playing, and "your turn" is below to hear.</p>
@@ -139,22 +124,18 @@ ${before}
 <details><summary>Every game: the checks, and a sheet of pictures for each kind of game</summary>
 ${sweepBlock}
 </details>
-<details><summary>What the cue costs on a slow tablet</summary>
-${round.text.cost ?? ''}
-${fpsTable}
+<details><summary>What the cue costs a frame, round by round</summary>
+${words.text.cost ?? ''}
+${costTable}
 </details>
 
-<h2>The scores from the design round</h2>
-<div class="note"><b>These are written judges, not real children.</b> ${round.text.judges}</div>
-<h3>By cohort: mean, and the lowest single score in brackets</h3>
-${cohortTable}
-<h3>By what was scored</h3>
-${byCriterion}
+<h2>How the curtains were picked</h2>
+<div class="note">${words.text.judges}</div>
 <p class="small">Made ${esc(new Date().toISOString().slice(0, 16).replace('T', ' '))} UTC. Branch <code>feat/listen-cue</code>.</p>
 </main>
 <script>
 // "Your turn", played as the game plays it (src/core/sound.ts): one oscillator a note, a quick rise and a fall to nothing.
-const TUNES = ${JSON.stringify(round.yourTurn)};
+const TUNES = ${JSON.stringify(words.yourTurn)};
 let ctx = null;
 for (const b of document.querySelectorAll('button.hear'))
   b.addEventListener('click', () => {
@@ -167,7 +148,7 @@ for (const b of document.querySelectorAll('button.hear'))
       osc.type = n.wave;
       osc.frequency.setValueAtTime(n.freq, t);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(${round.peakGain} * n.vol, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(${words.peakGain} * n.vol, t + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       osc.connect(gain);
       gain.connect(ctx.destination);

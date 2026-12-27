@@ -26,6 +26,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { FOCUS } from '../../core/mirrorLayout';
+import { reducedMotion } from '../../core/motion';
 import { Palette, PaletteHex } from '../../core/palette';
 import { Tones } from '../../core/sound';
 import { TutorialClock } from '../../core/tutorialClock';
@@ -364,7 +365,8 @@ export class TutorialOverlay {
 
   /** A tap on the card that hit no control: "Let's play!" gives a little hop, to say "this is the way on". */
   private nudge(): void {
-    if (this.destroyed || this.host.calm) return;
+    // No hop in Calm, nor on a device that asks for reduced motion.
+    if (this.destroyed || reducedMotion(this.host.calm)) return;
     thereAndBack(this.scene, this.play.look, { scale: 1.08 }, { duration: 130, ease: 'Sine.easeOut' });
   }
 
