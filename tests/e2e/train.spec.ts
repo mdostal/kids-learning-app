@@ -716,26 +716,15 @@ test.describe('the train', () => {
   const RING = [{ at: 0, kind: 'curve', rot: 1 }, { at: 1, kind: 'curve', rot: 2 }, { at: 9, kind: 'curve', rot: 3 }, { at: 8, kind: 'curve', rot: 0 }];
   const LINE = [16, 17, 18, 19, 20].map((at) => ({ at, kind: at === 19 ? 'bridge' : 'straight', rot: 0 }));
 
-  test('GO runs it along the track as a plain slide, and it stands where the ride ends; GO again stops it', async ({ page }) => {
+  // The ride itself, GO, and the engine as a button are in tests/e2e/train-ride.spec.ts.
+  test('New table sends the engine home, and with no track GO says no and nothing runs', async ({ page }) => {
     await watch(page);
     await openTable(page, { train: { done: 2, table: LINE } });
-    expect(await data(page, 'train-at')).toBe('16');
-    await bar(page, 'go').tap();
-    await expect(page.locator(ROOT)).toHaveAttribute('data-train', 'running');
-    expect(await data(page, 'ride-path')).toBe('16 17 18 19 20');
-    await expect(page.locator(ROOT)).toHaveAttribute('data-train', 'standing', { timeout: waitFor(10_000) });
-    expect(await data(page, 'train-at')).toBe('20');
-    await expect(cell(page, 20)).toHaveAttribute('aria-label', 'row 3, column 5: the engine, on track, left to right');
-    // A press on the engine is a press on GO; GO pressed while it runs stops it.
-    await cell(page, 20).tap();
-    await expect(page.locator(ROOT)).toHaveAttribute('data-train', 'running');
-    await bar(page, 'go').tap();
-    await expect(page.locator(ROOT)).toHaveAttribute('data-train', 'standing');
-    expect(await laid(page)).toHaveLength(5);
-    // New table sends the engine home.
+    // It stands on her line, the wagon behind it on the line's first square.
+    await expect(page.locator(ROOT)).toHaveAttribute('data-train-at', '17');
+    await expect(cell(page, 17)).toHaveAttribute('aria-label', 'row 3, column 2: the engine, on track, left to right');
     await bar(page, 'new').tap();
     await expect(page.locator(ROOT)).toHaveAttribute('data-train-at', '16');
-    // With no track GO says no, and nothing runs.
     await bar(page, 'go').tap();
     await wasGiven(page, /^GO/, 'no');
     await wasGiven(page, /^Track/, 'hop');
@@ -776,13 +765,14 @@ test.describe('the train', () => {
       );
     await expect(page.locator(`${ROOT} [class*="fx-"]`)).toHaveCount(0);
     await page.waitForTimeout(300);
-    await look(9, 10, { keep: 'behind' });
-    await look(12, 14, { keep: 'ahead' });
+    // The train stands on 9 with its wagon on 8, and rides to the right.
+    await look(11, 11, { keep: 'behind' });
+    await look(13, 15, { keep: 'ahead' });
     await bar(page, 'go').tap();
     await expect(page.locator(ROOT)).toHaveAttribute('data-train', 'running');
-    // Five and a half squares on (2.5 s of a 3.6 s ride): the engine is on the sixth square, its wagon on the fifth.
-    await page.waitForTimeout(2475);
-    const [behind, ahead] = [await look(9, 10, { than: 'behind' }), await look(12, 14, { than: 'ahead' })];
+    // The engine has come on to 14: its wagon is on 13.
+    await page.waitForFunction((root) => document.querySelector(root)?.getAttribute('data-train-on') === '14', ROOT, { polling: 'raf', timeout: waitFor(15_000) });
+    const [behind, ahead] = [await look(11, 11, { than: 'behind' }), await look(13, 15, { than: 'ahead' })];
     expect(ahead.train, 'the ride is still on (a slow machine: the check below would say nothing)').toBe('running');
     // Where the train has been is as it was before the ride: nothing of it is left behind. (A soft shadow painted in part
     // can come out a few levels of 255 off where it was painted whole; no eye tells that, and the next whole paint evens it.)
@@ -790,13 +780,14 @@ test.describe('the train', () => {
     // And where it is, it is drawn.
     expect(ahead.far).toBeGreaterThan(300);
     // When it has stopped the table is painted whole: the squares behind are as they were, to the pixel.
+    await bar(page, 'go').tap();
     await expect(page.locator(ROOT)).toHaveAttribute('data-train', 'standing', { timeout: waitFor(10_000) });
+    expect(['13', '14', '15']).toContain(await data(page, 'train-at'));
     await expect(page.locator(`${ROOT} [class*="fx-"]`)).toHaveCount(0);
-    await expect.poll(async () => (await look(9, 10, { than: 'behind' })).any).toBe(0);
-    expect(await data(page, 'train-at')).toBe('15');
+    await expect.poll(async () => (await look(11, 11, { than: 'behind' })).any).toBe(0);
   });
 
-  test('Calm Mode: the train jumps, wobbles are rings that show and go, and nothing on the screen moves', async ({ page }) => {
+  test('Calm Mode: the train is shown at one place after another, wobbles are rings that show and go, and nothing on the screen moves', async ({ page }) => {
     await watch(page);
     await openTable(page, { calm: true, train: { done: 2, table: [...RING, { at: 30, kind: 'tunnel', rot: 0 }] } });
     await expect(page.locator(ROOT)).toHaveClass(/calm/);
@@ -816,9 +807,10 @@ test.describe('the train', () => {
     await rack(page, 'track').tap();
     await cell(page, 20).tap();
     await bar(page, 'undo').tap();
-    // GO: no slide. The train is where the ride ends at once, and a ring shows where.
-    expect(await picturesWhile(page, () => bar(page, 'go').tap()), 'a ride in Calm Mode').toBeLessThanOrEqual(3);
-    await expect(page.locator(ROOT)).toHaveAttribute('data-ride', 'stopped');
+    // GO: no slide. It fades from one place to the next, once round, and stands (more in train-ride.spec.ts).
+    await bar(page, 'go').tap();
+    await expect(page.locator(ROOT)).toHaveAttribute('data-ride', 'running');
+    await expect(page.locator(ROOT)).toHaveAttribute('data-ride', 'stopped', { timeout: waitFor(15_000) });
     // Once round the ring, back to where it began.
     const path = ((await data(page, 'ride-path')) ?? '').split(' ');
     expect([...new Set(path)].sort()).toEqual(['0', '1', '8', '9']);
@@ -827,8 +819,8 @@ test.describe('the train', () => {
     expect(await data(page, 'train')).toBe('standing');
     await bar(page, 'cards').tap();
     await card(page, 'railway').tap();
-    // New table: the pieces are gone, with no slide off the mat.
-    expect(await picturesWhile(page, () => bar(page, 'new').tap()), 'a sweep in Calm Mode').toBeLessThanOrEqual(2);
+    // New table: the pieces are gone by a fade, with no slide off the mat.
+    await bar(page, 'new').tap();
     await expect.poll(() => laid(page)).toEqual([]);
     expect((await classes(page)).filter((c) => c.endsWith(': sweeping'))).toEqual([]);
     // Each answer goes again by itself, and in all of it the page was asked to move nothing.
@@ -847,6 +839,8 @@ test.describe('the train', () => {
     expect(await picturesWhile(page, () => bar(page, 'go').tap(), 2500), 'a ride').toBeGreaterThan(3);
     await bar(page, 'friends').tap();
     await expect.poll(async () => (await moves(page)).length).toBeGreaterThan(0);
+    // A loop is ridden until GO stops it.
+    await bar(page, 'go').tap();
     await expect(page.locator(ROOT)).toHaveAttribute('data-train', 'standing', { timeout: waitFor(10_000) });
     expect(await picturesWhile(page, () => bar(page, 'new').tap()), 'a sweep').toBeGreaterThan(2);
     await wasGiven(page, /^Table/, 'sweeping');
