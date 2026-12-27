@@ -1,7 +1,7 @@
 /**
  * The code-drawn look of the train table (epic train-table, design-discussion.md draft 3, 3.7): a wooden railway
  * on a felt mat, seen from the front and a little above. Everything here is drawn with plain canvas calls.
- * No emoji, no picture files, no game imports beyond two types. The game's screen (src/ui/train/) and the
+ * No emoji, no picture files, no game imports beyond two types and the rule of a small wave (steadyDom.ts). The game's screen (src/ui/train/) and the
  * stills tool (tools/look/) both draw with it.
  *
  * What it draws is told to it (`LookTable`): the squares' ground, each piece and the sides its rail ends
@@ -12,6 +12,7 @@
  * with the square.
  */
 import type { Dir, Ground } from '../../core/lantern/train';
+import { hill, sway } from '../steadyDom';
 
 export type LookKind = 'track' | 'switch' | 'bridge' | 'tunnel' | 'chime' | 'cottage' | 'bakery' | 'cabin' | 'shore' | 'buffer';
 
@@ -37,6 +38,19 @@ export const barWords: Record<BarButton, string> = {
   back: 'Back', say: 'Say again', cards: 'Cards', friends: 'Friends', whistle: 'Whistle', undo: 'Undo', new: 'New table', go: 'GO',
 };
 
+/** One vehicle, by its place on the table. Counted in squares from the mat's top left corner; the angle in radians, 0 to the right. */
+export interface LookCar {
+  x: number;
+  y: number;
+  a: number;
+  /** The wagon. Without it, the engine. */
+  wagon?: boolean;
+  /** How high it is lifted off the table, in squares. Its shadow stays below. */
+  lift?: number;
+  /** Its size, 0 to 1: a wagon that is only just joining, or leaving. */
+  k?: number;
+}
+
 export interface LookTrain {
   /** The squares the train is on its way through, in order. One square when it stands on its home mark. */
   route: readonly number[];
@@ -47,6 +61,10 @@ export interface LookTrain {
    * 0.5 is the middle of the first square, 2.5 the middle of the third.
    */
   step?: number;
+  /** Used in place of all three above when given: the engine first, then its wagon if it has one. The game's moving train. */
+  cars?: readonly LookCar[];
+  /** The friends in the wagon wave: how far through it they are, 0 to 1 (at both they sit still). */
+  wave?: number;
   /** The colours of the friends in the wagon, up to four. With no wagon (the home mark) they stand beside the engine. */
   friends?: readonly string[];
 }
@@ -61,6 +79,8 @@ export interface LookTable {
   home?: number;
   /** What glows: a loose end (a square and a side) or a whole square (a lesson's gap). */
   glow?: { at: number; side?: Dir };
+  /** The ends of the line the train has just knocked at: each glows. */
+  ends?: readonly { at: number; side: Dir }[];
   /** The rack item that glows with it: a lesson's right piece. */
   glowItem?: RackItem;
   /** The square a piece was lifted from a moment ago: the pop. */
@@ -1109,14 +1129,16 @@ function paintParts(g: G, cx: number, cy: number, a: number, u: number, base: Pa
   for (const p of [...parts].sort((p, q) => far(p) - far(q))) slice(p);
 }
 
-function vehicleShadow(g: G, cx: number, cy: number, a: number, u: number, half: number) {
+/** `up`: how high it is lifted, in squares. The higher, the further off, the smaller and the fainter its shadow. */
+function vehicleShadow(g: G, cx: number, cy: number, a: number, u: number, half: number, up = 0) {
+  const k = 1 - 0.22 * up;
   g.save();
-  g.translate(cx + 2 * u, cy + 5 * u);
+  g.translate(cx + (2 + 26 * up) * u, cy + (5 + 20 * up) * u);
   g.rotate(a);
-  g.scale(u, u);
+  g.scale(u * k, u * k);
   g.shadowColor = 'rgba(25,40,15,.5)';
-  g.shadowBlur = 7 * u;
-  g.fillStyle = 'rgba(25,40,15,.3)';
+  g.shadowBlur = (7 + 9 * up) * u;
+  g.fillStyle = `rgba(25,40,15,${0.3 - 0.1 * up})`;
   g.beginPath();
   g.roundRect(-half, -16, 2 * half, 32, 9);
   g.fill();
@@ -1125,9 +1147,10 @@ function vehicleShadow(g: G, cx: number, cy: number, a: number, u: number, half:
 
 /**
  * A wooden toy engine: a round red boiler with a chimney and a brass dome, a blue cab with windows under
- * a red roof, two big wheels and four small ones that stand on the two rails.
+ * a red roof, two big wheels and four small ones that stand on the two rails. `up`: lifted off the table
+ * by a hand, this many squares.
  */
-export function drawEngine(g: G, cx: number, cy: number, a: number, s: number) {
+export function drawEngine(g: G, cx: number, cy: number, a: number, s: number, up = 0) {
   const u = (s / 130) * TRAIN;
   const base: Part = { x: 0, y: 0, z0: 4, z1: 9, side: C.woodSide, top: C.wood, shape: box(-41, -11, 41, 11, 4) };
   const buffer: Part = { x: 41, y: 0, z0: 4, z1: 12, side: C.railDark, top: C.rail, shape: box(38, -13, 43, 13, 2) };
@@ -1162,16 +1185,16 @@ export function drawEngine(g: G, cx: number, cy: number, a: number, s: number) {
       { x: -23, y: 0, z0: 34, z1: 38, side: C.redDark, top: C.red, shape: box(-43, -14, -4, 14, 5) },
     ],
   };
-  vehicleShadow(g, cx, cy, a, u, 42);
-  paintParts(g, cx, cy, a, u, base, [buffer, boiler, cab, ...[-1, 1].flatMap((side) => [wheel(-24, side, 11), wheel(7, side, 7.5), wheel(27, side, 7.5)])]);
+  vehicleShadow(g, cx, cy, a, u, 42, up);
+  paintParts(g, cx, cy - up * s, a, u, base, [buffer, boiler, cab, ...[-1, 1].flatMap((side) => [wheel(-24, side, 11), wheel(7, side, 7.5), wheel(27, side, 7.5)])]);
 }
 
 /**
  * An open wooden wagon. Up to four friends sit in it, upright, and the near wall is drawn again over
- * their laps.
+ * their laps. `up`: lifted off the table, this many squares. `wave`: how far through waving they are.
  */
-export function drawWagon(g: G, cx: number, cy: number, a: number, s: number, friends: readonly string[] = []) {
-  const u = (s / 130) * TRAIN;
+export function drawWagon(g: G, cx: number, ground: number, a: number, s: number, friends: readonly string[] = [], up = 0, wave = 0) {
+  const u = (s / 130) * TRAIN, cy = ground - up * s;
   const base: Part = { x: 0, y: 0, z0: 4, z1: 9, side: C.woodSide, top: '#b9824c', shape: box(-28, -13, 28, 13, 4) };
   const wall = (z: number, colour: string) => {
     g.save();
@@ -1190,7 +1213,7 @@ export function drawWagon(g: G, cx: number, cy: number, a: number, s: number, fr
     wall(21, shade(C.teal, 0.35));
     wall(21.6, C.teal);
   };
-  vehicleShadow(g, cx, cy, a, u, 29);
+  vehicleShadow(g, cx, ground, a, u, 29, up);
   paintParts(g, cx, cy, a, u, base, [-1, 1].flatMap((side) => [wheel(-15, side, 7), wheel(15, side, 7)]));
   walls();
   if (!friends.length) return;
@@ -1198,13 +1221,15 @@ export function drawWagon(g: G, cx: number, cy: number, a: number, s: number, fr
   const n = friends.length, r = (n > 2 ? 9.5 : n > 1 ? 11.5 : 14) * u;
   const seats = friends.map((colour, i) => {
     const sx = n > 1 ? (i % 2 ? 12 : -12) : 0, sy = n > 2 ? (i < 2 ? -6 : 6) : 0;
-    return { colour, x: cx + (sx * Math.cos(a) - sy * Math.sin(a)) * u, y: cy + (sx * Math.sin(a) + sy * Math.cos(a)) * u };
+    return { colour, i, x: cx + (sx * Math.cos(a) - sy * Math.sin(a)) * u, y: cy + (sx * Math.sin(a) + sy * Math.cos(a)) * u };
   });
   for (const f of seats.sort((p, q) => p.y - q.y)) {
     g.fillStyle = shade(f.colour, -0.08);
     oval(g, f.x, f.y - 20 * K * u, r * 0.85, r * 0.85);
     g.fill();
-    drawFriend(g, f.x, f.y - 30 * K * u - r, r, f.colour);
+    const top = f.y - 30 * K * u - r - hill(wave) * r * 0.25;
+    if (hill(wave) > 0) wavingPaw(g, f.x, top, r, f.colour, f.i % 2 ? 1 : -1, wave);
+    drawFriend(g, f.x, top, r, f.colour);
   }
   // The near wall again, over the friends' laps.
   g.save();
@@ -1213,6 +1238,21 @@ export function drawWagon(g: G, cx: number, cy: number, a: number, s: number, fr
   g.clip();
   walls();
   g.restore();
+}
+
+/** A friend's paw, held up beside the ear and waved. It comes up from behind the wagon's wall and goes down again. */
+function wavingPaw(g: G, x: number, y: number, r: number, colour: string, side: number, wave: number) {
+  const up = Math.min(1, hill(wave) * 1.8), a = -Math.PI / 2 + side * (0.62 + 0.4 * sway(wave, 3));
+  const sx = x + side * r * 0.75, sy = y + r * 0.9, px = sx + Math.cos(a) * r * 1.5 * up, py = sy + Math.sin(a) * r * 1.5 * up;
+  g.lineCap = 'round';
+  for (const [w, c] of [[0.6, shade(colour, -0.35)], [0.44, shade(colour, -0.08)]] as const) {
+    g.strokeStyle = c;
+    g.lineWidth = r * w;
+    line(g, sx, sy, px, py);
+  }
+  g.fillStyle = shade(colour, 0.4);
+  disc(g, px, py, r * 0.2);
+  g.fill();
 }
 
 /** A plush friend's head: round ears, a cream muzzle, bead eyes. */
@@ -1281,11 +1321,12 @@ function along(segs: Seg[], d: number): [number, number, number] {
   return pointAt(segs[segs.length - 1], 1);
 }
 
-interface Vehicle { x: number; y: number; a: number; wagon: boolean }
+interface Vehicle { x: number; y: number; a: number; wagon: boolean; lift: number; k: number }
 
 /** The engine and its wagon on the rail. Each sits on two points of the rail, so it swings through a curve. */
 function vehicles(L: LookLayout, t: LookTable): Vehicle[] {
   const tr = t.train;
+  if (tr?.cars) return tr.cars.map((c) => ({ x: L.grid.x + c.x * L.square, y: L.grid.y + c.y * L.square, a: c.a, wagon: !!c.wagon, lift: c.lift ?? 0, k: c.k ?? 1 }));
   if (!tr || !tr.route.length) return [];
   const s = L.square, segs = routeSegs(L, t, tr.route);
   let d = tr.at * s;
@@ -1295,7 +1336,7 @@ function vehicles(L: LookLayout, t: LookTable): Vehicle[] {
   }
   const place = (mid: number, base: number, wagon: boolean): Vehicle => {
     const [x0, y0] = along(segs, mid - base / 2), [x1, y1] = along(segs, mid + base / 2);
-    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, a: Math.atan2(y1 - y0, x1 - x0), wagon };
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, a: Math.atan2(y1 - y0, x1 - x0), wagon, lift: 0, k: 1 };
   };
   const out = [place(d, s * 0.4 * TRAIN, false)];
   // The wagon needs rail behind the engine: on the home mark the engine stands alone.
@@ -1393,6 +1434,10 @@ export function drawOnMat(g: G, L: LookLayout, t: LookTable, only?: 'rails' | 'r
   paintPegs(g, turning, s);
   // Row by row from the back, so a roof in the row in front covers the train behind it.
   const train = vehicles(L, t);
+  const vehicle = (v: Vehicle) => {
+    if (v.wagon) drawWagon(g, v.x, v.y, v.a, s * v.k, t.train?.friends, v.lift / v.k, t.train?.wave);
+    else drawEngine(g, v.x, v.y, v.a, s, v.lift);
+  };
   for (let row = 0; row < t.rows; row++) {
     for (let col = 0; col < t.cols; col++) {
       const at = row * t.cols + col, p = t.pieces[at];
@@ -1400,10 +1445,9 @@ export function drawOnMat(g: G, L: LookLayout, t: LookTable, only?: 'rails' | 'r
     }
     for (const v of [...train].sort((a, b) => a.y - b.y)) {
       const r = Math.min(t.rows - 1, Math.max(0, Math.floor((v.y - L.grid.y) / s)));
-      if (r !== row) continue;
-      if (v.wagon) drawWagon(g, v.x, v.y, v.a, s, t.train?.friends);
-      else {
-        drawEngine(g, v.x, v.y, v.a, s);
+      if (r !== row || v.lift) continue;
+      vehicle(v);
+      if (!v.wagon) {
         // No wagon to sit in (the home mark, a stop): the friends stand in a row in front of the engine.
         const friends = train.length === 1 ? (t.train?.friends ?? []) : [];
         const r = s * 0.1;
@@ -1423,6 +1467,8 @@ export function drawOnMat(g: G, L: LookLayout, t: LookTable, only?: 'rails' | 'r
       paintFront(g, cellOf(L, t, at), p, p ? under(at) : t.ground[at] === 'hill', mouths);
     }
   }
+  // What a hand holds is over everything that stands on the table.
+  for (const v of [...train].sort((a, b) => a.y - b.y)) if (v.lift) vehicle(v);
   g.lineCap = 'round';
   t.pieces.forEach((p, at) => {
     if (!p?.spin) return;
@@ -1449,9 +1495,14 @@ export function drawOnMat(g: G, L: LookLayout, t: LookTable, only?: 'rails' | 'r
       line(g, x + Math.cos(a) * s * 0.28, y + Math.sin(a) * s * 0.28, x + Math.cos(a) * s * 0.37, y + Math.sin(a) * s * 0.37);
     }
   }
+  const endGlow = (at: number, d: Dir) => {
+    const c = cellOf(L, t, at);
+    glow(g, c.x + s / 2 + V[d][0] * s * 0.44, c.y + s / 2 + V[d][1] * s * 0.44, s * 0.21);
+  };
+  for (const e of t.ends ?? []) endGlow(e.at, e.side);
   if (t.glow) {
     const c = cellOf(L, t, t.glow.at), d = t.glow.side;
-    if (d) glow(g, c.x + s / 2 + V[d][0] * s * 0.44, c.y + s / 2 + V[d][1] * s * 0.44, s * 0.21);
+    if (d) endGlow(t.glow.at, d);
     else ring(g, () => rr(g, c.x + 5, c.y + 5, s - 10, s - 10, 14), 5);
   }
   const ringed = new Map<number, number>();

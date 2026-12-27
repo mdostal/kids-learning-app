@@ -5,7 +5,8 @@
  * - look.ts      draws everything, by code. No pictures are downloaded.
  * - table.ts     the canvas and the squares' buttons: fingers, keys, the short answers to a press.
  * - rack.ts      the rack on her hand side.
- * - train.ts     the engine: where it stands, and today's ride as a plain slide (story tt-06 redoes it).
+ * - train.ts     the train: where it stands, the lift to her track, and the ride by the ride's rules (story tt-06).
+ * - rails.ts     the sums that set the engine and its wagon on the rail.
  * - lessons.ts   the two lessons by today's rules (story tt-07 adds to it).
  * - cards.ts     the card tray.
  * - captions.ts  the words being said, inside the dialog.
@@ -19,20 +20,19 @@
  * What is said (design discussion 3.6). The free-play line is said when the table opens on her
  * railway and when Say again is pressed there; a lesson's cue when the lesson opens, after each
  * step, after a wrong piece, and when Say again is pressed. Laying, lifting, turning, flipping and
- * sweeping are sounds, never sentences. Until stories tt-06 and tt-07, three of today's small lines
- * are still said once in a visit: "Toot toot!" on the first GO, "All aboard!" for the first friend,
- * and the line for a ride that ends at a loose end.
+ * sweeping are sounds, never sentences, and so is all of the ride. One small line is said once in a
+ * visit: "All aboard!" for the first friend.
  */
 import { lineGroup } from '../../content';
-import { edges, journey, type Board, type Piece, type Tile } from '../../core/lantern/train';
+import { edges, joined, type Board, type Dir, type Piece, type Tile } from '../../core/lantern/train';
 import {
   clickTogether, endPath, endRub, layPath, openTable, press, rubPath, sweep, tablePieces, undo, walkable,
   type Change, type Hand, type Pressed, type UndoStep,
 } from '../../core/lantern/trainPress';
-import { homeMark } from '../../core/lantern/trainRide';
+import { homeMark, standsAt, tracks, type RideEvent, type Standing } from '../../core/lantern/trainRide';
 import { reducedMotion } from '../../core/motion';
 import type { Services } from '../../services';
-import { studioBar } from '../studioBar';
+import { endFlashes, studioBar } from '../studioBar';
 import { add, markStudio } from '../studioRack';
 import { showCaptions, tableCaptions } from './captions';
 import { cardTray, type CardId } from './cards';
@@ -42,14 +42,19 @@ import { BAR_NAMES, squareName } from './names';
 import { trainRack } from './rack';
 import { tableSounds } from './sounds';
 import { tableView } from './table';
-import { trainPart } from './train';
+import { trainPart, type RideEnd } from './train';
 
 /** The finished track is shown at least this long, whatever the ride and the celebration line take. */
 const QUIET_CHEER_MS = 3000;
 /** A celebration line whose end is never reported (some device voices) still lets the game go on. The longest line is 7.9 s. */
 const CHEER_MAX_MS = 10000;
-/** The "train stopped" line waits for the line being spoken, but not for ever. */
-const STUCK_WAIT_MS = 4000;
+/** GO shows its ring when a train could run and has stood still this long. */
+const GO_RING_MS = 5000;
+/** The end of the line glows this long after the train has knocked at it. */
+const END_GLOWS_MS = 2000;
+/** GO with loose pieces: they turn one after another, this far apart, and all of it takes no longer than the second number. */
+const CLICK_MS = 170;
+const CLICKS_MS = 1700;
 /** The dialog's margin, which the layout's numbers include. */
 const MARGIN = 12;
 /** The gap under the bar. */
@@ -80,7 +85,19 @@ interface Line {
   step?: UndoStep;
   /** What a slide of this finger does: lays track, lifts, or nothing. */
   draws?: 'track' | 'rubber';
+  /** It landed on the standing engine: its lift is GO, unless it has slid on to another square by then. */
+  onEngine?: boolean;
 }
+
+/** Where the engine stands when a lesson opens: on the loop's first straight with its wagon behind; at the Bakery, facing the way out. */
+const LESSON_STANDS: readonly Standing[] = [{ at: 1, heading: 'e', wagon: 0 }, { at: 6, heading: 'e', wagon: undefined }];
+/** What the spoken region tells a screen reader. Nobody sees it and the narrator does not say it. */
+const TOLD = {
+  starts: 'The train is going.',
+  end: 'The train is at the end of the track. It turns back.',
+  stops: 'The train has stopped.',
+  stopsAtEnd: 'The train is at the end of the track. It has stopped.',
+} as const;
 
 export function openTrainScreen({ progress, lines, sound }: Services, resume: () => void): () => void {
   const child = progress.child;
@@ -107,7 +124,14 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
   let trayOpened = false;
   let demo: Animation | undefined;
   const play = tableSounds(sound);
-  const train = trainPart({ calm, home });
+  /** The ends of the line that glow now, by square and side. */
+  const ends = new Map<string, { at: number; side: Dir; timer: number }>();
+  /** The train has stood still for five seconds. */
+  let stood = false;
+  let standTimer = 0;
+  /** What follows a lesson's own ride. */
+  let afterRide: (() => void) | undefined;
+  const train = trainPart({ calm, onEvent: rideEvent, onOver: rideOver, onFade: () => table.fade(), onMoved: () => { tellWhere(); table.redraw(); } });
 
   // Speech -------------------------------------------------------------------
   const cues = lineGroup('train.');
@@ -171,16 +195,20 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
   const bar = studioBar(room, barButtons.map((id) => ({ id, name: BAR_NAMES[id] })), {
     words,
     calm,
-    paint: (id, g, w, h) => drawBarButton(g, id as BarButton, { x: 0, y: 0, w, h }, words, id === 'go' && train.moving, false),
+    paint: (id, g, w, h) => drawBarButton(g, id as BarButton, { x: 0, y: 0, w, h }, words, id === 'go' && train.going, false),
     onTap,
   });
   bar.el.classList.add('train-bar');
   /** The Cards button's dot: there is something behind it she has not seen. */
   const dot = add('span', bar.button('cards'), 'dot');
   dot.ariaHidden = 'true';
+  /** For a screen reader only: when the train starts, comes to the end of the track, and stops. */
+  const told = add('p', room, 'train-told');
+  told.setAttribute('role', 'status');
+  told.ariaLive = 'polite';
   /** Everything under the bar. The table is one element of its own inside it (table.el). */
   const floor = add('div', room, 'train-floor');
-  const table = tableView(floor, { calm, onLand: land, onEnter: entered, onLift: lifted, train: () => train.look(), moving: () => train.moving });
+  const table = tableView(floor, { calm, onLand: land, onEnter: entered, onLift: lifted, train: () => train.look(), moving: () => train.sliding });
   const rack = trainRack(floor, { calm, squares: table.cells, onPick: pick, onDrop: dropped });
   const strip = add('div', floor, 'train-caption');
   const tray = cardTray(floor, { calm, words, onPick: chose });
@@ -222,6 +250,7 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
       pieces: board.tiles.map(lookPiece),
       home: board === free.board ? home : undefined,
       glow: goal ? { at: goal.at } : undefined,
+      ends: at === 'here' ? [...ends.values()] : undefined,
       hand: side,
       words,
     };
@@ -237,17 +266,40 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
       if (!cell) return;
       cell.ariaLabel = squareName(board, at, { engine: at === standsOn, gap: !!goal && goal.at === at && goal.kind !== 'flip' });
       cell.classList.toggle('asked', goal?.at === at);
-      markStudio(cell, { kind: tile?.kind ?? '', ground: board.ground[at], rot: tile ? tile.rot : '', to: tile?.kind === 'switch' ? (tile.to ?? 0) : undefined });
+      markStudio(cell, { kind: tile?.kind ?? '', ground: board.ground[at], rot: tile ? tile.rot : '', to: tile?.kind === 'switch' ? (tile.to ?? 0) : undefined, mark: [...ends.values()].some((e) => e.at === at) ? 'end' : undefined });
     });
     rack.mark(inHand(), goal && goal.kind !== 'flip' ? goal.kind : undefined);
     dot.hidden = trayOpened || done >= 2;
+    bar.button('go').classList.toggle('ready', stood && couldRun());
     table.show(lookOf(board, 'here'));
     tell();
   }
 
+  /** A train could run on her railway if GO were pressed now. In a lesson the glow is on what the lesson asks for, and GO has none. */
+  function couldRun(): boolean {
+    if (lesson || tray.open || train.moving) return false;
+    if (tracks(free.board).some((t) => t.length >= 2)) return true;
+    // Loose pieces: would they click together? Asked of a copy, turned by her own hand as the table is.
+    const tiles = free.board.tiles.map((tile) => tile && { ...tile });
+    const byHand = new Set(free.byHand);
+    return clickTogether({ board: { ...free.board, tiles, byHand }, byHand, steps: [] }).why === 'clicked';
+  }
+  /** The train has just moved, or has just been set down: the five seconds begin again. */
+  function standsStill() {
+    window.clearTimeout(standTimer);
+    stood = false;
+    standTimer = window.setTimeout(() => {
+      stood = true;
+      render();
+    }, GO_RING_MS);
+  }
+
+  /** For the tools only: the square under the moving engine. */
+  const tellWhere = () => markStudio(dialog, { trainOn: train.moving ? train.at : undefined });
   /** For the tools only: the table's state on the dialog (docs/dev.md "The table check"). */
   function tell() {
     if (!navigator.webdriver) return;
+    tellWhere();
     const rode = train.rode;
     markStudio(dialog, {
       mode: lesson ? 'lesson' : 'free',
@@ -257,8 +309,10 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
       busy: cheering ? 'cheer' : '',
       undo: free.steps.length,
       riders: train.friends,
+      ready: bar.button('go').classList.contains('ready') ? 1 : undefined,
       train: train.moving ? 'running' : 'standing',
       trainAt: train.moving ? undefined : train.at,
+      go: train.going ? 'stop' : 'start',
       ride: train.moving ? 'running' : rode ? 'stopped' : 'idle',
       ridePath: rode?.path.join(' '),
       rideLoop: rode ? Number(rode.loop) : undefined,
@@ -316,15 +370,24 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
       default:
         return;
     }
-    changed(r.changes, [at]);
+    changed(r.changes, [at], r.answer === 'flip' ? undefined : at);
   }
 
-  /** The table changed (or a press was answered): pieces the game turned or bent show it, the table is saved and drawn. */
-  function changed(changes: readonly Change[], own: readonly number[] = []) {
+  /**
+   * The table changed (or a press was answered): pieces the game turned or bent show it, the train
+   * comes to her track, the table is saved and drawn. `last`: the square she changed; left out for a
+   * flipped switch and for Undo, which never call the train to another track.
+   */
+  function changed(changes: readonly Change[], own: readonly number[] = [], last?: number) {
     for (const c of changes) if (!own.includes(c.at) && (c.how === 'turned' || c.how === 'bent')) table.fx(c.at, 'spin');
-    // The engine does not stand on a square that has lost its track.
-    train.settle(free.board, home);
-    if (changes.length) save();
+    if (changes.length) {
+      const was = train.at;
+      train.settle(free.board, last);
+      if (train.at !== was) standsStill();
+      // An end that has been carried on is no end.
+      for (const [key, e] of ends) if (!isLoose(free.board, e.at, e.side)) dropEnd(key);
+      save();
+    }
     render();
   }
 
@@ -333,16 +396,27 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
     demo?.cancel();
     // The lock after a finished lesson: no press acts, as today (story tt-07 shows the wait).
     if (cheering) return;
+    const engine = train.engine(boardNow());
+    // A finger with Track may go on to draw a line, one with the Rubber to rub one.
+    const draws = lesson ? undefined : held === 'track' ? 'track' : held === 'rubber' ? 'rubber' : undefined;
+    if (engine && !engine.moving && engine.at === at && lesson?.goal?.at !== at) {
+      // The engine is a button, and like GO it acts on the lift: a finger that slides on from it is
+      // carrying her line on from there, and must not send the train. The ring says the press was felt.
+      fingers.set(finger, { path: [at], draws, onEngine: true });
+      table.fx(at, 'ring');
+      return;
+    }
     if (lesson) return lessonAnswer(lesson.press(at));
-    const r = press(free, held, at, train.engine(free.board));
-    // A finger that pressed the engine draws nothing; with Track it may go on to draw a line, with the Rubber to rub one.
-    const draws = r.did === 'go' || r.did === 'off' ? undefined : held === 'track' ? 'track' : held === 'rubber' ? 'rubber' : undefined;
-    fingers.set(finger, { path: [at], step: r.step, draws });
+    const r = press(free, held, at, engine);
+    fingers.set(finger, { path: [at], step: r.step, draws: r.did === 'off' ? undefined : draws });
     answer(r);
   }
 
   function entered(finger: number, at: number) {
     const f = fingers.get(finger);
+    // It slid on from the engine: no GO, and the square under the engine is the first of her line.
+    const from = f?.onEngine ? f.path : [];
+    if (f) f.onEngine = false;
     if (!f?.draws || lesson || tray.open) return;
     const engine = train.engine(free.board);
     if (f.draws === 'track') {
@@ -352,12 +426,12 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
       f.step = d.step ?? f.step;
       if (d.laid.length) play('lay');
       for (const sq of d.laid) table.fx(sq, 'laid');
-      if (d.changes.length) changed(d.changes, d.laid);
+      if (d.changes.length) changed(d.changes, d.laid, at);
       return;
     }
-    // The Rubber lifts only the square her finger came into, never one it cut past or passed while off the mat.
+    // The Rubber lifts only the squares her finger was on, never one it cut past or passed while off the mat.
     f.path.push(at);
-    const d = rubPath(free, [at], f.step, engine);
+    const d = rubPath(free, [...from, at], f.step, engine);
     f.step = d.step ?? f.step;
     if (d.lifted.length) play('lift');
     for (const sq of d.lifted) table.fx(sq, 'pop');
@@ -365,15 +439,20 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
     if (d.changes.length) changed(d.changes, d.lifted);
   }
 
-  function lifted(finger: number) {
+  function lifted(finger: number, taken: boolean) {
     const f = fingers.get(finger);
     fingers.delete(finger);
+    if (f?.onEngine) {
+      const engine = train.engine(boardNow());
+      if (!taken && !tray.open && engine && !engine.moving && engine.at === f.path[0]) go();
+      return;
+    }
     if (!f?.draws || lesson) return;
     // A press that changed nothing and went nowhere has no line to close.
     if (f.path.length < 2 && !f.step) return;
     const engine = train.engine(free.board);
     const d = f.draws === 'track' ? endPath(free, f.path, f.step, engine) : endRub(free, [], f.step, engine);
-    if (d.changes.length) changed(d.changes);
+    if (d.changes.length) changed(d.changes, [], f.draws === 'track' ? f.path.at(-1) : undefined);
   }
 
   /** After Undo or New table: a finger that is still down starts afresh on the square it is on. */
@@ -427,12 +506,13 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
 
   function newTable() {
     const was = free.board.tiles.map(lookPiece);
-    stopRide();
     const swept = sweep(free);
     play('broom');
     table.sweepOff(was);
-    // New table ends the ride, and the engine goes back to its home mark.
-    train.stand([home]);
+    // New table ends the ride, and the engine is carried back to its home mark.
+    const away = train.moving || train.at !== home;
+    dropRide(() => train.stand(free.board, standsAt(free.board), away));
+    standsStill();
     restartFingers();
     if (swept.changes.length) save();
     render();
@@ -477,7 +557,7 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
     if (!lesson?.finished) return false;
     const level = lesson.level;
     say(level === 0 ? 'loop' : 'route');
-    let ridden = false, told = false;
+    let ridden = false, shown = false, spoken = false;
     const wrap = () => {
       if (cheering !== wrap) return;
       cheering = undefined;
@@ -492,20 +572,28 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
     // The table stays locked until the ride is over and the celebration line has ended, and for
     // three seconds at least: a voice that ends at once must not skip the celebration.
     const settle = () => {
-      if (ridden && told) wrap();
+      if (ridden && shown && spoken) wrap();
     };
-    const ms = startRide(false);
+    // The finished track is ridden once: round the loop, or from the first stop to the last.
+    dropRide();
+    train.stand(lesson.board, LESSON_STANDS[level]);
+    afterRide = () => {
+      ridden = true;
+      settle();
+    };
+    if (train.ride(lesson.board, true)) started();
+    else ridden = true;
     cheering = wrap;
     tell();
     whenQuiet(() => {
-      told = true;
+      spoken = true;
       settle();
     }, CHEER_MAX_MS);
     cheerTimers.push(
       window.setTimeout(() => {
-        ridden = true;
+        shown = true;
         settle();
-      }, Math.max(ms, QUIET_CHEER_MS)),
+      }, QUIET_CHEER_MS),
     );
     cheerTimers.push(window.setTimeout(wrap, CHEER_MAX_MS));
     return true;
@@ -513,17 +601,17 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
 
   /** Go to a lesson (0 or 1) or to her railway, and say its instruction. */
   function enter(to: 0 | 1 | 'free') {
-    stopRide();
+    dropRide();
     demo?.cancel();
     for (const id of [...fingers.keys()]) fingers.delete(id);
     if (to === 'free') {
       lesson = undefined;
-      train.stand([home]);
+      train.stand(free.board, standsAt(free.board));
     } else {
       lesson = kept[to] ??= new Lesson(to);
-      // The engine stands at the lesson's first stop from the start: on the loop's first straight, at the Bakery.
-      train.stand(to === 0 ? [0, 1] : [6]);
+      train.stand(lesson.board, LESSON_STANDS[to]);
     }
+    standsStill();
     layout();
     bar.repaint();
     render();
@@ -532,75 +620,128 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
 
   // The train ----------------------------------------------------------------
 
-  function stopRide() {
-    const was = train.moving;
-    train.stop();
-    hush();
-    if (was) bar.repaint('go');
+  const isLoose = (board: Board, at: number, side: Dir): boolean => {
+    const tile = board.tiles[at];
+    return !!tile && edges(tile).includes(side) && !joined(board, at, side);
+  };
+  function dropEnd(key: string) {
+    window.clearTimeout(ends.get(key)?.timer);
+    ends.delete(key);
   }
 
-  /**
-   * Run the train along the track: today's ride. Returns how long it lasts. With `announce` (GO)
-   * the first ride of a visit is the spoken "Toot toot!"; every other has the toot alone.
-   */
-  function startRide(announce: boolean): number {
-    stopRide();
-    const board = boardNow();
-    // GO always finds a train to run: when no track is two squares long, the loose pieces click together first.
-    if (!lesson && (journey(board)?.path.length ?? 0) < 2) {
-      const clicked = clickTogether(free);
-      if (clicked.why === 'clicked') {
-        play('turn');
-        for (const at of clicked.turned) table.fx(at, 'spin');
-        save();
-      }
+  /** The ride ends here and now, with nothing more told: the table under it is going. `stand`: where the train goes then. */
+  function dropRide(stand = () => train.drop()) {
+    const was = train.moving;
+    afterRide = undefined;
+    stand();
+    for (const key of [...ends.keys()]) dropEnd(key);
+    hush();
+    if (was) {
+      told.textContent = TOLD.stops;
+      bar.repaint('go');
     }
-    const route = journey(board);
-    if (!route || (!lesson && route.path.length < 2)) {
-      // No train can run: GO shakes its head, the Track item hops and the home mark shows a ring.
-      bar.shake('go');
-      play('oops');
-      rack.hop('track');
-      table.fx(home, 'ring');
-      render();
-      return 0;
-    }
-    if (!announce || !once('whistle')) play('toot');
-    const { path, loop } = route;
-    const last = board.tiles[path[path.length - 1]]?.kind;
-    const loose = !loop && last !== 'shore' && last !== 'buffer' && last !== 'bakery';
-    const ms = train.run(
-      path,
-      { path, loop, loose },
-      (at) => {
-        if (board.tiles[at]?.kind === 'chime') play('chime');
-      },
-      () => {
-        bar.repaint('go');
-        // A piece lifted from under the end of the ride while the train was on its way: it does not stand on bare grass.
-        if (!lesson) train.settle(free.board, home);
-        render();
-        // Never over the line being spoken (the first "Toot toot!" of a short ride).
-        if (loose && !heard.has('stuck')) whenQuiet(() => once('stuck'), STUCK_WAIT_MS);
-      },
-    );
-    // In Calm Mode the train does not slide, it is there: a ring shows where (on a ring of track, where it stood).
-    if (calm) table.fx(path[path.length - 1], 'ring');
+  }
+
+  /** A ride has begun. */
+  function started() {
+    play('chuff');
+    told.textContent = TOLD.starts;
+    window.clearTimeout(standTimer);
+    stood = false;
     bar.repaint('go');
     render();
-    return ms;
   }
 
-  /** GO starts the train, and stops it while it runs. */
+  /** What the ride meets on its way: a sound for each, and what the table shows. No sentence for any of it. */
+  function rideEvent(e: RideEvent) {
+    tellWhere();
+    const board = boardNow();
+    switch (e.kind) {
+      case 'entered': {
+        const [kind, ground] = [board.tiles[e.at]?.kind, board.ground[e.at]];
+        if (ground === 'hill' || kind === 'tunnel') play('whoosh');
+        else if (ground === 'river' || kind === 'bridge') play('rumble');
+        // Calm Mode: no sound for each square.
+        else if (!calm) play('click');
+        break;
+      }
+      case 'chime':
+        play('chime');
+        break;
+      case 'atStop':
+        play('bell');
+        break;
+      case 'cottage':
+        play('bell');
+        for (const at of e.cottages ?? []) table.fx(at, 'visit');
+        break;
+      case 'knock': {
+        play('knock');
+        const key = e.at + e.heading;
+        dropEnd(key);
+        const timer = window.setTimeout(() => {
+          ends.delete(key);
+          render();
+        }, END_GLOWS_MS);
+        ends.set(key, { at: e.at, side: e.heading, timer });
+        told.textContent = TOLD.end;
+        render();
+        break;
+      }
+    }
+  }
+
+  /** The ride is over: the engine stands where the rules set it down. */
+  function rideOver(how: RideEnd, again: boolean) {
+    // GO's own stop has had its two tones with the press.
+    if (how !== 'stopped') play('stop');
+    told.textContent = how === 'parked' && train.rode?.loose ? TOLD.stopsAtEnd : TOLD.stops;
+    // Pieces may have gone from under the wagon while it was on its way: the engine never stands on bare grass.
+    if (!lesson) train.settle(free.board);
+    standsStill();
+    bar.repaint('go');
+    render();
+    const next = afterRide;
+    afterRide = undefined;
+    next?.();
+    if (again) startRide();
+  }
+
+  /** GO, and a press on the standing engine: a train sets off, or GO says why not. */
+  function startRide() {
+    let turned: readonly number[] = [];
+    const gap = (n: number) => Math.min(CLICK_MS, CLICKS_MS / Math.max(1, n));
+    const runs = lesson
+      ? train.ride(lesson.board, false)
+      : train.go(free.board, () => (turned = clickTogether(free).turned) as number[], (sqs) => (sqs.length ? sqs.length * gap(sqs.length) + 120 : 0));
+    // Loose pieces click together one after another, where she can see it, before the train sets off.
+    turned.forEach((at, n) => table.fx(at, calm ? 'ring' : 'spin', n * gap(turned.length)));
+    if (turned.length) {
+      play('turn');
+      save();
+    }
+    if (runs) return started();
+    // No train can run: GO shakes its head, the Track item hops and the home mark shows a ring. In a
+    // lesson it is the piece the lesson asks for that hops, and its gap that shows the ring.
+    bar.shake('go');
+    play('oops');
+    const goal = lesson?.goal;
+    if (!lesson) rack.hop('track');
+    else if (goal && goal.kind !== 'flip') rack.hop(goal.kind);
+    if (!lesson || goal) table.fx(goal?.at ?? home, 'ring');
+    render();
+  }
+
+  /** GO starts the train, and stops it while it runs: it slows down and stands on the next square. */
   function go() {
     if (cheering) return;
-    if (train.moving) {
-      stopRide();
-      play('tick');
-      if (!lesson) train.settle(free.board, home);
-      return render();
-    }
-    startRide(true);
+    if (!train.moving) return startRide();
+    const was = train.going;
+    train.halt();
+    // Pressed again before it stands: it will set off once more.
+    play(was ? 'stop' : 'chuff');
+    bar.repaint('go');
+    render();
   }
 
   // The bar ------------------------------------------------------------------
@@ -704,6 +845,9 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
     // Leaving mid-celebration still counts the finished lesson.
     cheering?.();
     for (const t of cheerTimers) window.clearTimeout(t);
+    window.clearTimeout(standTimer);
+    for (const key of [...ends.keys()]) dropEnd(key);
+    endFlashes(dialog);
     hush();
     offSpeak();
     stopCaptions();
@@ -721,6 +865,9 @@ export function openTrainScreen({ progress, lines, sound }: Services, resume: ()
   dialog.tabIndex = -1;
   dialog.showModal();
   dialog.focus();
+  // On a saved railway the train stands on the longest track; on an empty table, on its home mark.
+  train.stand(free.board, standsAt(free.board));
+  standsStill();
   layout();
   render();
   watcher?.observe(room);

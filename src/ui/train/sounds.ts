@@ -1,6 +1,6 @@
 /**
- * The train table's small sounds (train table redo, story tt-05; design discussion 3.6): laying,
- * lifting, turning, flipping, the nothing-here tick, the broom and Undo are made here by code, as
+ * The train table's small sounds (train table redo, stories tt-05 and tt-06; design discussion 3.6): laying,
+ * lifting, turning, flipping, the nothing-here tick, the broom, Undo and all of the ride are made here by code, as
  * short lists of notes. No file is downloaded for them. The same thing always makes the same sound.
  *
  * Every sound of the table goes through the game's guard against stacked notes (`VoiceBudget`): a
@@ -31,6 +31,29 @@ export const TABLE_TONES = {
   ],
   /** Undo: the last thing comes back, two notes going down. */
   undo: [{ freq: 660, ms: 60, vol: 0.7 }, { freq: 440, ms: 90, vol: 0.7 }],
+  /** GO: two chuffs, the second longer, as an engine takes up the weight. */
+  chuff: [
+    { freq: 190, ms: 70, wave: 'sawtooth', to: 90, vol: 0.3 },
+    { freq: 0, ms: 70 },
+    { freq: 210, ms: 110, wave: 'sawtooth', to: 95, vol: 0.3 },
+  ],
+  /** The wheels over the join between two pieces: one soft click for each square. */
+  click: [{ freq: 620, ms: 18, wave: 'triangle', to: 480, vol: 0.28 }],
+  /** The train comes to a stop: two falling tones. */
+  stop: [{ freq: 523, ms: 110, wave: 'triangle', vol: 0.55 }, { freq: 392, ms: 180, wave: 'triangle', vol: 0.5 }],
+  /** The end of the track: one soft knock on wood. */
+  knock: [{ freq: 175, ms: 80, wave: 'triangle', to: 120, vol: 0.9 }],
+  /** Over the plank deck or a bridge: a low rumble. */
+  rumble: [
+    { freq: 98, ms: 60, wave: 'triangle', to: 82, vol: 0.7 },
+    { freq: 110, ms: 60, wave: 'triangle', to: 88, vol: 0.6 },
+    { freq: 98, ms: 60, wave: 'triangle', to: 82, vol: 0.6 },
+    { freq: 110, ms: 80, wave: 'triangle', to: 80, vol: 0.5 },
+  ],
+  /** Under the arch or through the tunnel: a soft whoosh. */
+  whoosh: [{ freq: 260, ms: 150, wave: 'triangle', to: 520, vol: 0.35 }, { freq: 520, ms: 170, wave: 'triangle', to: 230, vol: 0.3 }],
+  /** At a cottage or a stop: the station bell, twice. */
+  bell: [{ freq: 1175, ms: 130, vol: 0.45 }, { freq: 0, ms: 50 }, { freq: 1175, ms: 240, vol: 0.4 }],
   // The game's own sounds the table already used.
   toot: Tones.toot,
   chime: Tones.chime,
