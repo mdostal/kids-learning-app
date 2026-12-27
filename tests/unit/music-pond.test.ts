@@ -67,15 +67,21 @@ describe('CA-06 sound match', () => {
     expect(m.points).toBe(0);
   });
 
-  it('L3 pairs cards that sound the same, and every sound is on exactly two cards', () => {
+  it('L3 pairs cards that sound the same, and every sound is on exactly two cards; a miss is not judged', () => {
     const m = new SoundMatch('hard', seededRng(5), 3);
     expect(m.pairs).toBe(true);
     expect(m.cards).toHaveLength(6);
     for (const c of m.cards) expect(m.cards.filter((d) => d === c)).toHaveLength(2);
     const miss = m.cards.findIndex((c) => c !== m.cards[0]);
     m.turn(0);
-    expect(m.turn(miss).verdict).toBe('wrong');
-    expect(m.turn(m.partner(0)).verdict).toBe('ignored');
+    // Two that sound different are a miss, not a wrong answer (t-118): nothing is judged.
+    expect(m.press(miss)).toMatchObject({ kind: 'miss', help: null, out: { verdict: 'ignored' } });
+    expect(m.hints.tries).toBe(0);
+    // One of the two that are open does nothing; a third card closes them and opens.
+    expect(m.press(0).kind).toBe('none');
+    const third = m.cards.findIndex((_, i) => i !== 0 && i !== miss);
+    expect(m.press(third)).toMatchObject({ kind: 'first', closed: [0, miss] });
+    expect(m.turn(m.partner(third)).verdict).toBe('right');
     m.hideMiss();
     while (!m.done) {
       const [a, b] = m.hint;

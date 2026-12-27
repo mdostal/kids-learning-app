@@ -14,12 +14,12 @@ import { Xylophone } from '../../../src/core/activities/calm/xylophone';
 import type { Cell, MazeGrid } from '../../../src/core/activities/maze';
 import type { Outcome } from '../../../src/core/activities/rules';
 import { BARS, beatTimes, type Beat } from '../../../src/core/tune';
-import { answer, noted, pairPicks, row, seat, type Driver, type Mark, type NotPlayed } from '../types';
+import { answer, noted, pairPicks, pairPress, row, seat, type Driver, type Mark, type NotPlayed } from '../types';
 
 /** The level tables of content/calm/levels.json count from 1. */
 const lv = (level: number) => level + 1;
 
-/** The cards of a pairs game that are still face down. Two that did not match turn back by themselves first. */
+/** The cards of a pairs game that are still face down. Two that did not match turn back by themselves first (so does the look-help). */
 function faceDown(g: { cards: readonly unknown[]; open: number[]; matched: Set<number>; hideMiss(): void }): number[] {
   g.hideMiss();
   return g.cards.map((_, i) => i).filter((i) => !g.matched.has(i));
@@ -28,7 +28,7 @@ function faceDown(g: { cards: readonly unknown[]; open: number[]; matched: Set<n
 export const memory: Driver = {
   open(level, mode, rng) {
     const g = new MemoryMatch(mode, rng, lv(level));
-    return seat(() => g.done, () => pairPicks(faceDown(g), (i) => g.partner(i), (i) => answer(g.turn(i))));
+    return seat(() => g.done, () => pairPicks(faceDown(g), (i) => g.partner(i), (i) => pairPress(g.press(i))));
   },
 };
 
@@ -37,13 +37,8 @@ export const soundMatch: Driver = {
   open(level, mode, rng) {
     const g = new SoundMatch(mode, rng, lv(level));
     if (!g.pairs) return seat(() => g.done, () => row(g.choices, g.answer, (id) => g.pick(id)));
-    // A pair that does not match is noted by the view itself (SoundMatchView); a match goes the shared way.
-    return seat(() => g.done, () =>
-      pairPicks(faceDown(g), (i) => g.partner(i), (i) => {
-        const out = g.turn(i);
-        return out.verdict === 'right' ? answer(out) : noted(out, true);
-      }),
-    );
+    // Two cards that sound different are not judged (backlog t-118); a pair goes the shared way.
+    return seat(() => g.done, () => pairPicks(faceDown(g), (i) => g.partner(i), (i) => pairPress(g.press(i))));
   },
 };
 

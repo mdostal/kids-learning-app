@@ -10,6 +10,7 @@
  */
 
 import type { Feedback } from '../../src/core/activity';
+import { helpNote, type PairHelp } from '../../src/core/activities/pairs';
 import type { Outcome, Rng } from '../../src/core/activities/rules';
 import type { Mode } from '../../src/core/progress';
 import type { RoundResult } from '../../src/core/skills';
@@ -141,11 +142,25 @@ export function pairPicks(down: readonly number[], partner: (i: number) => numbe
       picks.push({
         right: partner(down[a]) === down[b],
         tap() {
-          turn(down[a]);
-          return turn(down[b]);
+          // Both cards' marks: a first card can bring one of its own (its partner glows).
+          return [...turn(down[a]), ...turn(down[b])];
         },
       });
   return picks;
+}
+
+/**
+ * A press in a game of finding pairs (src/core/activities/pairs.ts), as its view hands it to the panel
+ * (PairLooks): a help is noted (the look-help a hint, the glow the answer shown, and the glow is lit),
+ * a pair found goes the shared way, and a first card or a miss is not judged at all.
+ */
+export function pairPress(press: { out: Outcome; help: PairHelp }): Mark[] {
+  const marks: Mark[] = [];
+  const note = helpNote(press.help);
+  if (note) marks.push({ via: 'note', result: note });
+  if (press.help === 'glow') marks.push({ via: 'shown' });
+  if (press.out.verdict !== 'ignored') marks.push(...answer(press.out));
+  return marks;
 }
 
 /** A seat from a function that lists the picks; no picks once `over()` says so. */

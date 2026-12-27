@@ -338,27 +338,36 @@ describe('CA-09 memory match', () => {
     expect(new Set(CARD_FACES).size).toBe(CARD_FACES.length);
   });
 
-  it('a pair is a point; a miss is a hint twice, then the partner glows on the third; the last pair earns the star', () => {
+  it('a pair is a point; a miss is not judged and never a hint, however many; the last pair earns the star', () => {
     const g = new MemoryMatch('easy', seededRng(4));
     const a = 0;
     const miss = g.cards.findIndex((f) => f !== g.cards[a]);
     expect(g.turn(a).verdict).toBe('ignored');
     expect(g.faceUp(a)).toBe(true);
     expect(g.turn(a).verdict).toBe('ignored');
-    expect(g.turn(miss)).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    expect(g.turn(g.partner(a)).verdict).toBe('ignored'); // two showing: wait for them to flip back
-    g.hideMiss();
-    expect(g.faceUp(a)).toBe(false);
-    g.turn(a);
-    expect(g.turn(miss)).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    g.hideMiss();
-    g.turn(a);
-    expect(g.turn(miss)).toMatchObject({ verdict: 'wrong', hint: 'show' });
-    g.hideMiss();
+    // Before t-118 a miss was a wrong try: a hint line twice, and from the third the partner glowed.
+    for (let m = 1; m <= 5; m++) {
+      if (m > 1) expect(g.press(a)).toMatchObject({ kind: 'first', help: null });
+      expect(g.press(miss)).toMatchObject({ kind: 'miss', help: null, out: { verdict: 'ignored', hint: 'none' } });
+      expect(g.missShowing).toBe(true);
+      // One of the two showing does nothing.
+      expect(g.turn(a).verdict).toBe('ignored');
+      expect(g.open).toEqual([a, miss]);
+      g.hideMiss();
+      expect(g.faceUp(a)).toBe(false);
+      expect(g.board.misses).toBe(m);
+    }
+    expect(g.hints.tries).toBe(0);
     expect(g.points).toBe(0);
+    // A third card while two show: they flip back at once and it is the first card of a new turn.
     g.turn(a);
-    expect(g.hint).toEqual([g.partner(a)]);
-    expect(g.turn(g.partner(a))).toMatchObject({ verdict: 'right', done: false });
+    g.turn(miss);
+    const third = g.cards.findIndex((_, i) => i !== a && i !== miss);
+    expect(g.press(third)).toMatchObject({ kind: 'first', closed: [a, miss] });
+    expect(g.open).toEqual([third]);
+    expect(g.hint).toEqual([g.partner(third)]);
+    expect(g.turn(g.partner(third))).toMatchObject({ verdict: 'right', done: false });
+    expect(g.board.misses).toBe(0);
     let out: Outcome | undefined;
     while (!g.done) {
       const [i, j] = g.hint;
@@ -367,6 +376,8 @@ describe('CA-09 memory match', () => {
     }
     expect(out!.done).toBe(true);
     expect(g.points).toBe(3);
+    // Over: a press does nothing.
+    expect(g.press(0).kind).toBe('none');
   });
 });
 

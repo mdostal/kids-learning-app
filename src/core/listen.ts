@@ -31,6 +31,10 @@
  * - with the sound off nothing is said: the question's picture carries it, and taps wait one second
  *   after each round is drawn.
  *
+ * A game of finding pairs (memory match, word memory, sound memory; activities/pairs.ts, backlog t-118)
+ * is the exception: a press there is looking, not answering, and none may be lost. It holds a tap
+ * only for the first hearing of its opening and for its own look-help (`ActivityScene.findsPairs`).
+ *
  * A tap that has to wait still answers (a soft sound, the guide bobs): a child never taps and gets
  * nothing back. A finger that rests on the game through a wait is not judged when it lifts.
  *

@@ -20,6 +20,11 @@
  *   sound off, story 05) writes no round to her record, and says so to whoever hears it closed, so
  *   that nothing learns from answers she could only guess.
  *
+ * - In a game of finding pairs (src/core/activities/pairs.ts, backlog t-118) two cards that do not
+ *   match are not an answer and write nothing. Each pair found is a round: "first", or "hint" when
+ *   the look-help came before it, or "glow" when her card's partner was lit (the view notes the help
+ *   with `note`, the pair goes through `answer`).
+ *
  * Games answer through one of three doors, and each keeps its own count of wrong tries:
  *
  * - `answer`: the shared path for rules that return an Outcome (ActivityScene.feedback);
