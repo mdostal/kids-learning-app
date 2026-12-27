@@ -62,7 +62,8 @@ function goes(s: Sitting<Seat>, ride: number): Finding[] {
     return ride < cols ? [{ rule: 17, found: `the ride passes ${ride} squares of a row of ${cols}` }] : [];
   }
   if (s.kind !== 'coverer' || !s.chose) return [];
-  const what = `covered in ${s.chose}`;
+  // One line for each piece and each way of covering: a second way falling short must not hide behind the first.
+  const what = `covered in ${s.chose}${s.how ? ', ' + s.how : ''}`;
   // A coverer who could not take her piece covered the table in something else: the question was not asked.
   if (s.played[0]?.after.tool !== s.chose) return [{ rule: 17, what, unasked: true, found: `not asked: she pressed ${s.chose} and it was not in her hand` }];
   return ride < RIDE.afterCover ? [{ rule: 17, what, found: `the ride passes ${ride} squares on a covered table`, worst: { 'squares short': RIDE.afterCover - ride }, slack: 0 }] : [];

@@ -220,6 +220,17 @@ describe('the table check on the train table: the same list whichever children a
     expect(rules!.notes.filter((n) => n.rule === 21).map((n) => n.where)).toEqual(['lesson-1', 'lesson-2']);
   }, SLOW);
 
+  it('a line about a covered table names the piece and the way she covered it, so another way falling short is a new line', () => {
+    const lines = KNOWN.filter((f) => f.rule === 17 && f.who === 'coverer');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const f of lines) expect(f.what).toMatch(/^covered in rack \w+, (by rows|by columns|back and forth)$/);
+    // One line for each coverer who falls short, in each part: no line stands for two of them.
+    for (const part of ['rules', 'dialog'] as const) {
+      const found = trainRun(1)[part]!.failures.filter((f) => f.rule === 17 && f.who === 'coverer');
+      expect(found.every((f) => f.found.startsWith('1 of 18 ')), part).toBe(true);
+    }
+  }, SLOW);
+
   it('rule 17 asks a whole line of eight after a covered table, and one verdict of the blind children', () => {
     expect(RIDE.afterCover).toBe(8);
     for (const seed of SEEDS) {

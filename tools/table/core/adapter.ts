@@ -57,6 +57,8 @@ export interface Sitting<T extends Seat> {
   played: readonly Press[];
   /** What this child chose (the coverer's piece: the id of the tool she took). */
   chose?: string;
+  /** The way she went over the squares (the coverer's order), in words. */
+  how?: string;
 }
 
 /** A finding about all the children of one kind; `child` is one who shows it. */

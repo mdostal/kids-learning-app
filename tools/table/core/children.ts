@@ -25,10 +25,13 @@ export interface Child {
   next(things: readonly Thing[], state: TableState): string | null;
   /** A few words on what this child chose (the coverer's piece), for the failure line. */
   readonly chose?: string;
+  /** The way she went over the squares (the coverer's order), in words, for the failure line. */
+  readonly how?: string;
 }
 
 const squaresOf = (things: readonly Thing[]) => things.filter((t) => t.role === 'square');
 const ORDERS = ['rows', 'columns', 'snake'] as const;
+const ORDER_WORDS = { rows: 'by rows', columns: 'by columns', snake: 'back and forth' } as const;
 const pathTools = (things: readonly Thing[]) => things.filter((t) => t.role === 'tool' && t.tags.includes('path'));
 
 /** How many coverers it takes to cover the table in every piece that makes a path, in every order. */
@@ -104,6 +107,7 @@ export function makeChild(kind: ChildKind, rng: Rng, presses: number, nth = 1): 
     get chose() {
       return chose;
     },
+    how: ORDER_WORDS[ORDERS[(nth - 1) % ORDERS.length]],
     next(things, state) {
       if (!plan) {
         const squares = squaresOf(things);

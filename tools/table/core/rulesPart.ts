@@ -148,7 +148,7 @@ export function runRulesPart(adapter: TableAdapter, opts: PartOpts = {}): PartRe
         }
         const kept = table.kept();
         if (kept && !sameSquares(kept, table.read().squares)) add({ rule: 27, found: 'the table opened again does not hold the same pieces' }, child);
-        const asked = own?.onRules?.({ kind, start, table, played, chose: she.chose });
+        const asked = own?.onRules?.({ kind, start, table, played, chose: she.chose, how: she.how });
         for (const f of asked?.findings ?? []) {
           add(f, child);
           opts.trace?.(`  ${f.unasked ? 'not asked' : 'FAILS'} rule ${f.rule}${f.what ? ', ' + f.what : ''}: ${f.found}`);

@@ -254,7 +254,7 @@ export function runDialogPart(adapter: TableAdapter, opts: PartOpts = {}): PartR
           // The same seed as on the rules alone: the same child.
           const she = makeChild(kind, seeded(mixSeed(run, adapter.name, where, kind, child)), count, child);
           const presses = sit(t, (things, state) => she.next(things, state), { everyMs: N.everyMs });
-          const extra = own?.onDialog?.({ kind, start, table: t, played: presses, chose: she.chose }) ?? [];
+          const extra = own?.onDialog?.({ kind, start, table: t, played: presses, chose: she.chose, how: she.how }) ?? [];
           const state = t.read();
           const kept = state.open ? t.kept() : null;
           if (kept && !sameSquares(kept, state.squares)) extra.push({ rule: 27, found: 'the table opened again does not hold the same pieces' });
