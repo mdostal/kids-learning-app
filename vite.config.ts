@@ -3,7 +3,6 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { cpus, loadavg } from 'node:os';
 import { inBlock, LAUNCH_BLOCK } from './src/core/lantern/tileBlocks';
 import { installs, LATER_SUFFIX, readVoiceSets } from './scripts/voice-sets.mjs';
 
@@ -136,7 +135,7 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'jsdom',
-    // Dragon is shared and often runs at several times its cores, so the 5 s default stretches with the load (as in playwright.config.ts).
-    testTimeout: 5_000 * (loadavg()[0] / cpus().length > 1.5 ? 3 : 1),
+    // Dragon is shared and its load can rise in the middle of a run, so the 5 s default is a constant 20 s here (t-121).
+    testTimeout: 20_000,
   },
 });
