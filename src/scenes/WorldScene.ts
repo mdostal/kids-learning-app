@@ -220,7 +220,18 @@ export class WorldScene extends WalkScene {
     const open = this.openOnArrive && this.zone.activities.find((a) => a.id === this.openOnArrive && a.kind);
     if (open) {
       markState('welcome', 'none');
-      this.time.delayedCall(400, () => this.launch(open));
+      // Taps wait until it is open: a second tap on the map's tile would land on the room behind it
+      // (a way out, a sign) and be acted on when the game closed (t-110 review).
+      this.input.enabled = false;
+      this.time.delayedCall(400, () => {
+        this.input.enabled = true;
+        this.launch(open);
+      });
+      return;
+    }
+    // Sent here to something else that opens at once (a studio, in the painted look): it speaks first, so no welcome.
+    if (this.opensOnArrival()) {
+      markState('welcome', 'none');
       return;
     }
 
@@ -233,6 +244,11 @@ export class WorldScene extends WalkScene {
       if (!naming) this.say(this.zone.arriveLine);
       markState('welcome', naming ? 'skipped' : 'said');
     });
+  }
+
+  /** True when this arrival opens something over the room at once, other than a game (the painted look's studios). */
+  protected opensOnArrival(): boolean {
+    return false;
   }
 
   /** The door home, in a world's first zone, and where the guide stands to use it. */

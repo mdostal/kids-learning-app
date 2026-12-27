@@ -1,10 +1,13 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
-import { holdInput } from './core/inputHold';
+import { countedHold, holdInput } from './core/inputHold';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore, type KeyValueStore } from './core/sound';
+import { StayLock, type PinState, type ScreenPinner } from './core/stayLock';
+import { StayCover } from './ui/stayCover';
+import { HUD_ART, HUD_ART_ROOT, HudTex } from './scenes/hudArt';
 import { Progress, PROGRESS_KEY, readProgress } from './core/progress';
 import { PinStore } from './core/pin';
 import { AreaLockStore, type AreaLock } from './core/areaLock';
@@ -16,7 +19,7 @@ import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
 import { allActivities, findWorld, SceneKey, WORLDS, zonesOf } from './core/worlds';
 import { installSource, keepInstallOffer, registerServiceWorker } from './pwa';
-import { isNativeApp, nativeBackupStore, nativePlatform, nativeSpeaker } from './native';
+import { isNativeApp, nativeBackupStore, nativePinner, nativePlatform, nativeSpeaker } from './native';
 import { BackupMirror, launchAfterRestore, watched } from './core/backupMirror';
 import { copyAccept, copySaver } from './parent/copyFile';
 import { BootScene } from './scenes/BootScene';
@@ -24,6 +27,7 @@ import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
+import { findStudio, studioRoom, studioStands } from './core/lantern/studioList';
 import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
 import { FinlandScene } from './scenes/FinlandScene';
@@ -200,7 +204,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
-  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
+  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open, studio: place.studio });
   else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
@@ -306,6 +310,12 @@ game.events.on(ACTIVITY_CLOSED, (payload: ActivityClosed) => {
   });
 });
 
+/**
+ * True from the moment the grown-ups' area closes with a change (another child, a setting, a reset)
+ * until the place it asked to be redrawn has been: the redraw is queued for the next step.
+ */
+let redrawQueued = false;
+
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
   trail.forceClose();
@@ -314,7 +324,10 @@ function parentJump(go: () => void): void {
     game.scene.stop(SceneKey.Activity);
     if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
   }
-  go();
+  // A jump made after a change: the queued redraw would start the place again without what the jump
+  // asked it to open (a game, a studio), so the jump goes once the redraw has happened (t-110 review).
+  if (redrawQueued) game.events.once(Phaser.Core.Events.POST_STEP, go);
+  else go();
 }
 
 /** From home the map walks to the door; jumpTo only works once a world is already open. */
@@ -359,8 +372,14 @@ const feedbackDeps = (() => {
   };
 })();
 
-/** Gives the game its presses back when the grown-ups' sheet closes (src/core/inputHold.ts). */
-let releaseGameInput: (() => void) | null = null;
+/**
+ * The sheets that lie over the whole game (the grown-ups' area, the wait until the tablet is pinned)
+ * each hold the game's presses (src/core/inputHold.ts); it takes them again when the last one goes.
+ */
+const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP));
+
+// Keep the tablet on the game (t-107): the Android app can ask the tablet to pin it to the screen.
+const stay = new StayLock(deviceStore(), nativePinner() ?? testPinner());
 const parent = new ParentArea(gameHost, {
   progress,
   appPlatform: appPlatform(nativePlatform()),
@@ -368,6 +387,7 @@ const parent = new ParentArea(gameHost, {
   season,
   sound,
   areaLock,
+  stay,
   currentLocation: (): AreaLock | null => {
     const act = game.scene.getScene(SceneKey.Activity) as { launch?: { worldId: string; activityId: string } } | null;
     if (act && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity)) && act.launch) {
@@ -409,8 +429,7 @@ const parent = new ParentArea(gameHost, {
     trail.pauseTimer();
     cover('parent', true);
     // The sheet lies over the whole game: presses on it must not reach the map or the place under it.
-    releaseGameInput?.();
-    releaseGameInput = holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP);
+    holdGameInput('parent', true);
   },
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
   bigKidUrl: () => artUrl(Tex.BigKid),
@@ -454,10 +473,19 @@ const parent = new ParentArea(gameHost, {
       if (nav.openActivity(worldId, activityId)) return;
       if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
     }),
+    // Studios stand only in the painted look's places (src/core/lantern/studioList.ts).
+    ...(look === 'lantern'
+      ? {
+          studio: (studioId: string) => parentJump(() => {
+            const studio = findStudio(studioId);
+            const room = studio && studioStands(studio.id) ? studioRoom(studio) : undefined;
+            if (room) nav.openStudio(room.worldId, room.zoneId, studioId);
+          }),
+        }
+      : {}),
   },
   onClose: ({ reset, changed }) => {
-    releaseGameInput?.();
-    releaseGameInput = null;
+    holdGameInput('parent', false);
     cover('parent', false);
     if (trail.isOpen && !reset && !changed) {
       trail.resumeTimer();
@@ -483,8 +511,12 @@ const parent = new ParentArea(gameHost, {
     trail.forceClose();
     for (const key of [SceneKey.Hub, SceneKey.World]) {
       const scene = game.scene.getScene(key);
-      if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
+      if (scene && (scene.scene.isActive() || scene.scene.isPaused())) {
+        scene.scene.restart();
+        redrawQueued = true;
+      }
     }
+    if (redrawQueued) game.events.once(Phaser.Core.Events.POST_STEP, () => (redrawQueued = false));
   },
 });
 setServices(game, {
@@ -499,6 +531,21 @@ setServices(game, {
   learning,
   openTrail: (opts) => trail.open(opts),
 });
+
+// The wait in front of the game while the switch is on and the tablet is not pinned. It lies under the
+// grown-ups' sheet, which its small padlock opens, and the Lock tab follows what the tablet says.
+new StayCover(gameHost, {
+  stay,
+  padlockUrl: HUD_ART_ROOT + HUD_ART[HudTex.GrownUp]!.file,
+  openGrownUps: () => parent.open(),
+  ready: () => (gameHost.dataset.scene ?? 'loading') !== 'loading',
+  onShowing: (showing) => {
+    holdGameInput('stay', showing);
+    cover('stay', showing);
+    if (showing) lines.stop();
+  },
+});
+stay.onChange(() => parent.refreshLock());
 
 // If the device was locked to the Learning Trail before reload, open it as soon as boot finishes.
 watchState((key, value) => {
@@ -599,4 +646,23 @@ if (import.meta.env.PROD && !isNativeApp()) {
   // background, from this same site (src/core/voiceDownload.ts). Not on a device that uses its own speech.
   if (useClips && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('refresh')) void fetchLaterClips(navigator.serviceWorker);
 }
+}
+
+/**
+ * Browser tests stand in for a tablet that can pin (tests/e2e/stay-lock.spec.ts): a page global only
+ * the specs set, gone with the page. `answer` is what is tapped on the tablet's own question.
+ */
+function testPinner(): ScreenPinner | null {
+  const t = navigator.webdriver ? (window as { __klaTestPinner?: { mode: PinState; answer: 'yes' | 'no' } }).__klaTestPinner : undefined;
+  if (!t) return null;
+  return {
+    state: async () => t.mode,
+    // As on a tablet: the question is on screen when this returns, and the answer comes a moment later.
+    start: async () => {
+      if (t.answer === 'yes') window.setTimeout(() => (t.mode = 'pinned'), 300);
+    },
+    stop: async () => {
+      t.mode = 'none';
+    },
+  };
 }

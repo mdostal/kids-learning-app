@@ -8,7 +8,7 @@ An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. 
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
 - `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
-- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.3 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
+- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.4 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
 - `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen made from the brand art (`docs/brand/icon-4.jpg`) by `python3 scripts/build_brand_icons.py`. The icon has been the brand guide since 1.0; the launch screen still showed the first guide (the green leaf) until 1.1.2.
 - Speech uses iOS's own voices through `@capacitor-community/text-to-speech`, with the `ambient` audio category, so the silent switch mutes it and other audio is not stopped.
@@ -118,6 +118,10 @@ Things that went wrong on the way, so they do not have to be found twice:
 - Signing settings passed on the `xcodebuild` command line also apply to the Swift packages, which fail with a provisioning profile. `scripts/ios-release.sh` switches only the app target to manual signing in the project file, builds, and puts the file back.
 - Apple's API cannot create the app record. It is made once in the App Store Connect website (New App). The upload fails until it exists.
 - Apple refuses "New App" while an updated Apple Developer Program License Agreement is waiting. Only the account holder can accept it, at developer.apple.com/account.
+
+## Keeping the iPad on Ramble Hollow
+
+The Android app has a switch that pins the game to the screen (docs/android.md). An iPad has no such thing an app may ask for: Guided Access is started by the person holding it (three presses of the top or Home button), and an app can start it only on an iPad managed by an organisation. So on iPad the grown-ups' Lock tab shows the three steps for Guided Access, with its passcode, and no switch (`staySection` in `src/parent/parentArea.ts`). Nothing native was added to the iPad app for this.
 
 ## What is and is not verified
 

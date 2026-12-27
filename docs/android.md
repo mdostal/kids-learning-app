@@ -18,7 +18,7 @@ The script:
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.3 / 7. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24, 1.1.2 / 6 the build of 2026-12-25 (sent to Google for review as the production update on 2026-12-26), and 1.1.3 / 7 the build of 2026-12-26. The next upload after it needs 8). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.4 / 8. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24, 1.1.2 / 6 the build of 2026-12-25 (sent to Google for review as the production update on 2026-12-26), 1.1.3 / 7 the build of 2026-12-26 (on the internal testing track), and 1.1.4 / 8 the next build, not uploaded as this is written. The next upload after it needs 9). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
@@ -34,6 +34,37 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 - No service worker in the app. Capacitor serves the files from the APK, so it works offline from the first launch.
 - Permissions: only `INTERNET`, which the Capacitor template needs. The app loads nothing from the network (`tests/unit/privacy.test.ts` fails if `src/` ever adds a network call or an outside link). Removing the permission has not been tried on a device, so it stays for now (docs/decisions.md).
 - WebView debugging is on in debug builds and off in release builds (Capacitor's default).
+
+## Keep the tablet on Ramble Hollow (the kiosk lock)
+
+Founder, 2026-12-26: "lock the device to the screen ... so that the kid can more easily basically stay on the screen and you can hand it over without worrying that they're going to get into another app" (backlog t-107).
+
+A grown-up turns it on in the grown-ups' area, on the Lock tab ("Keep the tablet on Ramble Hollow", On and Off). What happens then:
+
+- The app asks the tablet to pin it (`Activity.startLockTask()`, through the app's own plugin `StayLockPlugin.java`, named in `MainActivity`). The tablet shows its own question, "App is pinned", with "No thanks" and "Got it". This needs no permission and no setup: it works with the tablet's "App pinning" setting off.
+- While pinned, Home and the list of open apps do nothing, another app cannot be started, and the notification shade stays closed.
+- The switch is kept on the tablet (`kla.stayLock`). While it is on and the screen is not pinned, the game waits behind a cover with one big padlock button ("Pin to play") that asks the tablet again, so a child never plays unpinned: after the app is opened again, after "No thanks", or after she unpins with the tablet's own buttons. The app asks the tablet whether it is still pinned (every two seconds while pinned, twice a second while the game waits, and when the app comes back to the front), because a tablet tells an app nothing when someone unpins it or answers its question. Presses do not reach the game under the cover, which lies over everything in the game and under the grown-ups' area.
+- The app never asks by itself: the tablet's question shows only after a tap on the switch or on the cover's padlock, so a "No thanks" cannot loop. Before handing the tablet over, tap the padlock and "Got it".
+- The switch only goes off by a grown-up's hand. If the tablet refuses when the switch is first turned on, it stays off and the Lock tab says so. If the tablet refuses later, at the cover, the game keeps waiting and the cover says to close anything else on the screen or tap Grown-ups.
+- Leaving: the switch (behind the grown-ups' gate; the cover has a small "Grown-ups" button for it), or the tablet's own unpin, which is hold Back and Overview together, or swipe up and hold on a tablet with no buttons.
+- A lock a child cannot undo needs one tablet setting: Settings, search "App pinning" (some tablets say "Pin app"), and turn on asking for the PIN before unpinning. With it on, both ways of leaving end at the tablet's lock screen.
+
+The logic is in `src/core/stayLock.ts` (the switch) and `src/ui/stayCover.ts` (the cover); the bridge is `nativePinner()` in `src/native.ts`. An iPad and a browser cannot be asked by an app, so the Lock tab there shows the steps for the tablet's own lock (Guided Access, or pinning by hand) and no switch.
+
+Checked in the emulator on 2026-12-26 (Android 16 tablet, debug build of this branch, "App pinning" off in Settings):
+
+| Step | Result |
+|---|---|
+| Switch on | the tablet's "App is pinned" question shows; "Got it" pins (`mLockTaskModeState=PINNED`) |
+| Home key, Recents key, starting Settings from outside, pulling the notification shade | the game stays in front; Settings fails to start (error 101) |
+| The tablet's own unpin | the cover is up within 5 s; a press where the sticker book button is does nothing |
+| "No thanks" on the question | the cover stays |
+| "Got it" from the cover | pinned again, cover gone |
+| App force-stopped and opened again | the cover is there when the map shows |
+| Tablet PIN set and "ask for PIN before unpinning" on, then the tablet's own unpin | the tablet's lock screen shows |
+| The same, then the switch turned off in the game | unpinned, and the tablet's lock screen shows |
+
+Not checked on a real tablet. Tablet makers change the wording of the pin question and where the setting lives (Samsung calls it "Pin app").
 
 ## The device's backup keeps the progress
 

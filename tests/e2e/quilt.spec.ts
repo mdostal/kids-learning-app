@@ -3,7 +3,7 @@ import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } fr
 import { answerCard } from './lantern-helpers';
 import { studioOpen } from '../../src/core/lantern/studios';
 
-/** The quilt on the Reading Cabin's wall (src/scenes/lantern/WorldScene.ts addQuiltSign). */
+/** The quilt on the Reading Cabin's wall (src/scenes/lantern/studioSigns.ts, `quilt`). */
 const SIGN = { x: 775, y: 190 };
 
 // Closed until its hands-on revamp (src/core/lantern/studios.ts): this spec runs again when the studio opens.

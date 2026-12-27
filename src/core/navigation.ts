@@ -5,11 +5,12 @@ import { findWorld, SceneKey, zonesOf } from './worlds';
 /**
  * In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch), and
  * `from` the zone of that world the child walked out of (its building exit moment, PANT-2666).
- * In a world, `open` is an activity the world opens as soon as it shows (the hub's cloud button).
+ * In a world, `open` is an activity the world opens as soon as it shows (the hub's cloud button), and
+ * `studio` a studio it opens the same way (src/core/lantern/studioList.ts: the map's card, the grown-ups' Jump list).
  */
 export type Place =
   | { scene: typeof SceneKey.Hub; at?: string; from?: string; openActivity?: { worldId: string; activityId: string } }
-  | { scene: typeof SceneKey.World; worldId: string; zone: number; open?: string };
+  | { scene: typeof SceneKey.World; worldId: string; zone: number; open?: string; studio?: string };
 
 export type SceneStarter = (place: Place) => void;
 
@@ -67,6 +68,18 @@ export class Navigator {
     const zone = zonesOf(world).findIndex((z) => z.activities.some((a) => a.id === activityId));
     if (zone < 0) return false;
     return this.go({ scene: SceneKey.World, worldId, zone, open: activityId });
+  }
+
+  /**
+   * Straight to one studio (the train table, the band jam...): into the room it is in, and the room
+   * opens it over itself as its sign would. Unknown worlds or rooms are ignored (returns false).
+   */
+  openStudio(worldId: string, zoneId: string, studio: string): boolean {
+    const world = findWorld(worldId);
+    if (this.busy || !world) return false;
+    const zone = zonesOf(world).findIndex((z) => z.id === zoneId);
+    if (zone < 0) return false;
+    return this.go({ scene: SceneKey.World, worldId, zone, studio });
   }
 
   /** Return to the painted home map at a home-played world (e.g. maker/shore) and open one of its games over HomeScene. */

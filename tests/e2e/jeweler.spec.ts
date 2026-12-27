@@ -3,7 +3,7 @@ import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } fr
 import { answerCard } from './lantern-helpers';
 import { studioOpen } from '../../src/core/lantern/studios';
 
-/** The bead sign in the Tide Pools hut window (src/scenes/lantern/jewelerSign.ts). */
+/** The bead sign in the Tide Pools hut window (src/scenes/lantern/studioSigns.ts, `jeweler`). */
 const SIGN = { x: 590, y: 230 };
 
 // Closed until its hands-on revamp (src/core/lantern/studios.ts): this spec runs again when the studio opens.
