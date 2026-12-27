@@ -12,7 +12,7 @@ import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { firstTimeTutorialsOn } from '../../core/tutorials';
-import { answerAt, FIRST_LINE_MS, Hold, HINT_LONGEST_MS, lineMs, listeningOn, opensQuestion, QUIET_MS, sayingMs, SOUND_OFF_MS, wrongHold, WrongPace, type HoldEnd, type HoldKind, type TapAt } from '../../core/listen';
+import { answerAt, FIRST_LINE_MS, hintDue, Hold, HINT_LONGEST_MS, lineMs, listeningOn, opensQuestion, QUIET_MS, sayingMs, SOUND_OFF_MS, wrongHold, WrongPace, type HoldEnd, type HoldKind, type TapAt } from '../../core/listen';
 import { bounce, hop, wiggle } from '../steady';
 import { reducedMotion } from '../../core/motion';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
@@ -994,7 +994,7 @@ export class ActivityScene extends Phaser.Scene {
   private tickHold(): void {
     const hold = this.hold;
     if (!hold) return;
-    if (hold.later && this.clockMs >= hold.later.at) {
+    if (hold.later && hintDue(this.clockMs, hold.later.at, this.svc.lines.speaking !== null)) {
       const run = hold.later.run;
       hold.later = undefined;
       run();

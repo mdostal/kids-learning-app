@@ -18,6 +18,8 @@ import {
   SOUND_OFF_MS,
   WRONG_LONGEST_MS,
   wrongHold,
+  hintDue,
+  SLOW_DOWN_OVERRUN_MS,
   WrongPace,
 } from '../../src/core/listen';
 import { HintLadder, WRONGS_BEFORE_SHOW } from '../../src/core/activities/rules';
@@ -252,5 +254,23 @@ describe('after a wrong try', () => {
     const pace = new WrongPace();
     expect(pace.wrong(null, null)).toBe(0);
     expect(pace.wrong(null, null)).toBe(0);
+  });
+});
+
+describe('the hint after "Slow down. Listen first."', () => {
+  it('is said at its time when nothing is being said', () => {
+    expect(hintDue(1999, 2000, false)).toBe(false);
+    expect(hintDue(2000, 2000, false)).toBe(true);
+  });
+
+  it('waits for the line to end, so a clip that started late is not cut', () => {
+    expect(hintDue(2000, 2000, true)).toBe(false);
+    expect(hintDue(2600, 2000, true)).toBe(false);
+    expect(hintDue(2600, 2000, false)).toBe(true);
+  });
+
+  it('does not wait for ever on a line whose end is never reported', () => {
+    expect(hintDue(2000 + SLOW_DOWN_OVERRUN_MS - 1, 2000, true)).toBe(false);
+    expect(hintDue(2000 + SLOW_DOWN_OVERRUN_MS, 2000, true)).toBe(true);
   });
 });

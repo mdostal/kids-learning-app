@@ -250,3 +250,16 @@ export class WrongPace {
 export function wrongHold(hintMs: number, extraMs: number): { capMs: number; floorMs: number } {
   return { capMs: extraMs + Math.min(HINT_LONGEST_MS, hintMs + CLIP_MARGIN_MS), floorMs: extraMs };
 }
+
+/** The longest the hint waits past its time for "Slow down. Listen first." to end. */
+export const SLOW_DOWN_OVERRUN_MS = 1500;
+
+/**
+ * Is it time for the hint that follows "Slow down. Listen first."? At its time (`at`, the growth
+ * over), but not while that line is still being said: on a slow tablet the clip started late and
+ * the hint cut its last word (the Android emulator, 2026-12-26: cut at 1.07 s of 1.61 s). A line
+ * whose end is never reported holds the hint SLOW_DOWN_OVERRUN_MS at most.
+ */
+export function hintDue(now: number, at: number, speaking: boolean): boolean {
+  return now >= at && (!speaking || now >= at + SLOW_DOWN_OVERRUN_MS);
+}
