@@ -1571,9 +1571,14 @@ export class ActivityScene extends Phaser.Scene {
     });
   }
 
-  /** Note an answer in the round being played; the worst one counts (first, then hint, then glow). */
-  noteRound(result: RoundResult): void {
+  /**
+   * Note an answer in the round being played; the worst one counts (first, then hint, then glow).
+   * `free`: this round could not be missed (a memory game's last pair), so it is saved but tells the
+   * learning engine nothing.
+   */
+  noteRound(result: RoundResult, free = false): void {
     this.book.note(result);
+    if (free) this.book.unmissable();
   }
 
   /**
@@ -1595,7 +1600,8 @@ export class ActivityScene extends Phaser.Scene {
     const { worldId, activityId, kind, fromTrail } = this.launch;
     this.chain++;
     const durationMs = Math.max(0, Date.now() - this.startedAtMs);
-    const rounds = this.book.rounds;
+    // The rounds that measure her: a round nobody could miss (a memory game's last pair) is not one.
+    const rounds = this.book.judged;
     let firstCount = 0;
     let hintCount = 0;
     let glowCount = 0;

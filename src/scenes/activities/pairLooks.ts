@@ -185,7 +185,7 @@ export class PairLooks {
    * sound has played out, so each pair's note stays with its own round.)
    */
   answer(turn: Press & { out: Outcome }): void {
-    if (turn.result) this.s.noteRound(turn.result);
+    if (turn.result) this.s.noteRound(turn.result, turn.free);
     this.s.feedback(turn.out, { say: '', show: () => undefined });
   }
 

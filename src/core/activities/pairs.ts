@@ -31,8 +31,15 @@
  *   card had already been turned before this turn. A miss where neither is true is a **clean miss**
  *   (she is still finding out what is there) and never counts against her. A pair is written
  *   "first" when the forgot-misses since the last pair are at most `forgotAllowed`, else "hint";
- *   "hint" after the look-help and "glow" after the glow. The last pair cannot be missed, so it
- *   takes the result of the pair found before it.
+ *   "hint" after the look-help and "glow" after the glow.
+ * - A guessed pair is not memory either (ruling M11). When her first card is one she had turned
+ *   before and her second is one she had never turned, she turned a card she knew and guessed where
+ *   its partner was: it is written "hint". A pair on two cards both new to her stays "first": that is
+ *   finding out what is there, and a child who remembers everything finds pairs that way too.
+ * - The last pair is neutral (ruling M11). With two cards left it cannot be missed, so it says
+ *   nothing about her memory: it is written "hint", which moves her neither up nor down, and it is
+ *   `free`, so that nothing reads it as help she needed (the learning engine counts only the pairs
+ *   that could have been missed). A board of two cards would be all last pair; no game has one.
  * - Taps wait for the opening the way every game holds it (src/core/listen.ts) and for the
  *   look-help, and for nothing else: not after a miss, not between pairs, not for a card's word.
  *
@@ -44,7 +51,7 @@ import type { RoundResult } from '../skills';
 /** How long two cards that do not match stay face up (a sound card at least as long as its sound). */
 export const LOOK_MS = 1200;
 
-/** How long the look-help shows every card she has turned. */
+/** How long the look-help shows every face-down card (longer when a line said with it is longer). */
 export const HELP_LOOK_MS = 2500;
 
 /** Misses since the last match, per card still face down, before help is due; and the fewest it ever is. */
@@ -80,6 +87,24 @@ export type ForgotAllowance = (cardsLeft: number) => number;
  */
 export const forgotAllowed: ForgotAllowance = () => 0;
 
+/**
+ * How a pair is written, where the rules had a choice: what the measuring tool tries.
+ * `allowed`: the forgot-misses that still leave a pair "first".
+ * `guessed`: how a guessed pair is written (her first card one she had turned before, her second one
+ * she had never turned).
+ * `luck`: how a pair is written that she found on two cards neither of which she had turned before.
+ * A child who remembers finds pairs that way too while she is still finding out what is there (one
+ * pair in five on six cards), so the games write it "first".
+ */
+export interface PairScoring {
+  readonly allowed: ForgotAllowance;
+  readonly guessed: 'first' | 'hint';
+  readonly luck: 'first' | 'hint';
+}
+
+/** The scoring the games use. */
+export const SCORING: PairScoring = { allowed: forgotAllowed, guessed: 'hint', luck: 'first' };
+
 /** The help a press brings: with a miss the look-help, with a first card its partner's glow. */
 export type PairHelp = 'look' | 'glow' | null;
 
@@ -94,9 +119,11 @@ export interface Press {
   readonly forgot: boolean;
   /** A match: how this pair is written in the child's record (src/core/sitting.ts). Null for every other press. */
   readonly result: RoundResult | null;
+  /** A match that could not be missed (the last pair): its result is no measure of her. */
+  readonly free: boolean;
 }
 
-const NONE: Press = { kind: 'none', closed: [], help: null, forgot: false, result: null };
+const NONE: Press = { kind: 'none', closed: [], help: null, forgot: false, result: null, free: false };
 
 export class PairBoard {
   readonly matched = new Set<number>();
@@ -112,19 +139,19 @@ export class PairBoard {
   looking: number[] = [];
   /** Forgot-misses since the last match. */
   forgot = 0;
-  /** How the pair found last was written; null before the first. */
-  last: RoundResult | null = null;
   /** The first card's partner had already been turned before this turn began. */
   private partnerSeen = false;
+  /** The first card of this turn had already been turned before this turn began. */
+  private firstSeen = false;
 
   /**
    * `size`: how many cards. `partner`: the other card of card i's pair (every card has exactly one).
-   * `allowed`: the forgot-misses that still leave a pair "first" (the measuring tool tries others).
+   * `scoring`: how a pair is written (the measuring tool tries others).
    */
   constructor(
     readonly size: number,
     readonly partner: (i: number) => number,
-    private readonly allowed: ForgotAllowance = forgotAllowed,
+    private readonly scoring: PairScoring = SCORING,
   ) {}
 
   get done(): boolean {
@@ -168,6 +195,8 @@ export class PairBoard {
 
   /** A finger went down on card i. */
   press(i: number): Press {
+    // (While the look-help shows, every card is face up, so `faceUp` alone would refuse the press too;
+    // `helpShowing` says the rule in its own words: taps wait.)
     if (this.done || this.helpShowing || !Number.isInteger(i) || i < 0 || i >= this.size || this.faceUp(i)) return NONE;
     // A third card during the look: the two flip back at once, and this one starts a new turn.
     const closed = this.missShowing ? this.open : [];
@@ -176,19 +205,21 @@ export class PairBoard {
     this.seen.add(i);
     if (this.open.length === 0) {
       this.open = [i];
+      this.firstSeen = turnedBefore;
       this.partnerSeen = this.seen.has(this.partner(i));
       return { ...NONE, kind: 'first', closed, help: this.helps >= 2 ? 'glow' : null };
     }
     const first = this.open[0]!;
     if (this.partner(first) === i) {
-      const result = this.result();
+      // With two cards left the pair cannot be missed.
+      const free = this.left === 2;
+      const result = free ? 'hint' : this.result(this.firstSeen, turnedBefore);
       this.open = [];
       this.matched.add(first).add(i);
       this.misses = 0;
       this.helps = 0;
       this.forgot = 0;
-      this.last = result;
-      return { ...NONE, kind: 'match', closed, result };
+      return { ...NONE, kind: 'match', closed, result, free };
     }
     this.open = [first, i];
     this.misses++;
@@ -215,13 +246,16 @@ export class PairBoard {
     return this.looking.length ? { ...miss, help: 'look' } : miss;
   }
 
-  /** How the pair being found now is written (asked before the board takes it). */
-  private result(): RoundResult {
-    // The last pair cannot be missed: it is not a free "first", it goes as the pair before it went.
-    if (this.left === 2 && this.last) return this.last;
+  /**
+   * How the pair being found now is written (asked before the board takes it; not the last pair).
+   * `first`, `second`: she had turned that card before this turn.
+   */
+  private result(first: boolean, second: boolean): RoundResult {
     if (this.helps >= 2) return 'glow';
-    if (this.helps === 1) return 'hint';
-    return this.forgot <= this.allowed(this.left) ? 'first' : 'hint';
+    if (this.helps === 1 || this.forgot > this.scoring.allowed(this.left)) return 'hint';
+    // Her second card was new to her, so nothing she remembered found the pair.
+    if (!second) return first ? this.scoring.guessed : this.scoring.luck;
+    return 'first';
   }
 
   /** The look is over: the two cards that did not match flip back, and so does everything the look-help showed. */
