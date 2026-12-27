@@ -139,6 +139,18 @@ async function gameAnswers(page: Page, faults: string[]): Promise<void> {
   expect(await fingers(page)).toEqual({ down: [], lost: 0 });
 }
 
+/** Open a studio from the home map: by the hook the tools use, or, in a build without it, from the grown-ups' Jump list. */
+async function openStudio(page: Page, id: string): Promise<void> {
+  const opened = await page.evaluate((id) => (window as unknown as { __klaOpenStudio?(id: string): boolean }).__klaOpenStudio?.(id), id);
+  if (opened === undefined) {
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await page.locator('#parent [data-tab="jump"]').click();
+    await page.locator(`#parent .p-jump-studio[data-studio="${id}"]`).click();
+  } else expect(opened, 'the studio opens').toBe(true);
+  await expect(page.locator('dialog[open]')).toBeVisible({ timeout: waitFor(15_000) });
+}
+
 /** A studio's Back button, by its spoken name. */
 const BACK = /^Back( \||$)/;
 /** For a dialog whose every button is touched: no name is empty. */
@@ -151,7 +163,7 @@ test.describe('no dialog leaves a finger down in the game', () => {
       await page.goto('./?look=lantern');
       const game = page.locator('#game');
       await expectScene(page, 'home');
-      expect(await page.evaluate((id) => (window as unknown as { __klaOpenStudio(id: string): boolean }).__klaOpenStudio(id), studio.id), 'the studio opens').toBe(true);
+      await openStudio(page, studio.id);
       await expect(page.locator('dialog[open]')).toBeVisible();
       await expect(game).toHaveAttribute('data-studio', studio.id);
       const faults = await touchAll(page, 'dialog[open]', BACK);
@@ -301,7 +313,7 @@ test.describe('the greenhouse rack', () => {
     test.slow();
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    expect(await page.evaluate(() => (window as unknown as { __klaOpenStudio(id: string): boolean }).__klaOpenStudio('greenhouse'))).toBe(true);
+    await openStudio(page, 'greenhouse');
     const greenhouse = page.getByRole('dialog', { name: 'Garden Greenhouse' });
     await expect(greenhouse).toHaveAttribute('data-lesson', '0');
     const button = (name: string) => greenhouse.getByRole('button', { name, exact: true });
