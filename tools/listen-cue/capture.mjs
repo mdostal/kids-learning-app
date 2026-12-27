@@ -9,6 +9,9 @@
  *           game, a later sitting, and the first-time "how to play" card. Each is cut from the
  *           recording to the few seconds that matter (needs `ffmpeg` on the machine; without it the
  *           whole recording is kept).
+ *   posters the still each clip shows before it is played (from the clip, a third of the way in,
+ *           where the curtains hang), made with every clip; `--do posters` makes them again for
+ *           clips already in --out, without opening the game.
  *   stills  the sound off, as a still of the one-second wait, in three games (one of them a
  *           question that is only a sound, with the speaker picture at the guide's shoulder).
  *   fps     frames per second and the game's own work per frame (ms) while the guide speaks, with
@@ -19,7 +22,7 @@
  *
  * It needs `npm run build` first. No window opens. Nothing is written outside --out.
  *
- *   node tools/listen-cue/capture.mjs --out <dir> [--port 4409] [--dist dist] [--do clips,stills,fps]
+ *   node tools/listen-cue/capture.mjs --out <dir> [--port 4409] [--dist dist] [--do clips,stills,fps|posters]
  *        [--clips first-letters,wrong,...] [--fps-games find-letter,memory] [--webgl gpu|software|none]
  *
  * `--out` gets clips/ and capture.json (what was made and the frame rates); tools/listen-cue/page.mjs
@@ -44,7 +47,9 @@ const SOFTWARE_ARGS = ['--use-angle=swiftshader', '--ignore-gpu-blocklist'];
 if (!existsSync(join(dist, 'index.html'))) throw new Error(`No build at ${dist}: run \`npm run build\` first.`);
 mkdirSync(join(out, 'clips'), { recursive: true });
 const slow = await slowFactor(0);
-const server = await serveDist(dist, port);
+// `--do posters` only reads clips already made: no game, no port.
+const plays = ['clips', 'stills', 'fps'].some((k) => todo.has(k));
+const server = plays ? await serveDist(dist, port) : null;
 const baseUrl = `http://${KID_HOST}:${port}/`;
 const { chromium } = await import('@playwright/test');
 const report = existsSync(join(out, 'capture.json')) ? JSON.parse(readFileSync(join(out, 'capture.json'), 'utf8')) : {};
@@ -70,7 +75,7 @@ const CLIPS = [
     id: 'first-letters',
     game: 'find-letter',
     title: 'The first time: Find the letter',
-    look: 'A curtain comes down in front of each flower while the guide explains, and she steps forward. The sign with the letter is never covered. When she has finished the curtains go up one after another and each flower pops.',
+    look: 'A curtain comes down on each flower while the guide explains, the sign with the letter is never covered, and when she has finished the curtains go up and each flower pops.',
     run: async (v) => {
       await v.open('find-letter', { first: true, sound: true });
       await untilOpen(v, 1600);
@@ -80,7 +85,7 @@ const CLIPS = [
     id: 'tap-waits',
     game: 'hungry-fish',
     title: 'A finger that cannot wait: Bigger number',
-    look: 'A tap on a curtain: the curtain does not move. The guide answers with a ring of sound, so the eye goes to her.',
+    look: 'A tap on a curtain does not move it: the guide answers with a ring of sound, so the eye goes to her.',
     run: async (v) => {
       await v.open('hungry-fish', { first: true, sound: true });
       await v.when('listen', 'hold', 1500);
@@ -95,7 +100,7 @@ const CLIPS = [
     id: 'wrong',
     game: 'find-letter',
     title: 'After a wrong try: Find the letter',
-    look: 'The wrong flower shakes its head first. Then the cloth fades in where it hangs: nothing drops on the flower she just tapped, and nothing sounds. It fades away again when the hint has been said.',
+    look: 'After the wrong flower shakes its head the cloth fades in where it hangs and fades away after the hint: nothing drops on the flower she tapped, and nothing sounds.',
     before: async (v) => {
       await v.open('find-letter', { first: true, sound: true });
       await untilOpen(v, 900);
@@ -110,7 +115,7 @@ const CLIPS = [
     id: 'question',
     game: 'hungry-fish',
     title: 'A round\'s question: Bigger number',
-    look: 'Every round the question is said again. The same curtains, quicker and with a shorter sound, so it is not a show every time.',
+    look: 'Every round\'s question gets the same curtains, quicker and with a shorter sound, so it is not a show every time.',
     before: async (v) => {
       await v.open('hungry-fish', { first: true, sound: true });
       await untilOpen(v, 900);
@@ -135,7 +140,7 @@ const CLIPS = [
     id: 'memory',
     game: 'memory',
     title: 'Many answers: Memory match',
-    look: 'Six cards, six curtains. Later, when a card says its own word, only the guide shows she is speaking: curtains for half a second would be a flash.',
+    look: 'Six cards, six curtains; later, when a card says its own word, only the guide shows she is speaking.',
     run: async (v) => {
       await v.open('memory', { first: true, sound: true });
       await untilOpen(v, 1000);
@@ -147,7 +152,7 @@ const CLIPS = [
     id: 'sound-off',
     game: 'letter-sounds',
     title: 'The sound off: Letter sounds',
-    look: 'Nothing is said, so taps wait one second. The same curtains for that second. This question is only a sound, so the speaker picture is at the guide\'s shoulder, and it has no curtain: tapping it turns the sound on. The bee is the question (it says the sound again), so it has none either.',
+    look: 'With the sound off taps wait one second, shown by the same curtains; the speaker picture at the guide\'s shoulder and the bee (the question) have none.',
     run: async (v) => {
       await v.open('letter-sounds', { first: false, sound: false });
       await untilOpen(v, 1800);
@@ -157,7 +162,7 @@ const CLIPS = [
     id: 'calm',
     game: 'find-letter',
     title: 'Calm Mode: Find the letter',
-    look: 'Nothing moves. The curtains fade in and fade out, the rings round the guide stand still, and a soft glow on each flower says "your turn".',
+    look: 'Nothing moves: the curtains fade in and out, the rings round the guide stand still, and a soft glow on each flower says "your turn".',
     run: async (v) => {
       await v.open('find-letter', { first: true, sound: true, calm: true });
       await untilOpen(v, 1800);
@@ -173,7 +178,7 @@ const CLIPS = [
     id: 'draw',
     game: 'free-draw',
     title: 'A drawing game: Free draw',
-    look: 'The page to draw on is one thing, so it gets one curtain over the whole of it. The colours and brushes each get their own.',
+    look: 'The page to draw on gets one curtain over the whole of it; the colours and brushes each get their own.',
     run: async (v) => {
       await v.open('free-draw', { first: true, sound: true });
       await untilOpen(v, 1600);
@@ -183,7 +188,7 @@ const CLIPS = [
     id: 'trace',
     game: 'trace-shapes',
     title: 'A tracing game: Trace shapes',
-    look: 'A line can start anywhere, so the curtain is over the whole play area. The shape to trace reads through the thin cloth.',
+    look: 'A line can start anywhere, so one curtain hangs over the whole play area and the shape to trace reads through the thin cloth.',
     run: async (v) => {
       await v.open('trace-shapes', { first: true, sound: true });
       await untilOpen(v, 1600);
@@ -193,7 +198,7 @@ const CLIPS = [
     id: 'jigsaw',
     game: 'jigsaw',
     title: 'A puzzle: Jigsaw',
-    look: 'Pieces are dragged anywhere between the board and where they lie, so one curtain hangs over all of it and the pieces read through. The small finished picture in the bar is a help button: it stays free, with no cloth near it.',
+    look: 'One curtain hangs over the board and the loose pieces together, and the small finished picture in the bar stays free.',
     run: async (v) => {
       await v.open('jigsaw', { first: true, sound: true });
       await untilOpen(v, 1600);
@@ -213,7 +218,7 @@ const CLIPS = [
     id: 'later',
     game: 'find-letter',
     title: 'A later day: Find the letter',
-    look: 'She has heard this game before, so her first tap cuts the explanation short. The short question is still said (about a second), and the curtains stay down for it: they only go up when a tap will count.',
+    look: 'On a later day her first tap cuts the explanation short; the curtains stay down for the short question and go up when a tap will count.',
     run: async (v) => {
       await v.open('find-letter', { first: false, sound: true });
       await v.when('listen', 'hold', 1300);
@@ -226,7 +231,7 @@ const CLIPS = [
     game: 'find-letter',
     card: true,
     title: 'With the "how to play" card: Find the letter',
-    look: 'Nothing is drawn over the card. Its green "Let\'s play!" is pale while the guide speaks, and wakes with a ring of light and "your turn" when she has finished. Closing the card makes no second sound.',
+    look: 'Nothing is drawn over the "how to play" card: its green "Let\'s play!" is pale while the guide speaks and wakes with a ring of light and "your turn".',
     run: async (v) => {
       await v.open('find-letter', { first: true, sound: true });
       await untilOpen(v, 900);
@@ -235,6 +240,15 @@ const CLIPS = [
     },
   },
 ];
+
+/** The still a clip shows before it is played: a third of the way in (2.5 s at most), where the curtains hang. */
+function poster(clip) {
+  const to = join(out, clip.file.replace(/\.webm$/, '.jpg'));
+  const at = Math.min(2.5, clip.seconds * 0.35);
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', at.toFixed(2), '-i', join(out, clip.file), '-frames:v', '1', '-q:v', '5', to], { encoding: 'utf8' });
+  if (r.status === 0) clip.poster = clip.file.replace(/\.webm$/, '.jpg');
+  else log(`  no poster for ${clip.id} (${r.error?.message ?? r.stderr?.trim().split('\n').pop() ?? r.status})`);
+}
 
 /** Ruling L5: the sound off in three games. The last is a question that is only a sound. */
 const SOUND_OFF = [
@@ -274,7 +288,9 @@ try {
         const file = join(out, 'clips', `${clip.id}.webm`);
         if (!cut(whole, file, Math.max(0, from - 500), to - from + 700)) renameSync(whole, file);
         report.clips = report.clips.filter((c) => c.id !== clip.id);
-        report.clips.push({ id: clip.id, game: clip.game, title: clip.title, look: clip.look, file: `clips/${clip.id}.webm`, seconds: Math.round((to - from + 700) / 100) / 10, bytes: statSync(file).size, ...(errors.length ? { errors } : {}) });
+        const made = { id: clip.id, game: clip.game, title: clip.title, look: clip.look, file: `clips/${clip.id}.webm`, seconds: Math.round((to - from + 700) / 100) / 10, bytes: statSync(file).size, ...(errors.length ? { errors } : {}) };
+        poster(made);
+        report.clips.push(made);
         save();
       } catch (e) {
         log(`  failed: ${String(e?.message ?? e).split('\n')[0]}`);
@@ -283,6 +299,11 @@ try {
       rmSync(tmp, { recursive: true, force: true });
     }
     await browser.close();
+  }
+
+  if (todo.has('posters')) {
+    for (const clip of report.clips) if (existsSync(join(out, clip.file))) poster(clip);
+    save();
   }
 
   if (todo.has('stills')) {
@@ -345,6 +366,6 @@ try {
   }
 } finally {
   save();
-  server.close();
+  server?.close();
 }
 log(`done: ${out}/capture.json`);

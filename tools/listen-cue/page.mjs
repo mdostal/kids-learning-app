@@ -4,8 +4,8 @@
  *
  * Makes one short page a person can open to judge the built cue: what it is, playable clips of it
  * in the situations a child meets (each with one line on what to look for), "your turn" to hear,
- * the picture from before, every game's contact sheet from the sweep, what it costs, and at the
- * bottom the design round's scores. The page links to the files beside it and asks nothing of the
+ * the picture from before, then folded away every game's contact sheet from the sweep and what it
+ * costs, and at the bottom the design round's scores. The page links to the files beside it and asks nothing of the
  * network.
  *
  *   node tools/listen-cue/page.mjs [--review /pantheon/scratch/kids-learning-app/listen-cue/review]
@@ -34,7 +34,7 @@ const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length 
 // The clips -------------------------------------------------------------------------------------
 const clips = cap.clips.filter((c) => existsSync(join(review, 'capture', c.file)));
 const clipCards = clips
-  .map((c) => `<figure class="clip"><video controls muted playsinline preload="metadata" src="capture/${c.file}"></video><figcaption><b>${esc(c.title)}</b><br>${esc(c.look)}</figcaption></figure>`)
+  .map((c) => `<figure class="clip"><video controls muted playsinline preload="none"${c.poster && existsSync(join(review, 'capture', c.poster)) ? ` poster="capture/${c.poster}"` : ''} src="capture/${c.file}"></video><figcaption><b>${esc(c.title)}</b><br>${esc(c.look)}</figcaption></figure>`)
   .join('\n');
 const clipGames = new Set(clips.map((c) => c.game));
 const stills = (cap.stills ?? []).filter((s) => existsSync(join(review, 'capture', s.file)));
@@ -119,6 +119,7 @@ table{border-collapse:collapse;margin:10px 0;font-size:15px}th,td{border:1px sol
 .sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.sheets a{display:block;color:var(--ink);font-weight:700;text-decoration:none;border:2px solid var(--wood);border-radius:12px;overflow:hidden;background:#fff}
 .sheets img{width:100%;height:150px;object-fit:cover;object-position:top left;display:block}.sheets span{display:block;padding:6px 12px}
 .note{background:#fff;border:2px dashed var(--wood);border-radius:14px;padding:10px 18px;margin:14px 0;max-width:86ch}
+details{margin:10px 0;border:2px solid var(--wood);border-radius:14px;background:#fff;padding:4px 16px}summary{cursor:pointer;font-weight:700;padding:8px 0}details[open]{padding-bottom:14px}
 ul{max-width:82ch}li{margin:4px 0}code{background:#f3e9cf;padding:1px 5px;border-radius:5px;font-size:.92em}
 </style></head><body><main>
 <h1>The listening cue: curtains</h1>
@@ -133,12 +134,15 @@ ${soundOff}
 <h2>Before</h2>
 ${before}
 
-<h2>Every game</h2>
+<h2>Every game, and what it costs</h2>
+<p>${sweep ? `All ${sweep.games} games were opened and checked by a tool; ` : ''}the pictures and the numbers are folded away here so the page stays short.</p>
+<details><summary>Every game: the checks, and a sheet of pictures for each kind of game</summary>
 ${sweepBlock}
-
-<h2>What it costs</h2>
+</details>
+<details><summary>What the cue costs on a slow tablet</summary>
 ${round.text.cost ?? ''}
 ${fpsTable}
+</details>
 
 <h2>The scores from the design round</h2>
 <div class="note"><b>These are written judges, not real children.</b> ${round.text.judges}</div>
