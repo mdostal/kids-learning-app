@@ -1,7 +1,7 @@
 id: tt-06-the-train-on-the-table
 epic: train-table
 title: The train on the table
-status: pending
+status: complete
 complexity: high
 methodology: tdd
 depends_on:
