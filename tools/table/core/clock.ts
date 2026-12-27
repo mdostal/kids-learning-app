@@ -1,7 +1,8 @@
 /*
  * A clock that only moves when it is told to, for playing a dialog in a bare page: a made-up child's
  * five minutes pass in a moment, and every wait of the screen (something moving, a celebration, a
- * line being said) falls where it would. It stands in for the page's timers and Date.now while installed.
+ * line being said) falls where it would. It stands in for the page's timers and Date.now while installed,
+ * and for its animation frames: one every 16 ms, as a screen draws them.
  */
 
 interface Timer {
@@ -23,6 +24,9 @@ export interface FakeClock {
   uninstall(): void;
 }
 
+/** The time between two animation frames. */
+const FRAME_MS = 16;
+
 export function fakeClock(start = Date.UTC(2027, 0, 4, 9)): FakeClock {
   let now = start;
   let ids = 0;
@@ -43,11 +47,13 @@ export function fakeClock(start = Date.UTC(2027, 0, 4, 9)): FakeClock {
     setInterval: (fn: unknown, ms?: unknown) => set(fn, ms, true),
     clearTimeout: clear,
     clearInterval: clear,
+    requestAnimationFrame: (fn: unknown) => set(typeof fn === 'function' ? () => (fn as (t: number) => void)(now) : undefined, FRAME_MS, false),
+    cancelAnimationFrame: clear,
   };
   type Host = Record<keyof typeof fakes, unknown>;
   const g = globalThis as unknown as Host & { window?: Host };
   const hosts = [g as Host, ...(g.window && g.window !== (g as unknown) ? [g.window] : [])];
-  const kept = hosts.map((h) => ({ h, was: { setTimeout: h.setTimeout, setInterval: h.setInterval, clearTimeout: h.clearTimeout, clearInterval: h.clearInterval } }));
+  const kept = hosts.map((h) => ({ h, was: { setTimeout: h.setTimeout, setInterval: h.setInterval, clearTimeout: h.clearTimeout, clearInterval: h.clearInterval, requestAnimationFrame: h.requestAnimationFrame, cancelAnimationFrame: h.cancelAnimationFrame } }));
   for (const h of hosts) Object.assign(h, fakes);
   const realNow = Date.now;
   Date.now = () => now;
