@@ -1,10 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { creditsFor } from '../../src/parent/credits';
 
 // The overview site (website/, served at ramblehollow.com) is the page a parent finds in search
 // (founder, 2026-12-23: "we want it to be findable ... Same with RambleHollow.com").
 const SITE = 'https://ramblehollow.com/';
-const PAGES = ['index.html', 'stories.html', 'engineering.html', 'press.html', 'privacy.html'];
+const PAGES = [
+  'index.html',
+  'stories.html',
+  'engineering.html',
+  'press.html',
+  'privacy.html',
+  'terms.html',
+  'accessibility.html',
+  'licenses.html',
+  'contact.html',
+];
 const read = (path: string) => readFileSync(`website/${path}`, 'utf8');
 const attr = (html: string, pattern: RegExp) => pattern.exec(html)?.[1] ?? '';
 const unescape = (s: string) =>
@@ -103,5 +114,24 @@ describe('findable overview site', () => {
     expect(support).toContain('href="privacy.html"');
     const footer = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
     expect(footer).toContain('href="#support"');
+  });
+
+  // The prelaunch compliance check (PANT-3751) looks for these from the home page.
+  it('the footer links the terms, accessibility, licences and contact pages', () => {
+    for (const page of PAGES) {
+      const footer = /<footer[\s\S]*?<\/footer>/.exec(read(page))?.[0] ?? '';
+      for (const legal of ['terms.html', 'accessibility.html', 'licenses.html', 'contact.html', 'privacy.html']) {
+        expect(footer, `${page} footer links ${legal}`).toContain(`href="${legal}"`);
+      }
+    }
+    expect(read('contact.html')).toContain('href="mailto:me@mdostal.com"');
+  });
+
+  it('the licences page carries every notice the app shows in a browser', () => {
+    const text = unescape(read('licenses.html'));
+    for (const { heading, paragraphs } of creditsFor('web')) {
+      expect(text).toContain(heading);
+      for (const line of paragraphs) expect(text).toContain(line);
+    }
   });
 });

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none';"
+    />
+    <title>Accessibility — Ramble Hollow</title>
+    <meta
+      name="description"
+      content="What the Ramble Hollow kids learning app supports for accessibility: spoken guidance, captions, calm mode and reduced motion, keyboard and screen reader buttons, and contrast."
+    />
+    <link rel="canonical" href="https://ramblehollow.com/accessibility.html" />
+    <meta property="og:site_name" content="Ramble Hollow" />
+    <meta property="og:title" content="Accessibility — Ramble Hollow" />
+    <meta
+      property="og:description"
+      content="What the Ramble Hollow kids learning app supports for accessibility: spoken guidance, captions, calm mode and reduced motion, keyboard and screen reader buttons, and contrast."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ramblehollow.com/accessibility.html" />
+    <meta property="og:image" content="https://ramblehollow.com/assets/og-share.jpg" />
+    <meta property="og:image:alt" content="The painted snow village of Ramble Hollow with its plushie friends" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Accessibility — Ramble Hollow" />
+    <meta name="twitter:description" content="What the Ramble Hollow kids learning app supports for accessibility: spoken guidance, captions, calm mode and reduced motion, keyboard and screen reader buttons, and contrast." />
+    <meta name="twitter:image" content="https://ramblehollow.com/assets/og-share.jpg" />
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/icon-512.png" alt="" width="38" height="38" />
+          <span>Ramble Hollow</span>
+        </a>
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="stories.html">Stories</a></li>
+            <li><a href="engineering.html">Engineering</a></li>
+            <li><a href="press.html">Press &amp; Schools</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary btn-sm" href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">Play Free</a>
+          <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="subhero">
+        <div class="container">
+          <span class="eyebrow">Updated 2026-12-28 · Made for Ages 3 to 7</span>
+          <h1>Ramble Hollow Accessibility Statement</h1>
+          <p>Ramble Hollow is for young children, most of whom can't read yet. We want every child to be able to play, and every grown-up to be able to set it up. This page says what works today and where we know it falls short.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="container" style="max-width: 780px;">
+          <h2>What the game supports</h2>
+          <ul>
+            <li><strong>Spoken guidance.</strong> A guide speaks every instruction and hint, so no reading is needed to play. Lines come from recorded voices, with the device's own speech as a fallback.</li>
+            <li><strong>Captions.</strong> A grown-up can turn on captions, which show the words whenever the guide talks. Captions also show by themselves whenever the sound is off.</li>
+            <li><strong>Calm mode and reduced motion.</strong> Calm mode (in the Grown-Up area) means fewer animations. The game also follows the device's own "reduce motion" setting.</li>
+            <li><strong>Keyboard, switch and screen reader.</strong> The game is drawn on a canvas, so each control a child can tap also has a real, labelled button over it. A keyboard (Enter or Space), a switch or a screen reader can reach and press it.</li>
+            <li><strong>Left or right hand.</strong> A grown-up can set which hand a child plays with.</li>
+            <li><strong>Big, forgiving targets.</strong> Tap targets are sized for small fingers (the decorating games check every target is at least 64 pixels and that none overlap).</li>
+            <li><strong>More than colour.</strong> Some colour games also give each colour its own shape, so they can be played without telling colours apart.</li>
+            <li><strong>Pace.</strong> The rhythm game has a slower tempo with a wider timing window.</li>
+          </ul>
+
+          <h2>Contrast</h2>
+          <p>
+            We check colour contrast against WCAG AA. In the December 2026 review, the Grown-Up menu's colours were fixed to meet WCAG AA, and this website's pages had no contrast failures.
+          </p>
+
+          <h2>This website</h2>
+          <p>
+            This website uses plain HTML with a skip link, labelled navigation and alt text on pictures. It loads no third-party scripts or web fonts.
+          </p>
+
+          <h2>Known limits</h2>
+          <ul>
+            <li>The game's voice is English only.</li>
+            <li>Screen reader support for the canvas game is new, and a few activities use dragging, which is harder without touch. Tell us where it gets stuck.</li>
+            <li>We aim for WCAG 2.2 AA, but we have not had an outside audit, so we don't claim full conformance.</li>
+          </ul>
+
+          <h2>Tell us</h2>
+          <p>
+            If anything gets in your way, email <a href="mailto:me@mdostal.com">me@mdostal.com</a> or <a href="https://github.com/mdostal/kids-learning-app/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a>. Please say which device and which part of the game.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>Ramble Hollow · Accessibility</strong>
+          <p>Zero tracking, zero ads, open source under MIT.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="stories.html">Build Stories</a></li>
+            <li><a href="engineering.html">Engineering</a></li>
+            <li><a href="press.html">Press &amp; Schools</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="accessibility.html" aria-current="page">Accessibility</a></li>
+            <li><a href="licenses.html">Open-Source Licences</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
