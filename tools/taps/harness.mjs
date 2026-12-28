@@ -1,5 +1,5 @@
 /*
- * What the sweeps share (tools/taps/sweep.mjs, tools/layout/sweep.mjs): serving a build of the game, the browser
+ * What the sweeps share (tools/taps, tools/layout, tools/motion, tools/guess, tools/hold): serving a build of the game, the browser
  * a sweep drives, and the helpers every screen in tools/taps/screens.mjs uses to get somewhere with taps.
  *
  * The browser never installs the service worker (`serviceWorkers: 'block'`): with it, every fresh visit
@@ -112,6 +112,28 @@ export function makeHelpers(page, { baseUrl, view, slow = 1 }) {
     const box = await canvasBox();
     await tapPage(box.x + (x / DESIGN.width) * box.width, box.y + (y / DESIGN.height) * box.height);
   };
+  /**
+   * Press a page point and lift `ms` later, as a finger does: the press and the lift reach the page as two
+   * events with time between them (`tapPage` sends both at once, usually inside one frame). The hold is real
+   * time, never stretched: it is what is being measured (tools/hold/sweep.mjs).
+   */
+  const holdPage = async (x, y, ms) => {
+    if (!view.hasTouch) {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await sleep(ms);
+      await page.mouse.up();
+      return;
+    }
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await sleep(ms);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+      await cdp.detach().catch(() => undefined);
+    }
+  };
   const waitData = async (key, test, ms) => {
     const end = Date.now() + ms * slow;
     while (Date.now() < end) {
@@ -151,7 +173,7 @@ export function makeHelpers(page, { baseUrl, view, slow = 1 }) {
     await wait(2500);
     await settled();
   };
-  return { page, data, tapDesign, tapPage, waitData, settled, load, unlock, wait, canvasBox };
+  return { page, data, tapDesign, tapPage, holdPage, waitData, settled, load, unlock, wait, canvasBox };
 }
 
 /**
