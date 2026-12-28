@@ -9,6 +9,7 @@ import { checkMark, hearThenRun, Points, roundBox, sayThenRun } from '../letters
 import { BEAD_CHOICE, BEAD_SIZE, BEAD_STRING_Y, beadAt, beadChoiceAt, beadTapWidth, type Pt } from './layout';
 import { beadLine, drawBead, drawHole, isSoundBead, playBead } from './shop-kit';
 import { pointerTravel } from '../../hiDpi';
+import { notAnAnswer } from '../cueMarks';
 
 interface Choice {
   bead: ShopBead;
@@ -75,7 +76,7 @@ export class PatternsView implements ActivityView {
       r.beads.forEach((b, i) => {
         if (i === r.gap) return;
         const at = beadAt(i, n);
-        this.roundObjects.push(tapZone(this.s, at.x, at.y, beadTapWidth(n), BEAD_SIZE + 20, () => playBead(this.s, b)).setName(`bead-${i}`));
+        this.roundObjects.push(notAnAnswer(tapZone(this.s, at.x, at.y, beadTapWidth(n), BEAD_SIZE + 20, () => playBead(this.s, b)).setName(`bead-${i}`)));
       });
     }
     this.choices = r.choices.map((bead, i) => {

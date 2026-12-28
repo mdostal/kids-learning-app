@@ -7,6 +7,7 @@ import {
   JIGSAW_LEVELS,
   JIGSAW_PEEK,
   JIGSAW_REST,
+  LOOSE_AREA,
   peekPressCloses,
   peekTimeUp,
   type JigsawPiece,
@@ -25,6 +26,7 @@ import { markState } from '../../../services';
 import { mirror } from '../../../ui/a11yMirrors';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
+import { playSurface } from '../cueMarks';
 import { knownPiece } from '../maker/pieces';
 import { Points } from '../letters/kit';
 import { isCalm } from '../numbers/kit';
@@ -175,6 +177,10 @@ export class JigsawView implements ActivityView {
     const f = JIGSAW_FRAME;
     s.add.graphics().fillStyle(Palette.woodDark, 1).fillRoundedRect(b.x - f, b.y - f, b.size + 2 * f, b.size + 2 * f, 18).fillStyle(Palette.cream, 1).fillRect(b.x, b.y, b.size, b.size);
     tapZone(s, b.x + b.size / 2, b.y + b.size / 2, b.size, b.size, (p) => this.tapBoard(p)).setDepth(2).setName('jigsaw-board');
+    // Pieces are dragged anywhere between the board and where they lie: the listening cue hangs one
+    // curtain over that whole surface, not one on every piece. The picture button is in the bar row, kept free.
+    const top = Math.min(b.y - f, LOOSE_AREA.top);
+    playSurface(s, { x: (b.x - f + LOOSE_AREA.right) / 2, y: (top + LOOSE_AREA.bottom) / 2, w: LOOSE_AREA.right - (b.x - f), h: LOOSE_AREA.bottom - top });
     const E = Phaser.Input.Events;
     s.input.on(E.POINTER_DOWN, this.onDown, this);
     s.input.on(E.POINTER_MOVE, this.onMove, this);

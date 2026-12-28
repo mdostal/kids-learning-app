@@ -3,13 +3,15 @@ import { line, lineGroup } from '../../../content';
 import { ACTIVITY_AREA } from '../../../core/layout';
 import { Palette } from '../../../core/palette';
 import type { Outcome } from '../../../core/activities/rules';
-import { arrowSpots, strokeNumberSpots } from '../../../core/activities/writing/geometry';
+import { arrowSpots, BANNER_Y, strokeNumberSpots } from '../../../core/activities/writing/geometry';
 import { resample, PenGate, type FreeVerdict, type Point, type PointerKind, type TraceVerdict } from '../../../core/activities/writing/trace';
 import type { TraceActivity, TraceItem } from '../../../core/activities/writing/tracing';
 import type { LetterStyle } from '../../../core/letters/strokes';
+import type { CueBox } from '../../../core/listenCue';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene } from '../ActivityScene';
+import { playSurface } from '../cueMarks';
 import { numberStyle } from '../common';
 import { nameLine, Points, sayThenRun } from '../letters/kit';
 import { numberLine } from '../numbers/kit';
@@ -106,6 +108,18 @@ export class PenInput {
     s.input.on(I.POINTER_MOVE, (p: Phaser.Input.Pointer) => this.move(p));
     s.input.on(I.POINTER_UP, (p: Phaser.Input.Pointer) => this.up(p));
     s.input.on(I.POINTER_UP_OUTSIDE, (p: Phaser.Input.Pointer) => this.up(p));
+  }
+
+  /**
+   * The pen is in use (or put down): a line may start anywhere on the play area, so that is the
+   * surface the listening cue hangs its one curtain over. Off while a game shows buttons instead
+   * (the letter cards of "My name", the stickers of a greeting card): those get their own curtains.
+   * `question`: what at the top of the area she reads to know what to write (the row of letters,
+   * the word's picture); the cloth starts below it.
+   */
+  surface(on = true, question?: CueBox): void {
+    const a = ACTIVITY_AREA;
+    playSurface(this.s, on ? { x: (a.left + a.right) / 2, y: (a.top + a.bottom) / 2, w: a.right - a.left, h: a.bottom - a.top } : null, question);
   }
 
   private inArea(p: Phaser.Input.Pointer): boolean {
@@ -259,12 +273,20 @@ export interface TraceHooks {
   /** Draw extras for the item (the banner, the bowl). */
   decorate?(item: TraceItem): void;
   /**
+   * What is over the writing lines for her to read (the row of letters along the top, the word's
+   * picture, the small model in the corner): the listening cue's cloth starts below it.
+   */
+  question?: CueBox;
+  /**
    * What is said around a free attempt: a good one (`yes`), a not-yet one
    * (`again`), and the model shown after the last not-yet (`model`, WR-12).
    * Defaults to the shared writing.trace.free lines.
    */
   free?: { yes: string; again: string; model?: string };
 }
+
+/** The row along the top of a writing game (the name to copy, the letters written so far, the flags): BANNER_Y, 80 px tall, as wide as the play area. */
+export const BANNER_ROW: CueBox = { x: (ACTIVITY_AREA.left + ACTIVITY_AREA.right) / 2, y: BANNER_Y, w: ACTIVITY_AREA.right - ACTIVITY_AREA.left, h: 84 };
 
 /**
  * The tracing loop for WR-02 to WR-06: draw the item, read lines, hand each
@@ -309,6 +331,7 @@ export class TraceRunner {
 
   private showItem(first: boolean): void {
     const item = this.a.item;
+    this.input.surface(true, this.hooks.question);
     this.attempt = [];
     this.kept = [];
     this.ink.clear();
@@ -506,6 +529,7 @@ export class TraceRunner {
     this.input.reset();
     if (item.kind === 'free' && !modelled) this.s.say(this.hooks.free?.yes ?? line('writing.trace.free.yes'));
     this.redrawDone();
+    this.input.surface(false);
     this.hooks.itemDone(item, () => {
       if (out.done) return this.s.finish(this.hooks.doneLine);
       this.a.nextItem();

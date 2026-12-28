@@ -77,6 +77,7 @@ export class WarmUpLinesView implements ActivityView {
       end: () => this.a.up(),
       cancel: () => this.a.up(),
     });
+    this.input.surface();
     this.build();
   }
 

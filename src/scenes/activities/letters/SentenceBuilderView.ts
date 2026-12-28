@@ -9,6 +9,7 @@ import { drawWord, wordWidth } from './draw';
 import { addPicture, Points, roundBox, sayThenRun } from './kit';
 import { SENTENCE_PICTURE, SENTENCE_PICTURE_BOX, SENTENCE_TILE_H, sentenceSlotAt, sentenceTileAt, sentenceTileW } from './layout';
 import { pointerTravel } from '../../hiDpi';
+import { notAnAnswer } from '../cueMarks';
 
 // Every sentence is spoken (the lines test reads this prefix).
 const SENTENCE_LINES = new Set(lineGroup('letters.sentence.'));
@@ -71,7 +72,7 @@ export class SentenceBuilderView implements ActivityView {
     const frame = this.s.add.graphics();
     roundBox(frame, SENTENCE_PICTURE.x, SENTENCE_PICTURE.y, SENTENCE_PICTURE_BOX.width, SENTENCE_PICTURE_BOX.height, Palette.white, Palette.snowShade, 30);
     const pic = addPicture(this.s, r.sentence.picture, SENTENCE_PICTURE.x, SENTENCE_PICTURE.y, SENTENCE_PICTURE_BOX.width - 40, SENTENCE_PICTURE_BOX.height - 30);
-    pic.setName('sentence-picture').setInteractive({ useHandCursor: true });
+    notAnAnswer(pic).setName('sentence-picture').setInteractive({ useHandCursor: true });
     pic.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       if (this.s.locked) return;
       this.s.pop(pic);
