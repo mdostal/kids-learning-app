@@ -485,6 +485,15 @@ Backlog t-117 (decisions, 2026-12-26 and 2026-12-27): while taps wait, a child s
 - `node tools/listen-cue/capture.mjs --out <dir>` records short clips of the cue in the situations a child meets (cut with `ffmpeg`) and the stills of the sound off.
 - `node tools/listen-cue/page.mjs --review <dir>` makes the review page from the clips, the sweep's sheets and the cost table; its words are in `tools/listen-cue/page.json`.
 
+## Dialogs and the game's fingers
+
+The game hears every touch on the page, also a touch on a dialog laid over it: Phaser listens on the window. It skips a touch event whose default was prevented, and it counts three fingers at most (`activePointers` in `src/main.ts`). So a finger it hears land and never hears lift counts as down for good, and after three of those the game answers no finger until the app is opened again. That is what the greenhouse did up to 1.1.4 (backlog t-122).
+
+- **Never refuse a lift alone** (`preventDefault` on `touchend`). To keep a touch from becoming a click, refuse it where it lands: `noClickAfterTouch(el)` in `src/ui/studioRack.ts`.
+- **Stopping a landing is fine**, with or without its lift: every event of a touch goes to the element it landed on, so the game never counted that finger. The grown-ups' area, today's path, the tablet lock cover, the update bar and the play-test tools do this.
+- **The way out:** `src/core/lostFingers.ts` compares the game's fingers with the browser's own list of touches at every landing and at the last lift, and lets go of a finger that is no longer on the glass. It covers what no rule can, such as a button taken off the page while a finger is on it. `data-lost-fingers` on `#game` counts how often it had to act.
+- **The test:** `tests/e2e/stuck-fingers.spec.ts` touches things in every open studio, the Dress-Up House, the picnic, the grown-ups' area, today's path and the update bar with real touches, and fails when a finger stays down or the way out had to act. A new studio is covered as soon as it is open. A new dialog of another kind is added there by hand. The tablet lock cover is not in it (it shows only in the installed Android app).
+
 ## Spoken lines
 
 Every word the app says is in `content/lines/*.json`:

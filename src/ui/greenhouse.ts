@@ -3,7 +3,7 @@ import {
   type Light, type Outcome, type Plant, type Pot, type Soil, type Stage, type Tool, type Visitor,
 } from '../core/lantern/greenhouse';
 import type { Services } from '../services';
-import { add, control, rackItem, studioVoice } from './studioRack';
+import { add, control, noClickAfterTouch, rackItem, studioVoice } from './studioRack';
 import './greenhouse.css';
 
 const plantNames: Record<Plant, string> = {
@@ -70,9 +70,9 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
     buttons.set(key, button);
     if (drop) {
       rackItem(button, potButtons, pick, drop);
-      // Pointer-up can replace the tools with stage cards under the finger.
-      // Suppress the follow-up touch click so it cannot answer the new question.
-      button.addEventListener('touchend', event => event.preventDefault(), { passive: false });
+      // The lift can replace the tools with stage cards under the finger: no click may follow
+      // the touch, or it would answer the new question.
+      noClickAfterTouch(button);
     } else button.onclick = pick;
     return button;
   }
