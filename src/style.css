@@ -222,6 +222,9 @@ html, body {
 #parent .p-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
 #parent .p-tab { min-height: 52px; padding: 0 8px; font-size: 17px; font-weight: 700; border-radius: 16px; }
 #parent .p-tab[aria-selected="true"] { background: #0f766e; color: #ffffff; }
+/* The motion kit's pill glide (@dostal/motion-transitions pillGlide): one teal pill slides to the picked tab. */
+#parent .p-tabs.mt-pill-list .p-tab { background: transparent; transition: color var(--mt-duration-base) var(--mt-easing-out); }
+#parent .p-tabs .mt-pill { --mt-pill-bg: #0f766e; --mt-pill-radius: 16px; }
 #parent .p-tab-panel { text-align: center; }
 #parent .p-more-settings, #parent .p-tokens { margin: 14px 0 6px; padding: 6px 14px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
 /* Keep the tablet on Ramble Hollow (Lock tab): numbered steps read left to right, and the folded how-to rows. */
@@ -523,7 +526,7 @@ html, body {
 #learning-trail .lt-play-btn:active,
 #learning-trail .lt-stop:active,
 #learning-trail .lt-guide:active,
-#learning-trail .lt-chevron:active { transform: translateY(4px) scale(0.96); }
+#learning-trail .lt-chevron:active { transform: translateY(4px); } /* the sink; the squeeze is the kit's .mt-press */
 
 /* Back to play: the cream chevron the book and the map use, on the child's hand side. */
 #learning-trail .lt-chevron {
