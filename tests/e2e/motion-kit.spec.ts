@@ -41,7 +41,9 @@ test('reduced motion makes the kit instant', async ({ page }) => {
   await page.goto('./');
   await expectScene(page, 'hub');
   const base = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mt-duration-base').trim());
-  expect(base).toBe('0ms');
+  // The production build minifies `0ms` to `0s`, so compare the duration as a number, not as text.
+  expect(base).toMatch(/^[\d.]+m?s$/);
+  expect(parseFloat(base)).toBe(0);
   // Calm is off for a new child: the kit follows the device, so the app sets no data-motion of its own.
   await expect(page.locator('html')).not.toHaveAttribute('data-motion', /./);
 });
