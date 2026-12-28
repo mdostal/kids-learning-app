@@ -9,6 +9,7 @@ import { tapZone } from '../common';
 import { drawLetter } from './draw';
 import { addPicture, phonemeLine, Points, sayThenRun, wordLine } from './kit';
 import { PAD, STONE_R, stoneAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** First sound (SP-04): a picture floats up on a lily pad; tap the letter its word starts with. */
 export class FirstSoundView implements ActivityView {
@@ -44,10 +45,10 @@ export class FirstSoundView implements ActivityView {
     pic.y = y + 80;
     pic.alpha = 0;
     this.s.tweens.add({ targets: pic, y, alpha: 1, duration: 400, ease: 'Quad.easeOut' });
-    const zone = tapZone(this.s, PAD.x, PAD.y - 20, 260, 240, () => {
+    const zone = notAnAnswer(tapZone(this.s, PAD.x, PAD.y - 20, 260, 240, () => {
       this.s.pop(pic);
       this.s.say(wordLine(word));
-    }).setName('first-picture');
+    }).setName('first-picture'));
     this.roundObjects.push(pic, zone);
     r.choices.forEach((letter, i) => {
       const at = stoneAt(i, r.choices.length);

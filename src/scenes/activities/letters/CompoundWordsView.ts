@@ -8,6 +8,7 @@ import { tapZone } from '../common';
 import { drawWord, wordWidth } from './draw';
 import { addPicture, checkMark, Points, roundBox, sayThenRun, wordLine } from './kit';
 import { COMPOUND_FIRST, COMPOUND_PIECE, COMPOUND_RESULT, COMPOUND_SLOT, compoundPieceAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 const KNOB = 26;
 
@@ -89,11 +90,11 @@ export class CompoundWordsView implements ActivityView {
     const pics = this.game.pictures;
 
     const first = this.piece(compound.first.word, pics ? compound.first.picture : undefined, false).setPosition(COMPOUND_FIRST.x, COMPOUND_FIRST.y);
-    const firstZone = tapZone(this.s, COMPOUND_FIRST.x, COMPOUND_FIRST.y, COMPOUND_PIECE.width, COMPOUND_PIECE.height, () => {
+    const firstZone = notAnAnswer(tapZone(this.s, COMPOUND_FIRST.x, COMPOUND_FIRST.y, COMPOUND_PIECE.width, COMPOUND_PIECE.height, () => {
       if (this.s.locked) return;
       this.s.pop(first);
       this.s.say(wordLine(compound.first.word));
-    }).setName('compound-first');
+    }).setName('compound-first'));
     // The gap: a dashed outline where the second half goes.
     const slot = this.s.add.graphics();
     slot.lineStyle(6, Palette.wood, 1);

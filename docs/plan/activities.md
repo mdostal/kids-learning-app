@@ -68,6 +68,7 @@ Original art only, in the default look (`docs/art/README.md`): flat palette colo
 - No time pressure. Anything that hides (a flash card) can be peeked again.
 - Sound starts only after a tap; mute is always on screen; with sound off the activity still works from pictures and glows.
 - Gentle feedback: a soft sound and a hint for a wrong try, the right answer glows from the second wrong try (the existing hint ladder).
+- Listening first, and shown: while the guide explains a game, asks a round's question or says a hint, taps on the game wait (`src/core/listen.ts`), and the child can see it. A little curtain of see-through cloth hangs in front of each answer (one over the whole surface in a drawing or tracing game), the guide grows a little, and when taps count again the curtains roll up, "your turn" sounds once and within half a second nothing of the cue is left (`src/core/listenCue.ts`; decisions, 2026-12-26 and 2026-12-27). The rule: a curtain is down if and only if a tap on that thing would be held, and nothing she must read is ever hidden. Every wait of 600 ms or more is shown, also one in the middle of a round; the bar's buttons stay free; in Calm the cue only fades.
 - A "fewer animations" grown-up setting slows or removes bouncing, flashing and screen shake.
 
 ### Acceptance baseline
@@ -82,6 +83,7 @@ Each activity is done when:
 6. Holiday or cultural facts are listed with sources in `docs/sources.md`.
 7. Its level and results feed the child's skill record (section 3), once that exists.
 8. The PR has a screenshot at 1180x820 (and a short recording for each new world or zone).
+9. It passes the listening-cue sweep (`node tools/listen-cue/sweep.mjs`, seven checks): every thing of its that takes a tap has a curtain while taps wait, nothing else has one, no solid part of a curtain lies on an answer, the question or anything read, and nothing of the cue is left half a second after taps count. A thing that takes a tap and is not an answer is marked with `notAnAnswer`; a game the scene itself listens on names its surface with `playSurface` (docs/dev.md "The listening cue").
 
 ## 2. World map
 

@@ -128,6 +128,9 @@ export class DecorateEngine {
   private readonly tools: Record<'undo' | 'camera' | 'pictures' | 'shrink' | 'grow' | 'turn', Phaser.GameObjects.Image>;
   private readonly prev: Phaser.GameObjects.Graphics;
   private readonly next: Phaser.GameObjects.Graphics;
+  /** What takes the tap on each arrow. */
+  private readonly prevZone: Phaser.GameObjects.Zone;
+  private readonly nextZone: Phaser.GameObjects.Zone;
   private saidReady = false;
   private reopenIndex = 0;
   private saving = false;
@@ -150,8 +153,8 @@ export class DecorateEngine {
     bg.lineStyle(5, Palette.woodDark, 1).strokeRoundedRect(TRAY.left, TRAY.top, TRAY.right - TRAY.left, TRAY.bottom - TRAY.top + TRAY_FOOT, 28);
     this.prev = this.arrow(PAGE_AT.prev.x, PAGE_AT.prev.y, -1);
     this.next = this.arrow(PAGE_AT.next.x, PAGE_AT.next.y, 1);
-    tapZone(s, PAGE_AT.prev.x, PAGE_AT.prev.y, PAGE_TAP, PAGE_TAP, () => this.turnPage(-1)).setDepth(31).setName('tray-prev');
-    tapZone(s, PAGE_AT.next.x, PAGE_AT.next.y, PAGE_TAP, PAGE_TAP, () => this.turnPage(1)).setDepth(31).setName('tray-next');
+    this.prevZone = tapZone(s, PAGE_AT.prev.x, PAGE_AT.prev.y, PAGE_TAP, PAGE_TAP, () => this.turnPage(-1)).setDepth(31).setName('tray-prev');
+    this.nextZone = tapZone(s, PAGE_AT.next.x, PAGE_AT.next.y, PAGE_TAP, PAGE_TAP, () => this.turnPage(1)).setDepth(31).setName('tray-next');
 
     this.done = s.add.image(DONE_AT.x, DONE_AT.y, Tex.Done).setDepth(32).setName('decorate-done');
     this.done.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.tapDone());
@@ -235,6 +238,8 @@ export class DecorateEngine {
     const show = this.pages > 1;
     this.prev.setVisible(show);
     this.next.setVisible(show);
+    // With one page there are no arrows: nothing takes a tap there, and the listening cue hangs no curtain on an empty spot.
+    for (const zone of [this.prevZone, this.nextZone]) if (zone.input) zone.input.enabled = show;
     this.o.tray.forEach((item, i) => {
       if (Math.floor(i / PER_PAGE) !== this.page) return;
       const { x, y } = this.trayPos(i);

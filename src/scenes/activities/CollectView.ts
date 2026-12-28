@@ -8,6 +8,8 @@ import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { tapZone } from './common';
 import { thereAndBack } from '../steady';
+import { notAnAnswer } from './cueMarks';
+import { CUE_OVER } from './listenCue';
 
 export const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -212,7 +214,9 @@ export class CollectView<K extends string> implements ActivityView {
         dots.fillStyle(Palette.snowShade, 1).fillCircle(p.x, p.y, 13);
         dots.lineStyle(3, Palette.ink, 0.6).strokeCircle(p.x, p.y, 13);
       }
-      tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.tapBin(i)).setName(`bin-${i}`);
+      const zone = tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.tapBin(i)).setName(`bin-${i}`);
+      // Only a sorting game's baskets are answers. The others show what to find: the question's own picture.
+      if (this.game.style !== 'sort') notAnAnswer(zone);
     });
   }
 
@@ -231,7 +235,7 @@ export class CollectView<K extends string> implements ActivityView {
       dots.fillStyle(Palette.snowShade, 1).fillCircle(p.x, p.y, 13);
       dots.lineStyle(3, Palette.ink, 0.6).strokeCircle(p.x, p.y, 13);
     }
-    tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.spec.binTap?.(this.game.binIndex)).setName('bin-0');
+    notAnAnswer(tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.spec.binTap?.(this.game.binIndex)).setName('bin-0'));
   }
 
   private dotsHeight(need: number): number {
@@ -335,7 +339,8 @@ export class CollectView<K extends string> implements ActivityView {
       this.zones.get(prev.id)?.setInteractive();
     }
     const c = this.pieces.get(f.id)!;
-    c.setDepth(10);
+    // The thing carried is what the question is about: over the listening cue's curtains, wherever she stands with it.
+    c.setDepth(CUE_OVER);
     this.zones.get(f.id)?.disableInteractive();
     this.s.locked = true;
     this.s.tweens.add({

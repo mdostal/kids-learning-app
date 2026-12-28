@@ -9,6 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { Points, wordLine } from './kit';
 import { LOOK_LIST, LOOK_MEADOW, LOOK_SPOTS, lookListAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /**
  * Look and find (SP-24): one busy painted meadow holds the things on the
@@ -90,9 +91,9 @@ export class LookFindView implements ActivityView {
       this.s.add.image(at.x, at.y, f.thing.picture).setScale(k).setDepth(1).setName(`look-list-${f.thing.name}`);
       this.ticks.set(f.id, this.s.add.graphics().setDepth(2));
     });
-    tapZone(this.s, (r.left + r.right) / 2, (r.top + r.bottom) / 2, r.right - r.left, r.bottom - r.top, () => {
+    notAnAnswer(tapZone(this.s, (r.left + r.right) / 2, (r.top + r.bottom) / 2, r.right - r.left, r.bottom - r.top, () => {
       if (!this.s.locked) this.s.sayChain(this.ask());
-    }).setName('look-list');
+    }).setName('look-list'));
   }
 
   private placeThing(f: LookFind, at: { x: number; y: number }): void {

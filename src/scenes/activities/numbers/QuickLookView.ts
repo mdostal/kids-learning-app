@@ -10,6 +10,7 @@ import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { QUICK_DOT_R, shellDot, TURTLE } from './layout';
 import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
+import { notAnAnswer } from '../cueMarks';
 
 /**
  * Quick look (MA-03): dots show on the turtle's shell for a moment, then it
@@ -57,7 +58,7 @@ export class QuickLookView implements ActivityView {
     }
     this.dots = g;
     this.row = choiceRow(this.s, r.choices, this.game.look, (k) => this.answer(k));
-    this.roundObjects.push(this.turtle, g, tapZone(this.s, TURTLE.x, TURTLE.y, TURTLE.width, TURTLE.height, () => this.peek()).setName('turtle-zone'), ...this.row.objects);
+    this.roundObjects.push(this.turtle, g, notAnAnswer(tapZone(this.s, TURTLE.x, TURTLE.y, TURTLE.width, TURTLE.height, () => this.peek()).setName('turtle-zone')), ...this.row.objects);
     this.points.set(this.game.points);
     this.show();
     this.s.setTarget(this.row.at(r.n).x, this.row.at(r.n).y);

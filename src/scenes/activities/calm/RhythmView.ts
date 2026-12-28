@@ -12,6 +12,7 @@ import { isCalm } from '../numbers/kit';
 import { thereAndBack } from '../../steady';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, DRUM_AT, DRUM_R, FROG_AT, RHYTHM_LISTEN, beatDotAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /**
  * Rhythm drums (CA-07): tap the big drum. L1 taps along with a frog that
@@ -56,7 +57,7 @@ export class RhythmView implements ActivityView {
       const b = s.add.graphics();
       roundBox(b, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, BUTTON, BUTTON, Palette.skyHigh, Palette.ink, 48);
       drawSpeaker(b, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, 56);
-      tapZone(s, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, BUTTON, BUTTON, () => this.playPattern()).setName('listen');
+      notAnAnswer(tapZone(s, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, BUTTON, BUTTON, () => this.playPattern()).setName('listen'));
       this.drawDots(-1);
     }
     markState('tempo', String(this.game.beatMs));

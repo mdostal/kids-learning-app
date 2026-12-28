@@ -10,6 +10,7 @@ import { tapZone } from '../common';
 import { drawLetter } from './draw';
 import { nameLine, phonemeLine, Points, roundBox, sayThenRun } from './kit';
 import { BEE, SOUND_CARD, soundCardAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 const CARD_COLORS = [Palette.cream, Palette.portalLight, Palette.guideBelly, Palette.applesauce];
 
@@ -34,7 +35,7 @@ export class LetterSoundsView implements ActivityView {
     this.points = new Points(s);
     this.bee = s.add.image(BEE.x, BEE.y, Tex.Bee).setScale(1.7);
     s.tweens.add({ targets: this.bee, y: BEE.y - 18, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    tapZone(s, BEE.x, BEE.y, 240, 240, () => this.replay()).setName('bee');
+    notAnAnswer(tapZone(s, BEE.x, BEE.y, 240, 240, () => this.replay()).setName('bee'));
     this.showRound();
   }
 
