@@ -2,7 +2,7 @@ import { DOM_COVER, isCovered, setCover } from './core/domCover';
 import { countedHold, holdInput } from './core/inputHold';
 import { watchFingers } from './core/lostFingers';
 import Phaser from 'phaser';
-import '@dostal/motion-transitions/css';
+import '@dostal/motion-transitions/motion-transitions.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';

@@ -33,6 +33,7 @@ import { isOpen, PLACES } from '../core/places';
 import { studioSearchText, studiosOf } from '../core/lantern/studioList';
 import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
 import { DEFAULT_SET, type VoiceChoiceItem } from '../core/voicePack';
+import { pillGlide } from '@dostal/motion-transitions';
 
 export type ParentTab = 'kids' | 'learning' | 'jump' | 'lock' | 'device';
 
@@ -391,6 +392,9 @@ export class ParentArea {
   private gate: GrownUpGate;
   private readonly now: () => number;
   private didReset = false;
+  /** The settings tab bar while it is on screen, and the way to stop its pill glide (renderTabBar). */
+  private tabBar: HTMLElement | null = null;
+  private stopPill: (() => void) | null = null;
   /** The hub tree's season was changed while the area was open (the hub redraws). */
   private seasonChanged = false;
   private confirmUntil = 0;
@@ -820,14 +824,30 @@ export class ParentArea {
     this.gateFocus('.p-pin-ask');
   }
 
+  /**
+   * The tab bar, kept while the settings card is open so the motion kit's pill can glide from the old tab to
+   * the new one (a bar drawn fresh would only show the pill in its new place). Its labels and selection are
+   * brought up to date on every draw.
+   */
   private renderTabBar(): HTMLElement {
     const tabList = this.deps.learning ? ALL_TABS : BASE_TABS;
+    const labelOf = (id: ParentTab, label: string): string => (id === 'lock' && this.deps.areaLock?.locked ? `${label} ●` : label);
+    const kept = this.tabBar;
+    const keptTabs = kept ? [...kept.querySelectorAll<HTMLElement>('[role="tab"]')] : [];
+    if (kept && kept.isConnected && keptTabs.map((b) => b.dataset.tab).join() === tabList.map((t) => t.id).join()) {
+      tabList.forEach(({ id, label }, i) => {
+        keptTabs[i].textContent = labelOf(id, label);
+        keptTabs[i].setAttribute('aria-selected', String(this.activeTab === id));
+      });
+      return kept;
+    }
+    this.stopPill?.();
     const tabs = tabList.map(({ id, label }) => {
       const selected = this.activeTab === id;
       const b = el('button', {
         type: 'button',
         className: 'p-tab',
-        textContent: id === 'lock' && this.deps.areaLock?.locked ? `${label} ●` : label,
+        textContent: labelOf(id, label),
       });
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(selected));
@@ -842,6 +862,8 @@ export class ParentArea {
     const bar = el('div', { className: 'p-tabs' }, ...tabs);
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'Grown-up sections');
+    this.tabBar = bar;
+    this.stopPill = pillGlide(bar);
     return bar;
   }
 
@@ -872,13 +894,22 @@ export class ParentArea {
     panel.setAttribute('role', 'tabpanel');
     panel.dataset.panel = this.activeTab;
 
+    // While the settings card is up, everything round the tab bar is drawn again but the bar stays in place.
+    const bar = this.renderTabBar();
+    const card = bar.parentElement;
+    if (card?.classList.contains('p-settings') && card.parentElement === this.root && this.root.childElementCount === 1) {
+      for (const child of [...card.children]) if (child !== bar) child.remove();
+      bar.before(el('h1', { textContent: 'Grown-ups' }), this.soundRow());
+      bar.after(panel, this.closeButton('Back to play'));
+      return;
+    }
     this.root.replaceChildren(
       el(
         'div',
         { className: 'p-card p-settings' },
         el('h1', { textContent: 'Grown-ups' }),
         this.soundRow(),
-        this.renderTabBar(),
+        bar,
         panel,
         this.closeButton('Back to play'),
       ),
