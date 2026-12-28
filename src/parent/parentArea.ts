@@ -521,7 +521,8 @@ export class ParentArea {
   /** A row of toggle buttons; the pressed one is `current`. */
   private toggles<T extends string>(attr: string, values: readonly T[], label: (v: T) => string, current: T, pick: (v: T) => void): HTMLElement {
     const buttons = values.map((v) => {
-      const b = el('button', { type: 'button', className: 'p-toggle', textContent: label(v) });
+      // mt-press: the motion kit's press feedback (@dostal/motion-transitions), still under reduced motion and Calm.
+      const b = el('button', { type: 'button', className: 'p-toggle mt-press', textContent: label(v) });
       b.dataset[attr] = v;
       b.setAttribute('aria-pressed', String(v === current));
       b.addEventListener('click', () => {
@@ -1366,7 +1367,7 @@ export class ParentArea {
     const setLocked = sound.setLocked?.bind(sound);
     if (!setLocked) return section;
     const locked = !!sound.locked;
-    const lock = el('button', { type: 'button', className: 'p-toggle p-sound-lock', textContent: locked ? 'Locked' : 'Lock it' });
+    const lock = el('button', { type: 'button', className: 'p-toggle p-sound-lock mt-press', textContent: locked ? 'Locked' : 'Lock it' });
     lock.dataset.soundLock = locked ? 'on' : 'off';
     lock.setAttribute('aria-pressed', String(locked));
     lock.addEventListener('click', () => {
