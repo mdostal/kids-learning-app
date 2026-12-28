@@ -236,5 +236,9 @@ describe('two fingers (sibling co-play)', () => {
     own.up(1);
     expect(own.current).toBeNull();
     expect(own.down(2)).toBe(true);
+    // A game opened over the map: the lift is not heard, and the next finger still walks the guide.
+    own.release();
+    expect(own.current).toBeNull();
+    expect(own.down(1)).toBe(true);
   });
 });

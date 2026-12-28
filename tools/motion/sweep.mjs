@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { build, CANVAS_ARGS, GPU_ARGS, KID_HOST, kidHostArgs, makeHelpers, serveDist, sleep, slowFactor } from '../taps/harness.mjs';
 import { installTapProbe } from '../taps/probe.mjs';
 import { SCREENS } from '../taps/screens.mjs';
+import { gamesByKind, LEAVES, openGame } from './games.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const args = process.argv.slice(2);
@@ -158,18 +159,6 @@ async function verdict(v, id, n) {
 }
 
 // ---- games -------------------------------------------------------------------------------------------------
-/** Things on a game's bar that leave the game or restart it: hammering them only closes what is being checked. */
-const LEAVES = /^(activity-close|mode-)/;
-
-async function openGame(v, game, listen) {
-  await v.page.evaluate((on) => {
-    window.__klaTestListen = on ? undefined : 'off';
-  }, listen);
-  const ok = await v.page.evaluate(([w, a]) => window.__klaOpenGame(w, a), [game.worldId, game.activityId]);
-  if (!ok) return false;
-  return (await v.h.waitData('activity', (x) => x === `${game.kind}:play`, 20_000)) !== null;
-}
-
 async function sweepGame(v, game) {
   const id = `game:${game.kind}`;
   const playing = async () => (await v.h.data('activity')) === `${game.kind}:play`;
@@ -211,9 +200,7 @@ async function sweepScreen(v, screen, found) {
 // ---- the run -----------------------------------------------------------------------------------------------
 const first = await freshPage();
 await first.h.load('');
-const allGames = await first.page.evaluate(() => window.__klaGames());
-// One entry per kind: the same game at another sign runs the same code.
-const games = [...new Map(allGames.map((g) => [g.kind, g])).values()];
+const games = await gamesByKind(first.page);
 const screens = SCREENS.filter((s) => !s.expand);
 if (has('--list')) {
   console.log(`games (${games.length}):\n  ${games.map((g) => g.kind).join(' ')}\n\nscreens (${screens.length}):\n  ${screens.map((s) => s.id).join(' ')}`);
