@@ -116,8 +116,8 @@
       "y": 497
     },
     "sled-drift-letters": {
-      "x": -98,
-      "y": 975
+      "x": 30,
+      "y": 963
     },
     "sled-drift-plaza": {
       "x": 613,
@@ -836,8 +836,8 @@
         "y": 851
       },
       {
-        "x": -98,
-        "y": 975
+        "x": 30,
+        "y": 963
       }
     ],
     "props/treasure-treasure-ring-numbers": [
