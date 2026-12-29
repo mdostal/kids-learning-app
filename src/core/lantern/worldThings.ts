@@ -14,7 +14,7 @@
 import type { ToyFoley } from './foleyToys';
 import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
-import SOUTH from './southThings.json';
+import SOUTH from './southThings.json' with { type: 'json' };
 
 /**
  * What a tap does:
@@ -374,7 +374,7 @@ export const SCHOOL_BELL: WorldThing = {
   id: 'school-bell',
   tap: 'ring',
   node: 'bellStop',
-  area: { x: -955, y: 1651, width: 116, height: 116 },
+  area: { x: -945, y: 1651, width: 100, height: 116 },
   parts: [{ id: 'bell', at: { x: -955, y: 1651 }, r: 38, cut: southCut('bell') }],
 };
 

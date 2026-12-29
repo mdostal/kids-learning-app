@@ -6,7 +6,7 @@
 import Phaser from 'phaser';
 import { SOUTH_THINGS_KEY } from '../../core/lantern/assets';
 import { HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
-import SOUTH from '../../core/lantern/southThings.json';
+import SOUTH from '../../core/lantern/southThings.json' with { type: 'json' };
 import type { ThingPart } from '../../core/lantern/worldThings';
 
 type Frame = keyof typeof SOUTH.frames;

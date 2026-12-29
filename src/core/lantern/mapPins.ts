@@ -11,7 +11,7 @@ import { GEO } from '../geography';
 import { MAP_SHEET, mapCaptionBox, mapChipBox, type Box } from '../layout';
 import { HOME_SPOTS, type HomeSpot, type Pt } from './homeMap';
 import { signCaption } from './signRooms';
-import { WORLD_BOUNDS } from './worldMap';
+import { blockCells, OPEN_BLOCK, worldBounds } from './worldMap';
 
 /** Two pins, with their name plates and stars, keep at least this far apart. */
 export const MAP_PIN_GAP = 4;
@@ -25,8 +25,8 @@ const SPREAD = 1.05;
 /** A sign's board is about this far above its foot (painting px). */
 const BOARD = 67;
 
-/** The part of the world the picture map shows: the whole open land. */
-const SHOWN = WORLD_BOUNDS;
+/** The part of the world the picture map shows: the whole open land, and no more of it with `?world=all` (the sheet is cut to these tiles). */
+const SHOWN = worldBounds(blockCells(OPEN_BLOCK));
 
 /** A point of the painting on the picture map. */
 export function paintingToMap(pt: Pt): Pt {

@@ -199,7 +199,7 @@ export const TRAIL_NODES = {
   woodsBend: { x: 780, y: -285 },
 
   // Stops from Dev Mode export content/devmap/exports/2026-12-29-south.json (npm run devmap:apply).
-  words: { x: -440, y: 1850 }, bellStop: { x: -556, y: 1430 }, shapes: { x: 600, y: 2008 }, duckStop: { x: 1070, y: 1815 },
+  words: { x: -440, y: 1850 }, bellStop: { x: -536, y: 1470 }, shapes: { x: 600, y: 2008 }, duckStop: { x: 1070, y: 1815 },
 
   // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
