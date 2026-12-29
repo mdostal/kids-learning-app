@@ -65,7 +65,7 @@ import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '.
 import { insideOutline, PAINTED_BLOCKERS } from '../../core/lantern/paintedGround';
 import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, SLED_RUN_MS, sledRun, sledRunEase, sledRunPose, type SledSeat } from '../../core/lantern/sledRig';
 import { SledProp, sledTextures } from './sledProp';
-import { bobDuck, ringBell } from './southThings';
+import { bobDuck, ringBell, type ThingMoved } from './southThings';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
 import { poseOf, rebaseDevMapPatch, type DevPose } from '../../core/lantern/devMapOps';
@@ -3072,8 +3072,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tapped.add(key);
     this.markThings();
     this.svc.sound.play(part.id === 'duckling' ? Tones.peep : Tones[thing.tap]);
-    if (thing.tap === 'ring') ringBell(this, this.calm);
-    else if (thing.tap === 'quack') bobDuck(this, part, this.calm);
+    // Data for the tests: how far it really moved, when it is over.
+    const moved = (most: ThingMoved): void => markState('thingMoved', `${key}:${most.angle.toFixed(1)}deg,${most.lift.toFixed(1)}px,${most.lines}lines`);
+    if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
+    else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
     const tex = part.cut && !southThing ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
     if (thing.tap === 'shake') this.shake(part, tex);
     else if (thing.tap === 'swing') this.swing(part, tex);

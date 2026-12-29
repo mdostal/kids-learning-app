@@ -26,8 +26,12 @@ test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
   // Where they are painted (painting px). With motion on, every thing on the map is tapped in lantern.spec.ts (C8).
-  for (const [name, at] of [['school bell', { x: -945, y: 1650 }], ['duck', { x: 1445, y: 1870 }]] as [string, Pt][]) {
-    test(`the ${name} answers a touch, and then nothing keeps moving`, async ({ page }) => {
+  // How far each may go (degrees, px, lines that spread): with motion on the bell swings 11 degrees with two rings, a duck hops 13 px and tilts 9.
+  for (const [name, at, most] of [
+    ['school bell', { x: -945, y: 1650 }, { angle: 3, lift: 0, lines: 0 }],
+    ['duck', { x: 1445, y: 1870 }, { angle: 0, lift: 3, lines: 1 }],
+  ] as [string, Pt, { angle: number; lift: number; lines: number }][]) {
+    test(`the ${name} answers a touch with a small movement, and then nothing keeps moving`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       const thing = WORLD_THINGS.find((t) => Math.abs(at.x - t.area.x) <= t.area.width / 2 && Math.abs(at.y - t.area.y) <= t.area.height / 2);
@@ -50,6 +54,13 @@ test.describe('with reduced motion', () => {
             return ['a chain of tweens']; // the probe cannot read a chain while it runs (it has no targets of its own)
           }
         });
+      // How far it really got, as drawn (src/scenes/lantern/southThings.ts): it moved, and only a little.
+      await expect(game).toHaveAttribute('data-thing-moved', new RegExp(`^${thing!.id}/`), { timeout: waitFor(10_000) });
+      const [angle, lift, lines] = (await game.getAttribute('data-thing-moved'))!.split(':')[1]!.split(',').map((v) => Number.parseFloat(v)) as [number, number, number];
+      expect(angle + lift, 'it answers').toBeGreaterThan(0);
+      expect(angle, 'degrees').toBeLessThanOrEqual(most.angle);
+      expect(lift, 'px').toBeLessThanOrEqual(most.lift);
+      expect(lines, 'rings or ripples').toBe(most.lines);
       await expect.poll(moving, { timeout: waitFor(10_000) }).toEqual([]);
       expect(errors).toEqual([]);
     });
