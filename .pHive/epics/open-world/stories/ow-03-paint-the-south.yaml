@@ -1,7 +1,7 @@
 id: ow-03-paint-the-south
 epic: open-world
 title: Paths and joins for the south, and its large tiles
-status: pending
+status: in_review
 complexity: medium
 methodology: tdd
 depends_on:
