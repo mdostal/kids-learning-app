@@ -14,7 +14,8 @@ import { TEST_GAME_GLOBAL } from '../../src/core/look';
  */
 const UPRIGHT = { width: 820, height: 1180 };
 const WIDE = { width: 1180, height: 820 };
-test.use({ pinLook: null, viewport: UPRIGHT, isMobile: true, hasTouch: true });
+// `screen` too: the project's desktop screen is wide, and a narrow window on a wide screen is not turned.
+test.use({ pinLook: null, viewport: UPRIGHT, screen: UPRIGHT, isMobile: true, hasTouch: true });
 
 const SHOTS = process.env.STAY_WIDE_SHOTS;
 async function shot(page: Page, name: string): Promise<void> {
@@ -64,11 +65,11 @@ async function slide(page: Page, cdp: CDPSession, pts: Pt[]): Promise<void> {
   }
 }
 
-/** The whole canvas is on the glass, wide along its long side, and it is what a finger at its middle meets. */
+/** The whole canvas is on the glass, and on a turned page it stands along the long side. */
 async function whole(page: Page, name: string): Promise<void> {
   const seen = await page.evaluate(() => {
     const r = document.querySelector('#game canvas')!.getBoundingClientRect();
-    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight, top3: document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.tagName };
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight };
   });
   expect(seen.left, name).toBeGreaterThanOrEqual(-1);
   expect(seen.top, name).toBeGreaterThanOrEqual(-1);
@@ -76,6 +77,7 @@ async function whole(page: Page, name: string): Promise<void> {
   expect(seen.bottom, name).toBeLessThanOrEqual(seen.h + 1);
   const [long, short] = [Math.max(seen.right - seen.left, seen.bottom - seen.top), Math.min(seen.right - seen.left, seen.bottom - seen.top)];
   expect(long / short, name).toBeCloseTo(DESIGN.width / DESIGN.height, 1);
+  expect(seen.bottom - seen.top > seen.right - seen.left, name).toBe((await turnOf(page)) !== '0');
 }
 
 async function fingersDown(page: Page): Promise<number> {
@@ -213,7 +215,7 @@ test('a studio: a carry from the rack lands on the turned page, also when the ta
   await page.goto('./?look=lantern');
   await expectScene(page, 'home');
   const open = (id: string) => page.evaluate((s) => (window as unknown as Hooks).__klaOpenStudio(s), id);
-  await expect.poll(() => open('train-table'), { timeout: waitFor(10_000) }).toBe(true);
+  await expect.poll(() => open('train'), { timeout: waitFor(10_000) }).toBe(true);
   const dialog = page.locator('dialog[open]');
   await expect(dialog).toBeVisible();
   const inside = async (name: string): Promise<void> => {
@@ -273,10 +275,11 @@ test('turning the other way round, and upright again, never leaves the picture o
 });
 
 test.describe('an upright phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+  test.use({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });
   test('the village, today\'s path and the gate fit', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
+    expect(await turnOf(page)).toBe('90');
     await whole(page, 'phone');
     await shot(page, 'phone-home');
     const fits = async (sel: string): Promise<void> => {
@@ -299,7 +302,7 @@ test.describe('an upright phone', () => {
 });
 
 test.describe('a narrow desktop window', () => {
-  test.use({ viewport: { width: 600, height: 900 }, isMobile: false, hasTouch: false });
+  test.use({ viewport: { width: 600, height: 900 }, screen: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false });
   test('is not turned and not covered: the game fits the width and takes a click', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');

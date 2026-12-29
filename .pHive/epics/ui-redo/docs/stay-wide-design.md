@@ -28,13 +28,13 @@ All of these hold: the window is upright; the main pointer is a finger (`pointer
 4. Before the script is here (the loading screen's first frames) a media query with the same three conditions turns the body, so the loading screen is wide from the first paint. `<noscript>` text puts the body back.
 5. Units: `vw`, `vh`, `dvh` and `env(safe-area-inset-*)` always mean the glass. All of them become `var(--vw)`, `var(--vh)`, `var(--dvh)` and `var(--safe-*)`, plain in a wide window (`--vw: 1vw`) and swapped in a turned one. Nothing changes in a wide window.
 6. Media queries by width or height cannot read a variable; each gets the matching line for a turned page.
-7. Phaser: `src/scenes/turnedInput.ts` replaces three of its methods, only while turned: the size of the game's box, the canvas's place, and a pointer's place (`InputManager.transformPointer`, the one door every mouse and touch place goes through).
+7. Phaser: `src/scenes/turnedInput.ts` replaces four of its methods, only while turned: the size of the game's box, the canvas's place, its centring, and a pointer's place (`InputManager.transformPointer`, the one door every mouse and touch place goes through).
 
 ## Every place found
 
 | Place | Settled by |
 |---|---|
-| Phaser `ScaleManager.getParentBounds`, `updateBounds` | `turnedInput.ts` |
+| Phaser `ScaleManager.getParentBounds`, `updateBounds`, `updateCenter` | `turnedInput.ts` |
 | Phaser `InputManager.transformPointer` (`pageX`, `pageY`) | `turnedInput.ts` |
 | Phaser `elementFromPoint` in its touch-cancel path | wants glass places and gets them: no change |
 | `src/core/lostFingers.ts`, and its letting go in `main.ts` | compares touch numbers, not places: no change |
