@@ -27,6 +27,8 @@ async function goIn(page: Page, id: SignId, room: string): Promise<void> {
 }
 
 async function inRoom(page: Page, room: string): Promise<void> {
+  // The scene first: the room's own marker still says the last room visited while the map is up.
+  await expect(page.locator('#game')).toHaveAttribute('data-scene', /^world:/, { timeout: waitFor(30_000) });
   await expect(page.locator('#game')).toHaveAttribute('data-place', room, { timeout: waitFor(30_000) });
   await welcomed(page);
 }
@@ -62,7 +64,7 @@ test('the book house opens the Reading Cabin, and both its ways out lead back to
   expect(errors).toEqual([]);
 });
 
-test('the Letters sign opens Sprout Patch; its way back leads outside, and rooms further in lead out to the same sign', async ({ page }) => {
+test('the Letters sign opens Sprout Patch; its way back leads outside, and the rooms further in stay joined to it', async ({ page }) => {
   await page.goto('./');
   await expectScene(page, 'home');
   const game = page.locator('#game');
@@ -73,16 +75,17 @@ test('the Letters sign opens Sprout Patch; its way back leads outside, and rooms
   await tapDesign(page, patch.wayBack.x, patch.wayBack.y);
   await outsideAt(page, 'letters');
 
-  // Joined rooms stay joined: through the archway to Block Bridge, then home by the home button.
+  // Joined rooms stay joined: through the archway to Block Bridge, back through its own, and out.
   await tapSign(page, 'letters');
   await answerCard(page, 'go');
   await inRoom(page, 'sprout-patch-shed');
   await walkToZone(page, 'world:letters:block-bridge', patch.wayOn!);
-  await tapSpot(page, SPOTS.homeDoor);
+  await walkToZone(page, 'world:letters:sprout-patch', paintedPlace('letters', 'block-bridge')!.wayBack);
+  await tapDesign(page, patch.wayBack.x, patch.wayBack.y);
   await outsideAt(page, 'letters');
 });
 
-test('the red letter box opens Paper Porch, with Loop Lane through its archway; each leads out to the letter box', async ({ page }) => {
+test('the red letter box opens Paper Porch, with Loop Lane through its archway, which leads out to the letter box', async ({ page }) => {
   await page.goto('./');
   await expectScene(page, 'home');
   const porch = paintedPlace('writing', 'paper-porch')!;
@@ -97,11 +100,12 @@ test('the red letter box opens Paper Porch, with Loop Lane through its archway; 
   await tapSign(page, 'mail');
   await answerCard(page, 'go');
   await inRoom(page, 'paper-porch');
-  await tapSpot(page, SPOTS.homeDoor);
-  await outsideAt(page, 'mail');
 
   // The other side of that cut: Little Letters' archway leads to the Writing sign.
-  await goIn(page, 'writing', 'big-letters-cabin');
+  // From inside a room the map goes straight into the next one, with no card at the door.
+  await openMap(page);
+  await tapMapPlace(page, 'writing');
+  await inRoom(page, 'big-letters-cabin');
   await walkToZone(page, 'world:writing:little-letters', paintedPlace('writing', 'main')!.wayOn!);
   const garden = paintedPlace('writing', 'little-letters')!;
   await tapDesign(page, garden.wayOn!.x, garden.wayOn!.y);

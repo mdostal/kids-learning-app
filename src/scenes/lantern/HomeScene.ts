@@ -362,6 +362,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc = services(this);
     paintGuide(this, true);
     this.leaving = false;
+    this.markedAt = ''; // out of a room onto the junction the guide left from: said again, not only when it differs
     this.card = null;
     this.walkToken = 0;
     this.sledWalk = null;
