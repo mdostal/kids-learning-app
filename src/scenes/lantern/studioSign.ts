@@ -103,7 +103,9 @@ export function openStudioOver(scene: Phaser.Scene, svc: Services, id: string, s
     scene.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
     markState('studio', 'none');
     if (hud) hud.enabled = enabled;
-    if (scene.scene.isPaused()) scene.scene.resume();
+    // The pause above waits for the next step, so a studio closed in the same frame finds the scene still
+    // running; the resume is queued behind it (found 12-28: the place stayed paused). Not once it is shut down.
+    if (scene.scene.isPaused() || scene.scene.isActive()) scene.scene.resume();
   });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
 }
