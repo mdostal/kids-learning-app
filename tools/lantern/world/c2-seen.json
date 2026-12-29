@@ -1,0 +1,4 @@
+{
+  "$comment": "Squares that check C2 flags and a person looked at: a real painted edge lies on a grid line, no compression block. tile -> [left, top, what it is]. Read by c2.py and tests/unit/tiles.test.ts.",
+  "c-1r2": [[256, 0, "the post of the school's bell tower (looked at 2026-12-29)"]]
+}

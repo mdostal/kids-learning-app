@@ -23,3 +23,13 @@ export const LAUNCH_BLOCK = { cols: [-1, 1], rows: [-1, 1] } as const satisfies 
 export function inBlock(block: TileBlock, col: number, row: number): boolean {
   return col >= block.cols[0] && col <= block.cols[1] && row >= block.rows[0] && row <= block.rows[1];
 }
+
+const TILE_FILE = /^c(-?\d+)r(-?\d+)\.webp$/;
+
+/** Of the files in a tiles folder, the tiles outside a block. A file that is not a tile is not named. */
+export function tilesOutside(block: TileBlock, files: readonly string[]): string[] {
+  return files.filter((f) => {
+    const m = TILE_FILE.exec(f);
+    return m !== null && !inBlock(block, Number(m[1]), Number(m[2]));
+  });
+}

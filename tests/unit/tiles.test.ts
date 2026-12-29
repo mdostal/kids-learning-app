@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
@@ -10,6 +10,8 @@ const TILES = 'public/assets/lantern/worlds/tiles';
 const MAX_BLOCKS = 1.4; // whole tile
 const MAX_BLOCKS_SQUARE = 1.6; // worst 128 x 128 square
 const SQUARE = 128;
+/** Squares a person looked at: a real painted edge on a grid line, not a block. */
+const SEEN = JSON.parse(readFileSync('tools/lantern/world/c2-seen.json', 'utf8')) as Record<string, [number, number, string][]>;
 
 /** Mean brightness step across the lines of an 8 x 8 grid over the mean step elsewhere (4-pixel lines left out). */
 function ratio(steps: Float64Array, eps: number): number {
@@ -33,14 +35,15 @@ function blocks(y: Float64Array, w: number, x0: number, y0: number, bw: number, 
   return (ratio(across, eps) + ratio(down, eps)) / 2;
 }
 
-async function scoreTile(path: string): Promise<{ blocks: number; square: number }> {
+async function scoreTile(path: string, seen: [number, number, string][] = []): Promise<{ blocks: number; square: number }> {
   const { data, info } = await sharp(path).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
   const y = new Float64Array(w * h);
   for (let p = 0; p < w * h; p++) y[p] = 0.299 * data[p * 3] + 0.587 * data[p * 3 + 1] + 0.114 * data[p * 3 + 2];
   let square = 0;
   for (let j = 0; j + SQUARE <= h; j += SQUARE)
-    for (let i = 0; i + SQUARE <= w; i += SQUARE) square = Math.max(square, blocks(y, w, i, j, SQUARE, SQUARE, 0.5));
+    for (let i = 0; i + SQUARE <= w; i += SQUARE)
+      if (!seen.some(([x, y0]) => x === i && y0 === j)) square = Math.max(square, blocks(y, w, i, j, SQUARE, SQUARE, 0.5));
   return { blocks: blocks(y, w, 0, 0, w, h, 0.1), square };
 }
 
@@ -52,7 +55,7 @@ describe('world tiles (C2)', () => {
   it('has no 8 x 8 blocks in any tile', async () => {
     const bad: string[] = [];
     for (const f of files) {
-      const s = await scoreTile(join(TILES, f));
+      const s = await scoreTile(join(TILES, f), SEEN[f.replace('.webp', '')]);
       if (s.blocks > MAX_BLOCKS || s.square > MAX_BLOCKS_SQUARE) bad.push(`${f} blocks ${s.blocks.toFixed(2)} square ${s.square.toFixed(2)}`);
     }
     expect(bad, 'blocky tiles: re-encode them from the paintings with tools/lantern/world/build.py').toEqual([]);
