@@ -168,7 +168,8 @@ test.describe('the install copy stays small in requests', () => {
     const sw = await (await request.get('sw.js')).text();
     const urls = [...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(50);
-    expect(urls.length, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
+    // The icons and the web manifest are listed twice with one revision; a device fetches each once (scripts/budget.mjs counts so too).
+    expect(new Set(urls).size, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
     expect(urls.filter((u) => /audio\/voice\/[^/]+\/[0-9a-f]{8}\.ogg$/.test(u))).toEqual([]);
     const packs = urls.filter((u) => u.endsWith('.pack'));
     expect(packs.length).toBeGreaterThan(0);
