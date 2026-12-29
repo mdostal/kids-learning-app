@@ -65,6 +65,8 @@ The picture stays where it was on the glass, so the finger is still on the same 
 
 The keyboard belongs to the system and comes up along the short, lower side of an upright screen, a quarter turn from the turned text. Text and keyboard must face the same way. So when a text box in the grown-ups' area or the testers' notes gets the focus, that sheet (not the game) stands up to face the way the keyboard does, and stays so until it is closed. It does not turn back when the box loses the focus: the tap on a search result would miss.
 
+The Android app's window gets shorter when the keyboard comes up (seen in an emulator: 1280 to 912 px). The page keeps its size and place, and the card of the sheet ends above the keyboard and scrolls, with the text box showing.
+
 Not chosen: standing the whole grown-ups' area up from the start. A tablet with its rotation locked reports "upright" while it is held wide, and the sheet would lie on its side for no reason.
 
 ## Each platform

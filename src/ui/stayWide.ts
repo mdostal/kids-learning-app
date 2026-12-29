@@ -66,6 +66,8 @@ function measure(): void {
   // A keyboard can leave a window wider than tall. While someone types, only a real turn of the device counts.
   if (angleNow === now.angle && document.activeElement?.matches(TYPED)) return;
   angleNow = now.angle;
+  // A browser may have moved the whole page to show a text box above the keyboard. The page itself never scrolls.
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
   wideAngle = rememberWide(now, wideAngle);
   const next = turnFor(now, wideAngle);
   const root = document.documentElement;
@@ -90,11 +92,21 @@ function standUp(e: FocusEvent): void {
   const sheet = box.closest(SHEETS);
   if (!sheet || sheet.hasAttribute(UPRIGHT)) return;
   sheet.setAttribute(UPRIGHT, '');
+  aboveKeyboard();
   const closed = new MutationObserver(() => {
     sheet.removeAttribute(UPRIGHT);
     closed.disconnect();
   });
   closed.observe(sheet, { attributeFilter: ['hidden'] });
+}
+
+/** How much of the glass the keyboard leaves: the card of a sheet that stands up ends there, with the text box in it showing. */
+function aboveKeyboard(): void {
+  const sheet = document.querySelector(`[${UPRIGHT}]`);
+  if (!sheet || !window.visualViewport) return;
+  document.documentElement.style.setProperty('--seen-h', `${Math.round(window.visualViewport.height)}px`);
+  const box = document.activeElement;
+  if (box?.matches(TYPED) && sheet.contains(box)) box.scrollIntoView({ block: 'nearest' });
 }
 
 /** The developer's text pages (sound audit, Voice Studio) are never turned. */
@@ -117,6 +129,7 @@ export function startStayWide(): void {
   window.screen.orientation?.addEventListener?.('change', again);
   document.addEventListener('focusin', standUp);
   document.addEventListener('focusout', again);
+  window.visualViewport?.addEventListener('resize', aboveKeyboard);
   // The installed web app may hold the screen wide itself (Android). A browser that will not says so, and the page turns.
   const lock = (window.screen.orientation as { lock?: (to: string) => Promise<void> } | undefined)?.lock;
   if (lock && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)

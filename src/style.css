@@ -50,10 +50,11 @@ html[data-turn='270'] {
   --safe-bottom: env(safe-area-inset-right, 0px);
   --safe-left: env(safe-area-inset-bottom, 0px);
 }
+/* Its middle is given in px: a keyboard that makes the window shorter must not move the page. */
 html[data-turn='90'] body, html[data-turn='270'] body {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: calc(var(--page-h) / 2);
+  top: calc(var(--page-w) / 2);
   width: var(--page-w);
   height: var(--page-h);
   transform: var(--turned);
@@ -75,9 +76,12 @@ html[data-turn='270'] :is(#parent, #feedback-ui .fb-overlay)[data-upright] {
   box-sizing: border-box;
   align-items: flex-start;
   padding-top: max(16px, env(safe-area-inset-top, 0px));
+  /* The keyboard's part of the glass: the card ends above it and scrolls. */
+  padding-bottom: calc(var(--page-w) - var(--seen-h, var(--page-w)) + 16px);
   transform: translate(-50%, -50%) rotate(-90deg);
 }
 html[data-turn='270'] :is(#parent, #feedback-ui .fb-overlay)[data-upright] { transform: translate(-50%, -50%) rotate(90deg); }
+html[data-turn]:not([data-turn='0']) [data-upright] :is(.p-card, .fb-card) { max-height: 100%; }
 /* The loading screen's first frames, before the script has said which way. */
 @media (orientation: portrait) and (pointer: coarse) {
   html:not([data-turn]) { --vw: 1vh; --vh: 1vw; --dvh: 1vw; }
