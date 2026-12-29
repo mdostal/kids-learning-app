@@ -2,7 +2,8 @@ import { expect, test, waitFor, type Page } from './test';
 import { expectScene, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, walkToZone, welcomed, type SignId } from './helpers';
 import { answerCard, expectGuideAtOrBeside, mapSettled, tapSign } from './lantern-helpers';
 import { HOME_SPOTS, spotFor, spotNode, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { paintedPlace } from '../../src/core/lantern/places';
+import { guideTouchBox, paintedPlace } from '../../src/core/lantern/places';
+import { covers } from '../../src/core/walk';
 import { tileAt } from '../../src/core/lantern/worldMap';
 
 /*
@@ -261,4 +262,39 @@ test('the reading medallion in Sprout Patch leads into the Reading Cabin, which 
   // A place of its own now: out of it, the child is at its own sign.
   await tapWayOutside(page);
   await outsideAt(page, 'sounds');
+});
+
+test('a way out under the guide still answers: he stands on the medallion, a tap on it goes to the Reading Cabin, a tap elsewhere on him says hello', async ({ page }) => {
+  await recordSpeech(page);
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await goIn(page, 'letters', 'sprout-patch-shed');
+  const game = page.locator('#game');
+  const patch = paintedPlace('letters', 'sprout-patch')!;
+  const medal = patch.medallion!;
+  // Onto the floor just under the medallion: he covers it.
+  const feet = { x: medal.x, y: 712 };
+  await tapDesign(page, feet.x, feet.y);
+  await expect(game).toHaveAttribute('data-guide-at', `${feet.x},${feet.y}`, { timeout: waitFor(15_000) });
+  expect(covers(guideTouchBox(patch, feet), medal), 'he covers its middle').toBe(true);
+
+  const before = (await spoken(page)).length;
+  await tapDesign(page, feet.x, feet.y - 20); // his feet, below the medallion
+  await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(10_000) }).toBeGreaterThan(before);
+  await inRoom(page, 'sprout-patch-shed');
+  await tapDesign(page, medal.x, medal.y);
+  await inRoom(page, 'reading-cabin');
+});
+
+test('after the game nearest the archway outside of Paper Porch, the guide stands beside it and its middle still leads out', async ({ page }) => {
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await goIn(page, 'mail', 'paper-porch');
+  const game = page.locator('#game');
+  const porch = paintedPlace('writing', 'paper-porch')!;
+  const pencil = porch.spots['free-letters']!;
+  await tapDesign(page, pencil.standAt.x, pencil.standAt.y);
+  await expect(game).toHaveAttribute('data-guide-at', `${pencil.standAt.x},${pencil.standAt.y}`, { timeout: waitFor(15_000) });
+  await tapWayOutside(page);
+  await outsideAt(page, 'mail');
 });

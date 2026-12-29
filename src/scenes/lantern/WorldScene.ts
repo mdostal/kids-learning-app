@@ -9,12 +9,12 @@ import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
-import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { enterPlaceAt, HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
+import { GAME_HEIGHT, GAME_WIDTH, type ENTER_AT } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
-import { clampToArea, type Point, type Rect } from '../../core/walk';
+import { clampToArea, covers, type Point, type Rect } from '../../core/walk';
 import { archway, wayOutside, type Archway } from '../../core/navigation';
 import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import { itemsIn } from '../../core/economy/catalog';
@@ -53,6 +53,8 @@ const HALO_EARNED = 0.12;
 const HALO_HOVER = 0.85;
 /** The ways out are lit too, but still and fainter: the games are what the room is for. */
 const HALO_WAY = 0.22;
+/** What the world scene calls its ways out (WorldScene.buildPlace). */
+const WAY_NAMES: ReadonlySet<string> = new Set(['home', 'way-out', 'zone-back', 'zone-next', 'medallion']);
 /** A walk shorter than this is not worth starting (a finger dragged slowly just ahead of the guide). */
 const SHORT_WALK = 30;
 /** A studio the child was sent straight to opens this long after the place shows: its fade-in is over (a game waits as long). */
@@ -89,18 +91,31 @@ export class LanternWorldScene extends WorldScene {
   private studioOnArrive: string | null = null;
 
   private reducedSkyMotion = false;
+  /** The boxes of the ways out on show: doors, archways and the medallion (design px). */
+  private ways: Rect[] = [];
 
   protected override get calm(): boolean {
     return super.calm || this.reducedSkyMotion;
   }
 
+  /** The painted place this zone shows (asked for before `place` is set, too: the guide's way in depends on it). */
+  private paintedHere(): PaintedPlace | null {
+    return paintedPlace(this.world.id, this.zone.id, previewPlaceId()) ?? null;
+  }
+
+  protected override enterFrom(side: keyof typeof ENTER_AT): Point {
+    const place = this.paintedHere();
+    return place ? enterPlaceAt(place, side) : super.enterFrom(side);
+  }
+
   override init(data: { worldId?: string; zone?: number; open?: string; studio?: string }): void {
     super.init(data);
+    this.ways = [];
     // Once only, as the game to open is (WorldScene.init): a restart keeps the scene's data and must not reopen it.
     this.studioOnArrive = data.studio ?? null;
     delete data.studio;
     this.studioOpeners.clear();
-    this.place = paintedPlace(this.world.id, this.zone.id, previewPlaceId()) ?? null;
+    this.place = this.paintedHere();
     this.reducedSkyMotion = !!this.place?.tufts && detectDeviceFacts().reducedMotion === true;
     this.tier = currentQualityTier();
     this.hero = null;
@@ -227,6 +242,24 @@ export class LanternWorldScene extends WorldScene {
     super.addSpot(img, standAt, action, opts);
     const box = img.getData('box') as Hotspot | undefined;
     if (box) (img.input!.hitArea as Phaser.Geom.Rectangle).setTo(HALO_PAD, HALO_PAD, box.width, box.height);
+    if (this.place && WAY_NAMES.has(img.name)) {
+      const { x, y, width, height } = box ? { ...box, x: box.x - box.width / 2, y: box.y - box.height / 2 } : img.getBounds();
+      this.ways.push({ x, y, width, height });
+    }
+  }
+
+  /**
+   * A way out is never lost under someone standing in front of it: where the guide (or the friend who follows)
+   * overlaps a door, an archway or the medallion, the tap is that way's. Everywhere else on them it is still a hello.
+   */
+  private waysFirst(view: PuppetView): void {
+    const { zone } = view;
+    const inside = zone.input!.hitAreaCallback;
+    // The tap comes in the zone's own px, from its top left corner.
+    zone.input!.hitAreaCallback = (area: unknown, x: number, y: number, object: Phaser.GameObjects.GameObject) => {
+      const at = { x: zone.x - zone.displayOriginX + x, y: zone.y - zone.displayOriginY + y };
+      return inside(area, x, y, object) && !this.ways.some((way) => covers(way, at));
+    };
   }
 
   protected override homeDoor(): TapSpot {
@@ -407,6 +440,7 @@ export class LanternWorldScene extends WorldScene {
     // In the sky the guide's shadow is the place's own sky-blue one (plan §3.3), not the snow one.
     const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds, shadow: !sky });
     hero.setDepth(hero.y).setName('guide');
+    this.waysFirst(hero);
     if (place.fx?.prints === 'cloud') {
       const fx = (this.fx = new PlaceFx(this, this.tier));
       hero.onStep = (x, y, _foot, dirX, dirY) => fx.print(x, y, dirX, dirY, hero.scaleX || 1);
@@ -556,6 +590,7 @@ export class LanternWorldScene extends WorldScene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
+    this.waysFirst(buddy);
     dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;

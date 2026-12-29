@@ -180,6 +180,12 @@ export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 }
 /** The guide's picture (design pixels) and how far down it the feet are: what it hides when it stands still. */
 export const GUIDE = { width: 140, height: 170, feet: 0.92 } as const;
 
+/** The painted guide's touch box at full size (src/puppet/phaser/PuppetView.ts): as wide as this about its feet, and from `below` them up. */
+export const PUPPET_TOUCH = { width: 190, height: 260, below: 10 } as const;
+
+/** Where the guide appears after walking through an archway: at the edge it came in by. */
+export const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
+
 /** The arrow signs on a zone's edges (bottom centre), and where the guide stands to use them. */
 export const ZONE_SIGN = {
   width: 110,

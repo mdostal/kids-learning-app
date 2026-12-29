@@ -3,7 +3,7 @@ import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SP
 import { Tones } from '../core/sound';
 import { gameFamily } from '../core/gameList';
 import { gameName, line } from '../content';
-import { GAME_WIDTH, HOME_DOOR, HUD, MIN_TOUCH_TARGET, ZONE_SIGN } from '../core/layout';
+import { ENTER_AT, GAME_WIDTH, HOME_DOOR, HUD, MIN_TOUCH_TARGET, ZONE_SIGN } from '../core/layout';
 import { placeCard } from '../core/lantern/homeMap';
 import { CARD_BADGE, showAskCard } from './askCard';
 import { STICKER_TEX } from './stickers';
@@ -88,7 +88,6 @@ const GAME_NAME_LINES = 'games.name.';
 /** The name card sits over everything in the world, under the top bar (its own scene). */
 const CARD_DEPTH = 50_000;
 
-/** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
 /** The top bar's buttons reach down to here (screen px); a skill label must not go under them. */
 const HUD_BOTTOM = 124;
 /** Two skill labels keep at least this far apart. */
@@ -97,8 +96,6 @@ const LABEL_GAP = 6;
 function overlaps(a: Rect, b: Rect, gap: number): boolean {
   return a.x < b.x + b.width + gap && b.x < a.x + a.width + gap && a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
 }
-
-const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
 
 /** The zone shown last, so the next one knows which edge Nubbin walked in from. */
 let lastZone: { worldId: string; zone: number } | null = null;
@@ -124,10 +121,15 @@ export class WorldScene extends WalkScene {
     this.zoneIndex = Math.min(Math.max(data.zone ?? 0, 0), zones.length - 1);
     this.zone = zones[this.zoneIndex];
     const prev = lastZone?.worldId === this.world.id ? lastZone.zone : null;
-    this.enterAt = prev === null || prev === this.zoneIndex ? null : prev < this.zoneIndex ? ENTER_AT.fromLeft : ENTER_AT.fromRight;
+    this.enterAt = prev === null || prev === this.zoneIndex ? null : this.enterFrom(prev < this.zoneIndex ? 'fromLeft' : 'fromRight');
     lastZone = { worldId: this.world.id, zone: this.zoneIndex };
     this.showDone.clear();
     this.card = null;
+  }
+
+  /** Where the guide stands on coming in through an archway on that side. */
+  protected enterFrom(side: keyof typeof ENTER_AT): Point {
+    return ENTER_AT[side];
   }
 
   protected sceneName(): string {
