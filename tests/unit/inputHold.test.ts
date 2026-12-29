@@ -40,6 +40,21 @@ describe('holdInput: a sheet over the whole game takes the presses', () => {
     expect(g.input.enabled).toBe(true);
   });
 
+  it('also tries just after a lift, so a press within the frame after the lift is held too', () => {
+    const g = fakeGame([true]);
+    const fns = new Set<() => void>();
+    const lifts = { on: (fn: () => void) => fns.add(fn), off: (fn: () => void) => fns.delete(fn) };
+    const release = holdInput(g.input, g.steps, 'poststep', lifts);
+    expect(g.input.enabled).toBe(true);
+    g.input.pointers[0]!.isDown = false;
+    [...fns].forEach((fn) => fn());
+    expect(g.input.enabled).toBe(false);
+    expect(fns.size).toBe(0);
+    expect(g.listening()).toBe(0);
+    release();
+    expect(g.input.enabled).toBe(true);
+  });
+
   it('released before the lift: the input was never held, and nothing listens on', () => {
     const g = fakeGame([true]);
     const release = holdInput(g.input, g.steps, 'poststep');
