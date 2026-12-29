@@ -3185,6 +3185,24 @@
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; left out of the build until row 2 opens",
       "approved_by": null
+    },
+    "signs/sounds.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-29",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting, viewing angle and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a warm peach-colored ear with two curved sky-blue sound waves beside it. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers, no face. Nothing else in the picture.\nThe whole sign is visible and centered, with room on every side, on a perfectly flat, even bright green (#00FF00) background with no shadow and no gradient.",
+      "reference": "signs/letters.webp",
+      "steps": "generated on flat green, keyed out with the edge colour taken from inside the sign, trimmed, resized to 320 px high (Lanczos), stored with tools/lantern/to_webp.py",
+      "approved_by": null
+    },
+    "signs/mail.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-29",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting, viewing angle and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a cream-colored closed envelope with a round red heart-shaped seal. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers, no face. Nothing else in the picture.\nThe whole sign is visible and centered, with room on every side, on a perfectly flat, even bright green (#00FF00) background with no shadow and no gradient.",
+      "reference": "signs/letters.webp",
+      "steps": "generated on flat green, keyed out with the edge colour taken from inside the sign, trimmed, resized to 320 px high (Lanczos), stored with tools/lantern/to_webp.py",
+      "approved_by": null
     }
   }
 }

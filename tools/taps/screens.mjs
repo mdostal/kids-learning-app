@@ -4,25 +4,19 @@
  * Every `reach(h)` starts from a fresh visit (no saved progress) and gets there with taps only, the way a
  * child does, reading the game's own data-* markers to know when it has arrived. It returns true, or a string
  * saying why it could not. Spots are in design px (1180 x 820) and come from src/core/layout.ts: HUD, BOOK,
- * MAP_PINS and PATH_LANTERN. When those move, move them here too.
+ * and PATH_LANTERN. When those move, move them here too. The picture map says where its own pins are.
  */
 
 /** src/core/layout.ts HUD (top bar) and PATH_LANTERN. */
 export const HUD = { book: { x: 72, y: 70 }, map: { x: 214, y: 70 }, grownUp: { x: 1010, y: 64 }, pathLantern: { x: 1038, y: 754 } };
-/** src/core/layout.ts MAP_PINS: each place's pin on the picture map. */
-export const MAP_PINS = {
-  woods: { x: 584, y: 233 },
-  hanukkah: { x: 590, y: 385 },
-  christmas: { x: 433, y: 469 },
-  kwanzaa: { x: 747, y: 469 },
-  calm: { x: 191, y: 284 },
-  writing: { x: 253, y: 491 },
-  letters: { x: 197, y: 671 },
-  numbers: { x: 528, y: 660 },
-  maker: { x: 742, y: 654 },
-  shore: { x: 1000, y: 447 },
-  house: { x: 974, y: 640 },
-};
+/** The signs that have a pin on the picture map (src/core/lantern/mapPins.ts), and the house. */
+export const PIN_IDS = ['christmas', 'hanukkah', 'kwanzaa', 'letters', 'sounds', 'writing', 'mail', 'numbers', 'woods', 'shore', 'maker', 'calm', 'house'];
+/** Where a pin is on the open map: the game says (`data-map-pins`, "id:x,y ..."). */
+async function pinAt(h, id) {
+  const entry = ((await h.data('mapPins')) ?? '').split(' ').find((p) => p.startsWith(`${id}:`));
+  const [x, y] = (entry?.split(':')[1] ?? '').split(',').map(Number);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+}
 /** src/core/layout.ts BOOK: the tab strip (slot i at x 74 + 86 i, y 188) and the play pages' column. */
 const BOOK = {
   slot: (i) => ({ x: 74 + 86 * i, y: 188 }),
@@ -124,7 +118,8 @@ async function openMap(h) {
 async function openMapCard(h, id) {
   const ok = await openMap(h);
   if (ok !== true) return ok;
-  const pin = MAP_PINS[id];
+  const pin = await pinAt(h, id);
+  if (!pin) return `no ${id} pin on the map`;
   await h.tapDesign(pin.x, pin.y);
   if ((await h.waitData('mapCardSheet', (v) => v === 'open', 8000)) === null) return `the ${id} pin did not raise its card`;
   await h.wait(600);
@@ -202,10 +197,12 @@ function homeStop(id) {
       if (ok !== true) return ok;
       target = (await signs(h))[id];
       if (!target) return `no ${id} sign on the home map`;
-      if (MAP_PINS[id] && id !== 'house') {
+      if (id !== 'house') {
         await h.tapDesign(HUD.map.x, HUD.map.y);
-        if ((await h.waitData('mapSheet', (v) => v === 'open', 10_000)) !== null) {
-          await h.tapDesign(MAP_PINS[id].x, MAP_PINS[id].y);
+        const open = (await h.waitData('mapSheet', (v) => v === 'open', 10_000)) !== null;
+        const pin = open ? await pinAt(h, id) : null;
+        if (pin) {
+          await h.tapDesign(pin.x, pin.y);
           const go = await h.waitData('mapPeekGo', (v) => !!v && v.includes(','), 8000);
           if (go) {
             await h.wait(400);
@@ -245,8 +242,8 @@ function screen(id, title, reach, extra = {}) {
   return { id, title, reach, ...extra };
 }
 
-const PLACES = Object.keys(MAP_PINS).filter((id) => id !== 'house');
-const HOME_STOPS = ['christmas', 'hanukkah', 'kwanzaa', 'letters', 'writing', 'numbers', 'woods', 'shore', 'maker', 'calm', 'house'];
+const PLACES = PIN_IDS.filter((id) => id !== 'house');
+const HOME_STOPS = PIN_IDS;
 
 export const SCREENS = [
   screen('home', 'Home map, where a visit starts', homeStart, { home: true, collectGames, atStop: nearStart }),

@@ -1,4 +1,5 @@
-import type { AreaLock } from './areaLock';
+import { lockAllowsZone, type AreaLock } from './areaLock';
+import { spotFor } from './lantern/homeMap';
 import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
 
@@ -11,6 +12,37 @@ import { findWorld, SceneKey, zonesOf } from './worlds';
 export type Place =
   | { scene: typeof SceneKey.Hub; at?: string; from?: string; openActivity?: { worldId: string; activityId: string } }
   | { scene: typeof SceneKey.World; worldId: string; zone: number; open?: string; studio?: string };
+
+/**
+ * Where the way out on one side of a room leads: the room next to it, or outside, to the map (`sign`: the
+ * sign on the home map the guide comes out at; none in the classic look, which has doors instead).
+ */
+export type Archway = { to: 'room'; zone: number } | { to: 'map'; sign?: string };
+
+/**
+ * Where the archway (or door) on `side` of room `zone` leads, or null when there is no way through. The one
+ * place this is decided (ow-02):
+ * - two rooms behind the same sign are joined: the archway leads to the next room;
+ * - when the next room has a sign of its own the row is cut there: the archway leads outside, to the sign of
+ *   the room the child is in. The first room's door leads outside too;
+ * - a child a grown-up has locked to a place has no map, so for them every archway leads to the next room,
+ *   cut or not, as far as the lock lets them go, and none leads outside.
+ *
+ * `signs` is false in the classic look: its rooms are all joined.
+ */
+export function archway(worldId: string, zone: number, side: 'back' | 'next', lock: AreaLock | null, signs = true): Archway | null {
+  const world = findWorld(worldId);
+  const zones = world ? zonesOf(world) : [];
+  const here = zones[zone];
+  if (!here) return null;
+  const to = side === 'next' ? zone + 1 : zone - 1;
+  const next = zones[to];
+  if (lock) return next && lockAllowsZone(lock, worldId, next.id) ? { to: 'room', zone: to } : null;
+  const sign = signs ? spotFor(worldId, here.id) : undefined;
+  if (next && (!signs || spotFor(worldId, next.id) === sign)) return { to: 'room', zone: to };
+  if (!next && side === 'next') return null;
+  return { to: 'map', ...(sign ? { sign: sign.id } : {}) };
+}
 
 export type SceneStarter = (place: Place) => void;
 

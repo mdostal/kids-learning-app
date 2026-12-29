@@ -97,6 +97,14 @@ export function describeAreaLock(lock: AreaLock | null): string {
   return `Locked to ${worldName}`;
 }
 
+/** Whether a child under `lock` (none: null) may go from one room of a world into `toZoneId` of `worldId`. */
+export function lockAllowsZone(lock: AreaLock | null, worldId: string, toZoneId: string): boolean {
+  if (!lock) return true;
+  if (lock.kind === 'activity' || lock.kind === 'learning') return false;
+  if (lock.worldId !== worldId) return false;
+  return !lock.zoneId || lock.zoneId === toZoneId;
+}
+
 /**
  * Device-only store for the active parental area lock.
  * Safe when storage is unavailable or contains stale/corrupt JSON.
@@ -146,11 +154,7 @@ export class AreaLockStore {
 
   /** Whether the child may walk from one zone into `toZoneId` of `worldId`. */
   allowsZoneChange(worldId: string, toZoneId: string): boolean {
-    const lock = this.current;
-    if (!lock) return true;
-    if (lock.kind === 'activity' || lock.kind === 'learning') return false;
-    if (lock.worldId !== worldId) return false;
-    return !lock.zoneId || lock.zoneId === toZoneId;
+    return lockAllowsZone(this.current, worldId, toZoneId);
   }
 
   /** Whether an open ActivityScene may be closed back to the world. */

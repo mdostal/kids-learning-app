@@ -93,7 +93,7 @@ test("a child finds the train on Cloud Meadow's card on the map: a held press go
   await expectScene(page, 'home');
   await openMap(page);
   await expect(game).toHaveAttribute('data-map-studios', 'none');
-  await tapSpot(page, mapSpot('calm'));
+  await tapSpot(page, await mapSpot(page, 'calm'));
   await expect(game).toHaveAttribute('data-map-card', 'calm');
   await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
   // One studio in this room: the train, on the room's picture, clear of the go button.
@@ -120,7 +120,7 @@ test("a child finds the train on Cloud Meadow's card on the map: a held press go
 
   // From inside the place, the card's other room shows its own studio: the band, on the Music Pond's tab.
   await openMap(page);
-  await tapSpot(page, mapSpot('calm'));
+  await tapSpot(page, await mapSpot(page, 'calm'));
   await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
   await expect(game).toHaveAttribute('data-map-rooms', 'calm:main');
   // The room tabs come from the layout the card is drawn with; the Music Pond's is one of the others.
@@ -150,7 +150,7 @@ test('a second tap on the train tile is not acted on behind the table, and a jum
   const game = page.locator('#game');
   await expectScene(page, 'home');
   await openMap(page);
-  await tapSpot(page, mapSpot('calm'));
+  await tapSpot(page, await mapSpot(page, 'calm'));
   await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
   const tile = await studioTile(page, 'train');
   // A small child taps again and again. The tile lies over the room's way home: a tap that got through

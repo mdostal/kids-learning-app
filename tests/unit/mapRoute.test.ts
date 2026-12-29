@@ -36,6 +36,23 @@ describe('the release tools take the map route from the game layout', () => {
     expect(presses).toEqual([HUD.map, MAP_PINS.maker, { x: 900, y: 700 }]);
   });
 
+  it('presses the pin where the game says it is, when the game says', async () => {
+    const state: Record<string, string> = { map: '1', 'map-pins': 'letters:246,681 sounds:113,626' };
+    const presses: { x: number; y: number }[] = [];
+    const io = {
+      press: async (p: { x: number; y: number }) => {
+        presses.push(p);
+        if (presses.length === 1) Object.assign(state, { 'map-rooms': 'sounds:main', 'map-card-sheet': 'open', 'map-peek-visit': '900,700' });
+        else state.map = '0';
+      },
+      attr: async (name: string) => state[name] ?? null,
+      pause: async () => undefined,
+    };
+    await goFromMap(io, 'sounds', 500);
+    expect(presses).toEqual([{ x: 113, y: 626 }, { x: 900, y: 700 }]);
+    await expect(goFromMap(io, 'mail', 50)).rejects.toThrow(/no map pin for "mail"/);
+  });
+
   it('says what it was waiting for when the map does not open', async () => {
     const io = { press: async () => undefined, attr: async () => null, pause: async () => undefined };
     await expect(openMap(io, 50)).rejects.toThrow(/data-map \(last: null\)/);

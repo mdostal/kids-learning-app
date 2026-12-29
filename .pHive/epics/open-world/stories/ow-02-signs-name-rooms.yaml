@@ -1,7 +1,7 @@
 id: ow-02-signs-name-rooms
 epic: open-world
 title: A sign names its rooms, and an archway at a cut leads outside
-status: pending
+status: in_review
 complexity: high
 methodology: tdd
 depends_on:

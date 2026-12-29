@@ -12,7 +12,7 @@
  * The games are found by opening each place's card once (`discoverGames`), so a new game is measured without
  * a change here.
  */
-import { home, HUD, MAP_PINS, openMapCard, SCREENS as TAP_SCREENS } from '../taps/screens.mjs';
+import { home, HUD, openMapCard, PIN_IDS, SCREENS as TAP_SCREENS } from '../taps/screens.mjs';
 
 /** Pass the grown-ups' gate the way a parent does: hold the button, then type the sum (tests/e2e/helpers.ts passGate). */
 async function passGate(h) {
@@ -115,7 +115,9 @@ const updateBar = {
 };
 
 /** The picture map's place pins (the house's card has one tile, its wardrobe: not a game). */
-const PLACES = Object.keys(MAP_PINS).filter((id) => id !== 'house');
+const PLACES = PIN_IDS.filter((id) => id !== 'house');
+/** The world behind a sign, which its card's rooms and tiles are named after (`HOME_SPOTS` placeId): two signs open a room of another place. */
+const worldOf = (sign) => ({ sounds: 'letters', mail: 'writing' })[sign] ?? sign;
 
 /** Named things on the page now: { name, x, y } (page px, where a finger taps it) for names matching `re`. */
 async function named(h, re) {
@@ -128,7 +130,7 @@ async function openRoom(h, place, zone) {
   const ok = await openMapCard(h, place);
   if (ok !== true) return ok;
   if (zone && (await h.data('mapRooms')) !== `${place}:${zone}`) {
-    const [room] = await named(h, new RegExp(`^map-room-${place}-${zone}$`));
+    const [room] = await named(h, new RegExp(`^map-room-${worldOf(place)}-${zone}$`));
     if (!room) return `no ${zone} room on the ${place} card`;
     await h.tapPage(room.x, room.y);
     if ((await h.waitData('mapRooms', (v) => v === `${place}:${zone}`, 8000)) === null) return `the ${zone} room did not open`;
@@ -149,7 +151,7 @@ export async function discoverGames(h, places = PLACES, log = () => undefined) {
       log(`  ${place}: ${ok}`);
       continue;
     }
-    const rooms = (await named(h, new RegExp(`^map-room-${place}-`))).map((r) => r.name.slice(`map-room-${place}-`.length));
+    const rooms = (await named(h, new RegExp(`^map-room-${worldOf(place)}-`))).map((r) => r.name.slice(`map-room-${worldOf(place)}-`.length));
     const openNow = () => h.data('mapRooms').then((v) => (v ?? '').split(':')[1] ?? null);
     const order = rooms.length ? rooms : [await openNow()];
     for (const zone of order) {
@@ -176,7 +178,7 @@ export function gameScreen(g) {
     reach: async (h) => {
       const ok = await openRoom(h, g.place, g.zone);
       if (ok !== true) return ok;
-      const [tile] = await named(h, new RegExp(`^map-activity-${g.place}-${g.id}$`));
+      const [tile] = await named(h, new RegExp(`^map-activity-${worldOf(g.place)}-${g.id}$`));
       if (!tile) return 'its tile is not on the card';
       await h.tapPage(tile.x, tile.y);
       if (!(await h.waitData('activity', (v) => !!v && v !== 'none', 25_000))) return 'the game did not open';

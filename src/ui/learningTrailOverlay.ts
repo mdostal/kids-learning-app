@@ -32,7 +32,7 @@ import { line } from '../content';
 import { type AreaLockStore } from '../core/areaLock';
 import { gameNameLine, gamePicture } from '../core/gameList';
 import { LANTERN_ASSET_ROOT } from '../core/lantern/assets';
-import { spotForPlace } from '../core/lantern/homeMap';
+import { spotForActivity } from '../core/lantern/signRooms';
 import { type LearningNode, type LearningPresetId } from '../core/learningGraph';
 import type { ScoredCandidate } from '../core/learningEngine';
 import type { LearningSessionStore, TodaysPath } from '../core/learningSession';
@@ -114,9 +114,9 @@ function pictureUrl(kind: ActivityKind, worldId: string): string {
   }
 }
 
-/** A place's painted signpost (the one standing on the home map), or '' for a place with none. */
-export function signUrl(worldId: string): string {
-  const spot = spotForPlace(worldId);
+/** The painted signpost a game is behind (the one standing on the home map), or '' for a place with none. */
+export function signUrl(worldId: string, activityId: string): string {
+  const spot = spotForActivity(worldId, activityId);
   return spot ? `${LANTERN_ASSET_ROOT}signs/${spot.id}.webp` : '';
 }
 
@@ -348,7 +348,7 @@ export class LearningTrailOverlay {
         lamp.innerHTML = SVG.lantern;
         b.append(lamp);
       }
-      const sign = signUrl(node.worldId);
+      const sign = signUrl(node.worldId, node.activityId);
       const game = pictureUrl(node.kind, node.worldId);
       const frame = el('span', { className: 'lt-stop-pic' });
       if (sign) frame.append(el('img', { className: 'lt-stop-sign', src: sign, alt: '', draggable: false }));
