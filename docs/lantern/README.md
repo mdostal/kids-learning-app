@@ -68,7 +68,7 @@ dostal-tools-internal with-keys gemini -- dostal-tools art generate-image \
 dostal-tools art clean-sprite <dir>/<id>-01.jpg <id>.png --bg '#FF00FF' --tolerance 150 --feather 2 --trim --pad 6
 ```
 
-Signs are generated on flat magenta, cut out, and resized to 320 px high. Keys come from Portunus at run time and are stored nowhere.
+Signs are generated on flat magenta, cut out, resized to 320 px high and stored with `python3 tools/lantern/to_webp.py <picture.png>`: WebP, same size, same edges, a sixth of the bytes (all signs, critters, outfits and treasures are stored so since 2026-12-29). Keys come from Portunus at run time and are stored nowhere.
 
 ## Adding a painted place
 

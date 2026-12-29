@@ -117,7 +117,7 @@ function pictureUrl(kind: ActivityKind, worldId: string): string {
 /** A place's painted signpost (the one standing on the home map), or '' for a place with none. */
 export function signUrl(worldId: string): string {
   const spot = spotForPlace(worldId);
-  return spot ? `${LANTERN_ASSET_ROOT}signs/${spot.id}.png` : '';
+  return spot ? `${LANTERN_ASSET_ROOT}signs/${spot.id}.webp` : '';
 }
 
 export class LearningTrailOverlay {

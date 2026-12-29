@@ -203,6 +203,12 @@ Checked on 2026-12-24: the signed build is `app.ramblehollow` 1.1.1 (1), passed 
 - What 1.1.4 changes for the iPad: a grown-up can lock the sound on or off; the train table and the other studios are in the grown-ups' Jump list and on the map's place card; first aid for the train table. The lock that keeps the tablet on the game is for Android; on an iPad the Lock tab explains the iPad's own Guided Access, which does the same job.
 - Not looked at on an iPad or in the simulator. The same sources were run as the signed Android app in an emulator (opens on the home map).
 
+## Version 1.1.6 on TestFlight (2026-12-28)
+
+- **Build 1.1.6 (1)** was built by path C from main `a31bd1cd` and uploaded at 11:50 PM Central; Apple processed it as valid and it is in the "Ramble Hollow family" group.
+- When Apple approves 1.1.0, the version to make and submit is **1.1.6** with build 1.1.6 (1), not 1.1.5: every version before 1.1.6 stops at "Who is playing?" when the tablet has two or more children (backlog t-128). This replaces the instruction in the next section.
+- Not looked at on an iPad; the same sources were run as the signed Android app in an emulator, with two children.
+
 ## Version 1.1.5 on TestFlight (2026-12-27)
 
 - **Build 1.1.5 (1)** was built by path C from main `c6efd748` and uploaded (`altool --validate-app` and `--upload-app`: no errors, the one known warning about the SDK). Apple processed it as valid and it is in the "Ramble Hollow family" group. The next upload of 1.1.5 would need build number 2.
