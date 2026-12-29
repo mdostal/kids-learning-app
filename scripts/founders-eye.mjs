@@ -30,7 +30,7 @@ const TARGETS = {
 };
 const DESIGN = { width: 1180, height: 820 };
 const WINTER = ['kwanzaa', 'christmas', 'hanukkah'];
-const LEARNING = ['letters', 'sounds', 'writing', 'mail', 'numbers', 'woods', 'shore', 'maker', 'calm'];
+const LEARNING = ['letters', 'sounds', 'words', 'writing', 'mail', 'numbers', 'shapes', 'woods', 'shore', 'maker', 'calm'];
 const PLACES = [...WINTER, ...LEARNING];
 const VIEWS = [
   { name: 'desktop', viewport: { width: 1413, height: 893 }, deviceScaleFactor: 1 },

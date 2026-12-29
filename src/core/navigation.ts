@@ -44,6 +44,20 @@ export function archway(worldId: string, zone: number, side: 'back' | 'next', lo
   return { to: 'map', ...(sign ? { sign: sign.id } : {}) };
 }
 
+/**
+ * The sign a room leads out to by a way outside of its own, or null when it needs none (ow-04, triage t-135).
+ * A child who goes in at a sign can go straight out again from the room it opens. Most of those rooms have their
+ * door for that; one that comes last in its row of rooms has only the way back to the room before it, and so gets
+ * a way outside beside it. None for a locked child, who has no map to go out to.
+ */
+export function wayOutside(worldId: string, zone: number, lock: AreaLock | null): string | null {
+  const world = findWorld(worldId);
+  const here = world && zonesOf(world)[zone];
+  const sign = here && spotFor(worldId, here.id);
+  if (lock || !sign || sign.zoneId !== here.id) return null;
+  return (['back', 'next'] as const).some((side) => archway(worldId, zone, side, lock)?.to === 'map') ? null : sign.id;
+}
+
 export type SceneStarter = (place: Place) => void;
 
 /**

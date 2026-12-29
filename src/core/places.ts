@@ -151,7 +151,7 @@ export function hubStart(d: Date): { x: number; y: number } {
 }
 
 /**
- * The picture map (HUD map button, ui-redo slice 3): the painted 3x3 Ramble
+ * The picture map (HUD map button, ui-redo slice 3): the painted Ramble
  * Hollow world on a paper sheet, every place pinned to its landmark. The
  * sizes and spots live in src/core/layout.ts (MAP_SHEET, MAP_PINS), where the
  * tests read them.
@@ -165,7 +165,7 @@ export const MAP = {
 /** Each place's pin on the picture map, on its landmark in the painting (layout.ts MAP_PINS). */
 export const MAP_SPOTS: Readonly<Record<string, { x: number; y: number }>> = MAP_PINS;
 
-/** Where a place sits on the world map (geographic pin on the 3x3 launch world). */
+/** Where a place sits on the world map (the first look's pins). */
 export function mapSpot(id: string): { x: number; y: number } {
   const p = findPlace(id);
   const spot = MAP_SPOTS[id];

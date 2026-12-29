@@ -9,19 +9,24 @@
 
 import { GEO } from '../geography';
 import { MAP_SHEET, mapCaptionBox, mapChipBox, type Box } from '../layout';
-import { HOME_MAP, HOME_SPOTS, type HomeSpot, type Pt } from './homeMap';
+import { HOME_SPOTS, type HomeSpot, type Pt } from './homeMap';
 import { signCaption } from './signRooms';
+import { WORLD_BOUNDS } from './worldMap';
 
 /** Two pins, with their name plates and stars, keep at least this far apart. */
 export const MAP_PIN_GAP = 4;
 /** They keep this far from the map's round buttons, and `EDGE` from the paper's edge. */
 const BUTTON_GAP = 8;
 const EDGE = 6;
+/** A pin keeps this far on its own sign's side of the line halfway to any other sign. */
+const OWN_SIDE = 2;
+/** How much further from the middle of the land than its sign a pin starts. */
+const SPREAD = 1.05;
 /** A sign's board is about this far above its foot (painting px). */
 const BOARD = 67;
 
-/** The part of the world the picture map shows: 3 x 3 tiles, the village in the middle. */
-const SHOWN = { x: -HOME_MAP.image.width, y: -HOME_MAP.image.height, width: HOME_MAP.image.width * 3, height: HOME_MAP.image.height * 3 } as const;
+/** The part of the world the picture map shows: the whole open land. */
+const SHOWN = WORLD_BOUNDS;
 
 /** A point of the painting on the picture map. */
 export function paintingToMap(pt: Pt): Pt {
@@ -61,10 +66,24 @@ function clearBy(a: Box, b: Box, gap: number): Pt | null {
   return Math.abs(x) < Math.abs(y) ? { x, y: 0 } : { x: 0, y };
 }
 
-/** Settle the pins: again and again, every two that touch move apart by half each, and off the buttons and the edges. */
+/** The shortest move that takes a pin back to its own sign's side of the line halfway to another sign, or null when it is there. */
+function backToOwn(at: Pt, own: Pt, other: Pt): Pt | null {
+  const d = Math.hypot(own.x - other.x, own.y - other.y);
+  const u = { x: (own.x - other.x) / d, y: (own.y - other.y) / d };
+  const past = OWN_SIDE - ((at.x - (own.x + other.x) / 2) * u.x + (at.y - (own.y + other.y) / 2) * u.y);
+  return past > 0 ? { x: u.x * past, y: u.y * past } : null;
+}
+
+/**
+ * Settle the pins: again and again, every two that touch move apart by half each, off the buttons and the edges,
+ * and back when one has gone past another sign. They start a little spread from the middle: the paper has room
+ * at the sides of the land and the signs crowd in its middle.
+ */
 function settle(spots: readonly HomeSpot[]): Record<string, Pt> {
   const P = MAP_SHEET.paper;
-  const pins = spots.map((spot) => ({ id: spot.id, name: signCaption(spot), at: signOnMap(spot) }));
+  const mid = MAP_SHEET.world.x + MAP_SHEET.world.width / 2;
+  const spread = (at: Pt): Pt => ({ x: mid + (at.x - mid) * SPREAD, y: at.y });
+  const pins = spots.map((spot) => ({ id: spot.id, name: signCaption(spot), sign: signOnMap(spot), at: spread(signOnMap(spot)) }));
   const buttons = [
     square(MAP_SHEET.close.left, MAP_SHEET.close.size / 2),
     square(MAP_SHEET.close.right, MAP_SHEET.close.size / 2),
@@ -96,6 +115,10 @@ function settle(spots: readonly HomeSpot[]): Record<string, Pt> {
         const x = Math.max(0, P.left + EDGE - box.left) + Math.min(0, P.right - EDGE - box.right);
         const y = Math.max(0, P.top + EDGE - box.top) + Math.min(0, P.bottom - EDGE - box.bottom);
         if (x || y) move(a, { x, y });
+      }
+      for (const b of pins) {
+        const by = b === a ? null : backToOwn(a.at, a.sign, b.sign);
+        if (by) move(a, by);
       }
     });
     if (!moved) break;

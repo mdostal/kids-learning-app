@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HOME_CARD, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, placeCard, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
-import { blockTiles, findTile, HOME_TILE_ID, LAUNCH_BLOCK, PAINTED_BLOCK, PAINTED_BOUNDS, SHOWN_BLOCK, shownBlock, tileAt, tileId, tilePlan, tileRect, WORLD_BACKDROP, WORLD_BOUNDS, WORLD_TILES, worldBounds, worldScreenBounds, type WorldTile } from '../../src/core/lantern/worldMap';
+import { blockTiles, findTile, HOME_TILE_ID, OPEN_BLOCK, PAINTED_BLOCK, PAINTED_BOUNDS, SHOWN_BLOCK, shownBlock, tileAt, tileId, tilePlan, tileRect, WORLD_BACKDROP, WORLD_BOUNDS, WORLD_TILES, worldBounds, worldScreenBounds, type WorldTile } from '../../src/core/lantern/worldMap';
 import { GAME_WIDTH } from '../../src/core/layout';
 
 const ROOT = 'public/assets/lantern';
@@ -253,15 +253,15 @@ describe('placeCard with non-zero minimum scroll', () => {
 });
 
 describe('launch block', () => {
-  it('a normal launch shows the village and the eight tiles round it; ?world=all shows every painted tile', () => {
-    expect(LAUNCH_BLOCK).toEqual({ cols: [-1, 1], rows: [-1, 1] });
-    expect(shownBlock('')).toBe(LAUNCH_BLOCK);
-    expect(shownBlock('?look=lantern')).toBe(LAUNCH_BLOCK);
+  it('a normal launch shows the village and the open tiles round it; ?world=all shows every painted tile', () => {
+    expect(OPEN_BLOCK).toEqual({ cols: [-1, 1], rows: [-1, 2] });
+    expect(shownBlock('')).toBe(OPEN_BLOCK);
+    expect(shownBlock('?look=lantern')).toBe(OPEN_BLOCK);
     expect(shownBlock('?look=lantern&world=all')).toBe(PAINTED_BLOCK);
-    expect(shownBlock('?world=everything')).toBe(LAUNCH_BLOCK);
+    expect(shownBlock('?world=everything')).toBe(OPEN_BLOCK);
     // Outside a browser (these tests) the launch block is shown.
-    expect(SHOWN_BLOCK).toBe(LAUNCH_BLOCK);
-    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].sort());
+    expect(SHOWN_BLOCK).toBe(OPEN_BLOCK);
+    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c-1r2', 'c0r2', 'c1r2', 'home'].sort());
   });
 
   it('the backdrop still covers the whole painted block while only the launch block is shown', () => {
@@ -277,7 +277,7 @@ describe('large tiles (twice the size, for screens that would stretch the small 
   it('every launch tile has a large file on disk at twice the size, and tiles outside the block have none', async () => {
     const { largeTile } = await import('../../src/core/lantern/worldMap');
     const { existsSync, readFileSync } = await import('node:fs');
-    for (const t of blockTiles(LAUNCH_BLOCK)) {
+    for (const t of blockTiles(OPEN_BLOCK)) {
       const large = largeTile(t);
       expect(large, t.id).not.toBeNull();
       const file = `public/assets/lantern/${large!.file}`;
@@ -306,7 +306,7 @@ describe('large tiles (twice the size, for screens that would stretch the small 
 
   it('tilesTouching: the game view (952 x 661 painting px) touches one tile inside it, two on an edge, four at a corner, never more', async () => {
     const { tilesTouching } = await import('../../src/core/lantern/worldMap');
-    const tiles = blockTiles(LAUNCH_BLOCK);
+    const tiles = blockTiles(OPEN_BLOCK);
     const ids = (x: number, y: number, margin = 0): string[] => tilesTouching({ x, y, width: 952, height: 661 }, margin, tiles).map((t) => t.id).sort();
     expect(ids(200, 50)).toEqual(['home']);
     expect(ids(200, 50, 55)).toEqual(['c0r-1', 'home'].sort());

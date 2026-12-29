@@ -15,7 +15,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
-import { archway, type Archway } from '../../core/navigation';
+import { archway, wayOutside, type Archway } from '../../core/navigation';
 import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import { itemsIn } from '../../core/economy/catalog';
 import type { SkillLabelSpot } from '../skillLabel';
@@ -248,6 +248,24 @@ export class LanternWorldScene extends WorldScene {
     return archway(this.world.id, this.zoneIndex, side, this.svc.areaLock.lock);
   }
 
+  /**
+   * The way outside of a room that a sign opens and that has only its door to the room before (ow-04): an open
+   * archway beside the door, with daylight, the land outside and that same sign in it. A closed door is a room,
+   * the open archway is outside.
+   */
+  protected override ownWayOutside(): TapSpot | null {
+    const at = this.place?.wayOutside;
+    if (!at || !this.textures.exists(at.texture) || !wayOutside(this.world.id, this.zoneIndex, this.svc.areaLock.lock)) return null;
+    this.halo(at, HALO_WAY).setDepth(0.9);
+    this.add.ellipse(at.x, at.y + at.height / 2 - 1, at.width * 1.12, 20, 0x2a160c, 0.35).setDepth(0.9);
+    return { img: this.add.image(at.x, at.y, at.texture).setDisplaySize(at.width, at.height).setDepth(1), standAt: at.standAt };
+  }
+
+  /** The Reading Cabin is a place of its own on this map, with its own sign: it welcomes a child to itself, not to the Letter Garden. */
+  protected override arriveLine(): string {
+    return this.place?.id === 'reading-cabin' ? line('lantern.sounds.arrive') : super.arriveLine();
+  }
+
   protected override zoneSign(side: 'next' | 'back'): TapSpot {
     const at = side === 'next' ? this.place?.wayOn : this.place?.wayBack;
     if (!at) return super.zoneSign(side);
@@ -349,10 +367,12 @@ export class LanternWorldScene extends WorldScene {
       return Object.values(this.place.spots).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }));
     }
     const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
-    return Object.values(this.place.spots).map((at) => {
+    const plaques = Object.values(this.place.spots).map((at) => {
       const tag = plaqueAt(at);
       return { x: tag.x - r, y: tag.y - r, width: r * 2, height: r * 2 };
     });
+    const out = this.place.wayOutside;
+    return out ? [...plaques, { x: out.x - out.width / 2, y: out.y - out.height / 2, width: out.width, height: out.height }] : plaques;
   }
 
   /**

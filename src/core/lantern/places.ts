@@ -60,6 +60,12 @@ export interface PaintedPlace {
   start: Pt;
   /** The way out: home (a world's first zone) or the zone before. */
   wayBack: Hotspot;
+  /**
+   * Where the room's own way outside stands, for a room that a sign on the map opens but whose only door leads to
+   * the room before it (`wayOutside` in src/core/navigation.ts): an open archway beside that door, with the land
+   * outside and the room's sign in it (tools/lantern/south/ways_out.py).
+   */
+  wayOutside?: Hotspot & { texture: string; file: string };
   /** The way on to the next zone, when there is one. */
   wayOn?: Hotspot;
   /** Where the zone's reading medallion stands (ZoneDef.medallion), when it has one (PANT-2636). */
@@ -109,6 +115,8 @@ export const PLAQUE = { scale: 0.6, inset: 26 } as const;
 export function plaqueAt(h: Hotspot): Pt {
   return h.plaque ?? { x: h.x - h.width / 2 + PLAQUE.inset, y: h.y - h.height / 2 + PLAQUE.inset };
 }
+
+const wayOutPicture = (sign: string) => ({ texture: `lantern.place.way-out-${sign}`, file: `places/way-out-${sign}.webp` });
 
 const SKY = 'places/cloud-meadow/';
 
@@ -266,6 +274,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 680 },
     wayBack: { x: 125, y: 380, width: 210, height: 340, standAt: { x: 170, y: 620 } },
+    wayOutside: { x: 290, y: 636, width: 126, height: 172, standAt: { x: 412, y: 730 }, ...wayOutPicture('mail') },
     spots: {
       // The pencil in its cup.
       'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 320, y: 700 }, plaque: { x: 318, y: 440 } },
@@ -403,6 +412,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 700 },
     wayBack: { x: 115, y: 405, width: 200, height: 340, standAt: { x: 170, y: 650 } },
+    wayOutside: { x: 268, y: 624, width: 126, height: 172, standAt: { x: 390, y: 725 }, ...wayOutPicture('words') },
     spots: {
       // The small potted tree on a low wooden stool.
       'word-family': { x: 308, y: 408, width: 130, height: 205, standAt: { x: 308, y: 745 } },
@@ -510,6 +520,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
     wayBack: { x: 100, y: 385, width: 165, height: 320, standAt: { x: 130, y: 760 } },
+    wayOutside: { x: 226, y: 643, width: 126, height: 172, standAt: { x: 348, y: 745 }, ...wayOutPicture('shapes') },
     spots: {
       // The red-and-cream striped fabric awning over the seaside display shelf.
       'shape-hunt': { x: 435, y: 285, width: 230, height: 120, standAt: { x: 435, y: 690 } },
@@ -823,6 +834,7 @@ export function paintedPlace(worldId: string, zoneId: string, previewId: string 
 export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
   return [
     { name: 'way back', at: p.wayBack },
+    ...(p.wayOutside ? [{ name: 'way outside', at: p.wayOutside }] : []),
     ...(p.wayOn ? [{ name: 'way on', at: p.wayOn }] : []),
     ...(p.medallion ? [{ name: 'medallion', at: p.medallion }] : []),
     ...Object.entries(p.spots).map(([id, at]) => ({ name: id, at })),

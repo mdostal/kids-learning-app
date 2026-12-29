@@ -16,7 +16,7 @@ import {
   nextErrandStep,
 } from '../../src/core/lantern/errands';
 import { TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
+import { findTile, inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { Progress } from '../../src/core/progress';
 import type { KeyValueStore } from '../../src/core/sound';
 
@@ -38,7 +38,7 @@ describe('lantern errands data (PANT-2651)', () => {
     expect(findErrand('no-such-errand')).toBeUndefined();
     for (const errand of ERRANDS) {
       expect(findErrand(errand.id)).toBe(errand);
-      expect(inBlock(LAUNCH_BLOCK, errand.tile.col, errand.tile.row), `${errand.id} tile`).toBe(true);
+      expect(inBlock(OPEN_BLOCK, errand.tile.col, errand.tile.row), `${errand.id} tile`).toBe(true);
       expect(findTile(errand.tile.col, errand.tile.row), `${errand.id} tile`).toBeDefined();
       expect(new Set(errand.spots.map((s) => s.id)).size).toBe(errand.spots.length);
       const tiles = [errand.tile, ...(errand.moreTiles ?? [])];

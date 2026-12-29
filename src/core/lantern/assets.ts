@@ -15,6 +15,7 @@ import SLED_ART from './sledArt.json' with { type: 'json' };
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
 import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_OVER_HAT_ASSET, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
+import SOUTH_THINGS from './southThings.json';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TOYLAND_KEY, TOYLAND_SHEET } from './toyland';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
@@ -94,6 +95,9 @@ export const FOOTBRIDGE_KEY = 'lantern.props.footbridge';
 export const SLED_KEY = 'lantern.props.sled';
 export const SLED_BARE_KEY = 'lantern.props.sled-hill-snow';
 
+/** The school bell and the pond's ducks, cut out of the painting to move when tapped (tools/lantern/south/build.py). */
+export const SOUTH_THINGS_KEY = 'lantern.props.south-things';
+
 /**
  * Painted story props (story/props.webp, 8x3, 224x224 cells): the soup story's wash tub, pot, soup
  * and turnips, the shell story's mounds, crab and shells, the button story's things, the errand
@@ -140,6 +144,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: FOOTBRIDGE_KEY, file: FOOTBRIDGE_ART.file },
   { key: SLED_KEY, file: SLED_ART.file },
   { key: SLED_BARE_KEY, file: SLED_ART.bare.file },
+  { key: SOUTH_THINGS_KEY, file: SOUTH_THINGS.file },
   { key: 'lantern.props.door-thresholds', file: 'props/door-thresholds.webp', frame: { frameWidth: 320, frameHeight: 320 } },
   // Toy Land: the painted toys cut out of the map tiles (tools/lantern/toyland/build.py, src/core/lantern/toyland.ts).
   { key: TOYLAND_KEY, file: TOYLAND_SHEET.file, frame: { frameWidth: TOYLAND_SHEET.cell, frameHeight: TOYLAND_SHEET.cell } },
@@ -189,6 +194,7 @@ export const PLACE_ASSETS: readonly PaintedFile[] = [
   ...PAINTED_PLACES.flatMap((place) => [
     placeAsset(place),
     ...(place.layers ?? []).map((layer) => ({ key: layer.texture, file: layer.file })),
+    ...(place.wayOutside ? [{ key: place.wayOutside.texture, file: place.wayOutside.file }] : []),
   ]),
   ...(PAINTED_PLACES.some((p) => p.medallions) ? [{ key: 'lantern.place.sky-medallion', file: 'places/sky-medallion.webp' }] : []),
   ...(PAINTED_PLACES.some((p) => p.tufts) ? [{ key: 'lantern.place.cloud-meadow.tuft', file: 'places/cloud-meadow/tuft.webp' }] : []),

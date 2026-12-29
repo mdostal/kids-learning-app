@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { LAUNCH_BLOCK, tilesOutside } from './src/core/lantern/tileBlocks';
+import { OPEN_BLOCK, tilesOutside } from './src/core/lantern/tileBlocks';
 import { installs, LATER_SUFFIX, readVoiceSets } from './scripts/voice-sets.mjs';
 
 /**
@@ -29,11 +29,11 @@ function devMapSavePlugin() {
 }
 
 /**
- * World tiles outside the launch block, small and large, stay out of the install download (they are
+ * World tiles outside the open block, small and large, stay out of the install download (they are
  * only shown with ?world=all while the map is being built), so the first download stays small.
  */
 const outerTiles = ['tiles', 'tiles2x'].flatMap((dir) =>
-  tilesOutside(LAUNCH_BLOCK, readdirSync(fileURLToPath(new URL(`./public/assets/lantern/worlds/${dir}`, import.meta.url))))
+  tilesOutside(OPEN_BLOCK, readdirSync(fileURLToPath(new URL(`./public/assets/lantern/worlds/${dir}`, import.meta.url))))
     .map((f) => `assets/lantern/worlds/${dir}/${f}`));
 
 /**

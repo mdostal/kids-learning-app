@@ -382,23 +382,27 @@ export function bookCell(count: number): number {
 
 /**
  * The picture map (MapScene, ui-redo slice 3): the same paper sheet as the
- * book, filled edge to edge with the painted 3x3 world, with each place as a
+ * book, with the whole open land painted on it, 3 tiles wide and 4 high, with each place as a
  * 96 px pin (its signpost picture on a white disc), its name on a plate under
  * it and its stars as a star-and-number chip on its shoulder. Tests tap these spots.
  */
 export const MAP_SHEET = (() => {
   const sheet = BOOK.sheet;
   const paper = BOOK.paper;
-  /** The painted world is 3x3 tiles of 1376x768 (src/core/lantern/homeMap.ts HOME_MAP.image), drawn to cover the paper. */
-  const aspect = 1376 / 768;
+  /** The open land is 3x4 tiles of 1376x768 (src/core/lantern/homeMap.ts HOME_MAP.image), as tall as the paper. */
   const height = paper.bottom - paper.top;
-  const width = Math.round(height * aspect);
-  const world = { x: Math.round((paper.left + paper.right - width) / 2), y: paper.top, width, height };
+  const across = (aspect: number) => {
+    const width = Math.round(height * aspect);
+    return { x: Math.round((paper.left + paper.right - width) / 2), y: paper.top, width, height };
+  };
+  const world = across((1376 * 3) / (768 * 4));
   return {
     sheet,
     paper,
-    /** The painting: as tall as the paper, a little wider, so its sides are cropped by the paper's edge. */
+    /** The painting, whole: as tall as the paper and in its middle; the paper left at the sides shows the land beyond, pale. */
     world,
+    /** The first look's drawn land: as tall as the paper, a little wider, so its sides are cropped by the paper's edge. */
+    classicWorld: across(1376 / 768),
     /** A pin's radius (96 px across, at least the 64 px touch target). */
     pin: 48,
     /** The white disc the signpost picture sits on is this much smaller than the pin. */
@@ -415,8 +419,8 @@ export const MAP_SHEET = (() => {
 })();
 
 /**
- * Each place's pin on the picture map, on its landmark in the painting
- * (MAP_SHEET.world). `house` is the Dress-Up House on the farm, kept clear of
+ * Each place's pin on the picture map, on its landmark in the drawn land
+ * (MAP_SHEET.classicWorld). `house` is the Dress-Up House on the farm, kept clear of
  * the chevron at the lower right. The first look's pins: the painted map has a pin for each
  * sign, read off the painting (src/core/lantern/mapPins.ts).
  */

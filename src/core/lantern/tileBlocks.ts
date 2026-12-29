@@ -13,11 +13,11 @@ export interface TileBlock {
 export const PAINTED_BLOCK = { cols: [-5, 6], rows: [-5, 6] } as const satisfies TileBlock;
 
 /**
- * The block a child walks at launch: the village and the eight tiles round it
- * (founder, 2026-12-05). The rest of the painted world keeps being improved
- * behind it and opens up later.
+ * The block that is open: what a child walks, what the install holds, and what has large tiles. The village and
+ * the eight tiles round it (founder, 2026-12-05) and the south: the school, the farm shop and the duck pond
+ * (ow-04). The rest of the painted world keeps being improved behind it and opens land by land.
  */
-export const LAUNCH_BLOCK = { cols: [-1, 1], rows: [-1, 1] } as const satisfies TileBlock;
+export const OPEN_BLOCK = { cols: [-1, 1], rows: [-1, 2] } as const satisfies TileBlock;
 
 /** Whether a tile is inside a block. */
 export function inBlock(block: TileBlock, col: number, row: number): boolean {

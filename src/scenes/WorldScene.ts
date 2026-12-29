@@ -156,6 +156,8 @@ export class WorldScene extends WalkScene {
     const ahead = this.archway('next');
     if (ahead?.to === 'room') this.addZoneSign('next', ahead.zone);
     else if (ahead) this.addWayOut(this.zoneSign('next'), 'way-out');
+    const outside = this.ownWayOutside();
+    if (outside) this.addWayOut(outside, 'way-out');
     const medallion = this.zoneIndex > 0 && areaLock.allowsZoneChange(this.world.id, zones[0].id) ? this.medallionSpot() : null;
     if (medallion) {
       this.addSpot(medallion.img.setName('medallion'), medallion.standAt, () => {
@@ -197,7 +199,7 @@ export class WorldScene extends WalkScene {
     const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
     // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
     markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
-    // The archway on the far side when it leads outside (the next room has a sign of its own on the map).
+    // The archway on the far side when it leads outside (the next room has a sign of its own on the map), or the room's own way outside.
     const wayOut = this.children.getByName('way-out') as Phaser.GameObjects.Image | null;
     markState('wayOut', wayOut ? `${Math.round(wayOut.x)},${Math.round(wayOut.y)}` : 'none');
     this.addCritter();
@@ -236,9 +238,19 @@ export class WorldScene extends WalkScene {
     markState('welcome', 'pending');
     this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => {
       const naming = this.card !== null || (this.svc.lines.speaking?.id.startsWith(GAME_NAME_LINES) ?? false);
-      if (!naming) this.say(this.zone.arriveLine);
+      if (!naming) this.say(this.arriveLine());
       markState('welcome', naming ? 'skipped' : 'said');
     });
+  }
+
+  /** What the guide says on arriving in this room. */
+  protected arriveLine(): string {
+    return this.zone.arriveLine;
+  }
+
+  /** The way outside of a room that has only a way to the room before it (the painted look's; the flat look has none). */
+  protected ownWayOutside(): TapSpot | null {
+    return null;
   }
 
   /** True when this arrival opens something over the room at once, other than a game (the painted look's studios). */

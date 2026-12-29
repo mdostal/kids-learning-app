@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { tilesOutside } from '../../src/core/lantern/tileBlocks';
-import { blockTiles, findTile, largeTile, LAUNCH_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { blockTiles, findTile, largeTile, OPEN_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
 import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotFor, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
@@ -360,7 +360,7 @@ describe('painted art (docs/lantern/README.md)', () => {
     const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));
     expect(unshown.length).toBeGreaterThan(0);
     // Launch tiles also exist at twice the size, loaded where the screen needs them.
-    const large = blockTiles(LAUNCH_BLOCK).map((t) => largeTile(t)!.file);
+    const large = blockTiles(OPEN_BLOCK).map((t) => largeTile(t)!.file);
     // A row that is painted but not open yet may have its large tiles ready; the build leaves them out (tilesOutside).
     const waiting = onDisk.filter((f) => f.startsWith('worlds/tiles2x/') && !large.includes(f));
     expect(tilesOutside(PAINTED_BLOCK, waiting.map((f) => f.replace('worlds/tiles2x/', '')))).toEqual([]);
@@ -371,7 +371,7 @@ describe('painted art (docs/lantern/README.md)', () => {
   });
 
   it('the build leaves out every tile outside the open block, small or large, and nothing else', () => {
-    expect(tilesOutside(LAUNCH_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c-2r0.webp', 'readme.txt'])).toEqual(['c0r2.webp', 'c-2r0.webp']);
+    expect(tilesOutside(OPEN_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c0r3.webp', 'c-2r0.webp', 'readme.txt'])).toEqual(['c0r3.webp', 'c-2r0.webp']);
     const config = readFileSync('vite.config.ts', 'utf8');
     expect(config).toContain("['tiles', 'tiles2x'].flatMap");
   });
