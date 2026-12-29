@@ -7,9 +7,10 @@
  *
  * The press that opened the sheet may still be down. Its lift has to reach the game first, or the game
  * keeps a pointer that never came up; so the hold starts at the first step with every pointer up.
- * The gate opens on a finger's press, so it is also tried just after each lift: a step later, a press
- * that came within that frame reached the game (found 12-28: a mouse press 6 ms after the lift walked
- * the guide to the Christmas door).
+ * The gate opens on a finger's press, so it is also tried just after each lift, and again as each new
+ * press starts, before the game hears it: a step later, a press that came within that frame reached
+ * the game (found 12-28: a mouse press 6 ms after the lift walked the guide to the Christmas door; on a
+ * busy page the press can even come before a timer set at the lift).
  */
 export interface HeldInput {
   enabled: boolean;
@@ -21,7 +22,7 @@ export interface Steps {
   off(event: string, fn: () => void): unknown;
 }
 
-/** Tells its listeners just after the game has heard a lift (a finger or the mouse coming up). */
+/** Tells its listeners just after the game has heard a lift, and as a new press starts, before the game hears it. */
 export interface Lifts {
   on(fn: () => void): unknown;
   off(fn: () => void): unknown;
@@ -54,14 +55,18 @@ export function holdInput(input: HeldInput, steps: Steps, stepEvent: string, lif
 
 /**
  * The page's lifts, told once the event has reached everything on the page (the game's own
- * listeners included, so its pointer is up by then). Heard on the way down, where no sheet can stop it.
+ * listeners included, so its pointer is up by then); and the page's presses, told as they start, so
+ * before the game hears them (any lift before has reached it by then). Heard on the way down, where
+ * no sheet can stop them.
  */
 export function pageLifts(page: Pick<Window, 'addEventListener' | 'setTimeout'>): Lifts {
   const fns = new Set<() => void>();
-  const heard = (): void => {
-    page.setTimeout(() => [...fns].forEach((fn) => fn()), 0);
+  const tell = (): void => [...fns].forEach((fn) => fn());
+  const lifted = (): void => {
+    page.setTimeout(tell, 0);
   };
-  for (const type of ['mouseup', 'touchend', 'touchcancel']) page.addEventListener(type, heard, true);
+  for (const type of ['mouseup', 'touchend', 'touchcancel']) page.addEventListener(type, lifted, true);
+  for (const type of ['mousedown', 'touchstart']) page.addEventListener(type, tell, true);
   return { on: (fn) => fns.add(fn), off: (fn) => fns.delete(fn) };
 }
 
