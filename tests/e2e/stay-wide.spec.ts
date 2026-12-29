@@ -90,10 +90,10 @@ async function openGame(page: Page, world: string, id: string): Promise<void> {
 }
 
 test('opened upright: the loading screen and the village fill the long side of the glass', async ({ page }) => {
-  // Before the script: held back, so the loading screen's own first frames are seen.
+  // Before the script and the stylesheet: both held back, so only the loading screen's own inline styles can turn it.
   let go = (): void => {};
   const held = new Promise<void>((r) => (go = r));
-  await page.route(/assets\/index-.*\.js$/, async (route) => {
+  await page.route(/assets\/index-.*\.(js|css)$/, async (route) => {
     await held;
     await route.continue();
   });

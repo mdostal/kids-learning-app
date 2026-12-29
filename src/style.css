@@ -4,7 +4,8 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #bfe8ff;
+  /* The ground beside the game in a window of another shape: the start picture's navy, as the loading screen leaves it. */
+  background: #1a2f4e;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -82,17 +83,9 @@ html[data-turn='270'] :is(#parent, #feedback-ui .fb-overlay)[data-upright] {
 }
 html[data-turn='270'] :is(#parent, #feedback-ui .fb-overlay)[data-upright] { transform: translate(-50%, -50%) rotate(90deg); }
 html[data-turn]:not([data-turn='0']) [data-upright] :is(.p-card, .fb-card) { max-height: 100%; }
-/* The loading screen's first frames, before the script has said which way. */
+/* Before the script has said which way. The turn of the page itself, for these first frames, is inline with the loading screen (tools/boot/boot.css), which paints before this file is here. */
 @media (orientation: portrait) and (pointer: coarse) {
   html:not([data-turn]) { --vw: 1vh; --vh: 1vw; --dvh: 1vw; }
-  html:not([data-turn]) body {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 100vh;
-    height: 100vw;
-    transform: translate(-50%, -50%) rotate(90deg);
-  }
 }
 
 /* Parent area (grown-ups only): plain DOM over the game. Kids never need to read anything else. */

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
@@ -66,6 +67,28 @@ function buildName(): string {
 }
 const BUILD = buildName();
 
+/**
+ * The page's stylesheet link goes from the head to just after the loading screen. A stylesheet in the head
+ * holds back the first paint until it has arrived, and the loading screen has to paint at once (index.html
+ * `#boot` carries its own styles).
+ */
+function paintBootFirst(): Plugin {
+  return {
+    name: 'ramble-paint-boot-first',
+    apply: 'build',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => {
+        const link = /\s*<link rel="stylesheet"[^>]*>/.exec(html)?.[0];
+        const mark = '<!-- /boot:html -->';
+        if (!link || !html.includes(mark)) throw new Error('index.html: no stylesheet link or no boot:html mark');
+        return html.replace(link, '').replace(mark, `${mark}${link}`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify(BUILD) },
@@ -78,6 +101,7 @@ export default defineConfig({
   },
   plugins: [
     devMapSavePlugin(),
+    paintBootFirst(),
     VitePWA({
       // The worker this builds WAITS once fetched, until a page sends it SKIP_WAITING (src/pwa.ts does, on the
       // bar's tap). `public/sw-update.js` is the part of it that moves on pages saved from builds with no bar.
@@ -121,7 +145,8 @@ export default defineConfig({
         // The link-preview card (icons/og-share.jpg, 85 KB) is for crawlers fetching index.html, never for play.
         // The painted art's provenance record (assets/lantern/manifest.json, ~0.3 MB) is read by tests and tools,
         // never by the app, so it ships with the site but stays out of the install budget.
-        globIgnores: ['**/node_modules/**', 'icons/og-share.jpg', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/lantern/manifest.json', ...outerTiles, ...outerVoices],
+        // The arrival's landing frame (landing.webp, 0.09 MB) is what the build checks the clip's last frame against; the app never shows it.
+        globIgnores: ['**/node_modules/**', 'icons/og-share.jpg', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/lantern/manifest.json', 'assets/lantern/arrival/landing.webp', ...outerTiles, ...outerVoices],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.
