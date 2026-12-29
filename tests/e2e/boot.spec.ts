@@ -1,5 +1,5 @@
 import { expect, test, SCALE, type Page } from './test';
-import { expectScene, tapDesign } from './helpers';
+import { expectScene } from './helpers';
 
 /** C6: the first motion on the boot screen must come within this long of the page starting to load. */
 const MOTION_MS = 300;
