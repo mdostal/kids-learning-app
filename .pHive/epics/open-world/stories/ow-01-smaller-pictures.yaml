@@ -1,0 +1,84 @@
+id: ow-01-smaller-pictures
+epic: open-world
+title: Signs, critters, outfits and treasures as WebP
+status: pending
+complexity: low
+methodology: tdd
+depends_on: []
+description: These 34 pictures are the last ones stored as PNG (3.06 MB). As WebP they are about 0.5 MB, which gives the first download the room the south needs. Nothing changes to the eye.
+acceptance_criteria:
+- 'AC1: Every picture in public/assets/lantern/{signs,signs/games,critters,outfits,treasures} is WebP with the same pixel size and see-through edges; no PNG of them is left.'
+- 'AC2: Beside the old ones at 2x on snow, on grass and on dark ground, no difference can be seen; the mean colour difference where the picture is solid is at most 3 of 255.'
+- 'AC3: assets.ts, outfits.ts, manifest.json, the tools and the docs name the new files; the tools that make such pictures write WebP.'
+- 'AC4: npm run build prints at least 2.3 MB more room than before.'
+- 'AC5: The script that did it is kept as a tool with a line in the README, so the next picture goes in the same way.'
+metric:
+  applies: true
+  name: first_download.room_left_mb
+  direction: up
+  unit: MB
+  baseline: 0.26
+  target: 2.5
+  window: story-integrate
+  source:
+    kind: manual
+    ref: npm run build, the budget line
+  verify_at: integrate
+  owner: developer
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: public/assets/lantern/**
+  change: see the criteria
+- file: src/core/lantern/assets.ts
+  change: see the criteria
+- file: src/core/lantern/outfits.ts
+  change: see the criteria
+- file: tools/lantern/**
+  change: see the criteria
+- file: docs/lantern/README.md
+  change: see the criteria
+references:
+- path: .pHive/epics/open-world/docs/design-discussion.md
+  relevant_excerpt: Sections 2, 3.5 step 1
+- path: .pHive/epics/open-world/docs/research-brief.md
+  relevant_excerpt: Measured facts, 2026-12-29
+- path: .pHive/epics/open-world/docs/grill-record.md
+  relevant_excerpt: Code references for each risk
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
