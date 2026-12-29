@@ -128,3 +128,58 @@ function settle(spots: readonly HomeSpot[]): Record<string, Pt> {
 
 /** Each sign's pin on the picture map, by the sign's id. */
 export const SIGN_PINS: Readonly<Record<string, Pt>> = settle(HOME_SPOTS);
+
+/** The guide's marker, its gold ring's light included, and how far it bobs up. */
+const MARKER = MAP_SHEET.here.size / 2 + 4;
+const MARKER_BOB = 7;
+
+/** Whether the marker with its middle at `at` lies on the round picture of any pin, at rest or at the top of its bob. */
+export function markerOnPicture(at: Pt): boolean {
+  const picture = MAP_SHEET.pin - MAP_SHEET.pictureInset;
+  return Object.values(SIGN_PINS).some((pin) => {
+    const y = Math.min(Math.max(pin.y, at.y - MARKER_BOB), at.y);
+    return Math.hypot(pin.x - at.x, pin.y - y) < picture + MARKER;
+  });
+}
+
+/** Whether the marker lies on a pin's name plate. */
+function markerOnName(at: Pt): boolean {
+  return HOME_SPOTS.some((spot) => {
+    const plate = mapCaptionBox(SIGN_PINS[spot.id]!, signCaption(spot).length);
+    const x = Math.min(Math.max(at.x, plate.left), plate.right);
+    const y = Math.min(Math.max(at.y, plate.top), plate.bottom);
+    return Math.hypot(x - at.x, y - at.y) < MAP_SHEET.here.size / 2;
+  });
+}
+
+/**
+ * Where the "you are here" marker goes when the guide stands at `pt` in the painting: there, or, when that
+ * would hide the picture on a pin (the guide stands right by a sign), the nearest spot that hides none.
+ * It keeps clear of the round buttons too, and of the names when there is room for that near by.
+ */
+export function guideMarkerAt(pt: Pt): Pt {
+  const P = MAP_SHEET.paper;
+  const pad = MAP_SHEET.here.size / 2 + 10;
+  const keep = (p: Pt): Pt => ({ x: Math.min(Math.max(p.x, P.left + pad), P.right - pad), y: Math.min(Math.max(p.y, P.top + pad), P.bottom - pad) });
+  const buttons = [
+    { ...MAP_SHEET.close.left, r: MAP_SHEET.close.size / 2 },
+    { ...MAP_SHEET.close.right, r: MAP_SHEET.close.size / 2 },
+    GEO.open,
+  ];
+  const clear = (p: Pt): boolean => !markerOnPicture(p) && buttons.every((b) => Math.hypot(b.x - p.x, b.y - p.y) >= b.r + MARKER);
+  const own = keep(paintingToMap(pt));
+  const nearest = (ok: (p: Pt) => boolean, limit: number): Pt | null => {
+    for (let away = 0; away <= limit; away += 2) {
+      // Round it from straight below, so of two spots as near the lower one is taken: the guide stands in front of its sign.
+      for (let turn = 0; turn < (away ? 48 : 1); turn++) {
+        const a = Math.PI / 2 + (turn % 2 ? -1 : 1) * Math.ceil(turn / 2) * (Math.PI / 24);
+        const p = keep({ x: own.x + Math.cos(a) * away, y: own.y + Math.sin(a) * away });
+        if (ok(p)) return p;
+      }
+    }
+    return null;
+  };
+  // Already off every picture: it stays where the guide is, name or no name.
+  if (clear(own)) return own;
+  return nearest((p) => clear(p) && !markerOnName(p), 88) ?? nearest(clear, 240) ?? own;
+}

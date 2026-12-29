@@ -3,7 +3,7 @@ import { LINES } from '../../src/content';
 import type { AreaLock } from '../../src/core/areaLock';
 import { LANTERN_ASSETS, signKey } from '../../src/core/lantern/assets';
 import { HOME_SPOTS, spotCritterNode, SPOT_CRITTERS, spotFor, spotNode, TRAIL_NODES, trailNode, type HomeSpot } from '../../src/core/lantern/homeMap';
-import { MAP_PIN_GAP, SIGN_PINS, signOnMap } from '../../src/core/lantern/mapPins';
+import { guideMarkerAt, MAP_PIN_GAP, paintingToMap, SIGN_PINS, signOnMap } from '../../src/core/lantern/mapPins';
 import { signActivities, signCaption, signRooms, signSkill, signStars, spotForActivity } from '../../src/core/lantern/signRooms';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { GEO } from '../../src/core/geography';
@@ -61,9 +61,33 @@ describe('every room has one sign', () => {
     for (const w of WORLDS) for (const z of zonesOf(w)) for (const a of z.activities) expect(spotForActivity(w.id, a.id), `${w.id}/${a.id}`).toBe(spotFor(w.id, z.id));
   });
 
-  it('a sign of Letters, Counting or Writing opens two rooms at most (ow-04; Letters has five)', () => {
+  it('a sign opens two rooms at most (ow-04); Christmas, with three, is the one known exception', () => {
     expect(Math.max(...SPLIT.map((id) => rooms(id).length))).toBe(5);
-    expect(Math.max(...HOME_SPOTS.filter((s) => (SPLIT as readonly string[]).includes(s.placeId ?? '')).map((s) => s.zoneIds!.length))).toBe(2);
+    const over = HOME_SPOTS.filter((s) => (s.zoneIds?.length ?? 0) > 2).map((s) => `${s.id}: ${s.zoneIds!.join(', ')}`);
+    expect(over).toEqual([`christmas: ${rooms('christmas').join(', ')}`]);
+    expect(rooms('christmas')).toHaveLength(3);
+  });
+});
+
+describe('"you are here" on the picture map', () => {
+  it('hides no pin\'s picture, wherever the guide stands, and is never far from that spot', () => {
+    let furthest = 0;
+    for (const [id, at] of Object.entries(TRAIL_NODES)) {
+      const marker = guideMarkerAt(at);
+      for (const pin of Object.values(SIGN_PINS)) {
+        // The marker is 64 px across, the picture on a pin 84.
+        expect(Math.hypot(pin.x - marker.x, pin.y - marker.y), id).toBeGreaterThanOrEqual(32 + 42);
+      }
+      const own = paintingToMap(at);
+      furthest = Math.max(furthest, Math.hypot(marker.x - own.x, marker.y - own.y));
+    }
+    expect(furthest).toBeLessThanOrEqual(90);
+  });
+
+  it('at the farm shop it stands off the Shape Shop pin, closer to it than to any other', () => {
+    const marker = guideMarkerAt(TRAIL_NODES.shapes);
+    const nearest = Object.entries(SIGN_PINS).sort(([, a], [, b]) => Math.hypot(a.x - marker.x, a.y - marker.y) - Math.hypot(b.x - marker.x, b.y - marker.y))[0]!;
+    expect(nearest[0]).toBe('shapes');
   });
 });
 

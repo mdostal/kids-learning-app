@@ -13,7 +13,7 @@ import { findPlace, isOpen, MAIN_ROOM_NAMES, PLACES, placeCaption, starTotal, ty
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { findSpot, HOME_MAP, HOME_SPOTS, playedAtHome, spotFor, type HomeSpot, type Pt } from '../core/lantern/homeMap';
-import { mapToPainting, paintingToMap, SIGN_PINS } from '../core/lantern/mapPins';
+import { guideMarkerAt, mapToPainting, paintingToMap, SIGN_PINS } from '../core/lantern/mapPins';
 import { signCaption, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
@@ -476,16 +476,13 @@ export class MapScene extends Phaser.Scene {
     return medal;
   }
 
-  /** "You are here" on the home map: the guide's medallion where the child stands. */
+  /** "You are here" on the home map: the guide's medallion where the child stands, or just beside the pin of the sign it stands at. */
   private addGuideMarker(): void {
     const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
     const pt = hub?.currentMapPt?.();
     if (!pt) return;
-    const raw = paintingToMap(pt);
-    const P = MAP_SHEET.paper;
-    const pad = MAP_SHEET.here.size / 2 + 10;
-    const mx = Phaser.Math.Clamp(raw.x, P.left + pad, P.right - pad);
-    const my = Phaser.Math.Clamp(raw.y, P.top + pad, P.bottom - pad);
+    // Beside a pin rather than on its picture: the picture is how a child knows the place.
+    const { x: mx, y: my } = guideMarkerAt(pt);
     const medal = this.hereMedallion(mx, my).setName('map-guide-here');
     this.marks.push({ id: 'guide', objs: [medal], bottom: my + MAP_SHEET.here.size / 2 + 8 });
     markState('mapHere', `${Math.round(mx)},${Math.round(my)}`);
