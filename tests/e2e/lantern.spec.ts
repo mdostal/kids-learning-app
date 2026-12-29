@@ -1180,16 +1180,14 @@ test.describe('the lantern look', () => {
     const atCoast = ['c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
     await expect(game).toHaveAttribute('data-world-tiles', atCoast, { timeout: waitFor(15_000) });
 
-    // Back west at Christmas sign on the village tile, the village and its eight tiles are held again. The walk
-    // passes the row south of the village, so tiles of the south may still be held; nothing east of the coast is.
+    // Back west at Christmas sign on the village tile, the village and its eight tiles are held again,
+    // and nothing else: the map puts the guide there at once, so no tile of the south comes in on the way.
     await openMap(page);
     await tapMapPlace(page, 'christmas');
     await expect(game).toHaveAttribute('data-card', 'christmas', { timeout: waitFor(60_000) });
     await answerCard(page, 'stay');
     await expect(game).toHaveAttribute('data-world-tile', 'home');
-    const held = async () => ((await game.getAttribute('data-world-tiles')) ?? '').split(' ');
-    await expect.poll(held, { timeout: waitFor(15_000) }).toEqual(expect.arrayContaining(round.split(' ')));
-    expect((await held()).filter((id) => id.startsWith('c2'))).toEqual([]);
+    await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
     expect(errors).toEqual([]);
   });
 
