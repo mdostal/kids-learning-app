@@ -179,7 +179,9 @@ test('the picture map has one pin for each sign, and a card shows only the rooms
   expect(pins).toContain('mail');
   const cards: [SignId, string, string][] = [
     ['sounds', 'sounds:main', '1'],
-    ['letters', 'letters:sprout-patch', '4'],
+    ['letters', 'letters:sprout-patch', '2'],
+    ['words', 'words:word-tree', '2'],
+    ['shapes', 'shapes:shape-shop', '2'],
     ['mail', 'mail:paper-porch', '2'],
     ['writing', 'writing:main', '2'],
   ];

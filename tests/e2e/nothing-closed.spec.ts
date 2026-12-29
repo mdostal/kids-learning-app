@@ -191,9 +191,10 @@ test.describe('nothing is closed (lantern)', () => {
       await expectScene(page, `world:${sign.placeId}${sign.zoneId === 'main' ? '' : `:${sign.zoneId}`}`);
       const painted = (await game.getAttribute('data-place')) ?? 'none';
       if (painted !== 'none') await walkWorld(page);
-      // The red letter box opens the last room of its two; the other is back through the archway.
-      if (id === 'mail') {
-        await roomBack(page, 'world:writing:loop-lane');
+      // These signs open the last room of their two; the other is back through the door.
+      const behind = { mail: 'world:writing:loop-lane', words: 'world:letters:picture-pond', shapes: 'world:numbers:number-pier' }[id as string];
+      if (behind) {
+        await roomBack(page, behind);
         await playZone(page);
       }
       await goHome(page);
