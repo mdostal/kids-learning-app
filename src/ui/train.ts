@@ -17,6 +17,11 @@ const CHEER_MAX_MS = 10000;
 const STUCK_WAIT_MS = 4000;
 /** A second tap this soon on the square just laid is the tail of a double tap, not a wish to turn. */
 const DOUBLE_TAP_MS = 600;
+/**
+ * Now, on the clock the page stamps its events by: a double tap is timed by when the finger came, not by
+ * when a busy page got round to it (found 12-28: two taps 530 ms apart were heard 620 ms apart).
+ */
+const eventNow = (): number => new Event('now').timeStamp;
 /** How long the turn mark stays on a piece. */
 const TURN_MARK_MS = 4000;
 /** How long Clear offers to bring the table back. */
@@ -169,14 +174,14 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   let timers: number[] = [];
   let cheering: (() => void) | undefined;
   let aboard = 0;
-  /** The square just laid, for the double-tap guard. */
+  /** The square just laid, for the double-tap guard (`time` on the events' clock, eventNow). */
   let just: { at: number; time: number } | undefined;
   /** The square that shows the turn mark: a tap on it turns the piece. */
   let marked: number | undefined;
   let markTimer = 0;
   /** The table Clear swept, while the button offers to bring it back. Building on the clean table keeps the offer. */
   let swept: { tiles: (Tile | null)[]; timer: number } | undefined;
-  let sweptAt = 0;
+  let sweptAt = -Infinity;
   /** The ride the train is on, or stands at the end of (for tell()). */
   let rode: { path: number[]; loop: boolean; loose: boolean } | undefined;
 
@@ -280,7 +285,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
       button.className = 'cell';
       const canvas = add('canvas', button);
       canvas.width = canvas.height = SIZE;
-      button.onclick = () => tap(i);
+      button.onclick = e => tap(i, e.timeStamp);
       track.insertBefore(button, engine);
       return { button, canvas };
     });
@@ -363,15 +368,15 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     if (swept) clearTimeout(swept.timer);
     swept = undefined;
   }
-  function tap(i: number) {
+  function tap(i: number, time: number) {
     // The lock after a finished lesson: no tap acts, and none starts a line over the celebration.
     if (cheering) return;
-    if (just?.at === i && Date.now() - just.time < DOUBLE_TAP_MS) return;
+    if (just?.at === i && time - just.time < DOUBLE_TAP_MS) return;
     const tile = game.board.tiles[i];
     if (game.free && tile && marked === i && selected !== 'rubber') return turn(i);
     if (tile?.kind === 'switch' && selected !== 'switch' && selected !== 'rubber') return turnSwitch(i);
     const tool = selected ?? (game.goal?.kind !== 'flip' ? game.goal?.kind : undefined);
-    if (tool) use(tool, i);
+    if (tool) use(tool, i, time);
     else if (!game.free) prompt();
   }
   function turn(i: number) {
@@ -389,7 +394,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     draw();
     if (game.free) save(); else if (!finish()) prompt();
   }
-  function use(tool: Tool, i: number) {
+  function use(tool: Tool, i: number, time = eventNow()) {
     if (cheering) return;
     if (tool === 'rubber') {
       if (!game.lift(i)) return;
@@ -402,7 +407,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     const placed = game.place(tool, i);
     if (!game.free) selected = undefined;
     if (placed !== 'wrong') {
-      just = placed === 'laid' ? { at: i, time: Date.now() } : undefined;
+      just = placed === 'laid' ? { at: i, time } : undefined;
       // A cottage looks the same every way round, so it gets no turn mark.
       mark(game.free && isTrack(tool) ? i : undefined);
     }
@@ -513,10 +518,10 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     draw();
     prompt();
   };
-  clear.onclick = () => {
+  clear.onclick = e => {
     // The second tap of a double tap must not undo the sweep (or sweep again after an undo).
-    if (Date.now() - sweptAt < DOUBLE_TAP_MS) return;
-    sweptAt = Date.now();
+    if (e.timeStamp - sweptAt < DOUBLE_TAP_MS) return;
+    sweptAt = e.timeStamp;
     stop();
     mark();
     if (swept) {
