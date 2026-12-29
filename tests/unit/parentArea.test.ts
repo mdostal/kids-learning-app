@@ -195,6 +195,23 @@ describe('ParentArea: settings', () => {
     expect([...document.querySelectorAll('.p-help')].some((el) => el.textContent?.includes('no ladder'))).toBe(true);
   });
 
+  it('the tab bar stays put while the tabs change, so the motion kit pill can glide', () => {
+    const bar = q('.p-tabs')!;
+    expect(bar.classList.contains('mt-pill-list')).toBe(true);
+    expect(bar.querySelectorAll(':scope > .mt-pill').length).toBe(1);
+    q('[data-tab="device"]')!.click();
+    expect(q('.p-tabs')).toBe(bar);
+    expect(q('[data-tab="device"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(q('[data-tab="kids"]')!.getAttribute('aria-selected')).toBe('false');
+    expect(q('.p-tab-panel')!.dataset.panel).toBe('device');
+    expect(document.querySelectorAll('#parent .p-settings h1').length).toBe(1);
+    // Closing and opening again draws a fresh bar behind the gate, with one pill.
+    button('Back to play').click();
+    unlock(s);
+    expect(q('.p-tabs')).not.toBe(bar);
+    expect(q('.p-tabs')!.querySelectorAll(':scope > .mt-pill').length).toBe(1);
+  });
+
   it('sound on and off', () => {
     q('[data-tab="device"]')!.click();
     expect(q('[data-sound="on"]')!.getAttribute('aria-pressed')).toBe('true');
