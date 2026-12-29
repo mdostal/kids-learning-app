@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { critterSpots } from '../../src/core/activities/finds/everywhere';
 import { CULTURAL_TOWNS, CULTURAL_WORLD_RINGS, tileBlocksGap } from '../../src/core/lantern/culturalTowns';
 import { toSegment } from '../../src/core/lantern/devMapOps';
-import { HOME_PLAYS, HOME_SPOTS, HOME_START, SPOT_CRITTERS, spotFor, TRAIL_EDGES, TRAIL_NODES, trailBetween, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
+import { HOME_PLAYS, HOME_SPOTS, HOME_START, SPOT_CRITTERS, spotFor, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { mapToPainting, paintingToMap, SIGN_PINS } from '../../src/core/lantern/mapPins';
 import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../src/core/lantern/paintedGround';
 import { OPEN_BLOCK, tilesOutside } from '../../src/core/lantern/tileBlocks';
@@ -224,6 +224,18 @@ describe('a child who goes back to 1.1.6 (AC6)', () => {
     }
     const [x, y] = nodes116[release116.start]!;
     expect(tileAt(p(x!, y!))).toEqual({ col: 0, row: 0 });
+  });
+});
+
+describe('a child who comes from 1.1.6', () => {
+  it('wakes where the guide was left: every junction of 1.1.6 still opens within a short step of its old place', () => {
+    const lost = Object.entries(release116.nodes as Record<string, number[]>).filter(([id, [x, y]]) => {
+      const now = trailNode(id);
+      return !now || Math.hypot(TRAIL_NODES[now].x - x!, TRAIL_NODES[now].y - y!) > 40;
+    });
+    expect(lost).toEqual([]);
+    // The one whose name went when the shop's path was drawn through it opens at that very spot.
+    expect(TRAIL_NODES[trailNode('s11p10')!]).toEqual({ x: 1153, y: 1125 });
   });
 });
 

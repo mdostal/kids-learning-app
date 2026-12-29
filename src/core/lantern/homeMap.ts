@@ -250,8 +250,15 @@ export const TRAIL_NODES = {
 
 export type TrailNode = keyof typeof TRAIL_NODES;
 
-/** A saved junction id, if the map still has it (saved ids outlive map changes). */
+/** Junctions a released version saved under a name the map no longer has, and the junction that stands there now. */
+const RENAMED_NODES: Readonly<Record<string, TrailNode>> = {
+  // 1.1.6: the end of the path by the Maker Barn; the shop's path was drawn through it (ow-04).
+  s11p10: 's40p0',
+};
+
+/** A saved junction id, if the map still has it, maybe under a new name (saved ids outlive map changes). */
 export function trailNode(id: string | undefined): TrailNode | undefined {
+  if (id !== undefined && Object.hasOwn(RENAMED_NODES, id)) return RENAMED_NODES[id];
   return id !== undefined && Object.hasOwn(TRAIL_NODES, id) ? (id as TrailNode) : undefined;
 }
 
