@@ -6,12 +6,6 @@ it('credits each runtime dependency with its installed copyright notice', () => 
   const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
   const notices = CREDITS.sections.flatMap(({ paragraphs }) => [...paragraphs]);
   for (const name of Object.keys(dependencies)) {
-    // First-party @dostal/* packages (the dostal-tools motion kit) are the maker's own private, UNLICENSED code:
-    // the app's own copyright line covers them. If one is ever published under a licence, it needs a credit here.
-    if (name.startsWith('@dostal/')) {
-      expect(JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).license, name).toBe('UNLICENSED');
-      continue;
-    }
     const file = name === 'phaser' ? 'LICENSE.md' : 'LICENSE';
     const licence = readFileSync(`node_modules/${name}/${file}`, 'utf8');
     const copyright = licence.split(/\r?\n/).find((line) => line.startsWith('Copyright'));

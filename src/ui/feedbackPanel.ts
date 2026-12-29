@@ -25,6 +25,7 @@ import {
   type FeedbackStore,
 } from '../core/feedback';
 import { BUILD } from '../core/update';
+import { pagePoint, pageRect } from './stayWide';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -338,8 +339,10 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
     };
     loadBaseShot(currentScreenshot);
 
-    const canvasPoint = (e: PointerEvent) =>
-      clientPointToCanvas(e.clientX, e.clientY, canvas.getBoundingClientRect(), canvas.width, canvas.height);
+    const canvasPoint = (e: PointerEvent) => {
+      const at = pagePoint(e, canvas);
+      return clientPointToCanvas(at.x, at.y, pageRect(canvas), canvas.width, canvas.height);
+    };
 
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();

@@ -6,7 +6,7 @@ import { ARRIVAL } from '../../src/core/lantern/arrival';
  * PANT-2667 (docs/plan/arrival-clip-and-exit-moments.md §6): the startup arrival in airplane mode.
  * The device installs once, goes offline and cold-starts. A clip that cannot play (evicted from the
  * precache, or blocked the way iOS Low Power Mode blocks autoplay) gives way to Lite inside the
- * 300 ms stall window, and does so in the same frame as the failure: the poster (the landing frame)
+ * 300 ms stall window, and does so in the same frame as the failure: what is up
  * stays up until Lite has drawn, so no blank frame shows.
  */
 
@@ -32,7 +32,7 @@ interface ArrivalLog {
    * amount; this is the soonest Lite could take over there.
    */
   stallProbeFired?: number;
-  /** Whether the clip (with its landing-frame poster) was still on screen when Lite took over. */
+  /** Whether the clip was still on screen when Lite took over. */
   posterUpAtFallback?: boolean;
 }
 
@@ -107,7 +107,7 @@ test.describe('the arrival in airplane mode', () => {
     } else {
       expect(at['lite-fallback'] - log.clipShown!).toBeGreaterThanOrEqual(ARRIVAL.stallMs - 16);
     }
-    // The poster was still up when Lite took over, and came down only after.
+    // The clip was still up when Lite took over, and came down only after.
     expect(log.posterUpAtFallback).toBe(true);
     expect(log.clipGone).toBeGreaterThanOrEqual(at['lite-fallback']);
     await expect(page.locator('[data-flyin="clip"]')).toHaveCount(0);

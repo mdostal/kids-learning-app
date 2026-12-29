@@ -2,7 +2,7 @@ import { DOM_COVER, isCovered, setCover } from './core/domCover';
 import { countedHold, holdInput, pageLifts } from './core/inputHold';
 import { watchFingers } from './core/lostFingers';
 import Phaser from 'phaser';
-import '@dostal/motion-transitions/motion-transitions.css';
+import './ui/motion.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
@@ -68,6 +68,8 @@ import { mountFeedbackUi } from './ui/feedbackPanel';
 import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
 import { installOwnLifts } from './scenes/ownLifts';
+import { followPage, installTurnedInput } from './scenes/turnedInput';
+import { neverTurn, startStayWide } from './ui/stayWide';
 import { boot } from './ui/bootScreen';
 import { isDevMapAllowed } from './core/lantern/devMapEditor';
 import { mirrors } from './ui/a11yMirrors';
@@ -106,6 +108,10 @@ function deviceHasNoProgress(): boolean {
     return false;
   }
 }
+
+// The game stays wide however the tablet is held (src/ui/stayWide.ts); the two text pages for developers do not turn.
+if (studio?.get('soundAudit') === '1' || studio?.get('voiceStudio') === '1') neverTurn();
+else startStayWide();
 
 if (mirror) {
   launchAfterRestore(mirror, start, () => window.location.reload());
@@ -159,6 +165,8 @@ function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
   installHiDpi();
   // A finger's lift acts only in the scene that heard it land: not on the map that wakes under a game's close button (scenes/ownLifts.ts).
   installOwnLifts();
+  // On a turned page Phaser's fingers and sizes are read in the page's own px (scenes/turnedInput.ts).
+  installTurnedInput();
   const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -179,6 +187,8 @@ function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
   // launch badge picker ("who is playing?") draws over the UI.
   scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, KoreaScene, ShopScene, UiScene, WhoScene],
 });
+
+followPage(game);
 
 // The tap sweep (tools/taps/sweep.mjs) reads the game's tappable objects; only its test browser sets the global.
 // The motion sweep (tools/motion/sweep.mjs) opens every game in turn the same way: it lists them and starts one
@@ -657,7 +667,7 @@ watchState((key) => {
 });
 
 // Calm stills the page's own motion too (today's path), the way prefers-reduced-motion does (src/style.css).
-// `data-motion="reduce"` is the same switch for the @dostal/motion-transitions kit; without it the kit follows the device.
+// `data-motion="reduce"` is the same switch for src/ui/motion.css; without it that follows the device.
 const markCalm = (): void => {
   const root = document.documentElement;
   root.dataset.calm = progress.child.calm ? '1' : '0';

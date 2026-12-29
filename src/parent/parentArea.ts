@@ -33,7 +33,7 @@ import { isOpen, PLACES } from '../core/places';
 import { studioSearchText, studiosOf } from '../core/lantern/studioList';
 import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
 import { DEFAULT_SET, type VoiceChoiceItem } from '../core/voicePack';
-import { pillGlide } from '@dostal/motion-transitions';
+import { pillGlide } from '../ui/motion';
 
 export type ParentTab = 'kids' | 'learning' | 'jump' | 'lock' | 'device';
 
@@ -521,7 +521,7 @@ export class ParentArea {
   /** A row of toggle buttons; the pressed one is `current`. */
   private toggles<T extends string>(attr: string, values: readonly T[], label: (v: T) => string, current: T, pick: (v: T) => void): HTMLElement {
     const buttons = values.map((v) => {
-      // mt-press: the motion kit's press feedback (@dostal/motion-transitions), still under reduced motion and Calm.
+      // mt-press: the squeeze under the finger (src/ui/motion.css), still under reduced motion and Calm.
       const b = el('button', { type: 'button', className: 'p-toggle mt-press', textContent: label(v) });
       b.dataset[attr] = v;
       b.setAttribute('aria-pressed', String(v === current));
@@ -826,7 +826,7 @@ export class ParentArea {
   }
 
   /**
-   * The tab bar, kept while the settings card is open so the motion kit's pill can glide from the old tab to
+   * The tab bar, kept while the settings card is open so the pill can glide from the old tab to
    * the new one (a bar drawn fresh would only show the pill in its new place). Its labels and selection are
    * brought up to date on every draw.
    */

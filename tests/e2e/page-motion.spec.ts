@@ -2,8 +2,8 @@ import { expect, test } from './test';
 import { expectScene, passGate, SPOTS, tapSpot } from './helpers';
 
 /**
- * The @dostal/motion-transitions kit (PANT-3766) in the real page: its CSS is loaded, the grown-up tabs'
- * pill glides from one tab to the next, and reduced motion makes every kit move instant.
+ * The page's own small motions (src/ui/motion.ts, PANT-3766) in the real page: its CSS is loaded, the grown-up tabs'
+ * pill glides from one tab to the next, and reduced motion makes every move instant.
  */
 
 /** Where the pill sits and how long it takes to move there. */

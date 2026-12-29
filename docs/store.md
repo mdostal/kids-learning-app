@@ -100,7 +100,7 @@ Not raised by Apple, but seen while going over the listing on 2026-12-24, for th
 
 - The subtitle and description say "ages 3 to 7" and the Kids age band is "5 and under".
 - The in-app privacy text named Android and Google, and the credits named `@capacitor/android`. Guideline 2.3.10 says not to name other mobile platforms in the app. **Fixed in 1.1.1** (2026-12-24): each app shows its own wording (`privacyPolicyFor`, `creditsFor`). The build is on TestFlight and goes to review after 1.1.0 is approved (docs/ios.md, "Version 1.1.1 and TestFlight").
-- An iPad held upright shows the game as a band with black bars. That is how iPadOS 26 shows every landscape-only app; nothing to change (docs/ios.md, "An iPad held upright").
+- The iPad app allows every orientation and keeps the game wide itself (docs/ios.md, "The game stays wide").
 
 ## Before the first upload (decide once, cannot change later)
 

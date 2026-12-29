@@ -84,6 +84,70 @@ test.describe('boot screen (C6)', () => {
     await expect(page.locator('#game')).toHaveAttribute('data-boot-progress', '1');
   });
 
+  test('panes clear and lanterns light in step with the loading, in the rectangle the game uses, and the stylesheet never holds the first paint', async ({ page }) => {
+    // Every script and the stylesheet held back: the first paint and its motion come from the page alone.
+    await page.route(/\.(js|css)$/, (route) => route.abort());
+    for (const [width, height] of [[1180, 820], [844, 390], [390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto('./');
+      const set = (value: number) => page.evaluate((v) => document.getElementById('boot')!.style.setProperty('--boot-progress', String(v)), value);
+      const seen = (what: 'frost' | 'lit') => page.evaluate((w) => [...document.querySelectorAll(`.boot-${w}`)].map((e) => Math.round(Number(getComputedStyle(e).opacity) * 100) / 100), what);
+      await expect.poll(() => seen('frost')).toEqual([0.97, 0.97, 0.97, 0.97]);
+      expect(await seen('lit')).toEqual([0, 0, 0, 0]);
+      // Two panes clear and their lanterns lit, the third on its way (0.705 - 0.5) / 0.235, the last untouched.
+      await set(0.5);
+      await expect.poll(() => seen('frost')).toEqual([0, 0, 0.87, 0.97]);
+      await expect.poll(() => seen('lit')).toEqual([1, 1, 0, 0]);
+      await set(0.95);
+      await expect.poll(() => seen('frost')).toEqual([0, 0, 0, 0]);
+      await expect.poll(() => seen('lit')).toEqual([1, 1, 1, 1]);
+      // Everything that counts is on screen, and the grown view is the game's rectangle (Phaser FIT, centred).
+      const inside = await page.evaluate(() => [...document.querySelectorAll('.boot-window, .boot-light, .boot-guide')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > 8; }));
+      expect(inside, `${width}x${height}`).toBe(true);
+      await page.evaluate(() => document.getElementById('boot')!.classList.add('boot-done'));
+      // An upright touch screen: the page is a quarter turn round (stay-wide.spec.ts), so the game's rectangle stands along the long side.
+      const [w, h] = width < height ? [820, 1180] : [1180, 820];
+      const scale = Math.min(width / w, height / h);
+      const off = (): Promise<number> =>
+        page.evaluate(
+          (want) => {
+            const r = document.querySelector('.boot-view')!.getBoundingClientRect();
+            return Math.max(Math.abs(r.x - want.x), Math.abs(r.y - want.y), Math.abs(r.width - want.width), Math.abs(r.height - want.height));
+          },
+          { x: (width - w * scale) / 2, y: (height - h * scale) / 2, width: w * scale, height: h * scale },
+        );
+      await expect.poll(off, { message: `the grown view at ${width}x${height}` }).toBeLessThan(2);
+    }
+  });
+
+  test('reduced motion: nothing travels, hops, falls or grows', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route(/\.(js|css)$/, (route) => route.abort());
+    await page.goto('./');
+    const moving = await page.evaluate(() => {
+      document.getElementById('boot')!.classList.add('boot-done');
+      return document.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k))).filter((k) => k === 'transform');
+    });
+    expect(moving).toEqual([]);
+    expect(await page.locator('#boot .boot-window').evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+  });
+
+  test('the boot screen is up until the opening clip or its stand-in shows, then goes', async ({ page }) => {
+    await page.addInitScript(() => {
+      const log: { state: string; boot: boolean }[] = [];
+      (window as unknown as { hand: typeof log }).hand = log;
+      new MutationObserver(() => {
+        const state = document.getElementById('game')?.dataset.flyIn;
+        if (state && state !== log.at(-1)?.state) log.push({ state, boot: !!document.querySelector('#boot:not(.boot-gone)') });
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-fly-in'] });
+    });
+    await page.goto('./?swoop=1');
+    await expect(page.locator('#game')).toHaveAttribute('data-fly-in', 'done', { timeout: 15_000 * SCALE });
+    const log = await page.evaluate(() => (window as unknown as { hand: { state: string; boot: boolean }[] }).hand);
+    expect(log[0].boot, 'the map must not blink between the boot screen and the arrival').toBe(true);
+    await expect(page.locator('#boot')).toHaveCount(0);
+  });
+
   test('the classic look fills the bar too and the boot screen goes', async ({ page }) => {
     await watchBoot(page);
     await page.goto('./?look=classic');
