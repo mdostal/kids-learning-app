@@ -183,7 +183,7 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute(
       'data-place-labels',
       'kwanzaa=Sorting and patterns|christmas=Colors and counting|hanukkah=Counting and letters|letters=Letters and reading|writing=Learning to write|' +
-        'numbers=Counting and numbers|shapes=Shapes and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music',
+        'numbers=Counting and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music',
     );
     expect(errors).toEqual([]);
   });
