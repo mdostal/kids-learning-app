@@ -11,4 +11,4 @@ export interface MapRouteIo {
 }
 
 export function openMap(io: MapRouteIo, ms?: number): Promise<void>;
-export function goFromMap(io: MapRouteIo, place: MapPinId, ms?: number): Promise<void>;
+export function goFromMap(io: MapRouteIo, place: MapPinId | 'sounds' | 'mail', ms?: number): Promise<void>;
