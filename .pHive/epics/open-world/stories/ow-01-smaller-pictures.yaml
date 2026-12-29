@@ -1,7 +1,7 @@
 id: ow-01-smaller-pictures
 epic: open-world
 title: Signs, critters, outfits and treasures as WebP
-status: in_review
+status: complete
 complexity: low
 methodology: tdd
 depends_on: []
