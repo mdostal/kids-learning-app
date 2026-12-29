@@ -105,14 +105,16 @@ test.describe('boot screen (C6)', () => {
       const inside = await page.evaluate(() => [...document.querySelectorAll('.boot-window, .boot-light, .boot-guide')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > 8; }));
       expect(inside, `${width}x${height}`).toBe(true);
       await page.evaluate(() => document.getElementById('boot')!.classList.add('boot-done'));
-      const scale = Math.min(width / 1180, height / 820);
+      // An upright touch screen: the page is a quarter turn round (stay-wide.spec.ts), so the game's rectangle stands along the long side.
+      const [w, h] = width < height ? [820, 1180] : [1180, 820];
+      const scale = Math.min(width / w, height / h);
       const off = (): Promise<number> =>
         page.evaluate(
           (want) => {
             const r = document.querySelector('.boot-view')!.getBoundingClientRect();
             return Math.max(Math.abs(r.x - want.x), Math.abs(r.y - want.y), Math.abs(r.width - want.width), Math.abs(r.height - want.height));
           },
-          { x: (width - 1180 * scale) / 2, y: (height - 820 * scale) / 2, width: 1180 * scale, height: 820 * scale },
+          { x: (width - w * scale) / 2, y: (height - h * scale) / 2, width: w * scale, height: h * scale },
         );
       await expect.poll(off, { message: `the grown view at ${width}x${height}` }).toBeLessThan(2);
     }
