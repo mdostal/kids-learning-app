@@ -221,7 +221,7 @@
       "second_prompt": "Recreate the first reference picture exactly, at higher resolution and with finer detail: the same warm, cosy wooden Kwanzaa family room, the same timber walls, woven crimson, forest green, rich black and gold knitted banners, two glowing wall-mounted golden lanterns, and snowy winter evening window, the same camera, the same layout and the same things in the same places (rounded wooden front door with a round window and doormat on the far left, chunky wooden kinara on a low wooden table holding seven lit candles in order \u2014 three red on the left, one black in the middle, three green on the right \u2014 plump woven harvest basket with corn, red apples, carrots and leafy greens on a low wooden stool, woven straw mkeka mat with red, black and green stripes draped over a low wooden bench, chunky carved wooden unity cup on a small round wooden stool, open rounded wooden doorway leading out to a snowy winter yard on the far right, and the wide empty flat wooden plank floor across the bottom). Keep the soft 3D plush-toy look, felt and wool textures and warm lantern light of the second reference picture. Do not add, remove or move anything. No characters, no people, no animals, no faces on objects, no letters, no numbers, no words. No borders.",
       "approved_by": null
     },
-    "signs/calm.png": {
+    "signs/calm.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
@@ -230,7 +230,7 @@
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
       "approved_by": null
     },
-    "signs/christmas.png": {
+    "signs/christmas.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
@@ -239,7 +239,7 @@
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
       "approved_by": null
     },
-    "signs/hanukkah.png": {
+    "signs/hanukkah.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
@@ -249,7 +249,7 @@
       "approved_by": null,
       "note": "second version, after the kid-review panel found the first symbol unclear"
     },
-    "signs/kwanzaa.png": {
+    "signs/kwanzaa.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
@@ -258,7 +258,7 @@
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
       "approved_by": null
     },
-    "signs/letters.png": {
+    "signs/letters.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
@@ -267,7 +267,7 @@
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
       "approved_by": null
     },
-    "signs/maker.png": {
+    "signs/maker.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -277,7 +277,7 @@
       "approved_by": null,
       "note": "Repainted snow-free sunny wooden signpost (hammer & paint brush, warm green grass tuft at base, no snow) for Maker Meadow."
     },
-    "signs/numbers.png": {
+    "signs/numbers.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -287,7 +287,7 @@
       "approved_by": null,
       "note": "Repainted snow-free sunny wooden signpost (bright carved 1 2 3, warm green grass tuft at base, no snow) for sunny South Market."
     },
-    "signs/shore.png": {
+    "signs/shore.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -297,7 +297,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm sandy beach signpost (scallop shell & blue wave, warm sand mound at base, no snow) for sunny Shell Shore."
     },
-    "signs/woods.png": {
+    "signs/woods.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
@@ -306,7 +306,7 @@
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
       "approved_by": null
     },
-    "signs/writing.png": {
+    "signs/writing.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
@@ -1485,7 +1485,7 @@
       "steps": "Replaces the flat stand-in drawn in code with Pillow (2026-12-09). First of three takes picked (all kept the layout; this one keeps the wall clear where the mirror and the shop counter are drawn); resized to 2360 px wide and the top 57 px filled from the top edge (tools/lantern/places/fit.py); every seat, prop and story spot box in src/core/lantern/places.ts checked against it; originality check (tools/lantern/places/check.py): no resemblance to an existing film, show, game, brand or character; no writing; no people or live animals. Generated at build time, reviewed by a person before merge. Prompt and generation record: art/places/dress-up-house.prompt.txt, art/places/dress-up-house-01.jpg.meta.json.",
       "approved_by": null
     },
-    "signs/house.png": {
+    "signs/house.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1495,7 +1495,7 @@
       "approved_by": null,
       "note": "Upgraded from Pillow placeholder to full painted 3D storybook cottage signpost on warm green grass tuft (no snow) for sunny SE Farm."
     },
-    "outfits/winter/hat.png": {
+    "outfits/winter/hat.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1504,7 +1504,7 @@
       "steps": "painted on flat magenta, keyed out, edge trimmed 2 px, shrunk with Lanczos to 2 texture px per rig px",
       "approved_by": null
     },
-    "outfits/winter/mitten.png": {
+    "outfits/winter/mitten.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1513,7 +1513,7 @@
       "steps": "painted on flat magenta, keyed out, edge trimmed 2 px, shrunk with Lanczos to 2 texture px per rig px",
       "approved_by": null
     },
-    "outfits/winter/mitten-red.png": {
+    "outfits/winter/mitten-red.webp": {
       "provider": "copy",
       "model": "none",
       "made": "2026-12-20",
@@ -1522,7 +1522,7 @@
       "steps": "HSV recolour of the teal pixels only, weighted by saturation so the cuff and edges blend; same size and alpha",
       "approved_by": null
     },
-    "outfits/winter/scarf.png": {
+    "outfits/winter/scarf.webp": {
       "provider": "copy",
       "model": "none",
       "made": "2026-12-11",
@@ -1531,7 +1531,7 @@
       "steps": "copied unchanged",
       "approved_by": null
     },
-    "critters/mouse.png": {
+    "critters/mouse.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1540,7 +1540,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side; the leftover magenta ground shadow removed by hand",
       "approved_by": null
     },
-    "critters/beetle.png": {
+    "critters/beetle.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1549,7 +1549,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
       "approved_by": null
     },
-    "critters/chick.png": {
+    "critters/chick.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1558,7 +1558,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
       "approved_by": null
     },
-    "critters/mole.png": {
+    "critters/mole.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1567,7 +1567,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
       "approved_by": null
     },
-    "critters/caterpillar.png": {
+    "critters/caterpillar.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1576,7 +1576,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
       "approved_by": null
     },
-    "critters/owlet.png": {
+    "critters/owlet.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1585,7 +1585,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
       "approved_by": null
     },
-    "critters/lizard.png": {
+    "critters/lizard.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1594,7 +1594,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
       "approved_by": null
     },
-    "critters/bat.png": {
+    "critters/bat.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1603,7 +1603,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
       "approved_by": null
     },
-    "signs/games/build-house.png": {
+    "signs/games/build-house.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1613,7 +1613,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (wooden toy block house, no snow on rim) for sunny Maker Meadow."
     },
-    "signs/games/my-room.png": {
+    "signs/games/my-room.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1623,7 +1623,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (cozy painted bed & rug, no snow on rim) for sunny Maker Meadow."
     },
-    "signs/games/pattern-quilt.png": {
+    "signs/games/pattern-quilt.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1633,7 +1633,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (colorful patchwork quilt, no snow on rim) for sunny Maker Meadow."
     },
-    "signs/games/shell-sort.png": {
+    "signs/games/shell-sort.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1643,7 +1643,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (three scallop shells, no snow on rim) for sunny Shell Shore."
     },
-    "signs/games/color-hunt.png": {
+    "signs/games/color-hunt.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1653,7 +1653,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (rainbow beach ball, no snow on rim) for sunny Shell Shore."
     },
-    "signs/games/rhyme-basket.png": {
+    "signs/games/rhyme-basket.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1663,7 +1663,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (woven basket with red apples, no snow on rim) for sunny Shell Shore."
     },
-    "signs/games/tide-pool-count.png": {
+    "signs/games/tide-pool-count.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1673,7 +1673,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (blue tide pool with starfish, no snow on rim) for sunny Shell Shore."
     },
-    "signs/games/treasure-map.png": {
+    "signs/games/treasure-map.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-14",
@@ -1683,7 +1683,7 @@
       "approved_by": null,
       "note": "Repainted snow-free warm wooden game medallion (rolled parchment treasure map with red X, no snow on rim) for sunny Shell Shore."
     },
-    "treasures/coin.png": {
+    "treasures/coin.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1692,7 +1692,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 160 px on the long side",
       "approved_by": null
     },
-    "treasures/ring.png": {
+    "treasures/ring.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",
@@ -1701,7 +1701,7 @@
       "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); the magenta inside the ring's hole removed; shrunk with Lanczos to 160 px on the long side",
       "approved_by": null
     },
-    "treasures/star.png": {
+    "treasures/star.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-11",

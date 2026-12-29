@@ -90,7 +90,7 @@ describe("Today's path: the child's sheet", () => {
     const stops = qa('[data-trail-stop]');
     expect(stops.length).toBe(4); // a 10-minute path
     for (const stop of stops) {
-      expect(stop.querySelector('img.lt-stop-sign')!.getAttribute('src')).toMatch(/^assets\/lantern\/signs\/\w+\.png$/);
+      expect(stop.querySelector('img.lt-stop-sign')!.getAttribute('src')).toMatch(/^assets\/lantern\/signs\/\w+\.webp$/);
       expect(stop.querySelector('.lt-stop-star svg')).not.toBeNull();
       expect(stop.classList.contains('is-done')).toBe(false);
     }

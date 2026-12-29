@@ -384,7 +384,7 @@ describe('painted art (docs/lantern/README.md)', () => {
     for (const art of CRITTERS) {
       if (PAINTED_CRITTERS.includes(art)) {
         expect(critterKey(art), art).toBe(`lantern.critter.${art}`);
-        expect(files.get(critterKey(art)), art).toBe(`critters/${art}.png`);
+        expect(files.get(critterKey(art)), art).toBe(`critters/${art}.webp`);
       } else {
         expect(critterKey(art), art).toBe(`critter-${art}`);
       }

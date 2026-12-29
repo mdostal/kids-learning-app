@@ -314,7 +314,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
 ];
 
 export interface HomeSpot {
-  /** Sign art file (public/assets/lantern/signs/<id>.png) and the node the guide stands on. */
+  /** Sign art file (public/assets/lantern/signs/<id>.webp) and the node the guide stands on. */
   id: TrailNode;
   /** The place in `places.ts` this sign leads to; omitted for a painted `room`. */
   placeId?: string;

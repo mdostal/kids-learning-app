@@ -27,7 +27,7 @@ export interface PaintedFile {
   frame?: { readonly frameWidth: number; readonly frameHeight: number };
 }
 
-const OUTFIT_FILES = ['outfits/winter/hat.png', 'outfits/winter/scarf.png', 'outfits/winter/mitten.png', 'outfits/winter/mitten-red.png'] as const;
+const OUTFIT_FILES = ['outfits/winter/hat.webp', 'outfits/winter/scarf.webp', 'outfits/winter/mitten.webp', 'outfits/winter/mitten-red.webp'] as const;
 /** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
 export const SIGN_BOARD = 0.72;
 
@@ -35,13 +35,13 @@ export function signKey(spotId: string): string {
   return `lantern.sign.${spotId}`;
 }
 
-/** A game's painted sign on the home map (a round wooden medallion, signs/games/<game>.png): every game there has one. */
+/** A game's painted sign on the home map (a round wooden medallion, signs/games/<game>.webp): every game there has one. */
 export function gameSignKey(activityId: string): string {
   return `lantern.gamesign.${activityId}`;
 }
 
 /**
- * The peek-a-boo critters that have a painting (critters/<art>.png). The rest
+ * The peek-a-boo critters that have a painting (critters/<art>.webp). The rest
  * keep their flat picture until theirs is painted (tools/lantern/critters/).
  */
 export const PAINTED_CRITTERS: readonly Critter[] = ['mouse', 'beetle', 'chick', 'mole', 'caterpillar', 'owlet', 'lizard', 'bat'];
@@ -51,7 +51,7 @@ export function critterKey(art: Critter): string {
   return PAINTED_CRITTERS.includes(art) ? `lantern.critter.${art}` : `critter-${art}`;
 }
 
-/** A treasure's painting on the home map (treasures/<kind>.png). The sticker book keeps the flat pictures. */
+/** A treasure's painting on the home map (treasures/<kind>.webp). The sticker book keeps the flat pictures. */
 export function treasureKey(kind: TreasureKind): string {
   return `lantern.treasure.${kind}`;
 }
@@ -166,11 +166,11 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   // Antennae, ears and horns drawn over the Dress-up hat (frames are cut from it at runtime).
   { key: PLUSH_OVER_HAT_ASSET.key, file: PLUSH_OVER_HAT_ASSET.file },
   ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),
-  ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
-  ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
-  ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.png` }))),
-  ...TREASURE_KINDS.map((kind) => ({ key: treasureKey(kind), file: `treasures/${kind}.png` })),
-  ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.png` })),
+  ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.webp', '')}`, file })),
+  ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.webp` })),
+  ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.webp` }))),
+  ...TREASURE_KINDS.map((kind) => ({ key: treasureKey(kind), file: `treasures/${kind}.webp` })),
+  ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.webp` })),
 ];
 
 /** Queue a PaintedFile onto a Phaser Loader (spritesheet when `frame` is set, otherwise image). */
