@@ -1,7 +1,7 @@
 id: ow-04-open-the-south
 epic: open-world
 title: 'The south opens: school, farm shop, duck pond'
-status: pending
+status: in_progress
 complexity: high
 methodology: tdd
 depends_on:

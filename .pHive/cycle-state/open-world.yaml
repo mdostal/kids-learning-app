@@ -1,0 +1,10 @@
+epic_id: open-world
+created: '2026-12-29T12:15:00-06:00'
+decisions:
+- story: ow-04-open-the-south
+  mode: sequential
+  methodology: tdd
+  note: research, test-spec and implement run in one agent to save the weekly allowance; review runs in a separate agent; the orchestrator integrates.
+- story: ow-04-open-the-south
+  decision: t-135 is part of this story. A room that a sign opens has its own way outside.
+escalations: []
