@@ -857,7 +857,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut)",
       "approved_by": null
     },
     "worlds/tiles/c0r3.webp": {
@@ -953,7 +953,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut)",
       "approved_by": null
     },
     "worlds/tiles/c1r3.webp": {
@@ -3167,7 +3167,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-29",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; left out of the build until row 2 opens",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless",
       "approved_by": null
     },
     "worlds/tiles2x/c0r2.webp": {
@@ -3175,7 +3175,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-29",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; left out of the build until row 2 opens",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut)",
       "approved_by": null
     },
     "worlds/tiles2x/c1r2.webp": {
@@ -3183,7 +3183,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-29",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; left out of the build until row 2 opens",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut)",
       "approved_by": null
     },
     "signs/sounds.webp": {
@@ -3221,6 +3221,63 @@
       "reference": "signs/numbers.webp",
       "steps": "generated on flat blue, keyed out with the edge colour taken from inside the sign, trimmed, resized to 320 px high (Lanczos), stored with tools/lantern/to_webp.py",
       "approved_by": null
+    },
+    "props/south-things.webp": {
+      "kind": "prop",
+      "provider": "derived (the paintings it is cut from; nothing new generated)",
+      "model": "gemini-3-pro-image",
+      "approved_by": null,
+      "created_at": "2026-12-29T19:00:00Z",
+      "size": "760x403",
+      "prompt": "none of its own: cut out of the painted map by tools/lantern/south/build.py",
+      "notes": "The school bell and the three pond ducks (ow-04), each cut out to move when a child taps it, with a patch of the map without it to lie under it while it moves, and the bell tower's roof and post to lie over the bell. src/core/lantern/southThings.json says where each goes.",
+      "sources": [
+        "public/assets/lantern/worlds/tiles2x/c-1r2.webp",
+        "public/assets/lantern/worlds/tiles2x/c0r2.webp",
+        "public/assets/lantern/worlds/tiles2x/c1r2.webp"
+      ]
+    },
+    "places/way-out-words.webp": {
+      "kind": "prop",
+      "provider": "derived (the paintings it is cut from; nothing new generated)",
+      "model": "gemini-3-pro-image",
+      "approved_by": null,
+      "created_at": "2026-12-29T19:00:00Z",
+      "size": "252x344",
+      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
+      "notes": "The open archway that leads outside from the Word Tree library (ow-04, triage t-135): the wooden door frame of Paper Porch, and in it the painted map by the words sign with that sign.",
+      "sources": [
+        "public/assets/lantern/places/paper-porch.jpg",
+        "public/assets/lantern/signs/words.webp"
+      ]
+    },
+    "places/way-out-shapes.webp": {
+      "kind": "prop",
+      "provider": "derived (the paintings it is cut from; nothing new generated)",
+      "model": "gemini-3-pro-image",
+      "approved_by": null,
+      "created_at": "2026-12-29T19:00:00Z",
+      "size": "252x344",
+      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
+      "notes": "The open archway that leads outside from the Shape Shop (ow-04, triage t-135): the wooden door frame of Paper Porch, and in it the painted map by the shapes sign with that sign.",
+      "sources": [
+        "public/assets/lantern/places/paper-porch.jpg",
+        "public/assets/lantern/signs/shapes.webp"
+      ]
+    },
+    "places/way-out-mail.webp": {
+      "kind": "prop",
+      "provider": "derived (the paintings it is cut from; nothing new generated)",
+      "model": "gemini-3-pro-image",
+      "approved_by": null,
+      "created_at": "2026-12-29T19:00:00Z",
+      "size": "252x344",
+      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
+      "notes": "The open archway that leads outside from Paper Porch (ow-04, triage t-135): the wooden door frame of Paper Porch, and in it the painted map by the mail sign with that sign.",
+      "sources": [
+        "public/assets/lantern/places/paper-porch.jpg",
+        "public/assets/lantern/signs/mail.webp"
+      ]
     }
   }
 }
