@@ -385,7 +385,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py)",
       "approved_by": null
     },
     "worlds/tiles/c-1r3.webp": {
@@ -857,7 +857,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut); 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py)",
       "approved_by": null
     },
     "worlds/tiles/c0r3.webp": {
@@ -3167,7 +3167,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-29",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py)",
       "approved_by": null
     },
     "worlds/tiles2x/c0r2.webp": {
@@ -3175,7 +3175,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-29",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the duckling on the pond, cut in half by the edge between tiles 0,2 and 1,2, put together again from the two halves and the water round it (ow-04; the lossless masters still have the cut); 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py)",
       "approved_by": null
     },
     "worlds/tiles2x/c1r2.webp": {

@@ -55,6 +55,7 @@ Use this when a painted row below the open block is about to open. It cuts the d
 - An upright join needs its own `gaps` entry in the paths file; it is not found for you.
 - Match the take's colours against the picture without the pink, or everything turns rosy.
 - `ONLY="-1,1 -1,2" build.py ...` then writes just the changed tiles.
+- An upright join in plain ground that still shows as a straight line of colour: `blend_join.py <left.png> <right.png>`, once on the small pair and once on the large pair, before `build.py`. It costs nothing and moves only colour.
 
 What a number can and cannot tell: drift and the changed-spots list catch a moved or lost thing. Nothing here measures a streak; `c3.py` passed the damaged tiles. Streaks, ghosts and haze are caught by looking at the join sheet, which is why the release rule in `docs/dev.md` names it.
 
