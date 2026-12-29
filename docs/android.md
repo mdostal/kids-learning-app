@@ -37,6 +37,10 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 - Every launch logs "Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')". It comes from Capacitor's own `SystemBars` plugin, which writes `--safe-area-inset-*` values before the page exists. The game uses none of those values, so nothing is lost. Left as it is (triage t-086): switching the plugin's inset handling off would also change how the keyboard and the system bars behave.
 - The grown-ups area speaks about an Android tablet only: its privacy text, credits and "On this tablet" follow `Capacitor.getPlatform()` (`privacyPolicyFor`, `creditsFor` in `src/parent/`). Seen in the emulator on 2026-12-24 with 1.1.1.
 
+### The game stays wide
+
+`MainActivity` asks for `sensorLandscape`. From Android 16, for an app that targets 36 (this one does), a screen 600dp or wider ignores that, except for games, told by `android:appCategory="game"` ([Google, behavior changes for apps targeting Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)). So the manifest carries that flag (backlog t-125). Google's temporary opt-out property stops working for apps that target 37; the page names no end for the games exception. A person can still switch an app's own shape off in the tablet's settings. Where the lock does not hold, the page turns itself (docs/dev.md "The game stays wide"). The flag also makes Android count the app as a game, for example in a maker's game launcher.
+
 ## Keep the tablet on Ramble Hollow (the kiosk lock)
 
 Founder, 2026-12-26: "lock the device to the screen ... so that the kid can more easily basically stay on the screen and you can hand it over without worrying that they're going to get into another app" (backlog t-107).

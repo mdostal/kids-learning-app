@@ -1,13 +1,13 @@
 # iOS build (iPad)
 
-The iOS app is the same web build wrapped with Capacitor 8 (`ios/`, Swift Package Manager, no CocoaPods). It is iPad only, landscape only, full screen with no status bar.
+The iOS app is the same web build wrapped with Capacitor 8 (`ios/`, Swift Package Manager, no CocoaPods). It is iPad only, full screen with no status bar, and always wide ("The game stays wide" below).
 
 An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. Pantheon never types or stores the founder's Apple ID or its password; he signs in himself. There are three paths below. Versions 1.0.0, 1.0.1 and 1.1.0 were built by path C, on the Mac build machine, on 2026-12-23. 1.0.1 (build 1) was the first build uploaded to App Store Connect; 1.1.0 (build 1) is the build sent to App Review.
 
 ## What is already set up (in git)
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
-- `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
+- `ios/App/App/Info.plist`: every orientation on the iPad ("The game stays wide" below), `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
 - `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.5 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
 - `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen made from the brand art (`docs/brand/icon-4.jpg`) by `python3 scripts/build_brand_icons.py`. The icon has been the brand guide since 1.0; the launch screen still showed the first guide (the green leaf) until 1.1.2.
@@ -210,7 +210,13 @@ Checked on 2026-12-24: the signed build is `app.ramblehollow` 1.1.1 (1), passed 
 - 1.1.0 (1) is still waiting for Apple's review and was not touched. When Apple approves it, the version to make and submit is now **1.1.5** with build 1.1.5 (1), following the four steps above; 1.1.1 to 1.1.4 are then skipped.
 - What 1.1.5 changes: the game no longer stops answering touches after the greenhouse. Not looked at on an iPad or in the simulator; the same sources were run as the signed Android app in an emulator.
 
-### An iPad held upright
+### The game stays wide
 
-Nothing to fix in the app. From iPadOS 26 the system shows a landscape-only app upright, as a band with black bars, when the iPad is held upright, and fills the screen when it is turned. Before iPadOS 26 the same app showed sideways until the iPad was turned. The game is a landscape game on every device. Apple says `UIRequiresFullScreen` will be ignored in a later release; when that happens the app's window can be any size, which the game already handles in a browser (it scales to fit and keeps its shape).
+Until 1.1.5 the app allowed landscape only, and iPadOS 26 showed it as a band with black bars when the iPad was held upright. From t-125 (2026-12-28):
+
+- **All four orientations are allowed on the iPad** (`Info.plist`), so the app fills the glass however it is held, and the page turns its own content to stay wide (docs/dev.md "The game stays wide").
+- **On iPadOS 26 and later the app asks the system not to turn the screen while it is wide** (`WideViewController` in `SceneDelegate.swift`, `prefersInterfaceOrientationLocked`; [Apple TN3192](https://developer.apple.com/documentation/technotes/tn3192-migrating-your-app-from-the-deprecated-uirequiresfullscreen-key)). Apple calls it a preference the system may refuse, and grants it only while the app fills the screen. If refused, the system plays its turning movement and the page turns. The app lets go of the lock when the iPad is held the other wide way up, so the picture is never left on its head.
+- `UIRequiresFullScreen` is still there. Apple has deprecated it: with the iOS 27 SDK the app can be given a window of another size, which the page handles.
+
+**Not checked:** the Swift was written on Linux and has not been compiled, and none of this has run on an iPad or in the simulator. Compile it and turn a simulator before the next upload.
 
