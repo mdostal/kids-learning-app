@@ -1,6 +1,6 @@
 .jeweler {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -22,12 +22,12 @@
   background: #fff8ee;
   box-shadow: 0 5px #6d4426;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   color: #8a5a35;
   cursor: pointer;
 }
-.jeweler header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.jeweler header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .jeweler button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
 .jeweler button.hint { outline: 5px dashed #7a2d8c; outline-offset: -8px; }
 .jeweler button[aria-pressed=true] { outline: 6px solid #7a2d8c; z-index: 2; }
@@ -56,7 +56,7 @@
   box-shadow: 6px 6px #00000030;
 }
 .jeweler .pattern[hidden], .jeweler .wrist[hidden] { display: none; }
-.jeweler .pattern svg { width: clamp(40px, 5vw, 56px); height: auto; }
+.jeweler .pattern svg { width: clamp(40px, calc(5 * var(--vw)), 56px); height: auto; }
 /* The cord: beads sit on a colored line, the next place glows, a mirror partner shines. */
 .jeweler .cord {
   display: flex;
@@ -71,8 +71,8 @@
 .jeweler .bead {
   display: grid;
   place-items: center;
-  width: clamp(56px, 7vw, 76px);
-  height: clamp(56px, 7vw, 76px);
+  width: clamp(56px, calc(7 * var(--vw)), 76px);
+  height: clamp(56px, calc(7 * var(--vw)), 76px);
   border-radius: 50%;
 }
 .jeweler .bead[aria-label=empty] { border: 3px dashed #fff8ee; box-sizing: border-box; }
@@ -84,10 +84,10 @@
   border-radius: 40px;
   background: #f6d2b8;
   color: #7a2d8c;
-  font-size: clamp(30px, 4vw, 48px);
+  font-size: clamp(30px, calc(4 * var(--vw)), 48px);
   letter-spacing: 6px;
 }
-.jeweler .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+.jeweler .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, calc(4 * var(--vw)), 48px); pointer-events: none; }
 
 .jeweler .shelf {
   display: grid;
@@ -105,11 +105,11 @@
   min-height: 0;
   line-height: 1;
   border-bottom: 8px solid #4a2c18;
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: clamp(30px, calc(4 * var(--vw)), 44px);
 }
 .jeweler .gift[data-to]:not([data-to=''])::after {
   content: attr(data-to);
-  font: 700 clamp(14px, 1.6vw, 18px) sans-serif;
+  font: 700 clamp(14px, calc(1.6 * var(--vw)), 18px) sans-serif;
   color: #fff3d6;
 }
 

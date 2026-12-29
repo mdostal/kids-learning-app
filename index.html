@@ -84,8 +84,9 @@
   </head>
   <body>
     <div id="game" data-scene="loading" data-boot-progress="0"></div>
-    <!-- Shown only where scripts are off (some search engines). The game itself needs scripts. It sits above the turn-your-tablet picture, which is plain CSS and would hide it on an upright phone. -->
+    <!-- Shown only where scripts are off (some search engines). The game itself needs scripts. It is read the way the phone is held, so the turn of an upright page (src/style.css) is taken off. -->
     <noscript>
+      <style>html:not([data-turn]) body { position: static !important; width: 100% !important; height: 100% !important; transform: none !important; }</style>
       <div style="position: fixed; inset: 0; z-index: 11; overflow: auto; padding: 32px; background: #fff7e6; color: #223355; font: 18px/1.5 system-ui, sans-serif">
         <h1>Ramble Hollow: free learning games for ages 3 to 7</h1>
         <p>Ramble Hollow is a cozy snow village full of learning games for young children. A small plush guide walks the village with your child; a tap on a sign opens a game, and every game is spoken out loud, so a child who cannot read yet can play alone.</p>
@@ -111,15 +112,6 @@
         <rect x="38" y="134" width="44" height="14" rx="6" fill="#e85d5d" stroke="#223355" stroke-width="6" />
       </svg>
       <div class="boot-bar"><div class="boot-fill"></div><div class="boot-shine"></div></div>
-    </div>
-    <!-- Shown only in portrait: a picture asking to turn the tablet, no reading needed. -->
-    <div id="rotate" aria-hidden="true">
-      <svg viewBox="0 0 200 200" width="200" height="200">
-        <rect x="70" y="30" width="60" height="100" rx="10" fill="#fff" stroke="#235" stroke-width="6" />
-        <rect x="50" y="110" width="100" height="60" rx="10" fill="#ffd34d" stroke="#235" stroke-width="6" />
-        <path d="M150 60 q30 20 10 50" fill="none" stroke="#235" stroke-width="6" stroke-linecap="round" />
-        <path d="M152 108 l10 4 l2 -12" fill="none" stroke="#235" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

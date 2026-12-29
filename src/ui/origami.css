@@ -1,6 +1,6 @@
 .origami {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -22,14 +22,14 @@
   background: #fffbee;
   box-shadow: 0 5px #2f5a78;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   cursor: pointer;
   touch-action: none;
 }
 .origami button[hidden] { display: none; }
 .origami button:disabled { opacity: 0.35; cursor: default; }
-.origami header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.origami header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .origami button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
 .origami button.hint { outline: 5px dashed #c2410c; outline-offset: -8px; }
 .origami button[aria-pressed=true] { outline: 6px solid #c2410c; background: #fff0e0; z-index: 2; }
@@ -55,13 +55,13 @@
 .origami .stage > [hidden] { display: none; }
 .origami .sheet-button {
   grid-row: 1;
-  width: min(42vh, 340px);
-  height: min(42vh, 340px);
+  width: min(calc(42 * var(--vh)), 340px);
+  height: min(calc(42 * var(--vh)), 340px);
   border-radius: 22px;
   background: transparent;
   border-style: dashed;
   box-shadow: none;
-  font-size: clamp(90px, 14vh, 160px);
+  font-size: clamp(90px, calc(14 * var(--vh)), 160px);
 }
 .origami .sheet-button svg { width: 86%; height: 86%; }
 .origami .sheet-button small,

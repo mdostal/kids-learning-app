@@ -4,6 +4,7 @@ import { Tones } from '../core/sound';
 import type { Services } from '../services';
 import { add, markStudio, rackItem } from './studioRack';
 import './train.css';
+import { pageRect } from './stayWide';
 
 type Tool = Piece | 'rubber';
 const stopIcons: Partial<Record<Kind, string>> = { bakery: '🥐', cabin: '📚', shore: '🐚', cottage: '🏡', chime: '🔔' };
@@ -544,8 +545,8 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     draw();
     if (calm || goal.kind === 'flip') return;
     const from = choices.get(goal.kind)!;
-    const a = from.getBoundingClientRect();
-    const b = cells[goal.at].button.getBoundingClientRect();
+    const a = pageRect(from);
+    const b = pageRect(cells[goal.at].button);
     const x = b.x + b.width / 2 - a.x - a.width / 2;
     const y = b.y + b.height / 2 - a.y - a.height / 2;
     demo = from.animate([{ translate: '0 0' }, { translate: x + 'px ' + y + 'px' }], { duration: 1450, iterations: 2 });
