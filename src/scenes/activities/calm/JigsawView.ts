@@ -423,16 +423,24 @@ export class JigsawView implements ActivityView {
       .setDepth(CATCHER_DEPTH)
       .setName('jigsaw-peek-close')
       .setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT), hitAreaCallback: (_area: Phaser.Geom.Rectangle, x: number, y: number) => this.caught(x, y) });
+    // A timer counts Phaser's smoothed frame steps, which can run ahead of the clock after a slow
+    // frame (seen 12-28: gone after 5.87 s); one that ends early waits out the rest on the clock.
+    const due = (): void => {
+      const left = JIGSAW_PEEK.ms - (s.time.now - up.openedAt);
+      if (left > 0) {
+        up.timer = s.time.delayedCall(left, due);
+        return;
+      }
+      up.due = true;
+      this.settlePeek();
+    };
     const up: Peek = {
       things: [big, catcher],
       openedAt: s.time.now,
       opener: by,
       openerDown: by ? by.downTime : 0,
       due: false,
-      timer: s.time.delayedCall(JIGSAW_PEEK.ms, () => {
-        up.due = true;
-        this.settlePeek();
-      }),
+      timer: s.time.delayedCall(JIGSAW_PEEK.ms, due),
     };
     catcher.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (peekPressCloses(s.time.now - up.openedAt, false)) this.endPeek();
