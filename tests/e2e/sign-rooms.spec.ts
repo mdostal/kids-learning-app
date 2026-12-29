@@ -1,8 +1,9 @@
 import { expect, test, waitFor, type Page } from './test';
-import { expectScene, openMap, passGate, SPOTS, tapDesign, tapMapPlace, tapSpot, walkToZone, welcomed, type SignId } from './helpers';
+import { expectScene, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, walkToZone, welcomed, type SignId } from './helpers';
 import { answerCard, expectGuideAtOrBeside, mapSettled, tapSign } from './lantern-helpers';
-import { HOME_SPOTS, spotNode, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { HOME_SPOTS, spotFor, spotNode, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { paintedPlace } from '../../src/core/lantern/places';
+import { tileAt } from '../../src/core/lantern/worldMap';
 
 /*
  * A sign names its rooms (epic open-world, story ow-02). The book house has its own sign for the Reading Cabin
@@ -191,4 +192,71 @@ test('the picture map has one pin for each sign, and a card shows only the rooms
     await tapSpot(page, SPOTS.mapClose); // the card first, then the map
     await expect(game).toHaveAttribute('data-map-card', 'none');
   }
+});
+
+/** The room's own way outside (its door, or an archway where the row is cut), where the room says it is. */
+async function tapWayOutside(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  const ways = [await game.getAttribute('data-way-home'), await game.getAttribute('data-way-out')].filter((w) => w && w !== 'none');
+  expect(ways, 'a way outside in the room itself').not.toEqual([]);
+  const [x, y] = ways[0]!.split(',').map(Number);
+  await tapDesign(page, x!, y!);
+}
+
+/*
+ * The south (ow-04): the schoolhouse and the farm shop. A room that a sign opens has its own way outside
+ * (triage t-135), and so has the room through its archway.
+ */
+for (const south of [
+  { about: 'the schoolhouse opens the Word Tree library, with Picture Pond through its archway', place: 'letters', main: 'word-tree', room: 'word-tree-library', other: 'picture-pond', otherRoom: 'picture-pond-clearing', tile: { col: -1, row: 2 } },
+  { about: 'the farm shop opens the Shape Shop, with Number Pier through its archway', place: 'numbers', main: 'shape-shop', room: 'shape-shop', other: 'number-pier', otherRoom: 'number-pier', tile: { col: 0, row: 2 } },
+]) {
+  test(`${south.about}; each room has its own way outside, to that sign`, async ({ page }) => {
+    const sign = spotFor(south.place, south.main)!;
+    expect(tileAt(sign.sign), `the sign of ${south.main}`).toMatchObject(south.tile);
+    const id = sign.id as SignId;
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await goIn(page, id, south.room);
+    await tapWayOutside(page);
+    await outsideAt(page, id);
+
+    await tapSign(page, id);
+    await answerCard(page, 'go');
+    await inRoom(page, south.room);
+    await walkToZone(page, `world:${south.place}:${south.other}`, paintedPlace(south.place, south.main)!.wayBack);
+    await inRoom(page, south.otherRoom);
+    // The archway to the room before is a cut now: it leads outside.
+    await expect(page.locator('#game')).toHaveAttribute('data-zone-back', 'none');
+    await tapWayOutside(page);
+    await outsideAt(page, id);
+  });
+}
+
+test('Paper Porch has its own way outside, to the letter box: a child does not have to go through Loop Lane (t-135)', async ({ page }) => {
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await goIn(page, 'mail', 'paper-porch');
+  await tapWayOutside(page);
+  await outsideAt(page, 'mail');
+});
+
+test('the reading medallion in Sprout Patch leads into the Reading Cabin, which welcomes the child to itself and not to the Letter Garden (t-135)', async ({ page }) => {
+  await recordSpeech(page);
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await goIn(page, 'letters', 'sprout-patch-shed');
+  const [x, y] = ((await page.locator('#game').getAttribute('data-medallion')) ?? '').split(',').map(Number);
+  expect(y, 'the medallion stands in Sprout Patch').toBeGreaterThan(0);
+  const before = (await spoken(page)).length;
+  await tapDesign(page, x!, y!);
+  await inRoom(page, 'reading-cabin');
+  await expect(page.locator('#game')).toHaveAttribute('data-welcome', 'said');
+  await expect.poll(async () => (await spoken(page)).slice(before).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(2); // the medallion's line, then the welcome
+  const heard = (await spoken(page)).slice(before);
+  expect(heard.filter((l) => /Letter Garden/.test(l))).toEqual([]);
+  expect(heard.at(-1)).toMatch(/Reading Cabin/);
+  // A place of its own now: out of it, the child is at its own sign.
+  await tapWayOutside(page);
+  await outsideAt(page, 'sounds');
 });
