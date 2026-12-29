@@ -669,8 +669,9 @@ test.describe('the jigsaw is a true jigsaw', () => {
     // The button is the finished picture, small, in a frame; a screen reader has its name.
     expect(before.thumb?.key).toMatch(/^jigsaw-\d+$/);
     expect(before.thumb!.width).toBeGreaterThanOrEqual(60);
+    // The mirrors follow the game about ten times a second, so a just-opened puzzle's is waited for.
+    await expect.poll(() => mirrorOf(page, 'See the finished picture')).toMatchObject({ pressed: 'false' });
     const mirror = await mirrorOf(page, 'See the finished picture');
-    expect(mirror).toMatchObject({ pressed: 'false' });
     expect(Math.min(mirror!.width, mirror!.height)).toBeGreaterThanOrEqual(64);
     await peekIsAway(page);
 
@@ -680,7 +681,7 @@ test.describe('the jigsaw is a true jigsaw', () => {
     const up = await see(page);
     // The whole picture, the size of the board, over the board.
     expect(up.big).toEqual({ ...BOARD_MIDDLE, width: JIGSAW_BOARD.size, key: before.thumb!.key, alpha: 1 });
-    expect((await mirrorOf(page, 'See the finished picture'))?.pressed).toBe('true');
+    await expect.poll(async () => (await mirrorOf(page, 'See the finished picture'))?.pressed).toBe('true');
 
     // A tap on the picture puts it away and does nothing else: nothing is picked, nothing is placed.
     await pastGrace(page);
@@ -1157,8 +1158,12 @@ test.describe('the jigsaw is a true jigsaw', () => {
       };
       w.__klaOpenGame('calm', 'jigsaw');
     });
-    // It gives up by itself: the panel closes.
-    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(60_000) });
+    // It gives up by itself after the last try: the panel closes. Setting the lock already marks no
+    // game open (before this one is even built), so the tries are waited for first, then the close.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as Hooks).__cannot.length), { timeout: waitFor(60_000) })
+      .toBe(1 + CANNOT_LOAD.reopens);
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
     const { cannot, said } = await page.evaluate(() => {
       const w = window as unknown as Hooks;
       return { cannot: w.__cannot.map((c) => c.t), said: w.__said };

@@ -63,8 +63,10 @@ export interface Numbers {
   speechMost: number;
   /** Rule 9: two lines closer than this need a press between them. */
   cutGapMs: number;
-  /** Rule 15: the gaps of the double taps tried. */
+  /** Rule 15: the gaps of the double taps tried, how much longer the page may see one, and how many tries it gets to come that close. */
   doubleTapMs: readonly number[];
+  doubleTapSlackMs: number;
+  doubleTapTries: number;
   /** Rule 5: the smallest side of anything she presses, in CSS px. */
   smallest: number;
   /** Rule 12: how long the held presses last. */
@@ -90,6 +92,8 @@ export const NUMBERS: Numbers = {
   speechMost: 2,
   cutGapMs: 1000,
   doubleTapMs: [0, 300],
+  doubleTapSlackMs: 150,
+  doubleTapTries: 4,
   smallest: 88,
   holdsMs: [30, 150, 800],
   slidesPx: [20, 60, 300],

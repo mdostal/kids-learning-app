@@ -1,5 +1,5 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
-import { countedHold, holdInput } from './core/inputHold';
+import { countedHold, holdInput, pageLifts } from './core/inputHold';
 import { watchFingers } from './core/lostFingers';
 import Phaser from 'phaser';
 import './style.css';
@@ -405,7 +405,8 @@ const feedbackDeps = (() => {
  * The sheets that lie over the whole game (the grown-ups' area, the wait until the tablet is pinned)
  * each hold the game's presses (src/core/inputHold.ts); it takes them again when the last one goes.
  */
-const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP));
+const gameLifts = pageLifts(window);
+const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP, gameLifts));
 
 // Keep the tablet on the game (t-107): the Android app can ask the tablet to pin it to the screen.
 const stay = new StayLock(deviceStore(), nativePinner() ?? testPinner());

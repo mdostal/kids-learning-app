@@ -299,10 +299,20 @@ export async function runFingerPart(page: Page, table: FingerTable, start: strin
     else note(14, 'no place beside the table to rest a hand: every point of its edge is a button');
 
     // Rule 15: two taps are one tap.
+    // Only a double tap the page saw as asked is judged: on a busy machine the second tap can come
+    // much later than asked, and then it is a second wish, not the tail of the first (found 12-28).
     for (const gap of N.doubleTapMs) {
-      const got = await after(true, () => f.doubleTap(aim, gap));
-      touches += 2;
-      if (got !== tapLook.get(aim.id)) fail(15, 'finger', `two taps ${gap ? gap + ' ms apart' : 'with no wait between'} on ${aims[0].as}`, 'the second tap changed the screen again');
+      const what = `two taps ${gap ? gap + ' ms apart' : 'with no wait between'} on ${aims[0].as}`;
+      let saw = Infinity;
+      let got = '';
+      for (let i = 0; i < N.doubleTapTries && saw > gap + N.doubleTapSlackMs; i++) {
+        got = await after(true, async () => {
+          saw = await f.doubleTap(aim, gap);
+        });
+        touches += 2;
+      }
+      if (saw > gap + N.doubleTapSlackMs) note(15, `${what} was not asked: in ${N.doubleTapTries} tries the page never saw the second lift within ${gap + N.doubleTapSlackMs} ms of the first (last: ${saw} ms)`);
+      else if (got !== tapLook.get(aim.id)) fail(15, 'finger', what, 'the second tap changed the screen again');
     }
   } else note(13, 'no square worth pressing in this state: rules 13, 14 and 15 were not asked');
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countedHold, holdInput } from '../../src/core/inputHold';
+import { countedHold, holdInput, pageLifts } from '../../src/core/inputHold';
 
 /** A game's input switch and its step event, as holdInput sees them. */
 function fakeGame(down: boolean[]) {
@@ -40,6 +40,21 @@ describe('holdInput: a sheet over the whole game takes the presses', () => {
     expect(g.input.enabled).toBe(true);
   });
 
+  it('also tries just after a lift, so a press within the frame after the lift is held too', () => {
+    const g = fakeGame([true]);
+    const fns = new Set<() => void>();
+    const lifts = { on: (fn: () => void) => fns.add(fn), off: (fn: () => void) => fns.delete(fn) };
+    const release = holdInput(g.input, g.steps, 'poststep', lifts);
+    expect(g.input.enabled).toBe(true);
+    g.input.pointers[0]!.isDown = false;
+    [...fns].forEach((fn) => fn());
+    expect(g.input.enabled).toBe(false);
+    expect(fns.size).toBe(0);
+    expect(g.listening()).toBe(0);
+    release();
+    expect(g.input.enabled).toBe(true);
+  });
+
   it('released before the lift: the input was never held, and nothing listens on', () => {
     const g = fakeGame([true]);
     const release = holdInput(g.input, g.steps, 'poststep');
@@ -59,6 +74,32 @@ describe('holdInput: a sheet over the whole game takes the presses', () => {
     expect(g.input.enabled).toBe(false);
     second();
     expect(g.input.enabled).toBe(true);
+  });
+});
+
+describe('pageLifts: when the page tells a hold to try again', () => {
+  const fakePage = () => {
+    const heard = new Map<string, () => void>();
+    const timers: (() => void)[] = [];
+    const page = {
+      addEventListener: (type: string, fn: () => void) => heard.set(type, fn),
+      setTimeout: (fn: () => void) => timers.push(fn),
+    } as unknown as Pick<Window, 'addEventListener' | 'setTimeout'>;
+    return { page, fire: (type: string) => heard.get(type)?.(), timers };
+  };
+
+  it('tells just after a lift (once the game has heard it), and at once as a press starts', () => {
+    const { page, fire, timers } = fakePage();
+    const lifts = pageLifts(page);
+    let told = 0;
+    lifts.on(() => told++);
+    fire('touchend');
+    expect(told).toBe(0);
+    timers.shift()!();
+    expect(told).toBe(1);
+    fire('mousedown');
+    fire('touchstart');
+    expect(told).toBe(3);
   });
 });
 
