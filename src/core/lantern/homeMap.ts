@@ -170,6 +170,10 @@ export const TRAIL_NODES = {
   postsLow: { x: 20, y: 700 },
   postsHigh: { x: 90, y: 560 },
   letters: { x: -370, y: 1019 },
+  // In front of the book house, a step off the end of the west path (ow-02).
+  sounds: { x: -1318, y: 1150 },
+  // On the Letters path below the red letter box (ow-02).
+  mail: { x: -75, y: 1026 },
   swMeadow: { x: -930, y: 872 },
   numbers: { x: 562, y: 1148 },
   maker: { x: 845, y: 1260 },
@@ -266,6 +270,8 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['meadowTurn', 'meadowPath'],
   ['market', 'marketMid'],
   // South & South-west Yards ((0, 1) and (-1, 1)).
+  // To the book house's sign (ow-02).
+  ['s9p4', 'sounds'],
   // The north-east coast's stops.
   ['neCoast', 'treasureMapStop'],
   // Builder proposals (content/devmap/exports/2026-12-19-proposals.json): the west shore walk.
@@ -277,7 +283,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-22-bridge-north.json (npm run devmap:apply).
   ['plazaW', 'sledHill'],
   // Trails along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json), npm run devmap:apply).
-  ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 's1p8'],
+  ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 'mail'], ['mail', 's1p8'],
   ['s1p8', 's1p9'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'], ['s1p14', 's1p16'],
   ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'], ['s3p2', 's6p3'],
   ['s3p2', 's35p0'], ['s3p2', 'swMeadow'], ['s3p5', 's5p2'], ['s3p5', 's34p12'], ['s3p5', 's35p0'],
@@ -318,6 +324,18 @@ export interface HomeSpot {
   id: TrailNode;
   /** The place in `places.ts` this sign leads to; omitted for a painted `room`. */
   placeId?: string;
+  /** The room the sign opens: the one by its building. Every sign of a place has one. */
+  zoneId?: string;
+  /**
+   * All the rooms behind this sign, in the order they stand side by side (`zonesOf` in worlds.ts): `zoneId` and
+   * the ones reached from it by archways. Each room of a place is behind exactly one sign; between two rooms
+   * with different signs the archway leads outside (`archway` in src/core/navigation.ts).
+   */
+  zoneIds?: readonly string[];
+  /** What a child learns behind this sign, when that is not the whole place's label (`skill` in places.ts). */
+  skill?: string;
+  /** The sign's name on the picture map, when it is not the whole place's (`placeCaption` in places.ts). */
+  name?: string;
   /** A painted room that is not a learning place (the Dress-up House). Opens with the same card. */
   room?: boolean;
   /** The short word shown with the sign's picture on the "go in?" card, after a tap. */
@@ -333,17 +351,22 @@ export interface HomeSpot {
 
 export const HOME_SPOTS: readonly HomeSpot[] = [
   // Center town (0, 0): Holiday cabin signposts tucked right beside each cottage yard, clear of doors & lanterns.
-  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 350, y: 487 }, door: { x: 460, y: 410 } },
-  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 879, y: 342 }, door: { x: 746, y: 284 } },
-  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1163, y: 600 }, door: { x: 1076, y: 452 } },
-  // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
-  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -460, y: 1140 } },
-  { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: -600, y: 760 } },
-  { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 636, y: 1217 } },
-  { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 600, y: -520 } },
-  { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 2148, y: 515 } },
-  { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1212, y: 1072 } },
-  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: -1126, y: 232 } },
+  { id: 'christmas', placeId: 'christmas', zoneId: 'main', zoneIds: ['main', 'gingerbread-lane', 'snow-yard'], word: 'Christmas', sign: { x: 350, y: 487 }, door: { x: 460, y: 410 } },
+  { id: 'hanukkah', placeId: 'hanukkah', zoneId: 'main', zoneIds: ['main', 'window-street'], word: 'Hanukkah', sign: { x: 879, y: 342 }, door: { x: 746, y: 284 } },
+  { id: 'kwanzaa', placeId: 'kwanzaa', zoneId: 'main', zoneIds: ['main', 'harvest-yard'], word: 'Kwanzaa', sign: { x: 1163, y: 600 }, door: { x: 1076, y: 452 } },
+  // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting). A place's first sign
+  // here is the one used when only the place is known (`spotFor`).
+  { id: 'letters', placeId: 'letters', zoneId: 'sprout-patch', zoneIds: ['sprout-patch', 'block-bridge', 'picture-pond', 'word-tree'], skill: 'Letters and words', word: 'Letters', sign: { x: -460, y: 1140 } },
+  // The book house (ow-02): the Reading Cabin has a sign of its own, in the snow by the front of the house.
+  { id: 'sounds', placeId: 'letters', zoneId: 'main', zoneIds: ['main'], skill: 'Sounds and reading', name: 'Reading Cabin', word: 'Sounds', sign: { x: -1210, y: 1230 } },
+  { id: 'writing', placeId: 'writing', zoneId: 'main', zoneIds: ['main', 'little-letters'], word: 'Writing', sign: { x: -600, y: 760 } },
+  // The red letter box (ow-02): the Paper Porch, with Loop Lane through its archway.
+  { id: 'mail', placeId: 'writing', zoneId: 'paper-porch', zoneIds: ['loop-lane', 'paper-porch'], skill: 'Joined writing and cards', name: 'Paper Porch', word: 'Mail', sign: { x: -65, y: 917 } },
+  { id: 'numbers', placeId: 'numbers', zoneId: 'main', zoneIds: ['main', 'hop-dock', 'number-pier', 'shape-shop'], word: 'Counting', sign: { x: 636, y: 1217 } },
+  { id: 'woods', placeId: 'woods', zoneId: 'main', zoneIds: ['main', 'firefly-glen'], word: 'Woods', sign: { x: 600, y: -520 } },
+  { id: 'shore', placeId: 'shore', zoneId: 'main', zoneIds: ['main', 'tide-rocks'], word: 'Shore', sign: { x: 2148, y: 515 } },
+  { id: 'maker', placeId: 'maker', zoneId: 'main', zoneIds: ['main'], word: 'Making', sign: { x: 1212, y: 1072 } },
+  { id: 'calm', placeId: 'calm', zoneId: 'main', zoneIds: ['main', 'music-pond'], word: 'Clouds', sign: { x: -1126, y: 232 } },
   { id: 'house', room: true, word: 'House', sign: { x: 2335, y: 1358 }, door: { x: 2526, y: 1376 } },
 ];
 /**
@@ -449,10 +472,10 @@ export const SPOT_CRITTERS: readonly SpotCritter[] = [
   { id: 'critter-calm-main', placeId: 'calm', at: { x: -880, y: 90 } },
 ];
 
-/** The junction the guide walks to to find a place's map critter: the place's own (its signpost's). */
+/** The junction the guide walks to to find a place's map critter: that of the sign its own room is behind. */
 export function spotCritterNode(c: SpotCritter): TrailNode {
   if (c.node) return c.node;
-  const spot = HOME_SPOTS.find((s) => s.placeId === c.placeId);
+  const spot = spotFor(c.placeId, c.id.slice(`critter-${c.placeId}-`.length));
   return spot ? spotNode(spot) : HOME_START;
 }
 
@@ -553,8 +576,10 @@ export function findSpot(id: string): HomeSpot | undefined {
   return HOME_SPOTS.find((s) => s.id === id);
 }
 
-export function spotForPlace(placeId: string): HomeSpot | undefined {
-  return HOME_SPOTS.find((s) => s.placeId === placeId);
+/** The sign a room is behind; the place's first sign when the room is not known (or is not one of its rooms). */
+export function spotFor(placeId: string, zoneId?: string): HomeSpot | undefined {
+  const own = HOME_SPOTS.filter((s) => s.placeId === placeId);
+  return (zoneId === undefined ? undefined : own.find((s) => s.zoneIds?.includes(zoneId))) ?? own[0];
 }
 
 function dist(a: Pt, b: Pt): number {

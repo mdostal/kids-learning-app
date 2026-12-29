@@ -15,6 +15,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
+import { archway, type Archway } from '../../core/navigation';
 import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import { itemsIn } from '../../core/economy/catalog';
 import type { SkillLabelSpot } from '../skillLabel';
@@ -240,6 +241,11 @@ export class LanternWorldScene extends WorldScene {
     if (!at || !this.zone.medallion) return null;
     const img = this.add.image(at.x, at.y + at.height / 2, Tex.ReadingMedallion).setOrigin(0.5, 1).setDisplaySize(at.width, at.height).setDepth(1);
     return { img, standAt: at.standAt };
+  }
+
+  /** The rooms are joined or cut by the signs on the home map (ow-02). */
+  protected override archway(side: 'back' | 'next'): Archway | null {
+    return archway(this.world.id, this.zoneIndex, side, this.svc.areaLock.lock);
   }
 
   protected override zoneSign(side: 'next' | 'back'): TapSpot {

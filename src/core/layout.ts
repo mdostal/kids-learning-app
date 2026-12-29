@@ -417,7 +417,8 @@ export const MAP_SHEET = (() => {
 /**
  * Each place's pin on the picture map, on its landmark in the painting
  * (MAP_SHEET.world). `house` is the Dress-Up House on the farm, kept clear of
- * the chevron at the lower right.
+ * the chevron at the lower right. The first look's pins: the painted map has a pin for each
+ * sign, read off the painting (src/core/lantern/mapPins.ts).
  */
 export const MAP_PINS = {
   woods: { x: 584, y: 233 },

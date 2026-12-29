@@ -7,7 +7,8 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, SLED_BARE_KEY, treasureKey } from '../../core/lantern/assets';
 import { besideFriends, buddyTarget, FRIEND_GREET_TONES, friendsAtHome, nearFriend, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { clearOfSigns, critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { clearOfSigns, critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotFor, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { signSkill, signStars } from '../../core/lantern/signRooms';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
@@ -27,7 +28,7 @@ import { inBlock, LAUNCH_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
-import { findPlace, isOpen, starTotal } from '../../core/places';
+import { findPlace, isOpen } from '../../core/places';
 import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { roundCreature } from '../../lantern/rig';
@@ -346,9 +347,14 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /** The sign of the room the child came out of (or of the place they were sent to), if they came from one. */
+  private arrivedSpot(): HomeSpot | undefined {
+    return this.at ? (spotFor(this.at, this.from) ?? findSpot(this.at)) : undefined;
+  }
+
   /** Out of a place (or sent to one played on the map): its node. Otherwise where this child left the guide last time. */
   private startNode(): TrailNode {
-    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
+    const spot = this.arrivedSpot();
     return (spot ? spotNode(spot) : undefined) ?? trailNode(services(this).progress.homeAt) ?? HOME_START;
   }
 
@@ -683,7 +689,7 @@ export class LanternHomeScene extends Phaser.Scene {
     });
 
     const welcome = () => this.say(line('lantern.welcome'));
-    const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
+    const arrivedFrom = this.arrivedSpot();
     const queuedOpen = this.pendingOpenActivity;
     this.pendingOpenActivity = null;
     if (queuedOpen) {
@@ -1188,11 +1194,11 @@ export class LanternHomeScene extends Phaser.Scene {
     return this.guideMapPt();
   }
 
-  /** The map button, while at home: fast-hop straight to the place's landmark and ask or greet there. */
+  /** The map button, while at home: fast-hop straight to a sign (its id, or a place's) and ask or greet there. */
   goToPlace(id: string): void {
     // A game's name card left open under the map: the child picked somewhere else instead.
     if (this.card?.name === GAME_CARD) this.closeGameCard();
-    const spot = spotForPlace(id) ?? findSpot(id);
+    const spot = findSpot(id) ?? spotFor(id);
     if (spot) this.hopToSpot(spot);
   }
 
@@ -1370,7 +1376,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private addHero(): void {
-    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
+    const spot = this.arrivedSpot();
     const node = this.startNode();
     // The saved junction can be behind the same board as a freshly visited doorway.
     const start = this.standClear(toScreen(TRAIL_NODES[node]));
@@ -1976,7 +1982,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * A signpost: the symbol, with the place's skill in big words over it
+   * A signpost: the symbol, with what is learned behind it in big words over it
    * (playtest check C7). The place's name shows on the card after a tap. Every
    * sign sways a little and takes a small hop now and then, so a child can see
    * it is something to tap.
@@ -1992,9 +1998,9 @@ export class LanternHomeScene extends Phaser.Scene {
     let labelView: Phaser.GameObjects.Container | null = null;
     if (place) {
       // Clear of the sign's hop, so the words stay still while the board moves.
-      labelView = addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      labelView = addSkillLabel(this, { id: spot.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: signSkill(spot), size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
       this.labelViews.push({ view: labelView, fixed: false });
-      this.placeLabels.push({ id: place.id, text: place.skill });
+      this.placeLabels.push({ id: spot.id, text: signSkill(spot) });
     }
     // Crisp warm lantern halo behind the board plus two-layer grounded winter shadow
     // (angled directional cast shadow matching upper-left sun + tight base contact shade).
@@ -2253,7 +2259,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /**
    * The "go in?" card: the sign's picture, its word, any stars this child has
-   * earned there, and two buttons. It waits as long as the child likes; nothing is on a
+   * earned in the rooms behind it, and two buttons. It waits as long as the child likes; nothing is on a
    * timer, and tapping outside it means stay.
    */
   private ask(spot: HomeSpot, source: 'trail' | 'map' = 'trail'): void {
@@ -2297,11 +2303,11 @@ export class LanternHomeScene extends Phaser.Scene {
       cardX: placed.cardX,
       picture: signKey(spot.id),
       word: spot.word,
-      stars: Math.min(this.svc.progress.starsIn(place.id), starTotal(place)),
+      stars: signStars(spot, this.svc.progress),
       depth: CARD_DEPTH,
       calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
-      onGo: () => this.closeCard('go', place.id),
+      onGo: () => this.closeCard('go', place.id, spot.zoneId),
       onStay: () => this.closeCard('stay'),
     });
     this.card = shown.container;
@@ -2338,7 +2344,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('card', spot.id);
   }
 
-  private closeCard(answer: 'go' | 'stay', placeId?: string): void {
+  private closeCard(answer: 'go' | 'stay', placeId?: string, zoneId?: string): void {
     const card = this.card;
     if (!card) return;
     this.card = null;
@@ -2364,7 +2370,8 @@ export class LanternHomeScene extends Phaser.Scene {
       holdAt: Number.isFinite(holdRaw) ? holdRaw : undefined,
       onEnter: () => {
         this.entranceMoment = null;
-        if (!this.svc.nav.enterWorld(placeId)) this.leaving = false;
+        const { nav } = this.svc;
+        if (!(zoneId ? nav.enterZone(placeId, zoneId) : nav.enterWorld(placeId))) this.leaving = false;
       },
     });
   }

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { blockTiles, findTile, largeTile, LAUNCH_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
-import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotFor, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -72,7 +72,7 @@ describe('home base map', () => {
   const nodes = Object.keys(TRAIL_NODES) as TrailNode[];
 
   it('has a sign for every place in the app, under the same ids', () => {
-    for (const place of PLACES) expect(spotForPlace(place.id), `no sign for ${place.id}`).toBeDefined();
+    for (const place of PLACES) expect(spotFor(place.id), `no sign for ${place.id}`).toBeDefined();
     const ids = HOME_SPOTS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -208,14 +208,14 @@ describe('small places played on the map itself (PANT-1835)', () => {
   it('each place played on the map has a signpost, a reachable play junction, and every one of its games on the map once', () => {
     expect(playedAtHome('maker')).toBe(true);
     expect(playedAtHome('shore')).toBe(true);
-    expect(spotNode(spotForPlace('maker')!)).toBe('maker');
-    expect(spotNode(spotForPlace('shore')!)).toBe('sands');
-    expect(spotNode(spotForPlace('letters')!)).toBe('letters');
+    expect(spotNode(spotFor('maker')!)).toBe('maker');
+    expect(spotNode(spotFor('shore')!)).toBe('sands');
+    expect(spotNode(spotFor('letters')!)).toBe('letters');
     expect(new Set(HOME_PLAYS.map((p) => p.placeId)).size, 'a place is on the map twice').toBe(HOME_PLAYS.length);
     for (const play of HOME_PLAYS) {
       const world = findWorld(play.placeId)!;
       expect(world, play.placeId).toBeDefined();
-      const spot = spotForPlace(play.placeId);
+      const spot = spotFor(play.placeId);
       expect(spot, `no signpost for ${play.placeId}`).toBeDefined();
       expect(spotNode(spot!)).toBe(play.node);
       expect(trailNode(play.node), `${play.node} is not a trail junction`).toBe(play.node);
