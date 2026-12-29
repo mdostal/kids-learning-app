@@ -33,8 +33,9 @@ export interface Finger {
   /** A press that slides from `from` to `to` in small steps, then lifts. */
   slide(from: Point, to: Point, opts?: { stepPx?: number; stepMs?: number }): Promise<void>;
   /**
-   * Two taps in the same place, `gapMs` apart. Returns the gap the page saw, from the first lift to
-   * the second press: every message to a busy browser takes its time, so it can be longer.
+   * Two taps in the same place, `gapMs` apart. Returns how far apart the page saw them, lift to lift
+   * (a tap's click comes at its lift): every message to a busy browser takes its time, so the gap
+   * can be longer, and so can each tap.
    */
   doubleTap(at: Point, gapMs: number): Promise<number>;
   /** One finger rests at `rest`; while it is down a second one taps `at` and lifts; then the first lifts. */
@@ -73,24 +74,22 @@ export async function finger(page: Page): Promise<Finger> {
       await send('touchEnd', []);
     },
     async doubleTap(at, gapMs) {
-      // The page notes when the touches come, so the gap it saw can be told (found 12-28: asked for
-      // 300 ms, on a busy machine the second tap came over 600 ms after the first lift).
+      // The page notes when the lifts come, so the gap it saw can be told (found 12-28: asked for
+      // 300 ms, on a busy machine the second tap came over 600 ms after the first).
       await page.evaluate((key) => {
-        const seen: { type: string; at: number }[] = [];
-        const note = (e: Event) => void seen.push({ type: e.type, at: e.timeStamp });
-        for (const type of ['touchstart', 'touchend']) window.addEventListener(type, note, true);
-        (window as unknown as Record<string, unknown>)[key] = { seen, stop: () => ['touchstart', 'touchend'].forEach((type) => window.removeEventListener(type, note, true)) };
+        const seen: number[] = [];
+        const note = (e: Event) => void seen.push(e.timeStamp);
+        window.addEventListener('touchend', note, true);
+        (window as unknown as Record<string, unknown>)[key] = { seen, stop: () => window.removeEventListener('touchend', note, true) };
       }, SEEN);
       await tap(at);
       // The gap is timed here: a wait asked of the page would be one message more.
       await new Promise((done) => setTimeout(done, gapMs));
       await tap(at);
       return page.evaluate((key) => {
-        const { seen, stop } = (window as unknown as Record<string, { seen: { type: string; at: number }[]; stop: () => void }>)[key];
+        const { seen, stop } = (window as unknown as Record<string, { seen: number[]; stop: () => void }>)[key];
         stop();
-        const lift = seen.find((s) => s.type === 'touchend');
-        const press = seen.filter((s) => s.type === 'touchstart')[1];
-        return lift && press ? Math.round(press.at - lift.at) : Infinity;
+        return seen.length === 2 ? Math.round(seen[1] - seen[0]) : Infinity;
       }, SEEN);
     },
     async second(rest, at, { restMs = 300, tapMs = 80 } = {}) {

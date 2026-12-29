@@ -93,7 +93,7 @@ export const NUMBERS: Numbers = {
   cutGapMs: 1000,
   doubleTapMs: [0, 300],
   doubleTapSlackMs: 150,
-  doubleTapTries: 3,
+  doubleTapTries: 4,
   smallest: 88,
   holdsMs: [30, 150, 800],
   slidesPx: [20, 60, 300],

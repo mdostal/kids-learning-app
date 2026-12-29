@@ -311,7 +311,7 @@ export async function runFingerPart(page: Page, table: FingerTable, start: strin
         });
         touches += 2;
       }
-      if (saw > gap + N.doubleTapSlackMs) note(15, `${what} was not asked: in ${N.doubleTapTries} tries the page never saw the second tap within ${gap + N.doubleTapSlackMs} ms of the first (last: ${saw} ms)`);
+      if (saw > gap + N.doubleTapSlackMs) note(15, `${what} was not asked: in ${N.doubleTapTries} tries the page never saw the second lift within ${gap + N.doubleTapSlackMs} ms of the first (last: ${saw} ms)`);
       else if (got !== tapLook.get(aim.id)) fail(15, 'finger', what, 'the second tap changed the screen again');
     }
   } else note(13, 'no square worth pressing in this state: rules 13, 14 and 15 were not asked');
