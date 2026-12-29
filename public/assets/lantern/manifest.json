@@ -3203,6 +3203,24 @@
       "reference": "signs/letters.webp",
       "steps": "generated on flat green, keyed out with the edge colour taken from inside the sign, trimmed, resized to 320 px high (Lanczos), stored with tools/lantern/to_webp.py",
       "approved_by": null
+    },
+    "signs/words.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-29",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting, viewing angle and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a small tuft of chunky green clay grass at the foot and no snow.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: an open storybook with cream pages and a red cover, seen from the front, its pages plain and empty. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers, no face. Nothing else in the picture.\nThe whole sign is visible and centered, with room on every side, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "signs/numbers.webp",
+      "steps": "generated on flat blue, keyed out with the edge colour taken from inside the sign, trimmed, resized to 320 px high (Lanczos), stored with tools/lantern/to_webp.py",
+      "approved_by": null
+    },
+    "signs/shapes.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-29",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting, viewing angle and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a small tuft of chunky green clay grass at the foot and no snow.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: three shapes close together: a red triangle on top, a yellow circle and an orange square below. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers, no face. Nothing else in the picture.\nThe whole sign is visible and centered, with room on every side, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "signs/numbers.webp",
+      "steps": "generated on flat blue, keyed out with the edge colour taken from inside the sign, trimmed, resized to 320 px high (Lanczos), stored with tools/lantern/to_webp.py",
+      "approved_by": null
     }
   }
 }
