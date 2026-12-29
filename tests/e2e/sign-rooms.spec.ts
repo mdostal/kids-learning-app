@@ -1,0 +1,190 @@
+import { expect, test, waitFor, type Page } from './test';
+import { expectScene, openMap, passGate, SPOTS, tapDesign, tapMapPlace, tapSpot, walkToZone, welcomed, type SignId } from './helpers';
+import { answerCard, expectGuideAtOrBeside, mapSettled, tapSign } from './lantern-helpers';
+import { HOME_SPOTS, spotNode, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { paintedPlace } from '../../src/core/lantern/places';
+
+/*
+ * A sign names its rooms (epic open-world, story ow-02). The book house has its own sign for the Reading Cabin
+ * and the red letter box has one for Paper Porch and Loop Lane, so an archway whose next room has another sign
+ * leads outside, to the sign of the room the child is leaving. A child a grown-up locked to a place never goes
+ * outside, so every archway leads on to the next room for them.
+ */
+test.use({ pinLook: null });
+test.setTimeout(waitFor(240_000));
+
+const spotOf = (id: SignId) => HOME_SPOTS.find((s) => s.id === id)!;
+const child = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0]);
+
+/** Go in at a sign from the picture map, and wait for the room it opens. */
+async function goIn(page: Page, id: SignId, room: string): Promise<void> {
+  const game = page.locator('#game');
+  await openMap(page);
+  await tapMapPlace(page, id);
+  await expect(game).toHaveAttribute('data-card', id, { timeout: waitFor(40_000) });
+  await answerCard(page, 'go');
+  await inRoom(page, room);
+}
+
+async function inRoom(page: Page, room: string): Promise<void> {
+  await expect(page.locator('#game')).toHaveAttribute('data-place', room, { timeout: waitFor(30_000) });
+  await welcomed(page);
+}
+
+/** Outside again, with the guide by this sign (and the sign's junction saved as where this child is). */
+async function outsideAt(page: Page, id: SignId): Promise<void> {
+  await expect(page.locator('#game')).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
+  await expect.poll(async () => (await child(page)).homeAt, { timeout: waitFor(10_000) }).toBe(spotNode(spotOf(id)));
+  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[spotNode(spotOf(id))!]));
+}
+
+test('the book house opens the Reading Cabin, and both its ways out lead back to its own sign', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const game = page.locator('#game');
+  const cabin = paintedPlace('letters', 'main')!;
+
+  await goIn(page, 'sounds', 'reading-cabin');
+  // The archway is a way out here, never an arch to the next room.
+  await expect(game).toHaveAttribute('data-zone-next', 'none');
+  await expect(game).toHaveAttribute('data-way-out', /^\d+,\d+$/);
+  await tapDesign(page, cabin.wayOn!.x, cabin.wayOn!.y);
+  await outsideAt(page, 'sounds');
+
+  // In again by tapping the sign itself, and out by the door.
+  await tapSign(page, 'sounds');
+  await answerCard(page, 'go');
+  await inRoom(page, 'reading-cabin');
+  await tapDesign(page, cabin.wayBack.x, cabin.wayBack.y);
+  await outsideAt(page, 'sounds');
+  expect(errors).toEqual([]);
+});
+
+test('the Letters sign opens Sprout Patch; its way back leads outside, and rooms further in lead out to the same sign', async ({ page }) => {
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const game = page.locator('#game');
+  const patch = paintedPlace('letters', 'sprout-patch')!;
+
+  await goIn(page, 'letters', 'sprout-patch-shed');
+  await expect(game).toHaveAttribute('data-zone-back', 'none');
+  await tapDesign(page, patch.wayBack.x, patch.wayBack.y);
+  await outsideAt(page, 'letters');
+
+  // Joined rooms stay joined: through the archway to Block Bridge, then home by the home button.
+  await tapSign(page, 'letters');
+  await answerCard(page, 'go');
+  await inRoom(page, 'sprout-patch-shed');
+  await walkToZone(page, 'world:letters:block-bridge', patch.wayOn!);
+  await tapSpot(page, SPOTS.homeDoor);
+  await outsideAt(page, 'letters');
+});
+
+test('the red letter box opens Paper Porch, with Loop Lane through its archway; each leads out to the letter box', async ({ page }) => {
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const porch = paintedPlace('writing', 'paper-porch')!;
+  const attic = paintedPlace('writing', 'loop-lane')!;
+
+  await goIn(page, 'mail', 'paper-porch');
+  await walkToZone(page, 'world:writing:loop-lane', porch.wayBack);
+  await inRoom(page, 'loop-lane-attic');
+  await tapDesign(page, attic.wayBack.x, attic.wayBack.y);
+  await outsideAt(page, 'mail');
+
+  await tapSign(page, 'mail');
+  await answerCard(page, 'go');
+  await inRoom(page, 'paper-porch');
+  await tapSpot(page, SPOTS.homeDoor);
+  await outsideAt(page, 'mail');
+
+  // The other side of that cut: Little Letters' archway leads to the Writing sign.
+  await goIn(page, 'writing', 'big-letters-cabin');
+  await walkToZone(page, 'world:writing:little-letters', paintedPlace('writing', 'main')!.wayOn!);
+  const garden = paintedPlace('writing', 'little-letters')!;
+  await tapDesign(page, garden.wayOn!.x, garden.wayOn!.y);
+  await outsideAt(page, 'writing');
+});
+
+test('a child locked to Letters walks through all five rooms and back, and never outside', async ({ page }) => {
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const game = page.locator('#game');
+  await tapSpot(page, SPOTS.grownUp);
+  await passGate(page);
+  await page.locator('#parent [data-tab="lock"]').click();
+  await page.locator('#parent [data-lock-world]').selectOption('letters');
+  await page.locator('#parent [data-lock-scope]').selectOption('world');
+  await page.locator('#parent [data-lock-apply="1"]').click();
+  await expect(game).toHaveAttribute('data-area-lock', 'world:letters');
+  await expectScene(page, 'world:letters');
+  await welcomed(page);
+
+  const rooms = ['main', 'sprout-patch', 'block-bridge', 'picture-pond', 'word-tree'];
+  const scene = (zone: string) => (zone === 'main' ? 'world:letters' : `world:letters:${zone}`);
+  const neverOut = async () => {
+    await expect(game).toHaveAttribute('data-way-home', 'none');
+    await expect(game).toHaveAttribute('data-way-out', 'none');
+  };
+  for (const [i, zone] of rooms.entries()) {
+    await expectScene(page, scene(zone));
+    await neverOut();
+    const next = rooms[i + 1];
+    if (next) await walkToZone(page, scene(next), paintedPlace('letters', zone)!.wayOn!);
+  }
+  for (let i = rooms.length - 1; i > 0; i--) await walkToZone(page, scene(rooms[i - 1]!), paintedPlace('letters', rooms[i]!)!.wayBack);
+  await expectScene(page, 'world:letters');
+  await neverOut();
+});
+
+test('what 1.1.6 saved reads back: the guide stands on the saved junction, and stars, stickers and finds are untouched', async ({ page }) => {
+  const saved = {
+    id: 'c1',
+    badge: 'fox',
+    done: ['letters/find-letter', 'letters/letter-pairs', 'writing/warm-up-lines', 'christmas/decorate'],
+    finds: ['critter-letters-word-tree'],
+    homeAt: 's1p8', // on the trail the letter box's sign now stands beside
+  };
+  await page.addInitScript((json) => {
+    if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', json);
+  }, JSON.stringify({ v: 2, current: 'c1', children: [saved] }));
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES.s1p8));
+  expect(await child(page)).toMatchObject(saved);
+  // Into a room behind a new sign and out again: only where the guide stands has changed.
+  await goIn(page, 'sounds', 'reading-cabin');
+  await tapSpot(page, SPOTS.homeDoor);
+  await outsideAt(page, 'sounds');
+  expect(await child(page)).toMatchObject({ ...saved, homeAt: 'sounds' });
+});
+
+test('the picture map has one pin for each sign, and a card shows only the rooms behind it', async ({ page }) => {
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const game = page.locator('#game');
+  await mapSettled(page);
+  const signs = ((await game.getAttribute('data-signs')) ?? '').split(' ').map((s) => s.split(':')[0]);
+  await openMap(page);
+  const pins = ((await game.getAttribute('data-map-pins')) ?? '').split(' ').map((p) => p.split(':')[0]);
+  expect([...pins].sort()).toEqual([...signs].sort());
+  expect(pins).toContain('sounds');
+  expect(pins).toContain('mail');
+  const cards: [SignId, string, string][] = [
+    ['sounds', 'sounds:main', '1'],
+    ['letters', 'letters:sprout-patch', '4'],
+    ['mail', 'mail:paper-porch', '2'],
+    ['writing', 'writing:main', '2'],
+  ];
+  for (const [id, room, count] of cards) {
+    const at = ((await game.getAttribute('data-map-pins')) ?? '').split(' ').find((p) => p.startsWith(`${id}:`))!.split(':')[1]!.split(',').map(Number);
+    await tapDesign(page, at[0]!, at[1]!);
+    await expect(game).toHaveAttribute('data-map-rooms', room);
+    await expect(game).toHaveAttribute('data-map-room-count', count);
+    await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
+    await tapSpot(page, SPOTS.mapClose); // the card first, then the map
+    await expect(game).toHaveAttribute('data-map-card', 'none');
+  }
+});

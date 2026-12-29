@@ -1,6 +1,6 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
-import { BOOK, HUD, MAP_PINS, PATH_LANTERN } from '../../src/core/layout';
+import { BOOK, HUD, PATH_LANTERN } from '../../src/core/layout';
 
 export const DESIGN = { width: 1180, height: 820 };
 
@@ -297,17 +297,22 @@ export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPO
   await playToEnd(page, kind);
 }
 
-/** Each place's pin on the picture map (src/core/layout.ts MAP_PINS, which MapScene draws from). */
 export type PlaceId = 'kwanzaa' | 'christmas' | 'hanukkah' | 'letters' | 'writing' | 'numbers' | 'woods' | 'shore' | 'maker' | 'calm';
-export function mapSpot(id: PlaceId | 'house'): { x: number; y: number } {
-  return { ...MAP_PINS[id] };
+/** A sign on the painted map: one per place, and one each for the Reading Cabin (`sounds`) and Paper Porch (`mail`). */
+export type SignId = PlaceId | 'sounds' | 'mail';
+/** A pin on the picture map, which must be open. The map says where its pins are (`data-map-pins`): the painted map has one per sign, the first look one per place. */
+export async function mapSpot(page: Page, id: SignId | 'house'): Promise<{ x: number; y: number }> {
+  const pins = (await page.locator('#game').getAttribute('data-map-pins')) ?? '';
+  const [x, y] = (pins.split(' ').find((p) => p.startsWith(`${id}:`))?.split(':')[1] ?? '').split(',').map(Number);
+  if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw new Error(`no "${id}" pin on the picture map (${pins})`);
+  return { x, y };
 }
 
 /** Open the picture map from the top bar. */
 export async function openMap(page: Page): Promise<void> {
   await tapSpot(page, SPOTS.map);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '1');
-  // The sheet slides up; its pins are where MAP_PINS says once it has settled.
+  // The sheet slides up; its pins are where they say once it has settled.
   await expect(page.locator('#game')).toHaveAttribute('data-map-sheet', 'open', { timeout: waitFor(10_000) });
 }
 
@@ -315,9 +320,9 @@ export async function openMap(page: Page): Promise<void> {
  * Tap a place pin on the picture map to raise its place card, then tap the
  * card's green go button (`data-map-peek-visit`) to close the map and head there.
  */
-export async function tapMapPlace(page: Page, id: PlaceId): Promise<void> {
+export async function tapMapPlace(page: Page, id: SignId): Promise<void> {
   const game = page.locator('#game');
-  await tapSpot(page, mapSpot(id));
+  await tapSpot(page, await mapSpot(page, id));
   await expect(game).toHaveAttribute('data-map-rooms', new RegExp(`^${id}:`));
   await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) }); // the card has risen
   const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';

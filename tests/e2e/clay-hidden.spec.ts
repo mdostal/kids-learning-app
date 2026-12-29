@@ -24,9 +24,8 @@ test('Picture Pond has no Clay Hut sign, and a tap where it stood opens nothing'
   await tapMapPlace(page, 'letters');
   await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(30_000) });
   await answerCard(page, 'go');
-  await expectScene(page, 'world:letters');
-  await expect(game).toHaveAttribute('data-place', 'reading-cabin');
-  await walkToZone(page, 'world:letters:sprout-patch', wayOn('reading-cabin'));
+  await expectScene(page, 'world:letters:sprout-patch');
+  await expect(game).toHaveAttribute('data-place', 'sprout-patch-shed');
   await walkToZone(page, 'world:letters:block-bridge', wayOn('sprout-patch-shed'));
   await walkToZone(page, 'world:letters:picture-pond', wayOn('block-bridge-playroom'));
   await expect(game).toHaveAttribute('data-place', 'picture-pond-clearing', { timeout: waitFor(15_000) });
