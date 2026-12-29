@@ -39,7 +39,11 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 
 ### The game stays wide
 
-`MainActivity` asks for `sensorLandscape`. From Android 16, for an app that targets 36 (this one does), a screen 600dp or wider ignores that, except for games, told by `android:appCategory="game"` ([Google, behavior changes for apps targeting Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)). So the manifest carries that flag (backlog t-125). Google's temporary opt-out property stops working for apps that target 37; the page names no end for the games exception. A person can still switch an app's own shape off in the tablet's settings. Where the lock does not hold, the page turns itself (docs/dev.md "The game stays wide"). The flag also makes Android count the app as a game, for example in a maker's game launcher.
+`MainActivity` asks for `sensorLandscape`. Phones, and tablets that follow it, then never turn the screen upright. From Android 16, for an app that targets 36 (this one does), a screen 600dp or wider ignores the wish ([Google, behavior changes for apps targeting Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)): the app fills the glass however it is held, and the page turns its own content to stay wide (docs/dev.md "The game stays wide").
+
+**Do not add `android:appCategory="game"`.** Google exempts games, so the flag looks like the way to keep the lock. It is not a lock on a tablet: tried on 2026-12-28 in an Android 16 tablet emulator (1280 x 800), the app upright became a band of 800 x 600 with black bars above and below. Without the flag the game filled the whole glass, turned. A tablet with an older Android that treats a landscape wish that way shows the band too, as before.
+
+Seen in the same emulator: the app without the flag, upright, with the gate, the search box and the name box used with the system's keyboard; and the web page in Chrome, turned from wide to upright. To hold the emulator upright use `adb shell wm user-rotation lock 1` and start the app with `am start`; `monkey` lets go of the rotation. Not checked on a real tablet.
 
 ## Keep the tablet on Ramble Hollow (the kiosk lock)
 

@@ -3,11 +3,10 @@
 
     <!-- Backup: the tablet's own backup carries only the settings file that mirrors the progress
          (res/xml/data_extraction_rules.xml for Android 12+, res/xml/backup_rules.xml for older). -->
-    <!-- appCategory game: from Android 16 a tablet ignores an app's screenOrientation, except for games
-         (docs/android.md "The game stays wide"). It keeps sensorLandscape below working. -->
+    <!-- No appCategory "game": on an Android 16 tablet it puts the game in a band with black bars when the
+         tablet is held upright (docs/android.md "The game stays wide"). -->
     <application
         android:allowBackup="true"
-        android:appCategory="game"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"

@@ -71,7 +71,7 @@ Not chosen: standing the whole grown-ups' area up from the start. A tablet with 
 
 ## Each platform
 
-- **Android app.** `android:appCategory="game"`. From Android 16, for an app that targets 36, `screenOrientation` is ignored on screens 600dp and wider, except for games by that flag (Google, "Behavior changes: apps targeting Android 16"). With the flag `sensorLandscape` holds. If a maker's tablet ignores it anyway, the page turns.
+- **Android app.** `sensorLandscape` holds on phones and on tablets that follow it. From Android 16, for an app that targets 36, it is ignored on screens 600dp and wider (Google, "Behavior changes: apps targeting Android 16"), and the page turns. The first draft added `android:appCategory="game"`, which is exempt; tried in an emulator, the exemption means a band with black bars, not a lock, so it was taken out.
 - **iPad app.** iPadOS 26 shows a landscape-only app as a band with black bars. So all four orientations are declared for the iPad, the page turns, and on iPadOS 26 and later the app asks the system to keep it wide (`prefersInterfaceOrientationLocked`, Apple TN3192: a wish, "the system does not guarantee"). The lock is asked for only while the app is wide and the iPad is not held the other way up, so it never holds the picture upside down.
 - **Installed Android web app.** The manifest's landscape holds. Where it does not, the page turns.
 - **Browser tabs, iPad Safari, installed iPad web app, phones.** The page turns.
@@ -91,6 +91,6 @@ Unit: the sums, both ways round and back. Browser, in an upright touch window an
 - **H3.** `pagePoint` and `pageRect` take the element they are for, and return glass places inside a stood-up sheet.
 - **H4.** Accepted. The game is then fitted to the width of the upright window: smaller, whole, playable, not covered.
 - **H5.** The page listens before the game is made, so it hears a resize first. The game is also told to measure again at once after each turn.
-- **U1.** Accepted and told. In a browser the system's own turning movement (under half a second) still plays; the picture ends where it was. In the Android app, the installed Android web app and, when granted, the iPad app nothing moves at all.
+- **U1.** Accepted and told. In a browser the system's own turning movement (under half a second) still plays; the picture ends where it was. Where the system holds the screen wide (Android phones, tablets that follow the app's wish, the iPad app when granted) nothing moves at all.
 - **U2.** The lock is asked for only while wide, and let go when the iPad reports the opposite wide position, after which it is taken again. If it is refused, the page turns, which is the same as Safari. The Swift is guarded for older compilers and systems.
 - **C1.** Nothing here has been held in a hand. docs/ios.md and docs/android.md say which lines are from documentation only.
