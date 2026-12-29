@@ -26,12 +26,8 @@ export const ARRIVAL = {
   /** Painting point the clip's last frame (and Lite's) is centred on: today's default hero point. */
   landing: { x: 765, y: 500 } as Pt,
   clip: `${DIR}lantern-hollow.mp4`,
-  /** The landing frame; the `<video>` poster, so a clip that never starts still shows the right picture. */
-  poster: `${DIR}landing.webp`,
   /** The clip counts as stuck when it has not moved this long after `play()` (iOS Low Power Mode). */
   stallMs: 300,
-  /** The clip's picture shows with its first frame, or after this long with its poster (the boot screen fades over the same time, src/ui/bootScreen.ts). */
-  showByMs: 140,
   /** A clip that starts but never ends (stalls partway) is cut to the map after this long. */
   clipMaxMs: 3500,
   /** Opacity fade of the clip over the live canvas at the match-cut. */

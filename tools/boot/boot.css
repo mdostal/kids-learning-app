@@ -32,8 +32,8 @@ html { background: #1a2f4e; }
 #boot .boot-glow { inset: -32% -34% 22%; border-radius: 50%; background: radial-gradient(closest-side, #ffd98ab3, #ffc7664d 55%, #ffc76600); animation: boot-breathe 1.6s ease-in-out infinite alternate; }
 #boot .boot-lantern { background: url(GUIDE) 0 0 / 100% 100%; transform-origin: 50% 100%; animation: boot-hop 1.1s ease-in-out infinite; }
 #boot .boot-flake { top: 0; width: 1em; height: 1em; border-radius: 50%; background: #fff; animation: boot-snow 7s linear infinite; }
-/* The game is ready: the window grows into the game's own rectangle, the room goes, and the view gives way to the map (BOOT_LEAVE_MS in src/ui/bootScreen.ts). */
-#boot.boot-done { opacity: 0; transition: opacity .14s linear .3s; }
+/* The game is ready: the window grows into the game's own rectangle, the room goes, and the view gives way to the map (src/ui/bootScreen.ts times both). */
+#boot.boot-gone { opacity: 0; transition: opacity .14s linear; }
 #boot.boot-done .boot-window { transform: scale(1.42857); transition: transform .3s ease-in-out; }
 #boot.boot-done .boot-wall, #boot.boot-done .boot-frame, #boot.boot-done .boot-bar, #boot.boot-done .boot-guide, #boot.boot-done .boot-flake { opacity: 0; transition: opacity .24s ease-out; }
 @keyframes boot-hop { 0%, 100% { transform: translateY(0) rotate(-3deg) scale(1.03, .97); } 50% { transform: translateY(-7%) rotate(3deg) scale(.98, 1.02); } }
@@ -46,7 +46,6 @@ html { background: #1a2f4e; }
   #boot .boot-lantern, #boot .boot-guide { animation: none; }
   #boot .boot-flake { display: none; }
   #boot .boot-glow, #boot .boot-lit::before { animation-duration: 3s; }
-  #boot.boot-done { transition: opacity .3s linear; }
   #boot.boot-done .boot-window, #boot.boot-done .boot-window * { transform: none; }
   #boot.boot-done .boot-wall, #boot.boot-done .boot-frame, #boot.boot-done .boot-bar, #boot.boot-done .boot-guide { opacity: 1; }
 }

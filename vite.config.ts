@@ -145,7 +145,8 @@ export default defineConfig({
         // The link-preview card (icons/og-share.jpg, 85 KB) is for crawlers fetching index.html, never for play.
         // The painted art's provenance record (assets/lantern/manifest.json, ~0.3 MB) is read by tests and tools,
         // never by the app, so it ships with the site but stays out of the install budget.
-        globIgnores: ['**/node_modules/**', 'icons/og-share.jpg', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/lantern/manifest.json', ...outerTiles, ...outerVoices],
+        // The arrival's landing frame (landing.webp, 0.09 MB) is what the build checks the clip's last frame against; the app never shows it.
+        globIgnores: ['**/node_modules/**', 'icons/og-share.jpg', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/lantern/manifest.json', 'assets/lantern/arrival/landing.webp', ...outerTiles, ...outerVoices],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.

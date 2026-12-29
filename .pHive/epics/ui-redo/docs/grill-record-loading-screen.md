@@ -15,7 +15,7 @@ Vocabulary: 1. Hidden assumptions: 3. Unresolved tensions: 2. Convention violati
 
 ## Hidden assumptions
 - **H1** "Paints on the very first frame": the built page has the stylesheet in the head, and a stylesheet in the head holds back the first paint. *Answer: true, so the build moves that one link to just after `#boot`; a unit test holds it.*
-- **H2** "The clip starts from the same picture": the clip starts 120 ms after the map shows, over everything, and shows its poster (the LAST frame) until it plays. *Answer: the arrival waits until the window has grown, and the clip stays unseen until it has a frame to show. The poster stays for a clip that cannot start.*
+- **H2** "The clip starts from the same picture": the clip starts 120 ms after the map shows, over everything, and shows its poster (the LAST frame) until it plays. *Answer: the arrival waits until the window has grown, the clip stays unseen until it has a frame to show, and the grown window stays up until then (1.5 s at most). The poster is gone; nothing else used it, so 0.09 MB leaves the first download.*
 - **H3** Container units everywhere: iOS 15 has none. *Answer: window units first, container units after; only a turned page on iOS 15 would be mis-sized.*
 
 ## Unresolved tensions

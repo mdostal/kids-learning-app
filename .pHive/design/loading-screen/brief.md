@@ -117,3 +117,11 @@ a 30 s load; the zoom may not fit 300 ms smoothly.
 `tests/e2e/boot.spec.ts` needs `.boot-lantern`'s computed transform to change within 300 ms (so the transform sits on
 that element itself) and `.boot-bar` to have a size while progress rises. Add: reduced-motion, upright, phone and
 quarter-turned screenshots at 0 and 50 %; total inline size under 40 KB.
+
+## Built (t-126): C, improved
+Where this differs from the C spec above, this wins. The guide stands inside, at the window's lower right, facing the child, 25 em wide.
+The four marks are lanterns on a cream board with a wooden rim (unlit small, dark and grey; lit 1.4 times larger, amber, glowing) at
+.235, .47, .705 and .94. Panes clear top left, bottom right, bottom left, top right. The first frame is the native start picture's navy
+with the guide in the middle; the room lights up and he hops to his place in 0.8 s. At the end the window grows into the game's
+rectangle in 0.3 s and its view is the opening clip's first frame. Touchpoints 1 and 2 (choosing, sign-off) were made by the builder
+from the panel's scores, because nobody could be asked.

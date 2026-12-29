@@ -28,6 +28,8 @@ export interface FlyInOptions {
   readonly reducedMotion?: boolean;
   /** Called at the end of the pan, once the camera rests on the guide, so characters can cheer. */
   readonly onLand?: () => void;
+  /** Called once the arrival's own first picture is on screen (or it turns out there is none), so whatever covered the map can go. */
+  readonly onShown?: () => void;
   /** Called once the arrival is completely finished and cleaned up (also after `cancel`). */
   readonly onDone?: () => void;
 }
@@ -81,6 +83,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     if (finished) return;
     finished = true;
     for (const fn of undo.splice(0).reverse()) fn();
+    opts.onShown?.();
     if (landed && scene.sys.isActive()) opts.onLand?.();
     opts.onDone?.();
   };
@@ -145,6 +148,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
         }
       };
       draw();
+      scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => opts.onShown?.());
       let taps = 0;
       const zoom = scene.tweens.add({
         targets: step,
@@ -178,6 +182,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
   if (path === 'reduced') {
     mark('reduced');
+    opts.onShown?.();
     cam.fadeIn(ARRIVAL.reducedFadeMs, 255, 255, 255);
     const t = scene.time.delayedCall(ARRIVAL.reducedFadeMs, () => pan(true));
     later(() => t.remove());
@@ -206,20 +211,18 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     video.setAttribute('muted', '');
     video.setAttribute('playsinline', '');
     video.setAttribute('disablepictureinpicture', '');
-    video.poster = ARRIVAL.poster;
     Object.assign(video.style, { width: '100%', height: '100%', display: 'block', objectFit: 'cover' });
     video.src = ARRIVAL.clip;
     wrapper.appendChild(video);
     document.body.appendChild(wrapper);
-    // Unseen until the clip has a frame to show: the boot screen's grown window is still up and shows that same
-    // first frame, while the poster is the clip's LAST one and would blink between them. By the time the boot
-    // screen has faded the poster shows anyway, so a clip that never starts still covers the switch to Lite.
+    // Unseen until the clip has a frame to show. Until then the boot screen's grown window, which is a picture
+    // of that same first frame, is still up (src/ui/bootScreen.ts).
     const show = (): void => {
       wrapper.style.opacity = '1';
+      opts.onShown?.();
     };
-    video.requestVideoFrameCallback?.(show);
-    const showAnyway = window.setTimeout(show, ARRIVAL.showByMs);
-    later(() => window.clearTimeout(showAnyway));
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show);
+    else video.addEventListener('timeupdate', show, { once: true });
 
     let clip: ClipControl | null = null;
     const unmount = (): void => {
@@ -244,7 +247,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
         }, ARRIVAL.cutMs);
         later(() => window.clearTimeout(t));
       },
-      // The poster (the landing frame) stays up until the Lite layers are drawn, so the switch does not show.
+      // Whatever is up (the clip's last frame, or the boot screen's view) stays until the Lite layers are drawn, so the switch does not show.
       onStuck: () => runLite('lite-fallback', unmount),
     });
   }
