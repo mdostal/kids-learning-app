@@ -3,6 +3,8 @@ import { expectScene, tapDesign } from './helpers';
 
 /** Two or more children on one tablet, in the painted look (backlog t-128). The picker's other tests use the classic look. */
 test.describe('two children, painted look', () => {
+  test.use({ pinLook: null });
+
   test('two children on the tablet: the picker follows the boot screen in the painted look, and the game runs on', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
