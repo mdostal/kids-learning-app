@@ -181,8 +181,8 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
   const path = arrivalPath(opts.tier, opts.reducedMotion ?? prefersReducedMotion());
 
   if (path === 'reduced') {
+    // Any cover (the boot screen's view) stays until this fade is over, so opening the game never shows its white.
     mark('reduced');
-    opts.onShown?.();
     cam.fadeIn(ARRIVAL.reducedFadeMs, 255, 255, 255);
     const t = scene.time.delayedCall(ARRIVAL.reducedFadeMs, () => pan(true));
     later(() => t.remove());

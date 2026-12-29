@@ -86,48 +86,41 @@ test.describe('boot screen (C6)', () => {
 
   test('panes clear and lanterns light in step with the loading, in the rectangle the game uses, and the stylesheet never holds the first paint', async ({ page }) => {
     // Every script and the stylesheet held back: the first paint and its motion come from the page alone.
-    await page.route(/\\.(js|css)$/, (route) => route.abort());
+    await page.route(/\.(js|css)$/, (route) => route.abort());
     for (const [width, height] of [[1180, 820], [844, 390], [390, 844]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto('./');
-      const at = (value: number) =>
-        page.evaluate(async (v) => {
-          const fades = () => document.getAnimations().filter((a) => a instanceof CSSTransition);
-          const boot = document.getElementById('boot')!;
-          boot.style.setProperty('--boot-progress', String(v));
-          for (let on = fades(); on.length > 0; on = fades()) await Promise.allSettled(on.map((a) => a.finished));
-          const seen = (sel: string) => [...boot.querySelectorAll(sel)].map((e) => Math.round(Number(getComputedStyle(e).opacity) * 100) / 100);
-          return { frost: seen('.boot-frost'), lit: seen('.boot-lit') };
-        }, value);
-      expect((await at(0)).lit).toEqual([0, 0, 0, 0]);
-      expect((await at(0)).frost).toEqual([0.97, 0.97, 0.97, 0.97]);
-      const half = await at(0.5);
-      expect(half.lit).toEqual([1, 1, 0, 0]);
-      expect(half.frost.slice(0, 2)).toEqual([0, 0]);
-      expect(half.frost[2]).toBeGreaterThan(0.5);
-      expect(half.frost[2]).toBeLessThan(0.97);
-      expect(await at(0.95)).toEqual({ frost: [0, 0, 0, 0], lit: [1, 1, 1, 1] });
+      const set = (value: number) => page.evaluate((v) => document.getElementById('boot')!.style.setProperty('--boot-progress', String(v)), value);
+      const seen = (what: 'frost' | 'lit') => page.evaluate((w) => [...document.querySelectorAll(`.boot-${w}`)].map((e) => Math.round(Number(getComputedStyle(e).opacity) * 100) / 100), what);
+      await expect.poll(() => seen('frost')).toEqual([0.97, 0.97, 0.97, 0.97]);
+      expect(await seen('lit')).toEqual([0, 0, 0, 0]);
+      // Two panes clear and their lanterns lit, the third on its way (0.705 - 0.5) / 0.235, the last untouched.
+      await set(0.5);
+      await expect.poll(() => seen('frost')).toEqual([0, 0, 0.87, 0.97]);
+      await expect.poll(() => seen('lit')).toEqual([1, 1, 0, 0]);
+      await set(0.95);
+      await expect.poll(() => seen('frost')).toEqual([0, 0, 0, 0]);
+      await expect.poll(() => seen('lit')).toEqual([1, 1, 1, 1]);
       // Everything that counts is on screen, and the grown view is the game's rectangle (Phaser FIT, centred).
       const inside = await page.evaluate(() => [...document.querySelectorAll('.boot-window, .boot-light, .boot-guide')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > 8; }));
       expect(inside, `${width}x${height}`).toBe(true);
-      const view = await page.evaluate(async () => {
-        const fades = () => document.getAnimations().filter((a) => a instanceof CSSTransition);
-        document.getElementById('boot')!.classList.add('boot-done');
-        for (let on = fades(); on.length > 0; on = fades()) await Promise.allSettled(on.map((a) => a.finished));
-        const r = document.querySelector('.boot-view')!.getBoundingClientRect();
-        return { x: r.x, y: r.y, width: r.width, height: r.height };
-      });
+      await page.evaluate(() => document.getElementById('boot')!.classList.add('boot-done'));
       const scale = Math.min(width / 1180, height / 820);
-      expect(Math.abs(view.width - 1180 * scale)).toBeLessThan(2);
-      expect(Math.abs(view.height - 820 * scale)).toBeLessThan(2);
-      expect(Math.abs(view.x - (width - 1180 * scale) / 2)).toBeLessThan(2);
-      expect(Math.abs(view.y - (height - 820 * scale) / 2)).toBeLessThan(2);
+      const off = (): Promise<number> =>
+        page.evaluate(
+          (want) => {
+            const r = document.querySelector('.boot-view')!.getBoundingClientRect();
+            return Math.max(Math.abs(r.x - want.x), Math.abs(r.y - want.y), Math.abs(r.width - want.width), Math.abs(r.height - want.height));
+          },
+          { x: (width - 1180 * scale) / 2, y: (height - 820 * scale) / 2, width: 1180 * scale, height: 820 * scale },
+        );
+      await expect.poll(off, { message: `the grown view at ${width}x${height}` }).toBeLessThan(2);
     }
   });
 
   test('reduced motion: nothing travels, hops, falls or grows', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.route(/\\.(js|css)$/, (route) => route.abort());
+    await page.route(/\.(js|css)$/, (route) => route.abort());
     await page.goto('./');
     const moving = await page.evaluate(() => {
       document.getElementById('boot')!.classList.add('boot-done');

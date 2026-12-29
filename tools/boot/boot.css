@@ -11,7 +11,7 @@ html { background: #1a2f4e; }
 #boot .boot-window { left: 15%; top: 6%; width: 70%; height: 70%; transform-origin: 50% 20%; }
 #boot .boot-view { inset: 0; background: url(VIEW) 0 0 / 100% 100%; }
 #boot .boot-panes { inset: 0; overflow: hidden; }
-#boot .boot-frost { width: 50%; height: 50%; background: radial-gradient(circle at 50% 55%, #b4cbee, #e3eefc 70%, #fafdff); opacity: clamp(0, calc((var(--at) - var(--boot-progress, 0)) / .235), .97); transition: opacity .3s linear; }
+#boot .boot-frost { width: 50%; height: 50%; background: radial-gradient(circle at 50% 55%, #7f9fd0, #a9c2ea 70%, #e8f1ff); opacity: clamp(0, calc((var(--at) - var(--boot-progress, 0)) / .235), .97); transition: opacity .3s linear; }
 #boot .boot-frame { inset: -2em; border: 2em solid; border-color: #b0733c #935c2e #7f4d25 #a3683a; border-radius: 2.4em; background: radial-gradient(ellipse 14em 3.4em at 6% 101%, #fff 80%, #fff0), radial-gradient(ellipse 11em 2.6em at 42% 101%, #f3f8ff 80%, #fff0), radial-gradient(ellipse 13em 3em at 62% 101%, #fff 80%, #fff0), radial-gradient(ellipse 9em 2em at 10% 49%, #fff 80%, #fff0), radial-gradient(ellipse 12em 2.4em at 90% 49%, #fff 80%, #fff0) no-repeat; box-shadow: 0 0 0 .4em #4f2d17, inset 0 0 0 .4em #4f2d17, 0 1.4em 2.6em #0008; }
 #boot .boot-frame::before, #boot .boot-frame::after { content: ""; position: absolute; background: #9c6533; box-shadow: 0 0 0 .35em #4f2d17; }
 #boot .boot-frame::before { left: calc(50% - .9em); width: 1.8em; top: .3em; bottom: .3em; }
@@ -22,7 +22,7 @@ html { background: #1a2f4e; }
 #boot .boot-light i { inset: 0; }
 #boot .boot-unlit, #boot .boot-lit::after { background: url(LIGHT) 0 0 / 100% 100%; }
 #boot .boot-unlit { filter: grayscale(1) brightness(.34); transform: scale(.86); }
-#boot .boot-lit { opacity: clamp(0, calc((var(--boot-progress, 0) - var(--at)) * 1000 + 1), 1); transition: opacity .3s; }
+#boot .boot-lit { opacity: clamp(0, calc((var(--boot-progress, 0) - var(--at)) * 1000 + 1), 1); transform: scale(calc(.6 + .4 * clamp(0, (var(--boot-progress, 0) - var(--at)) * 1000 + 1, 1))); transition: opacity .2s ease-out, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
 #boot .boot-lit::before { content: ""; position: absolute; inset: -3.4em; border-radius: 50%; background: radial-gradient(closest-side, #ffb52ee6 35%, #ffb52e66 60%, #ffb52e00); animation: boot-breathe 1.6s ease-in-out infinite alternate; }
 #boot .boot-lit::after { content: ""; position: absolute; inset: 0; transform: scale(1.18); }
 /* The guide: on the first frame he stands where the native start picture shows him, then hops to his place as the room lights up. */
@@ -36,6 +36,7 @@ html { background: #1a2f4e; }
 #boot.boot-gone { opacity: 0; transition: opacity .14s linear; }
 #boot.boot-done .boot-window { transform: scale(1.42857); transition: transform .3s ease-in-out; }
 #boot.boot-done .boot-wall, #boot.boot-done .boot-frame, #boot.boot-done .boot-bar, #boot.boot-done .boot-guide, #boot.boot-done .boot-flake { opacity: 0; transition: opacity .24s ease-out; }
+#boot.boot-done .boot-wall { transition: opacity .2s ease-in .1s; }
 @keyframes boot-hop { 0%, 100% { transform: translateY(0) rotate(-3deg) scale(1.03, .97); } 50% { transform: translateY(-7%) rotate(3deg) scale(.98, 1.02); } }
 @keyframes boot-breathe { from { opacity: .65; } to { opacity: 1; } }
 @keyframes boot-dusk { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
@@ -45,6 +46,7 @@ html { background: #1a2f4e; }
 @media (prefers-reduced-motion: reduce) {
   #boot .boot-lantern, #boot .boot-guide { animation: none; }
   #boot .boot-flake { display: none; }
+  #boot .boot-lit { transform: none; transition-property: opacity; }
   #boot .boot-glow, #boot .boot-lit::before { animation-duration: 3s; }
   #boot.boot-done .boot-window, #boot.boot-done .boot-window * { transform: none; }
   #boot.boot-done .boot-wall, #boot.boot-done .boot-frame, #boot.boot-done .boot-bar, #boot.boot-done .boot-guide { opacity: 1; }
