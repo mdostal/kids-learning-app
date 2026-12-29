@@ -1,7 +1,8 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
-import { countedHold, holdInput } from './core/inputHold';
+import { countedHold, holdInput, pageLifts } from './core/inputHold';
 import { watchFingers } from './core/lostFingers';
 import Phaser from 'phaser';
+import '@dostal/motion-transitions/motion-transitions.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
@@ -415,7 +416,8 @@ const feedbackDeps = (() => {
  * The sheets that lie over the whole game (the grown-ups' area, the wait until the tablet is pinned)
  * each hold the game's presses (src/core/inputHold.ts); it takes them again when the last one goes.
  */
-const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP));
+const gameLifts = pageLifts(window);
+const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP, gameLifts));
 
 // Keep the tablet on the game (t-107): the Android app can ask the tablet to pin it to the screen.
 const stay = new StayLock(deviceStore(), nativePinner() ?? testPinner());
@@ -665,8 +667,12 @@ watchState((key) => {
 });
 
 // Calm stills the page's own motion too (today's path), the way prefers-reduced-motion does (src/style.css).
+// `data-motion="reduce"` is the same switch for the @dostal/motion-transitions kit; without it the kit follows the device.
 const markCalm = (): void => {
-  document.documentElement.dataset.calm = progress.child.calm ? '1' : '0';
+  const root = document.documentElement;
+  root.dataset.calm = progress.child.calm ? '1' : '0';
+  if (progress.child.calm) root.dataset.motion = 'reduce';
+  else delete root.dataset.motion;
 };
 markCalm();
 progress.onChange(markCalm);

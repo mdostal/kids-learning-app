@@ -10,6 +10,9 @@
  */
 import type { CDPSession, Page } from '@playwright/test';
 
+/** Where the page keeps the touches of a double tap while it is made. */
+const SEEN = '__tableDoubleTap';
+
 export interface Point {
   x: number;
   y: number;
@@ -29,8 +32,12 @@ export interface Finger {
   hold(at: Point, ms: number, radius?: number): Promise<void>;
   /** A press that slides from `from` to `to` in small steps, then lifts. */
   slide(from: Point, to: Point, opts?: { stepPx?: number; stepMs?: number }): Promise<void>;
-  /** Two taps in the same place, `gapMs` apart. */
-  doubleTap(at: Point, gapMs: number): Promise<void>;
+  /**
+   * Two taps in the same place, `gapMs` apart. Returns how far apart the page saw them, lift to lift
+   * (a tap's click comes at its lift): every message to a busy browser takes its time, so the gap
+   * can be longer, and so can each tap.
+   */
+  doubleTap(at: Point, gapMs: number): Promise<number>;
   /** One finger rests at `rest`; while it is down a second one taps `at` and lifts; then the first lifts. */
   second(rest: Point, at: Point, opts?: { restMs?: number; tapMs?: number }): Promise<void>;
   /** Two fingers land at the same moment, stay `ms`, and lift together. */
@@ -67,9 +74,23 @@ export async function finger(page: Page): Promise<Finger> {
       await send('touchEnd', []);
     },
     async doubleTap(at, gapMs) {
+      // The page notes when the lifts come, so the gap it saw can be told (found 12-28: asked for
+      // 300 ms, on a busy machine the second tap came over 600 ms after the first).
+      await page.evaluate((key) => {
+        const seen: number[] = [];
+        const note = (e: Event) => void seen.push(e.timeStamp);
+        window.addEventListener('touchend', note, true);
+        (window as unknown as Record<string, unknown>)[key] = { seen, stop: () => window.removeEventListener('touchend', note, true) };
+      }, SEEN);
       await tap(at);
-      await wait(gapMs);
+      // The gap is timed here: a wait asked of the page would be one message more.
+      await new Promise((done) => setTimeout(done, gapMs));
       await tap(at);
+      return page.evaluate((key) => {
+        const { seen, stop } = (window as unknown as Record<string, { seen: number[]; stop: () => void }>)[key];
+        stop();
+        return seen.length === 2 ? Math.round(seen[1] - seen[0]) : Infinity;
+      }, SEEN);
     },
     async second(rest, at, { restMs = 300, tapMs = 80 } = {}) {
       const first: Contact = { ...rest, id: 0 };

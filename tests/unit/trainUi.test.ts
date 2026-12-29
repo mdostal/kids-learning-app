@@ -244,6 +244,19 @@ describe('laying and turning', () => {
     expect(t.saves.at(-1)?.table).toEqual([{ at: 18, kind: 'straight', rot: 1 }]);
   });
 
+  it('a double tap is timed by when the finger came: a busy page that hears the second tap late does not turn the piece', () => {
+    vi.useFakeTimers();
+    const t = open({ done: 2, table: [] });
+    t.button('grass 3 3').click();
+    t.button('straight 3 3').click();
+    vi.advanceTimersByTime(400);
+    // The event is stamped as it is made; the page only gets to it 300 ms later.
+    const second = new MouseEvent('click', { bubbles: true });
+    vi.advanceTimersByTime(300);
+    t.button('straight 3 3').dispatchEvent(second);
+    expect(t.saves.at(-1)?.table).toEqual([{ at: 18, kind: 'straight', rot: 0 }]);
+  });
+
   it('the piece just laid shows the turn mark for a few seconds, and a tap on it turns it', () => {
     vi.useFakeTimers();
     const t = open({ done: 2, table: [] });
