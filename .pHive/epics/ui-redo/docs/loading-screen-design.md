@@ -15,6 +15,8 @@ Working pages with real motion, watched by the 30 written personas of `ariadne-u
 | B: the village wakes, then the guide walks past the lamps to the door | 7.12 | 7.22 |
 | **C: frosty window** | **7.48** | **7.61** |
 
+Built in the game: **7.72** (lowest single persona 5.33; the old screen's lowest was 2.67).
+
 C won both rounds: the guide stays big enough for a phone, the steps can be counted, and the end is the best hand-over, because the view through the window IS the first picture of the game's opening clip.
 
 ## What the child sees

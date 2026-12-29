@@ -1,5 +1,5 @@
 import { expect, test, SCALE, type Page } from './test';
-import { expectScene } from './helpers';
+import { expectScene, tapDesign } from './helpers';
 
 /** C6: the first motion on the boot screen must come within this long of the page starting to load. */
 const MOTION_MS = 300;
@@ -144,6 +144,26 @@ test.describe('boot screen (C6)', () => {
     const log = await page.evaluate(() => (window as unknown as { hand: { state: string; boot: boolean }[] }).hand);
     expect(log[0].boot, 'the map must not blink between the boot screen and the arrival').toBe(true);
     await expect(page.locator('#boot')).toHaveCount(0);
+  });
+
+  test('two children on the tablet: the picker follows the boot screen in the painted look, and the game runs on', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }, { id: 'c2', badge: 'owl', done: [] }] }));
+    });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-who', '1');
+    await expect(page.locator('#boot')).toHaveCount(0);
+    // The game stopped here before: the picker drew a picture the home map had just replaced.
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
+    // The badges sit in one row, 240 px apart, centred: the owl is right of the middle.
+    await tapDesign(page, 590 + 120, 550);
+    await expect(game).toHaveAttribute('data-who', '0');
+    expect(errors).toEqual([]);
   });
 
   test('the classic look fills the bar too and the boot screen goes', async ({ page }) => {

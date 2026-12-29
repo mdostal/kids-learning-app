@@ -693,7 +693,7 @@ Founder rule: verify the app on the deploy, don't just say it is done. Passing t
 | --- | --- | --- |
 | C1 tear | each screenshot, a full-width hard edge row or a bright flat band (a seam between two halves drawn at different moments) | a line crosses ≥90% of the width, or a ≥4-row flat white band covers less than half the screen (a full white fade is fine) |
 | C4 guide/eyes | after the route, reopens the site with `?guide=still` (the guide in a still pose), crops `data-guide-box` and `data-guide-eyes` (+6 px) and compares them with the test-bed renders in `tests/reference/guide-c4/` using `scripts/guide-check.mjs`'s method (solid reference pixels, ±3 px shift) | guide: mean colour diff > 7 or sharpness outside 0.4 to 1.15 of the reference; eyes: diff > 11, same sharpness range. Skipped (not failed) until PANT-2038 checks in the renders |
-| C6 boot | Chrome's screencast from the first moment after navigation (each painted frame with its paint time on the page clock), and the `data-boot-progress` values (0 to 1) until `data-scene` leaves `loading` | nothing on screen moves within 300 ms, or the progress bar does not climb to 1. The screencast only sends a frame when the screen changes, so "1 painted frame" means a still screen. Fails until the boot screen animates and marks `data-boot-progress` (PANT-2039) |
+| C6 boot | Chrome's screencast from the first moment after navigation (each painted frame with its paint time on the page clock), and the `data-boot-progress` values (0 to 1) until `data-scene` leaves `loading` | nothing on screen moves within 300 ms, or the progress does not climb to 1. The screencast only sends a frame when the screen changes, so "1 painted frame" means a still screen. Fails until the boot screen animates and marks `data-boot-progress` (PANT-2039) |
 | C10 errors | the route (tallied before C4 reloads the page): page errors, console errors, failed requests (a music download that Chrome paused is not one), same-origin 4xx/5xx, GPU faults, and that the game drew with WebGL | any of them. Driver performance notes (`GL Driver Message (…, Performance, …)`, e.g. a ReadPixels stall from the screenshots) are not faults |
 | music | after the route's taps `data-music` names a piece and the music file came back from the site | `data-music` is `none` or ends `:silent`, or no music file was served. Skipped on a build without music |
 
@@ -732,6 +732,31 @@ Every step runs even when an earlier one fails, and the summary lists PASS, FAIL
   - The full tile audit: C2 (`tools/lantern/world/audit.py`, every tile against its painting; the paintings are on dragon, `$LANTERN_TILES` names another folder) and C3 (`tools/lantern/world/c3.py`, smeared joins on every tile; strips a person has looked at are listed in `SEEN`).
   - Every SimMan walk against prod: every game's opening screen, plus the name-it signs. It needs `GEMINI_API_KEY`. The JSON goes to `/pantheon/scratch/kids-learning-app/simman/<date>/`, then the report and score are printed.
   - A three-run deploy check on prod for timings.
+
+## The loading screen
+
+What a child sees from the first paint until the first place shows: the guide by a frosty window whose four panes clear, and four lanterns that light, as the game loads. Look and rules: `.pHive/epics/ui-redo/docs/loading-screen-design.md`, `.pHive/brand/brand-system.yaml`.
+
+- **Where it is.** Inline in `index.html`, between the `boot:css` and `boot:html` marks. Never edit it there: change `tools/boot/boot.css` or `boot.html` and run `python3 tools/boot/make-boot.py` (Pillow and ffmpeg). The tool cuts the four pictures from the game's own art, so run it again when the opening clip, `plush/lantern.webp`, `props/home-props.webp` or `places/dress-up-house.jpg` changes. `tests/unit/bootPage.test.ts` holds the size (under 40 KB), that nothing is fetched, that only transform and opacity move, and that the page matches the source.
+- **Progress.** `src/core/boot.ts` counts real loading, 0 to 1, never back; `src/ui/bootScreen.ts` puts it in `--boot-progress` and `data-boot-progress`. The CSS does the rest: a pane clears over .235 of it, and its lantern lights when it is clear (.235, .47, .705, .94; every file is in at .95).
+- **First paint.** A stylesheet in the head holds back the first paint, so the build moves that link to just after the loading screen (`paintBootFirst` in `vite.config.ts`).
+- **Size.** 1em is 1% of the rectangle the game will use (1180:820, fitted and centred in `#boot`), by container units, with window units for iOS 15.
+- **Leaving.** `boot-done`: the window grows into the game's rectangle (0.3 s). `boot-gone`: it fades (0.14 s) and is removed. When the opening arrival plays, `holdBoot()` keeps the grown view up until the arrival's first picture shows, at most 1.5 s, so the map does not blink between them.
+- **Test hooks.** `.boot-lantern` is the guide (his name is Lantern): his transform changes from the first frame. `.boot-bar` is the board of lanterns.
+- **Reduced motion.** No glide, hop, snow or growing window; panes and lanterns fade, the light breathes slowly.
+
+Other waiting and system screens that still have the older look (2026-12-28), left as they are:
+
+| Screen | What a child sees | Recommendation |
+|---|---|---|
+| "Who is playing?" (`WhoScene`) | flat blue sky and green hill under the painted guide, at every start of a tablet with two or more children | redo next: it follows straight after this screen. The same cabin wall, badges as felt medallions |
+| Tablet lock cover (`#stay-cover`) | cream card, thick navy line, flat yellow button, words for the grown-up | wooden rim and paper from the sheets; keep the words, they are for grown-ups |
+| Update bar (`#update-bar`) | cream pill with a green button; quiet, for grown-ups | fits well enough; take the sheet's rim and the felt colours when it is next touched |
+| Going into a place | 0.25 s fade through white, no wait screen | fine; navy or warm cream would be softer than white |
+| A game or studio opening | no wait screen (everything is in the first download) | nothing to do |
+| Load fails (no network on a first visit, a file missing) | the loading screen stays, guide still bobbing, no way on | its own item: after a real failure, a big picture button that tries again |
+| `?look=classic` | the old flat screens, for one launch only | not shown to children |
+| Without scripts | plain text page | for search engines; leave |
 
 ## Installing on a tablet
 
