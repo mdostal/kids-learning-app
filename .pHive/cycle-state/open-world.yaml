@@ -7,4 +7,12 @@ decisions:
   note: one agent per step (test-spec, implement, review), as the execute skill asks. No separate research step - the epic's research brief stands and the test-spec agent checks its facts. The orchestrator integrates.
 - story: ow-04-open-the-south
   decision: t-135 is part of this story. A room that a sign opens has its own way outside.
+- story: ow-04-open-the-south
+  decision: room under the size limit comes from c-1r0 (lossless to quality 94, 0.79 MB saved). The 55 MB limit stays.
+- story: ow-04-open-the-south
+  decision: the school path and the shop path are not joined in the painting, so there is no trail between them. Each is reached from the village.
+- story: ow-04-open-the-south
+  decision: the painted look's picture map shows the 3 x 4 land whole; the paper left over at the sides shows the soft backdrop of the land beyond, pale. The first look's map does not change.
+- story: ow-04-open-the-south
+  decision: the Reading Cabin gets a welcome line of its own in the painted look.
 escalations: []

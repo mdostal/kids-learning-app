@@ -369,7 +369,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at. 2026-12-29: stored at quality 94 with a one-level grain in place of lossless (build.py), 961 KB to 156 KB; compared side by side.",
       "approved_by": null
     },
     "worlds/tiles/c-1r1.webp": {
