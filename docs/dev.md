@@ -582,6 +582,20 @@ The game hears every touch on the page, also a touch on a dialog laid over it: P
 - **The way out:** `src/core/lostFingers.ts` compares the game's fingers with the browser's own list of touches at every landing and at the last lift, and lets go of a finger that is no longer on the glass. It covers what no rule can, such as a button taken off the page while a finger is on it. `data-lost-fingers` on `#game` counts how often it had to act.
 - **The test:** `tests/e2e/stuck-fingers.spec.ts` touches things in every open studio, the Dress-Up House, the picnic, the grown-ups' area, today's path and the update bar with real touches, and fails when a finger stays down or the way out had to act. A new studio is covered as soon as it is open. A new dialog of another kind is added there by hand. The tablet lock cover is not in it (it shows only in the installed Android app).
 
+## The game stays wide
+
+However the tablet is held, the game is on screen, whole, wide and playable, and nothing covers it (backlog t-125). In a window taller than wide on a touch screen, `src/ui/stayWide.ts` draws the page's content a quarter turn round, along the long side of the glass. The way it turns keeps the picture where it was on the glass, so a finger that is down stays on the same thing. A narrow window worked with a mouse, and a narrow split-screen window on a tablet held wide, are not turned: the game fits the width. The design, with every place that had to change: `.pHive/epics/ui-redo/docs/stay-wide-design.md`.
+
+On a turned page the browser's own numbers count from the glass, not from the page. So:
+
+- **Where a finger or a thing is:** `pagePoint(event)`, `pageRect(element)`, `pageSize()` from `src/ui/stayWide.ts`, never `clientX` or `getBoundingClientRect()`. A drag keeps its start as a page point, not as the event. Phaser is corrected in `src/scenes/turnedInput.ts`; a scene does nothing.
+- **Sizes in CSS:** `calc(50 * var(--vw))`, `--vh`, `--dvh` and `var(--safe-top)`, never `50vw` or `env(safe-area-inset-top)`.
+- **A media query by width or height** needs a second line for the turned page, with the two sides swapped: `(max-height: 520px), (max-width: 520px) and (orientation: portrait) and (pointer: coarse)`.
+- **A new layer** goes in the `body` and turns with it. A `<dialog>` opened with `showModal()` is turned by a rule in `src/style.css`; do not put a `transform` on the dialog itself.
+- **Text boxes:** the keyboard belongs to the system and faces the way the device is held. When a box in the grown-ups' area or the feedback notes gets the focus, that sheet stands up to face the same way until it is closed. A sheet of another kind with a text box is added to `SHEETS` in `src/ui/stayWide.ts` and to the `data-upright` rule in `src/style.css`.
+
+`tests/unit/stayWidePlaces.test.ts` fails on a new place that breaks the first three. `tests/unit/stayWide.test.ts` holds the sums. `tests/e2e/stay-wide.spec.ts` plays on an upright tablet and phone and turns them in mid-game; `STAY_WIDE_SHOTS=<folder>` keeps its pictures (upright ones come out lying on their side, which is right). In a browser test an upright tablet needs `isMobile: true` and `screen` as well as `viewport`: the project's own screen is a wide desktop's.
+
 ## Spoken lines
 
 Every word the app says is in `content/lines/*.json`:

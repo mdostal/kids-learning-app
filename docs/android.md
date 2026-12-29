@@ -37,6 +37,14 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 - Every launch logs "Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')". It comes from Capacitor's own `SystemBars` plugin, which writes `--safe-area-inset-*` values before the page exists. The game uses none of those values, so nothing is lost. Left as it is (triage t-086): switching the plugin's inset handling off would also change how the keyboard and the system bars behave.
 - The grown-ups area speaks about an Android tablet only: its privacy text, credits and "On this tablet" follow `Capacitor.getPlatform()` (`privacyPolicyFor`, `creditsFor` in `src/parent/`). Seen in the emulator on 2026-12-24 with 1.1.1.
 
+### The game stays wide
+
+`MainActivity` asks for `sensorLandscape`. Phones, and tablets that follow it, then never turn the screen upright. From Android 16, for an app that targets 36 (this one does), a screen 600dp or wider ignores the wish ([Google, behavior changes for apps targeting Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)): the app fills the glass however it is held, and the page turns its own content to stay wide (docs/dev.md "The game stays wide").
+
+**Do not add `android:appCategory="game"`.** Google exempts games, so the flag looks like the way to keep the lock. It is not a lock on a tablet: tried on 2026-12-28 in an Android 16 tablet emulator (1280 x 800), the app upright became a band of 800 x 600 with black bars above and below. Without the flag the game filled the whole glass, turned. A tablet with an older Android that treats a landscape wish that way shows the band too, as before.
+
+Seen in the same emulator: the app without the flag, upright, with the gate, the search box and the name box used with the system's keyboard; and the web page in Chrome, turned from wide to upright. To hold the emulator upright use `adb shell wm user-rotation lock 1` and start the app with `am start`; `monkey` lets go of the rotation. Not checked on a real tablet.
+
 ## Keep the tablet on Ramble Hollow (the kiosk lock)
 
 Founder, 2026-12-26: "lock the device to the screen ... so that the kid can more easily basically stay on the screen and you can hand it over without worrying that they're going to get into another app" (backlog t-107).

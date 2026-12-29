@@ -1,6 +1,6 @@
 .weather {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -22,11 +22,11 @@
   background: #f8fbff;
   box-shadow: 0 5px #4d5f86;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   cursor: pointer;
 }
-.weather header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.weather header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .weather button[hidden] { display: none; }
 .weather button.hint { outline: 5px dashed #7a2d8c; outline-offset: -8px; }
 .weather button[aria-pressed=true] { outline: 6px solid #7a2d8c; background: #f6e3ff; }
@@ -113,12 +113,12 @@
   position: absolute;
   translate: -50% -50%;
   font-style: normal;
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: clamp(30px, calc(4 * var(--vw)), 44px);
   filter: drop-shadow(0 0 6px #fff3b0);
   transition: scale 0.3s ease;
 }
 .weather .sparks i.lit { scale: 1.4; filter: drop-shadow(0 0 12px #ffe680); }
-.weather .reaction { right: 4%; bottom: 6%; font-size: clamp(30px, 4vw, 48px); }
+.weather .reaction { right: 4%; bottom: 6%; font-size: clamp(30px, calc(4 * var(--vw)), 48px); }
 
 .weather .weather-rack {
   display: grid;

@@ -17,6 +17,7 @@ import { ARRIVAL, arrivalPath, clampCentre, LITE_LAYERS, liteLayerAt, panPath, t
 import type { QualityTier } from '../../core/lantern/quality';
 import { markState } from '../../services';
 import { playClip, releaseClip, type ClipControl } from './arrivalClip';
+import { onPageChange, pageRect } from '../../ui/stayWide';
 
 export interface FlyInOptions {
   readonly tier: QualityTier;
@@ -185,20 +186,22 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     runLite('lite', () => {});
   } else {
     mark('3d');
-    const rect = scene.game.canvas.getBoundingClientRect();
     const wrapper = document.createElement('div');
     wrapper.setAttribute('data-flyin', 'clip');
     Object.assign(wrapper.style, {
       position: 'fixed',
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${rect.height}px`,
       zIndex: '40',
       overflow: 'hidden',
       pointerEvents: 'auto',
       transition: `opacity ${ARRIVAL.cutMs}ms linear`,
     });
+    // Over the game's canvas, and still over it when the tablet turns in mid-clip.
+    const place = (): void => {
+      const rect = pageRect(scene.game.canvas);
+      for (const side of ['left', 'top', 'width', 'height'] as const) wrapper.style[side] = `${rect[side]}px`;
+    };
+    place();
+    later(onPageChange(place));
     const video = document.createElement('video');
     video.muted = true;
     video.playsInline = true;
