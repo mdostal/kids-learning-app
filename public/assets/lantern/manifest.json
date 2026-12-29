@@ -377,7 +377,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles/c-1r2.webp": {
@@ -385,7 +385,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles/c-1r3.webp": {
@@ -849,7 +849,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles/c0r2.webp": {
@@ -857,7 +857,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles/c0r3.webp": {
@@ -945,7 +945,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles/c1r2.webp": {
@@ -953,7 +953,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles/c1r3.webp": {
@@ -1731,7 +1731,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-12",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles2x/c0r-1.webp": {
@@ -1755,7 +1755,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-12",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "worlds/tiles2x/c1r-1.webp": {
@@ -1779,7 +1779,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-12",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
       "approved_by": null
     },
     "plush/lantern.webp": {
@@ -3162,6 +3162,7 @@
       "steps": "Founder 12-20: the Dress-up hat floated as one big size over every head and hid the antennae. hat_fit.py measures each cell's skull, head width and eyes, fits the hat (src/core/lantern/plushAnchors.ts) and cuts these pieces.",
       "approved_by": null
     },
+<<<<<<< HEAD
     "signs/sounds.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
@@ -3178,6 +3179,30 @@
       "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting, viewing angle and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a cream-colored closed envelope with a round red heart-shaped seal. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers, no face. Nothing else in the picture.\nThe whole sign is visible and centered, with room on every side, on a perfectly flat, even bright green (#00FF00) background with no shadow and no gradient.",
       "reference": "signs/letters.webp",
       "steps": "generated on flat green, keyed out with the edge colour taken from inside the sign, trimmed, resized to 320 px high (Lanczos), stored with tools/lantern/to_webp.py",
+=======
+    "worlds/tiles2x/c-1r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-29",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; left out of the build until row 2 opens",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c0r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-29",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; left out of the build until row 2 opens",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c1r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-29",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; left out of the build until row 2 opens",
+>>>>>>> origin/dev
       "approved_by": null
     }
   }

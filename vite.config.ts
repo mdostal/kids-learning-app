@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { inBlock, LAUNCH_BLOCK } from './src/core/lantern/tileBlocks';
+import { LAUNCH_BLOCK, tilesOutside } from './src/core/lantern/tileBlocks';
 import { installs, LATER_SUFFIX, readVoiceSets } from './scripts/voice-sets.mjs';
 
 /**
@@ -29,17 +29,12 @@ function devMapSavePlugin() {
 }
 
 /**
- * World tiles outside the launch block stay out of the install download (they are
+ * World tiles outside the launch block, small and large, stay out of the install download (they are
  * only shown with ?world=all while the map is being built), so the first download stays small.
  */
-const TILE_RE = /^c(-?\d+)r(-?\d+)\.webp$/;
-const outerTiles = readdirSync(fileURLToPath(new URL('./public/assets/lantern/worlds/tiles', import.meta.url)))
-  .filter((f) => {
-    const m = TILE_RE.exec(f);
-    if (!m) return false;
-    return !inBlock(LAUNCH_BLOCK, Number(m[1]), Number(m[2]));
-  })
-  .map((f) => `assets/lantern/worlds/tiles/${f}`);
+const outerTiles = ['tiles', 'tiles2x'].flatMap((dir) =>
+  tilesOutside(LAUNCH_BLOCK, readdirSync(fileURLToPath(new URL(`./public/assets/lantern/worlds/${dir}`, import.meta.url))))
+    .map((f) => `assets/lantern/worlds/${dir}/${f}`));
 
 /**
  * Voice sets outside the first-visit install (scripts/voice-sets.mjs): their packs stay on the server.
