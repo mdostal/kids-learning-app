@@ -56,7 +56,6 @@
     "@capacitor/core": "^8.6.3",
     "@capacitor/ios": "^8.6.3",
     "@capacitor/preferences": "^8.0.2",
-    "@dostal/motion-transitions": "github:mdostal/dostal-tools-internal#motion-transitions-npm-v0.1.1",
     "phaser": "^3.90.0",
     "zod": "^4.6.7"
   },

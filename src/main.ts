@@ -2,7 +2,7 @@ import { DOM_COVER, isCovered, setCover } from './core/domCover';
 import { countedHold, holdInput, pageLifts } from './core/inputHold';
 import { watchFingers } from './core/lostFingers';
 import Phaser from 'phaser';
-import '@dostal/motion-transitions/motion-transitions.css';
+import './ui/motion.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
@@ -667,7 +667,7 @@ watchState((key) => {
 });
 
 // Calm stills the page's own motion too (today's path), the way prefers-reduced-motion does (src/style.css).
-// `data-motion="reduce"` is the same switch for the @dostal/motion-transitions kit; without it the kit follows the device.
+// `data-motion="reduce"` is the same switch for src/ui/motion.css; without it that follows the device.
 const markCalm = (): void => {
   const root = document.documentElement;
   root.dataset.calm = progress.child.calm ? '1' : '0';

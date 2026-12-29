@@ -81,7 +81,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 /** A picture button: no words on it, its name for screen readers. */
 function pictureButton(className: string, label: string, svg: string): HTMLButtonElement {
-  // mt-press: the motion kit's press feedback (@dostal/motion-transitions), still under reduced motion and Calm.
+  // mt-press: the squeeze under the finger (motion.css), still under reduced motion and Calm.
   const b = el('button', { type: 'button', className: `${className} mt-press` });
   b.setAttribute('aria-label', label);
   b.innerHTML = svg;
