@@ -53,4 +53,8 @@ Limits to know:
 | Notes for the reviewer | `POST /v1/appStoreReviewDetails` for the version (contact name, phone and email are the owner's to add) |
 | Attach the processed build to the version | `PATCH /v1/appStoreVersions/<version id>/relationships/build` once `GET /v1/builds?filter[app]=<id>` shows `processingState` `VALID` (a few minutes after `xcrun altool --upload-app`) |
 
+## When Apple sends a version back
+
+The API shows only the states. Apple's message, and the box to reply in, are on the website: the app's page, App Review, the submission. After replying (and after any change to the listing), open the version page and press **Update Review**, then **Resubmit to App Review** on the submission page. Until Update Review is pressed the Resubmit button is greyed and `PATCH /v1/reviewSubmissions/<id>` with `submitted: true` answers 409. What happened on 2026-12-24 is in docs/ios.md; the answers to Apple's Kids Category questions are in docs/store.md.
+
 Still website only, and the account owner's to do: publishing the App Privacy answers (the Publish dialog is a legal statement), the Kids age band (permanent), the Content Rights question, the review contact, and Add for Review.

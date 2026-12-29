@@ -13,6 +13,8 @@ import { badgeTexture, emptyStar, signTexture } from './spotSign';
 import { addSkillLabel, labelList, moveSkillLabel, SKILL_LABEL_DEPTH, skillLabelBox, type SkillLabelSpot } from './skillLabel';
 import { kindSkillLabel } from '../core/skills';
 import { WalkScene } from './WalkScene';
+import { thereAndBack } from './steady';
+import { archway, type Archway } from '../core/navigation';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
@@ -148,21 +150,12 @@ export class WorldScene extends WalkScene {
   protected buildPlace(): void {
     const { areaLock } = this.svc;
     const zones = zonesOf(this.world);
-    if (this.zoneIndex === 0) {
-      if (areaLock.allowsHome()) {
-        const home = this.homeDoor();
-        this.addSpot(home.img.setName('home'), home.standAt, () => {
-          this.svc.sound.play(Tones.door);
-          this.say(line('guide.home.back'));
-          this.leave(() => this.svc.nav.goHome());
-        });
-      }
-    } else if (areaLock.allowsZoneChange(this.world.id, zones[this.zoneIndex - 1].id)) {
-      this.addZoneSign('back', this.zoneIndex - 1);
-    }
-    if (this.zoneIndex < zones.length - 1 && areaLock.allowsZoneChange(this.world.id, zones[this.zoneIndex + 1].id)) {
-      this.addZoneSign('next', this.zoneIndex + 1);
-    }
+    const behind = this.archway('back');
+    if (behind?.to === 'room') this.addZoneSign('back', behind.zone);
+    else if (behind) this.addWayOut(this.zoneIndex === 0 ? this.homeDoor() : this.zoneSign('back'), 'home');
+    const ahead = this.archway('next');
+    if (ahead?.to === 'room') this.addZoneSign('next', ahead.zone);
+    else if (ahead) this.addWayOut(this.zoneSign('next'), 'way-out');
     const medallion = this.zoneIndex > 0 && areaLock.allowsZoneChange(this.world.id, zones[0].id) ? this.medallionSpot() : null;
     if (medallion) {
       this.addSpot(medallion.img.setName('medallion'), medallion.standAt, () => {
@@ -204,6 +197,9 @@ export class WorldScene extends WalkScene {
     const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
     // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
     markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
+    // The archway on the far side when it leads outside (the next room has a sign of its own on the map).
+    const wayOut = this.children.getByName('way-out') as Phaser.GameObjects.Image | null;
+    markState('wayOut', wayOut ? `${Math.round(wayOut.x)},${Math.round(wayOut.y)}` : 'none');
     this.addCritter();
 
     // A finished activity panel reports back; the reward happens here in the world.
@@ -219,7 +215,18 @@ export class WorldScene extends WalkScene {
     const open = this.openOnArrive && this.zone.activities.find((a) => a.id === this.openOnArrive && a.kind);
     if (open) {
       markState('welcome', 'none');
-      this.time.delayedCall(400, () => this.launch(open));
+      // Taps wait until it is open: a second tap on the map's tile would land on the room behind it
+      // (a way out, a sign) and be acted on when the game closed (t-110 review).
+      this.input.enabled = false;
+      this.time.delayedCall(400, () => {
+        this.input.enabled = true;
+        this.launch(open);
+      });
+      return;
+    }
+    // Sent here to something else that opens at once (a studio, in the painted look): it speaks first, so no welcome.
+    if (this.opensOnArrival()) {
+      markState('welcome', 'none');
       return;
     }
 
@@ -232,6 +239,11 @@ export class WorldScene extends WalkScene {
       if (!naming) this.say(this.zone.arriveLine);
       markState('welcome', naming ? 'skipped' : 'said');
     });
+  }
+
+  /** True when this arrival opens something over the room at once, other than a game (the painted look's studios). */
+  protected opensOnArrival(): boolean {
+    return false;
   }
 
   /** The door home, in a world's first zone, and where the guide stands to use it. */
@@ -262,6 +274,25 @@ export class WorldScene extends WalkScene {
       .setDepth(1)
       .setFlipX(side === 'back');
     return { img, standAt: at.standAt };
+  }
+
+  /**
+   * Where the way out on `side` leads. The flat look's rooms are all joined; the painted look cuts the row
+   * where the next room has its own sign on the map (lantern/WorldScene.ts).
+   */
+  protected archway(side: 'back' | 'next'): Archway | null {
+    return archway(this.world.id, this.zoneIndex, side, this.svc.areaLock.lock, false);
+  }
+
+  /** A way out to the map: the first room's door, or an archway where the row of rooms is cut. */
+  private addWayOut(way: TapSpot, name: 'home' | 'way-out'): void {
+    this.addSpot(way.img.setName(name), way.standAt, () => {
+      this.svc.sound.play(Tones.door);
+      this.say(line('guide.home.back'));
+      // Out at a cut, the next room is come into from the map and not from this one: the guide starts at its door.
+      if (this.zoneIndex > 0 || name === 'way-out') lastZone = null;
+      this.leave(() => this.svc.nav.goHome());
+    });
   }
 
   private addZoneSign(side: 'next' | 'back', toZone: number): void {
@@ -380,7 +411,7 @@ export class WorldScene extends WalkScene {
     const kind = spot.kind;
     this.addSpot(sign, standAt, () => {
       // The star pin squishes with its sign (addSpot squishes the sign); no spin, so the picture stays readable.
-      this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });
+      thereAndBack(this, pin, { scale: SPOT_SIGN.pin.scale * 1.2 }, { duration: 90 });
       if (!kind) return this.reward(spot);
       this.askGame(spot, kind);
     }, SEEN_THROUGH_GUIDE);

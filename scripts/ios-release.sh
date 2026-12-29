@@ -30,6 +30,9 @@ if [[ ! -f ios/App/App/public/index.html ]]; then
   exit 1
 fi
 
+# The app plays single clips; the web install's voice packs are a second copy nothing in it reads.
+node scripts/store-web.mjs ios/App/App/public
+
 mkdir -p "$out"
 rm -rf "$out/App.xcarchive" "$out/App.ipa"
 

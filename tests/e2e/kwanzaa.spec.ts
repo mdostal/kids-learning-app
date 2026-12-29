@@ -101,7 +101,7 @@ test.describe('Kwanzaa world', () => {
     await expect(game).toHaveAttribute('data-stickers', '4');
   });
 
-  test('a candle out of turn gets a spoken hint, then the black candle glows; no star is lost', async ({ page }) => {
+  test('a candle out of turn gets a spoken hint, and on the third wrong try the black candle glows; no star is lost', async ({ page }) => {
     await enterKwanzaa(page);
     const game = page.locator('#game');
     await open(page, 'kinara');
@@ -109,8 +109,12 @@ test.describe('Kwanzaa world', () => {
     await tapDesign(page, candle(0).x, candle(0).y);
     await expect(game).toHaveAttribute('data-hint', 'say');
     expect((await spoken(page)).some((s) => s.includes('black candle in the middle goes first'))).toBe(true);
+    // The second wrong try is still only told; the answer is shown on the third (WRONGS_BEFORE_SHOW).
     await page.waitForTimeout(400);
     await tapDesign(page, candle(6).x, candle(6).y);
+    await expect(game).toHaveAttribute('data-hint', 'say');
+    await page.waitForTimeout(400);
+    await tapDesign(page, candle(1).x, candle(1).y);
     await expect(game).toHaveAttribute('data-hint', 'show');
     await expect(game).toHaveAttribute('data-activity', 'kinara:play');
     await tapDesign(page, candle(3).x, candle(3).y);

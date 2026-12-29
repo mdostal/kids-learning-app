@@ -5,6 +5,18 @@
  * Notices: LICENSE and the installed packages' licence files, including Phaser's
  * embedded matter-js/lib/license.js and geom/polygon/{Earcut,Simplify}.js.
  */
+const DRIFTY = '— Copyright (c) 2017-present Drifty Co.';
+
+/**
+ * The Capacitor notice. Each app names only the parts that are inside it (the iPad app holds no
+ * Android code and must not name Android: Apple's guideline 2.3.10); the browser lists all three.
+ */
+const CAPACITOR_NOTICE = {
+  web: `@capacitor/core, @capacitor/android and @capacitor/ios ${DRIFTY}`,
+  android: `@capacitor/core and @capacitor/android ${DRIFTY}`,
+  ios: `@capacitor/core and @capacitor/ios ${DRIFTY}`,
+} as const;
+
 export const CREDITS = {
   title: 'Credits and licences',
   sections: [
@@ -26,7 +38,7 @@ export const CREDITS = {
         'Matter.js — Copyright (c) Liam Brummitt and contributors.',
         'Topological sort in Matter.js — Copyright (c) Minko Gechev (MIT license)',
         'Zod (zod) — Copyright (c) 2025 Colin McDonnell',
-        '@capacitor/core, @capacitor/android and @capacitor/ios — Copyright (c) 2017-present Drifty Co.',
+        CAPACITOR_NOTICE.web,
         '@capacitor-community/text-to-speech — Copyright (c) 2021 Robin Genz',
         '@capacitor/preferences — Copyright 2020-present Ionic',
         'Vite preload helpers — Copyright (c) 2019-present, VoidZero Inc. and Vite contributors',
@@ -69,3 +81,16 @@ export const CREDITS = {
     },
   ],
 } as const;
+
+export interface CreditsSection {
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+}
+
+/** The credits as one place shows them: all of it in a browser, and in each app that app's own parts. */
+export function creditsFor(platform: 'web' | 'android' | 'ios'): readonly CreditsSection[] {
+  return CREDITS.sections.map(({ heading, paragraphs }) => ({
+    heading,
+    paragraphs: paragraphs.map((line) => (line === CAPACITOR_NOTICE.web ? CAPACITOR_NOTICE[platform] : line)),
+  }));
+}

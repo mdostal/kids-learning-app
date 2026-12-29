@@ -1,6 +1,6 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
-import { BOOK, HUD, MAP_PINS, PATH_LANTERN } from '../../src/core/layout';
+import { BOOK, HUD, PATH_LANTERN } from '../../src/core/layout';
 
 export const DESIGN = { width: 1180, height: 820 };
 
@@ -9,6 +9,27 @@ export async function tapDesign(page: Page, x: number, y: number): Promise<void>
   const box = await page.locator('#game canvas').boundingBox();
   if (!box) throw new Error('canvas not found');
   await page.touchscreen.tap(box.x + (x / DESIGN.width) * box.width, box.y + (y / DESIGN.height) * box.height);
+}
+
+/**
+ * Press a point and lift after `holdMs`, as a finger does: the press and the lift reach the page
+ * as two events with time between them. `tapDesign` sends both at once, usually inside one frame,
+ * so it cannot show what a lift does to something the press opened. Given a step in place of a
+ * time, the finger stays down until the step is done (a finger resting while a wait ends).
+ */
+export async function holdDesign(page: Page, x: number, y: number, holdMs: number | (() => Promise<void>) = 150): Promise<void> {
+  const box = await page.locator('#game canvas').boundingBox();
+  if (!box) throw new Error('canvas not found');
+  const at = { x: box.x + (x / DESIGN.width) * box.width, y: box.y + (y / DESIGN.height) * box.height };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+  try {
+    if (typeof holdMs === 'number') await page.waitForTimeout(holdMs);
+    else await holdMs();
+  } finally {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
 }
 
 /**
@@ -276,17 +297,22 @@ export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPO
   await playToEnd(page, kind);
 }
 
-/** Each place's pin on the picture map (src/core/layout.ts MAP_PINS, which MapScene draws from). */
 export type PlaceId = 'kwanzaa' | 'christmas' | 'hanukkah' | 'letters' | 'writing' | 'numbers' | 'woods' | 'shore' | 'maker' | 'calm';
-export function mapSpot(id: PlaceId | 'house'): { x: number; y: number } {
-  return { ...MAP_PINS[id] };
+/** A sign on the painted map: one per place, and one each for the Reading Cabin (`sounds`) and Paper Porch (`mail`). */
+export type SignId = PlaceId | 'sounds' | 'mail';
+/** A pin on the picture map, which must be open. The map says where its pins are (`data-map-pins`): the painted map has one per sign, the first look one per place. */
+export async function mapSpot(page: Page, id: SignId | 'house'): Promise<{ x: number; y: number }> {
+  const pins = (await page.locator('#game').getAttribute('data-map-pins')) ?? '';
+  const [x, y] = (pins.split(' ').find((p) => p.startsWith(`${id}:`))?.split(':')[1] ?? '').split(',').map(Number);
+  if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw new Error(`no "${id}" pin on the picture map (${pins})`);
+  return { x, y };
 }
 
 /** Open the picture map from the top bar. */
 export async function openMap(page: Page): Promise<void> {
   await tapSpot(page, SPOTS.map);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '1');
-  // The sheet slides up; its pins are where MAP_PINS says once it has settled.
+  // The sheet slides up; its pins are where they say once it has settled.
   await expect(page.locator('#game')).toHaveAttribute('data-map-sheet', 'open', { timeout: waitFor(10_000) });
 }
 
@@ -294,9 +320,9 @@ export async function openMap(page: Page): Promise<void> {
  * Tap a place pin on the picture map to raise its place card, then tap the
  * card's green go button (`data-map-peek-visit`) to close the map and head there.
  */
-export async function tapMapPlace(page: Page, id: PlaceId): Promise<void> {
+export async function tapMapPlace(page: Page, id: SignId): Promise<void> {
   const game = page.locator('#game');
-  await tapSpot(page, mapSpot(id));
+  await tapSpot(page, await mapSpot(page, id));
   await expect(game).toHaveAttribute('data-map-rooms', new RegExp(`^${id}:`));
   await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) }); // the card has risen
   const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';

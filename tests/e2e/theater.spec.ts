@@ -18,8 +18,8 @@ async function openTheater(page: Page) {
   const game = page.locator('#game');
   await expectScene(page, 'home');
   await openMap(page);
-  await tapMapPlace(page, 'letters');
-  await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(30_000) });
+  await tapMapPlace(page, 'sounds');
+  await expect(game).toHaveAttribute('data-card', 'sounds', { timeout: waitFor(30_000) });
   await answerCard(page, 'go');
   await expectScene(page, 'world:letters');
   await welcomed(page);

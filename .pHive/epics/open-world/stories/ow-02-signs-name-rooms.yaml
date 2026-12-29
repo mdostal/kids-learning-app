@@ -1,0 +1,104 @@
+id: ow-02-signs-name-rooms
+epic: open-world
+title: A sign names its rooms, and an archway at a cut leads outside
+status: in_review
+complexity: high
+methodology: tdd
+depends_on:
+- ow-01-smaller-pictures
+description: Letters is five rooms in a row, Counting and Writing four. Give the book house and the red letter box their own signs, and cut a chain only where the next room has a sign. The schoolhouse and the farm shop follow in ow-04, so until then Picture Pond and Number Pier stay joined to the room before them.
+acceptance_criteria:
+- 'AC1: HomeSpot has zoneId and zoneIds; spotFor(placeId, zoneId) finds the sign for a room; every caller of spotForPlace that knows a room passes it (HomeScene, WorldScene, MapScene, StickerBookScene, learningTrailOverlay, mapCrowd, assets).'
+- 'AC2: One function decides an archway: the next room when joined; the map, at that place''s sign, when cut; always the next room for a child locked to the whole place. Tests cover all three, and a child locked to Letters reaches all five rooms in the browser.'
+- 'AC3: The book house sign opens the Reading Cabin; the Letters sign stays at the toy blocks and opens Sprout Patch; the red letter box opens Paper Porch, with Loop Lane through its archway.'
+- 'AC4: Leaving any room puts the guide at the sign of that room.'
+- 'AC5: Cards, word labels and the picture map speak for the sign''s rooms; the picture map''s pins come from the signs.'
+- 'AC6: Each room of Letters, Counting and Writing has exactly one sign. Signs stay 260 px apart; none is added on tile 0,0.'
+- 'AC7: Stars, stickers, levels, critters and saved positions from 1.1.6 are unchanged.'
+- 'AC8: New words and lines are recorded in the guide''s voice; two new sign pictures match the set.'
+metric:
+  applies: true
+  name: letters.rooms_in_a_row
+  direction: down
+  unit: rooms
+  baseline: 5
+  target: 3
+  window: story-integrate; 2 after ow-04
+  source:
+    kind: manual
+    ref: 'unit test: longest chain without a sign'
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/homeMap.ts
+  change: see the criteria
+- file: src/core/lantern/places.ts
+  change: see the criteria
+- file: src/core/navigation.ts
+  change: see the criteria
+- file: src/scenes/WorldScene.ts
+  change: see the criteria
+- file: src/scenes/lantern/HomeScene.ts
+  change: see the criteria
+- file: src/scenes/lantern/WorldScene.ts
+  change: see the criteria
+- file: src/scenes/MapScene.ts
+  change: see the criteria
+- file: src/scenes/StickerBookScene.ts
+  change: see the criteria
+- file: src/core/layout.ts
+  change: see the criteria
+- file: content/lines/lantern.json
+  change: see the criteria
+references:
+- path: .pHive/epics/open-world/docs/design-discussion.md
+  relevant_excerpt: Sections 3.1, 3.2, 3.3
+- path: .pHive/epics/open-world/docs/research-brief.md
+  relevant_excerpt: Measured facts, 2026-12-29
+- path: .pHive/epics/open-world/docs/grill-record.md
+  relevant_excerpt: Code references for each risk
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-02-signs-name-rooms-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

@@ -17,3 +17,22 @@ export function prefersReducedMotion(): boolean {
 export function reducedMotion(calm = false): boolean {
   return calm || prefersReducedMotion();
 }
+
+/**
+ * The same answer for something that asks every frame (the listening cue): the device's setting is
+ * read once and kept up to date by its own change event, so asking costs nothing. `stop` when done.
+ */
+export function watchReducedMotion(): { readonly reduced: boolean; stop(): void } {
+  const query = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let reduced = query?.matches ?? false;
+  const onChange = (e: { matches: boolean }): void => {
+    reduced = e.matches;
+  };
+  query?.addEventListener?.('change', onChange);
+  return {
+    get reduced() {
+      return reduced;
+    },
+    stop: () => query?.removeEventListener?.('change', onChange),
+  };
+}

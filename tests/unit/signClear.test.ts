@@ -9,11 +9,13 @@ import { behindSign, clearOfSigns, GUIDE_BODY, HOME_SPOTS, spotNode, toScreen, T
  * would hide it (HomeScene.standClear).
  */
 
-/** The signposts as the home map draws them: 166 px tall, as wide as each picture's own shape (PNG header). */
+/** The signposts as the home map draws them: 166 px tall, as wide as each picture's own shape (WebP header). */
 const SIGN_HEIGHT = 166;
 const signs: (SignBox & { id: string })[] = HOME_SPOTS.map((spot) => {
-  const png = readFileSync(join(__dirname, `../../public/assets/lantern/signs/${spot.id}.png`));
-  const aspect = png.readUInt32BE(16) / png.readUInt32BE(20);
+  const webp = readFileSync(join(__dirname, `../../public/assets/lantern/signs/${spot.id}.webp`));
+  // A see-through WebP opens with a VP8X chunk: width - 1 and height - 1, three bytes each, from byte 24.
+  expect(webp.toString('latin1', 12, 16)).toBe('VP8X');
+  const aspect = (webp.readUIntLE(24, 3) + 1) / (webp.readUIntLE(27, 3) + 1);
   const foot = toScreen(spot.sign);
   return { id: spot.id, x: foot.x, y: foot.y, half: (SIGN_HEIGHT * aspect) / 2, height: SIGN_HEIGHT };
 });

@@ -8,6 +8,7 @@ import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { fit } from '../CollectView';
+import { measureAgainLine } from './hintLines';
 import { checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
@@ -77,7 +78,7 @@ export class MeasureView implements ActivityView {
     this.updateTarget();
     // The guide button says the round's own question again (longer or shorter changes from round to round).
     this.s.setAsk(this.asks());
-    if (ask) this.s.sayChain(this.asks());
+    if (ask) this.s.hear(this.asks());
   }
 
   /**
@@ -242,7 +243,9 @@ export class MeasureView implements ActivityView {
     this.row = choiceRow(this.s, r.choices, 'numerals', (n) => this.count(n), MEASURE_CHOICE_Y);
     this.roundObjects.push(...this.row.objects);
     this.s.setAsk([line('cove.measure.ask.count')]);
-    this.s.time.delayedCall(700, () => this.s.say(line('cove.measure.ask.count')));
+    // The number buttons are drawn; their question comes in a moment, and taps wait for it from now.
+    this.s.listen(1000, 700);
+    this.s.time.delayedCall(700, () => this.s.hear([line('cove.measure.ask.count')]));
     this.updateTarget();
   }
 
@@ -256,7 +259,7 @@ export class MeasureView implements ActivityView {
     if (out.verdict === 'ignored') return;
     const boxOf = (k: number): Box => (r.task === 'order' ? plantBox(k, n, r.lengths[k]) : ribbonBox(k, r.lengths[k]));
     this.s.feedback(out, {
-      say: line('cove.measure.again'),
+      say: measureAgainLine(r.ask),
       show: () => {
         const b = boxOf(answer);
         this.s.glow(b.x, b.y, Math.min(b.width, b.height) / 2 + 10);

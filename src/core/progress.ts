@@ -11,6 +11,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { parseOrigami, type OrigamiSave } from './lantern/origami';
 import { readKiteSave, type KiteSave } from './lantern/kites';
 import { readSalon, type SalonSave } from './lantern/salon';
 import { readWeatherSave, type WeatherSave } from './lantern/weather';
@@ -43,6 +44,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { ROW_FIX_KINDS } from './activities/calm/levels';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
 import { onPage, PAGE_CAP, PLAY_PAGES, parsePlacements, pageSpot, pageTilt, findPlaySticker, SAVED_CAP, type Placement } from './stickerPlay';
 import { EQUIP_SLOTS, isShopItemId, ownedColor, shopItem, type EquipSlot } from './economy/catalog';
@@ -99,6 +101,12 @@ export interface SkillRecord {
   since: number;
   /** Day last played, "YYYY-MM-DD" on the device clock (day only, no time). */
   day: string;
+  /**
+   * Only on the four calm games that read their level one row too low until 2026-12-26
+   * (ROW_FIX_KINDS): the level here names its own row of the level table. A record without the mark
+   * was saved before the fix and is moved down one level when it is read, once.
+   */
+  ownRow?: true;
 }
 
 /** Hearts and stars to spend, and what the Cozy Shop sold this child (PANT-2640 plan section 2). */
@@ -161,6 +169,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Origami Folding Bench's finished lessons and the fleet on the brook (PANT-2847). */
+  origami?: OrigamiSave;
   /** The Kite & Wind-Spinner Workshop's next lesson, free-play kite and bell round (PANT-2846). */
   kites?: KiteSave;
   /** The Sky Deck Weather Conductor's next lesson and free-play sky (PANT-2844). */
@@ -231,6 +241,14 @@ export interface Child {
   outfits?: Record<string, WornLayers>;
   /** Activity kinds whose first-time animated tutorial this child has already seen. */
   seenTutorials?: string[];
+  /**
+   * Game kinds whose spoken opening this child has heard to the end (src/core/listen.ts): the first
+   * time a game is opened its explanation cannot be cut short; after that a tap may skip it.
+   * Every child has the list, empty or not. A save from before the list existed has none: it is
+   * then made, once, from the games that child already has a star or a level record in
+   * (`heardFromRecords`), so a child who already plays is not held through every opening again.
+   */
+  heardGames?: string[];
   /** Hearts, spendable stars and shop things (PANT-2640). Missing means none yet. */
   wallet?: Wallet;
   /** A cocoa delivery under way, if any (PANT-2640). */
@@ -252,7 +270,7 @@ export interface ProgressData {
 export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'captions' | 'signWords' | 'voice' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
-  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] };
+  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [], heardGames: [] };
   return applySettings(child, settings);
 }
 
@@ -412,7 +430,25 @@ function parseSkill(v: unknown): SkillRecord | null {
   const best = Math.max(level, int(o.best, 20) ?? 0);
   const since = Math.min(rounds.length, int(o.since, KEEP_ROUNDS) ?? 0);
   const day = typeof o.day === 'string' && DAY_RE.test(o.day) ? o.day : '';
-  return { level, best, rounds, since, day };
+  return { level, best, rounds, since, day, ...(o.ownRow === true ? { ownRow: true as const } : {}) };
+}
+
+/**
+ * A record of one of the four calm games that read their level one row too low: saved levels 1 and
+ * 2 both played row 1, and level 3 played row 2. Moved down one, the number names the row she was
+ * playing, so she opens what she had. Her rounds stay (they were played on that row) and so does
+ * the best level she reached, which other games of the same skill start from. The mark stops a
+ * second move.
+ */
+function toOwnRow(key: string, rec: SkillRecord): SkillRecord {
+  const kind = kindByKey().get(key);
+  if (!kind || !ROW_FIX_KINDS.includes(kind)) {
+    delete rec.ownRow;
+    return rec;
+  }
+  if (!rec.ownRow) rec.level = Math.max(0, rec.level - 1);
+  rec.ownRow = true;
+  return rec;
 }
 
 function parseChild(v: unknown): Child | null {
@@ -455,6 +491,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const origami = parseOrigami(o.origami);
+  if (origami) child.origami = origami;
   const kites = readKiteSave(o.kites);
   if (kites) child.kites = kites;
   const weather = readWeatherSave(o.weather);
@@ -483,6 +521,9 @@ function parseChild(v: unknown): Child | null {
     const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
     if (seen.length) child.seenTutorials = seen;
   }
+  // The list is kept even when empty: "no list" means a save from before it existed (see below).
+  const heardList = Array.isArray(o.heardGames);
+  if (heardList) child.heardGames = [...new Set((o.heardGames as unknown[]).filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
   const stories = parseStories(o.stories);
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
@@ -496,9 +537,24 @@ function parseChild(v: unknown): Child | null {
   const skills = obj(o.skills) ?? {};
   for (const [k, s] of Object.entries(skills)) {
     const rec = KEY_RE.test(k) ? parseSkill(s) : null;
-    if (rec) child.skills[k] = rec;
+    if (rec) child.skills[k] = toOwnRow(k, rec);
   }
+  if (!heardList) child.heardGames = heardFromRecords(child);
   return child;
+}
+
+/**
+ * For a save from before "heard" was kept (story gdd-05): the games this child already plays, which
+ * are the kinds she has a star or a level record in. She knows those openings, so they may be cut
+ * short from the first sitting after the update; a game she has never played is still a first hearing.
+ */
+function heardFromRecords(child: Child): string[] {
+  const kinds = new Set<string>();
+  for (const key of [...child.done, ...Object.keys(child.skills)]) {
+    const kind = kindByKey().get(key);
+    if (kind && TUTORIAL_KIND_RE.test(kind)) kinds.add(kind);
+  }
+  return [...kinds];
 }
 
 /** Turn whatever was stored into valid progress, keeping every part that still makes sense. */
@@ -534,6 +590,7 @@ export function progressFrom(json: unknown): ProgressData | null {
     child.mode = MODES.includes(o.mode as Mode) ? (o.mode as Mode) : 'easy';
     child.done = keys(o.done);
     child.finds = findIds(o.finds);
+    child.heardGames = heardFromRecords(child);
     return fresh;
   }
   if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return null;
@@ -600,6 +657,7 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.origami) copy.origami = parseOrigami(c.origami);
   if (c.kites) copy.kites = readKiteSave(c.kites);
   if (c.weather) copy.weather = readWeatherSave(c.weather);
   if (c.salon) copy.salon = readSalon(c.salon);
@@ -616,6 +674,7 @@ function cloneChild(c: Child): Child {
     for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.color ? { color: { ...worn.color } } : {}) };
   }
   if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
+  if (c.heardGames) copy.heardGames = [...c.heardGames];
   if (c.wallet) copy.wallet = cloneWallet(c.wallet);
   if (c.delivery) copy.delivery = { ...c.delivery };
   if (c.playPages) copy.playPages = c.playPages.map((pl) => ({ ...pl }));
@@ -1086,6 +1145,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Origami Folding Bench's finished lessons and fleet for this child (PANT-2847). */
+  setOrigami(save: OrigamiSave): void {
+    const origami = parseOrigami(save);
+    if (origami) this.me.origami = origami;
+    else delete this.me.origami;
+    this.changed();
+  }
+
   /** Keep the Sky Deck Weather Conductor's lesson and free-play sky for this child (PANT-2844). */
   setWeather(save: WeatherSave): void {
     const weather = readWeatherSave(save);
@@ -1478,6 +1545,8 @@ export class Progress {
     if (!rec) {
       const level = this.levelOf(worldId, activityId, kind);
       rec = this.me.skills[key] = { level, best: level, rounds: [], since: 0, day: dayOf(this.now()) };
+      // A record made now names its own row (the calm games that once read one row too low).
+      if (ROW_FIX_KINDS.includes(kind)) rec.ownRow = true;
     }
     return rec;
   }
@@ -1509,6 +1578,22 @@ export class Progress {
     if (!TUTORIAL_KIND_RE.test(kind)) return false;
     if (this.me.seenTutorials?.includes(kind)) return false;
     this.me.seenTutorials = [...(this.me.seenTutorials ?? []), kind];
+    this.changed();
+    return true;
+  }
+
+  // The question is heard (current child; src/core/listen.ts) -------------------
+
+  /** True once this child has heard this game kind's spoken opening to the end. */
+  hasHeardGame(kind: ActivityKind): boolean {
+    return this.me.heardGames?.includes(kind) ?? false;
+  }
+
+  /** Remember that this child heard this game kind's opening to the end. Returns true only the first time. */
+  markGameHeard(kind: ActivityKind): boolean {
+    if (!TUTORIAL_KIND_RE.test(kind)) return false;
+    if (this.me.heardGames?.includes(kind)) return false;
+    this.me.heardGames = [...(this.me.heardGames ?? []), kind];
     this.changed();
     return true;
   }
@@ -1583,6 +1668,7 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.origami &&
       !me.kites &&
       !me.weather &&
       !me.salon &&
@@ -1596,6 +1682,7 @@ export class Progress {
       !me.walker &&
       !me.outfits &&
       !me.seenTutorials &&
+      !me.heardGames?.length &&
       !me.wallet &&
       !me.delivery &&
       !me.playPages
@@ -1618,6 +1705,7 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.origami;
     delete me.kites;
     delete me.weather;
     delete me.salon;
@@ -1631,6 +1719,7 @@ export class Progress {
     delete me.walker;
     delete me.outfits;
     delete me.seenTutorials;
+    me.heardGames = [];
     delete me.wallet;
     delete me.delivery;
     delete me.playPages;

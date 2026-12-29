@@ -2,7 +2,7 @@
 
 The Google Play text below is what was sent for review on 2026-12-23 (version 1.0.0). The Apple text is in `tools/store/apple-listing.json` for upload. Facts checked against the release branch on 2026-12-22: 10 worlds, 118 games, no ads, no purchases, no accounts, nothing sent off the tablet. Form answers are in docs/store.md; this file is the words.
 
-Store rules this draft follows: no "free", prices or rankings in the app name or subtitle (both stores reject that); they are fine in the description.
+Store rules this draft follows: no "free", prices or rankings in the app name or subtitle (both stores reject that), and none in Apple's screenshots either (guideline 2.3.7); they are fine in the description.
 
 ## Google Play
 
@@ -71,7 +71,7 @@ Store rules this draft follows: no "free", prices or rankings in the app name or
     phonics,letters,abc,counting,numbers,preschool,kindergarten,toddler,tracing,reading,math,offline
 
 **Description:** the Google Play full description above. The store images are labelled as made with AI on Play, so the text says "painted", not "hand-painted".
-**Category:** Education (primary), Games > Family (secondary). **Made for Kids:** on. Age band: "5 and under" proposed (Apple allows one band and it cannot be changed after approval).
+**Category:** Education (primary), Games > Family (secondary). **Made for Kids:** on. Age band: "5 and under", set on 2026-12-23 (Apple allows one band and it cannot be changed after approval).
 **Support URL:** `https://ramblehollow.com`. **Privacy policy URL:** as above.
 **Review notes**
 

@@ -11,6 +11,8 @@ const config: CapacitorConfig = {
   appId: 'app.ramblehollow',
   appName: 'Ramble Hollow',
   webDir: 'dist',
+  // The web view's own ground until the page paints: the start picture's navy, so there is no white between them.
+  backgroundColor: '#1a2f4e',
   // Kids-safety: the app never loads anything from the network. No remote server URL,
   // no navigation away from the bundled files.
   android: {

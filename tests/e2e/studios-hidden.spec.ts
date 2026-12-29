@@ -1,5 +1,5 @@
 import { expect, test, waitFor, type Page } from './test';
-import { expectScene, openMap, tapDesign, tapMapPlace, welcomed, type PlaceId } from './helpers';
+import { expectScene, openMap, tapDesign, tapMapPlace, welcomed, type SignId } from './helpers';
 import { answerCard } from './lantern-helpers';
 import { CLOSED_STUDIOS, studioOpen } from '../../src/core/lantern/studios';
 import { TEST_GAME_GLOBAL } from '../../src/core/look';
@@ -12,12 +12,12 @@ import { TEST_GAME_GLOBAL } from '../../src/core/look';
  */
 test.use({ viewport: { width: 1024, height: 768 } });
 
-/** [map place, room, a sign that still stands there (or null), [studio, sign's name, where it stood]]. */
-const ROOMS: [PlaceId, string, string | null, [string, string, { x: number; y: number }][]][] = [
-  ['calm', 'cloud-meadow-sky', 'train-table', [['kites', 'kite-workshop', { x: 900, y: 175 }], ['weather', 'weather-conductor', { x: 600, y: 195 }]]],
-  ['numbers', 'tide-pools-hut', null, [['jeweler', 'jeweler', { x: 590, y: 230 }]]],
-  ['letters', 'reading-cabin', null, [['quilt', 'quilt-studio', { x: 775, y: 190 }], ['theater', 'theater', { x: 420, y: 165 }]]],
-  ['woods', 'leafy-trail', null, [['toymaker', 'toymaker', { x: 600, y: 165 }]]],
+/** [sign on the map, the world behind it, room, a sign that still stands there (or null), [studio, sign's name, where it stood]]. */
+const ROOMS: [SignId, string, string, string | null, [string, string, { x: number; y: number }][]][] = [
+  ['calm', 'calm', 'cloud-meadow-sky', 'train-table', [['kites', 'kite-workshop', { x: 900, y: 175 }], ['weather', 'weather-conductor', { x: 600, y: 195 }]]],
+  ['numbers', 'numbers', 'tide-pools-hut', null, [['jeweler', 'jeweler', { x: 590, y: 230 }]]],
+  ['sounds', 'letters', 'reading-cabin', null, [['quilt', 'quilt-studio', { x: 775, y: 190 }], ['theater', 'theater', { x: 420, y: 165 }]]],
+  ['woods', 'woods', 'leafy-trail', null, [['toymaker', 'toymaker', { x: 600, y: 165 }]]],
 ];
 
 /** The names of everything drawn in the scenes that are running. */
@@ -34,7 +34,7 @@ test('the list of closed studios is the eight button-panel studios', () => {
   for (const open of ['band', 'greenhouse', 'train', 'lantern', 'clinic']) expect(studioOpen(open)).toBe(true);
 });
 
-for (const [world, room, stands, signs] of ROOMS) {
+for (const [sign, world, room, stands, signs] of ROOMS) {
   test(`${room}: no sign for ${signs.map(([s]) => s).join(' or ')}, and a tap where it stood opens nothing`, async ({ page }) => {
     test.slow();
     await page.addInitScript((name) => {
@@ -44,8 +44,8 @@ for (const [world, room, stands, signs] of ROOMS) {
     const game = page.locator('#game');
     await expectScene(page, 'home');
     await openMap(page);
-    await tapMapPlace(page, world);
-    await expect(game).toHaveAttribute('data-card', world, { timeout: waitFor(30_000) });
+    await tapMapPlace(page, sign);
+    await expect(game).toHaveAttribute('data-card', sign, { timeout: waitFor(30_000) });
     await answerCard(page, 'go');
     await expectScene(page, `world:${world}`);
     await welcomed(page);

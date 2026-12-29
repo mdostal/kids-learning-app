@@ -10,6 +10,7 @@ import { tapZone } from '../common';
 import { drawLetter } from './draw';
 import { addPicture, Points, roundBox, sayThenRun, soundLine, wordLine } from './kit';
 import { FAMILY_BLOCK, FAMILY_PICTURE, FAMILY_PICTURE_BOX, FAMILY_TREE, FAMILY_TREE_SIZE, familyBlockAt, FRUIT, FRUIT_R } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** How long the block may rest on another word before Nubbin helps. */
 const SETTLE_MS = 2200;
@@ -61,15 +62,17 @@ export class WordFamilyView implements ActivityView {
     markState('check', 'none');
 
     const key = familyPicture(r.target);
+    // A word with no picture is only said: a question for the ear (src/core/listen.ts).
+    this.s.askByEar(!key);
     if (key) {
       const frame = this.s.add.graphics();
       roundBox(frame, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width + 20, FAMILY_PICTURE_BOX.height + 20, Palette.white, Palette.snowShade, 28);
       const pic = addPicture(this.s, key, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width, FAMILY_PICTURE_BOX.height);
-      const zone = tapZone(this.s, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width, FAMILY_PICTURE_BOX.height, () => {
+      const zone = notAnAnswer(tapZone(this.s, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width, FAMILY_PICTURE_BOX.height, () => {
         if (this.s.locked) return;
         this.s.pop(pic);
         this.s.say(wordLine(r.target));
-      }).setName('family-picture');
+      }).setName('family-picture'));
       this.roundObjects.push(frame, pic, zone);
     }
 
@@ -122,6 +125,7 @@ export class WordFamilyView implements ActivityView {
     this.s.tweens.killTweensOf(box);
     box.setScale(1);
     const shown = word[at];
+    // steady-ok: guarded by hand, the two lines above end the old flip and put the block back at size 1
     this.s.tweens.add({
       targets: box,
       scaleY: 0,
@@ -158,7 +162,7 @@ export class WordFamilyView implements ActivityView {
         const at = familyBlockAt(r.at, r.from.length);
         this.s.glow(at.x, at.y, FAMILY_BLOCK / 2 + 20);
       },
-    });
+    }, false, false);
     if (this.spinBox) this.s.shake(this.spinBox);
     if (out.hint === 'say') this.settleTimer = this.s.time.delayedCall(SETTLE_MS * 3, () => this.settle());
   }
@@ -182,7 +186,9 @@ export class WordFamilyView implements ActivityView {
       ease: 'Back.easeOut',
     });
     markState('fruit', this.game.made.length);
-    if (this.spinBox) this.s.pop(this.spinBox);
+    // The block is still flipping to its new letter (140 ms): the pop comes when it has landed.
+    const landed = this.spinBox;
+    if (landed) this.s.time.delayedCall(170, () => landed.scene && this.s.pop(landed));
     this.s.time.delayedCall(450, () =>
       sayThenRun(this.s, [line('letters.family.grow'), wordLine(word)], () => {
         if (done) {
@@ -192,7 +198,7 @@ export class WordFamilyView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.target;
-        if (next) this.s.sayChain([line('letters.family.make'), wordLine(next)]);
+        if (next) this.s.hear([line('letters.family.make'), wordLine(next)]);
       }),
     );
   }

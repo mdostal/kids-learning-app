@@ -1,0 +1,69 @@
+id: ow-05-the-whole-walk
+epic: open-world
+title: The south walked as a child would, and the review page
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-04-open-the-south
+description: The whole browser suite, a returning child from 1.1.6, and a recorded walk on the deployed dev site; then a private review page for the founder with the place list as a picture.
+acceptance_criteria:
+- 'AC1: A recorded walk: plaza, letters yard, school, library, a game, back out, farm shop, a game, home.'
+- 'AC2: A profile made in 1.1.6 with stars and stickers opens unchanged.'
+- 'AC3: Whole unit and browser suites pass on the merged branch.'
+- 'AC4: The review page plays the walk, shows the place list on the map and asks his two questions.'
+- 'AC5: docs/lantern/README.md, docs/decisions.md and the story timeline say what opened.'
+metric:
+  applies: false
+  justification: This story proves the others on the built game; its result is a pass or a list of faults, not a number that moves.
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: tests/e2e/**
+  change: see the criteria
+- file: docs/**
+  change: see the criteria
+references:
+- path: .pHive/epics/open-world/docs/design-discussion.md
+  relevant_excerpt: Sections 7
+- path: .pHive/epics/open-world/docs/research-brief.md
+  relevant_excerpt: Measured facts, 2026-12-29
+- path: .pHive/epics/open-world/docs/grill-record.md
+  relevant_excerpt: Code references for each risk
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.

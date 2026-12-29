@@ -256,6 +256,14 @@ export interface SoundStats {
   lastSitting: number;
   /** The last answer was right on the first try. */
   lastHit: boolean;
+  /**
+   * Sittings in which she showed she knows it: right first time, the first time it was asked that
+   * sitting. The reading path's second star counts these (readingPath.ts), not right answers added up
+   * for ever.
+   */
+  knownIn: number;
+  /** The sitting last looked at for knownIn (each sitting is looked at once, at the sound's first ask). */
+  knownSitting: number;
 }
 
 export type SoundState = 'locked' | 'frontier' | 'practicing' | 'mastered';
@@ -303,9 +311,16 @@ export const MASTERY_SESSIONS = 2;
 export const UNIT_MASTERY = 0.8;
 /** Misses in a row that step down to an easy win. */
 export const STEP_DOWN_MISSES = 2;
+/** Sittings a sound must be shown in before it counts as one she knows (the path's second star). */
+export const KNOWN_SITTINGS = 2;
 
 export function freshStats(): SoundStats {
-  return { attempts: 0, firstTryHits: 0, streak: 0, consecutiveMisses: 0, sessionsSeen: 0, lastSitting: -1, lastHit: false };
+  return { attempts: 0, firstTryHits: 0, streak: 0, consecutiveMisses: 0, sessionsSeen: 0, lastSitting: -1, lastHit: false, knownIn: 0, knownSitting: -1 };
+}
+
+/** She has shown she knows this sound: right first time, the first time it was asked, in two different sittings. */
+export function isKnown(s: SoundStats | undefined): boolean {
+  return !!s && s.knownIn >= KNOWN_SITTINGS;
 }
 
 export function freshRecord(): LadderRecord {
@@ -377,6 +392,14 @@ export function introducedSounds(rec: LadderRecord): string[] {
 export function recordAnswer(rec: LadderRecord, id: string, firstTry: boolean): SoundStats {
   const s = (rec.sounds[id] ??= freshStats());
   s.attempts++;
+  // The first time a sound is asked in a sitting is the one that tells. A right answer later in the same
+  // sitting comes after she has just heard it and seen its letter, and the third of three guesses shows
+  // nothing: counting any right-first-time answer let 6 of 100 children who tap at random open the Blend
+  // stone in six sittings (3.9% over 2,000 runs); counting the first ask, 1 in 100.
+  if (s.knownSitting !== rec.sittings) {
+    s.knownSitting = rec.sittings;
+    if (firstTry) s.knownIn++;
+  }
   if (s.lastSitting !== rec.sittings) {
     s.sessionsSeen++;
     s.lastSitting = rec.sittings;
@@ -486,10 +509,17 @@ export function noRepeats(ps: Prompt[]): Prompt[] {
  * One sitting played live: hands out prompts and reacts to answers. Two
  * misses in a row on a sound put an easy win next, then the missed sound
  * again, scaffolded, two prompts later.
+ *
+ * A sitting asks a fixed number of rounds: as many as were planned, whatever is missed. The easy
+ * win and the helped ask take the place of rounds still to come; they never add any. (Before, each
+ * step down added two rounds, so a child who missed once in every round never reached the end:
+ * 0 of 400 made-up sittings, games deep dive audit.)
  */
 export class PhonicsSitting {
   private readonly queue: Prompt[];
   private asked = 0;
+  /** Rounds this sitting asks, fixed when it is planned. */
+  readonly size: number;
 
   constructor(
     readonly rec: LadderRecord,
@@ -497,6 +527,7 @@ export class PhonicsSitting {
     plan?: Prompt[],
   ) {
     this.queue = plan ?? planSitting(rec, rng);
+    this.size = this.queue.length;
   }
 
   get remaining(): number {
@@ -535,14 +566,38 @@ export class PhonicsSitting {
     return p;
   }
 
-  /** An easy win next, then the missed sound again with more help. */
+  /**
+   * An easy win next, then the missed sound again with more help, in the place of rounds that were
+   * still to come. What makes room, in this order: a later ask of the missed sound (the helped one
+   * stands in for it), then a sure sound from the end of the plan (the easy win stands in for it),
+   * then whatever is last. With one round left it is the easy win alone, so the sitting ends on a
+   * success; the missed sound keeps its miss and is asked with help when the next sitting is planned.
+   */
   private stepDown(missed: string): void {
-    // Drop any later plain ask of the missed sound: the scaffolded one replaces it.
-    for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].sound === missed && this.queue[i].kind !== 'rescaffold') this.queue.splice(i, 1);
+    const room = this.size - this.asked;
+    if (room <= 0) return;
     const easy = easiestSound(this.rec, missed);
-    if (easy) this.queue.unshift({ sound: easy, kind: 'confidence', scaffold: false });
-    const at = Math.min(this.queue.length, easy ? 2 : 1);
-    this.queue.splice(at, 0, { sound: missed, kind: 'rescaffold', scaffold: true });
+    const help: Prompt = { sound: missed, kind: 'rescaffold', scaffold: true };
+    const next: Prompt[] = [...this.queue];
+    if (easy) next.unshift({ sound: easy, kind: 'confidence', scaffold: false });
+    next.splice(Math.min(next.length, easy ? 2 : 1), 0, help);
+    const first = easy ? 1 : 0;
+    const dropLast = (fits: (p: Prompt) => boolean): boolean => {
+      for (let i = next.length - 1; i >= first; i--) {
+        if (next[i] === help || !fits(next[i])) continue;
+        next.splice(i, 1);
+        return true;
+      }
+      return false;
+    };
+    const filler = (p: Prompt) => p.kind === 'win' || p.kind === 'confidence' || p.kind === 'review';
+    while (next.length > room) {
+      if (dropLast((p) => p.sound === missed) || dropLast(filler) || dropLast(() => true)) continue;
+      // Only the easy win and the helped ask are left, and there is room for one.
+      next.splice(next.indexOf(help), 1);
+    }
+    this.queue.length = 0;
+    this.queue.push(...next);
   }
 }
 
@@ -587,8 +642,13 @@ function parseStats(v: unknown): SoundStats | null {
     sessionsSeen: num(o.sessionsSeen),
     lastSitting: typeof o.lastSitting === 'number' && Number.isFinite(o.lastSitting) ? Math.floor(o.lastSitting) : -1,
     lastHit: o.lastHit === true,
+    knownIn: num(o.knownIn),
+    knownSitting: typeof o.knownSitting === 'number' && Number.isFinite(o.knownSitting) ? Math.floor(o.knownSitting) : -1,
   };
   s.firstTryHits = Math.min(s.firstTryHits, s.attempts);
+  // A record saved before knownIn was kept (up to 1.1.2): what the path gave her then, she keeps. Two
+  // right-first-time answers were a stone's second star, so they count as two sittings here.
+  if (typeof o.knownIn !== 'number') s.knownIn = Math.min(KNOWN_SITTINGS, s.firstTryHits);
   return s;
 }
 

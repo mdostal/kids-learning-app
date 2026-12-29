@@ -13,7 +13,7 @@ import {
   type Platform,
 } from '../../src/core/installHelp';
 import { Progress } from '../../src/core/progress';
-import { ParentArea } from '../../src/parent/parentArea';
+import { KEPT_WORDS, ParentArea } from '../../src/parent/parentArea';
 
 /** Real user agents, as the browsers send them. */
 const UA = {
@@ -176,13 +176,13 @@ function fakeSource(over: Partial<{ platform: Platform; installed: boolean; offl
 
 const SUM = /What is (\d+) \+ (\d+) \+ (\d+)\?/;
 
-function openDevice(install?: InstallSource) {
+function openDevice(install?: InstallSource, appPlatform?: 'web' | 'android' | 'ios') {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const data = new Map<string, string>();
   const progress = new Progress({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) });
   const clock = { t: 0 };
-  const area = new ParentArea(host, { progress, sound: { muted: false, setMuted: () => undefined }, now: () => clock.t, rng: () => 0.3, install });
+  const area = new ParentArea(host, { progress, sound: { muted: false, setMuted: () => undefined }, now: () => clock.t, rng: () => 0.3, install, appPlatform });
   area.open();
   const hold = document.querySelector('#parent .p-hold')!;
   hold.dispatchEvent(new Event('pointerdown', { bubbles: true }));
@@ -267,6 +267,36 @@ describe('the grown-ups area: On this tablet', () => {
     expect(go.disabled).toBe(false);
     expect((q('.p-install-none') as HTMLElement).hidden).toBe(false);
     expect(q('.p-install-none')!.textContent).toBe(NO_OFFER);
+  });
+
+  it('in a browser the game is kept by the browser; in the tablet apps by the app', () => {
+    openDevice(fakeSource({ platform: 'ios' }).src);
+    expect(q('.p-install-kept')!.textContent).toBe(KEPT_WORDS.browser);
+    for (const platform of ['android', 'ios'] as const) {
+      openDevice(fakeSource({ installed: true }).src, platform);
+      expect(q('.p-install-kept')!.textContent).toBe(KEPT_WORDS.app);
+      expect(q('.p-install')!.textContent).not.toContain('browser');
+    }
+  });
+
+  it('the iPad app shows a privacy text and credits that never name Android or Google backup', () => {
+    openDevice(fakeSource({ installed: true }).src, 'ios');
+    const privacy = q('.p-privacy')!.textContent!;
+    expect(privacy).toContain('iCloud backup');
+    expect(privacy).not.toMatch(/Android|Google/);
+    expect(q('.p-credits')!.textContent).not.toMatch(/android/i);
+    expect(q('.p-credits')!.textContent).toContain('@capacitor/core and @capacitor/ios');
+    // Nothing on the whole Device tab names another mobile platform or its store and browser.
+    expect(q('[data-panel="device"]')!.textContent).not.toMatch(/Android|Google Play|Chrome|Play Store/);
+    // The Android app the other way round.
+    openDevice(fakeSource({ installed: true }).src, 'android');
+    expect(q('.p-privacy')!.textContent).toContain('Google backup');
+    expect(q('[data-panel="device"]')!.textContent).not.toMatch(/iCloud|iPad|Safari|App Store|@capacitor\/ios/);
+    expect(q('.p-credits')!.textContent).toContain('@capacitor/core and @capacitor/android');
+    // A browser keeps the full text.
+    openDevice(fakeSource({ platform: 'ios' }).src);
+    expect(q('.p-privacy')!.textContent).toContain('Google or iCloud backup');
+    expect(q('.p-credits')!.textContent).toContain('@capacitor/android');
   });
 
   it('is absent when the host gives no install source', () => {

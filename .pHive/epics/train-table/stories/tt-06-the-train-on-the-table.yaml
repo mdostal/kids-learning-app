@@ -1,0 +1,173 @@
+id: tt-06-the-train-on-the-table
+epic: train-table
+title: The train on the table
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- tt-04-rules-for-the-ride
+- tt-05-the-screen
+parallel_allowed: true
+parallel_rationale: bounded-slice
+description: 'The train as a thing she can see and start: a drawn engine and wagon that face the way they go, GO that starts and stops them, the engine coming to the track she is building, a line ridden there and back, a loop that keeps going, a table that can be changed under a moving train, the cottage stop, friends in the wagon, and the ride''s sounds (design 3.4). It draws the ride that story tt-04 works out.'
+scope:
+  do:
+  - draw and move the train from trainRide.ts
+  - GO, the hop, the ring, friends, the whistle, ride sounds, the spoken region
+  do_not:
+  - touch src/ui/train/lessons.ts or the line files (story tt-07)
+  - let the train start by itself
+  - add a spoken line
+  - change the rules files except through a fix agreed with the orchestrator
+  - run the game uncapped
+acceptance_criteria:
+- id: AC1
+  text: The engine and wagon are drawn by code, face the way they go, follow the rail round a curve and slow to a stop. The ride runs at about 2 squares a second from tt-04's steps, on the browser's own frame clock; nothing runs faster than the screen draws.
+- id: AC2
+  text: 'GO is a green triangle that becomes a red square while the train runs; a tap starts it, a tap stops it. A press on the square the standing engine is on starts it too, whatever is in her hand. A moving engine is not a button: a press on a square it is passing acts on the square.'
+- id: AC3
+  text: 'The engine comes to her track as tt-04 says: lifted, moved and set down with a shadow; in Calm Mode a fade. It does not move while she builds on the track it stands on.'
+- id: AC4
+  text: 'GO with no track two squares long but two or more pieces: the loose pieces turn one after another where she can see it, then the train runs on the longest track. With fewer than two pieces: GO shakes its head, the Track item hops and the home mark shows a ring; nothing is said.'
+- id: AC5
+  text: 'GO shows a ring that grows and fades when a train could run and has stood still for five seconds (a steady ring in Calm Mode). The train never starts by itself: a test leaves a railway alone for 30 seconds and no ride begins.'
+- id: AC6
+  text: On a line the train runs to the end ahead and back to the other end and parks; at each loose end there is one soft knock and the end glows for two seconds; nothing is said. On a loop it laps until GO is pressed.
+- id: AC7
+  text: While it runs she can lay ahead of it, lift ahead of it and flip a switch ahead of it, and the ride follows (a browser test for each). The square under the moving engine wobbles under the Rubber and is not lifted.
+- id: AC8
+  text: It goes under the arch and comes out; the plank deck rumbles under it; a chime rings as it passes; at a cottage beside the track it stops for a moment with a bell, the door opens and the friends wave.
+- id: AC9
+  text: Friends sit in the wagon where they can be seen, up to four, by today's count rule. The line rider is said the first time a friend gets in during a visit. The Whistle toots and does nothing else.
+- id: AC10
+  text: 'The ride''s sounds are made by code: a chuff on GO, a soft click for each square, two falling tones on a stop, the knock, the rumble, the whoosh, the bell. They go through the guard against stacked notes. The lines whistle, stuck and empty are no longer said.'
+- id: AC11
+  text: A spoken region tells a screen reader when the train starts, reaches the end of the track and stops.
+- id: AC12
+  text: 'Calm Mode and the device''s reduce-motion setting: the engine fades from stop to stop (tt-04''s stops), makes one pass or one lap and parks; no click for each square; GO''s ring is steady; friends do not wave.'
+- id: AC13
+  text: One small helper keeps every wobble in the dialog starting from rest and ending at rest (the rule of src/scenes/steady.ts), with a unit test. The check's rule 'nothing is off its rest place two seconds after the last press' passes.
+- id: AC14
+  text: Closing the table mid-ride leaves no timer, frame callback or sound running (a unit test).
+- id: AC15
+  text: The check's known lists shrink; none grows.
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into the epic branch feat/train-table-floor: types, lint, unit tests, the build and its size, the train browser tests, the check with a known list that only shrinks. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/train-ride.spec.ts tests/e2e/train-lessons.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: src/core/lantern/trainRide.ts
+    purpose: tt-04's rules
+  - path: src/ui/train/train.ts
+    purpose: the part of the screen this story owns (made in tt-05)
+  - path: src/ui/train/look.ts
+    purpose: the engine, wagon and friend drawing
+  - path: src/scenes/steady.ts
+    purpose: 'the rule for wobbles: start from rest, end at rest'
+  - path: src/core/sound.ts
+    purpose: Tones
+files_to_modify:
+- file: src/ui/train/train.ts
+  change: the train, GO, the hop, the ring
+- file: src/ui/train/look.ts
+  change: engine, wagon, friends, arch and deck effects only
+- file: src/ui/steadyDom.ts
+  change: 'new: the helper'
+- file: src/core/sound.ts
+  change: new tones
+- file: tests/unit/trainRideUi.test.ts
+  change: 'new: the train''s dialog tests'
+- file: tests/e2e/train-ride.spec.ts
+  change: 'new: the ride tests in a browser'
+- file: tools/table/known/train.json
+  change: lines removed
+design_decisions:
+- decision: The train never starts by itself
+  rationale: starting it is hers; a quiet house stays quiet
+- decision: The only toot is the Whistle
+  rationale: one sound, one cause; the loose end is a knock
+- decision: This story's tests go in their own files (trainRideUi.test.ts, train-ride.spec.ts); it does not edit trainUi.test.ts or train.spec.ts
+  rationale: stories tt-06 and tt-07 run side by side; two stories writing one test file would collide at the merge
+risks:
+- severity: medium
+  description: The engine hopping to her track reads as busy or startling
+  mitigation: It moves only when she starts a different track; Calm Mode fades; judged on the review page in tt-08
+- severity: medium
+  description: Laying under a moving train makes the ride jump
+  mitigation: Events come from tt-04's machine, which reads the table at each step; browser tests lay, lift and flip ahead
+- severity: medium
+  description: A background tab or a slow frame makes the engine leap
+  mitigation: Distance per frame is capped; a hidden page pauses the ride
+metric:
+  applies: true
+  name: table_check.known_failures
+  direction: down
+  unit: lines in tools/table/known/train.json for the two tablet sizes
+  baseline: the count left by tt-05
+  target: lower than before
+  window: this story's pull request
+  source:
+    kind: manual
+    ref: tools/table/known/train.json
+  verify_at: integrate
+  owner: reviewer
+checks:
+- 'npx tsc --noEmit: clean'
+- 'npx eslint .: clean'
+- 'npx vitest run: all pass'
+- 'npm run build: first download at or under 54.90 MB, number reported'
+- 'npx playwright test on the train spec files: all pass'
+- 'npm run table:check: no new failure, no listed line that now passes left on the list'
+- independent review of the diff
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.4'
+  relevant_excerpt: GO always finds a train to run. If no track on the table is two squares long but there are pieces, the loose pieces click together first ... If the table has fewer than two pieces, GO shakes its head, the Track item hops and the home mark shows a ring.

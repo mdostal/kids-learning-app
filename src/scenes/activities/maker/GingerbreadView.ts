@@ -104,7 +104,7 @@ export class GingerbreadView implements ActivityView {
     view.setAlpha(0.3);
     if (!b.built) {
       this.aim();
-      this.s.say(ASK[b.want as Step]);
+      this.s.hear([ASK[b.want as Step]]);
       return;
     }
     for (const o of this.buttons) o.destroy();
@@ -112,7 +112,8 @@ export class GingerbreadView implements ActivityView {
     this.decorate();
     const next = this.card.length ? line('maker.house.card') : undefined;
     this.s.setInstruction(next ?? line('maker.house.built'));
-    this.s.sayThen(line('maker.house.built'), next ?? (() => undefined));
+    if (next) this.s.sayThenAsk(line('maker.house.built'), () => this.s.hear([next]));
+    else this.s.hear([line('maker.house.built')]);
   }
 
   private decorate(): void {

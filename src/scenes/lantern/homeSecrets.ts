@@ -25,6 +25,7 @@ import { Tones, type Tone } from '../../core/sound';
 import { SOUND_THINGS } from '../../core/tune';
 import { heartBurst } from './heartBurst';
 import { FX_GLOW_AMBER } from './homeToys';
+import { thereAndBack } from '../steady';
 
 /** Lit lantern posts glow above the dusk veil. */
 const GLOW_DEPTH = DUSK_DEPTH + 4;
@@ -394,7 +395,7 @@ export class HomeSecrets {
     } else this.host.play(Tones.tap);
     if (v && !this.host.calm()) {
       const rest = typeof v.view.getData('restAngle') === 'number' ? (v.view.getData('restAngle') as number) : 0;
-      this.scene.tweens.add({ targets: v.view, angle: rest + 6, duration: 110, yoyo: true, repeat: 1, onComplete: () => v.view.setAngle(rest) });
+      thereAndBack(this.scene, v.view, { angle: rest + 6 }, { duration: 110, repeat: 1 });
     }
   }
 
@@ -427,7 +428,7 @@ export class HomeSecrets {
     } else if (spot.kind === 'teapot') {
       this.host.play(toyNote('celesta', 0, [], { calm }).body);
       this.scene.time.delayedCall(320, () => this.host.play(toyNote('celesta', 4, [], { calm }).body));
-      if (view && !calm) this.scene.tweens.add({ targets: view.view, angle: -14, duration: 380, yoyo: true });
+      if (view && !calm) thereAndBack(this.scene, view.view, { angle: -14 }, { duration: 380 });
     } else {
       const i = errand.spots.indexOf(spot);
       this.host.play(toyNote('celesta', POST_DEGREES[i] ?? 0, [], { calm }).body);

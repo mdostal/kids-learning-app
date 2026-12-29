@@ -5,10 +5,12 @@ import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { guideScale } from '../../lantern/guidePortrait';
 import { Tex } from '../../textures';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, Points, roundBox, sayThenRun, wordLine } from './kit';
 import { RHYME_CARD, RHYME_PROMPT, rhymeChoiceAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** Rhyme time (SP-10): Nubbin says a word; tap the picture that rhymes with it. */
 export class RhymeTimeView implements ActivityView {
@@ -44,10 +46,10 @@ export class RhymeTimeView implements ActivityView {
     const frame = this.s.add.graphics();
     roundBox(frame, RHYME_PROMPT.x, RHYME_PROMPT.y, 240, 190, Palette.cream, Palette.wood, 30);
     const prompt = addPicture(this.s, r.prompt.picture, RHYME_PROMPT.x, RHYME_PROMPT.y, 200, 160);
-    const pz = tapZone(this.s, RHYME_PROMPT.x, RHYME_PROMPT.y, 240, 190, () => {
+    const pz = notAnAnswer(tapZone(this.s, RHYME_PROMPT.x, RHYME_PROMPT.y, 240, 190, () => {
       this.s.pop(prompt);
       this.s.say(wordLine(r.prompt.word));
-    }).setName('rhyme-prompt');
+    }).setName('rhyme-prompt'));
     this.roundObjects.push(frame, prompt, pz);
     r.choices.forEach((w, i) => {
       const at = rhymeChoiceAt(i, r.choices.length);
@@ -81,7 +83,7 @@ export class RhymeTimeView implements ActivityView {
     this.points.set(this.game.points);
     this.s.locked = true;
     this.s.clearTarget();
-    this.s.tweens.add({ targets: pic, angle: 12, duration: 140, yoyo: true, repeat: 1 });
+    thereAndBack(this.s, pic, { angle: 12 }, { duration: 140, repeat: 1 });
     sayThenRun(this.s, [wordLine(r.prompt.word), wordLine(r.answer)], () => {
       if (out.done) {
         this.s.finish(line('letters.rhyme.done'));
@@ -91,7 +93,7 @@ export class RhymeTimeView implements ActivityView {
       this.s.time.delayedCall(700, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.ask());
+        this.s.hear(this.ask());
       });
     });
   }
