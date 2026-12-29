@@ -1157,8 +1157,12 @@ test.describe('the jigsaw is a true jigsaw', () => {
       };
       w.__klaOpenGame('calm', 'jigsaw');
     });
-    // It gives up by itself: the panel closes.
-    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(60_000) });
+    // It gives up by itself after the last try: the panel closes. Setting the lock already marks no
+    // game open (before this one is even built), so the tries are waited for first, then the close.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as Hooks).__cannot.length), { timeout: waitFor(60_000) })
+      .toBe(1 + CANNOT_LOAD.reopens);
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
     const { cannot, said } = await page.evaluate(() => {
       const w = window as unknown as Hooks;
       return { cannot: w.__cannot.map((c) => c.t), said: w.__said };
