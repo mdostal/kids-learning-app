@@ -669,8 +669,9 @@ test.describe('the jigsaw is a true jigsaw', () => {
     // The button is the finished picture, small, in a frame; a screen reader has its name.
     expect(before.thumb?.key).toMatch(/^jigsaw-\d+$/);
     expect(before.thumb!.width).toBeGreaterThanOrEqual(60);
+    // The mirrors follow the game about ten times a second, so a just-opened puzzle's is waited for.
+    await expect.poll(() => mirrorOf(page, 'See the finished picture')).toMatchObject({ pressed: 'false' });
     const mirror = await mirrorOf(page, 'See the finished picture');
-    expect(mirror).toMatchObject({ pressed: 'false' });
     expect(Math.min(mirror!.width, mirror!.height)).toBeGreaterThanOrEqual(64);
     await peekIsAway(page);
 
@@ -680,7 +681,7 @@ test.describe('the jigsaw is a true jigsaw', () => {
     const up = await see(page);
     // The whole picture, the size of the board, over the board.
     expect(up.big).toEqual({ ...BOARD_MIDDLE, width: JIGSAW_BOARD.size, key: before.thumb!.key, alpha: 1 });
-    expect((await mirrorOf(page, 'See the finished picture'))?.pressed).toBe('true');
+    await expect.poll(async () => (await mirrorOf(page, 'See the finished picture'))?.pressed).toBe('true');
 
     // A tap on the picture puts it away and does nothing else: nothing is picked, nothing is placed.
     await pastGrace(page);
