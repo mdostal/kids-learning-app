@@ -197,7 +197,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
       zIndex: '40',
       overflow: 'hidden',
       pointerEvents: 'auto',
-      transition: `opacity ${ARRIVAL.cutMs}ms linear`,
+      opacity: '0',
     });
     const video = document.createElement('video');
     video.muted = true;
@@ -211,6 +211,15 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     video.src = ARRIVAL.clip;
     wrapper.appendChild(video);
     document.body.appendChild(wrapper);
+    // Unseen until the clip has a frame to show: the boot screen's grown window is still up and shows that same
+    // first frame, while the poster is the clip's LAST one and would blink between them. By the time the boot
+    // screen has faded the poster shows anyway, so a clip that never starts still covers the switch to Lite.
+    const show = (): void => {
+      wrapper.style.opacity = '1';
+    };
+    video.requestVideoFrameCallback?.(show);
+    const showAnyway = window.setTimeout(show, ARRIVAL.showByMs);
+    later(() => window.clearTimeout(showAnyway));
 
     let clip: ClipControl | null = null;
     const unmount = (): void => {
@@ -227,6 +236,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
     clip = playClip(video, {
       onCut: () => {
+        wrapper.style.transition = `opacity ${ARRIVAL.cutMs}ms linear`;
         wrapper.style.opacity = '0';
         const t = window.setTimeout(() => {
           unmount();

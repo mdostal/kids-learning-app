@@ -44,7 +44,7 @@ import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
-import { boot } from '../../ui/bootScreen';
+import { boot, BOOT_GROW_MS } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
 import { currentQualityTier, detectDeviceFacts, qualityProfile, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
@@ -752,7 +752,8 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     if (autoArrive) {
       sessionArrivalPlayed = true;
-      this.time.delayedCall(120, () => this.triggerFlyIn());
+      // Once the boot screen's window has grown to the clip's own first frame (tools/boot/boot.css).
+      this.time.delayedCall(BOOT_GROW_MS, () => this.triggerFlyIn());
     }
     if (LANDING_CAPTURE) this.holdLanding();
   }

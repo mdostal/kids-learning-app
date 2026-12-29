@@ -1,7 +1,13 @@
 import { BootProgress } from '../core/boot';
+import { ARRIVAL } from '../core/lantern/arrival';
 
-/** How long the boot screen takes to fade (matches the #boot transition in index.html). */
-const FADE_MS = 300;
+/**
+ * How the boot screen leaves (matches tools/boot/boot.css): its window grows into the game's own rectangle,
+ * then fades. The grown window shows the opening clip's first frame, so the arrival starts at the end of the
+ * growing (HomeScene). Nothing waits for it: the map runs underneath and hears taps from the first moment.
+ */
+export const BOOT_GROW_MS = 300;
+const BOOT_LEAVE_MS = BOOT_GROW_MS + ARRIVAL.showByMs;
 
 /**
  * The boot screen in index.html, driven by the game's loading. The value is also on the game
@@ -16,5 +22,5 @@ export const boot = new BootProgress((value, done) => {
   screen.style.setProperty('--boot-progress', String(value));
   if (!done) return;
   screen.classList.add('boot-done');
-  setTimeout(() => screen.remove(), FADE_MS);
+  setTimeout(() => screen.remove(), BOOT_LEAVE_MS);
 });

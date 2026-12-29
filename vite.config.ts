@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
@@ -66,6 +67,28 @@ function buildName(): string {
 }
 const BUILD = buildName();
 
+/**
+ * The page's stylesheet link goes from the head to just after the loading screen. A stylesheet in the head
+ * holds back the first paint until it has arrived, and the loading screen has to paint at once (index.html
+ * `#boot` carries its own styles).
+ */
+function paintBootFirst(): Plugin {
+  return {
+    name: 'ramble-paint-boot-first',
+    apply: 'build',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => {
+        const link = /\s*<link rel="stylesheet"[^>]*>/.exec(html)?.[0];
+        const mark = '<!-- /boot:html -->';
+        if (!link || !html.includes(mark)) throw new Error('index.html: no stylesheet link or no boot:html mark');
+        return html.replace(link, '').replace(mark, `${mark}${link}`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify(BUILD) },
@@ -78,6 +101,7 @@ export default defineConfig({
   },
   plugins: [
     devMapSavePlugin(),
+    paintBootFirst(),
     VitePWA({
       // The worker this builds WAITS once fetched, until a page sends it SKIP_WAITING (src/pwa.ts does, on the
       // bar's tap). `public/sw-update.js` is the part of it that moves on pages saved from builds with no bar.
