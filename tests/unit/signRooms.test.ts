@@ -3,12 +3,13 @@ import { LINES } from '../../src/content';
 import type { AreaLock } from '../../src/core/areaLock';
 import { LANTERN_ASSETS, signKey } from '../../src/core/lantern/assets';
 import { HOME_SPOTS, spotCritterNode, SPOT_CRITTERS, spotFor, spotNode, TRAIL_NODES, trailNode, type HomeSpot } from '../../src/core/lantern/homeMap';
-import { MAP_PIN_GAP, SIGN_PINS, signOnMap } from '../../src/core/lantern/mapPins';
+import { guideMarkerAt, MAP_PIN_GAP, paintingToMap, SIGN_PINS, signOnMap } from '../../src/core/lantern/mapPins';
 import { signActivities, signCaption, signRooms, signSkill, signStars, spotForActivity } from '../../src/core/lantern/signRooms';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { GEO } from '../../src/core/geography';
+import { paintedPlace } from '../../src/core/lantern/places';
 import { MAP_SHEET, mapCaptionBox, mapChipBox, type Box } from '../../src/core/layout';
-import { archway, Navigator, type Place } from '../../src/core/navigation';
+import { archway, Navigator, wayOutside, type Place } from '../../src/core/navigation';
 import { PLACES } from '../../src/core/places';
 import { findWorld, SceneKey, WORLDS, zonesOf } from '../../src/core/worlds';
 
@@ -37,15 +38,15 @@ describe('every room has one sign', () => {
 
   it('the book house opens the Reading Cabin, the toy blocks the Sprout Patch, the letter box the Paper Porch', () => {
     expect(sign('sounds')).toMatchObject({ placeId: 'letters', zoneId: 'main', zoneIds: ['main'] });
-    expect(sign('letters')).toMatchObject({ zoneId: 'sprout-patch', zoneIds: ['sprout-patch', 'block-bridge', 'picture-pond', 'word-tree'], sign: { x: -460, y: 1140 } });
+    expect(sign('letters')).toMatchObject({ zoneId: 'sprout-patch', zoneIds: ['sprout-patch', 'block-bridge'], sign: { x: -460, y: 1140 } });
     expect(sign('writing')).toMatchObject({ zoneId: 'main', zoneIds: ['main', 'little-letters'] });
     expect(sign('mail')).toMatchObject({ placeId: 'writing', zoneId: 'paper-porch', zoneIds: ['loop-lane', 'paper-porch'] });
-    expect(sign('numbers')).toMatchObject({ zoneId: 'main', zoneIds: ['main', 'hop-dock', 'number-pier', 'shape-shop'] });
+    expect(sign('numbers')).toMatchObject({ zoneId: 'main', zoneIds: ['main', 'hop-dock'] });
   });
 
   it('spotFor finds the sign of a room, and the place\'s own first sign when the room is not known', () => {
     expect(spotFor('letters', 'main')?.id).toBe('sounds');
-    expect(spotFor('letters', 'word-tree')?.id).toBe('letters');
+    expect(spotFor('letters', 'word-tree')?.id).toBe('words');
     expect(spotFor('letters')?.id).toBe('letters');
     expect(spotFor('writing', 'loop-lane')?.id).toBe('mail');
     expect(spotFor('writing')?.id).toBe('writing');
@@ -60,9 +61,33 @@ describe('every room has one sign', () => {
     for (const w of WORLDS) for (const z of zonesOf(w)) for (const a of z.activities) expect(spotForActivity(w.id, a.id), `${w.id}/${a.id}`).toBe(spotFor(w.id, z.id));
   });
 
-  it('the longest walk from a sign is four rooms, one fewer than before (two once ow-04 is in)', () => {
+  it('a sign opens two rooms at most (ow-04); Christmas, with three, is the one known exception', () => {
     expect(Math.max(...SPLIT.map((id) => rooms(id).length))).toBe(5);
-    expect(Math.max(...HOME_SPOTS.map((s) => s.zoneIds?.length ?? 0))).toBe(4);
+    const over = HOME_SPOTS.filter((s) => (s.zoneIds?.length ?? 0) > 2).map((s) => `${s.id}: ${s.zoneIds!.join(', ')}`);
+    expect(over).toEqual([`christmas: ${rooms('christmas').join(', ')}`]);
+    expect(rooms('christmas')).toHaveLength(3);
+  });
+});
+
+describe('"you are here" on the picture map', () => {
+  it('hides no pin\'s picture, wherever the guide stands, and is never far from that spot', () => {
+    let furthest = 0;
+    for (const [id, at] of Object.entries(TRAIL_NODES)) {
+      const marker = guideMarkerAt(at);
+      for (const pin of Object.values(SIGN_PINS)) {
+        // The marker is 64 px across, the picture on a pin 84.
+        expect(Math.hypot(pin.x - marker.x, pin.y - marker.y), id).toBeGreaterThanOrEqual(32 + 42);
+      }
+      const own = paintingToMap(at);
+      furthest = Math.max(furthest, Math.hypot(marker.x - own.x, marker.y - own.y));
+    }
+    expect(furthest).toBeLessThanOrEqual(90);
+  });
+
+  it('at the farm shop it stands off the Shape Shop pin, closer to it than to any other', () => {
+    const marker = guideMarkerAt(TRAIL_NODES.shapes);
+    const nearest = Object.entries(SIGN_PINS).sort(([, a], [, b]) => Math.hypot(a.x - marker.x, a.y - marker.y) - Math.hypot(b.x - marker.x, b.y - marker.y))[0]!;
+    expect(nearest[0]).toBe('shapes');
   });
 });
 
@@ -77,9 +102,27 @@ describe('where an archway leads', () => {
     expect(archway('writing', 3, 'back', null)).toEqual({ to: 'room', zone: 2 });
   });
 
-  it('Picture Pond and Number Pier stay joined to the room before them until they have a sign', () => {
-    expect(archway('letters', zoneAt('letters', 'block-bridge'), 'next', null)).toEqual({ to: 'room', zone: 3 });
-    expect(archway('numbers', zoneAt('numbers', 'hop-dock'), 'next', null)).toEqual({ to: 'room', zone: 2 });
+  it('Block Bridge and Hop Dock lead outside where Picture Pond and Number Pier have a sign of their own (ow-04)', () => {
+    expect(archway('letters', zoneAt('letters', 'block-bridge'), 'next', null)).toEqual({ to: 'map', sign: 'letters' });
+    expect(archway('numbers', zoneAt('numbers', 'hop-dock'), 'next', null)).toEqual({ to: 'map', sign: 'numbers' });
+  });
+
+  it('from every room a sign opens a child can go straight outside: by its door, or by a way outside of its own (t-135)', () => {
+    const own: string[] = [];
+    for (const s of HOME_SPOTS.filter((x) => x.placeId)) {
+      const zone = zoneAt(s.placeId!, s.zoneId!);
+      const door = (['back', 'next'] as const).some((side) => archway(s.placeId!, zone, side, null)?.to === 'map');
+      const way = wayOutside(s.placeId!, zone, null);
+      expect(way, s.id).toBe(door ? null : s.id);
+      if (way) own.push(s.id);
+      // A place to stand and a picture, in exactly the rooms that need one.
+      expect(!!paintedPlace(s.placeId!, s.zoneId!)?.wayOutside, s.id).toBe(!!way);
+      // A locked child has no map to go out to.
+      expect(wayOutside(s.placeId!, zone, wholeLock(s.placeId!)), s.id).toBeNull();
+    }
+    expect(own).toEqual(['words', 'mail', 'shapes']);
+    // The other room behind such a sign has its archway outside, and no second way.
+    expect(wayOutside('letters', zoneAt('letters', 'picture-pond'), null)).toBeNull();
   });
 
   it('the first room\'s door leads home, and there is nothing past the last room', () => {

@@ -328,7 +328,8 @@ export abstract class WalkScene extends Phaser.Scene {
    * Marked: the finds on the ground at home, and a world's game signs and
    * critters (the guide can come to rest on those when it walks into a zone).
    * Not marked: doors and arrows. The guide waits in front of those after
-   * using them, and a tap on the guide there is a hello.
+   * using them, and a tap on the guide there is a hello. (In a painted room the way out wins that
+   * tap: `waysFirst` in lantern/WorldScene.ts.)
    */
   protected tapUnderGuide(pointer: Phaser.Input.Pointer): boolean {
     if (this.leaving || this.underGuide.size === 0) return false;

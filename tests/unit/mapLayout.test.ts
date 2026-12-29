@@ -35,15 +35,23 @@ const closeBox = (hand: 'left' | 'right'): Box => {
 const PINS = Object.keys(MAP_PINS) as (keyof typeof MAP_PINS)[];
 
 describe('picture map (ui-redo slice 3)', () => {
-  it('is the book sheet, and the painting covers its paper at the painting own shape', () => {
+  it('is the book sheet; the open land stands whole in its middle, and the first look\'s land covers it', () => {
     expect(MAP_SHEET.sheet).toEqual(BOOK.sheet);
     const W = MAP_SHEET.world;
     const P = MAP_SHEET.paper;
-    expect(W.width / W.height).toBeCloseTo(HOME_MAP.image.width / HOME_MAP.image.height, 2);
-    expect(W.x).toBeLessThanOrEqual(P.left);
-    expect(W.x + W.width).toBeGreaterThanOrEqual(P.right);
-    expect(W.y).toBe(P.top);
-    expect(W.y + W.height).toBe(P.bottom);
+    // Three tiles wide and four high (ow-04), as painted, with paper left at both sides.
+    expect(W.width / W.height).toBeCloseTo((HOME_MAP.image.width * 3) / (HOME_MAP.image.height * 4), 2);
+    expect(W.x).toBeGreaterThan(P.left);
+    expect(W.x + W.width).toBeLessThan(P.right);
+    // The first look's drawn land is as it was: at a tile's shape, its sides cropped by the paper's edge.
+    const C = MAP_SHEET.classicWorld;
+    expect(C.width / C.height).toBeCloseTo(HOME_MAP.image.width / HOME_MAP.image.height, 2);
+    expect(C.x).toBeLessThanOrEqual(P.left);
+    expect(C.x + C.width).toBeGreaterThanOrEqual(P.right);
+    for (const w of [W, C]) {
+      expect(w.y).toBe(P.top);
+      expect(w.y + w.height).toBe(P.bottom);
+    }
     expect(MAP.world).toBe(W);
   });
 

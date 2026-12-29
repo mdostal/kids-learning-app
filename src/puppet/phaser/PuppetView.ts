@@ -25,6 +25,7 @@ import {
   smoothWalkFrame,
   type PlushVariantName,
 } from '../../core/lantern/plushSprites'
+import { PUPPET_TOUCH } from '../../core/layout'
 import { currentQualityTier } from '../../core/lantern/quality'
 import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
@@ -43,8 +44,8 @@ export interface WalkBounds {
 
 const GRAVITY = 2600
 const FOLLOW = 1 / 16
-const HIT_W = 190
-const HIT_H = 260
+const HIT_W = PUPPET_TOUCH.width
+const HIT_H = PUPPET_TOUCH.height
 /** How far round the body stays turned while standing (1 is the full walking turn): it half looks at the child. */
 const YAW_STANDING = 0.5
 /** How fast the body turns (1/s): a full turn about takes a third of a second. */

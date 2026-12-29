@@ -107,6 +107,25 @@ export const Tones = {
     { freq: 784, ms: 90 },
     { freq: 988, ms: 120 },
   ],
+  /** The school bell: two strokes, each a clear note with its ring (ow-04). */
+  ring: [
+    { freq: 784, ms: 60, vol: 0.65 },
+    { freq: 1568, ms: 420, vol: 0.4 },
+    { freq: 784, ms: 60, vol: 0.5 },
+    { freq: 1568, ms: 520, vol: 0.3 },
+  ],
+  /** A duck on the pond: "quack, quack" (ow-04). */
+  quack: [
+    { freq: 520, to: 330, ms: 120, wave: 'triangle', vol: 0.65 },
+    { freq: 0, ms: 60 },
+    { freq: 490, to: 300, ms: 150, wave: 'triangle', vol: 0.6 },
+  ],
+  /** The duckling answers higher and quicker (ow-04). */
+  peep: [
+    { freq: 1175, to: 1480, ms: 70, wave: 'triangle', vol: 0.45 },
+    { freq: 0, ms: 40 },
+    { freq: 1175, to: 1568, ms: 80, wave: 'triangle', vol: 0.45 },
+  ],
   /** A sled rides down the snowy hill: a joyful rising whoosh and a bright chime (PANT-2047). */
   ride: [
     { freq: 392, to: 659, ms: 180, wave: 'triangle', vol: 0.65 },

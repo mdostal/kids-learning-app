@@ -25,6 +25,7 @@ export function placeFiles(place: PaintedPlace, tier: QualityTier): { key: strin
   const base = tier === 'rich' && place.layers ? place.layers.map((l) => ({ key: l.texture, file: l.file })) : [{ key: place.texture, file: place.file }];
   return [
     ...base,
+    ...(place.wayOutside ? [{ key: place.wayOutside.texture, file: place.wayOutside.file }] : []),
     ...(place.medallions ? [{ key: MEDALLION_TEXTURE, file: MEDALLION_FILE }] : []),
     ...(place.tufts ? [{ key: TUFT_TEXTURE, file: TUFT_FILE }] : []),
   ];

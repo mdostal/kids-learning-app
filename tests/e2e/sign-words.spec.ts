@@ -19,7 +19,7 @@ test.describe('words on the home map signs', () => {
     // A fresh child: no words on the map, though the signs still know what they teach.
     await expect(game).toHaveAttribute('data-sign-words', 'off');
     await expect(game).toHaveAttribute('data-labels-shown', '0');
-    await expect(game).toHaveAttribute('data-place-labels', /letters=Letters and words/);
+    await expect(game).toHaveAttribute('data-place-labels', /letters=Letters\|.*words=Words and spelling/);
 
     const setWords = async (to: 'on' | 'off'): Promise<void> => {
       await tapSpot(page, SPOTS.grownUp);

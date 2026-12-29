@@ -3,7 +3,7 @@ import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SP
 import { Tones } from '../core/sound';
 import { gameFamily } from '../core/gameList';
 import { gameName, line } from '../content';
-import { GAME_WIDTH, HOME_DOOR, HUD, MIN_TOUCH_TARGET, ZONE_SIGN } from '../core/layout';
+import { ENTER_AT, GAME_WIDTH, HOME_DOOR, HUD, MIN_TOUCH_TARGET, ZONE_SIGN } from '../core/layout';
 import { placeCard } from '../core/lantern/homeMap';
 import { CARD_BADGE, showAskCard } from './askCard';
 import { STICKER_TEX } from './stickers';
@@ -88,7 +88,6 @@ const GAME_NAME_LINES = 'games.name.';
 /** The name card sits over everything in the world, under the top bar (its own scene). */
 const CARD_DEPTH = 50_000;
 
-/** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
 /** The top bar's buttons reach down to here (screen px); a skill label must not go under them. */
 const HUD_BOTTOM = 124;
 /** Two skill labels keep at least this far apart. */
@@ -97,8 +96,6 @@ const LABEL_GAP = 6;
 function overlaps(a: Rect, b: Rect, gap: number): boolean {
   return a.x < b.x + b.width + gap && b.x < a.x + a.width + gap && a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
 }
-
-const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
 
 /** The zone shown last, so the next one knows which edge Nubbin walked in from. */
 let lastZone: { worldId: string; zone: number } | null = null;
@@ -124,10 +121,15 @@ export class WorldScene extends WalkScene {
     this.zoneIndex = Math.min(Math.max(data.zone ?? 0, 0), zones.length - 1);
     this.zone = zones[this.zoneIndex];
     const prev = lastZone?.worldId === this.world.id ? lastZone.zone : null;
-    this.enterAt = prev === null || prev === this.zoneIndex ? null : prev < this.zoneIndex ? ENTER_AT.fromLeft : ENTER_AT.fromRight;
+    this.enterAt = prev === null || prev === this.zoneIndex ? null : this.enterFrom(prev < this.zoneIndex ? 'fromLeft' : 'fromRight');
     lastZone = { worldId: this.world.id, zone: this.zoneIndex };
     this.showDone.clear();
     this.card = null;
+  }
+
+  /** Where the guide stands on coming in through an archway on that side. */
+  protected enterFrom(side: keyof typeof ENTER_AT): Point {
+    return ENTER_AT[side];
   }
 
   protected sceneName(): string {
@@ -156,6 +158,8 @@ export class WorldScene extends WalkScene {
     const ahead = this.archway('next');
     if (ahead?.to === 'room') this.addZoneSign('next', ahead.zone);
     else if (ahead) this.addWayOut(this.zoneSign('next'), 'way-out');
+    const outside = this.ownWayOutside();
+    if (outside) this.addWayOut(outside, 'way-out');
     const medallion = this.zoneIndex > 0 && areaLock.allowsZoneChange(this.world.id, zones[0].id) ? this.medallionSpot() : null;
     if (medallion) {
       this.addSpot(medallion.img.setName('medallion'), medallion.standAt, () => {
@@ -197,7 +201,7 @@ export class WorldScene extends WalkScene {
     const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
     // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
     markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
-    // The archway on the far side when it leads outside (the next room has a sign of its own on the map).
+    // The archway on the far side when it leads outside (the next room has a sign of its own on the map), or the room's own way outside.
     const wayOut = this.children.getByName('way-out') as Phaser.GameObjects.Image | null;
     markState('wayOut', wayOut ? `${Math.round(wayOut.x)},${Math.round(wayOut.y)}` : 'none');
     this.addCritter();
@@ -236,9 +240,19 @@ export class WorldScene extends WalkScene {
     markState('welcome', 'pending');
     this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => {
       const naming = this.card !== null || (this.svc.lines.speaking?.id.startsWith(GAME_NAME_LINES) ?? false);
-      if (!naming) this.say(this.zone.arriveLine);
+      if (!naming) this.say(this.arriveLine());
       markState('welcome', naming ? 'skipped' : 'said');
     });
+  }
+
+  /** What the guide says on arriving in this room. */
+  protected arriveLine(): string {
+    return this.zone.arriveLine;
+  }
+
+  /** The way outside of a room that has only a way to the room before it (the painted look's; the flat look has none). */
+  protected ownWayOutside(): TapSpot | null {
+    return null;
   }
 
   /** True when this arrival opens something over the room at once, other than a game (the painted look's studios). */

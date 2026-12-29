@@ -13,11 +13,11 @@ import { findPlace, isOpen, MAIN_ROOM_NAMES, PLACES, placeCaption, starTotal, ty
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { findSpot, HOME_MAP, HOME_SPOTS, playedAtHome, spotFor, type HomeSpot, type Pt } from '../core/lantern/homeMap';
-import { mapToPainting, paintingToMap, SIGN_PINS } from '../core/lantern/mapPins';
+import { guideMarkerAt, mapToPainting, paintingToMap, SIGN_PINS } from '../core/lantern/mapPins';
 import { signCaption, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
-import { blockTiles, findTile, LAUNCH_BLOCK, type WorldTile } from '../core/lantern/worldMap';
+import { blockTiles, findTile, OPEN_BLOCK, PAINTED_BOUNDS, WORLD_BACKDROP, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import { tapNudge } from './tapNudge';
@@ -44,6 +44,9 @@ interface MapHub extends Phaser.Scene {
 interface MapWorld extends Phaser.Scene {
   opensStudios?: boolean;
 }
+
+/** How strongly the land beyond the open block shows on the paper. */
+const LAND_BEYOND = 0.45;
 
 const FONT = '"Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif';
 
@@ -88,7 +91,7 @@ function roomTitle(worldId: string, zoneId: string): string {
 
 /**
  * The picture map (HUD map button, ui-redo slice 3). A paper sheet with a
- * wooden rim slides up under the top bar, filled with the painted 3x3
+ * wooden rim slides up under the top bar, filled with the painted
  * world. Each signpost has one 96 px pin where it stands: its picture,
  * its name on a plate under it (for grown-ups and for a child who can't hear
  * it said) and, once it has given stars, a star-and-number chip. The guide's
@@ -191,9 +194,9 @@ export class MapScene extends Phaser.Scene {
       this.onTap(worldZone, (pointer) => {
         if (this.card) return;
         if (this.downPt && Phaser.Math.Distance.Between(this.downPt.x, this.downPt.y, pointer.x, pointer.y) > 28) return;
-        if (pointer.x < W.x || pointer.x > W.x + W.width) return;
         sound.play(Tones.tap);
-        this.hopToPoint(mapToPainting({ x: pointer.x, y: pointer.y }));
+        // A tap on the pale land at the sides goes as far as the open land does.
+        this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(pointer.x, W.x + 1, W.x + W.width - 1), y: pointer.y }));
       });
     }
 
@@ -272,7 +275,7 @@ export class MapScene extends Phaser.Scene {
     return shape.createGeometryMask();
   }
 
-  /** The painted 3x3 world, covering the paper (or an illustrated storybook backdrop in the classic look). */
+  /** The painted open land, whole, with the land beyond it pale at the sides (or an illustrated storybook backdrop in the classic look). */
   private drawWorld(painted: boolean): void {
     const P = MAP_SHEET.paper;
     const W = MAP_SHEET.world;
@@ -285,7 +288,7 @@ export class MapScene extends Phaser.Scene {
     if (!painted) {
       // Illustrated biome backdrop for the classic look (`?look=classic`).
       const art = this.add.graphics();
-      const { x, y, width, height } = W;
+      const { x, y, width, height } = MAP_SHEET.classicWorld;
       art.fillStyle(Palette.grassLight, 1).fillRect(x, y, width, height);
       art.fillStyle(Palette.snow, 1).fillRect(x, y, width, height * 0.52);
       art.fillStyle(Palette.snow, 1).fillEllipse(x + width * 0.35, y + height * 0.48, width * 0.55, 110);
@@ -295,13 +298,15 @@ export class MapScene extends Phaser.Scene {
       return;
     }
 
-    group.add(this.add.rectangle(W.x, W.y, W.width, W.height, 0xdbe6d5).setOrigin(0));
-    const tileW = W.width / 3;
-    const tileH = W.height / 3;
+    this.drawLandBeyond(group);
+    const cols = OPEN_BLOCK.cols;
+    const rows = OPEN_BLOCK.rows;
+    const tileW = W.width / (cols[1] - cols[0] + 1);
+    const tileH = W.height / (rows[1] - rows[0] + 1);
     const placeTile = (tile: WorldTile, fadeIn: boolean): void => {
       if (!this.textures.exists(tile.texture) || !group.scene) return;
       const img = this.add
-        .image(W.x + (tile.col + 1) * tileW, W.y + (tile.row + 1) * tileH, tile.texture)
+        .image(W.x + (tile.col - cols[0]) * tileW, W.y + (tile.row - rows[0]) * tileH, tile.texture)
         .setOrigin(0, 0)
         .setDisplaySize(tileW + 0.6, tileH + 0.6);
       group.add(img);
@@ -312,7 +317,7 @@ export class MapScene extends Phaser.Scene {
     };
     let queued = false;
     this.loadedMapTiles.clear();
-    for (const tile of blockTiles(LAUNCH_BLOCK)) {
+    for (const tile of blockTiles(OPEN_BLOCK)) {
       if (this.textures.exists(tile.texture)) placeTile(tile, false);
       else {
         this.loadedMapTiles.set(tile.texture, tile);
@@ -331,6 +336,20 @@ export class MapScene extends Phaser.Scene {
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onFile));
       this.load.start();
     }
+  }
+
+  /** The paper beside the open land: the soft backdrop of the painted world where it goes on, pale, for "more land, not yet". */
+  private drawLandBeyond(group: Phaser.GameObjects.Container): void {
+    const P = MAP_SHEET.paper;
+    const W = MAP_SHEET.world;
+    group.add(this.add.rectangle(P.left, P.top, P.right - P.left, P.bottom - P.top, Palette.cream).setOrigin(0));
+    if (this.textures.exists(WORLD_BACKDROP.texture)) {
+      const a = paintingToMap({ x: PAINTED_BOUNDS.x, y: PAINTED_BOUNDS.y });
+      const b = paintingToMap({ x: PAINTED_BOUNDS.x + PAINTED_BOUNDS.width, y: PAINTED_BOUNDS.y + PAINTED_BOUNDS.height });
+      group.add(this.add.image(a.x, a.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(b.x - a.x, b.y - a.y).setAlpha(LAND_BEYOND));
+    }
+    // Under the tiles while they load.
+    group.add(this.add.rectangle(W.x, W.y, W.width, W.height, 0xdbe6d5).setOrigin(0));
   }
 
   /** A pin's signpost picture (or, for a place's id in the classic look, the place's own) fitted into a disc of radius `inner` at (x, y). */
@@ -457,16 +476,13 @@ export class MapScene extends Phaser.Scene {
     return medal;
   }
 
-  /** "You are here" on the home map: the guide's medallion where the child stands. */
+  /** "You are here" on the home map: the guide's medallion where the child stands, or just beside the pin of the sign it stands at. */
   private addGuideMarker(): void {
     const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
     const pt = hub?.currentMapPt?.();
     if (!pt) return;
-    const raw = paintingToMap(pt);
-    const P = MAP_SHEET.paper;
-    const pad = MAP_SHEET.here.size / 2 + 10;
-    const mx = Phaser.Math.Clamp(raw.x, P.left + pad, P.right - pad);
-    const my = Phaser.Math.Clamp(raw.y, P.top + pad, P.bottom - pad);
+    // Beside a pin rather than on its picture: the picture is how a child knows the place.
+    const { x: mx, y: my } = guideMarkerAt(pt);
     const medal = this.hereMedallion(mx, my).setName('map-guide-here');
     this.marks.push({ id: 'guide', objs: [medal], bottom: my + MAP_SHEET.here.size / 2 + 8 });
     markState('mapHere', `${Math.round(mx)},${Math.round(my)}`);

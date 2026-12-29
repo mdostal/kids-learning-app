@@ -8,7 +8,8 @@
  * keeps the flat view.
  */
 
-import { GAME_WIDTH, hudBox, hudChipBox } from '../layout';
+import { ENTER_AT, GAME_WIDTH, hudBox, hudChipBox, PUPPET_TOUCH } from '../layout';
+import { clampToArea, type Rect } from '../walk';
 
 export interface Pt {
   x: number;
@@ -58,8 +59,16 @@ export interface PaintedPlace {
   guideScale: readonly [number, number];
   /** Where the guide stands when the place opens. */
   start: Pt;
+  /** Where it stands on coming in from the room before, when the usual spot at the left edge (`ENTER_AT`) would put it over a way out. */
+  enterLeft?: Pt;
   /** The way out: home (a world's first zone) or the zone before. */
   wayBack: Hotspot;
+  /**
+   * Where the room's own way outside stands, for a room that a sign on the map opens but whose only door leads to
+   * the room before it (`wayOutside` in src/core/navigation.ts): an open archway beside that door, with the land
+   * outside and the room's sign in it (tools/lantern/south/ways_out.py).
+   */
+  wayOutside?: Hotspot & { texture: string; file: string };
   /** The way on to the next zone, when there is one. */
   wayOn?: Hotspot;
   /** Where the zone's reading medallion stands (ZoneDef.medallion), when it has one (PANT-2636). */
@@ -109,6 +118,8 @@ export const PLAQUE = { scale: 0.6, inset: 26 } as const;
 export function plaqueAt(h: Hotspot): Pt {
   return h.plaque ?? { x: h.x - h.width / 2 + PLAQUE.inset, y: h.y - h.height / 2 + PLAQUE.inset };
 }
+
+const wayOutPicture = (sign: string) => ({ texture: `lantern.place.way-out-${sign}`, file: `places/way-out-${sign}.webp` });
 
 const SKY = 'places/cloud-meadow/';
 
@@ -239,6 +250,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 190 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 700 },
+    enterLeft: { x: 300, y: 690 },
     wayBack: { x: 125, y: 560, width: 200, height: 160, standAt: { x: 200, y: 680 } },
     wayOn: { x: 1085, y: 490, width: 150, height: 300, standAt: { x: 1060, y: 680 } },
     spots: {
@@ -266,9 +278,11 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 680 },
     wayBack: { x: 125, y: 380, width: 210, height: 340, standAt: { x: 170, y: 620 } },
+    wayOutside: { x: 290, y: 636, width: 126, height: 172, standAt: { x: 430, y: 730 }, ...wayOutPicture('mail') },
+    enterLeft: { x: 430, y: 730 },
     spots: {
-      // The pencil in its cup.
-      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 320, y: 700 }, plaque: { x: 318, y: 440 } },
+      // The pencil in its cup. The guide stands to its right, clear of the archway outside (so in Word Tree and Shape Shop).
+      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 428, y: 700 }, plaque: { x: 318, y: 440 } },
       // The open notebook on the desk.
       'write-words': { x: 472, y: 416, width: 176, height: 80, standAt: { x: 480, y: 700 } },
       // The blank name sign on the middle post.
@@ -318,8 +332,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     wayOn: { x: 1070, y: 375, width: 190, height: 340, standAt: { x: 1040, y: 620 } },
     medallion: { x: 330, y: 600, width: 112, height: 112, standAt: { x: 420, y: 680 } },
     spots: {
-      // The big felt flower in its pot.
-      'find-letter': { x: 296, y: 382, width: 112, height: 166, standAt: { x: 296, y: 710 } },
+      // The big felt flower in its pot. The guide stands to its left, clear of the medallion's middle.
+      'find-letter': { x: 296, y: 382, width: 112, height: 166, standAt: { x: 240, y: 710 } },
       // The terracotta seed pot with sprouts.
       'letter-pairs': { x: 426, y: 416, width: 100, height: 96, standAt: { x: 426, y: 710 } },
       // The plush toy bee beside its beehive.
@@ -403,9 +417,11 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 700 },
     wayBack: { x: 115, y: 405, width: 200, height: 340, standAt: { x: 170, y: 650 } },
+    wayOutside: { x: 268, y: 624, width: 126, height: 172, standAt: { x: 406, y: 725 }, ...wayOutPicture('words') },
+    enterLeft: { x: 406, y: 725 },
     spots: {
       // The small potted tree on a low wooden stool.
-      'word-family': { x: 308, y: 408, width: 130, height: 205, standAt: { x: 308, y: 745 } },
+      'word-family': { x: 308, y: 408, width: 130, height: 205, standAt: { x: 408, y: 745 } },
       // The colourful bubble wand in a wooden cup with floating bubbles.
       'sight-pop': { x: 460, y: 425, width: 110, height: 175, standAt: { x: 460, y: 745 } },
       // The neat row of blank colourful cards on a low wooden table.
@@ -510,11 +526,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
     wayBack: { x: 100, y: 385, width: 165, height: 320, standAt: { x: 130, y: 760 } },
+    wayOutside: { x: 226, y: 643, width: 126, height: 172, standAt: { x: 356, y: 745 }, ...wayOutPicture('shapes') },
+    enterLeft: { x: 356, y: 745 },
     spots: {
       // The red-and-cream striped fabric awning over the seaside display shelf.
       'shape-hunt': { x: 435, y: 285, width: 230, height: 120, standAt: { x: 435, y: 690 } },
       // The chunky wooden shape-sorter box with cutout shapes and felt blocks on a stool.
-      'shape-sort': { x: 265, y: 488, width: 155, height: 148, standAt: { x: 265, y: 785 } },
+      'shape-sort': { x: 265, y: 488, width: 155, height: 148, standAt: { x: 358, y: 785 } },
       // The colourful string of beads on a wooden peg stand on a crate.
       patterns: { x: 578, y: 485, width: 135, height: 150, standAt: { x: 578, y: 785 } },
       // The stitched felt coin purse with brass clasp and blank golden coins on a table.
@@ -823,6 +841,7 @@ export function paintedPlace(worldId: string, zoneId: string, previewId: string 
 export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
   return [
     { name: 'way back', at: p.wayBack },
+    ...(p.wayOutside ? [{ name: 'way outside', at: p.wayOutside }] : []),
     ...(p.wayOn ? [{ name: 'way on', at: p.wayOn }] : []),
     ...(p.medallion ? [{ name: 'medallion', at: p.medallion }] : []),
     ...Object.entries(p.spots).map(([id, at]) => ({ name: id, at })),
@@ -842,4 +861,32 @@ export const GUIDE_HEIGHT = 300;
 export function guideScaleAt(p: PaintedPlace, y: number): number {
   const t = Math.min(Math.max((y - p.floor.y) / p.floor.height, 0), 1);
   return p.guideScale[0] + (p.guideScale[1] - p.guideScale[0]) * t;
+}
+
+/** Everything the painted guide answers a tap on, standing at `at` in a place. */
+export function guideTouchBox(p: PaintedPlace, at: Pt): Rect {
+  const s = guideScaleAt(p, at.y);
+  const { width, height, below } = PUPPET_TOUCH;
+  return { x: at.x - (width * s) / 2, y: at.y + (below - height) * s, width: width * s, height: height * s };
+}
+
+/** Where the guide stands on coming in from the room before (`fromLeft`) or after (`fromRight`). */
+export function enterPlaceAt(p: PaintedPlace, side: keyof typeof ENTER_AT): Pt {
+  return (side === 'fromLeft' ? p.enterLeft : undefined) ?? ENTER_AT[side];
+}
+
+/** Every spot the guide comes to rest on by itself in a place: at the start, on coming in from either side, and at each thing. */
+export function standingSpots(p: PaintedPlace): { name: string; at: Pt }[] {
+  return [
+    { name: 'start', at: p.start },
+    { name: 'in from the room before', at: enterPlaceAt(p, 'fromLeft') },
+    { name: 'in from the room after', at: enterPlaceAt(p, 'fromRight') },
+    ...hotspotsOf(p).map(({ name, at }) => ({ name, at: at.standAt })),
+    ...Object.entries(p.storySpots ?? {}).map(([name, at]) => ({ name, at: at.standAt })),
+  ].map(({ name, at }) => ({ name, at: clampToArea(at, p.floor) }));
+}
+
+/** The ways out of a place: its doors, its archways and its medallion. */
+export function waysOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
+  return hotspotsOf(p).filter(({ at }) => at === p.wayBack || at === p.wayOn || at === p.wayOutside || at === p.medallion);
 }

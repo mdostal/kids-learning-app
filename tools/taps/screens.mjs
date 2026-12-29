@@ -10,7 +10,7 @@
 /** src/core/layout.ts HUD (top bar) and PATH_LANTERN. */
 export const HUD = { book: { x: 72, y: 70 }, map: { x: 214, y: 70 }, grownUp: { x: 1010, y: 64 }, pathLantern: { x: 1038, y: 754 } };
 /** The signs that have a pin on the picture map (src/core/lantern/mapPins.ts), and the house. */
-export const PIN_IDS = ['christmas', 'hanukkah', 'kwanzaa', 'letters', 'sounds', 'writing', 'mail', 'numbers', 'woods', 'shore', 'maker', 'calm', 'house'];
+export const PIN_IDS = ['christmas', 'hanukkah', 'kwanzaa', 'letters', 'sounds', 'words', 'writing', 'mail', 'numbers', 'shapes', 'woods', 'shore', 'maker', 'calm', 'house'];
 /** Where a pin is on the open map: the game says (`data-map-pins`, "id:x,y ..."). */
 async function pinAt(h, id) {
   const entry = ((await h.data('mapPins')) ?? '').split(' ').find((p) => p.startsWith(`${id}:`));

@@ -20,7 +20,7 @@ import {
 import { openTrailEdges } from '../../src/core/lantern/errands';
 import { FRIEND_SPOTS, friendsAtHome } from '../../src/core/lantern/friends';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestNode, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
-import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
+import { findTile, inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { COCOA_STOP, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET, WALKER_SWITCH } from '../../src/core/layout';
 import { Progress } from '../../src/core/progress';
@@ -57,7 +57,7 @@ describe('cocoa kettle and sled toys (PANT-2641)', () => {
       const b = box(t);
       for (const p of [t.at, { x: t.at.x - t.size / 2, y: t.at.y - t.size / 2 }, { x: t.at.x + t.size / 2, y: t.at.y + t.size / 2 }]) {
         const cell = tileAt(p);
-        expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `${t.id} at ${p.x},${p.y}`).toBeTruthy();
+        expect(inBlock(OPEN_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `${t.id} at ${p.x},${p.y}`).toBeTruthy();
       }
       const node = toScreen(TRAIL_NODES[t.node]);
       expect(Math.abs(b.x - node.x) + b.width / 2, `${t.id} across`).toBeLessThan(GAME_WIDTH / 2 - 20);

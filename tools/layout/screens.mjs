@@ -116,8 +116,8 @@ const updateBar = {
 
 /** The picture map's place pins (the house's card has one tile, its wardrobe: not a game). */
 const PLACES = PIN_IDS.filter((id) => id !== 'house');
-/** The world behind a sign, which its card's rooms and tiles are named after (`HOME_SPOTS` placeId): two signs open a room of another place. */
-const worldOf = (sign) => ({ sounds: 'letters', mail: 'writing' })[sign] ?? sign;
+/** The world behind a sign, which its card's rooms and tiles are named after (`HOME_SPOTS` placeId): four signs open a room of another place. */
+const worldOf = (sign) => ({ sounds: 'letters', words: 'letters', mail: 'writing', shapes: 'numbers' })[sign] ?? sign;
 
 /** Named things on the page now: { name, x, y } (page px, where a finger taps it) for names matching `re`. */
 async function named(h, re) {
