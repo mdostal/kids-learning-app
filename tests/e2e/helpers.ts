@@ -298,8 +298,8 @@ export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPO
 }
 
 export type PlaceId = 'kwanzaa' | 'christmas' | 'hanukkah' | 'letters' | 'writing' | 'numbers' | 'woods' | 'shore' | 'maker' | 'calm';
-/** A sign on the painted map: one per place, and one each for the Reading Cabin (`sounds`) and Paper Porch (`mail`). */
-export type SignId = PlaceId | 'sounds' | 'mail' | 'words' | 'shapes';
+/** A sign on the painted map: one per place, one each for the Reading Cabin (`sounds`) and Paper Porch (`mail`), and the orchard's (`painting`), which leads to no room. */
+export type SignId = PlaceId | 'sounds' | 'mail' | 'words' | 'shapes' | 'painting';
 /** A pin on the picture map, which must be open. The map says where its pins are (`data-map-pins`): the painted map has one per sign, the first look one per place. */
 export async function mapSpot(page: Page, id: SignId | 'house'): Promise<{ x: number; y: number }> {
   const pins = (await page.locator('#game').getAttribute('data-map-pins')) ?? '';
