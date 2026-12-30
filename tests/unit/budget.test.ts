@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUDGET, budgetProblems, budgetReport, KINDS, kindOf, precacheUrls, tally } from '../../scripts/budget.mjs';
 
@@ -110,5 +114,49 @@ describe('install budget', () => {
     expect(text).toContain('room left 2.00 MB');
     // Over the limit there is no room, and the print-out says by how much.
     expect(budgetReport({ ...t, bytes: BUDGET.maxBytes + MB }).join('\n')).toContain('over the limit by 1.00 MB');
+  });
+});
+
+/*
+ * Every sharp map tile is in the install or in the pack, and only one of them (ow-07 AC8). `node scripts/budget.mjs <dist>`
+ * is run as the build runs it, on a small made-up build. It knows the pack from the list in the code (src/core/packList.ts).
+ */
+describe('the sharp tiles\' pack in the build', () => {
+  const TILES = 'assets/lantern/worlds/tiles2x';
+  const real = readdirSync(`public/${TILES}`);
+
+  function check({ installed = [] as string[], extra = [] as string[], missing = [] as string[] }) {
+    const dist = mkdtempSync(join(tmpdir(), 'budget-packs-'));
+    try {
+      mkdirSync(join(dist, TILES), { recursive: true });
+      for (const f of real.filter((f) => !missing.includes(f))) symlinkSync(resolve('public', TILES, f), join(dist, TILES, f));
+      for (const f of extra) writeFileSync(join(dist, TILES, f), 'a new tile');
+      writeFileSync(join(dist, 'index.html'), 'the game');
+      const urls = ['index.html', ...installed.map((f) => `${TILES}/${f}`)];
+      writeFileSync(join(dist, 'sw.js'), `precacheAndRoute([${urls.map((url) => `{url:"${url}",revision:"a"}`).join(',')}])`);
+      const run = spawnSync(process.execPath, ['scripts/budget.mjs', dist], { encoding: 'utf8' });
+      return { code: run.status, out: run.stdout + run.stderr };
+    } finally {
+      rmSync(dist, { recursive: true, force: true });
+    }
+  }
+
+  it('prints the pack with its files and size', () => {
+    const { code, out } = check({});
+    expect(code, out).toBe(0);
+    const bytes = real.reduce((n, f) => n + statSync(`public/${TILES}/${f}`).size, 0);
+    const line = out.split('\n').find((l) => l.includes('sharp')) ?? '';
+    expect(line).toMatch(/\b12 files\b/);
+    expect(line).toContain(`${(bytes / MB).toFixed(2)} MB`);
+  });
+
+  it.each([
+    ['is in the install and the pack', { installed: ['c0r0.webp'] }, 'c0r0.webp'],
+    ['is in neither', { extra: ['c-2r0.webp'] }, 'c-2r0.webp'],
+    ['is in the pack but not on the site', { missing: ['c1r2.webp'] }, 'c1r2.webp'],
+  ])('fails when a tile %s, and names it', (_, build, name) => {
+    const { code, out } = check(build);
+    expect(code, out).toBe(1);
+    expect(out).toContain(name);
   });
 });

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUDGET, mb, precacheUrls } from '../../scripts/budget.mjs';
+import { mb, precacheUrls } from '../../scripts/budget.mjs';
 import { toScreen, TRAIL_NODES, spotFor, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
@@ -68,15 +68,16 @@ test.describe('with reduced motion', () => {
 });
 
 test.describe('a fresh install', () => {
-  test('holds the twelve open tiles, small and large, no other tile, and keeps 0.3 MB free under the limit', () => {
+  test('holds the open tiles, small, no other tile and no sharp one, and is at most 46.7 MB and 535 files (ow-07 AC1)', () => {
     // The build the test server is serving (playwright.config.ts builds `dist`).
     const urls = precacheUrls(readFileSync('dist/sw.js', 'utf8'));
     const tiles = (dir: string) => urls.filter((u) => u.includes(`/worlds/${dir}/`)).map((u) => /([^/]+)\.webp$/.exec(u)?.[1]).sort();
     const open = [-1, 0, 1, 2].flatMap((row) => [-1, 0, 1].map((col) => `c${col}r${row}`));
-    expect(tiles('tiles2x')).toEqual([...open].sort());
+    expect(tiles('tiles2x')).toEqual([]); // they arrive in the background (packs.spec.ts)
     expect(tiles('tiles')).toEqual(open.filter((id) => id !== 'c0r0').sort()); // the village's small tile is its own picture
     const bytes = urls.reduce((n, u) => n + (existsSync(join('dist', u)) ? statSync(join('dist', u)).size : NaN), 0);
-    expect(bytes, `${mb(bytes)} of ${mb(BUDGET.maxBytes)}`).toBeLessThanOrEqual(BUDGET.maxBytes - 0.3 * 1024 * 1024);
+    expect(bytes, mb(bytes)).toBeLessThanOrEqual(46.7 * 1024 * 1024);
+    expect(urls.length, 'files').toBeLessThanOrEqual(535);
   });
 
   test('works offline on the new land: the guide wakes by the pond with the tiles there, and goes into the farm shop', async ({ page, context }) => {
@@ -100,7 +101,6 @@ test.describe('a fresh install', () => {
     await expect(game).toHaveAttribute('data-world-tile', 'c1r2');
     await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[pond!]));
     await expect(game).toHaveAttribute('data-world-tiles', 'c0r1 c0r2 c1r1 c1r2 home', { timeout: waitFor(15_000) });
-    await expect(game).toHaveAttribute('data-tiles-large', /(^| )c1r2( |$)/, { timeout: waitFor(30_000) });
 
     const shop = spotFor('numbers', 'shape-shop')!.id as SignId;
     await openMap(page);
