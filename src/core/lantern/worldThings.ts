@@ -391,6 +391,28 @@ export const POND_DUCKS: WorldThing = {
   ],
 };
 
+/** The frozen lake in the west (ow-10). The guide spins a step below the highest line he may walk on. */
+export const FROZEN_LAKE: WorldThing = {
+  id: 'frozen-lake',
+  tap: 'spin',
+  node: 'lakeShore',
+  area: { x: -1760, y: -560, width: 280, height: 150 },
+  parts: [{ id: 'ice', at: { x: -1760, y: -560 }, r: 36 }],
+};
+
+/**
+ * The lantern on the deck by the lake (ow-10). It hangs near the top edge of the open land, so on the screen its upper
+ * half is under the top bar, which takes the taps there: its point is the lower rim, and the area goes on down its post.
+ * The cut lies over two tiles.
+ */
+export const DECK_LANTERN: WorldThing = {
+  id: 'deck-lantern',
+  tap: 'swing',
+  node: 'lakeDeck',
+  area: { x: -1384, y: -665, width: 76, height: 118 },
+  parts: [{ id: 'lantern', at: { x: -1374, y: -666 }, r: 20, cut: { x: -1374, y: -689, width: 50, height: 66 } }],
+};
+
 /** Every interactive thing on the home map. */
 export const WORLD_THINGS: readonly WorldThing[] = [
   GARDEN,
@@ -412,6 +434,8 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   DIAL_BELL,
   SCHOOL_BELL,
   POND_DUCKS,
+  FROZEN_LAKE,
+  DECK_LANTERN,
 ];
 
 /** How long a picked part takes to grow back (ms). */
