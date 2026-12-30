@@ -1,0 +1,79 @@
+id: ow-11-my-picture-on-the-easel
+epic: open-world
+title: The child's last drawing hangs on the easel
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-10-open-the-west
+description: The reason to come back to the orchard. The picture is kept in a slot of its own, one per child, on this device only. It must be in the same public release as ow-10.
+acceptance_criteria:
+- 'AC1 (unit): finishing a free drawing writes the child''s slot even when the shelf of 30 is full. Another child''s drawing never shows. Opened from the orchard or from Cloud Meadow makes no difference.'
+- 'AC2 (unit): removing that picture from the shelf in the grown-ups'' area, or removing the child, empties the slot. A damaged slot counts as empty.'
+- 'AC3 (browser): back on the map after drawing, the picture is on the easel, whole and not stretched, within the painted sheet; it is there after a restart and offline. With no drawing the sheet is blank.'
+- 'AC4 (browser): the first time a new picture hangs there the guide says "Look, your picture!" in the recorded voice, once.'
+- 'AC5 (unit): nothing about the drawing leaves the device. A pen drawing of the largest size takes at most 100 ms to draw on the easel on the slow-tablet setting, or is drawn in parts.'
+metric:
+  applies: false
+  justification: What the story changes is whether a child comes back to the orchard, and the game collects no usage figures by design, so no number can be read.
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/pictures.ts
+  change: the slot
+- file: src/scenes/activities/calm
+  change: writes it on finish
+- file: src/parent/parentArea.ts
+  change: emptied on removal
+- file: src/scenes/lantern/HomeScene.ts
+  change: draws it
+references:
+- path: .pHive/epics/open-world/docs/west-design.md
+  relevant_excerpt: Section 13 answers each finding of the grill and wins where an older line differs.
+- path: .pHive/epics/open-world/docs/research-brief-west.md
+  relevant_excerpt: Section 8 lists every file and test that holds the 3 x 4 shape.
+- path: .pHive/epics/open-world/docs/grill-record-west.md
+  relevant_excerpt: Each finding with its file and line.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-11-my-picture-on-the-easel-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

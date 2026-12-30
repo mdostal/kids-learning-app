@@ -122,7 +122,7 @@ export class HanukkahWindowView implements ActivityView {
       // L1: tonight's candles are already lit.
       this.showLit(this.night);
       this.s.praise();
-      this.s.sayChain([line('maker.window.custom'), line('maker.window.decorate')]);
+      this.s.hear([line('maker.window.custom'), line('maker.window.decorate')]);
       this.decorate();
       return;
     }
@@ -164,7 +164,7 @@ export class HanukkahWindowView implements ActivityView {
     this.s.pop(this.candles[h]);
     if (placing) {
       const count = COUNT[r.placed.size - 1];
-      if (r.phase === 'shamash') this.s.sayThen(count, () => this.s.instruct(HINT['shamash-first']));
+      if (r.phase === 'shamash') this.s.sayThenAsk(count, () => this.s.instruct(HINT['shamash-first']));
       else this.s.say(count);
       return;
     }
@@ -179,7 +179,7 @@ export class HanukkahWindowView implements ActivityView {
     this.rules = null;
     this.s.praise();
     this.s.setInstruction(line('maker.window.decorate'));
-    this.s.sayThen(count, line('maker.window.decorate'));
+    this.s.sayThenAsk(count, () => this.s.hear([line('maker.window.decorate')]));
     this.decorate();
   }
 

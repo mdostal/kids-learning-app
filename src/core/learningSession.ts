@@ -54,6 +54,12 @@ export interface ActivityClosed {
   readonly hintCount: number;
   readonly glowCount: number;
   readonly fromTrail?: boolean;
+  /**
+   * False when the sitting was not recorded (a question that is only a sound, put with the sound
+   * off: src/core/listen.ts). Its rounds were guesses, so they teach the model nothing: no skill
+   * moves and nothing is read as a struggle. Missing means recorded.
+   */
+  readonly recorded?: boolean;
 }
 
 export type TrailSessionMinutes = 0 | 5 | 10 | 15;
@@ -368,12 +374,16 @@ export class LearningSessionStore {
       }
     }
 
+    // A sitting that was not recorded was played (the lists above) but judged nothing: the star and
+    // the trail's stone are hers, and her skills, first-try rate and struggle count stay as they were.
+    const judged = closed.recorded !== false;
+
     // Update BKT mastery for non-breather games
     const totalRounds = closed.rounds.length;
     const firstTryRate = totalRounds > 0 ? closed.firstCount / totalRounds : closed.earned ? 1 : 0.4;
     const glowRate = totalRounds > 0 ? closed.glowCount / totalRounds : 0;
 
-    if (node && node.tier !== 'breather') {
+    if (judged && node && node.tier !== 'breather') {
       const outcomes: readonly RoundResult[] =
         totalRounds > 0 ? closed.rounds : closed.earned ? ['first'] : closed.durationMs >= 10_000 ? ['glow'] : [];
       for (const skillId of node.skills) {
@@ -389,6 +399,7 @@ export class LearningSessionStore {
     // Frustration & recovery detection
     const earlyAbandon = !closed.earned && closed.durationMs >= 10_000;
     const struggled =
+      judged &&
       node?.tier !== 'breather' &&
       (earlyAbandon || (totalRounds > 0 && (glowRate >= 0.4 || firstTryRate < 0.5)));
 
@@ -399,7 +410,7 @@ export class LearningSessionStore {
     } else if (struggled) {
       st.struggleStreak += 1;
       if (st.struggleStreak >= 2 || earlyAbandon) st.recoveryActive = true;
-    } else if (closed.earned) {
+    } else if (judged && closed.earned) {
       st.struggleStreak = 0;
       st.recoveryActive = false;
     }
@@ -531,6 +542,11 @@ export class LearningSessionStore {
       delete this.data[childId];
       this.save();
     }
+  }
+
+  /** The saved state was replaced from outside play (a grown-up brought back a copy): read it again. */
+  reload(): void {
+    this.data = this.load();
   }
 
   /** Format a top-3 candidate list for plain-text diagnostics. */

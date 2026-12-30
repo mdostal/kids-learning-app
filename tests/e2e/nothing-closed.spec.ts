@@ -1,7 +1,7 @@
 import { expect, test, waitFor, type Page } from './test';
 import { answerCard, gameOnScreen, mapSettled, walkTrail } from './lantern-helpers';
-import { answerGameCard, enterPlace, expectScene, openMap, openSign, tapDesign, tapMapPlace, welcomed, type PlaceId } from './helpers';
-import { gameNode, HOME_PLAYS, playedAtHome } from '../../src/core/lantern/homeMap';
+import { answerGameCard, enterPlace, expectScene, openMap, openSign, tapDesign, tapMapPlace, welcomed, type PlaceId, type SignId } from './helpers';
+import { gameNode, HOME_PLAYS, HOME_SPOTS, playedAtHome } from '../../src/core/lantern/homeMap';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
 /** Every place a child can open from the picture map (src/core/places.ts). */
@@ -36,6 +36,17 @@ async function playZone(page: Page): Promise<void> {
     await openSign(page, { x: x!, y: y! }, kind!);
     await closeActivity(page, id ?? spot);
   }
+}
+
+/** One room back through its archway. */
+async function roomBack(page: Page, scene: string): Promise<void> {
+  const game = page.locator('#game');
+  const [x, y] = ((await game.getAttribute('data-zone-back')) ?? '').split(',').map(Number);
+  const from = await game.getAttribute('data-scene');
+  await expect(async () => {
+    if ((await game.getAttribute('data-scene')) === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, x!, y!);
+    await expect(game).toHaveAttribute('data-scene', scene, { timeout: 3_000 });
+  }).toPass({ timeout: waitFor(20_000) });
 }
 
 /** Follow the way-back signs to the first zone, then the door home (four signs back from the fifth zone, then the door). */
@@ -126,7 +137,7 @@ test.describe('nothing is closed (lantern)', () => {
     await hearLines(page);
   });
 
-  test('every place on the home map opens, and a painted room or a map game is not a dead end', async ({ page }) => {
+  test('every sign on the home map opens, and a painted room or a map game is not a dead end', async ({ page }) => {
     test.setTimeout(waitFor(600_000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -134,7 +145,10 @@ test.describe('nothing is closed (lantern)', () => {
     await expectScene(page, 'home');
     const game = page.locator('#game');
 
-    for (const id of PLACES) {
+    const signs = HOME_SPOTS.filter((s) => s.placeId);
+    expect(new Set(signs.map((s) => s.placeId))).toEqual(new Set(PLACES));
+    for (const sign of signs) {
+      const id = sign.id as SignId;
       await openMap(page);
       await tapMapPlace(page, id);
       await expect(game).toHaveAttribute('data-map', '0');
@@ -174,9 +188,15 @@ test.describe('nothing is closed (lantern)', () => {
       }
       await expect(game).toHaveAttribute('data-card', id, { timeout: waitFor(40_000) });
       await answerCard(page, 'go');
-      await expectScene(page, `world:${id}`);
+      await expectScene(page, `world:${sign.placeId}${sign.zoneId === 'main' ? '' : `:${sign.zoneId}`}`);
       const painted = (await game.getAttribute('data-place')) ?? 'none';
       if (painted !== 'none') await walkWorld(page);
+      // These signs open the last room of their two; the other is through the small arch (ow-06).
+      const behind = { mail: 'world:writing:loop-lane', words: 'world:letters:picture-pond', shapes: 'world:numbers:number-pier' }[id as string];
+      if (behind) {
+        await roomBack(page, behind);
+        await playZone(page);
+      }
       await goHome(page);
       await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
       await noSoon(page, id);

@@ -1,0 +1,146 @@
+# Ramble Hollow brand system: a RECORD of the shipped look, not a redesign. Sources are cited per value.
+# Logo is final: docs/brand/wordmark-1.jpg, symbol-4.jpg, icon-4.jpg (no logo concepts here).
+colors:
+  primary:  # source: android/app/src/main/res/drawable-land-xhdpi/splash.png (pixel)
+    name: "Felt navy"
+    hex: "#1a2f4e"
+    rgb: "rgb(26, 47, 78)"
+    cmyk: "cmyk(67, 40, 0, 69)"
+    pms: "none recorded"
+    usage: "Native start picture ground; the navy felt family"
+  secondary:  # source: public/assets/ui/hud/map.png (sample)
+    name: "Knit teal"
+    hex: "#46777c"
+    rgb: "rgb(70, 119, 124)"
+    cmyk: "cmyk(44, 4, 0, 51)"
+    pms: "none recorded"
+    usage: "Teal knit rim of the medallion buttons (painted, shaded; one sample)"
+  neutral:  # source: docs/art/palette.json ink; src/style.css:41
+    name: "Ink"
+    hex: "#2b3a55"
+    rgb: "rgb(43, 58, 85)"
+    cmyk: "cmyk(49, 32, 0, 67)"
+    pms: "none recorded"
+    usage: "Text and outlines on paper"
+  surface:  # source: docs/art/palette.json cream; src/style.css:46
+    name: "Cream paper"
+    hex: "#fff3d6"
+    rgb: "rgb(255, 243, 214)"
+    cmyk: "cmyk(0, 5, 16, 0)"
+    pms: "none recorded"
+    usage: "Sheets, chips, grown-up cards"
+extended_colors:
+  paper-light: "#fff6e3"  # Trail card, captions, update bar, feedback UI. source: src/style.css:278,285,403
+  paper-bright: "#fffdf6"  # Trail stop tiles. source: src/style.css:423
+  paper-edge: "#e8c88a"  # Line inside sheets; grown-up step borders. source: docs/art/palette.json potato; StickerBookScene.ts:180
+  wood: "#a0643a"  # Sheet rim. source: docs/art/palette.json wood; StickerBookScene.ts:178
+  wood-dark: "#7a4a2a"  # Rim drop shadow, chip shadow. source: docs/art/palette.json woodDark; StickerBookScene.ts:177
+  wood-dom: "#8a5a2e"  # Rim of the DOM trail card and caption bubble. source: src/style.css:405
+  felt-deep: "#1b2239"  # Lower felt of a medallion (painted). source: public/assets/ui/hud/map.png (sample)
+  felt-light: "#313e65"  # Upper felt of a medallion (painted). source: public/assets/ui/hud/map.png (sample)
+  logo-navy: "#12204f"  # Wordmark ground. source: docs/brand/wordmark-1.jpg (sample)
+  logo-gold: "#d48e2f"  # Wordmark felt letters (shaded sample). source: docs/brand/wordmark-1.jpg (sample)
+  logo-teal: "#21555c"  # Wordmark scarf (shaded sample). source: docs/brand/wordmark-1.jpg (sample)
+  action-teal: "#0f766e"  # Pressed toggle, OK key, progress fill. source: src/style.css:74,111,672
+  go-green: "#247a32"  # Update button. source: src/style.css:289
+  learn-green: "#1e874b"  # Learn-start button. source: src/style.css:628
+  gold: "#ffd34d"  # Close button, highlight, glow. source: docs/art/palette.json sun; src/style.css:83
+  lantern-amber: "#ffca6a"  # Window glow. source: docs/lantern/style-bible.md (Winter Core Spot)
+  lantern-gold: "#ffd97a"  # String lights. source: docs/lantern/style-bible.md
+  ink-soft: "#3f4d63"  # Help text. source: src/style.css:59
+  ink-faint: "#465368"  # Small labels. source: src/style.css:364
+  title-brown: "#3a2415"  # Game title on the trail card. source: src/style.css:510
+  alert-red: "#b91c1c"  # Wrong PIN, confirm reset, badge (grown-ups). source: src/style.css:60,81
+  white: "#ffffff"  # Grown-up buttons and fields. source: docs/art/palette.json white
+  sky: "#bfe8ff"  # Page background behind the canvas; old loader. source: docs/art/palette.json sky; src/style.css:7
+  snow-light: "#fbfdfe"  # Snow highlight. source: docs/lantern/style-bible.md
+  snow-shade: "#c6dbf0"  # Snow shadow. source: docs/lantern/style-bible.md
+  winter-sky: "#9cc8ec"  # Winter sky. source: docs/lantern/style-bible.md
+  guide-honey: "#f4b85c"  # Guide character primary hue. source: docs/lantern/style-bible.md
+  guide-teal-accent: "#4ba3a8"  # Guide scarf accent. source: docs/lantern/style-bible.md
+typography:  # source: src/style.css:40,730; MapScene.ts:46; StickerBookScene.ts:88
+  heading_font: "\"Baloo 2\", \"Nunito\", ui-rounded, system-ui, sans-serif"
+  body_font: "system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  scale: [12, 14, 16, 18, 20, 22, 26, 28, 32, 36]  # px in use, source: src/style.css; canvas also goes to 52 (scenes/askCard.ts:79)
+  weights:
+    - {weight: 400, name: "Regular", usage: "Body"}  # source: src/style.css
+    - {weight: 600, name: "SemiBold", usage: "Small labels, emphasis"}  # source: src/style.css
+    - {weight: 700, name: "Bold", usage: "Buttons, canvas text"}  # source: src/style.css
+    - {weight: 800, name: "ExtraBold", usage: "Titles, typed answers"}  # source: src/style.css
+  usage_guidance: "Canvas text uses the rounded stack, DOM panels the system stack. No text under 18 px on the map (design-discussion.md:135). No web fonts."
+spacing:  # source: src/style.css gaps and padding; no declared grid
+  base: 2
+  scale: [4, 6, 8, 10, 12, 16, 18, 24]
+radius:  # source: src/style.css:178,226,48,250 (14, 18, 28, pill); sheet 34 in src/core/layout.ts:289
+  small: 14
+  medium: 18
+  large: 28
+  full: 999
+sizes:  # source: src/core/layout.ts:2-6,50,289
+  stage: "1180x820"
+  min_touch_target: 64
+  kid_hud_target: 112
+  sheet_rim: 10
+  sheet_radius: 34
+personality:  # source: docs/lantern/style-bible.md "Core visual direction"
+  statement: "A warm, tactile plush storybook village in the snow, lit by lanterns."
+  tone: "warm, gentle, huggable, calm, never scary"
+  voice_principles:
+    - "Pictures first; words and sound support them (design-discussion.md)"
+    - "Never angry, never scary (style-bible.md)"
+    - "Dimensional felt, knit, wood and snow; never flat cut-outs (style-bible.md)"
+surfaces:
+  navy-felt: {colors: [felt-deep, felt-light, primary, logo-navy], used: "Medallion HUD buttons, native start picture, logo ground"}  # source: public/assets/ui/hud/*.png; splash.png; docs/brand/
+  teal-knit-rim: {colors: [secondary, logo-teal, guide-teal-accent], used: "Ring around every medallion, wordmark scarf, guide scarf"}  # source: public/assets/ui/hud/map.png; docs/brand/wordmark-1.jpg
+  warm-wood: {colors: [wood, wood-dark, wood-dom], used: "Rim and shadow of paper sheets; signposts"}  # source: StickerBookScene.ts:177-178; src/style.css:405; design-discussion.md "Sheets"
+  cream-paper: {colors: [surface, paper-light, paper-bright, paper-edge], used: "Book, map and path sheets; chips; grown-up panels"}  # source: design-discussion.md "Sheets"; StickerBookScene.ts:179
+  lantern-glow: {colors: [lantern-amber, lantern-gold, gold], used: "Windows, string lights, guide antennae, picked stop (rgba 255,186,60)"}  # source: docs/lantern/style-bible.md; src/style.css:454,573
+motion:
+  existing:
+    button-squash: {ms: 70, easing: "Quad.easeOut", what: "scale to 0.9 and back (there and back)", reduced: "still"}  # source: UiScene.ts:38-43
+    css-press: {ms: 0, easing: "none", what: "translateY(2px) on :active, shadow removed", reduced: "same (no movement over time)"}  # source: src/style.css:279,290,300
+    sheet-spring: {ms: 380, easing: "Back.easeOut 1.1", what: "sheet slides up from the bottom, slight overshoot", reduced: "map: fade 120 ms (Sine.easeOut)"}  # source: MapScene.ts:220,222; StickerBookScene.ts:205
+    sheet-close: {ms: 160, easing: "Sine.easeIn", what: "map scene fades out", reduced: "same fade"}  # source: MapScene.ts:1134
+    chip-arrive: {ms: 320, easing: "Back.easeOut", what: "jar chip scales to 1", reduced: "not checked"}  # source: UiScene.ts:233
+    you-are-here-bob: {ms: 700, easing: "Sine.easeInOut yoyo", what: "medallion rises 7 px, repeats (1.4 s cycle)", reduced: "stands still"}  # source: MapScene.ts:447
+    stop-press: {ms: 150, easing: "ease-out", what: "trail stop transform transition", reduced: "none"}  # source: src/style.css:430,585
+    picked-glow: {ms: 1800, easing: "ease-in-out infinite", what: "box-shadow glow breathes", reduced: "none"}  # source: src/style.css:455,573,577
+    lantern-sway: {ms: 2400, easing: "ease-in-out infinite", what: "rotate -3deg to 3deg", reduced: "none"}  # source: src/style.css:459,575
+    pop: {ms: 600, easing: "ease-out", what: "scale 0 to 1.2 to 1 (hearts 500 ms, 150 ms apart)", reduced: "none"}  # source: src/style.css:460,569-571,576
+    arrival-clip: {ms: 3500, easing: "clip", what: "fly-in max length; pan 400 ms; cut fade 150 ms; first tap 2.5x", reduced: "fade 200 ms, then cut"}  # source: src/core/lantern/arrival.ts:25-54
+    arrival-lite: {ms: 900, easing: "per arrival.ts", what: "layered zoom; bokeh fades over last 300 ms; layers slide 40 px", reduced: "fade 200 ms, then cut"}  # source: src/core/lantern/arrival.ts:47-53
+  rules:  # source: owner brief for this record; reduced motion: src/core/motion.ts, design-discussion.md Q8
+    - "Only transform and opacity on anything that shows while the app loads."
+    - "Nothing flashes more than 3 times a second."
+    - "Every motion has a still or fade version under reduced motion (prefers-reduced-motion or Calm)."
+    - "A sound or a word is never required to understand a screen."
+contrast:  # measured WCAG 2.x ratios, computed from the hex values above
+  - {fg: neutral, bg: surface, ratio: 10.35, result: "pass", use: "body text on cream"}
+  - {fg: neutral, bg: paper-light, ratio: 10.63, result: "pass", use: "captions, bar"}
+  - {fg: neutral, bg: white, ratio: 11.42, result: "pass", use: "grown-up buttons"}
+  - {fg: ink-soft, bg: surface, ratio: 7.76, result: "pass", use: "help text"}
+  - {fg: ink-faint, bg: paper-light, ratio: 7.24, result: "pass", use: "small labels"}
+  - {fg: title-brown, bg: paper-light, ratio: 13.54, result: "pass", use: "game title"}
+  - {fg: neutral, bg: gold, ratio: 7.98, result: "pass", use: "close button"}
+  - {fg: white, bg: action-teal, ratio: 5.47, result: "pass", use: "pressed toggle"}
+  - {fg: white, bg: go-green, ratio: 5.38, result: "pass", use: "update button"}
+  - {fg: white, bg: learn-green, ratio: 4.54, result: "pass", use: "learn start"}
+  - {fg: white, bg: alert-red, ratio: 6.47, result: "pass", use: "confirm"}
+  - {fg: paper-light, bg: neutral, ratio: 10.63, result: "pass", use: "toast"}
+  - {fg: surface, bg: primary, ratio: 12.2, result: "pass", use: "cream on start-screen navy"}
+  - {fg: gold, bg: primary, ratio: 9.4, result: "pass", use: "gold on navy"}
+  - {fg: logo-gold, bg: logo-navy, ratio: 5.73, result: "pass", use: "wordmark letters"}
+  - {fg: secondary, bg: primary, ratio: 2.69, result: "fail", use: "knit rim on navy (non-text, 3:1)"}
+  - {fg: wood, bg: surface, ratio: 4.35, result: "pass", use: "wood rim on cream (non-text, 3:1)"}
+  - {fg: surface, bg: sky, ratio: 1.18, result: "fail", use: "cream on sky (non-text, 3:1)"}
+disagreements:
+  - "Navy: start picture #1a2f4e, painted felt #1b2239-#313e65, logo ground #12204f, text ink #2b3a55."
+  - "Teal: painted knit #46777c, logo scarf #21555c, style bible accent #4ba3a8, DOM buttons #0f766e, palette.json \"guide\" #3cc7a8."
+  - "Guide hue: style bible honey #f4b85c; palette.json \"guide\" is mint teal #3cc7a8."
+  - "Cream: #fff3d6 (palette, sheets, parent card) vs #fff6e3 (trail card, captions, bars)."
+  - "Wood rim: #a0643a (canvas sheets) vs #8a5a2e (DOM card and captions)."
+  - "Snow and sky: style bible #fbfdfe/#c6dbf0/#9cc8ec vs palette.json snow #f5fbff, snowShade #cfe2f2, winterSky #d6ecfa; page ground #bfe8ff vs navy native start."
+  - "Font: canvas and captions ask for \"Baloo 2\"/\"Nunito\" but no font file or @font-face was found, so the look depends on the device; DOM panels use system-ui."
+  - "Sheets: design notes say the world dims and blurs; blur is Rich tier only (design-discussion.md)."
+  - "Motion: the picked-stop glow animates box-shadow, not transform/opacity (src/style.css:573); it is not on the loading screen."
+  - "Sheet fade under reduced motion is 120 ms; arrival reduced fade is 200 ms."

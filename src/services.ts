@@ -8,6 +8,7 @@ import type { Pictures } from './core/pictures';
 import type { SeasonSetting } from './core/season';
 import type { AreaLockStore } from './core/areaLock';
 import type { LearningPresetId } from './core/learningGraph';
+import type { Packs } from './core/packs';
 import type { LearningSessionStore } from './core/learningSession';
 import { boot } from './ui/bootScreen';
 
@@ -26,6 +27,8 @@ export interface Services {
   season: SeasonSetting;
   /** Optional parental area / game lock (PANT-2430), saved on this device only. */
   areaLock: AreaLockStore;
+  /** Which sharp map tiles are on this device (src/core/packs.ts). */
+  packs: Packs;
   /** On-device adaptive learning session store (`kla.adaptive.v1`). */
   learning?: LearningSessionStore;
   /** Open the child-facing Adaptive Learning Trail overlay. */

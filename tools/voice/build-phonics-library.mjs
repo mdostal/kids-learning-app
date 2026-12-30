@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Build the open phonics sound library (CC0) from the founder's Sound Audit takes.
+ * Build the open phonics sound library (MIT) from the founder's Sound Audit takes.
  *
  *   node tools/voice/build-phonics-library.mjs --clips <dir> [--new <dir> ...] --out <library dir> [--version 1.0.0] [--repo .]
  *
  * --clips  a folder of Sound Audit takes, phoneme-<id>.<ogg|webm|wav|m4a> (the Sound Audit's zip, or the raw takes an
  *          import read). --new: later takes of the same rows; they replace the --clips ones and count as re-takes.
  * --out    the library checkout. Written there: audio/{wav,ogg,mp3}/<sound>.*, sounds.json, README.md, index.html
- *          (a listen page) and LICENSE (CC0 1.0). Files the build made before and no longer makes are removed.
+ *          (a listen page), LICENSE (MIT) and LICENSE-CC0-1.0.0.txt (version 1.0.0 was released under CC0 1.0; copies
+ *          of that version stay that way). Files the build made before and no longer makes are removed.
  *
  * Which sounds: tools/voice/phonics-library-catalog.mjs (one file per English sound whatever its spelling, plus
  * blends and the Hush Song's stretched sounds). Words for each (IPA, examples, how to say it, what to avoid) come
@@ -29,6 +30,8 @@ import { processClip } from './import-sound-audit.mjs';
 import { LIBRARY, orderOf, publicText } from './phonics-library-catalog.mjs';
 
 export const NAME = 'Ramble Hollow Phonics Sounds';
+/** The founder, 2026-12-25: "just an MIT license and just put my sounds out there". (SPDX id.) */
+export const LICENSE_ID = 'MIT';
 export const LOUDNESS = { I: -18, TP: -1, LRA: 11 };
 const WAV_ARGS = ['-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-f', 'wav'];
 const OGG_ARGS = ['-ac', '1', '-c:a', 'libopus', '-b:a', '64k', '-vbr', 'on', '-application', 'audio', '-map_metadata', '-1', '-fflags', '+bitexact', '-f', 'ogg'];
@@ -120,8 +123,10 @@ after it. **"b" is a short pop, not "buh". "m" is a hum, not "muh".** Kids blend
 
 - ${core} sounds (${s.filter((x) => x.kind === 'consonant').length} consonants, ${s.filter((x) => x.kind === 'vowel').length} vowels), ${s.filter((x) => x.kind === 'blend').length} blends and ${s.filter((x) => x.kind === 'song').length} stretched sounds. ${shipped.length} of ${s.length} recorded so far.
 - One adult speaker, American English, recorded for Ramble Hollow, a free learning game for kids aged 3 to 7.
-- **Public domain ([CC0 1.0](LICENSE)).** Use them in anything, free or paid, with no credit needed (a link back is
-  welcome). We looked for an open, human-recorded set of the phonics sounds and found none, so we made one.
+- **Free to use under the [MIT License](LICENSE).** Use them in anything, free or paid. Keep the license text with
+  copies of the sounds; a link back is welcome. Version 1.0.0 was released into the public domain
+  ([CC0 1.0](LICENSE-CC0-1.0.0.txt)); copies of that version stay that way.
+- We looked for an open, human-recorded set of the phonics sounds and found none, so we made one.
 
 Listen to them all on the [listen page](index.html).
 
@@ -184,7 +189,7 @@ a{color:#2f5fa8}
 </style></head><body><main>
 <h1>${esc(NAME)}</h1>
 <p>Every English phonics sound, said the bare way a reading teacher says it: no "uh" after it. Tap a sound to hear it.</p>
-<p>Free to use for anything: public domain (CC0). Files and details: <a href="README.md">README</a> · <a href="sounds.json">sounds.json</a></p>
+<p>Free to use for anything, under the <a href="LICENSE">MIT License</a>. Files and details: <a href="README.md">README</a> · <a href="sounds.json">sounds.json</a></p>
 ${['consonant', 'vowel', 'blend', 'song'].map((k) => `<h2>${esc(KIND_TITLE[k])}</h2>\n<div class="grid">\n${cards(k)}\n</div>`).join('\n')}
 </main>
 <script>
@@ -231,11 +236,14 @@ export async function buildLibrary({ clips, fresh = [], out, repo = '.', version
     for (const f of Object.keys(FORMATS)) {
       for (const file of readdirSync(join(out, 'audio', f))) if (!made.has(file.replace(/\.[^.]+$/, ''))) rmSync(join(out, 'audio', f, file));
     }
-    const lib = { name: NAME, version, license: 'CC0-1.0', language: 'en-US', loudness: { lufs: LOUDNESS.I, truePeakDb: LOUDNESS.TP }, sounds };
+    const lib = { name: NAME, version, license: LICENSE_ID, language: 'en-US', loudness: { lufs: LOUDNESS.I, truePeakDb: LOUDNESS.TP }, sounds };
     writeFileSync(join(out, 'sounds.json'), `${JSON.stringify(lib, null, 1)}\n`);
     writeFileSync(join(out, 'README.md'), readme(lib));
     writeFileSync(join(out, 'index.html'), listenPage(lib));
-    copyFileSync(join(dirname(fileURLToPath(import.meta.url)), 'phonics-library', 'LICENSE-CC0.txt'), join(out, 'LICENSE'));
+    const texts = join(dirname(fileURLToPath(import.meta.url)), 'phonics-library');
+    copyFileSync(join(texts, 'LICENSE-MIT.txt'), join(out, 'LICENSE'));
+    // Version 1.0.0 went out under CC0 1.0, which cannot be taken back: its text stays beside the new license.
+    copyFileSync(join(texts, 'LICENSE-CC0-1.0.0.txt'), join(out, 'LICENSE-CC0-1.0.0.txt'));
     return lib;
   } finally {
     rmSync(work, { recursive: true, force: true });

@@ -14,6 +14,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // The app's own plugin (keep the tablet on the game) is named before the bridge starts.
+        registerPlugin(StayLockPlugin.class);
         super.onCreate(savedInstanceState);
         hideSystemBars();
     }

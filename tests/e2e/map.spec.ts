@@ -1,12 +1,12 @@
 import { expect, test, type Page, waitFor } from './test';
-import { boxMiddle, MAP_PINS, mapPinBottom, PLACE_CARD, placeCardLayout, type MapPinId } from '../../src/core/layout';
-import { expectScene, mapSpot, openMap, recordSpeech, signWordsOn, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { boxMiddle, mapPinBottom, PLACE_CARD, placeCardLayout } from '../../src/core/layout';
+import { expectScene, mapSpot, openMap, recordSpeech, signWordsOn, spoken, SPOTS, tapDesign, tapSpot, type SignId } from './helpers';
 
 /**
  * The picture map and its place card (ui-redo slice 3): one way into the games
  * (the place pins), names on plates and stars as a count, a card with big game
  * tiles and separate hear-the-name buttons, and the chevron in thumb reach.
- * Every tap comes from src/core/layout.ts (MAP_PINS, placeCardLayout, BOOK.close).
+ * Every tap comes from the pins the map says it has, and src/core/layout.ts (placeCardLayout, BOOK.close).
  */
 
 async function seed(page: Page, done: string[]): Promise<void> {
@@ -32,29 +32,29 @@ test.describe('picture map (ui-redo slice 3)', () => {
     await expect(game).not.toHaveAttribute('data-map-chips', /numbers=/);
 
     // A pin raises the card; the place's name is said ("Letters! This way to the Letter Garden...").
-    await tapSpot(page, mapSpot('letters'));
+    await tapSpot(page, await mapSpot(page, 'letters'));
     await expect(game).toHaveAttribute('data-map-card', 'letters');
     await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
     await expect.poll(() => spoken(page)).toContainEqual(expect.stringContaining('Letter Garden'));
     const zones = ((await game.getAttribute('data-map-rooms')) ?? '').split(':');
-    expect(zones[0]).toBe('letters');
+    expect(zones).toEqual(['letters', 'sprout-patch']); // the room behind the Letters sign; the Reading Cabin has its own pin
     // Only whole pins show over the card: any pin or plate the card would cut is hidden while it is open.
     const shown = (await game.getAttribute('data-map-pins-shown'))!;
     for (const id of shown === 'none' ? [] : shown.split(' ')) {
-      if (id !== 'guide') expect(mapPinBottom(MAP_PINS[id as MapPinId]), id).toBeLessThanOrEqual(PLACE_CARD.top);
+      if (id !== 'guide') expect(mapPinBottom(await mapSpot(page, id as SignId)), id).toBeLessThanOrEqual(PLACE_CARD.top);
     }
 
     // The rooms are picture tabs: the second one opens its own games.
     const tiles = ((await game.getAttribute('data-map-tiles')) ?? '').split(' ');
-    const L = placeCardLayout('right', 5, tiles.length);
+    const L = placeCardLayout('right', 4, tiles.length);
     await tapDesign(page, boxMiddle(L.rooms[1]!).x, boxMiddle(L.rooms[1]!).y);
-    await expect(game).toHaveAttribute('data-map-rooms', 'letters:sprout-patch');
+    await expect(game).toHaveAttribute('data-map-rooms', 'letters:block-bridge');
     await expect(game).toHaveAttribute('data-map-card-sheet', 'open');
     await expect(game).not.toHaveAttribute('data-map-tiles', tiles.join(' '));
 
     // A tile's hear button says the game's name and shows it while it speaks; it doesn't open the game.
     const before = (await spoken(page)).length;
-    const hear = boxMiddle(placeCardLayout('right', 5, 6).tiles[0]!.hear);
+    const hear = boxMiddle(placeCardLayout('right', 4, (await game.getAttribute('data-map-tiles'))!.split(' ').length).tiles[0]!.hear);
     await tapDesign(page, hear.x, hear.y);
     await expect(game).toHaveAttribute('data-map-heard', /^letters\//);
     await expect(game).toHaveAttribute('data-map-caption', /^(?!none$)\S/); // the name, not the resting 'none'
@@ -69,7 +69,7 @@ test.describe('picture map (ui-redo slice 3)', () => {
     await expect(game).toHaveAttribute('data-map', '1');
     await expect(game).toHaveAttribute('data-map-pins-shown', /\bletters\b.*\bwoods\b|\bwoods\b.*\bletters\b/); // back when the card goes
     // A tap on the map above an open card puts the card away too.
-    await tapSpot(page, mapSpot('letters'));
+    await tapSpot(page, await mapSpot(page, 'letters'));
     await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
     await tapDesign(page, 590, PLACE_CARD.top - 60);
     await expect(game).toHaveAttribute('data-map-card', 'none');
@@ -83,7 +83,7 @@ test.describe('picture map (ui-redo slice 3)', () => {
     await expectScene(page, 'hub');
     const game = page.locator('#game');
     await openMap(page);
-    await tapSpot(page, mapSpot('christmas'));
+    await tapSpot(page, await mapSpot(page, 'christmas'));
     await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
     const tiles = ((await game.getAttribute('data-map-tiles')) ?? '').split(' ');
     const rooms = Number((await game.getAttribute('data-map-room-count')) ?? 1);

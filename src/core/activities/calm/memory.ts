@@ -6,12 +6,15 @@
  *
  * - First card of a turn: it flips over (nothing to judge yet).
  * - Second card, same picture: a pair, a point; the last pair earns the star.
- * - Second card, another picture: a gentle hint, and the two flip back (the
- *   view calls hideMiss after a moment). From the second miss in a row the
- *   partner of the next first card glows ("show me").
+ * - Second card, another picture: a miss. A miss is looking, not a wrong answer
+ *   (../pairs.ts, backlog t-118): nothing is judged, the two show for a moment
+ *   and flip back (the view's PairLooks times the look and ends it on the
+ *   board), and a press on a third card flips them back at once. Help comes
+ *   late and by the size of the board: 11 misses on 6 cards, 21 on 12, 28 on 16.
  */
 
 import type { Mode } from '../../progress';
+import { PairBoard, type Press } from '../pairs';
 import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
 import type { StickerArt } from '../../worlds';
 import { calmLevel } from './levels';
@@ -24,15 +27,24 @@ export class MemoryMatch extends Activity {
   readonly config: ReturnType<typeof calmLevel<'memory'>>;
   /** The face on each card, in grid order. */
   readonly cards: CardFace[];
-  readonly matched = new Set<number>();
-  /** Cards face up this turn (one or two). */
-  open: number[] = [];
+  /** Which cards are up, matched and seen, and when help is due: the rules all pair games share. */
+  readonly board: PairBoard;
 
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
     const c = (this.config = calmLevel('memory', mode, level));
     const faces = shuffle(rng, CARD_FACES).slice(0, c.cards / 2);
     this.cards = shuffle(rng, [...faces, ...faces]);
+    this.board = new PairBoard(this.cards.length, (i) => this.partner(i));
+  }
+
+  get matched(): Set<number> {
+    return this.board.matched;
+  }
+
+  /** Cards face up this turn (one, or the two of a miss). */
+  get open(): number[] {
+    return this.board.open;
   }
 
   get cols(): number {
@@ -45,11 +57,11 @@ export class MemoryMatch extends Activity {
 
   /** Two cards that do not match are showing (they flip back next). */
   get missShowing(): boolean {
-    return this.open.length === 2;
+    return this.board.missShowing;
   }
 
   faceUp(i: number): boolean {
-    return this.matched.has(i) || this.open.includes(i);
+    return this.board.faceUp(i);
   }
 
   /** The other card with the same face as card i. */
@@ -57,31 +69,18 @@ export class MemoryMatch extends Activity {
     return this.cards.findIndex((f, j) => j !== i && f === this.cards[i]);
   }
 
-  /** "Show me": the partner of the open card, or a whole pair still face down. */
-  get hint(): number[] {
-    if (this.open.length === 1) return [this.partner(this.open[0])];
-    const i = this.cards.findIndex((_, j) => !this.matched.has(j));
-    return i < 0 ? [] : [i, this.partner(i)];
+  /** A finger went down on card i: what it did on the board, and the answer when it found a pair. */
+  press(i: number): Press & { out: Outcome } {
+    const press = this.done ? this.board.press(-1) : this.board.press(i);
+    return { ...press, out: press.kind === 'match' ? this.right(true, this.board.done) : IGNORED };
   }
 
-  turn(i: number): Outcome {
-    if (this.done || this.missShowing || i < 0 || i >= this.cards.length || this.faceUp(i)) return IGNORED;
-    if (this.open.length === 0) {
-      this.open = [i];
-      return IGNORED;
-    }
-    const first = this.open[0];
-    if (this.cards[first] !== this.cards[i]) {
-      this.open = [first, i];
-      return this.wrong();
-    }
-    this.open = [];
-    this.matched.add(first).add(i);
-    return this.right(true, this.matched.size === this.cards.length);
-  }
-
-  /** Flip the two cards that did not match back over. */
+  /**
+   * The look is over: flip the two cards that did not match back over (and whatever the look-help
+   * showed). No view calls this (PairLooks ends the look on the board itself); the guess sweep's
+   * made-up children do, who play on the rules with no view (tools/guess/games/calm.ts), and the tests.
+   */
   hideMiss(): void {
-    if (this.missShowing) this.open = [];
+    this.board.endLook();
   }
 }

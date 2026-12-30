@@ -16,14 +16,14 @@ import {
   type Pt,
   type TrailNode,
 } from '../../src/core/lantern/homeMap';
-import { blockCells, LAUNCH_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { blockCells, OPEN_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
 import { DOORS, WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { TREASURE_TOUCH, WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { SKILL_LABEL } from '../../src/scenes/skillLabel';
 
 /**
- * Spatial spacing & overlap guard tests for the 3x3 painted launch world (PANT-2462).
+ * Spatial spacing & overlap guard tests for the open world, 3 tiles by 4, (PANT-2462).
  * Prevents crowding regressions across Ramble Hollow and all 8 surrounding outer-ring tiles.
  */
 
@@ -75,8 +75,8 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
     }
   });
 
-  it('reaches every one of the 9 launch tiles with connected walkable trail nodes', () => {
-    const launchCells = blockCells(LAUNCH_BLOCK);
+  it('reaches every open tile with connected walkable trail nodes', () => {
+    const launchCells = blockCells(OPEN_BLOCK);
     const covered = new Set(Object.values(TRAIL_NODES).map((p) => `${tileAt(p).col},${tileAt(p).row}`));
     for (const cell of launchCells) {
       expect(covered.has(`${cell.col},${cell.row}`), `tile (${cell.col},${cell.row}) needs walkable trail`).toBe(true);
@@ -146,7 +146,7 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
   });
 
   it('keeps outer-ring props, treasures, friends, and plaza landmarks cleanly spaced without overlap', () => {
-    // Treasures cover all 9 launch tiles and stay clear of each other.
+    // Treasures cover the nine tiles round the village (none on the south row yet) and stay clear of each other.
     const treasureCells = new Set(WORLD_TREASURES.map((t) => `${tileAt(t.at).col},${tileAt(t.at).row}`));
     expect(treasureCells.size).toBe(9);
     for (const [i, a] of WORLD_TREASURES.entries()) {

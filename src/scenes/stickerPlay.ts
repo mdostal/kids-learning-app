@@ -12,6 +12,7 @@ import { mirror } from '../ui/a11yMirrors';
 import { markState, services } from '../services';
 import { HudTex } from './hudArt';
 import { tapNudge } from './tapNudge';
+import { thereAndBack } from './steady';
 
 const P = BOOK.play;
 /** A drag starts after the finger moves this far, so a tap stays a tap. */
@@ -301,6 +302,7 @@ export class PlayPages {
       angle: { from: base - 10, to: base + 10 },
       scale: scale * 1.12,
       duration: 110,
+      // steady-ok: the isTweening check above keeps a second one from starting; rest angle and size come in as `base` and `scale` and are put back
       yoyo: true,
       repeat: 1,
       onComplete: () => target.setAngle(base).setScale(scale),
@@ -529,7 +531,7 @@ export class PlayPages {
       this.hold = null;
       services(scene).lines.say(line('stickers.play.full'));
       markState('playLast', 'full');
-      if (!this.host.still()) scene.tweens.add({ targets: this.tray, y: 4, duration: 70, yoyo: true, repeat: 2, onComplete: () => this.tray.setY(0) });
+      if (!this.host.still()) thereAndBack(scene, this.tray, { y: 4 }, { duration: 70, repeat: 2 });
       return false;
     }
     h.mode = 'peel';

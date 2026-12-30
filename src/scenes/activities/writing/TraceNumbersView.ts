@@ -10,6 +10,7 @@ import { addPicture } from '../letters/kit';
 import { isCalm, numberLine } from '../numbers/kit';
 import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
 import { glyphLines, sayThenRun, TraceRunner } from './kit';
+import { thereAndBack } from '../../steady';
 
 /** Where the fish sit in the bowl: up to nine, in three rows. */
 function fishSpot(i: number): { x: number; y: number } {
@@ -96,7 +97,7 @@ export class TraceNumbersView implements ActivityView {
     for (let i = 1; i <= n; i++) lines.push(numberLine(i));
     if (item.kind === 'free') {
       // The fish are in the bowl already: each gives a little hop as it is counted.
-      if (!calm) this.fish.forEach((f, i) => s.tweens.add({ targets: f, y: f.y - 14, delay: 900 + i * 650, duration: 220, yoyo: true, ease: 'Sine.easeOut' }));
+      if (!calm) this.fish.forEach((f, i) => thereAndBack(s, f, { y: (rest) => rest - 14 }, { delay: 900 + i * 650, duration: 220, ease: 'Sine.easeOut' }));
     } else {
       for (let i = 0; i < n; i++) {
         const to = fishSpot(i);

@@ -1,0 +1,135 @@
+id: gdd-10-moving-up
+epic: games-deep-dive
+title: Moving up needs more than luck
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-09-no-coin-flips
+description: |
+  A child moves up when 4 of her last 5 rounds were right first time (src/core/skills.ts 294 to 300) and down when 3 of the last 5 needed the answer shown.
+
+  Worked exactly, counted in recorded rounds (docs/audit/probes/bars3.txt):
+
+  bar            | knows it 8 in 10, up within 10 rounds | blind, 3 answers, up within 24 | blind, 4 answers or a pair
+  4 of 5 (today) | 95.8% | 37.3% | 16.3%
+  5 of 6         | 86.3% | 16.2% |  5.1%
+  6 of 8         | 87.5% | 13.4% |  3.5%
+
+  Targets: a child who knows it 8 times in 10 moves up within 10 recorded rounds at least 8 times in 10; fewer than 20 blind or one-side players in 100 move up within 24 recorded rounds.
+acceptance_criteria:
+- id: AC1
+  text: The bar is 5 of the last 6 recorded rounds right first time, for a round that is one question. The number lives in one place. docs/decisions.md line 51 ("4 of the last 5") is amended.
+- id: AC2
+  text: Pair rounds, puzzle rounds and doing rounds keep 4 of the last 5. The story lists them from the code (the pair levels of story 09; jigsaw, the mazes, the colouring and pattern pieces of story 03; the doing levels of tools/guess/exempt.json; any game a family story later makes whole-piece). The list lives beside the bar.
+- id: AC3
+  text: 'Pair levels: a child right 8 times in 10 on each question moves up within 15 recorded rounds at least 75 times in 100 as measured (true figure 89.6); a blind child within 24 rounds fewer than 25 in 100 (true 16.3). A unit test holds the exact figures of docs/audit/probes/pairs.txt.'
+- id: AC4
+  text: Guess sweep checks (c) and (d) pass for every game and level that asks a question; the known-failures list has no (c) or (d) lines left, or the line that stays has its reason.
+- id: AC5
+  text: The sweep reports, per game, how many blind players who moved up are back down within 9 more recorded rounds. Where the next level has four answers the target is 8 in 10; where it has three, or is a pair level (about 24 in 100, since "glow" there is both questions missed), the figure is reported beside the reason.
+- id: AC6
+  text: The down rule is unchanged (three "glow" in the last five). The sweep reports, for a second level, how often a child right 6 times in 10 and a child always right on her second tap move down; the story states the figures and that neither is a fault.
+- id: AC7
+  text: The record still keeps ten rounds; saved levels are not changed by this story.
+- id: AC8
+  text: docs/dev.md and docs/decisions.md state the two bars, the two targets and the measured result.
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: src/core/skills.ts
+    purpose: SkillRecord, KEEP_ROUNDS 10, up and down rules (294 to 300)
+  - path: src/core/progress.ts
+    purpose: where the rule is asked after every recorded round (1466 to 1486)
+  - path: tools/guess/
+    purpose: checks (c) and (d)
+  - path: .pHive/epics/games-deep-dive/docs/audit/probes/bars3.mjs, bars3.txt
+    purpose: the exact arithmetic
+  - path: .pHive/epics/games-deep-dive/docs/audit/probes/ladder.txt
+    purpose: grill 2's figures for coming back down, on the earlier ladder
+files_to_modify:
+- file: src/core/skills.ts
+  change: the two bars
+- file: tools/guess/known-failures.json
+  change: lines removed
+- file: docs
+  change: the rule
+design_decisions:
+- decision: Counted in rounds
+  rationale: With sittings of three rounds, "two sittings" and "six sittings" could not both be met by any bar (grill 2, U1).
+- decision: Two bars
+  rationale: A jigsaw is one round a sitting; a bar of 5 of 6 would only make it six sittings long. On a pair a child who knows it is right on both only 64 times in 100, and 5 of 6 would move her up within 10 rounds 54 times in 100 (grill 3, H2).
+risks:
+- severity: medium
+  description: A higher bar slows a child who knows it.
+  mitigation: 'Check (d) is a hard check: 86 in 100 are up within 10 rounds, about three short sittings.'
+metric:
+  applies: true
+  name: worst_game_blind_players_moving_up
+  direction: down
+  unit: per 100 within 24 recorded rounds
+  baseline: set by story 01's first run
+  baseline_source: the sweep
+  target: 20
+  window: this story
+  source:
+    kind: manual
+    ref: npm run guess:sweep
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 3 Rule 5
+  relevant_excerpt: The bar is 5 of the last 6 recorded rounds right first time, for a round that is one question. Pair rounds, puzzle rounds and doing rounds keep today's 4 of the last 5.
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

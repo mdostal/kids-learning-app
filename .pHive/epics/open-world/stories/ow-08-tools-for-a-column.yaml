@@ -1,0 +1,74 @@
+id: ow-08-tools-for-a-column
+epic: open-world
+title: 'Painting tools: open a column, and measure joins on shipped tiles'
+status: complete
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-07-the-sharp-pack
+description: Code only, no paid call. extend_row.py opens a row below the block; the west needs a column. And no tool in the repo measures a join on the tiles we ship.
+acceptance_criteria:
+- 'AC1 (unit, on small made-up tiles): the column tool cuts named strips out in pink, sketches named paths as plain earth bands, and writes the windows it would send. With --dry it sends nothing.'
+- 'AC2 (unit): composing a take changes a kept tile only inside its mask; every pixel outside is byte for byte the same. A tile marked "new paint" is taken whole, and its normal and sharp files come from the same master.'
+- 'AC3 (unit): before a take is composed its colours are matched against the picture without the pink.'
+- 'AC4 (unit): the tool counts pictures and refuses the one that would pass the money limit it was given.'
+- 'AC5 (unit): the join meter gives one number for each join between shipped tiles, with the formula of seams.py but averaged over the 14 steps beside the join, not six (the exact formula gives 12.4 and 4.7; the plan's numbers use 14); on a made-up pair with a step it is high, on an unbroken pair about 1. On today''s tiles it gives 12.8 for -2,1|-1,1 and 5.2 for -2,0|-1,0, within 0.3.'
+- 'AC6: both have a section in tools/lantern/world/README.md, and c3.py and picture.mjs read the open block from one place or a test holds their copy level with tileBlocks.ts.'
+metric:
+  applies: false
+  justification: The story only adds painting tools; a player sees no change, and the join values it can measure are the target of ow-09.
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: tools/lantern/world/extend_col.py
+  change: new, or extend_row.py made general if that is simpler
+- file: tools/lantern/world/join_meter.py
+  change: new
+- file: tools/lantern/world/test_*.py
+  change: tests
+- file: tools/lantern/world/README.md
+  change: both tools
+references:
+- path: .pHive/epics/open-world/docs/west-design.md
+  relevant_excerpt: Section 13 answers each finding of the grill and wins where an older line differs.
+- path: .pHive/epics/open-world/docs/research-brief-west.md
+  relevant_excerpt: Section 8 lists every file and test that holds the 3 x 4 shape.
+- path: .pHive/epics/open-world/docs/grill-record-west.md
+  relevant_excerpt: Each finding with its file and line.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.

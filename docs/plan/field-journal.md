@@ -33,7 +33,6 @@ onto a spot crayon-rubs it onto the page.
   `tests/unit/fieldJournal.test.ts`).
 * Dialog: `src/ui/fieldJournal.ts` + `src/ui/fieldJournal.css`
   (`tests/unit/fieldJournalUi.test.ts`, jsdom).
-* Sign: `src/scenes/lantern/journalSign.ts`, wired from `WorldScene` on `leafy-trail`.
+* Sign and navigation: `src/core/lantern/studioList.ts` and `src/scenes/lantern/studioSigns.ts` register the notebook for the trail, map card and Jump list.
 * End to end: `tests/e2e/field-journal.spec.ts`.
-* The new lines are not recorded yet, so the voice coverage floor in
-  `tests/unit/voicePack.test.ts` drops to 0.69 until the next voice run.
+* Device speech reads unrecorded cues until the next voice run.

@@ -110,11 +110,12 @@ describe('CO-09 letter leaves', () => {
     }
   });
 
-  it('letters go in order: the next letter is right, any other letter is wrong (hint, then glow), and right never repeats', () => {
+  it('letters go in order: the next letter is right, any other letter is wrong (hint twice, then glow on the third), and right never repeats', () => {
     const setup = letterLeafSetup(1, seededRng(3));
     const g = new CollectGame('easy', setup, seededRng(3));
     const word = setup.word.word;
     const extra = g.finds.find((f) => !word.includes(f.kind))!;
+    expect(g.collect(extra.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(extra.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.collect(extra.id)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.points).toBe(0);
@@ -296,11 +297,13 @@ describe('CO-17 scavenger hunt', () => {
       }
   });
 
-  it('a thing not on the list is a hint then a glow; a thing in another place is ignored; found things stay found', () => {
+  it('a thing not on the list is a hint twice, then a glow on the third; a thing in another place is ignored; found things stay found', () => {
     const g = new ScavengerHunt('easy', 1, seededRng(8));
     const decoy = g.things.find((t) => t.place === g.place && !t.wanted)!;
     expect(g.tap(decoy.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.tap(decoy.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.tap(decoy.id)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.points).toBe(0);
     const away = g.things.find((t) => t.place !== g.place && t.wanted)!;
     expect(g.tap(away.id).verdict).toBe('ignored');
     const here = g.things.find((t) => t.place === g.place && t.wanted)!;
@@ -371,12 +374,14 @@ describe('CO-20 treasure map', () => {
       }
   });
 
-  it('the wrong mound is a hint then a glow; a mound on the other screen is ignored; the last step opens the chest once', () => {
+  it('the wrong mound is a hint twice, then a glow on the third; a mound on the other screen is ignored; the last step opens the chest once', () => {
     const g = new TreasureHunt('easy', 2, seededRng(6));
     const s = g.current!;
     const wrong = g.mounds.find((m) => m.place === g.place && (m.landmark !== s.landmark || m.side !== s.side))!;
     expect(g.dig(wrong.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.dig(wrong.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.dig(wrong.id)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.current).toBe(s);
     const other = g.mounds.find((m) => m.place !== g.place)!;
     expect(g.dig(other.id).verdict).toBe('ignored');
     play(g);

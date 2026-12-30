@@ -35,7 +35,7 @@ test('capture PANT-1551: privacy policy in the parent area, the public page, and
     <div style="display:flex;gap:48px;align-items:end">
       <figure><img src="${dataUrl(`${RES}/mipmap-xxxhdpi/ic_launcher.png`)}" width="192"><figcaption>Android</figcaption></figure>
       <figure><img src="${dataUrl(`${RES}/mipmap-xxxhdpi/ic_launcher_round.png`)}" width="192"><figcaption>Android round</figcaption></figure>
-      <figure><img style="background:#bfe8ff;border-radius:40px" src="${dataUrl(`${RES}/mipmap-xxxhdpi/ic_launcher_foreground.png`)}" width="192"><figcaption>Adaptive</figcaption></figure>
+      <figure><img style="background:#1a2f4e;border-radius:40px" src="${dataUrl(`${RES}/mipmap-xxxhdpi/ic_launcher_foreground.png`)}" width="192"><figcaption>Adaptive</figcaption></figure>
       <figure><img style="border-radius:40px" src="${dataUrl('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')}" width="192"><figcaption>iPad</figcaption></figure>
     </div>
     <figure><img src="${dataUrl(`${RES}/drawable-land-xhdpi/splash.png`)}" height="330"><figcaption>Launch screen</figcaption></figure>

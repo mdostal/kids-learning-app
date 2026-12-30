@@ -2,8 +2,8 @@
   --wood: #a8673b;
   --dark: #5b3423;
   --step: 560ms;
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -25,13 +25,13 @@
   background: #fff9e9;
   box-shadow: 0 5px #804637;
   padding: 0;
-  font-size: clamp(36px, 4.6vw, 52px);
+  font-size: clamp(36px, calc(4.6 * var(--vw)), 52px);
   line-height: 1;
   cursor: pointer;
   touch-action: none;
 }
 .band-jam [hidden] { display: none; }
-.band-jam header .card { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.band-jam header .card { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .band-jam button.hint { outline: 5px dashed #006058; outline-offset: -8px; }
 .band-jam button[aria-pressed=true] { outline: 6px solid #006058; background: #cdfff1; z-index: 2; }
 
@@ -71,7 +71,7 @@
 .band-jam .jam-rack { display: grid; gap: 10px; padding: 10px; background: #663931; border-radius: 34px; }
 .band-jam .kit, .band-jam .pins { display: grid; grid-template-columns: repeat(8, minmax(88px, 1fr)); gap: 8px; }
 .band-jam .kit { grid-template-columns: repeat(6, minmax(88px, 1fr)); }
-.band-jam .jam-rack button { height: clamp(88px, 11vh, 108px); box-shadow: none; }
+.band-jam .jam-rack button { height: clamp(88px, calc(11 * var(--vh)), 108px); box-shadow: none; }
 .band-jam .pins .answer { grid-column: span 2; }
 .band-jam .pin::after {
   content: '';

@@ -1,6 +1,6 @@
 .journal {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -22,13 +22,13 @@
   background: #fff8ee;
   box-shadow: 0 5px #4b2e1a;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   touch-action: none;
 }
 .journal button[hidden] { display: none; }
 .journal button:disabled { opacity: 0.35; }
-.journal header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.journal header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .journal button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
 .journal button.hint { outline: 5px dashed #7a2d8c; outline-offset: -8px; }
 .journal button[aria-pressed=true] { outline: 6px solid #7a2d8c; background: #f6e3ff; z-index: 2; }
@@ -61,8 +61,8 @@
 }
 .journal .slot { min-width: 0; min-height: 0; border: 3px dashed #c9b48e; border-radius: 16px; background: #fff4; box-shadow: none; }
 .journal .slot svg { position: absolute; inset: 6%; width: 88%; height: 88%; }
-.journal .stamped { position: absolute; right: 6px; bottom: 6px; font-size: clamp(30px, 4vw, 44px); }
-.journal .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+.journal .stamped { position: absolute; right: 6px; bottom: 6px; font-size: clamp(30px, calc(4 * var(--vw)), 44px); }
+.journal .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, calc(4 * var(--vw)), 48px); pointer-events: none; }
 
 .journal-rack {
   display: grid;

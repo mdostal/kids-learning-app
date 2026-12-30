@@ -3,6 +3,7 @@ import { Picnic, guests, motifs, settings, type Item } from '../core/lantern/pic
 import type { Services } from '../services';
 import { rackItem } from './studioRack';
 import './picnic.css';
+import { pageRect } from './stayWide';
 
 export const marks = { heart: '🩷', star: '⭐', leaf: '🍃' };
 const icons: Partial<Record<Item, string>> = {
@@ -142,8 +143,8 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
     say('help');
     if (calm) return;
     const from = choices.get(selected)!;
-    const a = from.getBoundingClientRect();
-    const b = targets.find((_, i) => game.accepts(selected!, i))!.getBoundingClientRect();
+    const a = pageRect(from);
+    const b = pageRect(targets.find((_, i) => game.accepts(selected!, i))!);
     const x = b.x + b.width / 2 - a.x - a.width / 2;
     const y = b.y + b.height / 2 - a.y - a.height / 2;
     demo = from.animate([{ translate: '0 0' }, { translate: x + 'px ' + y + 'px' }], { duration: 1450, iterations: 2 });

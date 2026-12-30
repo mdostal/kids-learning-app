@@ -6,13 +6,13 @@
 
 ### A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7
 
-**Free Fall OSS · Drop #1 · 10 Worlds · 113 Learning Activities · 12 Named 3D Plushie Friends (9 Species) · 2,141 Spoken Lines · Offline PWA**
+**Free Fall OSS · Drop #1 · 10 Worlds · 118 Learning Activities · 12 Named 3D Plushie Friends (9 Species) · 3,000+ Spoken Lines · Offline PWA**
 
 [![Play Now](https://img.shields.io/badge/Play%20Free-ramblehollow.app-2F7D57?style=for-the-badge)](https://ramblehollow.app)
 [![Website](https://img.shields.io/badge/Website-ramblehollow.com-F2C14E?style=for-the-badge&logoColor=13262F)](https://ramblehollow.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E6B7B?style=for-the-badge)](LICENSE)
 [![Zero Network](https://img.shields.io/badge/Network%20Calls-0%20(COPPA%20Safe)-B93E4A?style=for-the-badge)](tests/unit/privacy.test.ts)
-[![Tests](https://img.shields.io/badge/Unit%20Tests-1%2C579%20Passing-3B82F6?style=for-the-badge)](tests/unit)
+[![Tests](https://img.shields.io/badge/Unit%20Tests-2%2C500%2B-3B82F6?style=for-the-badge)](tests/unit)
 
 <br />
 
@@ -28,10 +28,12 @@
 
 Most kids' learning apps hide phonics behind subscriptions, lock basic games behind paywalls, or silently stream behavioral telemetry off a toddler's tablet.
 
-**Ramble Hollow** (**Free Fall OSS · Drop #1**) is an open-source, MIT-licensed alternative built from scratch in 18 days: a warm, hand-painted winter village populated by tactile 3D plushie creatures where children ages 3–7 walk around, step through cozy doors, and play **113 voice-guided learning activities** with **no reading required, no failure screens, no accounts, no ads, and zero app-initiated network requests**.
+**Ramble Hollow** (**Free Fall OSS · Drop #1**) is an open-source, MIT-licensed alternative built from scratch (first playable in 18 days): a warm, painted winter village populated by tactile 3D plushie creatures where children ages 3–7 walk around, step through cozy doors, and play **118 voice-guided learning activities** with **no reading required, no failure screens, no accounts, no ads, and zero app-initiated network requests**.
 
-- **Play right now (production PWA):** [ramblehollow.app](https://ramblehollow.app) *(also reachable via [ramblehollow.org](https://ramblehollow.org) & [ramblehollow.kids](https://ramblehollow.kids))*
-- **Project Website, Cast Showcase & Install Guide:** [ramblehollow.com](https://ramblehollow.com/)
+- **Play right now, in a browser (the game itself):** [ramblehollow.app](https://ramblehollow.app) *(also reachable via [ramblehollow.org](https://ramblehollow.org) & [ramblehollow.kids](https://ramblehollow.kids))*
+- **Android (Google Play):** [Ramble Hollow: Learn and Play](https://play.google.com/store/apps/details?id=app.ramblehollow), on Google Play since 2026-12-25
+- **iPad (App Store):** in review at Apple since 2026-12-23
+- **Overview for grown-ups (what it is, the three ways to get it, the cast, how to install):** [ramblehollow.com](https://ramblehollow.com/)
 - **Under the Hood & Dev Sandbox (`?devmap=1`):** [ramblehollow.com/engineering.html](https://ramblehollow.com/engineering.html) · `ramblehollow.dev`
 - **Press Kit, School IT Checklist & Live JSON Feed:** [ramblehollow.com/press.html](https://ramblehollow.com/press.html) · [ramblehollow.com/data/ramble-hollow.json](https://ramblehollow.com/data/ramble-hollow.json)
 - **Full Launch Campaign & Architecture Breakdown:** [docs/LAUNCH_CAMPAIGN.md](docs/LAUNCH_CAMPAIGN.md)
@@ -40,9 +42,9 @@ Most kids' learning apps hide phonics behind subscriptions, lock basic games beh
 
 ## Visual Tour
 
-| Cinematic 3D Village Fly-In (Three.js → Phaser 3) | Painted 3×3 World Map & Fast-Hop |
+| Village Fly-In (opening film → Phaser 3) | Painted 3×3 World Map & Fast-Hop |
 | :---: | :---: |
-| <img src="website/assets/flyin-3d.webp" alt="3D Village Fly-In" width="440" /> | <img src="website/assets/world-map.webp" alt="Painted 3x3 World Map" width="440" /> |
+| <img src="website/assets/flyin-3d.webp" alt="The village plaza where the opening film lands" width="440" /> | <img src="website/assets/world-map.webp" alt="Painted 3x3 World Map" width="440" /> |
 
 | Built-In Interactive Dev Map Editor (`?devmap=1`) | 12-Character Original 3D Plushie Cast |
 | :---: | :---: |
@@ -50,7 +52,7 @@ Most kids' learning apps hide phonics behind subscriptions, lock basic games beh
 
 ---
 
-## What's Inside: 10 Worlds & 113 Learning Activities
+## What's Inside: 10 Worlds & 118 Learning Activities
 
 Every activity works **without reading** (full spoken voice narration + visual animated tutorials with a `?` replay button), scales from **Easy to Hard**, adapts gently per child, and rewards completion with a star and collectible sticker — never a harsh buzz or failure screen.
 
@@ -86,7 +88,7 @@ Every resident has both a **Personal Name** and a **Creature Species** (defined 
 Our privacy guarantee isn't just marketing copy — it is **unit-tested on every single commit** by [`tests/unit/privacy.test.ts`](tests/unit/privacy.test.ts):
 
 - **Zero network calls in `src/`:** Static analysis fails CI if `fetch(`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource`, `window.open(`, `_blank`, `location.href =`, or any external `http(s)://` URL ever enters `src/`.
-- **100% On-Device Storage:** Up to 4 child profiles per tablet, each with an animal badge, progress, stars, sticker book, drawings, and adaptive difficulty stored strictly in `localStorage`.
+- **100% On-Device Storage:** Up to 4 child profiles per tablet, each with an animal badge, progress, stars, sticker book, drawings, and adaptive difficulty stored strictly in `localStorage`. No account and no sync: in the tablet apps the progress is also mirrored to the app's own settings store so the family's own device backup can carry it, and a grown-up can save the progress as a file and bring it back on another device (docs/decisions.md, 2026-12-23).
 - **Grown-Up Gate:** Parent settings, per-child progress reports, and print/export controls sit behind a hold-and-solve adult gate.
 - **100% Offline PWA:** **2,581 pre-recorded voice clips** are packed at build time into voice packs. The first voice run (1,843 clips) is in the install's **precache voice packs** (16 per voice), so the entire game installs cleanly onto an iPad or Android tablet and plays on airplane mode; the 738 clips made since arrive in 16 more packs from the same site right after the install, and until then the tablet's own voice speaks those lines.
 
@@ -96,11 +98,11 @@ Our privacy guarantee isn't just marketing copy — it is **unit-tested on every
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
-| **2D World & 113 Activities** | [Phaser 3](https://phaser.io/) + TypeScript | 60 fps tablet-first gameplay, painted 3×3 diorama, touch physics, plushie animation |
-| **3D Village Fly-In** | [Three.js](https://threejs.org/) | Real-time 3D perspective camera swoop into the painted village with adaptive quality tiers (`high` / `balanced` / `lite`) |
+| **2D World & 118 Activities** | [Phaser 3](https://phaser.io/) + TypeScript | 60 fps tablet-first gameplay, painted 3×3 diorama, touch physics, plushie animation |
+| **Village Fly-In** | A film rendered ahead of time in [Blender](https://www.blender.org/) (`tools/arrival/`) | A short opening film that swoops into the painted village and ends on the exact frame the game starts on; `lite` devices zoom four painted layers instead (`?quality=rich\|lite\|auto`). A real-time 3D fly-in is planned, not built |
 | **Build & Offline PWA** | [Vite 8](https://vite.dev/) + `vite-plugin-pwa` | Sub-second builds, Workbox service worker, 16-bundle voice precaching |
 | **Native Tablet Packaging** | [Capacitor 8](https://capacitorjs.com/) | iOS (iPad) & Android tablet builds ([docs/ios.md](docs/ios.md), [docs/android.md](docs/android.md)) |
-| **Testing & Visual QA** | Vitest + Playwright + SimMan | **99 test files / 1,578 passing unit tests** + Canvas/WebGL E2E + automated visual inspection |
+| **Testing & Visual QA** | Vitest + Playwright + SimMan | **229 test files / 2,500+ unit tests** + Canvas/WebGL E2E + automated visual inspection |
 | **Level Authoring** | Built-in Dev Map Editor (`?devmap=1`) | Drag/drop village props, trace paths, drop pins, annotate screenshots & export clean JSON |
 
 ---
@@ -130,13 +132,13 @@ Append `?devmap=1` to any local or preview URL to unlock the **Interactive Dev M
 
 ---
 
-## How We Built It (18 Days, 896 Commits, 175 PRs)
+## How We Built It (1,700+ Commits, 330+ Merged PRs)
 
-Ramble Hollow was built from `2026-11-28` to `2026-12-15` using **Pantheon**, a multi-agent engineering workflow pairing human product/creative direction with specialized coding, art-pipeline, and review agents across **Claude, Gemini, Grok, Kimi, Qwen, and GLM**:
+As of `2026-12-26` the repo holds **1,700+ commits**, **330+ merged pull requests**, and **2,500+ unit tests** in 229 files. The first playable build, below, came together from `2026-11-28` to `2026-12-15` using **Pantheon**, a multi-agent engineering workflow pairing human product/creative direction with specialized coding, art-pipeline, and review agents across **Claude, Gemini, Grok, Kimi, Qwen, and GLM**:
 
-- **61,836 lines of TypeScript** (`src/`, 307 files)
-- **32,727 lines of automated tests** (`tests/`, 223 files)
-- **896 commits** across **175 merged pull requests**
+- **61,836 lines of TypeScript** (`src/`, 307 files) by 2026-12-15
+- **32,727 lines of automated tests** (`tests/`, 223 files) by 2026-12-15
+- **896 commits** across **175 merged pull requests** in those first 18 days
 - **100% open source under MIT**
 
 Read the complete behind-the-scenes breakdown, architecture decisions, and launch playbook in **[docs/LAUNCH_CAMPAIGN.md](docs/LAUNCH_CAMPAIGN.md)** or browse the interactive timeline at **[mdostal.github.io/kids-learning-app](https://mdostal.github.io/kids-learning-app/)**.
