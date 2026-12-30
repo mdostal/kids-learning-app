@@ -1,0 +1,117 @@
+id: ow-07-the-sharp-pack
+epic: open-world
+title: The sharp map tiles arrive in the background
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-06-the-big-door-goes-outside
+description: The first pack (docs/packs-design.md, all decisions). The 12 sharp map tiles leave the first download and arrive by themselves once the game is saved. Takes the core of gpu3d-5; the grill record is docs/grill-record-packs.md.
+acceptance_criteria:
+- 'AC1 (build, browser): A fresh install holds no sharp tile and is at most 46.7 MB and 535 files. With the switch on from the first launch, the whole open map and a game in each opened place play offline.'
+- 'AC2 (browser): With no tap, once the map has been up for 10 s, the pack is saved one file at a time; after that the sharp tiles show offline.'
+- 'AC3 (browser): A tile in view does not change because a file arrived; it is sharp the next time it comes into view or the map is entered.'
+- 'AC4 (unit, on the real sw-update.js as tests/unit/voicePacks.test.ts does): a file that is cut short, or whose bytes do not match its hash, is not kept; two requests for one file fetch it once; a stopped download goes on with the next missing file.'
+- 'AC5 (unit): After an update only files with a new hash are fetched; files this build does not name go once its own are all there; a tile made for another version is never shown.'
+- 'AC6 (unit, browser): With "Keep the download small" on, the map asks the server for no sharp tile, seen in view or not, and a running download ends with the file it is on. The words in every state are those of the table in decision 12.'
+- 'AC7 (unit): Every pack request goes to our own site with nothing but the picture''s hash. The tablet apps ask for the sharp tiles as today, and show no line and no switch. A device that does not draw sharp tiles fetches none.'
+- 'AC8 (build): The build prints the pack''s files and size, and fails when a file in worlds/tiles2x is in both the install and the pack, or in neither.'
+- 'AC9 (unit): Under 150 MB free no pack is fetched; an update that fails to save has the packs dropped before the next try.'
+metric:
+  applies: true
+  name: first download on the web
+  direction: down
+  unit: MB
+  baseline: '54.68'
+  target: '46.7'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: scripts/budget.mjs
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: scripts/packs.mjs
+  change: see the design
+- file: src/core/packList.ts
+  change: see the design
+- file: src/core/packs.ts
+  change: see the design
+- file: public/sw-update.js
+  change: see the design
+- file: vite.config.ts
+  change: see the design
+- file: package.json
+  change: see the design
+- file: scripts/budget.mjs
+  change: see the design
+- file: src/main.ts
+  change: see the design
+- file: src/pwa.ts
+  change: see the design
+- file: src/core/lantern/worldMap.ts
+  change: see the design
+- file: src/scenes/lantern/HomeScene.ts
+  change: see the design
+- file: src/core/installHelp.ts
+  change: see the design
+- file: src/parent/parentArea.ts
+  change: see the design
+- file: docs/lantern/README.md
+  change: see the design
+- file: tests/unit/openSouth.test.ts
+  change: see the design
+- file: tests/unit/lantern.test.ts
+  change: see the design
+- file: tests/e2e/open-south.spec.ts
+  change: see the design
+references:
+- path: .pHive/epics/open-world/docs/packs-design.md
+  relevant_excerpt: A pack file is asked for by its content. The page leads, one file at a time. On the web the map asks for a sharp tile only when the worker has it.
+- path: .pHive/epics/open-world/docs/grill-record-packs.md
+  relevant_excerpt: 'H1: with the switch on, syncLarge still asks the server for every sharp tile in view (HomeScene.ts:1101-1129).'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-07-the-sharp-pack-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null
