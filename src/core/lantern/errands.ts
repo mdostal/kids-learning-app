@@ -12,6 +12,7 @@
  * tap target is at least 64 px.
  */
 
+import { bakedSpot } from './bakedProps';
 import { edgeKey, HIDDEN_EDGES, type OpenEdges, type Pt, type TrailNode } from './homeMap';
 
 /**
@@ -83,7 +84,7 @@ export const FIREFLY_ERRAND: Errand = {
   id: 'firefly-lantern',
   tile: { col: 0, row: 0 },
   spots: [
-    { id: 'hedgehog', kind: 'hedgehog', at: { x: 800, y: 575 }, touch: 96, art: 'lantern.critter.hedgehog' },
+    { id: 'hedgehog', kind: 'hedgehog', at: { x: 815, y: 560 }, touch: 96, art: 'lantern.critter.hedgehog' },
     { id: 'firefly-a', kind: 'firefly', at: { x: 835, y: 430 }, touch: 72, art: 'lantern.fx.firefly' },
     { id: 'firefly-b', kind: 'firefly', at: { x: 650, y: 630 }, touch: 72, art: 'lantern.fx.firefly' },
     { id: 'firefly-c', kind: 'firefly', at: { x: 905, y: 525 }, touch: 72, art: 'lantern.fx.firefly' },
@@ -112,16 +113,16 @@ export const TEA_PICNIC_ERRAND: Errand = {
   id: 'tea-picnic',
   tile: { col: 0, row: 0 },
   moreTiles: [{ col: 0, row: -1 }],
-  spots: [
+  spots: ([] as ErrandSpot[]).concat([
     // Each next spot must show below the top HUD from where the last tap left the guide: tuft-1
     // walks the guide up to the pine gate (its nearest junction), so tuft-2 and tuft-3 sit in the
     // pine gate's view; the stump and teapot are in the north trail's view.
-    { id: 'tuft-1', kind: 'tuft-1', at: { x: 540, y: 236 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'pineGate' },
-    { id: 'tuft-2', kind: 'tuft-2', at: { x: 590, y: 140 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'pineGate', hiddenUntilStep: 1 },
-    { id: 'tuft-3', kind: 'tuft-3', at: { x: 600, y: -20 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'northTrail', hiddenUntilStep: 2 },
-    { id: 'stump', kind: 'stump', at: { x: 470, y: -195 }, touch: 104, art: 'lantern.prop.hollow-stump', node: 'northTrail', hiddenUntilStep: 2 },
-    { id: 'teapot', kind: 'teapot', at: { x: 530, y: -130 }, touch: 96, art: 'lantern.prop.tea-blanket', node: 'northTrail', hiddenUntilStep: 4 },
-  ],
+    { id: 'tuft-1', kind: 'tuft-1', at: { x: 540, y: 236 }, touch: 112, art: 'lantern.prop.pine-tuft', node: 'pineGate' },
+    { id: 'tuft-2', kind: 'tuft-2', at: { x: 590, y: 140 }, touch: 112, art: 'lantern.prop.pine-tuft', node: 'pineGate', hiddenUntilStep: 1 },
+    { id: 'tuft-3', kind: 'tuft-3', at: { x: 600, y: -20 }, touch: 112, art: 'lantern.prop.pine-tuft', node: 'northTrail', hiddenUntilStep: 2 },
+    { id: 'stump', kind: 'stump', at: { x: 470, y: -195 }, touch: 112, art: 'lantern.prop.hollow-stump', node: 'northTrail', hiddenUntilStep: 2 },
+    { id: 'teapot', kind: 'teapot', at: { x: 530, y: -130 }, touch: 112, art: 'lantern.prop.tea-blanket', node: 'northTrail', hiddenUntilStep: 4 },
+  ]).map((spot) => bakedSpot(`secret-${spot.id}`, spot)),
   steps: [
     { trigger: 'tapSpot', spot: 'tuft-1', line: 'lantern.secret.needles' },
     { trigger: 'tapSpot', spot: 'tuft-2' },
@@ -140,12 +141,13 @@ export const TEA_PICNIC_ERRAND: Errand = {
 export const LANTERN_SHORTCUT_ERRAND: Errand = {
   id: 'lantern-shortcut',
   tile: { col: 0, row: 1 },
-  moreTiles: [{ col: 0, row: 0 }],
-  spots: [
+  // The founder set the second post down by the Letters path (12-20), on the tile west of the bend.
+  moreTiles: [{ col: 0, row: 0 }, { col: -1, row: 1 }],
+  spots: ([] as ErrandSpot[]).concat([
     { id: 'post-1', kind: 'post-1', at: { x: 290, y: 840 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'southWestBend' },
     { id: 'post-2', kind: 'post-2', at: { x: 150, y: 790 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'postsLow', hiddenUntilStep: 1 },
     { id: 'post-3', kind: 'post-3', at: { x: 250, y: 625 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'postsHigh', hiddenUntilStep: 2 },
-  ],
+  ]).map((spot) => bakedSpot(`secret-${spot.id}`, spot)),
   steps: [
     { trigger: 'tapSpot', spot: 'post-1', line: 'lantern.secret.post' },
     { trigger: 'tapSpot', spot: 'post-2' },

@@ -24,9 +24,11 @@ import { allActivities, WORLDS, zonesOf } from '../../src/core/worlds';
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levelsOf = (a: NumbersActivity) => NUMBER_LEVELS[a].map((_, i) => i + 1);
 
-function checkLadder(first: Outcome, second: Outcome): void {
+/** The shared hint ladder: the 1st and 2nd wrong tries say a hint, the 3rd also shows the answer. */
+function checkLadder(first: Outcome, second: Outcome, third: Outcome): void {
   expect(first).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
-  expect(second).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
+  expect(second).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+  expect(third).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
 }
 
 describe('MA-03 quick look', () => {
@@ -59,12 +61,13 @@ describe('MA-03 quick look', () => {
     expect(lookMs(true)).toBe(2 * LOOK_MS);
   });
 
-  it('peeking is free; wrong says, then shows; right is a point; done once', () => {
+  it('peeking is free; wrong says twice, then shows on the third; right is a point; done once', () => {
     const g = new QuickLook('easy', seededRng(5));
     expect(g.peek()).toBe(true);
     expect(g.peek()).toBe(true);
     const wrong = () => g.current!.choices.find((k) => k !== g.current!.n)!;
-    checkLadder(g.answer(wrong()), g.answer(wrong()));
+    checkLadder(g.answer(wrong()), g.answer(wrong()), g.answer(wrong()));
+    expect(g.points).toBe(0);
     while (!g.done) expect(g.answer(g.current!.n).verdict).toBe('right');
     expect(g.points).toBe(g.rounds.length);
     expect(g.peek()).toBe(false);
@@ -100,11 +103,12 @@ describe('MA-07 make five, make ten', () => {
     expect(g.lean).toBe(g.current!.have - g.current!.total);
   });
 
-  it('numbers rounds: wrong says, then shows; only the number that makes ten; done once', () => {
+  it('numbers rounds: wrong says twice, then shows on the third; only the number that makes ten; done once', () => {
     const n = new MakeTen('easy', seededRng(8), 3);
     expect(n.add().verdict).toBe('ignored');
     const wrong = () => n.current!.choices.find((k) => k !== n.current!.need)!;
-    checkLadder(n.answer(wrong()), n.answer(wrong()));
+    checkLadder(n.answer(wrong()), n.answer(wrong()), n.answer(wrong()));
+    expect(n.points).toBe(0);
     while (!n.done) expect(n.answer(n.current!.need).verdict).toBe('right');
     expect(n.points).toBe(n.rounds.length);
     const d = new MakeTen('easy', seededRng(8), 1);
@@ -140,12 +144,13 @@ describe('MA-08 number line jumps', () => {
     }
   });
 
-  it('L3 asks two jumps from where the frog landed; wrong says, then shows; done once', () => {
+  it('L3 asks two jumps from where the frog landed; wrong says twice, then shows on the third; done once', () => {
     const g = new NumberLine('hard', seededRng(4));
     const r = g.current!;
     expect(g.at).toBe(r.start);
     const wrong = () => g.planks.find((p) => p !== g.landing)!;
-    checkLadder(g.answer(wrong()), g.answer(wrong()));
+    checkLadder(g.answer(wrong()), g.answer(wrong()), g.answer(wrong()));
+    expect(g.at).toBe(r.start); // a wrong plank never moves the frog
     const first = g.landing;
     expect(g.answer(first)).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.at).toBe(first);
@@ -183,12 +188,13 @@ describe('MA-09 missing numbers', () => {
     }
   });
 
-  it('wrong says, then shows; each gap is a step; the round is right when every gap is filled', () => {
+  it('wrong says twice, then shows on the third; each gap is a step; the round is right when every gap is filled', () => {
     const g = new MissingNumber('easy', seededRng(6), 2);
     const r = g.current!;
     const gap = g.nextGap;
     const wrong = r.buoys.find((b) => b !== r.run[gap])!;
-    checkLadder(g.place(wrong, gap), g.place(wrong, gap));
+    checkLadder(g.place(wrong, gap), g.place(wrong, gap), g.place(wrong, gap));
+    expect(g.isFilled(gap)).toBe(false);
     expect(g.place(r.run[gap], gap)).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.isFilled(gap)).toBe(true);
     expect(g.place(r.run[gap], gap).verdict).toBe('ignored');
@@ -224,11 +230,11 @@ describe('MA-11 bigger number', () => {
     }
   });
 
-  it('only L3 shows the signs; wrong says, then shows; right is a point; done once', () => {
+  it('only L3 shows the signs; wrong says twice, then shows on the third; right is a point; done once', () => {
     expect(levelsOf('hungry-fish').map((lv) => new HungryFish('easy', seededRng(1), lv).config.signs)).toEqual([false, false, true]);
     const g = new HungryFish('easy', seededRng(2));
     const other = () => (g.current!.answer === 'left' ? 'right' : 'left');
-    checkLadder(g.answer(other()), g.answer(other()));
+    checkLadder(g.answer(other()), g.answer(other()), g.answer(other()));
     while (!g.done) expect(g.answer(g.current!.answer).verdict).toBe('right');
     expect(g.points).toBe(g.rounds.length);
     expect(g.answer('left').verdict).toBe('ignored');
@@ -253,11 +259,12 @@ describe('MA-12 small to big', () => {
     }
   });
 
-  it('wrong says, then shows; each ball is a step; placed balls are ignored; done once', () => {
+  it('wrong says twice, then shows on the third; each ball is a step; placed balls are ignored; done once', () => {
     const g = new OrderNumbers('easy', seededRng(9));
     const r = g.current!;
     const wrong = r.sorted[r.sorted.length - 1];
-    checkLadder(g.place(wrong), g.place(wrong));
+    checkLadder(g.place(wrong), g.place(wrong), g.place(wrong));
+    expect(g.isPlaced(wrong)).toBe(false);
     expect(g.place(r.sorted[0])).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.isPlaced(r.sorted[0])).toBe(true);
     expect(g.place(r.sorted[0]).verdict).toBe('ignored');
@@ -285,11 +292,11 @@ describe('MA-16 skip counting', () => {
     expect(levelsOf('skip-count').map((lv) => new SkipCount('easy', seededRng(seed), lv).config.step)).toEqual([10, 5, 2]);
   });
 
-  it('wrong says, then shows; each stone is a step; done once', () => {
+  it('wrong says twice, then shows on the third; each stone is a step; done once', () => {
     const g = new SkipCount('easy', seededRng(7));
     const r = g.current!;
     const off = r.stones.find((k) => k !== r.path[0])!;
-    checkLadder(g.tap(off), g.tap(off));
+    checkLadder(g.tap(off), g.tap(off), g.tap(off));
     expect(g.tap(r.path[0])).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.tap(r.path[0]).verdict).toBe('ignored');
     while (!g.done) g.tap(g.next!);

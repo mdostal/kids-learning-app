@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HintLadder, seededRng, XMAS_COLORS, type XmasColor } from '../../src/core/activities/rules';
+import { HintLadder, seededRng, WRONGS_BEFORE_SHOW, XMAS_COLORS, type XmasColor } from '../../src/core/activities/rules';
 import { DecorateGame, DECORATE } from '../../src/core/activities/decorate';
 import { COUNT, CountGame } from '../../src/core/activities/count';
 import { PRESENTS, PresentsGame, samePresent } from '../../src/core/activities/presents';
@@ -10,13 +10,19 @@ import { contentOf, MODES } from '../../src/core/progress';
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 
 describe('hint ladder (shared by every activity)', () => {
-  it('first wrong says a hint, then it also shows the answer; reset starts over', () => {
+  it('the first and second wrong say a hint, the third and later also show the answer; reset starts over', () => {
+    expect(WRONGS_BEFORE_SHOW).toBe(3);
     const h = new HintLadder();
     expect(h.wrong()).toBe('say');
+    expect(h.wrong()).toBe('say');
+    expect(h.tries).toBe(2);
     expect(h.wrong()).toBe('show');
     expect(h.wrong()).toBe('show');
     h.reset();
+    expect(h.tries).toBe(0);
     expect(h.wrong()).toBe('say');
+    expect(h.wrong()).toBe('say');
+    expect(h.wrong()).toBe('show');
   });
 });
 
@@ -30,17 +36,22 @@ describe('decorate the tree', () => {
     expect(g.current).toBe(1);
   });
 
-  it.each(MODES)('%s: wrong color gets a gentle hint, then show-me, and costs nothing', (mode) => {
+  // The same in every way of playing (Play too): a hint twice, then show-me on the third wrong try.
+  it.each(MODES)('%s: wrong color gets a gentle hint twice, then show-me on the third, and costs nothing', (mode) => {
     const g = new DecorateGame(mode, seededRng(7));
     const wrong = g.tray.find((c) => c !== g.target)!;
-    expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say', done: false });
-    expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+    expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+    expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
     expect(g.points).toBe(0);
     expect(g.current).toBe(0);
     // A right answer after hints still counts, and the next spot starts with a fresh ladder.
     g.choose(g.target!);
     expect(g.points).toBe(1);
-    expect(g.choose(g.tray.find((c) => c !== g.target)!).hint).toBe(mode === 'play' ? 'show' : 'say');
+    const next = g.tray.find((c) => c !== g.target)!;
+    expect(g.choose(next).hint).toBe('say');
+    expect(g.choose(next).hint).toBe('say');
+    expect(g.choose(next).hint).toBe('show');
   });
 
   it.each(MODES)('%s: filling every spot finishes it with a star', (mode) => {
@@ -89,10 +100,11 @@ describe('count the ornaments', () => {
     }
   });
 
-  it('right number earns a point and moves on; wrong number hints and stays', () => {
+  it('right number earns a point and moves on; wrong number hints twice, shows on the third, and stays', () => {
     const g = new CountGame('easy', seededRng(5));
     const r = g.current!;
     const wrong = r.choices.find((k) => k !== r.n)!;
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.round).toBe(0);
@@ -161,8 +173,12 @@ describe('match the presents', () => {
     const sameBow = r.choices.findIndex((p) => p.bow === r.target.bow && p.paper !== r.target.paper);
     expect(g.pick(samePaper)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.lastMismatch).toBe('bow');
-    expect(g.pick(sameBow)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.pick(sameBow)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.lastMismatch).toBe('paper');
+    // The third wrong pick also shows the answer, and still says what differs.
+    expect(g.pick(samePaper)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.lastMismatch).toBe('bow');
+    expect(g.round).toBe(0);
     expect(g.points).toBe(0);
     expect(g.pick(g.answerIndex)).toMatchObject({ verdict: 'right', roundDone: true });
     expect(g.points).toBe(1);
@@ -206,10 +222,11 @@ describe('snowy maze', () => {
     expect(g.step({ col: 0, row: 0 }).verdict).toBe('right');
   });
 
-  it('a fir tree or a square too far away is wrong: hint, then show the next step', () => {
+  it('a fir tree or a square too far away is wrong: hint twice, then show the next step on the third', () => {
     const g = new MazeGame('easy');
     expect(g.step({ col: 0, row: 1 })).toMatchObject({ verdict: 'wrong', hint: 'say' }); // fir tree
-    expect(g.step({ col: 3, row: 0 })).toMatchObject({ verdict: 'wrong', hint: 'show' }); // too far
+    expect(g.step({ col: 3, row: 0 })).toMatchObject({ verdict: 'wrong', hint: 'say' }); // too far
+    expect(g.step({ col: 0, row: 1 })).toMatchObject({ verdict: 'wrong', hint: 'show' }); // fir tree again
     expect(g.pos).toEqual({ col: 0, row: 0 });
     expect(g.points).toBe(0);
     expect(g.nextStep).toEqual({ col: 1, row: 0 });
@@ -247,9 +264,10 @@ describe('coloring page', () => {
     expect(PAGES.hard.length).toBeGreaterThan(PAGES.easy.length);
   });
 
-  it('tapping the picture before picking a color is wrong: hint, then show the crayons', () => {
+  it('tapping the picture before picking a color is wrong: hint twice, then show the crayons on the third', () => {
     const g = new ColoringGame('easy');
     const c = regionPoint(g.regions[0]);
+    expect(g.tapAt(c.x, c.y)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.tapAt(c.x, c.y)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.tapAt(c.x, c.y)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.fills.size).toBe(0);

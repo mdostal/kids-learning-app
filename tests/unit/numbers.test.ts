@@ -10,10 +10,11 @@ import { ACTIVITY_AREA, QUESTION_NOTE } from '../../src/core/layout';
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levelsOf = (a: NumbersActivity) => NUMBER_LEVELS[a].map((_, i) => i + 1);
 
-/** Right/wrong/hint/points/done for any activity: wrong says, then shows; right adds a point; done only once. */
-function checkLadder(first: Outcome, second: Outcome): void {
+/** Right/wrong/hint/points/done for any activity: wrong says twice, then shows on the third; right adds a point; done only once. */
+function checkLadder(first: Outcome, second: Outcome, third: Outcome): void {
   expect(first).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
-  expect(second).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
+  expect(second).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+  expect(third).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
 }
 
 describe('number levels and helpers', () => {
@@ -80,10 +81,10 @@ describe('MA-01 count and tap', () => {
     expect(g.points).toBe(0);
   });
 
-  it('wrong says, then shows, and costs nothing; right earns a point and a new round; done once', () => {
+  it('wrong says twice, then shows on the third, and costs nothing; right earns a point and a new round; done once', () => {
     const g = new CountTap('easy', seededRng(11));
     const wrongPick = () => g.current!.choices.find((k) => k !== g.current!.n)!;
-    checkLadder(g.answer(wrongPick()), g.answer(wrongPick()));
+    checkLadder(g.answer(wrongPick()), g.answer(wrongPick()), g.answer(wrongPick()));
     expect(g.points).toBe(0);
     expect(g.answer(99).verdict).toBe('ignored');
     g.countCrab(0);
@@ -119,11 +120,11 @@ describe('MA-02 match the amount', () => {
     }
   });
 
-  it('a wrong bucket sends the flag back with a hint; each right flag is a point; done once', () => {
+  it('a wrong bucket sends the flag back with a hint (twice, then the glow on the third); each right flag is a point; done once', () => {
     const g = new MatchAmount('easy', seededRng(5));
     const flag = g.nextFlag!;
     const wrongBucket = g.current!.amounts.findIndex((a) => a !== flag);
-    checkLadder(g.place(flag, wrongBucket), g.place(flag, wrongBucket));
+    checkLadder(g.place(flag, wrongBucket), g.place(flag, wrongBucket), g.place(flag, wrongBucket));
     expect(g.isPlaced(flag)).toBe(false);
     expect(g.place(flag, 9).verdict).toBe('ignored');
     let points = 0;
@@ -182,13 +183,14 @@ describe('MA-04 ten-frame boats', () => {
     }
   });
 
-  it('seat, unseat and go: the wrong number gives a hint; the right one sails; done once', () => {
+  it('seat, unseat and go: the wrong number gives a hint (twice, then the glow on the third); the right one sails; done once', () => {
     const g = new TenFrame('easy', seededRng(3));
     expect(g.go().verdict).toBe('ignored'); // an empty boat does not sail
     expect(g.unseat()).toBeNull();
     const n = g.current!.n;
     for (let i = 0; i <= n; i++) expect(g.seat()).toBe(i);
-    checkLadder(g.go(), g.go());
+    checkLadder(g.go(), g.go(), g.go());
+    expect(g.seated).toBe(n + 1); // a wrong go leaves the friends in their seats
     expect(g.unseat()).toBe(n);
     expect(g.points).toBe(0);
     let total = 0;
@@ -268,10 +270,11 @@ describe.each([
     expect(new Game('hard', seededRng(seed)).look).toBe('numerals');
   });
 
-  it('wrong says, then shows; right is a point per story; done once', () => {
+  it('wrong says twice, then shows on the third; right is a point per story; done once', () => {
     const g = new Game('easy', seededRng(21));
     const wrongPick = () => g.current!.choices.find((k) => k !== g.current!.story.answer)!;
-    checkLadder(g.answer(wrongPick()), g.answer(wrongPick()));
+    checkLadder(g.answer(wrongPick()), g.answer(wrongPick()), g.answer(wrongPick()));
+    expect(g.points).toBe(0);
     while (!g.done) expect(g.answer(g.current!.story.answer).verdict).toBe('right');
     expect(g.points).toBe(g.rounds.length);
     expect(g.answer(1).verdict).toBe('ignored');
@@ -310,11 +313,11 @@ describe('MA-10 more or less', () => {
     expect(sides).toEqual(new Set(['left', 'right']));
   });
 
-  it('wrong says, then shows; right is a point; "same" is only a choice on L3; done once', () => {
+  it('wrong says twice, then shows on the third; right is a point; "same" is only a choice on L3; done once', () => {
     const g = new MoreOrLess('easy', seededRng(2));
     expect(g.answer('same').verdict).toBe('ignored');
     const other = () => (g.current!.answer === 'left' ? 'right' : 'left');
-    checkLadder(g.answer(other()), g.answer(other()));
+    checkLadder(g.answer(other()), g.answer(other()), g.answer(other()));
     while (!g.done) expect(g.answer(g.current!.answer).verdict).toBe('right');
     expect(g.points).toBe(g.rounds.length);
     expect(g.answer('left').verdict).toBe('ignored');

@@ -4,7 +4,8 @@ import { GAME_LIST } from '../../src/core/gameList';
 import { kindSkillLabel, SKILLS } from '../../src/core/skills';
 import { findPlace, isOpen, PLACES } from '../../src/core/places';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from '../../src/core/lantern/homeMap';
-import { labelOverlaps, SKILL_LABEL, spreadLabels } from '../../src/scenes/skillLabel';
+import { readFileSync } from 'node:fs';
+import { keepInView, labelOverlaps, SKILL_LABEL, spreadLabels } from '../../src/scenes/skillLabel';
 
 /*
  * Playtest check C7: every place and every one of its games carries a big,
@@ -74,7 +75,8 @@ describe('skill labels (C7)', () => {
         // Ten letters of bold 20 px fit the 104 px wrap; a longer word would spill past it.
         for (const word of words(kindSkillLabel(kind))) expect(word.length, `${play.placeId}/${g.activityId}`).toBeLessThanOrEqual(10);
         const next = play.games[i + 1];
-        if (next) expect(Math.abs(next.at.x - g.at.x) * HOME_MAP.scale, `${play.placeId}/${g.activityId}`).toBeGreaterThanOrEqual(widest);
+        // Signs in one row (a sign moved up or down the path in Dev Mode stands in no row with it).
+        if (next && Math.abs(next.at.y - g.at.y) * HOME_MAP.scale < 120) expect(Math.abs(next.at.x - g.at.x) * HOME_MAP.scale, `${play.placeId}/${g.activityId}`).toBeGreaterThanOrEqual(widest);
       });
     }
   });
@@ -94,5 +96,26 @@ describe('skill labels (C7)', () => {
     // a fixed label on top pushes the other one down
     const under = spreadLabels([{ x: 0, y: 0, width: 100, height: 30, fixed: true }, { x: 0, y: 20, width: 100, height: 30 }]);
     expect(under).toEqual([0, 18]);
+  });
+
+  // ui-redo slice 1: labels were cut off under the top bar and ran off the right edge, and far ones were see-through on snow.
+  it('keepInView shifts a label just enough to lie inside the safe area, and leaves one that fits alone', () => {
+    const safe = { left: 10, top: 128, right: 1170, bottom: 810 };
+    expect(keepInView({ x: 500, y: 300, width: 120, height: 30 }, safe)).toEqual({ dx: 0, dy: 0 });
+    expect(keepInView({ x: 500, y: 20, width: 120, height: 30 }, safe)).toEqual({ dx: 0, dy: 108 }); // under the top bar
+    expect(keepInView({ x: 1100, y: 300, width: 120, height: 30 }, safe)).toEqual({ dx: -50, dy: 0 }); // off the right edge
+    expect(keepInView({ x: -40, y: 800, width: 120, height: 30 }, safe)).toEqual({ dx: 50, dy: -20 });
+    // Too big to fit: the top-left corner stays in, so the first words show.
+    expect(keepInView({ x: -40, y: 0, width: 2000, height: 900 }, safe)).toEqual({ dx: 50, dy: 128 });
+  });
+
+  it('draws solid tags, and home labels are either showing or gone, kept on screen without moving their spot', () => {
+    const label = readFileSync('src/scenes/skillLabel.ts', 'utf8');
+    expect(label).toMatch(/fillStyle\(Palette\.cream, 1\)/);
+    const home = readFileSync('src/scenes/lantern/HomeScene.ts', 'utf8');
+    expect(home).not.toMatch(/Linear\(0\.95, 0\.24/); // the old see-through fade
+    expect(home).toMatch(/const to = near \? 1 : 0;/);
+    expect(home).toMatch(/nudgeSkillLabel\(l\.view, safe\)/);
+    expect(home).toMatch(/top: view\.y \+ \(TOP_BAND \+ LABEL_EDGE\) \/ zoom/);
   });
 });

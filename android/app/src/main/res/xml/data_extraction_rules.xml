@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the tablet's own backup carries, on Android 12 and newer (docs/android.md, "The device's
+     backup keeps the progress"). Only the app's small settings file, where the game mirrors the
+     progress (src/core/backupMirror.ts). An include means everything else is left out: the web
+     view's profile (app_webview), its caches and databases. The game adds no account and makes
+     no network call for this; whether the device backs up is the grown-up's own device setting. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="CapacitorStorage.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="CapacitorStorage.xml" />
+    </device-transfer>
+</data-extraction-rules>

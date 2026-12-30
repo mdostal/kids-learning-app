@@ -1,0 +1,18 @@
+{
+  "model": "gemini-3-pro-image",
+  "provider": "gemini",
+  "prompt": "Repaint the FIRST reference image exactly: the same plush bunny (Nubbin), the same sitting pose (three-quarter view facing right, sitting on its bottom, both legs stretched forward with knees slightly bent, both whole feet with paw-pad soles visible, arms forward), the same camera, scale, framing, lighting, fur and teal knit scarf. The only change: the bunny now wears a pair of chunky crimson knitted winter mittens with cream fleece cuffs on both front paws, exactly like the mittens in the second reference image, knitted in the same yarn weight as the scarf and sitting on the paws naturally (part of the plush, never a floating sticker). Feet stay bare with their paw pads showing.\n\nFlat, even, pale warm-grey studio background (#E9E6E1), no floor, no ground plane, no cast shadow, no sled, no props, no text. At least 8% empty margin on every side; clear background visible between the legs and the body. Do not add outlines, extra limbs, fingers, text, or a second character, and do not crop the legs.\n",
+  "references": [
+    "art/characters/nubbin/seat/nubbin_seat.jpg",
+    "public/assets/lantern/plush/nubbin-mittens.webp (idle + walkA cells)"
+  ],
+  "size": null,
+  "aspect": "4:5",
+  "seed": null,
+  "date": "2026-12-20",
+  "cost": null,
+  "ticket": "nubbin-sled-sit (founder 12-20: draw the rabbit sitting on the sled, not with legs cut off)",
+  "picked": "nubbin-mittens-seat-01.jpg of 2 tries",
+  "tool": "dostal-tools art generate-image",
+  "approved_by": null
+}

@@ -1,12 +1,13 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
-import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
+import { findTile, inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import {
   ACORN_RUN, ACORN_XYLOPHONE, CHIME_BRIDGE, DIAL_BELL, GARDEN, GARDEN_TILE, MAX_ACORNS, PICK_REACH, pickAt, plankAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, THING_TAPS,
   WORLD_THINGS, type WorldThing,
 } from '../../src/core/lantern/worldThings';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
+import { bakedAt, bakedScale } from '../../src/core/lantern/bakedProps';
 
 /** Playtest check C8: every interactive thing in the world is listed, reachable and tappable. */
 
@@ -39,7 +40,7 @@ describe('world things (check C8)', () => {
     for (const t of WORLD_THINGS) {
       for (const p of [t.area, TRAIL_NODES[t.node], ...t.parts.map((q) => q.at)]) {
         const cell = tileAt(p);
-        expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row), `${t.id} at ${p.x},${p.y}`).toBe(true);
+        expect(inBlock(OPEN_BLOCK, cell.col, cell.row), `${t.id} at ${p.x},${p.y}`).toBe(true);
         const tile = findTile(cell.col, cell.row);
         expect(tile, `${t.id} tile`).toBeDefined();
         expect(existsSync(`public/assets/lantern/${tile!.file}`), tile!.file).toBe(true);
@@ -85,8 +86,14 @@ describe('world things (check C8)', () => {
       // A door or a chimney is part of its own house: it sits on that house and the tap still visits it.
       for (const [name, box] of others) if (name !== `house ${t.house}`) expect(overlaps(areaBox(t), box), `${t.id} over ${name}`).toBe(false);
     }
+    // Each where it stands now: the Dev Map bakes moved the musical toys. (The footbridge's box here is its area
+    // sized at its baked place, not turned; tests/unit/footbridge.test.ts checks its turned area against the others.)
+    const drawnBox = (t: WorldThing): Box => {
+      const k = bakedScale(t.id) * HOME_MAP.scale;
+      return { ...toScreen(bakedAt(t.id, t.area)), width: t.area.width * k, height: t.area.height * k };
+    };
     for (const [i, a] of WORLD_THINGS.entries()) {
-      for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(areaBox(a), areaBox(b)), `${a.id} over ${b.id}`).toBe(false);
+      for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(drawnBox(a), drawnBox(b)), `${a.id} over ${b.id}`).toBe(false);
     }
   });
 });
@@ -145,8 +152,8 @@ describe('things that move when tapped', () => {
   it('cut their moving picture from painted launch tiles, around the part', () => {
     for (const t of moving) {
       for (const part of t.parts) {
-        // A chimney puffs and the guide spins; the musical toys and the bell are drawn in code, not cut from the painting.
-        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk') continue;
+        // A chimney puffs and the guide spins; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
+        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride') continue;
         const cut = part.cut;
         expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
         expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);
@@ -156,7 +163,7 @@ describe('things that move when tapped', () => {
           { x: cut!.x + cut!.width / 2 - 1, y: cut!.y + cut!.height / 2 - 1 },
         ]) {
           const cell = tileAt(corner);
-          expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `${t.id}/${part.id} corner`).toBeTruthy();
+          expect(inBlock(OPEN_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `${t.id}/${part.id} corner`).toBeTruthy();
         }
       }
     }
@@ -179,7 +186,7 @@ describe('things that move when tapped', () => {
     expect(SLED_RIDE[0]).toEqual(SLED.parts[0]!.at);
     for (const p of SLED_RIDE) {
       const cell = tileAt(p);
-      expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `sled ride at ${p.x},${p.y}`).toBeTruthy();
+      expect(inBlock(OPEN_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `sled ride at ${p.x},${p.y}`).toBeTruthy();
     }
     // Downhill: each waypoint moves further down-right along the snowy slope.
     for (let i = 1; i < SLED_RIDE.length; i++) {
@@ -190,21 +197,12 @@ describe('things that move when tapped', () => {
 });
 
 describe('musical toys and the twilight bell (PANT-2651)', () => {
-  it('the footbridge planks rise west to east, and the trail across it steps on every plank', () => {
+  it('the footbridge planks rise west to east, and off the bridge there is no plank', () => {
     const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
     expect(planks.map((p) => p.note)).toEqual([0, 1, 2, 3, 4, 5]);
     for (let i = 1; i < planks.length; i++) expect(planks[i]!.at.x).toBeGreaterThan(planks[i - 1]!.at.x);
     expect(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('icicle-')).map((p) => p.note)).toEqual([5, 6, 7, 6]);
-    // The guide walks the straight trail from Sled Hill to West Gate: every plank is under it once.
-    const a = TRAIL_NODES.sledHill;
-    const b = TRAIL_NODES.westGate;
-    const met: string[] = [];
-    for (let k = 0; k <= 400; k++) {
-      const t = k / 400;
-      const hit = plankAt({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-      if (hit && met[met.length - 1] !== hit.id) met.push(hit.id);
-    }
-    expect(met).toEqual(planks.map((p) => p.id).reverse());
+    // The walk over it, on its real trail with the baked pose: tests/unit/footbridge.test.ts.
     expect(plankAt({ x: CHIME_BRIDGE.area.x, y: CHIME_BRIDGE.area.y - 200 })).toBeUndefined();
   });
 

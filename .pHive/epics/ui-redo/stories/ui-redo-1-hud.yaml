@@ -1,0 +1,29 @@
+id: ui-redo-1
+title: Top bar (HUD)
+branch: feat/ui-redo-hud
+base: dev
+findings: [heart counter alone mid-bar, two counters both reading 0, sign labels cut off at the top, see-through place labels running off the edge, mute state differs between screens, guide tray covering the art]
+acceptance:
+  - id: AC1
+    text: The book stays at (72,70) and carries the star jar as a cream chip on its lower-right corner; the map sits right after the book; nothing of the top bar is drawn between the map's chip and the grown-up corner.
+  - id: AC2
+    text: Hearts are a chip on the map's corner, hidden until the child has a heart; a new child sees one counter. Hearts and stars that fly to the bar land on their chip (HUD.hearts / HUD.stars are the chip spots).
+  - id: AC3
+    text: The padlock and the speaker sit together on a cream grown-up corner at top right; their hit areas don't overlap, the kid buttons keep 112 px hit areas and the padlock 64 px.
+  - id: AC4
+    text: The mute icon always matches the saved mute state on every screen (data-muted and data-mute-icon agree after opening the book and the map).
+  - id: AC5
+    text: Home skill labels are fully opaque or hidden (no see-through state), and never sit under the top bar or past the screen's left or right edge (keepInView, unit tested); no world object moves.
+  - id: AC6
+    text: The guide medallion is 96 px bottom left with a small gold "opens" badge; its tray opens upward in a column (two columns past five), each choice at least 80 px, the picked guide in a gold ring with a check; it never covers the top bar.
+  - id: AC7
+    text: Every new animation (chip pop, tray pop-in, button squash) has a reduced-motion path (prefers-reduced-motion or Calm), via one helper.
+  - id: AC8
+    text: Tests tap the HUD from the layout constants (SPOTS built from HUD; walker spots from WALKER_SWITCH); hud.test.ts asserts the new layout rules; a new hud.spec.ts taps every HUD button at its layout spot.
+checks:
+  - npx tsc --noEmit
+  - npm run lint
+  - npx vitest run
+  - npm run build (install budget)
+  - Playwright (canvas and WebGL): hud, panel-clearance, smoke, progress, music, lantern -g walker
+  - Vercel preview at 1180x820 dpr 2 touch and 1440x900; before/after close-ups

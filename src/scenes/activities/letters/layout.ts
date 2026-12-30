@@ -270,8 +270,8 @@ export const LOOK_SPOTS: readonly Pt[] = [0, 1].flatMap((row) => [0, 1, 2, 3].ma
 // Letter dice (SP-23): the dice land on a table; with Nubbin's sign they move right, like the flowers.
 /** A die's side, in design px (bigger than band A's 96 px tap target). */
 export const DIE = 130;
-/** The table the dice land on. */
-export const DICE_TABLE = { x: 600, y: 760, width: 1000, height: 60 };
+/** The table the dice land on, centred on the game's panel (at x 600 it sat 10 px right; layout sweep, t-016). */
+export const DICE_TABLE = { x: 590, y: 760, width: 1000, height: 60 };
 /** Where die i of n lands (n is 3, 4 or 6): one row, or two rows of three. */
 export function dieAt(i: number, n: number, sign: boolean): Pt {
   const left = sign ? 420 : 160;
@@ -305,6 +305,15 @@ export function sledChoiceAt(i: number, n: number, cx: number = SLED_CX): Pt {
   return { x: cx + (i - (n - 1) / 2) * 290, y: 620 };
 }
 export const SLED_CARD = { width: 260, height: 220 };
+
+// Reading path word stones (pathWordsView.ts): the word to read above its picture choices, and tricky word cards.
+export const PATH_WORD: Pt = { x: SLED_CX, y: 330 };
+export const PATH_WORD_CARD = { width: 380, height: 150 };
+export const PATH_TRICKY_Y = 500;
+export const PATH_TRICKY_CARD = { width: 300, height: 170, step: 340 };
+export function pathTrickyAt(i: number, n: number): Pt {
+  return { x: SLED_CX + (i - (n - 1) / 2) * PATH_TRICKY_CARD.step, y: PATH_TRICKY_Y };
+}
 /** Story Book: the picture that paints in on top, the word to read under it. */
 export const BOOK_PICTURE: Pt = { x: 590, y: 420 };
 export const BOOK_PICTURE_BOX = { width: 320, height: 240 };

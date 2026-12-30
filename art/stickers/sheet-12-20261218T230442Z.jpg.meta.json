@@ -1,0 +1,15 @@
+{
+  "file": "sheet-12-20261218T230442Z.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "A sheet of 9 separate handmade plush stickers for a toddler storybook app, in the same soft plush look as the attached references: wool felt, fleece and knit textures, visible soft stitching, chunky rounded friendly shapes, gentle cheerful colours, warm upper-left key light, a soft contact shadow under each. A flat, even, pale warm-grey background (#E9E6E1). Arranged in a 3 column by 3 row grid, evenly spaced, each object whole, centred in its own cell and filling about two thirds of it, with clear empty space all round; nothing touches or crosses a cell edge, and nothing overlaps another object. Original designs only: no characters from films, shows, games or brands, no logos. No text, no words, no numbers and no letters anywhere (except a letter that an item below asks for), no outlines, no grid lines, no borders, no frames, no white sticker edges.\nTop row, left to right: (1) a shiny red felt apple with a leaf; (2) a fluffy yellow duckling with an orange beak; (3) a little orange goldfish with a flowing tail.\nMiddle row, left to right: (4) an open green pea pod with four round peas; (5) a small round apple tree with red apples; (6) a pink bubble wand with three shiny soap bubbles.\nBottom row, left to right: (7) a white-and-yellow felt daisy with a green stem; (8) a little wooden birdhouse with a red roof and a round door; (9) a smiling pink earthworm curled in a wiggle.\n",
+  "references": [
+    "art/characters/pip/model-sheet/pip_plush_sheet.png",
+    "public/assets/lantern/signs/games/shell-sort.png",
+    "public/assets/lantern/sticker/star-kite.webp"
+  ],
+  "aspect": "1:1",
+  "size": "2K",
+  "created": "2026-12-18T23:05:01+00:00",
+  "approved_by": null
+}

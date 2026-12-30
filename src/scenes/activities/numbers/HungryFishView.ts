@@ -31,6 +31,7 @@ export class HungryFishView implements ActivityView {
     this.game = new HungryFish(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('cove.hungry-fish.intro'));
+    s.setQuestion([s.shortAsk]);
     this.showRound();
   }
 
@@ -117,6 +118,8 @@ export class HungryFishView implements ActivityView {
         this.s.time.delayedCall(900, () => {
           this.s.locked = false;
           this.showRound();
+          // A new pair: "Which number is bigger?" is heard before a card takes a tap.
+          this.s.hear([this.s.shortAsk]);
         });
       });
     };

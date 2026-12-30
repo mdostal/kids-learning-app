@@ -39,8 +39,22 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
     const house = paintedPlace('house', 'main')!;
     expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
-    expect(Object.keys(house.props ?? {}).sort()).toEqual(['atelier', 'lantern', 'outfits', 'runway', 'toy-box']);
+    expect(Object.keys(house.props ?? {}).sort()).toEqual(['atelier', 'lantern', 'outfits', 'runway', 'salon', 'toy-box']);
     expect(Object.keys(house.spots)).toEqual([]);
+  });
+
+  it('keeps the runway tap box clear of the clinic and other house controls', () => {
+    const house = paintedPlace('house', 'main')!;
+    const runway = house.props!.runway!;
+    expect(runway.width).toBeGreaterThanOrEqual(88);
+    expect(runway.height).toBeGreaterThanOrEqual(88);
+    const clinic = { x: 873, y: 172, width: 136, height: 136 };
+    const others = [...hotspotsOf(house).filter(h => h.name !== 'runway').map(h => h.at), clinic];
+    for (const at of others) {
+      const gap = Math.max(Math.abs(runway.x - at.x) - (runway.width + at.width) / 2,
+        Math.abs(runway.y - at.y) - (runway.height + at.height) / 2);
+      expect(gap).toBeGreaterThan(0);
+    }
   });
 
   it('a preview place opens only when asked for, and only in its own zone (PANT-2656)', () => {

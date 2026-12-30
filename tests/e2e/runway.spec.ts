@@ -32,7 +32,7 @@ test('style Puff in the Runway Atelier and wear the outfit home', async ({page},
   const dialog = page.getByRole('dialog',{ name:'Runway Atelier' });
   const b = (name:string) => dialog.getByRole('button',{name,exact:true});
   await expect(async () => {
-    if (!await dialog.isVisible()) await tapDesign(page,825,222);
+    if (!await dialog.isVisible()) await tapDesign(page,790,300);
     await expect(dialog).toBeVisible({timeout:4000});
   }).toPass({timeout:45000});
   await b('help').tap();

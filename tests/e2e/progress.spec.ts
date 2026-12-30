@@ -1,5 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { earnStar, expectScene, openActivity, passGate, playToEnd, SPOTS, tapSpot, enterPlace } from './helpers';
+import { BOOK } from '../../src/core/layout';
 
 const PROGRESS_KEY = 'kla.progress';
 const saved = (page: import('@playwright/test').Page) =>
@@ -55,8 +56,8 @@ test.describe('hub, stars and the sticker book', () => {
     await expect(game).toHaveAttribute('data-book', 'open');
     // Letter pairs is in the Sprout Patch, the garden's second zone since the Reading Cabin (PANT-2636).
     await expectScene(page, 'world:letters:sprout-patch');
-    // Tapping the dimmed edge outside the page closes the book, and nothing else happens.
-    await tapSpot(page, { x: 40, y: 800 });
+    // Tapping the dimmed band outside the sheet (above it, between the top bar's buttons) closes the book, and nothing else happens.
+    await tapSpot(page, { x: 600, y: BOOK.sheet.top - 30 });
     await expect(game).toHaveAttribute('data-book', 'closed');
     await page.waitForTimeout(800);
     await expectScene(page, 'world:letters:sprout-patch');
@@ -78,6 +79,22 @@ test.describe('grown-up gate and parent area', () => {
 
     await page.getByRole('button', { name: 'Back to play' }).click();
     await expect(game).toHaveAttribute('data-parent', 'closed');
+  });
+
+  test('credits are plain text behind the gate on the Device tab', async ({ page }) => {
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    const credits = page.locator('#parent .p-credits');
+    await tapSpot(page, SPOTS.grownUp);
+    await expect(credits).toHaveCount(0);
+    await passGate(page);
+    await page.locator('#parent [data-tab="device"]').click();
+    await expect(credits).toContainText('Credits and licences');
+    await expect(credits.locator('a, button, input, iframe')).toHaveCount(0);
+    await credits.locator('p').last().scrollIntoViewIfNeeded();
+    await expect(credits.locator('p').last()).toBeInViewport();
+    await page.getByRole('button', { name: 'Back to play' }).click();
+    await expect(credits).toBeHidden();
   });
 
   test('Easy/Hard switch and sound setting are saved on the device', async ({ page }) => {

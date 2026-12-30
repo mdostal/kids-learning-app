@@ -45,12 +45,12 @@
     village: {
       src: 'assets/hero-village.webp',
       alt: 'Ramble Hollow winter village plaza with Luma the Lantern Sprite, Nubbin the Lop-Eared Bunny, snow-covered cottages, and 3D pine trees',
-      caption: 'Hand-painted winter village with 12 animated 3D plushie friends.',
+      caption: 'Painted winter village with 12 animated 3D plushie friends.',
     },
     flyin: {
       src: 'assets/flyin-3d.webp',
-      alt: 'Three.js 3D swoop-in opening camera descending over snowy pines toward waving plushie friends in Ramble Hollow',
-      caption: '3D Three.js village fly-in hands off smoothly to 60 fps gameplay.',
+      alt: 'The village plaza where the opening film of Ramble Hollow lands, with plushie friends waving among snowy pines',
+      caption: 'A short opening film swoops into the village and ends on the exact frame the game starts on.',
     },
     phonics: {
       src: 'assets/tutorial-phonics.webp',

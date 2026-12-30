@@ -4,14 +4,23 @@
  * Renders a world-locked HTML5 2D canvas + compact floating toolbar above the
  * Phaser canvas so founders/devs can:
  *   - Pick up, drag, resize, flip, hide, or add 3D village trees, signposts,
- *     game medallions, shy critters, and plushie friends in real time.
+ *     game medallions, shy critters, and plushie friends in real time; move a
+ *     whole prop (art, tap area and the guide's stand together), turn it and
+ *     resize it (music toys, lantern posts, kettle...). A flat thing lying on the
+ *     snow (the chime footbridge) turns on the ground, about its middle, by the
+ *     buttons or by dragging its aim knob; the spin on the screen is a second control.
+ *   - Undo and redo every edit; see "what changed" from the baked map, line by
+ *     line, and take back any one line.
  *   - Toggle & interactively edit clickable walkable trails (`TRAIL_NODES`,
- *     `TRAIL_EDGES`), house hitboxes, and `WALK_BOUNDS`.
+ *     `TRAIL_EDGES`): add a point on a path, drag points, connect or cut,
+ *     delete a point, and trace a drawing into a path (`devMapOps.ts`).
+ *   - Show the notes layer: drawn paths and pins kept from baked exports.
  *   - Drop numbered comment pins at exact painting `(x, y)` coordinates.
  *   - Draw freehand world-space annotations that stick across pan & zoom.
  *   - Capture annotated region screencaps (WebGL + overlay composited) and
  *     export JSON, ready-to-paste TypeScript patches, visual HTML reports, or
  *     save directly to `.dev-map-layout.json` via local Vite dev middleware.
+ *     An export is baked into the source with `npm run devmap:apply`.
  *
  * Strictly gated by `isDevMapAllowed()` — never loaded for kids in production.
  */
@@ -20,7 +29,8 @@ import Phaser from 'phaser';
 import {
   clearDevMapPatch,
   countPatchChanges,
-  deleteCustomTrailNode,
+  DEFAULT_VILLAGE_TREES,
+  edgeKey,
   effectiveTrailGraph,
   emptyDevMapPatch,
   generateHtmlReport,
@@ -38,8 +48,37 @@ import {
 } from '../../core/lantern/devMapEditor';
 import { HOME_HOUSES, HOME_MAP, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../core/lantern/homeMap';
 import { findTile, tileAt } from '../../core/lantern/worldMap';
+import {
+  aimGround,
+  clampScale,
+  DevMapHistory,
+  deleteTrailPoint,
+  listPatchChanges,
+  nextCustomId,
+  normalizeRotation,
+  poseOf,
+  poseStep,
+  propEdit,
+  samePose,
+  traceStrokeIntoPatch,
+  type DevChange,
+  type DevChangeKind,
+  type DevPose,
+} from '../../core/lantern/devMapOps';
+import type { PageRect } from '../../core/stayWide';
+import { pagePoint, pageRect, pageSize } from '../../ui/stayWide';
 
 export type DevObjectKind = 'tree' | 'sign' | 'game' | 'critter' | 'friend' | 'prop';
+
+/**
+ * How a thing is turned and sized: `rotation` spins it on the screen (degrees clockwise), `ground` turns
+ * a flat thing on the ground (degrees clockwise seen from above; only things that take it carry it).
+ */
+export interface DevTurn {
+  rotation: number;
+  scale: number;
+  ground?: number;
+}
 
 export interface DevEditableObject {
   readonly id: string;
@@ -47,11 +86,24 @@ export interface DevEditableObject {
   readonly label: string;
   /** Current painting coordinates. */
   pt: Pt;
+  /** Turn and size now, for things that can turn or resize. */
+  pose?: DevTurn;
+  /** Where it stands with no Dev Mode edits (the baked layout): what the change list measures from. */
+  home?: DevPose;
+  /** Which of spin, resize and turn on the ground it takes (`transform`). */
+  can?: { rotate?: boolean; scale?: boolean; ground?: boolean };
+  /** One step along its long side, in the thing as drawn: the way the aim knob points. Default: east. */
+  readonly axis?: Pt;
+  /** Its visual middle on the map now, which it turns about and where its handle is drawn. Default: `pt`. */
+  middle?(): Pt;
   /** Approximate hit radius in painting pixels. */
   readonly radius: number;
   hidden?: boolean;
   treeMeta?: { kind: DevTreeKind; h: number; flip?: boolean; added?: boolean };
+  /** Move the whole thing (art, touch area and the spot the guide stands at) to a painting point. */
   moveTo(pt: Pt): void;
+  /** Turn and resize the whole thing about its middle. */
+  transform?(t: DevTurn): void;
   setHidden?(hidden: boolean): void;
   updateTree?(edit: DevTreeEdit): void;
 }
@@ -76,6 +128,40 @@ export interface DevMapOverlayHandle {
 }
 
 type EditorTool = 'move' | 'paths' | 'comment' | 'draw';
+
+/** Walk points made from drawn paths (and Dev Mode's own): they may be deleted. Named junctions may not. */
+const WAYPOINT_ID = /^(s\d+p\d+|x\d+n\d+|custom\d+)$/;
+
+/** The baked notes layer (content/devmap/notes.json). */
+interface DevNotes {
+  strokes: DevStroke[];
+  comments: DevCommentPin[];
+}
+
+/** An editable thing as the test hook shows it: `middle` is its visual middle on the map now. */
+export interface DevObjectView {
+  id: string;
+  kind: DevObjectKind;
+  pt: Pt;
+  middle: Pt;
+  pose?: DevTurn;
+  hidden: boolean;
+}
+
+/** What Playwright and the console can read and do in Dev Mode (only where Dev Mode is allowed). */
+export interface DevMapTestHook {
+  readonly active: boolean;
+  patch(): DevMapPatch;
+  object(id: string): DevObjectView | null;
+  /** Every editable thing, as `object` gives it. */
+  objects(): DevObjectView[];
+  /** Where a thing's aim knob is on the map (painting px), if it turns on the ground. */
+  aimKnob(id: string): Pt | null;
+  /** Where a painting point is on the page (CSS px), to tap or drag it. */
+  screenOf(pt: Pt): Pt;
+  focus(pt: Pt): void;
+  changes(): string[];
+}
 
 const DRAW_COLORS = ['#ff5a5f', '#ffbe0b', '#00e5ff', '#38e54d', '#ffffff'] as const;
 
@@ -123,6 +209,11 @@ export function attachDevMapOverlay(
   let active = false;
   let tool: EditorTool = 'move';
   let showPaths = true;
+  let showNotes = false;
+  let showChanges = false;
+  let notes: DevNotes | null = null;
+  const history = new DevMapHistory();
+  let dragBefore: DevMapPatch | null = null;
   let drawColor: string = DRAW_COLORS[0];
   const drawWidth = 6;
 
@@ -134,7 +225,7 @@ export function attachDevMapOverlay(
   let linkFromNodeId: string | null = null;
   let cursorPaintingPt: Pt = { x: 765, y: 500 };
 
-  let dragMode: 'none' | 'pan' | 'object' | 'node' | 'draw' = 'none';
+  let dragMode: 'none' | 'pan' | 'object' | 'node' | 'draw' | 'aim' = 'none';
   let dragObj: DevEditableObject | null = null;
   let dragNodeId: string | null = null;
   let dragOffset: Pt = { x: 0, y: 0 };
@@ -144,7 +235,7 @@ export function attachDevMapOverlay(
   let customCounter = (() => {
     let maxN = 0;
     for (const id of Object.keys(patch.trailNodes)) {
-      const m = /^custom(\d+)$/.exec(id);
+      const m = id.match(/^custom(\d+)$/);
       if (m) maxN = Math.max(maxN, Number(m[1]));
     }
     return maxN + 1;
@@ -165,29 +256,31 @@ export function attachDevMapOverlay(
   root.appendChild(overlayCanvas);
   const ctx = overlayCanvas.getContext('2d')!;
 
-  // ── Top Floating Toolbar ────────────────────────────────────────────────────
+  // ── Top Toolbar: grouped tools, icon + short label ──────────────────────────
   const toolbar = document.createElement('div');
   toolbar.id = 'ramble-dev-map-toolbar';
   toolbar.style.cssText = [
-    'position:fixed;top:10px;left:50%;transform:translateX(-50%);pointer-events:auto;',
-    'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;',
-    'padding:6px 10px;border-radius:14px;max-width:calc(100vw - 20px);',
-    'background:rgba(20,30,52,0.95);border:2px solid rgba(245,207,122,0.88);',
+    'position:fixed;top:8px;left:0;right:0;margin:0 auto;width:fit-content;pointer-events:auto;',
+    'display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:6px;',
+    'padding:6px 8px;border-radius:16px;max-width:calc(calc(100 * var(--vw)) - 16px);',
+    'background:rgba(18,27,48,0.96);border:2px solid rgba(245,207,122,0.85);',
     'box-shadow:0 10px 28px rgba(8,14,28,0.48);backdrop-filter:blur(8px);color:#fff9ed;',
   ].join('');
   root.appendChild(toolbar);
 
   const isolateDom = (el: HTMLElement): void => {
-    for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) {
+    for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'wheel']) {
       el.addEventListener(ev, (e) => e.stopPropagation());
     }
   };
   isolateDom(toolbar);
 
-  const btnStyle = (highlighted = false, danger = false): string =>
+  const btnStyle = (highlighted = false, danger = false, disabled = false): string =>
     [
-      'appearance:none;border-radius:9px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer;',
-      'transition:transform 0.08s ease,background 0.12s ease;white-space:nowrap;',
+      'appearance:none;display:inline-flex;align-items:center;gap:4px;border-radius:9px;padding:4px 8px;',
+      'font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;',
+      'transition:transform 0.08s ease,background 0.12s ease;',
+      disabled ? 'opacity:0.42;cursor:default;' : '',
       danger
         ? 'background:#7f2532;color:#fff;border:1.5px solid #ff7b8a;'
         : highlighted
@@ -195,63 +288,100 @@ export function attachDevMapOverlay(
           : 'background:#24385e;color:#f4f8ff;border:1.5px solid #446094;',
     ].join('');
 
+  /** A button: an icon and a short word, with the longer help as its tooltip. */
   const makeBtn = (label: string, title: string, onClick: () => void, id?: string): HTMLButtonElement => {
     const b = document.createElement('button');
     b.type = 'button';
     if (id) b.id = id;
     b.textContent = label;
     b.title = title;
+    b.setAttribute('aria-label', title);
     b.style.cssText = btnStyle(false);
     b.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (b.dataset.disabled === '1') return;
       onClick();
     });
     return b;
   };
 
+  const setBtn = (b: HTMLButtonElement, on: boolean, opts: { danger?: boolean; disabled?: boolean } = {}): void => {
+    b.style.cssText = btnStyle(on, opts.danger, opts.disabled);
+    b.dataset.disabled = opts.disabled ? '1' : '0';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+
   const sep = (): HTMLSpanElement => {
     const s = document.createElement('span');
-    s.style.cssText = 'width:1px;height:20px;background:rgba(245,207,122,0.28);margin:0 1px;';
+    s.style.cssText = 'width:1px;align-self:stretch;background:rgba(245,207,122,0.28);margin:0 1px;';
     return s;
   };
 
-  const btnMove = makeBtn('✋ Move', 'Drag trees, signs, games, critters, friends (1)', () => setTool('move'), 'dev-tool-move');
-  const btnPathsVis = makeBtn('👁 Paths', 'Toggle walkable trail & hitbox overlay', () => {
+  /** A captioned group of buttons on the toolbar. */
+  const group = (caption: string, ...els: HTMLElement[]): HTMLDivElement => {
+    const g = document.createElement('div');
+    g.style.cssText = 'display:flex;flex-direction:column;gap:2px;padding:2px 4px;border-radius:11px;background:rgba(36,56,94,0.35);';
+    const cap = document.createElement('div');
+    cap.textContent = caption;
+    cap.style.cssText = 'font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#f5cf7a;opacity:0.8;padding-left:3px;';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:4px;';
+    row.append(...els);
+    g.append(cap, row);
+    return g;
+  };
+
+  const btnMove = makeBtn('✋ Move', 'Move, turn and resize things: trees, signs, games, critters, friends, props (1)', () => setTool('move'), 'dev-tool-move');
+  const btnEditPaths = makeBtn('🛤 Paths', 'Edit walk paths: drag points, tap a line to add a point, tap two points to connect or cut, delete points, trace a drawing (2)', () => setTool('paths'), 'dev-tool-paths');
+  const btnComment = makeBtn('📍 Pin', 'Pin a numbered note on the map (3)', () => setTool('comment'), 'dev-tool-comment');
+  const btnDraw = makeBtn('🖍 Draw', 'Draw on the map; a drawing can be traced into a path (4)', () => setTool('draw'), 'dev-tool-draw');
+
+  const btnAddSpruce = makeBtn('🌲 Spruce', 'Add a snowy spruce in the middle of the view', () => spawnTree('spruce'), 'dev-add-spruce');
+  const btnAddFir = makeBtn('🎄 Fir', 'Add a snowy fir in the middle of the view', () => spawnTree('fir'), 'dev-add-fir');
+
+  const btnPathsVis = makeBtn('👁 Trails', 'Show or hide the walk paths and house boxes', () => {
     showPaths = !showPaths;
     refreshToolbar();
   }, 'dev-toggle-paths');
-  const btnEditPaths = makeBtn('✏ Paths', 'Drag trail nodes, click two nodes to link/unlink, double-click to add node (2)', () => setTool('paths'), 'dev-tool-paths');
-  const btnComment = makeBtn('💬 Pin', 'Click map to pin numbered comments (3)', () => setTool('comment'), 'dev-tool-comment');
-  const btnDraw = makeBtn('🎨 Draw', 'Freehand world-space drawing (4)', () => setTool('draw'), 'dev-tool-draw');
-  const btnSnap = makeBtn('📸 Snap', 'Capture annotated region screencap', () => captureRegionSnap(), 'dev-tool-snap');
-
-  const btnAddSpruce = makeBtn('➕ Spruce', 'Drop a new 3D snowy spruce at camera center', () => spawnTree('spruce'), 'dev-add-spruce');
-  const btnAddFir = makeBtn('➕ Fir', 'Drop a new 3D snowy fir at camera center', () => spawnTree('fir'), 'dev-add-fir');
-
-  const btnZoomOut = makeBtn('−', 'Zoom out', () => setZoom(zoomLevel - 0.15));
+  const btnNotes = makeBtn('🗒 Notes', 'Show or hide the notes layer: drawn paths and pins from earlier exports (content/devmap/notes.json)', () => {
+    showNotes = !showNotes;
+    if (showNotes) void loadNotes();
+    refreshToolbar();
+  }, 'dev-toggle-notes');
+  const btnZoomOut = makeBtn('−', 'Zoom out', () => setZoom(zoomLevel - 0.15), 'dev-zoom-out');
   const zoomLabel = document.createElement('span');
   zoomLabel.style.cssText = 'font-size:11.5px;font-weight:700;min-width:36px;text-align:center;color:#f5cf7a;';
   zoomLabel.textContent = '100%';
-  const btnZoomIn = makeBtn('+', 'Zoom in', () => setZoom(zoomLevel + 0.15));
-  const btnHome = makeBtn('⌂ Plaza', 'Center camera on Ramble Hollow plaza', () => {
+  const btnZoomIn = makeBtn('+', 'Zoom in', () => setZoom(zoomLevel + 0.15), 'dev-zoom-in');
+  const btnHome = makeBtn('⌂', 'Back to the plaza', () => {
     adapter.focusOn({ x: 765, y: 500 });
     adapter.syncTilesAt({ x: 765, y: 500 });
-  });
+  }, 'dev-plaza');
+  const btnSnap = makeBtn('📸', 'Screencap this view with the drawings on it', () => captureRegionSnap(), 'dev-tool-snap');
 
-  const btnExport = makeBtn('📦 Patch', 'View, copy, download, or save layout patch & report', () => openExportModal(), 'dev-tool-export');
-  const btnReset = makeBtn('↺ Reset', 'Reset all Dev Map edits back to defaults', () => {
+  const btnUndo = makeBtn('↶ Undo', 'Undo (Ctrl+Z)', () => undo(), 'dev-undo');
+  const btnRedo = makeBtn('↷ Redo', 'Redo (Ctrl+Shift+Z)', () => redo(), 'dev-redo');
+  const btnChanges = makeBtn('📝 Changes', 'What changed from the baked map: tap a line to look, ↺ to undo just that', () => {
+    showChanges = !showChanges;
+    refreshToolbar();
+  }, 'dev-changes');
+
+  const btnSave = makeBtn('💾 Save', 'Save now (edits also save as you go) and, on npm run dev, write .dev-map-layout.json', () => saveNow(), 'dev-save');
+  const btnExport = makeBtn('📦 Export', 'Export for npm run devmap:apply, copy, or download a report', () => openExportModal(), 'dev-tool-export');
+  const btnReset = makeBtn('↺ Reset', 'Throw away every Dev Mode edit, pin, drawing and snap', () => {
     if (!window.confirm('Reset all Dev Map edits, pins, drawings, and snaps?')) return;
     clearDevMapPatch();
     patch = emptyDevMapPatch();
+    history.clear();
     selectedObjId = null;
     selectedNodeId = null;
     linkFromNodeId = null;
     adapter.resetAllToDefaults();
     refreshToolbar();
-    showToast('Reset to canonical map layout');
+    showToast('Reset to the baked map');
   }, 'dev-tool-reset');
   const btnSoundAudit = makeBtn(
-    '🔊 Sound',
+    '🔊',
     'Open Sound Audit & Phoneme Recording Studio (?soundAudit=1)',
     () => {
       const url = new URL(window.location.href);
@@ -260,29 +390,38 @@ export function attachDevMapOverlay(
     },
     'dev-tool-sound-audit',
   );
-  const btnDone = makeBtn('✕ Done', 'Exit Dev Map Mode (Shift+D)', () => setActive(false), 'dev-tool-done');
+  const btnVoiceStudio = makeBtn(
+    '🎙',
+    'Open the Voice Studio: record every spoken line (?voiceStudio=1)',
+    () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('voiceStudio', '1');
+      window.location.assign(`${url.pathname}${url.search}`);
+    },
+    'dev-tool-voice-studio',
+  );
+  const btnDone = makeBtn('✕ Done', 'Leave Dev Mode (Shift+D)', () => setActive(false), 'dev-tool-done');
 
   toolbar.append(
-    btnMove,
-    btnPathsVis,
-    btnEditPaths,
-    btnComment,
-    btnDraw,
-    btnSnap,
-    sep(),
-    btnAddSpruce,
-    btnAddFir,
-    sep(),
-    btnZoomOut,
-    zoomLabel,
-    btnZoomIn,
-    btnHome,
-    sep(),
-    btnSoundAudit,
-    btnExport,
-    btnReset,
+    group('Tools', btnMove, btnEditPaths, btnComment, btnDraw),
+    group('Add', btnAddSpruce, btnAddFir),
+    group('View', btnPathsVis, btnNotes, btnZoomOut, zoomLabel, btnZoomIn, btnHome, btnSnap),
+    group('Edit', btnUndo, btnRedo, btnChanges),
+    group('Keep', btnSave, btnExport, btnReset),
+    group('Studios', btnSoundAudit, btnVoiceStudio),
     btnDone,
   );
+
+  // ── "What changed" panel ─────────────────────────────────────────────────────
+  const changesPanel = document.createElement('div');
+  changesPanel.id = 'ramble-dev-map-changes';
+  changesPanel.style.cssText = [
+    'position:fixed;top:124px;right:10px;width:300px;max-height:calc(calc(100 * var(--vh)) - 220px);overflow:auto;display:none;',
+    'pointer-events:auto;padding:10px;border-radius:14px;background:rgba(18,27,48,0.96);',
+    'border:1.5px solid rgba(245,207,122,0.7);box-shadow:0 10px 24px rgba(8,14,28,0.45);color:#eaf4ff;font-size:12px;',
+  ].join('');
+  root.appendChild(changesPanel);
+  isolateDom(changesPanel);
 
   // ── Secondary Sub-Bar (Draw palette / Tree inspector / Live coords) ─────────
   const subbar = document.createElement('div');
@@ -291,7 +430,7 @@ export function attachDevMapOverlay(
     'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);pointer-events:auto;',
     'display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 14px;border-radius:14px;',
     'background:rgba(18,28,48,0.94);border:1.5px solid rgba(138,216,255,0.58);',
-    'box-shadow:0 8px 22px rgba(8,14,28,0.45);color:#eaf4ff;font-size:12.5px;max-width:calc(100vw - 28px);',
+    'box-shadow:0 8px 22px rgba(8,14,28,0.45);color:#eaf4ff;font-size:12.5px;max-width:calc(calc(100 * var(--vw)) - 28px);',
   ].join('');
   root.appendChild(subbar);
   isolateDom(subbar);
@@ -338,12 +477,13 @@ export function attachDevMapOverlay(
 
   const openCommentPop = (clientX: number, clientY: number, existing?: DevCommentPin, pt?: Pt): void => {
     commentPop.innerHTML = '';
-    const left = Math.max(12, Math.min(window.innerWidth - 284, clientX + 12));
-    const top = Math.max(68, Math.min(window.innerHeight - 190, clientY - 24));
+    const left = Math.max(12, Math.min(pageSize().width - 284, clientX + 12));
+    const top = Math.max(68, Math.min(pageSize().height - 190, clientY - 24));
     commentPop.style.left = `${left}px`;
     commentPop.style.top = `${top}px`;
     commentPop.style.display = 'block';
 
+    const before = snapshot();
     const targetPt = existing ? { x: existing.x, y: existing.y } : roundPt(pt ?? cursorPaintingPt);
     const tile = existing ? existing.tile : tileLabelFor(targetPt);
 
@@ -369,7 +509,7 @@ export function attachDevMapOverlay(
         patch.comments.forEach((c, idx) => {
           c.number = idx + 1;
         });
-        persist();
+        commit(before);
         closeCommentPop();
         showToast('Comment removed');
       });
@@ -397,7 +537,7 @@ export function attachDevMapOverlay(
           createdAt: new Date().toISOString(),
         });
       }
-      persist();
+      commit(before);
       closeCommentPop();
       showToast(existing ? `Updated pin #${existing.number}` : `Pinned #${patch.comments.length}`);
     });
@@ -418,6 +558,7 @@ export function attachDevMapOverlay(
 
   const openExportModal = (): void => {
     modalBackdrop.innerHTML = '';
+    modalBackdrop.id = 'ramble-dev-map-export';
     modalBackdrop.style.display = 'flex';
     const counts = countPatchChanges(patch);
     const tsCode = generateTypeScriptPatch(patch);
@@ -425,7 +566,7 @@ export function attachDevMapOverlay(
 
     const card = document.createElement('div');
     card.style.cssText = [
-      'width:min(820px,96vw);max-height:86vh;overflow:auto;padding:20px;border-radius:18px;',
+      'width:min(820px,calc(96 * var(--vw)));max-height:calc(86 * var(--vh));overflow:auto;padding:20px;border-radius:18px;',
       'background:#152036;border:2px solid #f5cf7a;color:#f4f8ff;box-shadow:0 18px 46px rgba(0,0,0,0.6);',
     ].join('');
 
@@ -440,6 +581,9 @@ export function attachDevMapOverlay(
     const summary = document.createElement('div');
     summary.style.cssText = 'font-size:13px;color:#b7cbe8;margin-bottom:14px;';
     summary.textContent = `Objects: ${counts.objects} · Paths: ${counts.paths} · Comments: ${counts.comments} · Drawings: ${counts.strokes} · Screencaps: ${counts.snaps}`;
+    const howTo = document.createElement('div');
+    howTo.style.cssText = 'font-size:12.5px;color:#d8ecff;margin:-6px 0 14px;';
+    howTo.textContent = 'To bake it into the game: download the export, then run  npm run devmap:apply -- <file>.json  (trees, signs, games, props, paths; drawn paths become walk paths).';
 
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;';
@@ -452,7 +596,7 @@ export function attachDevMapOverlay(
         showToast('Clipboard unavailable — use Download');
       }
     });
-    copyTs.style.cssText = btnStyle(true);
+
 
     const copyJson = makeBtn('📋 Copy JSON', 'Copy full JSON layout patch', async () => {
       try {
@@ -468,10 +612,11 @@ export function attachDevMapOverlay(
       showToast('Downloaded HTML report');
     });
 
-    const dlJson = makeBtn('⬇ JSON Patch', 'Download raw JSON layout patch', () => {
-      downloadBlob(`ramble-hollow-map-patch-${Date.now()}.json`, jsonCode, 'application/json');
-      showToast('Downloaded JSON patch');
-    });
+    const dlJson = makeBtn('⬇ Export for devmap:apply', 'Download the export: npm run devmap:apply -- <file> bakes it into the source', () => {
+      downloadBlob(`ramble-hollow-map-export-${new Date().toISOString().slice(0, 10)}.json`, jsonCode, 'application/json');
+      showToast('Downloaded export');
+    }, 'dev-export-download');
+    dlJson.style.cssText = btnStyle(true);
 
     const saveDisk = makeBtn('💾 Save to Repo (.dev-map-layout.json)', 'Save directly to disk via local Vite dev server', () => {
       if (import.meta.hot) {
@@ -483,14 +628,15 @@ export function attachDevMapOverlay(
       }
     });
 
-    actions.append(copyTs, copyJson, dlHtml, dlJson, saveDisk);
+    actions.append(dlJson, copyJson, copyTs, dlHtml, saveDisk);
 
     const pre = document.createElement('pre');
+    pre.id = 'dev-export-code';
     pre.style.cssText =
       'background:#0c1322;border:1px solid #304770;border-radius:10px;padding:12px;font-size:12px;overflow:auto;max-height:240px;color:#d8ecff;margin:0 0 14px;';
     pre.textContent = tsCode;
 
-    card.append(header, summary, actions, pre);
+    card.append(header, summary, howTo, actions, pre);
 
     if (patch.snaps.length > 0) {
       const snapTitle = document.createElement('div');
@@ -532,9 +678,9 @@ export function attachDevMapOverlay(
   document.body.appendChild(root);
 
   // ── Coordinate Conversions (Exact across any zoom/aspect/DPR) ───────────────
-  const getCanvasRect = (): DOMRect => scene.game.canvas.getBoundingClientRect();
+  const getCanvasRect = (): PageRect => pageRect(scene.game.canvas);
 
-  const paintingToOverlay = (pt: Pt, rect: DOMRect): Pt => {
+  const paintingToOverlay = (pt: Pt, rect: PageRect): Pt => {
     const cam = scene.cameras.main;
     const v = cam.worldView;
     const wx = pt.x * HOME_MAP.scale;
@@ -571,6 +717,305 @@ export function attachDevMapOverlay(
     refreshToolbar();
   };
 
+  /** The patch as undo keeps it (screencaps stay out of the history). */
+  const snapshot = (): DevMapPatch => JSON.parse(JSON.stringify({ ...patch, snaps: [] })) as DevMapPatch;
+  const sameAs = (before: DevMapPatch): boolean =>
+    JSON.stringify({ ...before, snaps: [], updatedAt: '' }) === JSON.stringify({ ...patch, snaps: [], updatedAt: '' });
+
+  /** Finish a change that started at `before`: one undo step if anything changed, then save. */
+  const commit = (before: DevMapPatch): void => {
+    if (!sameAs(before)) history.record(before);
+    persist();
+  };
+
+  /** Make a change as one undo step. */
+  const change = (fn: () => void): void => {
+    const before = snapshot();
+    fn();
+    commit(before);
+  };
+
+  const changeKindOf = (o: DevEditableObject): DevChangeKind => o.kind;
+
+  const recordFor = (kind: DevObjectKind): Record<string, Pt> | null =>
+    kind === 'sign' ? patch.signs : kind === 'game' ? patch.games : kind === 'critter' ? patch.critters : kind === 'friend' ? patch.friends : null;
+
+  /** Forget an edit that puts a thing back exactly where the baked map has it: no change to list or export. */
+  const dropIfHome = (o: DevEditableObject): void => {
+    if (o.kind === 'tree') {
+      const e = patch.trees[o.id];
+      if (!e) return;
+      const base = DEFAULT_VILLAGE_TREES.find((t) => t.id === o.id);
+      if (!base) {
+        if (e.hidden) delete patch.trees[o.id];
+        return;
+      }
+      if (!e.hidden && Math.round(e.x) === base.x && Math.round(e.y) === base.y && e.kind === base.kind && Math.round(e.h) === base.h && Boolean(e.flip) === Boolean(base.flip)) {
+        delete patch.trees[o.id];
+      }
+      return;
+    }
+    if (!o.home) return;
+    if (o.kind === 'prop') {
+      const e = patch.props[o.id];
+      if (e && samePose(e, o.home)) delete patch.props[o.id];
+      return;
+    }
+    const rec = recordFor(o.kind);
+    const e = rec?.[o.id];
+    if (rec && e && Math.round(e.x) === Math.round(o.home.x) && Math.round(e.y) === Math.round(o.home.y)) delete rec[o.id];
+  };
+
+  /** Put every thing on the map where the patch (or else the baked map) has it: after undo, redo or a reverted line. */
+  const syncObjectsToPatch = (): void => {
+    for (const o of adapter.getObjects()) {
+      if (o.kind === 'tree') {
+        const e = patch.trees[o.id];
+        const base = DEFAULT_VILLAGE_TREES.find((t) => t.id === o.id);
+        const def: DevTreeEdit | null = e ?? (base ? { id: base.id, x: base.x, y: base.y, kind: base.kind, h: base.h, flip: base.flip } : null);
+        if (!def) {
+          // A tree added in Dev Mode, then undone.
+          o.hidden = true;
+          o.setHidden?.(true);
+          continue;
+        }
+        o.pt = { x: def.x, y: def.y };
+        if (o.treeMeta) Object.assign(o.treeMeta, { kind: def.kind, h: def.h, flip: def.flip });
+        o.updateTree?.(def);
+        o.hidden = Boolean(def.hidden);
+        o.setHidden?.(o.hidden);
+        continue;
+      }
+      if (o.kind === 'prop') {
+        const e = patch.props[o.id];
+        const pose = e ? poseOf(e) : o.home;
+        if (!pose) continue;
+        o.pt = { x: pose.x, y: pose.y };
+        o.moveTo(o.pt);
+        if (o.transform) {
+          const t = turnOf(o, pose);
+          o.transform(t);
+          o.pose = t;
+        }
+        continue;
+      }
+      const p = recordFor(o.kind)?.[o.id] ?? o.home;
+      if (!p) continue;
+      o.pt = { x: p.x, y: p.y };
+      o.moveTo(o.pt);
+    }
+  };
+
+  const undo = (): void => {
+    const prev = history.undo(patch);
+    if (!prev) return;
+    patch = prev;
+    syncObjectsToPatch();
+    persist();
+    showToast('Undone');
+  };
+
+  const redo = (): void => {
+    const next = history.redo(patch);
+    if (!next) return;
+    patch = next;
+    syncObjectsToPatch();
+    persist();
+    showToast('Redone');
+  };
+
+  /** Take back one line of the "what changed" list. */
+  const revertChange = (c: DevChange): void =>
+    change(() => {
+      switch (c.kind) {
+        case 'tree':
+          delete patch.trees[c.id];
+          break;
+        case 'sign':
+          delete patch.signs[c.id];
+          break;
+        case 'game':
+          delete patch.games[c.id];
+          break;
+        case 'critter':
+          delete patch.critters[c.id];
+          break;
+        case 'friend':
+          delete patch.friends[c.id];
+          break;
+        case 'prop':
+          delete patch.props[c.id];
+          break;
+        case 'point':
+          delete patch.trailNodes[c.id];
+          patch.removedNodes = patch.removedNodes.filter((n) => n !== c.id);
+          if (!Object.hasOwn(TRAIL_NODES, c.id)) patch.addedEdges = patch.addedEdges.filter(([a, b]) => a !== c.id && b !== c.id);
+          break;
+        case 'edge':
+          patch.addedEdges = patch.addedEdges.filter(([a, b]) => edgeKey(a, b) !== c.id);
+          patch.removedEdges = patch.removedEdges.filter(([a, b]) => edgeKey(a, b) !== c.id);
+          break;
+        case 'note':
+          patch.strokes = patch.strokes.filter((s) => s.id !== c.id);
+          patch.comments = patch.comments.filter((p) => p.id !== c.id);
+          patch.comments.forEach((p, i) => (p.number = i + 1));
+          break;
+      }
+      syncObjectsToPatch();
+    });
+
+  /** The notes layer: drawn paths and pins kept from baked exports (loaded the first time it is shown). */
+  const loadNotes = async (): Promise<void> => {
+    if (notes) return;
+    try {
+      const mod = (await import('../../../content/devmap/notes.json')) as { default: DevNotes };
+      notes = { strokes: mod.default.strokes ?? [], comments: mod.default.comments ?? [] };
+    } catch {
+      notes = { strokes: [], comments: [] };
+    }
+  };
+
+  const saveNow = (): void => {
+    saveDevMapPatch(patch);
+    if (import.meta.hot) {
+      import.meta.hot.send('ramble:save-dev-map', patch);
+      showToast('Saved (and written to .dev-map-layout.json)');
+    } else {
+      showToast('Saved in this browser · use Export to hand it over');
+    }
+  };
+
+  const selectedObject = (): DevEditableObject | null =>
+    (selectedObjId ? adapter.getObjects().find((o) => o.id === selectedObjId && !o.hidden) : null) ?? null;
+
+  /** A full pose as the thing's own turn: the ground turn only for a thing that takes one. */
+  const turnOf = (o: DevEditableObject, pose: DevTurn): DevTurn =>
+    o.can?.ground ? { rotation: pose.rotation, scale: pose.scale, ground: pose.ground ?? 0 } : { rotation: pose.rotation, scale: pose.scale };
+
+  /** A thing's visual middle on the map: what it turns about, and where its handle is drawn and grabbed. */
+  const midOf = (o: DevEditableObject): Pt => o.middle?.() ?? o.pt;
+
+  /** Keep a prop's place, turn and size in the patch (and forget it when it is back home). */
+  const recordPose = (o: DevEditableObject): void => {
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    patch.props[o.id] = propEdit({ x: o.pt.x, y: o.pt.y, rotation: pose.rotation, scale: pose.scale, ground: pose.ground });
+    dropIfHome(o);
+  };
+
+  /** Spin the selected thing on the screen by `delta` degrees, or upright (null). */
+  const turnSelected = (delta: number | null): void => {
+    const o = selectedObject();
+    if (!o || o.kind !== 'prop' || !o.transform || !o.can?.rotate) return;
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const t = turnOf(o, { ...pose, rotation: delta === null ? 0 : normalizeRotation(pose.rotation + delta) });
+    change(() => {
+      o.transform!(t);
+      o.pose = t;
+      recordPose(o);
+    });
+  };
+
+  /** Turn the selected flat thing on the ground by `delta` degrees, or back to how it was drawn (null). */
+  const groundSelected = (delta: number | null): void => {
+    const o = selectedObject();
+    if (!o || o.kind !== 'prop' || !o.transform || !o.can?.ground) return;
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const t = turnOf(o, { ...pose, ground: delta === null ? 0 : normalizeRotation((pose.ground ?? 0) + delta) });
+    change(() => {
+      o.transform!(t);
+      o.pose = t;
+      recordPose(o);
+    });
+  };
+
+  /** The turn a key makes: on the ground for a flat thing, on the screen for the rest. */
+  const mainTurn = (delta: number): void => (selectedObject()?.can?.ground ? groundSelected(delta) : turnSelected(delta));
+
+  /** How far past a thing's hit radius its aim knob sits (painting px), and how near a tap must be to grab it (CSS px). */
+  const AIM_REACH = 30;
+  const AIM_GRAB = 18;
+
+  /** A point `deg` round the ground circle the aim knob rides (the thing's own ground turn when left out). */
+  const aimPoint = (o: DevEditableObject, deg?: number): Pt => {
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const axis = o.axis ?? { x: 1, y: 0 };
+    const len = (o.radius + AIM_REACH) / Math.hypot(axis.x, axis.y);
+    const step = poseStep({ x: axis.x * len, y: axis.y * len }, { rotation: pose.rotation, scale: 1, ground: deg ?? pose.ground ?? 0 });
+    const mid = midOf(o);
+    return { x: mid.x + step.x, y: mid.y + step.y };
+  };
+
+  /** Where a thing's aim knob is on the map: out past its end, the way its long side points on the ground. */
+  const aimKnobOf = (o: DevEditableObject | null): Pt | null => (o && !o.hidden && o.kind === 'prop' && o.can?.ground && o.transform ? aimPoint(o) : null);
+
+  /** Dragging the aim knob: the thing's long side follows the pointer round the ground (Shift: 15° steps). */
+  const aimAt = (o: DevEditableObject, pt: Pt, coarse: boolean): void => {
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const ground = aimGround(midOf(o), pt, o.axis ?? { x: 1, y: 0 }, pose.rotation, coarse ? 15 : 1);
+    if (ground === (pose.ground ?? 0)) return;
+    const t = turnOf(o, { ...pose, ground });
+    o.transform!(t);
+    o.pose = t;
+    const readout = document.getElementById('dev-ground-angle');
+    if (readout) readout.textContent = `${ground}°`;
+  };
+
+  /** Resize the selected thing by `factor`, or back to its drawn size (null). Trees grow by height. */
+  const sizeSelected = (factor: number | null): void => {
+    const o = selectedObject();
+    if (!o) return;
+    if (o.kind === 'tree' && o.treeMeta && o.updateTree) {
+      const meta = o.treeMeta;
+      const base = DEFAULT_VILLAGE_TREES.find((t) => t.id === o.id);
+      const h = factor === null ? (base?.h ?? meta.h) : Math.round(Math.max(70, Math.min(320, meta.h * factor)));
+      change(() => {
+        meta.h = h;
+        const edit: DevTreeEdit = { id: o.id, x: o.pt.x, y: o.pt.y, kind: meta.kind, h, flip: meta.flip, added: meta.added };
+        o.updateTree!(edit);
+        patch.trees[o.id] = edit;
+        dropIfHome(o);
+      });
+      return;
+    }
+    if (o.kind !== 'prop' || !o.transform || !o.can?.scale) return;
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const t = turnOf(o, { ...pose, scale: factor === null ? 1 : clampScale(pose.scale * factor) });
+    change(() => {
+      o.transform!(t);
+      o.pose = t;
+      recordPose(o);
+    });
+  };
+
+  /** "Trace a stroke into a path": points every ~50 px along it, joined to the paths it touches. */
+  const traceStroke = (stroke: DevStroke): void => {
+    let made = 0;
+    change(() => {
+      made = traceStrokeIntoPatch(patch, stroke, TRAIL_NODES, TRAIL_EDGES).length;
+      // The drawing is now a path: it is not kept as a note too (devmap:apply would trace it again).
+      if (made > 0) patch.strokes = patch.strokes.filter((s) => s.id !== stroke.id);
+    });
+    showToast(made > 0 ? `Traced into a path: ${made} new points` : 'That drawing is too short to make a path');
+  };
+
+  const deleteSelectedPoint = (): void => {
+    const id = selectedNodeId;
+    if (!id || !WAYPOINT_ID.test(id)) {
+      if (id) showToast(`"${id}" is a named junction: move it, but it cannot be deleted`);
+      return;
+    }
+    let done = false;
+    change(() => {
+      done = deleteTrailPoint(patch, id, TRAIL_NODES, TRAIL_EDGES);
+    });
+    if (done) {
+      if (linkFromNodeId === id) linkFromNodeId = null;
+      selectedNodeId = null;
+      refreshToolbar();
+      showToast(`Deleted path point "${id}"`);
+    }
+  };
+
   const setTool = (next: EditorTool): void => {
     tool = next;
     linkFromNodeId = null;
@@ -599,13 +1044,15 @@ export function attachDevMapOverlay(
     };
     const obj = adapter.addTree(edit);
     if (!obj) return;
-    patch.trees[id] = edit;
+    change(() => {
+      patch.trees[id] = edit;
+    });
     selectedObjId = id;
     setTool('move');
-    persist();
     showToast(`Added ${kind} at (${at.x}, ${at.y})`);
   };
 
+  /** Keep where a dragged thing now stands (no snapping: wherever it was let go). */
   const recordObjectMove = (obj: DevEditableObject): void => {
     const pt = roundPt(obj.pt);
     obj.pt = pt;
@@ -620,18 +1067,14 @@ export function attachDevMapOverlay(
         hidden: obj.hidden,
         added: obj.treeMeta.added,
       };
-    } else if (obj.kind === 'sign') {
-      patch.signs[obj.id] = pt;
-    } else if (obj.kind === 'game') {
-      patch.games[obj.id] = pt;
-    } else if (obj.kind === 'critter') {
-      patch.critters[obj.id] = pt;
-    } else if (obj.kind === 'friend') {
-      patch.friends[obj.id] = pt;
     } else if (obj.kind === 'prop') {
-      patch.props[obj.id] = pt;
+      recordPose(obj);
+      return;
+    } else {
+      const rec = recordFor(obj.kind);
+      if (rec) rec[obj.id] = pt;
     }
-    persist();
+    dropIfHome(obj);
   };
 
   const findObjectAt = (pt: Pt): DevEditableObject | null => {
@@ -641,8 +1084,9 @@ export function attachDevMapOverlay(
     for (const o of objs) {
       if (o.hidden) continue;
       // For tall vertical objects (trees, signs, friends), bias hit center slightly above foot
-      const cy = o.kind === 'tree' ? o.pt.y - (o.treeMeta?.h ?? 160) * 0.34 : o.kind === 'sign' || o.kind === 'friend' ? o.pt.y - 42 : o.pt.y;
-      const d = Math.hypot(pt.x - o.pt.x, pt.y - cy);
+      const mid = midOf(o);
+      const cy = o.kind === 'tree' ? o.pt.y - (o.treeMeta?.h ?? 160) * 0.34 : o.kind === 'sign' || o.kind === 'friend' ? o.pt.y - 42 : mid.y;
+      const d = Math.hypot(pt.x - mid.x, pt.y - cy);
       if (d <= o.radius && d < bestD) {
         best = o;
         bestD = d;
@@ -756,16 +1200,172 @@ export function attachDevMapOverlay(
     }
   };
 
-  // ── Toolbar & Context Sub-Bar Rendering ─────────────────────────────────────
+  // ── Toolbar, "what changed" panel & context bar ─────────────────────────────
+  const renderChanges = (changes: readonly DevChange[]): void => {
+    changesPanel.style.display = showChanges ? 'block' : 'none';
+    if (!showChanges) return;
+    changesPanel.innerHTML = '';
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:800;color:#f5cf7a;';
+    head.textContent = changes.length ? `What changed (${changes.length})` : 'Nothing changed yet';
+    changesPanel.appendChild(head);
+    const note = document.createElement('div');
+    note.style.cssText = 'color:#9fb6d8;font-size:11px;margin-bottom:6px;';
+    note.textContent = 'Measured from the baked map. Tap a line to look at it.';
+    changesPanel.appendChild(note);
+    for (const c of changes) {
+      const row = document.createElement('div');
+      row.className = 'dev-change';
+      row.dataset.kind = c.kind;
+      row.dataset.id = c.id;
+      row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;cursor:pointer;';
+      row.addEventListener('mouseenter', () => (row.style.background = 'rgba(68,96,148,0.45)'));
+      row.addEventListener('mouseleave', () => (row.style.background = ''));
+      const text = document.createElement('span');
+      text.style.cssText = 'flex:1;';
+      text.textContent = c.text;
+      row.appendChild(text);
+      if (c.at) {
+        const at = c.at;
+        row.addEventListener('click', () => {
+          adapter.focusOn(at);
+          adapter.syncTilesAt(at);
+          if (c.kind === 'point') selectedNodeId = c.id;
+          else if (c.kind !== 'edge' && c.kind !== 'note') selectedObjId = c.id;
+          refreshToolbar();
+        });
+      }
+      const undoOne = makeBtn('↺', 'Undo just this change', () => revertChange(c));
+      undoOne.style.cssText = 'appearance:none;border:none;border-radius:6px;padding:2px 6px;background:#3a2740;color:#ffd1dc;cursor:pointer;font-size:12px;';
+      row.appendChild(undoOne);
+      changesPanel.appendChild(row);
+    }
+  };
+
+  const inspectorFor = (sel: DevEditableObject): void => {
+    const badge = KIND_BADGE[sel.kind];
+    const info = document.createElement('span');
+    info.id = 'dev-inspector-label';
+    info.style.cssText = `color:${badge.color};font-weight:700;`;
+    const pose = sel.pose;
+    // The two turns have their own readouts beside their buttons; the size is told here.
+    const extra = pose && pose.scale !== 1 ? ` · ×${pose.scale}` : '';
+    info.textContent = `${badge.tag}: ${sel.label} (${Math.round(sel.pt.x)}, ${Math.round(sel.pt.y)})${extra}`;
+    contextArea.appendChild(info);
+
+    /** A turn control, kept together on one line: its name, its buttons and, in the middle of them, the angle now. */
+    const turnRow = (caption: string, title: string, angle: number, angleId: string, ...buttons: HTMLElement[]): HTMLElement[] => {
+      const name = document.createElement('span');
+      name.textContent = caption;
+      name.title = title;
+      name.style.cssText = 'font-weight:800;color:#f5cf7a;';
+      const readout = document.createElement('span');
+      readout.id = angleId;
+      readout.title = title;
+      readout.textContent = `${angle}°`;
+      readout.style.cssText = 'font-family:ui-monospace,SFMono-Regular,monospace;font-weight:800;min-width:40px;text-align:center;color:#fff9ed;';
+      const row = document.createElement('span');
+      row.style.cssText = 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap;';
+      row.append(name, ...buttons.slice(0, 2), readout, ...buttons.slice(2));
+      return [sep(), row];
+    };
+    const canGround = Boolean(sel.can?.ground && sel.transform);
+    const canTurn = Boolean(sel.can?.rotate && sel.transform);
+    const canSize = Boolean(sel.can?.scale && sel.transform);
+    if (canGround) {
+      contextArea.append(
+        ...turnRow(
+          '🧭 Turn on the ground',
+          'Aim it another way across the snow: it turns about its middle and still lies flat. Drag the round knob on the map to aim it by hand (Shift: 15° steps).',
+          pose?.ground ?? 0,
+          'dev-ground-angle',
+          makeBtn('⟲ 15°', 'Turn left 15° on the ground (Shift+R)', () => groundSelected(-15), 'dev-ground-ccw'),
+          makeBtn('⟲ 5°', 'Turn left 5° on the ground (,)', () => groundSelected(-5), 'dev-ground-ccw-5'),
+          makeBtn('⟳ 5°', 'Turn right 5° on the ground (.)', () => groundSelected(5), 'dev-ground-cw-5'),
+          makeBtn('⟳ 15°', 'Turn right 15° on the ground (R)', () => groundSelected(15), 'dev-ground-cw'),
+          makeBtn('↺ 0°', 'Reset the ground turn: back to how it was drawn', () => groundSelected(null), 'dev-ground-reset'),
+          // Past a quarter turn the one painted view shows its back. A bridge has two ends: half a turn less aims it the same way, front side showing.
+          ...(Math.abs(pose?.ground ?? 0) > 90
+            ? [makeBtn('⇄ Front side', 'It is turned past a quarter, so the picture shows its back. Turn it half a turn: the same aim, with its front side showing (its two ends swap)', () => groundSelected(180), 'dev-ground-front')]
+            : []),
+        ),
+      );
+    }
+    if (canTurn) {
+      const keys = canGround ? ['', '', '', ''] : [' (Shift+R)', ' (,)', ' (.)', ' (R)'];
+      contextArea.append(
+        ...turnRow(
+          canGround ? '⤾ Spin on the screen' : '⤾ Turn',
+          canGround
+            ? 'Spin the picture on the screen, about its middle. On a flat thing this tips it up or down a slope; to aim it another way use the turn on the ground.'
+            : 'Turn it about its middle.',
+          pose?.rotation ?? 0,
+          'dev-rot-angle',
+          makeBtn('⟲ 15°', `Spin left 15°${keys[0]}`, () => turnSelected(-15), 'dev-rot-ccw'),
+          makeBtn('⟲ 5°', `Spin left 5°${keys[1]}`, () => turnSelected(-5), 'dev-rot-ccw-5'),
+          makeBtn('⟳ 5°', `Spin right 5°${keys[2]}`, () => turnSelected(5), 'dev-rot-cw-5'),
+          makeBtn('⟳ 15°', `Spin right 15°${keys[3]}`, () => turnSelected(15), 'dev-rot-cw'),
+          makeBtn('⟳ 90°', 'Spin a quarter', () => turnSelected(90), 'dev-rot-90'),
+          makeBtn('⤒ Upright', 'Reset the spin to upright', () => turnSelected(null), 'dev-rot-reset'),
+        ),
+      );
+    }
+    if (canSize) {
+      contextArea.append(
+        sep(),
+        makeBtn('− Size', 'Smaller ([)', () => sizeSelected(1 / 1.1), 'dev-size-down'),
+        makeBtn('+ Size', 'Bigger (])', () => sizeSelected(1.1), 'dev-size-up'),
+        makeBtn('1× Size', 'Reset the size', () => sizeSelected(null), 'dev-size-reset'),
+      );
+    }
+    if (sel.kind === 'tree' && sel.treeMeta && sel.updateTree) {
+      const meta = sel.treeMeta;
+      const treeEdit = (next: Partial<DevTreeEdit>): void =>
+        change(() => {
+          Object.assign(meta, next);
+          const edit: DevTreeEdit = { id: sel.id, x: sel.pt.x, y: sel.pt.y, kind: meta.kind, h: meta.h, flip: meta.flip, added: meta.added };
+          sel.updateTree!(edit);
+          patch.trees[sel.id] = edit;
+          dropIfHome(sel);
+        });
+      const removeBtn = makeBtn('🗑 Remove', 'Remove this tree', () => {
+        change(() => {
+          sel.hidden = true;
+          sel.setHidden?.(true);
+          patch.trees[sel.id] = { id: sel.id, x: sel.pt.x, y: sel.pt.y, kind: meta.kind, h: meta.h, flip: meta.flip, hidden: true, added: meta.added };
+          selectedObjId = null;
+        });
+        showToast(`Removed ${sel.label}`);
+      }, 'dev-tree-remove');
+      removeBtn.style.cssText = btnStyle(false, true);
+      contextArea.append(
+        sep(),
+        makeBtn('↔ Flip', 'Flip the tree', () => treeEdit({ flip: !meta.flip }), 'dev-tree-flip'),
+        makeBtn('− Size', 'Shorter tree ([)', () => treeEdit({ h: Math.max(70, meta.h - 14) }), 'dev-size-down'),
+        makeBtn('+ Size', 'Taller tree (])', () => treeEdit({ h: Math.min(320, meta.h + 14) }), 'dev-size-up'),
+        removeBtn,
+      );
+    }
+    if (sel.home && (Math.round(sel.pt.x) !== Math.round(sel.home.x) || Math.round(sel.pt.y) !== Math.round(sel.home.y))) {
+      contextArea.append(sep(), makeBtn('⌖ Back', 'Put it back where the baked map has it', () => revertChange({ kind: changeKindOf(sel), id: sel.id, text: '' }), 'dev-place-reset'));
+    }
+  };
+
   const refreshToolbar = (): void => {
-    const counts = countPatchChanges(patch);
-    btnMove.style.cssText = btnStyle(tool === 'move');
-    btnPathsVis.style.cssText = btnStyle(showPaths);
-    btnEditPaths.style.cssText = btnStyle(tool === 'paths');
-    btnComment.style.cssText = btnStyle(tool === 'comment');
-    btnDraw.style.cssText = btnStyle(tool === 'draw');
-    btnSnap.textContent = counts.snaps > 0 ? `📸 Snap (${counts.snaps})` : '📸 Snap';
-    btnExport.textContent = counts.total > 0 ? `📦 Patch (${counts.total})` : '📦 Patch';
+    const changes = listPatchChanges(patch);
+    setBtn(btnMove, tool === 'move');
+    setBtn(btnPathsVis, showPaths);
+    setBtn(btnNotes, showNotes);
+    setBtn(btnEditPaths, tool === 'paths');
+    setBtn(btnComment, tool === 'comment');
+    setBtn(btnDraw, tool === 'draw');
+    setBtn(btnUndo, false, { disabled: !history.canUndo });
+    setBtn(btnRedo, false, { disabled: !history.canRedo });
+    setBtn(btnChanges, showChanges);
+    btnChanges.textContent = changes.length > 0 ? `📝 Changes (${changes.length})` : '📝 Changes';
+    btnSnap.textContent = patch.snaps.length > 0 ? `📸 ${patch.snaps.length}` : '📸';
+    btnExport.textContent = changes.length > 0 ? `📦 Export (${changes.length})` : '📦 Export';
+    renderChanges(changes);
 
     overlayCanvas.style.cursor =
       tool === 'draw' || tool === 'comment' ? 'crosshair' : tool === 'paths' ? 'pointer' : dragMode === 'pan' ? 'grabbing' : 'grab';
@@ -787,53 +1387,50 @@ export function attachDevMapOverlay(
         });
         contextArea.appendChild(sw);
       }
-      const undo = makeBtn('↶ Undo', 'Undo last stroke', () => {
-        patch.strokes.pop();
-        persist();
-      });
-      const clear = makeBtn('🧹 Clear Draw', 'Clear all drawings', () => {
-        patch.strokes = [];
-        persist();
-      });
-      contextArea.append(undo, clear);
+      const last = patch.strokes[patch.strokes.length - 1];
+      const trace = makeBtn('🛤 Make path', 'Trace the last drawing into a walk path (points every ~50 px, joined to the paths it touches)', () => {
+        if (last) traceStroke(last);
+      }, 'dev-trace-stroke');
+      setBtn(trace, false, { disabled: !last });
+      const clear = makeBtn('🧹 Clear', 'Clear all drawings', () => change(() => (patch.strokes = [])), 'dev-clear-draw');
+      contextArea.append(trace, clear);
       return;
     }
 
     if (tool === 'paths') {
-      const addPtBtn = makeBtn('➕ Add Point', 'Drop a new trail waypoint at camera center (connects from selected node)', () => {
+      const graph = effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES);
+      const addPtBtn = makeBtn('➕ Point', 'Add a point in the middle of the view (joined to the selected point)', () => {
         const at = cameraCenterPainting();
-        const newId = `custom${customCounter++}`;
-        patch.trailNodes[newId] = at;
-        if (selectedNodeId && effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES).nodes[selectedNodeId]) {
-          toggleTrailEdge(patch, selectedNodeId, newId, TRAIL_EDGES);
-        }
+        const newId = nextCustomId(patch, TRAIL_NODES);
+        change(() => {
+          patch.trailNodes[newId] = at;
+          if (selectedNodeId && graph.nodes[selectedNodeId]) toggleTrailEdge(patch, selectedNodeId, newId, TRAIL_EDGES);
+        });
         selectedNodeId = newId;
         linkFromNodeId = newId;
-        persist();
-        showToast(`Added trail point "${newId}" at (${at.x}, ${at.y})`);
-      });
+        refreshToolbar();
+        showToast(`Added path point "${newId}" at (${at.x}, ${at.y})`);
+      }, 'dev-add-point');
       contextArea.appendChild(addPtBtn);
-
-      const isCustomSel = Boolean(selectedNodeId && !Object.hasOwn(TRAIL_NODES, selectedNodeId) && Object.hasOwn(patch.trailNodes, selectedNodeId));
-      if (isCustomSel && selectedNodeId) {
+      if (selectedNodeId && graph.nodes[selectedNodeId]) {
         const targetId = selectedNodeId;
-        const delPtBtn = makeBtn(`🗑 Delete ${targetId}`, 'Delete selected custom trail point', () => {
-          if (deleteCustomTrailNode(patch, targetId, TRAIL_NODES)) {
-            selectedNodeId = null;
-            if (linkFromNodeId === targetId) linkFromNodeId = null;
-            persist();
-            showToast(`Deleted trail point "${targetId}"`);
-          }
-        });
-        delPtBtn.style.cssText = btnStyle(false, true);
-        contextArea.appendChild(delPtBtn);
+        const named = !WAYPOINT_ID.test(targetId);
+        const delPtBtn = makeBtn(`🗑 ${targetId}`, named ? 'A named junction (signs, games and things stand on it) can be moved but not deleted' : 'Delete this point (a point on a run is healed: its neighbours are joined) (Delete)', () => deleteSelectedPoint(), 'dev-delete-point');
+        setBtn(delPtBtn, false, { danger: !named, disabled: named });
+        const link = makeBtn('🔗 Connect', 'Connect or cut: then tap another point', () => {
+          linkFromNodeId = linkFromNodeId === targetId ? null : targetId;
+          refreshToolbar();
+        }, 'dev-link-point');
+        setBtn(link, linkFromNodeId === targetId);
+        contextArea.append(delPtBtn, link);
       }
-
+      const last = patch.strokes[patch.strokes.length - 1];
+      if (last) contextArea.appendChild(makeBtn('🛤 Trace drawing', 'Trace the last drawing into a walk path', () => traceStroke(last), 'dev-trace-stroke'));
       const hint = document.createElement('span');
       hint.style.cssText = 'color:#cde2ff;';
       hint.textContent = linkFromNodeId
-        ? `Linking from "${linkFromNodeId}" — click another node to link/unlink (Esc cancels)`
-        : 'Drag node · Click 2 nodes to link/unlink · Click any path line to split · Double-click to add point';
+        ? `Connecting from "${linkFromNodeId}": tap another point to connect or cut (Esc stops)`
+        : 'Drag a point · Tap a line to add a point · Tap two points to connect or cut · Double-tap to add a loose point';
       contextArea.appendChild(hint);
       return;
     }
@@ -841,7 +1438,7 @@ export function attachDevMapOverlay(
     if (tool === 'comment') {
       const hint = document.createElement('span');
       hint.style.cssText = 'color:#ffd59e;';
-      hint.textContent = `Click anywhere to drop pin #${patch.comments.length + 1} · Click an existing pin to edit/delete`;
+      hint.textContent = `Tap anywhere to drop pin #${patch.comments.length + 1} · Tap a pin to edit or delete it`;
       contextArea.appendChild(hint);
       return;
     }
@@ -849,72 +1446,25 @@ export function attachDevMapOverlay(
     // Move tool inspector
     const objs = adapter.getObjects();
     const sel = selectedObjId ? objs.find((o) => o.id === selectedObjId && !o.hidden) : null;
-    if (sel) {
-      const badge = KIND_BADGE[sel.kind];
-      const info = document.createElement('span');
-      info.style.cssText = `color:${badge.color};font-weight:700;`;
-      info.textContent = `${badge.tag}: ${sel.label} (${Math.round(sel.pt.x)}, ${Math.round(sel.pt.y)})`;
-      contextArea.appendChild(info);
-
-      if (sel.kind === 'tree' && sel.treeMeta && sel.updateTree) {
-        const meta = sel.treeMeta;
-        const flipBtn = makeBtn('↔ Flip', 'Flip tree horizontally', () => {
-          meta.flip = !meta.flip;
-          const edit: DevTreeEdit = { id: sel.id, x: sel.pt.x, y: sel.pt.y, kind: meta.kind, h: meta.h, flip: meta.flip, added: meta.added };
-          sel.updateTree!(edit);
-          patch.trees[sel.id] = edit;
-          persist();
-        });
-        const smaller = makeBtn('− Size', 'Shrink tree height', () => {
-          meta.h = Math.max(70, meta.h - 14);
-          const edit: DevTreeEdit = { id: sel.id, x: sel.pt.x, y: sel.pt.y, kind: meta.kind, h: meta.h, flip: meta.flip, added: meta.added };
-          sel.updateTree!(edit);
-          patch.trees[sel.id] = edit;
-          persist();
-        });
-        const bigger = makeBtn('+ Size', 'Grow tree height', () => {
-          meta.h = Math.min(320, meta.h + 14);
-          const edit: DevTreeEdit = { id: sel.id, x: sel.pt.x, y: sel.pt.y, kind: meta.kind, h: meta.h, flip: meta.flip, added: meta.added };
-          sel.updateTree!(edit);
-          patch.trees[sel.id] = edit;
-          persist();
-        });
-        const removeBtn = makeBtn('🗑 Remove', 'Hide/remove this tree', () => {
-          sel.hidden = true;
-          sel.setHidden?.(true);
-          patch.trees[sel.id] = {
-            id: sel.id,
-            x: sel.pt.x,
-            y: sel.pt.y,
-            kind: meta.kind,
-            h: meta.h,
-            flip: meta.flip,
-            hidden: true,
-            added: meta.added,
-          };
-          selectedObjId = null;
-          persist();
-          showToast(`Removed ${sel.label}`);
-        });
-        removeBtn.style.cssText = btnStyle(false, true);
-        contextArea.append(flipBtn, smaller, bigger, removeBtn);
-      }
-    } else {
+    if (sel) inspectorFor(sel);
+    else {
       const hint = document.createElement('span');
       hint.style.cssText = 'color:#c6d9f5;';
-      hint.textContent = 'Drag any tree, sign, game, critter, friend, or prop (kettle, bells, drifts…) · Drag open snow to pan · Scroll to zoom';
+      hint.textContent = 'Drag anything to move it (the whole thing moves: art, tap area and where the guide stands) · Tap it to turn or resize (the footbridge turns on the ground: drag its knob to aim it) · Drag open snow to pan · Scroll to zoom';
       contextArea.appendChild(hint);
     }
 
     const hiddenTrees = objs.filter((o) => o.kind === 'tree' && o.hidden);
     if (hiddenTrees.length > 0) {
       const restore = makeBtn(`♻ Restore Hidden (${hiddenTrees.length})`, 'Restore all hidden trees', () => {
-        for (const t of hiddenTrees) {
-          t.hidden = false;
-          t.setHidden?.(false);
-          if (patch.trees[t.id]) patch.trees[t.id]!.hidden = false;
-        }
-        persist();
+        change(() => {
+          for (const t of hiddenTrees) {
+            t.hidden = false;
+            t.setHidden?.(false);
+            if (patch.trees[t.id]) patch.trees[t.id]!.hidden = false;
+            dropIfHome(t);
+          }
+        });
         showToast('Restored hidden trees');
       });
       contextArea.appendChild(restore);
@@ -927,11 +1477,12 @@ export function attachDevMapOverlay(
     e.preventDefault();
     e.stopPropagation();
     overlayCanvas.setPointerCapture(e.pointerId);
-    const pt = clientToPainting(e.clientX, e.clientY);
+    const pt = clientToPainting(pagePoint(e).x, pagePoint(e).y);
     cursorPaintingPt = roundPt(pt);
 
     if (tool === 'draw') {
       dragMode = 'draw';
+      dragBefore = snapshot();
       activeStroke = {
         id: `stroke-${Date.now()}`,
         color: drawColor,
@@ -944,7 +1495,7 @@ export function attachDevMapOverlay(
 
     if (tool === 'comment') {
       const hitPin = findCommentAt(pt);
-      openCommentPop(e.clientX, e.clientY, hitPin ?? undefined, pt);
+      openCommentPop(pagePoint(e).x, pagePoint(e).y, hitPin ?? undefined, pt);
       return;
     }
 
@@ -952,47 +1503,64 @@ export function attachDevMapOverlay(
       const hitNode = findNodeAt(pt);
       if (hitNode) {
         dragMode = 'node';
+        dragBefore = snapshot();
         dragNodeId = hitNode;
         selectedNodeId = hitNode;
         const graph = effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES);
         const npt = graph.nodes[hitNode]!;
         dragOffset = { x: npt.x - pt.x, y: npt.y - pt.y };
-        panLastClient = { x: e.clientX, y: e.clientY };
+        panLastClient = pagePoint(e);
         return;
       }
       const hitEdge = !linkFromNodeId ? findEdgeAt(pt) : null;
       if (hitEdge) {
-        const newId = `custom${customCounter++}`;
+        // Tap a path line: a new point on it, ready to drag.
+        dragBefore = snapshot();
+        const newId = nextCustomId(patch, TRAIL_NODES);
         splitTrailEdge(patch, hitEdge.a, hitEdge.b, newId, hitEdge.pt, TRAIL_EDGES);
         dragMode = 'node';
         dragNodeId = newId;
         selectedNodeId = newId;
         dragOffset = { x: hitEdge.pt.x - pt.x, y: hitEdge.pt.y - pt.y };
-        panLastClient = { x: e.clientX, y: e.clientY };
+        panLastClient = pagePoint(e);
         hoveredEdge = null;
         persist();
-        showToast(`Split ${hitEdge.a} ↔ ${hitEdge.b} with "${newId}"`);
+        showToast(`New point "${newId}" on ${hitEdge.a} ↔ ${hitEdge.b}`);
         return;
       }
       if (e.shiftKey) {
-        const newId = `custom${customCounter++}`;
-        patch.trailNodes[newId] = roundPt(pt);
+        const newId = nextCustomId(patch, TRAIL_NODES);
+        change(() => {
+          patch.trailNodes[newId] = roundPt(pt);
+        });
         selectedNodeId = newId;
-        persist();
+        refreshToolbar();
         showToast(`Added trail node "${newId}"`);
         return;
       }
       linkFromNodeId = null;
+      selectedNodeId = null;
       dragMode = 'pan';
-      panLastClient = { x: e.clientX, y: e.clientY };
+      panLastClient = pagePoint(e);
       refreshToolbar();
       return;
     }
 
-    // Move tool: check if pointer grabbed an editable object
+    // Move tool: the selected thing's aim knob first, then any editable thing under the pointer.
+    const aimed = selectedObject();
+    const knob = aimKnobOf(aimed);
+    const knobCss = knob ? paintingToOverlay(knob, getCanvasRect()) : null;
+    const ptCss = paintingToOverlay(pt, getCanvasRect());
+    if (aimed && knobCss && Math.hypot(ptCss.x - knobCss.x, ptCss.y - knobCss.y) <= AIM_GRAB) {
+      dragBefore = snapshot();
+      dragMode = 'aim';
+      dragObj = aimed;
+      return;
+    }
     const hitObj = findObjectAt(pt);
     if (hitObj) {
       selectedObjId = hitObj.id;
+      dragBefore = snapshot();
       dragMode = 'object';
       dragObj = hitObj;
       dragOffset = { x: hitObj.pt.x - pt.x, y: hitObj.pt.y - pt.y };
@@ -1002,29 +1570,30 @@ export function attachDevMapOverlay(
 
     selectedObjId = null;
     dragMode = 'pan';
-    panLastClient = { x: e.clientX, y: e.clientY };
+    panLastClient = pagePoint(e);
     refreshToolbar();
   });
 
   overlayCanvas.addEventListener('dblclick', (e) => {
     if (!active || tool !== 'paths') return;
     e.preventDefault();
-    const pt = roundPt(clientToPainting(e.clientX, e.clientY));
+    const pt = roundPt(clientToPainting(pagePoint(e).x, pagePoint(e).y));
     if (findNodeAt(pt)) return;
-    const newId = `custom${customCounter++}`;
-    patch.trailNodes[newId] = pt;
-    if (linkFromNodeId) {
-      toggleTrailEdge(patch, linkFromNodeId, newId, TRAIL_EDGES);
-    }
+    const newId = nextCustomId(patch, TRAIL_NODES);
+    const from = linkFromNodeId;
+    change(() => {
+      patch.trailNodes[newId] = pt;
+      if (from) toggleTrailEdge(patch, from, newId, TRAIL_EDGES);
+    });
     selectedNodeId = newId;
     linkFromNodeId = newId;
-    persist();
+    refreshToolbar();
     showToast(`Added trail node "${newId}" at (${pt.x}, ${pt.y})`);
   });
 
   overlayCanvas.addEventListener('pointermove', (e) => {
     if (!active) return;
-    const pt = clientToPainting(e.clientX, e.clientY);
+    const pt = clientToPainting(pagePoint(e).x, pagePoint(e).y);
     cursorPaintingPt = roundPt(pt);
     coordBadge.textContent = `${tileLabelFor(cursorPaintingPt)} · (${cursorPaintingPt.x}, ${cursorPaintingPt.y})`;
 
@@ -1044,8 +1613,13 @@ export function attachDevMapOverlay(
       return;
     }
 
+    if (dragMode === 'aim' && dragObj) {
+      aimAt(dragObj, pt, e.shiftKey);
+      return;
+    }
+
     if (dragMode === 'node' && dragNodeId) {
-      if (Math.hypot(e.clientX - panLastClient.x, e.clientY - panLastClient.y) > 4) {
+      if (Math.hypot(pagePoint(e).x - panLastClient.x, pagePoint(e).y - panLastClient.y) > 4) {
         patch.trailNodes[dragNodeId] = roundPt({ x: pt.x + dragOffset.x, y: pt.y + dragOffset.y });
       }
       return;
@@ -1054,9 +1628,9 @@ export function attachDevMapOverlay(
     if (dragMode === 'pan') {
       const rect = getCanvasRect();
       const cam = scene.cameras.main;
-      const dxCss = e.clientX - panLastClient.x;
-      const dyCss = e.clientY - panLastClient.y;
-      panLastClient = { x: e.clientX, y: e.clientY };
+      const dxCss = pagePoint(e).x - panLastClient.x;
+      const dyCss = pagePoint(e).y - panLastClient.y;
+      panLastClient = pagePoint(e);
       if (rect.width > 0 && rect.height > 0) {
         cam.scrollX -= (dxCss / rect.width) * cam.worldView.width;
         cam.scrollY -= (dyCss / rect.height) * cam.worldView.height;
@@ -1072,29 +1646,38 @@ export function attachDevMapOverlay(
 
   const finishPointer = (e: PointerEvent): void => {
     if (!active) return;
+    const before = dragBefore;
+    dragBefore = null;
     if (dragMode === 'draw' && activeStroke) {
       activeStroke = null;
-      persist();
+      if (before) commit(before);
+      else persist();
     } else if (dragMode === 'object' && dragObj) {
       recordObjectMove(dragObj);
       dragObj = null;
+      if (before) commit(before);
+      else persist();
+    } else if (dragMode === 'aim' && dragObj) {
+      recordPose(dragObj);
+      dragObj = null;
+      if (before) commit(before);
+      else persist();
     } else if (dragMode === 'node' && dragNodeId) {
-      const movedPx = Math.hypot(e.clientX - panLastClient.x, e.clientY - panLastClient.y);
+      const movedPx = Math.hypot(pagePoint(e).x - panLastClient.x, pagePoint(e).y - panLastClient.y);
       if (movedPx <= 4) {
-        // Pure click on a trail node -> connect/disconnect edge!
+        // A tap on a point: the first picks it, a second point connects the two (or cuts them).
         if (!linkFromNodeId) {
           linkFromNodeId = dragNodeId;
         } else if (linkFromNodeId === dragNodeId) {
           linkFromNodeId = null;
         } else {
           const action = toggleTrailEdge(patch, linkFromNodeId, dragNodeId, TRAIL_EDGES);
-          showToast(action === 'added' ? `Linked ${linkFromNodeId} ↔ ${dragNodeId}` : `Removed edge ${linkFromNodeId} ↔ ${dragNodeId}`);
+          showToast(action === 'added' ? `Connected ${linkFromNodeId} ↔ ${dragNodeId}` : `Cut ${linkFromNodeId} ↔ ${dragNodeId}`);
           linkFromNodeId = null;
-          persist();
         }
-      } else {
-        persist();
       }
+      if (before) commit(before);
+      else persist();
       dragNodeId = null;
     }
     dragMode = 'none';
@@ -1141,15 +1724,24 @@ export function attachDevMapOverlay(
       }
       return;
     }
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (key === 'z' || key === 'y')) {
+      e.preventDefault();
+      if (key === 'y' || e.shiftKey) redo();
+      else undo();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '1') setTool('move');
     else if (e.key === '2') setTool('paths');
     else if (e.key === '3') setTool('comment');
     else if (e.key === '4') setTool('draw');
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && patch.strokes.length > 0) {
-      e.preventDefault();
-      patch.strokes.pop();
-      persist();
-    } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+    else if (key === 'r' && tool === 'move') mainTurn(e.shiftKey ? -15 : 15);
+    else if ((e.key === ',' || e.key === '.') && tool === 'move') mainTurn(e.key === ',' ? -5 : 5);
+    else if (e.key === '[' && tool === 'move') sizeSelected(1 / 1.1);
+    else if (e.key === ']' && tool === 'move') sizeSelected(1.1);
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && tool === 'paths') deleteSelectedPoint();
+    else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
       scene.cameras.main.scrollX -= 90 / zoomLevel;
       adapter.syncTilesAt(cameraCenterPainting());
     } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
@@ -1322,11 +1914,49 @@ export function attachDevMapOverlay(
     if (tool === 'move') {
       for (const o of adapter.getObjects()) {
         if (o.hidden) continue;
-        const p = p2o(o.pt);
+        const p = p2o(midOf(o));
         if (p.x < -120 || p.x > rect.width + 120 || p.y < -120 || p.y > rect.height + 120) continue;
         const isSel = o.id === selectedObjId;
         const isHov = o.id === hoveredObjId;
         const badge = KIND_BADGE[o.kind];
+
+        // The aim knob of a selected flat thing: the ground circle it rides, a line out from the middle, and the knob.
+        const knobAt = isSel ? aimKnobOf(o) : null;
+        if (knobAt) {
+          const k = p2o(knobAt);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 190, 11, 0.6)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          for (let deg = 0; deg <= 360; deg += 6) {
+            const q = p2o(aimPoint(o, deg));
+            if (deg === 0) ctx.moveTo(q.x, q.y);
+            else ctx.lineTo(q.x, q.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#ffbe0b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(k.x, k.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(k.x, k.y, dragMode === 'aim' ? 11 : 9, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff9ed';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          const angle = `${o.pose?.ground ?? 0}°`;
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          const aw = ctx.measureText(angle).width;
+          ctx.fillStyle = 'rgba(16, 26, 48, 0.92)';
+          ctx.fillRect(k.x + 13, k.y - 10, aw + 10, 20);
+          ctx.fillStyle = '#ffea9c';
+          ctx.fillText(angle, k.x + 18, k.y + 4);
+          ctx.restore();
+        }
 
         ctx.save();
         ctx.beginPath();
@@ -1339,7 +1969,10 @@ export function attachDevMapOverlay(
         ctx.stroke();
 
         if (isSel || isHov) {
-          const text = `${o.label} (${Math.round(o.pt.x)}, ${Math.round(o.pt.y)})`;
+          const turned = o.pose
+            ? `${o.pose.ground ? ` · ground ${o.pose.ground}°` : ''}${o.pose.rotation ? ` · spin ${o.pose.rotation}°` : ''}${o.pose.scale !== 1 ? ` · ×${o.pose.scale}` : ''}`
+            : '';
+          const text = `${o.label} (${Math.round(o.pt.x)}, ${Math.round(o.pt.y)})${turned}`;
           ctx.font = 'bold 11.5px system-ui, sans-serif';
           const tw = ctx.measureText(text).width;
           ctx.globalAlpha = 1;
@@ -1353,6 +1986,48 @@ export function attachDevMapOverlay(
         }
         ctx.restore();
       }
+    }
+
+    // 3a. Notes layer: drawn paths and pins from baked exports, dashed and faint so they read as notes.
+    if (showNotes && notes) {
+      ctx.save();
+      ctx.globalAlpha = 0.6;
+      ctx.setLineDash([10, 7]);
+      for (const s of notes.strokes) {
+        if (s.points.length < 2) continue;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = Math.max(2, s.width * 0.7 * Math.max(0.6, zoomLevel));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const first = p2o(s.points[0]!);
+        ctx.moveTo(first.x, first.y);
+        for (let i = 1; i < s.points.length; i++) {
+          const q = p2o(s.points[i]!);
+          ctx.lineTo(q.x, q.y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.9;
+      for (const c of notes.comments) {
+        const p = p2o(c);
+        if (p.x < -200 || p.x > rect.width + 200 || p.y < -80 || p.y > rect.height + 80) continue;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 140, 43, 0.35)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ff8c2b';
+        ctx.stroke();
+        const preview = `note: ${c.text.length > 60 ? `${c.text.slice(0, 59)}…` : c.text}`;
+        ctx.font = '600 11px system-ui, sans-serif';
+        const w = ctx.measureText(preview).width;
+        ctx.fillStyle = 'rgba(20, 30, 52, 0.85)';
+        ctx.fillRect(p.x + 15, p.y - 10, w + 10, 20);
+        ctx.fillStyle = '#ffd9b0';
+        ctx.fillText(preview, p.x + 20, p.y + 4);
+      }
+      ctx.restore();
     }
 
     // 3. Freehand World-Space Drawings
@@ -1435,7 +2110,34 @@ export function attachDevMapOverlay(
     window.clearTimeout(toastTimer);
     window.removeEventListener('keydown', onKeyDown);
     root.remove();
+    const w = window as unknown as { __rambleDevMap?: DevMapTestHook };
+    if (w.__rambleDevMap === hook) delete w.__rambleDevMap;
   };
+
+  const view = (o: DevEditableObject): DevObjectView => ({ id: o.id, kind: o.kind, pt: { ...o.pt }, middle: { ...midOf(o) }, pose: o.pose ? { ...o.pose } : undefined, hidden: Boolean(o.hidden) });
+  const hook: DevMapTestHook = {
+    get active() {
+      return active;
+    },
+    patch: () => JSON.parse(JSON.stringify(patch)) as DevMapPatch,
+    object: (id) => {
+      const o = adapter.getObjects().find((x) => x.id === id);
+      return o ? view(o) : null;
+    },
+    objects: () => adapter.getObjects().map(view),
+    aimKnob: (id) => aimKnobOf(adapter.getObjects().find((x) => x.id === id) ?? null),
+    screenOf: (pt) => {
+      const rect = getCanvasRect();
+      const p = paintingToOverlay(pt, rect);
+      return { x: rect.left + p.x, y: rect.top + p.y };
+    },
+    focus: (pt) => {
+      adapter.focusOn(pt);
+      adapter.syncTilesAt(pt);
+    },
+    changes: () => listPatchChanges(patch).map((c) => c.text),
+  };
+  (window as unknown as { __rambleDevMap?: DevMapTestHook }).__rambleDevMap = hook;
 
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, destroy);
 

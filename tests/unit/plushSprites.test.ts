@@ -151,13 +151,20 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
     expect(walk1.rotRad).toBe(walk2.rotRad);
     expect(Math.abs(walk1.rotRad)).toBeLessThan(0.04);
 
-    // Seated sled-ride pose tucks character firmly onto the sled deck
+    // Seated sled-ride pose: Lantern's own seated frame, legs whole (founder 12-20), no crop and no sink.
     const seated = selectPlushPose({
       spec: lantern, time: 0.5, mode: 'ground', action: 'seat', actionTime: 0.3,
       speaking: false, blinking: false, walkingNorth: false, vx: 0, facing: 1,
     });
-    expect(seated.offsetY).toBeGreaterThan(5);
-    // PANT-2632 §5 fallback seat: the legs are cropped into the sled rather than squashed.
-    expect(seated.cropBottom).toBeGreaterThan(0);
+    expect(seated.texture).toBe('seat');
+    expect(seated.frame).toBe(0);
+    expect(seated.cropBottom).toBeUndefined();
+    // PANT-2632 §5 fallback seat (the seat atlas failed to load): the legs are cropped into the sled rather than squashed.
+    const fallback = selectPlushPose({
+      spec: lantern, time: 0.5, mode: 'ground', action: 'seat', actionTime: 0.3,
+      speaking: false, blinking: false, walkingNorth: false, vx: 0, facing: 1, seatArt: false,
+    });
+    expect(fallback.offsetY).toBeGreaterThan(5);
+    expect(fallback.cropBottom).toBeGreaterThan(0);
   });
 });

@@ -21,6 +21,7 @@ import type { ActivityScene } from './ActivityScene';
 import { CollectView, fit, type Rect } from './CollectView';
 import { COLOR, drawOrnament } from './shapes';
 import { shelfItem } from '../../core/finds';
+import { thereAndBack } from '../steady';
 
 /*
  * The six holiday finds (plan 5.4, CO-01 to CO-06): each is the walk-and-collect
@@ -291,14 +292,15 @@ export function cornForEachView(s: ActivityScene): CollectView<CornFind> {
       s.time.delayedCall(LOOK_MS, () => {
         s.tweens.add({ targets: g, alpha: 1, duration: 400 });
         s.setInstruction(line('kwanzaa.corn-for-each.remember'));
-        s.say(line('kwanzaa.corn-for-each.remember'));
+        // The look may end while the opening is still being said: the new question waits its turn.
+        s.afterOpening(() => s.hear([line('kwanzaa.corn-for-each.remember')]));
       });
     },
     binTap: () => {
       if (!cover || peeking || cover.alpha < 1) return;
       peeking = true;
       const g = cover;
-      s.tweens.add({ targets: g, alpha: 0, duration: 250, hold: 2000, yoyo: true, onComplete: () => (peeking = false) });
+      thereAndBack(s, g, { alpha: 0 }, { duration: 250, hold: 2000, onComplete: () => (peeking = false) });
     },
   });
 }

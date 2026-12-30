@@ -155,6 +155,18 @@ The default is **two jars**. Hearts buy friendship and world things (scarves, sl
 5. **Arrive.** When the **sled** is within 90 px of the friend's ground point, the hero stops, the rope goes slack and the payoff plays.
 6. **Payoff (about 3.6 s, no input needed, a tap does nothing):** the rider hops off and hands the mug over (500 ms), the friend's scarf wraps (the winter scarf layer tweens in, 400 ms), the mugs clink (`Tones.clink`, a new two-partial tone), a group hug (hero, rider and friend squeeze together, `cheer` plus a 0.06 squash, 900 ms), then 3 hearts float up and fly to the HUD heart counter, plus a star to the star counter the first time for this friend. Then `finishDelivery()`. The rider becomes the walking buddy again and the sled stays parked beside the friend until the kettle is tapped again (it then glides back to the kettle off screen, or in a 600 ms fade if on screen).
 
+### One delivery at a time, delivered or put back (founder triage t-036, 2026-12-19)
+
+The founder: "There needs to be a way to stop the hot cocoa delivery. The hot cocoa delivery also has to WORK so that we can take it to characters and not just keep picking up more or swapping." What was broken: a friend tap mid-delivery made that friend the walking buddy (a second friend joined the guide while the rider stayed in the sled), the kettle hid under the sled and the guide so a tap there only giggled, the waiting friend could be off screen with nothing showing where, Bramble and Panda stand ~145 painting px off the trail so the sled (90 px reach) could never get to them, tapping the waiting friend only waved, and walking off before reaching the kettle left a saved delivery with no sled at all. The rules now (`kettleStep`, `friendStep`, `stopStep`, `reachedFriend` in `src/core/lantern/cocoa.ts`):
+
+- **One at a time.** While a delivery is under way the kettle never starts another: it jiggles, says `sled.cocoa-waiting` and the waiting friend's mug bubble pulses. Its tap box sits over the sled and the guide, so a tap on it always reaches it.
+- **Friend taps never swap.** During a delivery a friend tap never changes the buddy or the rider. Tapping the friend waiting, or another friend out in the snow (the child chooses who gets the cocoa: `Progress.redirectDelivery`), walks the guide over along the trails and the last steps across the snow, and the payoff plays. Anyone else (not out in the snow) just waves.
+- **Clearly marked.** The waiting friend shivers, has the glow ring and a small mug thought-bubble. Off screen, the bubble waits at the screen edge with a pointer toward them; tapping it heads there.
+- **Arrival.** The sled within `ARRIVE_REACH` (90) **or the guide within `GUIDE_REACH` (160)** of the friend. Every friend who can be chilly stands within 160 of an open trail (unit-tested), so walking to them always delivers.
+- **A way to stop.** A round, wordless "put the sled back" button (sled, mug and a curved back arrow; 88 px, `COCOA_STOP`) sits right of the guide medallion while the guide pulls the sled. Tapping it unhooks the sled in a puff (`Tones.puff`): no penalty, the rider walks with the guide again and the kettle is ready for another go. Taps on the sled itself still only giggle, so a younger sibling poking the sled never cancels anything.
+- **Never without a sled.** Walk off before reaching the kettle and the sled hooks on behind the guide where they are.
+- Calm and reduced motion: no jiggle, pulse, bob or pop-in (a soft brightening instead); sound plays after the tap.
+
 ### Rope and sled physics: path-follow tow
 
 A free physics rope would let the sled cut through trees and fences. Instead, **the sled follows the hero's own path**:
@@ -177,7 +189,7 @@ Both already move the hero today, and the tow only follows the hero, so **both w
 - **Sled toys.** New `SLED_TOYS` world things along the trails around `sledHill` and the delivery routes: 6 snowdrifts (pop into `FX_PUFF`, regrow after `REGROW_MS`) and 4 bells (one pentatonic note each from the `equip.chime` set). Tap boxes are at least 96 px. They work any time, not only during a delivery.
 - **A toy tap never moves the hero.** `pickAt` gives toys priority over open snow, and a tap that hits a toy is used up by it.
 - **Two fingers.** `this.input.addPointer(1)`. The **first pointer down owns walking** until it lifts. While it is down, a second pointer can only tap toys and friends, and its taps on open snow are ignored, so the younger sibling can pop drifts while the older one drags the sled. When no pointer owns walking, any tap walks as today.
-- **Doors and places while carrying.** Tapping a door or place sign walks the hero there, but instead of entering, the guide says `sled.cocoa-first` ("Let's bring the cocoa first!") and the friend's glow ring pulses once. The way out of a delivery is the HUD map (below), never a trap.
+- **Doors and places while carrying.** Tapping a door or place sign walks the hero there, but instead of entering, the guide says `sled.cocoa-first` ("Let's bring the cocoa first!") and the friend's glow ring pulses once. The ways out of a delivery are the "put the sled back" button (t-036, above) and the HUD map (below), never a trap.
 - **Taps on the sled or the rider** play a giggle and a steam puff and never cancel anything.
 
 ### Resume after an interruption (persisted)

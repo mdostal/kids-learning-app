@@ -5,11 +5,15 @@
  * recorded clip, the activities that lean on bare sounds (SP-03 letter
  * sounds, SP-04 first sound, SP-16 blend it) stay at their lowest level.
  *
- * The check is data, not a flag: add "audio" to every letters.phoneme.* line
- * in content/lines/letters.json and the full levels open by themselves.
+ * The check is data, not a flag: once every letter's letters.phoneme.* line
+ * has a recording, its own "audio" or a voice set's clip for its words
+ * (content/voice/<voice>.json, e.g. the founder's Sound Audit sounds,
+ * tools/voice/import-sound-audit.mjs), the full levels open by themselves.
  */
 
 import letterLines from '../../../../content/lines/letters.json';
+import { VOICE_LAYERS } from '../../../content';
+import { textHash } from '../../voicePack';
 import { ALPHABET } from './words';
 
 /** The activities that wait for recorded sounds before they go past level 1. */
@@ -26,9 +30,15 @@ export function phonemeId(letter: string): string {
 
 type Lines = Record<string, { text: string; audio?: string }>;
 
-/** True when every letter's sound line has a recorded clip. */
-export function soundsRecorded(lines: Lines = letterLines.lines as Lines): boolean {
-  return PHONEME_LETTERS.every((l) => Boolean(lines[`phoneme.${l}`]?.audio));
+/** The words every recorded voice set has a clip for (hashes, src/core/voicePack.ts textHash). */
+const VOICED: ReadonlySet<string> = new Set(VOICE_LAYERS.flatMap((l) => l.pack.hashes));
+
+/** True when every letter's sound line has a recorded clip: its own, or a voice set's for its words. */
+export function soundsRecorded(lines: Lines = letterLines.lines as Lines, voiced: ReadonlySet<string> = VOICED): boolean {
+  return PHONEME_LETTERS.every((l) => {
+    const line = lines[`phoneme.${l}`];
+    return Boolean(line && (line.audio || voiced.has(textHash(line.text))));
+  });
 }
 
 export function isSoundActivity(kind: string): kind is SoundActivity {
