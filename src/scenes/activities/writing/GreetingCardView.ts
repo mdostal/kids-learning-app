@@ -14,6 +14,7 @@ import { drawWord, wordWidth } from '../letters/draw';
 import { roundBox, sayThenRun } from '../letters/kit';
 import { CARD_BORDER, CARD_H, CARD_STICKER_KINDS, CARD_STICKER_SIZE, cardIconSpot, cardStickerSpot, cardWidth, FRONT_LOOK, frontIcon } from './cardLook';
 import { drawLine, INK, TraceRunner } from './kit';
+import { thereAndBack } from '../../steady';
 
 // Every word a card can say is spoken (the lines test reads this prefix).
 const WORD_LINES = new Set(lineGroup('writing.greeting-card.word.'));
@@ -129,7 +130,7 @@ export class GreetingCardView implements ActivityView {
       this.busy = false;
       this.showWords();
       this.s.setInstruction(line('writing.greeting-card.pick-word'));
-      this.s.sayChain([line('writing.greeting-card.pick-word')]);
+      this.s.hear([line('writing.greeting-card.pick-word')]);
     });
   }
 
@@ -172,7 +173,7 @@ export class GreetingCardView implements ActivityView {
       this.makeCard();
       this.s.locked = false;
       this.runner.begin();
-      this.s.sayChain([cardWordLine(word), how, ...(this.a.corner ? [line('writing.greeting-card.peek')] : [])]);
+      this.s.hear([cardWordLine(word), how, ...(this.a.corner ? [line('writing.greeting-card.peek')] : [])]);
     });
   }
 
@@ -221,7 +222,7 @@ export class GreetingCardView implements ActivityView {
       card?.add(ink);
       if (card) s.tweens.add({ targets: card, x: CARD_DECORATE.x, y: CARD_DECORATE.y, scale: CARD_DECORATE.scale, duration: 500, ease: 'Quad.easeInOut' });
       s.setInstruction(line('writing.greeting-card.decorate'));
-      s.sayChain([line('writing.greeting-card.decorate')]);
+      s.hear([line('writing.greeting-card.decorate')]);
       s.time.delayedCall(520, () => this.showStickers(next));
     });
   }
@@ -288,7 +289,7 @@ export class GreetingCardView implements ActivityView {
       if (!s.scene.isActive()) return;
       if (ok !== null) markState('picture', ok ? 'saved' : 'full');
       const said = ok === null ? [] : [ok ? line('writing.greeting-card.saved') : line('writing.greeting-card.shelf-full')];
-      if (this.card) s.tweens.add({ targets: this.card, angle: -4, duration: 220, yoyo: true, repeat: 1 });
+      if (this.card) thereAndBack(s, this.card, { angle: -4 }, { duration: 220, repeat: 1 });
       sayThenRun(s, said, next);
     };
     s.svc.pictures.save(`${worldId}/${activityId}`, scene, this.pieces, { marks: this.marks }).then(

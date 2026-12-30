@@ -8,7 +8,9 @@ scores about 1; a blocky one 2 or more. The whole tile is scored, and every 128 
 so one blocky lake in a busy tile still counts.
 
 tests/unit/tiles.test.ts measures the shipped tiles the same way; keep the two in step.
+Squares a person looked at and found to be real painted edges are listed in c2-seen.json and not judged.
 """
+import json, os
 import numpy as np
 from PIL import Image
 
@@ -17,6 +19,7 @@ MAX_BLOCKS = 1.4         # whole tile
 MAX_BLOCKS_SQUARE = 1.6  # worst 128 x 128 square
 MIN_PSNR = 42.0          # dB against the painting (audit.py only: the app does not ship the paintings)
 SQUARE = 128
+SEEN = {k: {(x, y) for x, y, _ in v} for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'c2-seen.json'))).items() if k[0] != '$'}
 
 
 def luma(rgb: np.ndarray) -> np.ndarray:
@@ -34,9 +37,9 @@ def blocks(y: np.ndarray, eps: float = 0.1) -> float:
     return (_ratio(across, eps) + _ratio(down, eps)) / 2
 
 
-def worst_square(y: np.ndarray) -> float:
+def worst_square(y: np.ndarray, seen=()) -> float:
     h, w = y.shape
-    return max(blocks(y[j:j + SQUARE, i:i + SQUARE], eps=0.5) for j in range(0, h - SQUARE + 1, SQUARE) for i in range(0, w - SQUARE + 1, SQUARE))
+    return max(blocks(y[j:j + SQUARE, i:i + SQUARE], eps=0.5) for j in range(0, h - SQUARE + 1, SQUARE) for i in range(0, w - SQUARE + 1, SQUARE) if (i, j) not in seen)
 
 
 def psnr(a: np.ndarray, b: np.ndarray) -> float:
@@ -49,9 +52,9 @@ def rgb(path_or_image) -> np.ndarray:
     return np.asarray(im.convert('RGB'))
 
 
-def score(tile: np.ndarray, painting: np.ndarray | None = None) -> dict:
+def score(tile: np.ndarray, painting: np.ndarray | None = None, name: str = '') -> dict:
     y = luma(tile)
-    out = {'blocks': blocks(y), 'square': worst_square(y)}
+    out = {'blocks': blocks(y), 'square': worst_square(y, SEEN.get(name, ()))}
     if painting is not None:
         out['psnr'] = psnr(tile, painting)
     return out

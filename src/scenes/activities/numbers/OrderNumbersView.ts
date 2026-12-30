@@ -10,6 +10,7 @@ import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { isCalm, numberLine } from './kit';
 import { BALL, ballAt, SEAL, slotAt, type Pt } from './layout';
 import { pointerTravel } from '../../hiDpi';
+import { thereAndBack } from '../../steady';
 
 interface Ball {
   n: number;
@@ -40,6 +41,7 @@ export class OrderNumbersView implements ActivityView {
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => this.drop(obj));
     s.setInstruction(this.introLine());
+    s.setQuestion(this.ask());
     this.showRound();
   }
 
@@ -49,6 +51,11 @@ export class OrderNumbersView implements ActivityView {
 
   private get down(): boolean {
     return this.game.config.order === 'down';
+  }
+
+  /** Each round's question: "Put the numbers in order."; where the biggest comes first, the line that says so. */
+  private ask(): string[] {
+    return [this.down ? this.introLine() : this.s.shortAsk];
   }
 
   private introLine(): string {
@@ -119,6 +126,8 @@ export class OrderNumbersView implements ActivityView {
     const out = this.game.place(ball.n);
     if (out.verdict === 'ignored') return;
     this.s.feedback(out, {
+      // Every ball goes to the next place in the row: the answer is the ball.
+      answer: ball.n,
       say: this.down ? line('cove.order-numbers.again.down') : line('cove.order-numbers.again'),
       show: () => {
         const right = this.balls.find((b) => b.n === next);
@@ -153,6 +162,8 @@ export class OrderNumbersView implements ActivityView {
         this.s.time.delayedCall(900, () => {
           this.s.locked = false;
           this.showRound();
+          // New number balls: the question is heard before a ball can be moved.
+          this.s.hear(this.ask());
         });
       });
     });
@@ -161,7 +172,7 @@ export class OrderNumbersView implements ActivityView {
   /** The seals bob up and down. */
   private clap(): void {
     if (isCalm(this.s)) return;
-    this.seals.forEach((seal, i) => this.s.tweens.add({ targets: seal, y: seal.y - 24, duration: 160, yoyo: true, repeat: 2, delay: i * 60 }));
+    this.seals.forEach((seal, i) => thereAndBack(this.s, seal, { y: (rest) => rest - 24 }, { duration: 160, repeat: 2, delay: i * 60 }));
   }
 
   /** For the e2e tests: the ball that goes next (a tap sends it to the row). */

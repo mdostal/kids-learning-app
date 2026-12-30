@@ -36,6 +36,7 @@ export class PatternView implements ActivityView {
       this.choices.push(g);
       tapZone(s, choiceX(i), CHOICE_Y, 140, 140, () => this.pick(b, i)).setName(`bead-${b}`);
     });
+    s.setQuestion([s.shortAsk]);
     this.showRound();
   }
 
@@ -95,6 +96,8 @@ export class PatternView implements ActivityView {
     this.s.time.delayedCall(1100, () => {
       this.s.locked = false;
       this.showRound();
+      // A new string of beads: "Which bead fits?" is heard before a bead takes a tap.
+      this.s.hear([this.s.shortAsk]);
     });
   }
 

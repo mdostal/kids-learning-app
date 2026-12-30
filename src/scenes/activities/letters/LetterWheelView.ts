@@ -9,6 +9,7 @@ import { tapZone } from '../common';
 import { drawLetter } from './draw';
 import { addPicture, checkMark, nameLine, Points, roundBox, sayThenRun, soundLine, spelledLines, wordLine } from './kit';
 import { slotAt, WHEEL, WHEEL_LETTER_R, WHEEL_PICTURE, wheelAt } from './layout';
+import { notAnAnswer, playSurface } from '../cueMarks';
 
 const SLOT = 96;
 
@@ -30,6 +31,8 @@ export class LetterWheelView implements ActivityView {
     wheel.fillStyle(Palette.grassLight, 1).fillCircle(WHEEL.x, WHEEL.y, 285);
     wheel.lineStyle(8, Palette.leafDark, 1).strokeCircle(WHEEL.x, WHEEL.y, 285);
     wheel.fillStyle(Palette.sun, 1).fillCircle(WHEEL.x, WHEEL.y, 70);
+    // Twenty-six letters on one wheel: the listening cue hangs one curtain over the wheel, not one on each letter.
+    playSurface(s, { x: WHEEL.x, y: WHEEL.y, w: 570, h: 570 });
     for (const letter of ALPHABET) {
       const { x, y } = wheelAt(letter);
       const g = s.add.graphics({ x, y });
@@ -60,10 +63,10 @@ export class LetterWheelView implements ActivityView {
     markState('word', word);
     markState('check', 'none');
     const pic = addPicture(this.s, r.word.picture, WHEEL_PICTURE.x, WHEEL_PICTURE.y, 300, 260);
-    const zone = tapZone(this.s, WHEEL_PICTURE.x, WHEEL_PICTURE.y, 300, 260, () => {
+    const zone = notAnAnswer(tapZone(this.s, WHEEL_PICTURE.x, WHEEL_PICTURE.y, 300, 260, () => {
       this.s.pop(pic);
       this.s.say(wordLine(word));
-    }).setName('wheel-picture');
+    }).setName('wheel-picture'));
     const slots = this.s.add.graphics();
     for (let i = 0; i < word.length; i++) {
       const at = slotAt(i, word.length);
@@ -108,7 +111,7 @@ export class LetterWheelView implements ActivityView {
     this.s.tweens.add({ targets: g, x: to.x, y: to.y, duration: 380, ease: 'Quad.easeOut' });
     this.s.pop(bubble);
     if (!out.roundDone) {
-      this.s.sayChain([nameLine(letter), line('letters.wheel.next')]);
+      this.s.hear([nameLine(letter), line('letters.wheel.next')]);
       this.updateTarget();
       return;
     }
@@ -124,7 +127,7 @@ export class LetterWheelView implements ActivityView {
         }
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.ask());
+        this.s.hear(this.ask());
       });
     });
   }

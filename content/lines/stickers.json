@@ -1,0 +1,410 @@
+{
+  "$comment": "Spoken names of the free-play stickers (content/stickers.json): said when a sticker is placed or tapped. Never shown to children. Also what the sticker book says on its play pages.",
+  "lines": {
+    "play.open": {
+      "text": "Your sticker pages! Pull a sticker up and put it anywhere you like."
+    },
+    "play.full": {
+      "text": "This page is full! Pull one back down, or try another page."
+    },
+    "page.meadow": {
+      "text": "The snowy meadow."
+    },
+    "page.seashore": {
+      "text": "The seashore."
+    },
+    "page.night": {
+      "text": "The night sky."
+    },
+    "name.shore-scallop": {
+      "text": "A scallop shell."
+    },
+    "name.shore-starfish": {
+      "text": "A starfish."
+    },
+    "name.shore-crab": {
+      "text": "A crab."
+    },
+    "name.shore-mermaid": {
+      "text": "A mermaid."
+    },
+    "name.shore-lighthouse": {
+      "text": "A lighthouse."
+    },
+    "name.shore-conch": {
+      "text": "A spiral seashell."
+    },
+    "name.cove-seahorse": {
+      "text": "A seahorse."
+    },
+    "name.cove-fish": {
+      "text": "A little fish."
+    },
+    "name.cove-octopus": {
+      "text": "An octopus."
+    },
+    "name.cove-turtle": {
+      "text": "A sea turtle."
+    },
+    "name.cove-seagull": {
+      "text": "A seagull."
+    },
+    "name.cove-sailboat": {
+      "text": "A sailboat."
+    },
+    "name.cove-anchor": {
+      "text": "An anchor."
+    },
+    "name.cove-rowboat": {
+      "text": "A rowboat."
+    },
+    "name.cove-life-ring": {
+      "text": "A life ring."
+    },
+    "name.cove-whale": {
+      "text": "A whale."
+    },
+    "name.cove-seal": {
+      "text": "A seal."
+    },
+    "name.cove-jellyfish": {
+      "text": "A jellyfish."
+    },
+    "name.cove-dolphin": {
+      "text": "A dolphin."
+    },
+    "name.cove-puffin": {
+      "text": "A puffin."
+    },
+    "name.cove-pelican": {
+      "text": "A pelican."
+    },
+    "name.cove-piggy-bank": {
+      "text": "A piggy bank."
+    },
+    "name.cove-beach-ball": {
+      "text": "A beach ball."
+    },
+    "name.cove-pufferfish": {
+      "text": "A pufferfish."
+    },
+    "name.cove-beads": {
+      "text": "Counting beads."
+    },
+    "name.cove-dice": {
+      "text": "Two dice."
+    },
+    "name.cove-dominoes": {
+      "text": "Dominoes."
+    },
+    "name.xmas-tree": {
+      "text": "A Christmas tree."
+    },
+    "name.xmas-ornaments": {
+      "text": "Ornaments."
+    },
+    "name.xmas-present": {
+      "text": "A present."
+    },
+    "name.xmas-sleigh": {
+      "text": "A sleigh."
+    },
+    "name.xmas-candy-cane": {
+      "text": "A candy cane."
+    },
+    "name.xmas-wreath": {
+      "text": "A wreath."
+    },
+    "name.xmas-star": {
+      "text": "A tree-top star."
+    },
+    "name.xmas-gingerbread": {
+      "text": "A gingerbread friend."
+    },
+    "name.xmas-reindeer": {
+      "text": "A reindeer."
+    },
+    "name.xmas-stocking": {
+      "text": "A stocking."
+    },
+    "name.xmas-mitten": {
+      "text": "A mitten."
+    },
+    "name.hanukkah-menorah": {
+      "text": "A menorah."
+    },
+    "name.hanukkah-dreidel": {
+      "text": "A dreidel."
+    },
+    "name.hanukkah-latkes": {
+      "text": "Latkes."
+    },
+    "name.hanukkah-sufganiyah": {
+      "text": "A jelly doughnut."
+    },
+    "name.hanukkah-gelt": {
+      "text": "Gelt."
+    },
+    "name.hanukkah-oil-jug": {
+      "text": "A little oil jug."
+    },
+    "name.hanukkah-candle": {
+      "text": "A candle."
+    },
+    "name.kwanzaa-kinara": {
+      "text": "A kinara."
+    },
+    "name.kwanzaa-mazao": {
+      "text": "Mazao, the harvest."
+    },
+    "name.kwanzaa-mkeka": {
+      "text": "A mkeka mat."
+    },
+    "name.kwanzaa-unity-cup": {
+      "text": "The unity cup."
+    },
+    "name.kwanzaa-zawadi": {
+      "text": "Zawadi, a gift."
+    },
+    "name.kwanzaa-muhindi": {
+      "text": "Ears of corn."
+    },
+    "name.kwanzaa-bendera": {
+      "text": "A bendera flag."
+    },
+    "name.woods-maple-leaf": {
+      "text": "A maple leaf."
+    },
+    "name.woods-acorn": {
+      "text": "An acorn."
+    },
+    "name.woods-owl": {
+      "text": "An owl."
+    },
+    "name.woods-mushroom": {
+      "text": "A mushroom."
+    },
+    "name.woods-pinecone": {
+      "text": "A pinecone."
+    },
+    "name.woods-fox": {
+      "text": "A fox."
+    },
+    "name.woods-hedgehog": {
+      "text": "A hedgehog."
+    },
+    "name.woods-squirrel": {
+      "text": "A squirrel."
+    },
+    "name.home-lantern": {
+      "text": "A lantern."
+    },
+    "name.home-mouse": {
+      "text": "A field mouse."
+    },
+    "name.home-pumpkin": {
+      "text": "A pumpkin."
+    },
+    "name.home-blossom": {
+      "text": "A cherry blossom."
+    },
+    "name.home-sun": {
+      "text": "A sun."
+    },
+    "name.home-cocoa": {
+      "text": "A mug of cocoa."
+    },
+    "name.calm-palette": {
+      "text": "A paint palette."
+    },
+    "name.calm-rainbow": {
+      "text": "A rainbow."
+    },
+    "name.calm-kite": {
+      "text": "A kite."
+    },
+    "name.calm-moon": {
+      "text": "A crescent moon."
+    },
+    "name.calm-drum": {
+      "text": "A little drum."
+    },
+    "name.calm-balloon": {
+      "text": "A hot air balloon."
+    },
+    "name.xmas-snowman": {
+      "text": "A snowman."
+    },
+    "name.home-snowflake": {
+      "text": "A snowflake."
+    },
+    "name.calm-lamb": {
+      "text": "A lamb."
+    },
+    "name.calm-cloud": {
+      "text": "A cloud."
+    },
+    "name.calm-dandelion": {
+      "text": "A dandelion."
+    },
+    "name.calm-bunny": {
+      "text": "A bunny."
+    },
+    "name.calm-shooting-star": {
+      "text": "A shooting star."
+    },
+    "name.doodle-paper-plane": {
+      "text": "A paper airplane."
+    },
+    "name.doodle-crane": {
+      "text": "A paper crane."
+    },
+    "name.garden-bluebird": {
+      "text": "A bluebird."
+    },
+    "name.garden-honeybee": {
+      "text": "A honeybee."
+    },
+    "name.garden-snail": {
+      "text": "A garden snail."
+    },
+    "name.garden-ladybug": {
+      "text": "A ladybug."
+    },
+    "name.garden-tulip": {
+      "text": "A tulip."
+    },
+    "name.garden-letter-blocks": {
+      "text": "Letter blocks."
+    },
+    "name.garden-sunflower": {
+      "text": "A sunflower."
+    },
+    "name.garden-train": {
+      "text": "A toy train."
+    },
+    "name.garden-butterfly": {
+      "text": "A butterfly."
+    },
+    "name.garden-nest": {
+      "text": "A nest."
+    },
+    "name.garden-watering-can": {
+      "text": "A watering can."
+    },
+    "name.garden-pinwheel": {
+      "text": "A pinwheel."
+    },
+    "name.garden-flower-pot": {
+      "text": "A flower pot."
+    },
+    "name.garden-caterpillar": {
+      "text": "A caterpillar."
+    },
+    "name.garden-strawberry": {
+      "text": "A strawberry."
+    },
+    "name.garden-wheelbarrow": {
+      "text": "A wheelbarrow."
+    },
+    "name.garden-frog": {
+      "text": "A frog."
+    },
+    "name.garden-dragonfly": {
+      "text": "A dragonfly."
+    },
+    "name.garden-apple": {
+      "text": "An apple."
+    },
+    "name.garden-duckling": {
+      "text": "A duckling."
+    },
+    "name.garden-goldfish": {
+      "text": "A goldfish."
+    },
+    "name.garden-pea-pod": {
+      "text": "A pea pod."
+    },
+    "name.garden-apple-tree": {
+      "text": "An apple tree."
+    },
+    "name.garden-bubbles": {
+      "text": "Bubbles."
+    },
+    "name.garden-daisy": {
+      "text": "A daisy."
+    },
+    "name.garden-birdhouse": {
+      "text": "A birdhouse."
+    },
+    "name.garden-worm": {
+      "text": "A worm."
+    },
+    "name.garden-beehive": {
+      "text": "A beehive."
+    },
+    "name.barn-toy-barn": {
+      "text": "A toy barn."
+    },
+    "name.barn-yarn": {
+      "text": "A ball of yarn."
+    },
+    "name.barn-spool": {
+      "text": "A spool of thread."
+    },
+    "name.doodle-pencil": {
+      "text": "A pencil."
+    },
+    "name.doodle-crayons": {
+      "text": "Crayons."
+    },
+    "name.doodle-envelope": {
+      "text": "An envelope."
+    },
+    "name.doodle-notebook": {
+      "text": "A notebook."
+    },
+    "name.doodle-eraser": {
+      "text": "An eraser."
+    },
+    "name.doodle-pencil-cup": {
+      "text": "A pencil cup."
+    },
+    "name.doodle-quill": {
+      "text": "A feather pen."
+    },
+    "name.doodle-stamp": {
+      "text": "A stamp."
+    },
+    "name.doodle-mailbox": {
+      "text": "A mailbox."
+    },
+    "name.doodle-crown": {
+      "text": "A paper crown."
+    },
+    "name.doodle-chalk": {
+      "text": "Chalk."
+    },
+    "name.doodle-marker": {
+      "text": "A marker."
+    },
+    "name.doodle-paint-pot": {
+      "text": "A paint pot."
+    },
+    "name.doodle-sharpener": {
+      "text": "A sharpener."
+    },
+    "name.doodle-glue": {
+      "text": "A glue stick."
+    },
+    "name.doodle-washi": {
+      "text": "Tape."
+    },
+    "name.doodle-satchel": {
+      "text": "A school bag."
+    },
+    "name.doodle-card": {
+      "text": "A card."
+    }
+  }
+}

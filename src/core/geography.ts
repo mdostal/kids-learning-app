@@ -39,7 +39,7 @@ export const GEO = {
   /** Centre-to-centre gap so discs stay apart (band B). */
   minGap: 88,
   /** Globe button on the picture map, top left of that page. */
-  open: { x: 150, y: 160, r: 36 },
+  open: { x: 96, y: 184, r: 36 },
   /** Below the top bar, so the always-on HUD does not cover it. */
   close: { x: 1106, y: 160 },
   /** Village portal button shown when the selected country has a village to visit. */

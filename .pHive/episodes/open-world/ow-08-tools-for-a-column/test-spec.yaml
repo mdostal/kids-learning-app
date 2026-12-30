@@ -1,0 +1,8 @@
+step_id: test-spec
+status: completed
+timestamp: '2026-12-30T10:20:00-06:00'
+artifacts:
+- tools/lantern/world/test_extend_col.py
+- tools/lantern/world/test_join_meter.py
+- tools/lantern/world/test_open_block.py
+- tools/lantern/world/test_extend_row.py

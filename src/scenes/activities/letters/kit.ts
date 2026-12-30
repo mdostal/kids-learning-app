@@ -65,6 +65,22 @@ export function sayThenRun(s: ActivityScene, ids: string[], next: () => void): v
   s.sayChain(ids, run);
 }
 
+/**
+ * Ask a round's question (the game's taps wait until it has been said: ActivityScene.hear), then run
+ * `next` once: when the lines end, or after a generous guess if a newer line cut them off.
+ */
+export function hearThenRun(s: ActivityScene, ids: string[], next: () => void): void {
+  let ran = false;
+  const run = () => {
+    if (ran) return;
+    ran = true;
+    timer.remove();
+    next();
+  };
+  const timer = s.time.delayedCall(2500 + ids.length * 1200, run);
+  s.hear(ids, run);
+}
+
 /** The points counter: a star and a number in the top bar. One point per right letter or word. */
 export class Points {
   private readonly text: Phaser.GameObjects.Text;

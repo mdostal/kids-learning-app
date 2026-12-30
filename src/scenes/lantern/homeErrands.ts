@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { critterKey } from '../../core/lantern/assets';
+import { critterKey, STORY_PROP_FRAME, STORY_PROPS_KEY } from '../../core/lantern/assets';
 import {
   ERRAND_DUSK,
   ERRAND_HINT_MS,
@@ -19,6 +19,7 @@ import type { Progress } from '../../core/progress';
 import { Tones, type Tone } from '../../core/sound';
 import { heartBurst } from './heartBurst';
 import { FX_GLOW_AMBER } from './homeToys';
+import { thereAndBack } from '../steady';
 
 /** Glowing things draw above the dusk veil; the hedgehog itself stands in the scene like any critter. */
 const GLOW_DEPTH = DUSK_DEPTH + 4;
@@ -44,6 +45,8 @@ export interface ErrandsHost {
   play(tones: readonly Tone[]): boolean;
   say(id: string): void;
   calm(): boolean;
+  /** Looping motion (glows, bobs, steam) is still: Calm or the device's reduced motion (ui-redo slice 5). Calm alone when absent. */
+  still?(): boolean;
   /** The level of dusk now, 0 to 1, and where the dial is heading. */
   dusk(): { level: number; target: number };
   /** A card is open, the scene is leaving, or a game is playing on the map: taps wait. */
@@ -136,7 +139,7 @@ export class HomeErrands {
               this.scene.tweens.killTweensOf(fly.img);
               fly.img.setPosition(at.x, at.y);
               fly.hit.setPosition(at.x, at.y);
-              if (!this.host.calm()) {
+              if (!(this.host.still?.() ?? this.host.calm())) {
                 this.scene.tweens.add({ targets: fly.img, y: at.y - 12, duration: 1300 + (Math.round(pt.x) % 5) * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
               }
             }
@@ -226,7 +229,10 @@ export class HomeErrands {
   private addHedgehog(step: number): void {
     const spot = this.errand.spots.find((s) => s.kind === 'hedgehog')!;
     const at = toScreen(this.spotAt(spot));
-    const img = this.scene.add.image(at.x, at.y, this.art(spot.art, critterKey('mouse'))).setDepth(at.y).setName('errand-hedgehog').setAlpha(0);
+    // Its own painting when there is one, else its frame of the story props, else the mouse (the old stand-in).
+    const img = (this.scene.textures.exists(spot.art) || !this.scene.textures.exists(STORY_PROPS_KEY)
+      ? this.scene.add.image(at.x, at.y, this.art(spot.art, critterKey('mouse')))
+      : this.scene.add.image(at.x, at.y, STORY_PROPS_KEY, STORY_PROP_FRAME.hedgehog)).setDepth(at.y).setName('errand-hedgehog').setAlpha(0);
     img.setScale(Math.min(HEDGEHOG_SIZE / img.width, HEDGEHOG_SIZE / img.height));
     img.setData('scale', img.scaleY);
     this.hedgehog = img;
@@ -244,7 +250,7 @@ export class HomeErrands {
     const img = this.scene.add.image(at.x, at.y, this.art(spot.art, FX_GLOW_AMBER)).setDisplaySize(30, 30).setDepth(GLOW_DEPTH).setAlpha(0).setName(`errand-${spot.id}`);
     this.scene.tweens.add({ targets: img, alpha: 1, duration: 600 });
     // They bob gently and never flee; in calm mode they hold still.
-    if (!this.host.calm()) {
+    if (!(this.host.still?.() ?? this.host.calm())) {
       this.scene.tweens.add({ targets: img, y: at.y - 12, duration: 1300 + (Math.round(livePt.x) % 5) * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const hit = this.scene.add.zone(at.x, at.y, spot.touch, spot.touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`errand-hit-${spot.id}`);
@@ -325,8 +331,8 @@ export class HomeErrands {
     if (!step || !errandStepDone(step, { trigger: 'tapSpot', spot: 'hedgehog', dusk: this.host.dusk().level })) {
       // Not yet: a little wiggle, and the bubble asks for the fireflies again.
       this.host.play(Tones.tap);
-      this.scene.tweens.add({ targets: this.hedgehog, angle: 8, duration: 120, yoyo: true, repeat: 1, onComplete: () => this.hedgehog?.setAngle(0) });
-      if (this.bubble) this.scene.tweens.add({ targets: this.bubble, scale: 1.15, duration: 200, yoyo: true });
+      thereAndBack(this.scene, this.hedgehog, { angle: 8 }, { duration: 120, repeat: 1 });
+      if (this.bubble) thereAndBack(this.scene, this.bubble, { scale: 1.15 }, { duration: 200 });
       return;
     }
     this.clearHint();
@@ -365,8 +371,8 @@ export class HomeErrands {
   /** A yawn (a slow squash) and a little moon that floats up and fades. */
   private settle(s: Sleeper): void {
     if (!s.active) return;
-    const base = (s.getData('scale') as number | undefined) ?? s.scaleY;
-    this.scene.tweens.add({ targets: s, scaleY: base * 0.92, duration: 600, yoyo: true, ease: 'Sine.easeInOut', onComplete: () => s.setScale(s.scaleX, base) });
+    const base = s.getData('scale') as number | undefined;
+    thereAndBack(this.scene, s, { scaleY: (rest) => (base ?? rest) * 0.92 }, { duration: 600, ease: 'Sine.easeInOut' });
     const moon = this.scene.add
       .text(s.x + 18, s.y - 70, '☾', { fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: '30px', color: '#fff1b8', stroke: '#2a3550', strokeThickness: 4 })
       .setOrigin(0.5)
@@ -416,7 +422,7 @@ export class HomeErrands {
       const target = next?.spot === 'hedgehog' ? this.hedgehog : [...this.flies.values()][0]?.img;
       if (!target) return;
       const ring = this.scene.add.circle(target.x, target.y, 40, 0xffcc70, 0).setStrokeStyle(6, 0xffcc70, 0.85).setDepth(GLOW_DEPTH + 1).setName('errand-hint');
-      this.scene.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (!(this.host.still?.() ?? this.host.calm())) this.scene.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.hint = ring;
     });
   }

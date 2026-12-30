@@ -241,7 +241,7 @@ describe('ladder store', () => {
     expect(parseLadders('nope').children).toEqual({});
     expect(parseLadders('{"children":{"k":{"sittings":-3,"sounds":{"zz":{"attempts":2},"s":{"attempts":1,"firstTryHits":9}}}}}').children.k).toEqual({
       sittings: 0,
-      sounds: { s: { attempts: 1, firstTryHits: 1, streak: 0, consecutiveMisses: 0, sessionsSeen: 0, lastSitting: -1, lastHit: false } },
+      sounds: { s: { attempts: 1, firstTryHits: 1, streak: 0, consecutiveMisses: 0, sessionsSeen: 0, lastSitting: -1, lastHit: false, knownIn: 1, knownSitting: -1 } },
     });
     const broken = { getItem: () => { throw new Error('no'); }, setItem: () => { throw new Error('no'); } };
     const store = new LadderStore(broken);

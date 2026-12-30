@@ -113,13 +113,13 @@ export class BlockHouseView implements ActivityView {
         const at = blockAt(BLOCKS.indexOf(want));
         this.s.glow(at.x, at.y, 60);
       },
-    });
+    }, true); // the house is built, not the game: decorating comes next
     if (out.verdict === 'wrong') return this.s.shake(this.blockViews.get(b)!);
     if (out.verdict !== 'right') return;
     this.draw();
     if (h.phase === 'card') {
       this.aimBlock();
-      this.s.say(ASK[h.wantBlock!]);
+      this.s.hear([ASK[h.wantBlock!]]);
       return;
     }
     for (const o of this.temp.splice(0)) o.destroy();
@@ -128,7 +128,7 @@ export class BlockHouseView implements ActivityView {
     if (h.step) this.showSlots();
     else this.decorate();
     this.s.setInstruction(next);
-    this.s.sayThen(line('maker.block-house.built'), next);
+    this.s.sayThenAsk(line('maker.block-house.built'), () => this.s.hear([next]));
   }
 
   // Position words -------------------------------------------------------------
@@ -156,7 +156,7 @@ export class BlockHouseView implements ActivityView {
     this.s.feedback(out, {
       say: [line('maker.block-house.place-again'), GOAL[step.id]],
       show: () => this.s.glow(SLOT_AT[step.slot].x, SLOT_AT[step.slot].y, 60),
-    });
+    }, true);
     if (out.verdict !== 'right') return;
     const at = SLOT_AT[step.slot];
     const kind = PART_KIND[step.part];
@@ -166,14 +166,14 @@ export class BlockHouseView implements ActivityView {
     if (!isCalm(this.s)) this.s.pop(view);
     if (h.step) {
       this.aimSlot();
-      this.s.say(GOAL[h.step.id]);
+      this.s.hear([GOAL[h.step.id]]);
       return;
     }
     for (const o of this.temp.splice(0)) o.destroy();
     this.s.praise();
     this.decorate();
     this.s.setInstruction(line('maker.block-house.decorate'));
-    this.s.say(line('maker.block-house.decorate'));
+    this.s.hear([line('maker.block-house.decorate')]);
   }
 
   // Decorate -------------------------------------------------------------------

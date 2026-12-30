@@ -1,5 +1,6 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
+import { textHash } from '../../src/core/voicePack';
 import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone, openSign } from './helpers';
 
 /** Design-pixel spots in the Letter Garden's zones after the Reading Cabin (src/core/worlds.ts, letters world). */
@@ -408,8 +409,8 @@ test.describe('Letter Garden', () => {
     await page.waitForTimeout(500);
     const before = (await spoken(page)).length;
     await tapDesign(page, 220, 480);
-    // At least three bare sounds ("Kuh.", "Aah.", "Tuh.") follow the tap.
-    await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*\.$/.test(s)).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
+    // At least three bare sounds ("Kuh.", "Aah.", "Tuh.", k is "Kuh!") follow the tap.
+    await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*[.!]$/.test(s)).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
   });
 
   test("hush-song: wake the owlet, find the three sounds, hear the lullaby and earn a star", async ({ page }) => {
@@ -419,5 +420,34 @@ test.describe('Letter Garden', () => {
     await expect(game).toHaveAttribute('data-hush', 'wake');
     await playToEnd(page, 'hush-song', 30);
     await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
+  });
+});
+
+test.describe('Letter Garden, recorded voice', () => {
+  test.use({ pinVoice: null });
+
+  test("the bare sounds are the founder's recordings (his voice set above Leda), not Leda's clips", async ({ page, request }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __clips: string[]; Audio: typeof Audio };
+      w.__clips = [];
+      const Real = w.Audio;
+      w.Audio = class extends Real {
+        constructor(src?: string) {
+          super(src);
+          if (src) w.__clips.push(src);
+        }
+      };
+    });
+    await enterGarden(page);
+    await open(page, 'letter-sounds');
+    const sound = await attr(page, 'letter');
+    const words = (JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>)[`phoneme.${sound}`].text;
+    const clip = `audio/voice/founder/${textHash(words)}.ogg`;
+    const clips = () => page.evaluate(() => (window as unknown as { __clips: string[] }).__clips.filter((c) => c.includes('audio/voice/')));
+    await expect.poll(clips, { timeout: waitFor(10_000) }).toContain(clip);
+    expect((await clips()).some((c) => c.includes('audio/voice/leda/') && c.endsWith(`${textHash(words)}.ogg`))).toBe(false);
+    const res = await request.get(clip);
+    expect(res.ok(), clip).toBe(true);
+    expect((await res.body()).subarray(0, 4).toString()).toBe('OggS');
   });
 });

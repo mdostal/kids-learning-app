@@ -142,6 +142,8 @@ export class AbcTrainView implements ActivityView {
     const gap = this.game.nextGap;
     const out = this.game.place(item.letter, car);
     this.s.feedback(out, {
+      // The answer is the letter and the car: another letter on this car is another answer.
+      answer: `${item.letter}>${car}`,
       say: this.hint(),
       show: () => {
         const want = gap === undefined ? undefined : this.loose.find((l) => l.letter === r.run[gap]);
@@ -187,7 +189,7 @@ export class AbcTrainView implements ActivityView {
             this.s.praise();
             this.s.locked = false;
             this.showRound();
-            this.s.sayChain(this.hint());
+            this.s.hear(this.hint());
           },
         });
       });

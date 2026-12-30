@@ -1,0 +1,15 @@
+id: ui-redo-5
+title: Accessible page mirrors, captions and reduced motion
+base: after slices 1-4
+findings: [no accessibility tree for canvas controls, hearing-impaired child has no visual channel, reduced motion untested on glow pulses]
+acceptance:
+  - id: AC1
+    text: Every interface control a child can tap (top bar, book tabs, stickers and play-page tray, map pins, place-card tiles, rooms and hear button, today's path, gate keypad, walker choices, the go-or-stay card, the who-is-playing badges, a game's frame buttons, sheet chevrons) has a DOM mirror, a real <button> with an aria-label, positioned over it, that keyboard focus reaches in a sensible order and that a screen reader announces; activating it does what the tap does, and a finger still lands on the canvas (no double tap). Home-map signs and the pictures inside a game are follow-ups (design discussion Q26).
+  - id: AC2
+    text: LinePlayer fires captions for every line it would say, even while muted; a caption bubble in the top bar's free middle shows the words with a sound-wave mark; on by default while muted, a grown-up switch otherwise; while a game is open it moves to just under the game's name plate, never over it (design discussion Q22).
+  - id: AC3
+    text: With prefers-reduced-motion or Calm, a Playwright run (emulated reduced motion) finds no running tweens on HUD, sheets, glows, pins or tray after they settle.
+  - id: AC4
+    text: An axe-core-style check over the mirrors finds no missing names and no target under 64 px.
+checks: [tsc, lint, vitest (mirrorLayout, captions, captionBar), build, Playwright a11y.spec.ts and reduced-motion.spec.ts (new) in canvas and WebGL, VoiceOver/TalkBack spot check notes]
+grill: design-discussion.md Q18-Q26

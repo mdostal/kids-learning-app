@@ -13,6 +13,7 @@ import { tapZone } from '../common';
 import { drawLetter, drawWord, wordWidth } from './draw';
 import { addPicture, checkMark, meaningLine, nameLine, Points, roundBox, sayThenRun, soundLine, spelledLines, wordLine } from './kit';
 import { BLOCK_Y, blockAt, blockSize, PICTURE, PICTURE_BOX, WORD_SIGN } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** How long a block may rest on a wrong letter before Nubbin helps. */
 const SETTLE_MS = 2200;
@@ -94,12 +95,12 @@ export class SpinBlocksView implements ActivityView {
     markState('ring', r.blocks[0]?.ring.length ?? 0);
 
     const pic = addPicture(this.s, r.word.picture, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height);
-    const picZone = tapZone(this.s, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height, () => {
+    const picZone = notAnAnswer(tapZone(this.s, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height, () => {
       if (this.s.locked) return;
       this.s.pop(pic);
       this.s.say(wordLine(word));
       if (this.game.peek) this.peek();
-    }).setName('spin-picture');
+    }).setName('spin-picture'));
     this.roundObjects.push(pic, picZone);
 
     // The word on a sign; holiday words use their world's door color.
@@ -166,6 +167,7 @@ export class SpinBlocksView implements ActivityView {
     this.s.tweens.killTweensOf(v.box);
     v.box.setScale(1);
     const locked = out.verdict === 'right';
+    // steady-ok: guarded by hand, the two lines above end the old flip and put the block back at size 1
     this.s.tweens.add({
       targets: v.box,
       scaleY: 0,
@@ -211,7 +213,7 @@ export class SpinBlocksView implements ActivityView {
         this.s.glow(at.x, at.y, 52);
         this.s.time.delayedCall(2200, () => this.s.say(soundLine(target)));
       },
-    });
+    }, false, false);
     this.s.shake(this.blocks[i].box);
     // Still stuck after the sound? Wait a little longer, then show the letter on the sign.
     if (out.hint === 'say') this.settleTimer = this.s.time.delayedCall(SETTLE_MS * 2, () => this.settle(i));
@@ -240,7 +242,7 @@ export class SpinBlocksView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.word.word;
-        if (next) this.s.say(wordLine(next));
+        if (next) this.s.hear([wordLine(next)]);
       }),
     );
   }

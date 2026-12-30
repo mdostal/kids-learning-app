@@ -1,0 +1,872 @@
+{
+ "$comment": "The founder's Sound Audit recordings in the game (tools/voice/import-sound-audit.mjs). clips are in public/audio/voice/founder/, named by the hash of the line's words; plays is whose voice the sound's lines speak; leda is the clip they spoke before.",
+ "voice": "founder",
+ "policy": "founder",
+ "sounds": {
+  "a": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.a": "Aah."
+   },
+   "clips": [
+    "982e7fb9.ogg"
+   ],
+   "leda": "audio/voice/leda/982e7fb9.ogg",
+   "seconds": 0.96,
+   "lufs": -23.9,
+   "flags": [
+    "clipped in the recording (10 samples at full scale)"
+   ]
+  },
+  "a_e": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ae": "Ay!"
+   },
+   "clips": [
+    "c6e43e4a.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.78,
+   "lufs": -23.9,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (3 samples at full scale)"
+   ]
+  },
+  "ai": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ai": "Ay."
+   },
+   "clips": [
+    "b9e429d3.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.68,
+   "lufs": -23.7,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "b": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.b": "Buh."
+   },
+   "clips": [
+    "790feff2.ogg"
+   ],
+   "leda": "audio/voice/leda/790feff2.ogg",
+   "seconds": 0.53,
+   "lufs": -23.4,
+   "flags": []
+  },
+  "b.bounce": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.b.bounce": "Buh, buh, buh."
+   },
+   "clips": [
+    "62325d50.ogg"
+   ],
+   "leda": null,
+   "seconds": 1.02,
+   "lufs": -23.8,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "bl": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.bl": "Bll."
+   },
+   "clips": [
+    "00a35891.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.72,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "c": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.c": "Kuh."
+   },
+   "clips": [
+    "7282bb63.ogg"
+   ],
+   "leda": "audio/voice/leda/7282bb63.ogg",
+   "seconds": 0.4,
+   "lufs": -23.3,
+   "flags": []
+  },
+  "ce": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ce": "Sss!"
+   },
+   "clips": [
+    "6fdf9e63.ogg"
+   ],
+   "leda": "audio/voice/leda/7cdfb2da.ogg",
+   "seconds": 0.75,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "ch": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ch": "Chuh."
+   },
+   "clips": [
+    "45e63b7f.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.42,
+   "lufs": -23.6,
+   "flags": [
+    "clipped in the recording (121 samples at full scale)"
+   ]
+  },
+  "ch.bounce": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ch.bounce": "Chuh, chuh, chuh."
+   },
+   "clips": [
+    "ae97c82f.ogg"
+   ],
+   "leda": null,
+   "seconds": 1.23,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (5 samples at full scale)"
+   ]
+  },
+  "ck": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ck": "Kk."
+   },
+   "clips": [
+    "9bf7e9a7.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.37,
+   "lufs": -23.1,
+   "flags": []
+  },
+  "cr": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.cr": "Krr."
+   },
+   "clips": [
+    "5673de40.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.86,
+   "lufs": -23.7,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "dropped an extra sound at 0.24-0.30 s (25 dB under the sound): listen"
+   ]
+  },
+  "d": {
+   "plays": "founder",
+   "choice": null,
+   "lines": {
+    "letters.phoneme.d": "Duh."
+   },
+   "clips": [
+    "e7a32ce0.ogg"
+   ],
+   "leda": "audio/voice/leda/e7a32ce0.ogg",
+   "seconds": 0.55,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "e": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.e": "Eh."
+   },
+   "clips": [
+    "a58429a2.ogg"
+   ],
+   "leda": "audio/voice/leda/a58429a2.ogg",
+   "seconds": 0.41,
+   "lufs": -23.9,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (15 samples at full scale)"
+   ]
+  },
+  "ee": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ee": "Ee."
+   },
+   "clips": [
+    "277ca783.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.71,
+   "lufs": -23.6,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "f": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.f": "Fff."
+   },
+   "clips": [
+    "d955260d.ogg"
+   ],
+   "leda": "audio/voice/leda/d955260d.ogg",
+   "seconds": 0.75,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "ff": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ff": "Ffff."
+   },
+   "clips": [
+    "63585001.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.78,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "fl": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.fl": "Fll."
+   },
+   "clips": [
+    "16fc7415.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.85,
+   "lufs": -23.7,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "g": {
+   "plays": "founder",
+   "choice": null,
+   "lines": {
+    "letters.phoneme.g": "Guh."
+   },
+   "clips": [
+    "18cab3c7.ogg"
+   ],
+   "leda": "audio/voice/leda/18cab3c7.ogg",
+   "seconds": 0.54,
+   "lufs": -23.4,
+   "flags": []
+  },
+  "ge": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ge": "Jj."
+   },
+   "clips": [
+    "88e66aa1.ogg"
+   ],
+   "leda": null,
+   "seconds": 1.03,
+   "lufs": -23.4,
+   "flags": []
+  },
+  "gr": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.gr": "Grr."
+   },
+   "clips": [
+    "63a26f6c.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.95,
+   "lufs": -23.5,
+   "flags": [
+    "dropped an extra sound at 0.00-0.40 s (7 dB under the sound): listen"
+   ]
+  },
+  "h": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.h": "Hah."
+   },
+   "clips": [
+    "aee111f0.ogg"
+   ],
+   "leda": "audio/voice/leda/aee111f0.ogg",
+   "seconds": 0.5,
+   "lufs": -23.6,
+   "flags": [
+    "clipped in the recording (23 samples at full scale)"
+   ]
+  },
+  "i": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.i": "Ih."
+   },
+   "clips": [
+    "1e78cefe.ogg"
+   ],
+   "leda": "audio/voice/leda/1e78cefe.ogg",
+   "seconds": 0.53,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "i_e": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ie": "Eye."
+   },
+   "clips": [
+    "75ccfffc.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.76,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "j": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.j": "Juh."
+   },
+   "clips": [
+    "4e128bfa.ogg"
+   ],
+   "leda": "audio/voice/leda/4e128bfa.ogg",
+   "seconds": 0.56,
+   "lufs": -23.4,
+   "flags": []
+  },
+  "k": {
+   "plays": "founder",
+   "choice": null,
+   "lines": {
+    "letters.phoneme.k": "Kuh!"
+   },
+   "clips": [
+    "7f82cfda.ogg"
+   ],
+   "leda": "audio/voice/leda/7282bb63.ogg",
+   "seconds": 0.42,
+   "lufs": -23.3,
+   "flags": [
+    "clipped in the recording (34 samples at full scale)"
+   ]
+  },
+  "l": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.l": "Lll."
+   },
+   "clips": [
+    "542d8ebf.ogg"
+   ],
+   "leda": "audio/voice/leda/542d8ebf.ogg",
+   "seconds": 0.75,
+   "lufs": -23.6,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "ll": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ll": "Llll."
+   },
+   "clips": [
+    "f55b1cd1.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.7,
+   "lufs": -23.7,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "m": {
+   "plays": "founder",
+   "choice": "both",
+   "lines": {
+    "letters.phoneme.m": "Mmm."
+   },
+   "clips": [
+    "bf08f6d8.ogg"
+   ],
+   "leda": "audio/voice/leda/bf08f6d8.ogg",
+   "seconds": 1.21,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "n": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.n": "Nnn."
+   },
+   "clips": [
+    "d78d5f75.ogg"
+   ],
+   "leda": "audio/voice/leda/d78d5f75.ogg",
+   "seconds": 1.12,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "ng": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ng": "Nng."
+   },
+   "clips": [
+    "d59ea570.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.78,
+   "lufs": -23.5,
+   "flags": []
+  },
+  "o": {
+   "plays": "founder",
+   "choice": "both",
+   "lines": {
+    "letters.phoneme.o": "Aw."
+   },
+   "clips": [
+    "b9f3345d.ogg"
+   ],
+   "leda": "audio/voice/leda/b9f3345d.ogg",
+   "seconds": 0.44,
+   "lufs": -23.8,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "o_e": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.oe": "Oh!"
+   },
+   "clips": [
+    "3cc0ee79.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.85,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "oa": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.oa": "Oh."
+   },
+   "clips": [
+    "45c0fca4.ogg"
+   ],
+   "leda": null,
+   "seconds": 1.02,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "oo": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.oo": "Oo."
+   },
+   "clips": [
+    "c7b4fd57.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.89,
+   "lufs": -23.4,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (844 samples at full scale)"
+   ]
+  },
+  "p": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.p": "Puh."
+   },
+   "clips": [
+    "c8916874.ogg"
+   ],
+   "leda": "audio/voice/leda/c8916874.ogg",
+   "seconds": 0.4,
+   "lufs": -23.4,
+   "flags": []
+  },
+  "qu": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.qu": "Kwuh.",
+    "letters.phoneme.q": "Kwuh."
+   },
+   "clips": [
+    "8976e93c.ogg"
+   ],
+   "leda": "audio/voice/leda/8976e93c.ogg",
+   "seconds": 0.36,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "r": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.r": "Rrr."
+   },
+   "clips": [
+    "61b8c561.ogg"
+   ],
+   "leda": "audio/voice/leda/61b8c561.ogg",
+   "seconds": 1.11,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "s": {
+   "plays": "founder",
+   "choice": "leda",
+   "lines": {
+    "letters.phoneme.s": "Sss."
+   },
+   "clips": [
+    "7cdfb2da.ogg"
+   ],
+   "leda": "audio/voice/leda/7cdfb2da.ogg",
+   "seconds": 1.5,
+   "lufs": -23.6,
+   "flags": [
+    "shortened from 2.98 s to 1.50 s (faded out)"
+   ]
+  },
+  "sh": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.sh": "Shh."
+   },
+   "clips": [
+    "e0808764.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.63,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (279 samples at full scale)"
+   ]
+  },
+  "sh.long": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.sh.long": "Shhhhhh."
+   },
+   "clips": [
+    "e69e8264.ogg"
+   ],
+   "leda": null,
+   "seconds": 1.49,
+   "lufs": -23.6,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (5 samples at full scale)",
+    "dropped an extra sound at 0.40-0.58 s (13 dB under the sound): listen"
+   ]
+  },
+  "sn": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.sn": "Ssn."
+   },
+   "clips": [
+    "fed830bb.ogg"
+   ],
+   "leda": null,
+   "seconds": 1.23,
+   "lufs": -23.8,
+   "flags": []
+  },
+  "sp": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.sp": "Ssp."
+   },
+   "clips": [
+    "dee708e5.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.51,
+   "lufs": -23.7,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (1 samples at full scale)"
+   ]
+  },
+  "ss": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ss": "Ssss."
+   },
+   "clips": [
+    "09453915.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.91,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "st": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.st": "Sst."
+   },
+   "clips": [
+    "7ef0ff21.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.59,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out",
+    "clipped in the recording (84 samples at full scale)"
+   ]
+  },
+  "t": {
+   "plays": "founder",
+   "choice": null,
+   "lines": {
+    "letters.phoneme.t": "Tuh."
+   },
+   "clips": [
+    "53e3e1d0.ogg"
+   ],
+   "leda": "audio/voice/leda/53e3e1d0.ogg",
+   "seconds": 0.39,
+   "lufs": -23.5,
+   "flags": []
+  },
+  "th": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.th": "Thhh."
+   },
+   "clips": [
+    "36d699e5.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.77,
+   "lufs": -23.8,
+   "flags": []
+  },
+  "tr": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.tr": "Trr."
+   },
+   "clips": [
+    "94d2cb57.ogg"
+   ],
+   "leda": null,
+   "seconds": 1.04,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "u": {
+   "plays": "founder",
+   "choice": "both",
+   "lines": {
+    "letters.phoneme.u": "Uh."
+   },
+   "clips": [
+    "535128d2.ogg"
+   ],
+   "leda": "audio/voice/leda/535128d2.ogg",
+   "seconds": 0.5,
+   "lufs": -23.9,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "u_e": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.ue": "Yoo."
+   },
+   "clips": [
+    "8bc1abec.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.89,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "v": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.v": "Vvv."
+   },
+   "clips": [
+    "b615185d.ogg"
+   ],
+   "leda": "audio/voice/leda/b615185d.ogg",
+   "seconds": 0.76,
+   "lufs": -23.4,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "w": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.w": "Wuh."
+   },
+   "clips": [
+    "c5a99e37.ogg"
+   ],
+   "leda": "audio/voice/leda/c5a99e37.ogg",
+   "seconds": 0.46,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "wh": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.wh": "Whuh."
+   },
+   "clips": [
+    "ff6cb8b3.ogg"
+   ],
+   "leda": null,
+   "seconds": 0.36,
+   "lufs": -23.9,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "x": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.x": "Ks."
+   },
+   "clips": [
+    "1c334a4f.ogg"
+   ],
+   "leda": "audio/voice/leda/1c334a4f.ogg",
+   "seconds": 0.52,
+   "lufs": -23.6,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  },
+  "y": {
+   "plays": "founder",
+   "choice": "both",
+   "lines": {
+    "letters.phoneme.y": "Yuh."
+   },
+   "clips": [
+    "7e4731bd.ogg"
+   ],
+   "leda": "audio/voice/leda/7e4731bd.ogg",
+   "seconds": 0.42,
+   "lufs": -23.6,
+   "flags": []
+  },
+  "z": {
+   "plays": "founder",
+   "choice": "mine",
+   "lines": {
+    "letters.phoneme.z": "Zzz."
+   },
+   "clips": [
+    "300ff6e9.ogg"
+   ],
+   "leda": "audio/voice/leda/300ff6e9.ogg",
+   "seconds": 0.9,
+   "lufs": -23.5,
+   "flags": [
+    "recording ends mid-sound (the take was cut off); faded out"
+   ]
+  }
+ }
+}

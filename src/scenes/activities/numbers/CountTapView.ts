@@ -10,6 +10,7 @@ import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { CHOICE, CRAB, crabCell } from './layout';
 import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
+import { thereAndBack } from '../../steady';
 
 /**
  * Count and tap (MA-01): crabs on the rocks. Tap each crab to count it (Nubbin
@@ -79,9 +80,10 @@ export class CountTapView implements ActivityView {
     badge.lineStyle(4, Palette.ink, 1).strokeCircle(0, 0, 22);
     const num = this.s.add.text(crab.at.x + 36, crab.at.y - 36, String(k), numberStyle(26)).setOrigin(0.5);
     this.roundObjects.push(badge, num);
-    if (!isCalm(this.s)) this.s.tweens.add({ targets: crab.img, y: crab.at.y - 16, duration: 120, yoyo: true });
+    if (!isCalm(this.s)) thereAndBack(this.s, crab.img, { y: crab.at.y - 16 }, { duration: 120 });
     const r = this.game.current!;
-    if (k === r.n) sayThenRun(this.s, [numberLine(k)], () => this.s.say(line('cove.count-tap.ask')));
+    // The last crab: its number, then the question, and the numbers wait until it has been asked.
+    if (k === r.n) this.s.hear([numberLine(k), line('cove.count-tap.ask')]);
     else this.s.say(numberLine(k));
     this.updateTarget();
   }
@@ -116,7 +118,7 @@ export class CountTapView implements ActivityView {
       sayThenRun(this.s, [numberLine(r.n)], () => {
         this.s.locked = false;
         this.showRound();
-        this.s.say(line('cove.count-tap.intro'));
+        this.s.hear([line('cove.count-tap.intro')]);
       }),
     );
   }

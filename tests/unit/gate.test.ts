@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GrownUpGate, HOLD_MS, makeSum, MAX_WRONG } from '../../src/core/gate';
+import { ANSWER_DIGITS, GrownUpGate, HOLD_MS, makeSum, MAX_WRONG, REST_MS } from '../../src/core/gate';
 import { PinStore } from '../../src/core/pin';
 
 /** A repeatable random source. */
@@ -18,21 +18,38 @@ function toQuestion(gate: GrownUpGate) {
 }
 
 describe('makeSum', () => {
-  it('two numbers from 4 to 9, four different choices including the answer', () => {
+  it('a two-step sum: 12 to 19, then two numbers from 6 to 9; the answer always has two digits', () => {
     const rng = seeded(7);
+    const seen = new Set<number>();
     for (let i = 0; i < 500; i++) {
       const s = makeSum(rng);
-      expect(s.a).toBeGreaterThanOrEqual(4);
-      expect(s.b).toBeLessThanOrEqual(9);
-      expect(s.answer).toBe(s.a + s.b);
-      expect(new Set(s.choices).size).toBe(4);
-      expect(s.choices).toContain(s.answer);
+      expect(s.a).toBeGreaterThanOrEqual(12);
+      expect(s.a).toBeLessThanOrEqual(19);
+      for (const n of [s.b, s.c]) {
+        expect(n).toBeGreaterThanOrEqual(6);
+        expect(n).toBeLessThanOrEqual(9);
+      }
+      expect(s.answer).toBe(s.a + s.b + s.c);
+      expect(String(s.answer)).toHaveLength(ANSWER_DIGITS);
+      seen.add(s.answer);
     }
+    // Answers spread over the range, so a remembered number doesn't open it next time.
+    expect(seen.size).toBeGreaterThan(8);
   });
 
-  it('a stuck random source still gives four choices (no hang)', () => {
-    expect(new Set(makeSum(() => 0).choices).size).toBe(4);
-    expect(new Set(makeSum(() => 0.999).choices).size).toBe(4);
+  it('a stuck random source still gives a sum', () => {
+    expect(makeSum(() => 0).answer).toBe(24);
+    expect(makeSum(() => 0.999).answer).toBe(37);
+  });
+
+  it('tapping at random rarely gets through: about 1 in 100 a try, at most 3 tries before a rest', () => {
+    // A child mashing the pad types two digits at random: the chance one try is right is 1/100.
+    const perTry = 1 / 10 ** ANSWER_DIGITS;
+    const perRound = 1 - (1 - perTry) ** MAX_WRONG;
+    expect(perRound).toBeLessThan(0.03);
+    // A round needs a 3 s hold and ends in a half-minute rest, so a minute of mashing is at most two rounds.
+    const roundsPerMinute = Math.ceil(60_000 / (REST_MS + HOLD_MS));
+    expect(1 - (1 - perRound) ** roundsPerMinute).toBeLessThan(0.06);
   });
 });
 
@@ -85,9 +102,35 @@ describe('GrownUpGate', () => {
       expect(gate.answer(sum.answer + 100)).toBe(false);
       expect(gate.state).toBe('question');
     }
-    gate.answer(gate.sum!.answer + 100);
+    gate.answer(gate.sum!.answer + 100, 5000);
     expect(gate.state).toBe('idle');
     expect(gate.isOpen).toBe(false);
+  });
+
+  it('after too many wrong answers the hold rests, even across closing and opening again', () => {
+    const gate = new GrownUpGate(seeded(3));
+    toQuestion(gate);
+    for (let i = 0; i < MAX_WRONG; i++) gate.answer(gate.sum!.answer + 1, 10_000);
+    expect(gate.state).toBe('idle');
+    expect(gate.restLeft(10_000)).toBe(REST_MS);
+    gate.close(); // closing and opening the area again doesn't skip the rest
+    gate.press(10_000 + REST_MS - 1);
+    expect(gate.state).toBe('idle');
+    expect(gate.restLeft(10_000 + REST_MS)).toBe(0);
+    gate.press(10_000 + REST_MS);
+    expect(gate.state).toBe('holding');
+    gate.tick(10_000 + REST_MS + HOLD_MS);
+    expect(gate.state).toBe('question');
+    expect(gate.answer(gate.sum!.answer)).toBe(true);
+  });
+
+  it('the hold alone never opens it', () => {
+    const gate = new GrownUpGate(seeded());
+    gate.press(0);
+    gate.tick(HOLD_MS * 100);
+    gate.release(HOLD_MS * 100);
+    expect(gate.isOpen).toBe(false);
+    expect(gate.state).toBe('question');
   });
 
   it('close() locks it again', () => {

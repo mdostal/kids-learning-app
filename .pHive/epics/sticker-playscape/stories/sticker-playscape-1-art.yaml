@@ -1,0 +1,20 @@
+id: sticker-playscape-1
+title: Themed sticker art, one per game, plus free starters
+branch: feat/sticker-playscape
+acceptance:
+  - id: AC1
+    text: content/stickers.json lists one themed sticker for every game (124) and 5 to 8 free starters from different places; every game maps to exactly one sticker and no sticker is shared.
+  - id: AC2
+    text: Each sticker is a die-cut WebP of about 256 px in public/assets/lantern/sticker-play/, with a manifest record and a source sheet with .meta.json in art/stickers/; the three page paintings are in sticker-play/pages/.
+  - id: AC3
+    text: Every image was looked at full size (review sheets and a contact sheet); wrong cultural details were redrawn; holiday stickers each have a line in docs/sources.md.
+  - id: AC4
+    text: Every sticker has a spoken name in content/lines/stickers.json (a few words); no sticker shows writing.
+  - id: AC5
+    text: The whole set adds less than 2.5 MB and the install budget (55 MB) passes.
+  - id: AC6
+    text: tools/stickers/ (gen, prompt, cut, cut-page, contact, manifest) is documented in its README so the next sticker is made the same way.
+checks:
+  - npx vitest run tests/unit/stickerPlay.test.ts tests/unit/lantern.test.ts tests/unit/lines.test.ts
+  - npm run build (budget line)
+  - contact sheet looked at full size

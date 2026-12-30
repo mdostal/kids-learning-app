@@ -1,0 +1,31 @@
+{
+  "lines": {
+    "word-cumulus": { "text": "Welcome to the Sky Deck! Find the cumulus cloud. Cumulus clouds are big and puffy." },
+    "word-drizzle": { "text": "Find the drizzle. Drizzle is soft, tiny rain." },
+    "word-flurry": { "text": "Find the flurry. A flurry is a little swirl of snow." },
+    "word-breeze": { "text": "Find the breeze. A breeze is a gentle wind." },
+    "word-aurora": { "text": "Find the aurora. An aurora is ribbons of colored light in the night sky." },
+    "word-sun": { "text": "Find the sun. The sun keeps us warm and bright." },
+    "yes": { "text": "Yes, that's it!" },
+    "cause-sun": { "text": "Rain is falling. Add the sun, and watch what happens!" },
+    "made-sun": { "text": "Sun and rain make a rainbow!" },
+    "cause-breeze": { "text": "The cloud is sleepy. Send a breeze to move it along." },
+    "made-breeze": { "text": "Whoosh! The breeze pushes the cloud across the sky." },
+    "cause-flurry": { "text": "Brr, the cloud is very cold. What falls from a cold cloud?" },
+    "made-flurry": { "text": "Cold clouds make snow instead of rain!" },
+    "season-spring": { "text": "Spring! The flowers are thirsty. Which weather gives them a drink?" },
+    "season-summer": { "text": "Summer! It is hot and bright. Which weather shines in summer?" },
+    "season-autumn": { "text": "Autumn! The leaves are falling. Which weather blows them around?" },
+    "season-winter": { "text": "Winter! It is cold outside. Which weather falls softly in winter?" },
+    "mood-warm": { "text": "Paint a cozy, warm sky. Pick warm colors, like a sunset." },
+    "mood-cool": { "text": "Paint a calm, cool sky. Pick cool colors, like the sea." },
+    "lesson": { "text": "Beautiful sky! Here comes the next one." },
+    "light": { "text": "You know the sky words! Now the whole sky is yours to paint." },
+    "all": { "text": "You conducted every season! Paint any sky you like." },
+    "free": { "text": "Your sky! Tap the weather, paint ribbons, and tap the sky to hang sparks." },
+    "help": { "text": "Look for the wiggling button." },
+    "clear": { "text": "A fresh, clear sky." },
+    "show": { "text": "Here comes your sky show!" },
+    "first": { "text": "Tap the sky to hang a lantern spark." }
+  }
+}

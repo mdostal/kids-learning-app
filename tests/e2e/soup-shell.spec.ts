@@ -1,8 +1,21 @@
 import { expect, test, type Page } from './test';
 import { mapSettled } from './lantern-helpers';
-import { expectScene, tapDesign } from './helpers';
+import { expectScene, tapDesign, toMyStickers } from './helpers';
 import { toScreen, type Pt } from '../../src/core/lantern/homeMap';
-import { GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY } from '../../src/core/lantern/stories';
+import { GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY, STORIES } from '../../src/core/lantern/stories';
+import { ERRANDS } from '../../src/core/lantern/errands';
+import { BOOK, FINDS_SHELF, HUD } from '../../src/core/layout';
+
+/**
+ * The shell's keepsake on the finds basket's stories shelf, and its play-again disc 130 px under it
+ * (StickerBookScene drawStories: the stories' keepsakes, then the errands', spread over the plank).
+ */
+const SHELL_KEEPSAKE = {
+  x: BOOK.finds.left + FINDS_SHELF.itemX(STORIES.findIndex((s) => s.id === 'shell'), STORIES.length + ERRANDS.length),
+  // On the plank (its top 250 px under the page's top), a 96 px keepsake standing 4 px above it.
+  y: BOOK.finds.top + 250 - 96 / 2 - 4,
+};
+const SHELL_REPLAY = { x: SHELL_KEEPSAKE.x, y: SHELL_KEEPSAKE.y + 130 };
 
 test.use({ pinLook: null });
 
@@ -95,18 +108,19 @@ test('brush in any order, reject the wrong size and hand over the spiral', async
   await page.waitForTimeout(850);
   await page.screenshot({ path: info.outputPath('shimmy.png') });
   await page.waitForTimeout(1300);
-  await tapDesign(page, 72, 70);
+  await tapDesign(page, HUD.book.x, HUD.book.y);
   await expect(game).toHaveAttribute('data-book', 'open');
-  await tapDesign(page, 290, 170);
+  await toMyStickers(page);
+  await tapDesign(page, BOOK.findsTab.x, BOOK.findsTab.y);
   await expect(game).toHaveAttribute('data-book-page', 'finds');
   for (let i=0; i<20 && await game.getAttribute('data-book-kind') !== 'stories'; i++) {
-    await tapDesign(page, 1096, 440);
+    await tapDesign(page, BOOK.next.x, BOOK.next.y);
     await page.waitForTimeout(100);
   }
   await expect(game).toHaveAttribute('data-story-keepsakes', 'mitten soup shell');
-  await tapDesign(page, 522, 308);
+  await tapDesign(page, SHELL_KEEPSAKE.x, SHELL_KEEPSAKE.y);
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath('stickers.png') });
-  await tapDesign(page, 522, 438);
+  await tapDesign(page, SHELL_REPLAY.x, SHELL_REPLAY.y);
   await state('0/4:kept');
 });
