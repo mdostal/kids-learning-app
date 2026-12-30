@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Make the open archway to the outside for the rooms whose only door leads to the room before them (ow-04, triage t-135).
+"""Make the pictures for the ways out of the painted rooms (ow-04 triage t-135, ow-06).
 
 usage: python3 tools/lantern/south/ways_out.py [--review <file.png>]        (needs numpy and pillow)
 
-Nothing is generated. The frame is the wooden frame round Paper Porch's own door (places/paper-porch.jpg), made
-shorter; through it shows the painted map just by the sign the room belongs to, with that sign standing in it. A
-closed door with a round window leads to the next room, an open archway with daylight and the sign leads outside.
-Writes public/assets/lantern/places/way-out-<sign>.webp, 2 px for each design px (src/core/lantern/places.ts, `wayOutside`).
+Nothing is generated; everything is cut from paintings the game has. Writes to public/assets/lantern/places/:
+
+- arch-<room>.webp: what stands in the arch that leads to that room. The most telling thing in its painting (ROOMS
+  below), upright, with that thing in the middle: the game fills an opening with it and cuts off what does not fit
+  (src/scenes/lantern/archPicture.ts), a tall slit for a door that is painted narrow, a wider piece for the small arch.
+- arch-frame.webp: the wooden frame of the small arch that stands on the floor of a room, empty. It is the frame
+  round Paper Porch's own door, made shorter.
+- way-out-<sign>.webp: the painted land by that sign with the sign in it, for a way outside that does not look like one.
+
+It also keeps their records in public/assets/lantern/manifest.json. A room that is painted again: run it again.
 """
 
+import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / 'public/assets/lantern'
@@ -24,7 +31,37 @@ OPEN = {'left': 48, 'right': 200, 'top': 242, 'spring': 338}
 FOOT = 492  # the frame is cut off here, so the archway is lower than a door
 SIZE = (252, 340)
 # Which part of the painted map shows (its left and top edge and how wide, painting px).
-VIEWS = {'words': (-742, 1650, 270), 'shapes': (520, 1690, 270), 'mail': (-262, 655, 270)}
+VIEWS = {'shapes': (520, 1690, 270)}
+VIEW_SIZE = (200, 440)
+# The most telling thing of each room: the middle of the piece and its width and height (design px of the painting).
+ROOMS = {
+    'big-letters-cabin': (412, 298, 186, 440, 'the sun and the ladybug'),
+    'little-letters-garden-room': (355, 440, 200, 480, 'the snail on its pot'),
+    'loop-lane-attic': (690, 450, 190, 400, 'the crown on its cushion'),
+    'paper-porch': (860, 385, 180, 400, 'the red mailbox'),
+    'reading-cabin': (385, 400, 180, 400, 'the bee at the window'),
+    'sprout-patch-shed': (298, 400, 160, 400, 'the flower with a face'),
+    'block-bridge-playroom': (445, 400, 170, 420, 'the colour wheel'),
+    'picture-pond-clearing': (358, 465, 165, 380, 'the frog by the pond'),
+    'word-tree-library': (325, 415, 180, 370, 'the little tree before the books'),
+    'tide-pools-hut': (262, 440, 200, 380, 'the red crab'),
+    'hop-dock': (546, 270, 112, 500, 'the parrot on its post'),
+    'number-pier': (488, 285, 140, 300, 'the striped buoy'),
+    'shape-shop': (435, 330, 250, 520, 'the striped awning'),
+    'leafy-trail': (868, 400, 200, 420, 'the tree of four seasons'),
+    'firefly-glen': (430, 450, 160, 370, 'the jar of fireflies'),
+    'cloud-meadow-sky': (490, 420, 170, 380, 'the pinwheel on its cloud'),
+    'music-pond': (392, 480, 215, 440, 'the xylophone'),
+    'christmas-living-room': (388, 350, 236, 560, 'the lit tree'),
+    'gingerbread-lane': (855, 425, 180, 430, 'the gingerbread house'),
+    'snow-yard': (462, 410, 220, 480, 'the snowman'),
+    'hanukkah-dining-room': (590, 365, 180, 400, 'the menorah in the window'),
+    'window-street': (742, 410, 220, 780, 'the big dreidel'),
+    'kwanzaa-family-room': (366, 415, 180, 380, 'the kinara'),
+    'harvest-yard': (730, 435, 210, 420, 'the corn'),
+}
+ROOM_WIDTH = 200
+QUALITY = 70
 
 
 def arch(size, a, x0, y0, s):
@@ -49,53 +86,83 @@ def painting(x, y, w, h):
     return out
 
 
-def way_out(sign):
+def frame():
     pad = 4
     x0, y0, x1 = OUT['left'] - pad, OUT['top'] - pad, OUT['right'] + pad
     s = SIZE[0] / (x1 - x0)
     size = (SIZE[0], round((FOOT - y0) * s))
     room = Image.open(ART / 'places/paper-porch.jpg').convert('RGB')
-    frame = room.crop([v * K for v in (x0, y0, x1, FOOT)]).resize(size, Image.LANCZOS)
-    frame = ImageEnhance.Brightness(frame).enhance(1.12)
-    opening = arch(size, OPEN, x0, y0, s)
-    left, top, right = [round(v) for v in ((OPEN['left'] - x0) * s, (OPEN['top'] - y0) * s, (OPEN['right'] - x0) * s)]
-    w, h = right - left, size[1] - top
+    out = room.crop([v * K for v in (x0, y0, x1, FOOT)]).resize(size, Image.LANCZOS)
+    # The door's knob stands in front of the right side: that side is the left one mirrored.
+    out.paste(ImageOps.mirror(out.crop((0, 0, size[0] // 2, size[1]))), (size[0] - size[0] // 2, 0))
+    out = ImageEnhance.Brightness(out).enhance(1.12).convert('RGBA')
+    out.putalpha(ImageChops.subtract(arch(size, OUT, x0, y0, s), arch(size, OPEN, x0, y0, s)))
+    print('the opening in the frame (fractions of its size):', *[round(v, 3) for v in ((OPEN['left'] - x0) * s / size[0], (OPEN['top'] - y0) * s / size[1], (OPEN['right'] - x0) * s / size[0], (OPEN['spring'] - y0) * s / size[1])])
+    return out
+
+
+def way_out(sign):
+    w, h = VIEW_SIZE
     vx, vy, vw = VIEWS[sign]
     view = painting(vx, vy, vw, round(vw * h / w)).resize((w, h), Image.LANCZOS)
     view = ImageEnhance.Brightness(view).enhance(1.06)
     post = Image.open(ART / f'signs/{sign}.webp').convert('RGBA')
-    k = min(w * 0.78 / post.width, h * 0.62 / post.height)
+    k = min(w * 0.86 / post.width, h * 0.62 / post.height)
     post = post.resize((round(post.width * k), round(post.height * k)), Image.LANCZOS)
     at = ((w - post.width) // 2, h - post.height - round(h * 0.07))
     shade = Image.new('L', (w, h))
     ImageDraw.Draw(shade).ellipse([w * 0.26, at[1] + post.height - 10, w * 0.74, at[1] + post.height + 6], fill=90)
     view.paste((40, 60, 40), (0, 0), shade.filter(ImageFilter.GaussianBlur(4)))
     view.paste(post, at, post)
-    # The frame throws a little shade on what is just behind it.
-    inner = Image.new('RGB', size)
-    inner.paste(view, (left, top))
-    edge = opening.filter(ImageFilter.GaussianBlur(7)).point(lambda v: max(0, min(255, int((v - 128) * 2))))
-    inner = Image.composite(inner, ImageEnhance.Brightness(inner).enhance(0.62), edge)
-    frame.paste(inner, (0, 0), opening)
-    out = frame.convert('RGBA')
-    out.putalpha(arch(size, OUT, x0, y0, s))
-    return out
+    return view
+
+
+def room(name):
+    cx, cy, w, h, _ = ROOMS[name]
+    im = Image.open(ART / f'places/{name}.jpg').convert('RGB')
+    box = [v * K for v in (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)]
+    assert box[0] >= 0 and box[1] >= 0 and box[2] <= im.width and box[3] <= im.height, name
+    im = im.crop([round(v) for v in box]).resize((ROOM_WIDTH, round(ROOM_WIDTH * h / w)), Image.LANCZOS)
+    return ImageEnhance.Brightness(im).enhance(1.08)
 
 
 def main():
-    made = []
-    for sign in VIEWS:
-        im = way_out(sign)
-        file = ART / f'places/way-out-{sign}.webp'
-        im.save(file, 'WEBP', quality=84, method=6)
+    made = {f'way-out-{sign}': (way_out(sign), f'What shows through an open archway that leads outside but does not look like it (Number Pier): the painted map by the {sign} sign with that sign (ow-06).', ['public/assets/lantern/worlds/tiles2x/c0r2.webp', f'public/assets/lantern/signs/{sign}.webp']) for sign in VIEWS}
+    made['arch-frame'] = (frame(), 'The frame of the small arch to another room, empty: the wooden door frame of Paper Porch, shorter (ow-06).', ['public/assets/lantern/places/paper-porch.jpg'])
+    for name, (*_, thing) in ROOMS.items():
+        made[f'arch-{name}'] = (room(name), f'What the arch that leads to {name} shows: {thing} (ow-06).', [f'public/assets/lantern/places/{name}.jpg'])
+    path = ART / 'manifest.json'
+    manifest = json.loads(path.read_text())
+    assets = manifest['files']
+    for old in [k for k in assets if k.startswith(('places/way-out-', 'places/arch-')) and Path(k).stem not in made]:
+        del assets[old]
+        (ART / old).unlink(missing_ok=True)
+    total = 0
+    for name, (im, notes, sources) in made.items():
+        file = ART / f'places/{name}.webp'
+        im.save(file, 'WEBP', quality=QUALITY, method=6)
+        total += file.stat().st_size
         print(file.relative_to(ROOT), im.size, file.stat().st_size)
-        made.append(im)
+        key = f'places/{name}.webp'
+        assets[key] = {
+            'kind': 'prop',
+            'provider': 'derived (the paintings it is cut from; nothing new generated)',
+            'model': 'gemini-3-pro-image',
+            'approved_by': None,
+            'created_at': assets.get(key, {}).get('created_at', '2026-12-29T19:00:00Z'),
+            'size': f'{im.width}x{im.height}',
+            'prompt': 'none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py',
+            'notes': notes,
+            'sources': sources,
+        }
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+    print(len(made), 'files,', total, 'bytes')
     if '--review' in sys.argv:
-        sheet = Image.new('RGB', (sum(i.width + 20 for i in made), made[0].height), (120, 80, 60))
-        x = 0
-        for im in made:
-            sheet.paste(im, (x, 0), im)
-            x += im.width + 20
+        images = [im for im, *_ in made.values()]
+        cols, high = 9, max(i.height for i in images) + 12
+        sheet = Image.new('RGB', (cols * 262, -(-len(images) // cols) * high), (120, 80, 60))
+        for i, im in enumerate(images):
+            sheet.paste(im, (i % cols * 262, i // cols * high), im if im.mode == 'RGBA' else None)
         sheet.save(sys.argv[sys.argv.index('--review') + 1])
 
 
