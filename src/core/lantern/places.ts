@@ -205,7 +205,8 @@ export const CLOUD_MEADOW_SKY: PaintedPlace = {
     puff: { x: 740, y: 470, width: 112, height: 112, standAt: { x: 740, y: 745 } },
     'tuft-right': { x: 850, y: 680, width: 180, height: 112, standAt: { x: 850, y: 640 } },
     'star-drop': { x: 715, y: 710, width: 112, height: 112, standAt: { x: 715, y: 710 } },
-    'rainbow-kite': { x: 1085, y: 330, width: 160, height: 210, standAt: { x: 1010, y: 660 } },
+    // The rainbow where it comes down below the arch to Music Pond, clear of the arch and the jigsaw.
+    'rainbow-kite': { x: 1124, y: 500, width: 112, height: 124, standAt: { x: 1010, y: 660 } },
   },
   critter: { x: 960, y: 800 },
 };
@@ -439,7 +440,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 700 },
-    wayBack: { x: 115, y: 405, width: 200, height: 340, standAt: { x: 138, y: 650 }, show: gap(50, 196, 262, 565) },
+    wayBack: { x: 109, y: 405, width: 188, height: 340, standAt: { x: 138, y: 650 }, show: gap(50, 196, 262, 565) },
     arch: arch(268, 624, 406, 725),
     spots: {
       // The small potted tree on a low wooden stool.
@@ -550,7 +551,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       // The red-and-cream striped fabric awning over the seaside display shelf.
       'shape-hunt': { x: 435, y: 285, width: 230, height: 120, standAt: { x: 435, y: 690 } },
       // The chunky wooden shape-sorter box with cutout shapes and felt blocks on a stool.
-      'shape-sort': { x: 265, y: 488, width: 155, height: 148, standAt: { x: 358, y: 785 } },
+      'shape-sort': { x: 265, y: 485, width: 155, height: 142, standAt: { x: 358, y: 785 } },
       // The colourful string of beads on a wooden peg stand on a crate.
       patterns: { x: 578, y: 485, width: 135, height: 150, standAt: { x: 578, y: 785 } },
       // The stitched felt coin purse with brass clasp and blank golden coins on a table.
@@ -573,7 +574,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
     wayBack: { x: 170, y: 395, width: 200, height: 250, standAt: { x: 175, y: 760 }, show: gap(88, 262, 290, 498) },
-    arch: arch(310, 565, 442, 760),
+    arch: arch(310, 622, 442, 760),
     spots: {
       // Woven harvest basket brimming with colourful felt mazao produce on a wooden bench.
       'harvest-walk': { x: 478, y: 440, width: 220, height: 190, standAt: { x: 478, y: 785 } },
@@ -595,7 +596,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
     wayBack: { x: 120, y: 422, width: 200, height: 330, standAt: { x: 140, y: 750 }, show: gap(48, 196, 285, 575) },
-    arch: arch(300, 575, 430, 750),
+    arch: arch(300, 617, 430, 750),
     spots: {
       // The stitched royal-blue felt gelt pouch with blank golden coins on a low wooden porch step.
       'gelt-hunt': { x: 450, y: 425, width: 225, height: 210, standAt: { x: 450, y: 750 } },
@@ -642,11 +643,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 655, width: GAME_WIDTH - 140, height: 155 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 745 },
-    wayBack: { x: 168, y: 425, width: 158, height: 300, standAt: { x: 147, y: 760 }, show: gap(104, 240, 285, 574) },
-    arch: arch(279, 637, 430, 780),
+    wayBack: { x: 165, y: 425, width: 152, height: 300, standAt: { x: 147, y: 760 }, show: gap(104, 240, 285, 574) },
+    // Locked in, with no arch there: beside the door that leads to the room before.
+    enterLeft: { x: 320, y: 745 },
+    arch: arch(304, 638, 456, 780),
     spots: {
       // The chunky glass mason jar glowing with firefly light specks on a mossy stump.
-      'firefly-numbers': { x: 430, y: 460, width: 160, height: 195, standAt: { x: 430, y: 780 } },
+      'firefly-numbers': { x: 430, y: 457, width: 160, height: 189, standAt: { x: 456, y: 780 } },
       // The chunky wooden clipboard with blank cream felt paper and pencil on a mossy stump.
       'scavenger-list': { x: 805, y: 415, width: 220, height: 265, standAt: { x: 805, y: 780 } },
     },
@@ -663,7 +666,9 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 110, y: 595, width: GAME_WIDTH - 220, height: 205 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 715 },
-    wayBack: { x: 154, y: 468, width: 224, height: 215, standAt: { x: 158, y: 650 }, show: gap(72, 232, 395, 575) },
+    wayBack: { x: 154, y: 459, width: 224, height: 196, standAt: { x: 158, y: 650 }, show: gap(72, 232, 395, 575) },
+    // Locked in, with no arch there: beside the door that leads to the room before.
+    enterLeft: { x: 345, y: 745 },
     arch: arch(284, 643, 440, 780),
     spots: {
       // The colourful wooden toy xylophone with two mallets on a low mossy stone.
@@ -716,6 +721,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     wayBack: { x: 108, y: 392, width: 175, height: 320, standAt: { x: 130, y: 740 }, show: gap(48, 162, 258, 522) },
     wayOn: { x: 1070, y: 392, width: 175, height: 320, standAt: { x: 1040, y: 740 }, show: gap(1000, 1132, 250, 535) },
     door: 'wayOn',
+    // Beside the archway back to the living room, not past the arch to the Snow Yard.
+    enterLeft: { x: 235, y: 715 },
     arch: arch(462, 520, 596, 740),
     spots: {
       // The woven wicker basket filled with colourful glossy round Christmas ornaments on a low stool.
@@ -740,10 +747,12 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
     wayBack: { x: 165, y: 345, width: 210, height: 400, standAt: { x: 185, y: 760 }, show: gap(118, 232, 150, 545) },
-    arch: arch(320, 615, 454, 785),
+    // Locked in, with no arch there: beside the door that leads to the room before.
+    enterLeft: { x: 320, y: 745 },
+    arch: arch(320, 643, 454, 785),
     spots: {
       // The plump stitched white felt plush snow friend with a knitted green beanie and striped scarf.
-      'snow-friend': { x: 460, y: 410, width: 200, height: 320, standAt: { x: 460, y: 785 } },
+      'snow-friend': { x: 460, y: 403, width: 200, height: 306, standAt: { x: 460, y: 785 } },
       // The empty wooden picture frame on a chunky wooden easel.
       'sticker-scene': { x: 800, y: 365, width: 320, height: 410, standAt: { x: 800, y: 785 } },
     },
@@ -893,15 +902,16 @@ export type WaySpot = 'wayBack' | 'wayOn' | 'arch';
 /** Where the guide stands on coming in by a way: beside it, clear of the picture in it. */
 export function enterPlaceAt(p: PaintedPlace, way: WaySpot): Pt {
   if (way === 'arch' && p.arch) return p.arch.standAt;
-  // On the left of a room with an arch on the floor: past the arch.
-  return way === 'wayOn' ? (p.enterRight ?? { x: 905, y: 690 }) : (p.enterLeft ?? p.arch?.standAt ?? { x: 275, y: 690 });
+  return way === 'wayOn' ? (p.enterRight ?? { x: 905, y: 690 }) : (p.enterLeft ?? { x: 275, y: 690 });
 }
 
 /** Every spot the guide comes to rest on by itself in a place: at the start, on coming in from either side, and at each thing. */
 export function standingSpots(p: PaintedPlace): { name: string; at: Pt }[] {
+  const left = enterPlaceAt(p, 'wayBack');
   return [
     { name: 'start', at: p.start },
-    { name: 'in on the left', at: enterPlaceAt(p, 'wayBack') },
+    // An arch that stands on that spot is the way he comes in by, and he stands beside it.
+    { name: 'in on the left', at: p.arch && left.x > p.arch.x - p.arch.width ? p.arch.standAt : left },
     { name: 'in on the right', at: enterPlaceAt(p, 'wayOn') },
     ...hotspotsOf(p).map(({ name, at }) => ({ name, at: at.standAt })),
     ...Object.entries(p.storySpots ?? {}).map(([name, at]) => ({ name, at: at.standAt })),

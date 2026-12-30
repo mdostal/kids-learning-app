@@ -12,13 +12,17 @@ const K = 2;
 /**
  * The picture that stands in a way out (ow-06): the piece of a room, cut to the round shape of the opening, with a
  * little shade at its edge so it lies behind the wall. `framed` puts the small wooden arch round it. Returns the
- * texture's key, which holds the picture's own, or null when the picture did not load (the way itself still works).
+ * texture's key, which holds the picture's own, and whether the picture is `shown`. When it did not load the small
+ * arch stands there all the same, dark inside; a painted opening stays as it is painted (null).
  */
-export function archTexture(scene: Phaser.Scene, at: ArchBox & { texture: string }): string | null {
+export function archTexture(scene: Phaser.Scene, at: ArchBox & { texture: string }): { key: string; shown: boolean } | null {
   const { textures } = scene;
-  if (!textures.exists(at.texture)) return null;
-  const key = `${at.texture}.${Math.round(at.width)}x${Math.round(at.height)}${at.framed ? '.framed' : ''}`;
-  if (textures.exists(key)) return key;
+  const shown = textures.exists(at.texture);
+  if (!shown && !at.framed) return null;
+  const frame = at.framed && textures.exists(ARCH_FRAME.texture);
+  // Named by what is in it, so an arch drawn without its picture is drawn again once the picture is there.
+  const key = `${at.texture}.${Math.round(at.width)}x${Math.round(at.height)}${at.framed ? '.framed' : ''}${at.framed && !frame ? '.plain' : ''}${shown ? '' : '.empty'}`;
+  if (textures.exists(key)) return { key, shown };
   const w = Math.round(at.width * K);
   const h = Math.round(at.height * K);
   const tex = createCanvasTexture(scene, key, w, h);
@@ -38,17 +42,33 @@ export function archTexture(scene: Phaser.Scene, at: ArchBox & { texture: string
   c.lineTo(right, h);
   c.closePath();
   c.clip();
-  // Fill the opening and keep the picture's middle, where the room's thing is.
-  const src = textures.get(at.texture).getSourceImage() as HTMLImageElement;
-  const s = Math.max(wide / src.width, high / src.height);
-  c.drawImage(src, left + (wide - src.width * s) / 2, top + (high - src.height * s) / 2, src.width * s, src.height * s);
+  if (shown) {
+    // Fill the opening and keep the picture's middle, where the room's thing is.
+    const src = textures.get(at.texture).getSourceImage() as HTMLImageElement;
+    const s = Math.max(wide / src.width, high / src.height);
+    c.drawImage(src, left + (wide - src.width * s) / 2, top + (high - src.height * s) / 2, src.width * s, src.height * s);
+  } else {
+    c.fillStyle = '#4a2c1a';
+    c.fillRect(left, top, wide, high);
+  }
   c.strokeStyle = 'rgba(36, 16, 6, 0.13)';
   for (const width of [6, 12, 20, 30]) {
     c.lineWidth = width;
     c.stroke();
   }
   c.restore();
-  if (at.framed && textures.exists(ARCH_FRAME.texture)) c.drawImage(textures.get(ARCH_FRAME.texture).getSourceImage() as HTMLImageElement, 0, 0, w, h);
+  if (frame) c.drawImage(textures.get(ARCH_FRAME.texture).getSourceImage() as HTMLImageElement, 0, 0, w, h);
+  else if (at.framed) {
+    // The frame did not load: a plain wooden one.
+    c.strokeStyle = '#8a5a33';
+    c.lineWidth = left;
+    c.beginPath();
+    c.moveTo(left / 2, h);
+    c.lineTo(left / 2, spring);
+    c.ellipse(w / 2, spring, w / 2 - left / 2, spring - left / 2, 0, Math.PI, 2 * Math.PI);
+    c.lineTo(w - left / 2, h);
+    c.stroke();
+  }
   tex.refresh();
-  return key;
+  return { key, shown };
 }

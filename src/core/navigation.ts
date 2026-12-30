@@ -116,6 +116,18 @@ export function roomWays(worldId: string, zone: number, lock: AreaLock | null): 
   ];
 }
 
+/**
+ * The way of room `zone` that leads back to the room the child came `from`: it comes in beside that one, wherever in
+ * the room it is. With none (the row is cut there), the opening on that side, or the arch that stands in front of it.
+ */
+export function wayBackTo(worldId: string, zone: number, from: number, lock: AreaLock | null): WaySpot {
+  const ways = roomWays(worldId, zone, lock);
+  const back = ways.find((w) => w.to.to === 'room' && w.to.zone === from)?.way;
+  if (back) return back;
+  if (from > zone) return 'wayOn';
+  return ways.find((w) => w.way === 'arch')?.way ?? 'wayBack';
+}
+
 export type SceneStarter = (place: Place) => void;
 
 /**
