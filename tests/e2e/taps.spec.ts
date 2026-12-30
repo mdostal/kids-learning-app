@@ -93,7 +93,7 @@ test.describe('taps that used to do nothing (t-017)', () => {
     await expectScene(page, 'home');
     const game = page.locator('#game');
     await openMap(page);
-    await tapSpot(page, mapSpot('letters'));
+    await tapSpot(page, await mapSpot(page, 'letters'));
     await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
     const rooms = Number((await game.getAttribute('data-map-room-count')) ?? 1);
     expect(rooms).toBeGreaterThan(1);

@@ -2,8 +2,8 @@ import { expect, test, waitFor } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } from './helpers';
 import { answerCard } from './lantern-helpers';
 
-/** The sign on the Tide Pools hut's right window (src/scenes/lantern/sandcastleSign.ts). */
-const SIGN = { x: 830, y: 230 };
+/** The sign on the Tide Pools hut's right window (src/scenes/lantern/studioSigns.ts). */
+const SIGN = { x: 830, y: 240 };
 
 test.describe('Sand Beach (PANT-2845)', () => {
   test('the Tide Pools sign opens the studio; tall and short are compared, it closes back to the hut', async ({ page }) => {

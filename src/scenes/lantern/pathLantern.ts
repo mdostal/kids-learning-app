@@ -6,6 +6,7 @@ import { Tones } from '../../core/sound';
 import { markState, services } from '../../services';
 import { FOCUS } from '../../core/mirrorLayout';
 import { mirror } from '../../ui/a11yMirrors';
+import { thereAndBack } from '../steady';
 
 const DEPTH = 46_000;
 
@@ -136,7 +137,7 @@ export function addPathLantern(scene: Phaser.Scene): void {
     if (!container.visible) return;
     sound.play(Tones.tap);
     if (!reducedMotion(services(scene).progress.child.calm) && !scene.tweens.isTweening(container)) {
-      scene.tweens.add({ targets: container, scale: 0.92, duration: 70, yoyo: true, ease: 'Quad.easeOut', onComplete: () => container.setScale(1) });
+      thereAndBack(scene, container, { scale: 0.92 }, { duration: 70, ease: 'Quad.easeOut' });
     }
     openTrail();
   });

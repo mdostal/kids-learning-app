@@ -7,7 +7,7 @@
  *                              [--crop x,y,w,h] [--scale 0.5] [--ground]
  *
  * `--crop` is in painting px (the home painting's own pixels; tile c0r0 covers 0..1376 x 0..768).
- * The launch world (3x3 tiles, c-1r-1 to c1r1) is stitched from public/assets/lantern/worlds.
+ * The open block (3 x 4 tiles, c-1r-1 to c1r2) is stitched from public/assets/lantern/worlds.
  * Edges are cyan, junctions white dots, signs orange squares, games blue rings, friends purple,
  * drawn strokes red and comment pins orange circles. `--ground` outlines, dashed yellow, the painted
  * ground no trail may cross (src/core/lantern/paintedGround.ts: buildings, the pine stand, logs, rocks, water).
@@ -19,6 +19,9 @@ import { loadLayout, ROOT } from './load.mjs';
 
 const sharp = createRequire(join(ROOT, 'package.json'))('sharp');
 const TILE = { w: 1376, h: 768 };
+/** Tiles across and down: OPEN_BLOCK in src/core/lantern/tileBlocks.ts. */
+const COLS = 3;
+const ROWS = 4;
 const ORIGIN = { x: -TILE.w, y: -TILE.h };
 
 function args(argv) {
@@ -33,20 +36,20 @@ function args(argv) {
 async function world() {
   const dir = join(ROOT, 'public/assets/lantern/worlds');
   const comps = [];
-  for (let r = -1; r <= 1; r++) {
-    for (let c = -1; c <= 1; c++) {
+  for (let r = -1; r < ROWS - 1; r++) {
+    for (let c = -1; c < COLS - 1; c++) {
       const file = c === 0 && r === 0 ? join(dir, 'winter-isometric-map.jpg') : join(dir, `tiles/c${c}r${r}.webp`);
       comps.push({ input: await sharp(file).resize(TILE.w, TILE.h, { fit: 'fill' }).toBuffer(), left: (c + 1) * TILE.w, top: (r + 1) * TILE.h });
     }
   }
-  return sharp({ create: { width: TILE.w * 3, height: TILE.h * 3, channels: 3, background: '#8894a8' } }).composite(comps).png().toBuffer();
+  return sharp({ create: { width: TILE.w * COLS, height: TILE.h * ROWS, channels: 3, background: '#8894a8' } }).composite(comps).png().toBuffer();
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export function overlaySvg(layout, exp, opts = {}) {
-  const W = TILE.w * 3;
-  const H = TILE.h * 3;
+  const W = TILE.w * COLS;
+  const H = TILE.h * ROWS;
   const X = (p) => (p.x - ORIGIN.x).toFixed(1);
   const Y = (p) => (p.y - ORIGIN.y).toFixed(1);
   const parts = [];

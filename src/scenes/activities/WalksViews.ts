@@ -36,6 +36,7 @@ import { drawLetter } from './letters/draw';
 import { addPicture, nameLine, sayThenRun, soundLine, spelledLines, wordLine } from './letters/kit';
 import { COLOR } from './shapes';
 import { drawLeaf, family } from './WoodsShoreViews';
+import { notAnAnswer } from './cueMarks';
 
 /*
  * The learning walks (plan 5.4, CO-09, CO-14 to CO-17, CO-19 and CO-20, story
@@ -602,7 +603,7 @@ export class ScavengerListView implements ActivityView {
       this.s.add.graphics().setDepth(1).fillStyle(HUNT_GROUND[t.place][0], 1).lineStyle(2, INK, 0.5).fillCircle(x - 46, y + 26, 9).strokeCircle(x - 46, y + 26, 9);
       this.ticks.set(t.id, this.s.add.graphics().setDepth(2));
     });
-    tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.peekList()).setName('list');
+    notAnAnswer(tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.peekList()).setName('list'));
   }
 
   private tick(id: number): void {
@@ -738,6 +739,8 @@ export class TreasureMapView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.hunt = new TreasureHunt(s.mode, s.level, s.rng);
+    // With no map the steps are only said: a question for the ear (src/core/listen.ts).
+    s.askByEar(!this.hunt.map);
     this.walk = new Walk(s);
     LANDMARK_SPOTS.forEach((p) => this.landmarks.push(s.add.image(p.x, p.y - LANDMARK_LIFT, Tex.TenBoat).setDepth(1)));
     for (const m of this.hunt.mounds) {
@@ -746,7 +749,7 @@ export class TreasureMapView implements ActivityView {
     }
     const card = s.add.graphics();
     card.fillStyle(Palette.cream, 1).fillRoundedRect(CARD.x, CARD.y, CARD.w, CARD.h, 24).lineStyle(STROKE, Palette.woodDark, 1).strokeRoundedRect(CARD.x, CARD.y, CARD.w, CARD.h, 24);
-    tapZone(s, CARD.x + CARD.w / 2, CARD.y + CARD.h / 2, CARD.w, CARD.h, () => this.sayStep()).setName('map');
+    notAnAnswer(tapZone(s, CARD.x + CARD.w / 2, CARD.y + CARD.h / 2, CARD.w, CARD.h, () => this.sayStep()).setName('map'));
     MAP_PLACES.forEach((place, i) => {
       const at = buttonAt(i);
       this.rings.set(place, placeButton(s, at, MAP_ICON[place], place, () => this.tapPlace(place)));
@@ -761,6 +764,7 @@ export class TreasureMapView implements ActivityView {
     if (!lines.length) return;
     this.s.setInstruction(lines[0]);
     this.s.setAsk(lines.slice(1));
+    this.s.setQuestion(lines);
   }
 
   intro(): string[] {
@@ -898,7 +902,9 @@ export class TreasureMapView implements ActivityView {
       this.drawMap();
       const lines = this.stepLines();
       this.repeat(lines);
-      this.s.sayChain([line('shore.treasure-map.clue'), ...lines]);
+      // The note's clue is the next question: heard before the next dig.
+      this.s.hear([line('shore.treasure-map.clue'), ...lines]);
+      this.s.setQuestion(lines);
     });
   }
 }

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "2.1.0",
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-23",
   "project": {
     "name": "Ramble Hollow",
     "repo": "mdostal/kids-learning-app",
     "tagline": "A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7.",
-    "shortPitch": "Walk through a hand-painted winter village with 12 named 3D plushie friends across 9 creature species and play 113 voice-guided phonics, math, writing, music, and winter-holiday games—100% free, offline-first, and open source under MIT.",
+    "shortPitch": "Walk through a painted winter village with 12 named 3D plushie friends across 9 creature species and play 118 voice-guided phonics, math, writing, music, and winter-holiday games—100% free, offline-first, and open source under MIT.",
     "license": "MIT",
     "licenseNote": "Source code is MIT licensed. Original plushie character designs, painted artwork, and recorded voices belong to the Ramble Hollow project and may be used freely within the open-source app.",
     "ageRange": "3–7",
@@ -21,6 +21,9 @@
       "website": "https://ramblehollow.com/",
       "stories": "https://ramblehollow.com/stories.html",
       "playProduction": "https://ramblehollow.app",
+      "googlePlay": "https://play.google.com/store/apps/details?id=app.ramblehollow",
+      "googlePlayStatus": "live since 2026-12-25 (version 1.0.0); version 1.1.2 in review since 2026-12-26",
+      "appStoreStatus": "in review at Apple since 2026-12-23",
       "playDevPreview": "https://ramblehollow.dev",
       "devMapPreview": "https://ramblehollow.dev/?devmap=1",
       "orgRedirect": "https://ramblehollow.org",
@@ -35,27 +38,28 @@
     }
   },
   "metrics": {
-    "buildWindow": "2026-11-28 to 2026-12-16",
-    "buildDays": 18,
-    "commits": 898,
-    "mergedPRs": 177,
+    "asOf": "2026-12-26",
+    "buildWindow": "2026-11-28 to 2026-12-26",
+    "buildDays": 29,
+    "commits": 1777,
+    "mergedPRs": 336,
     "worlds": 10,
-    "activities": 113,
-    "uniqueActivityKinds": 112,
-    "collectibleStickers": 113,
+    "activities": 118,
+    "uniqueActivityKinds": 117,
+    "collectibleStickers": 117,
     "plushieCharacters": 12,
     "creatureSpecies": 9,
     "wearablePlushVariants": 11,
-    "spokenLines": 2141,
-    "recordedVoiceClips": 1839,
+    "spokenLines": 3133,
+    "recordedVoiceClips": 2657,
     "voicePrecachePacks": 16,
     "musicTracks": 3,
-    "srcFiles": 307,
-    "srcLinesOfCode": 61836,
-    "testFiles": 223,
-    "testLinesOfCode": 32727,
-    "unitTestSuites": 99,
-    "passingUnitTests": 1579,
+    "srcFiles": 488,
+    "srcLinesOfCode": 114472,
+    "testFiles": 354,
+    "testLinesOfCode": 59281,
+    "unitTestSuites": 229,
+    "unitTests": 2505,
     "appInitiatedNetworkCalls": 0,
     "ads": 0,
     "accountsRequired": 0,
@@ -74,7 +78,7 @@
     },
     {
       "id": "no-reading-needed",
-      "title": "No Reading Required (2,141 Spoken Lines)",
+      "title": "No Reading Required (3,000+ Spoken Lines)",
       "detail": "Every prompt is spoken aloud from bundled offline voice packs and demonstrated with animated visual tutorials. Touch targets are 64px+ for young hands."
     },
     {
@@ -791,7 +795,7 @@
     {
       "date": "2026-12-04 – 2026-12-10",
       "phase": "Days 7–13 · Voice Recording, Native Wrappers & Visual Pivot",
-      "summary": "Recorded 1,839 voice clips, added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a hand-painted isometric storybook world ('Ramble Hollow')."
+      "summary": "Recorded 1,839 voice clips, added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a painted isometric storybook world ('Ramble Hollow')."
     },
     {
       "date": "2026-12-12 – 2026-12-14",
@@ -800,8 +804,8 @@
     },
     {
       "date": "2026-12-15 – 2026-12-16",
-      "phase": "Day 18 · 12 Named Plushies (9 Species), Three.js Fly-In, Dev Map Editor & Free Fall Drop #1",
-      "summary": "Completed all 12 cohesive 3D plushie characters across 9 creature species, launched the Three.js 3D Village Fly-In with adaptive quality tiers, shipped ?devmap=1, launched ramblehollow.com & ramblehollow.app, and opened Free Fall OSS Drop #1."
+      "phase": "Day 18 · 12 Named Plushies (9 Species), Opening Fly-In, Dev Map Editor & Free Fall Drop #1",
+      "summary": "Completed all 12 cohesive 3D plushie characters across 9 creature species, launched the opening village fly-in (first drawn live with Three.js, then replaced by a pre-rendered film) with Rich and Lite quality levels, shipped ?devmap=1, launched ramblehollow.com & ramblehollow.app, and opened Free Fall OSS Drop #1."
     }
   ],
   "engineeringPillars": [
@@ -811,9 +815,9 @@
       "summary": "Human creative direction paired with parallel build, art-pipeline, and review agents—every PR gated by TypeScript, ESLint, Vitest, Playwright, and visual QA."
     },
     {
-      "title": "Hybrid 2.5D/3D Swoop-In & Adaptive Quality",
-      "metric": "Three.js + Phaser 3 · High / Balanced / Lite",
-      "summary": "Opens with a sweeping 3D Three.js perspective camera descent into the snowy village before seamlessly handing off to 60 fps Phaser 3 gameplay, scaling cleanly on older tablets."
+      "title": "Opening Film & Adaptive Quality",
+      "metric": "Blender film + Phaser 3 · Rich / Lite",
+      "summary": "Opens with a short film, rendered ahead of time in Blender, that swoops into the snowy village and ends on the exact frame the game starts on, so 60 fps Phaser 3 gameplay takes over with no flash. Older tablets get four painted layers that zoom instead. A real-time 3D fly-in is planned, not built."
     },
     {
       "title": "3D Plushie 4×2 Sprite Pipeline",
@@ -837,6 +841,14 @@
     }
   ],
   "stories": [
+    {
+      "id": "ship-look-fix",
+      "title": "Ship, Look, Fix: Four Weeks From a Flat Sticker World to a Village a Child Tests",
+      "date": "2026-11-28 – 2026-12-25",
+      "category": "Build History",
+      "url": "https://ramblehollow.com/stories.html#ship-look-fix",
+      "summary": "The whole build told as iteration: a flat world of doors the founder did not want, a painted village where 9 of 12 map joins were found damaged and repainted, 3D plush characters baked into sprites, a sled fixed three times, 56 letter sounds recorded by the founder, versions 1.0.0 to 1.1.1 in two days, and the fixes that came from watching a child play. Google Play approved the Android app on 2026-12-25 (the iPad app is still in review at Apple), version 1.1.2 came out on 2026-12-26, and the real 3D fly-in did not exist yet."
+    },
     {
       "id": "ariadne-cleanup",
       "title": "Two Ariadne Audits, 28 Contrast Failures & How Objective UI Cleanup Reshaped Everything",
@@ -863,11 +875,11 @@
     },
     {
       "id": "hybrid-3d-devmap",
-      "title": "Three.js 3D Village Fly-In → 60 fps Phaser 3 + Building a Live ?devmap=1 Editor Inside the Game",
+      "title": "The Village Fly-In → 60 fps Phaser 3 + Building a Live ?devmap=1 Editor Inside the Game",
       "date": "2026-12-15",
       "category": "WebGL & Tooling",
       "url": "https://ramblehollow.com/stories.html#hybrid-3d-devmap",
-      "summary": "Hybrid Three.js perspective camera swoop-in handing off cleanly to 60 fps Phaser 3 with 3 adaptive quality tiers, plus a zero-prod-overhead interactive Dev Map Editor."
+      "summary": "An opening swoop into the village, first drawn live with Three.js and then replaced by a pre-rendered film that cuts cleanly into 60 fps Phaser 3, with Rich and Lite quality levels, plus a zero-prod-overhead interactive Dev Map Editor."
     },
     {
       "id": "privacy-voice-packs",
@@ -981,6 +993,16 @@
       "https://ramblehollow.com/assets/plush/sprout-winter.webp",
       "https://ramblehollow.com/assets/plush/plum-winter.webp",
       "https://ramblehollow.com/assets/plush/pip-winter.webp"
+    ],
+    "buildHistoryStages": [
+      "https://ramblehollow.com/assets/history-flat-hub.jpg",
+      "https://ramblehollow.com/assets/history-painted-village.jpg",
+      "https://ramblehollow.com/assets/history-3d-proof.jpg",
+      "https://ramblehollow.com/assets/history-plush-cast.jpg",
+      "https://ramblehollow.com/assets/history-world-answers.jpg",
+      "https://ramblehollow.com/assets/history-ui-before.jpg",
+      "https://ramblehollow.com/assets/history-ui-after.jpg",
+      "https://ramblehollow.com/assets/history-map-paths.jpg"
     ]
   }
 }

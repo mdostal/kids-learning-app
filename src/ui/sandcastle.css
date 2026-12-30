@@ -1,6 +1,6 @@
 .sandcastle {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -22,13 +22,13 @@
   background: #fffaf0;
   box-shadow: 0 5px #8a6238;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   cursor: pointer;
   touch-action: none;
 }
 .sandcastle button[hidden] { display: none; }
-.sandcastle header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.sandcastle header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .sandcastle header button:nth-child(2) .block { display: inline-block; width: 1.4em; height: 0.8em; vertical-align: middle; }
 .sandcastle button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
 .sandcastle button.hint { outline: 5px dashed #c2410c; outline-offset: -8px; }
@@ -107,9 +107,9 @@
 .sandcastle .block[data-size='middle'] { width: 70%; }
 .sandcastle .block[data-size='narrow'] { width: 44%; }
 .sandcastle .block.hint { outline: 5px dashed #c2410c; outline-offset: 2px; }
-.sandcastle .deco { font-size: clamp(24px, 3vw, 38px); line-height: 1; }
+.sandcastle .deco { font-size: clamp(24px, calc(3 * var(--vw)), 38px); line-height: 1; }
 .sandcastle .deco svg { width: 1em; height: 1em; }
-.sandcastle .flag { height: 18%; font-size: clamp(30px, 4vw, 48px); }
+.sandcastle .flag { height: 18%; font-size: clamp(30px, calc(4 * var(--vw)), 48px); }
 .sandcastle .flag svg { width: 1em; height: 1em; }
 
 /* The arch lesson: a shell-mosaic span joins the two gate towers. */
@@ -138,8 +138,8 @@
   background: #4aa6cf;
   pointer-events: none;
 }
-.sandcastle .bridge { font-size: clamp(24px, 3vw, 36px); }
-.sandcastle .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+.sandcastle .bridge { font-size: clamp(24px, calc(3 * var(--vw)), 36px); }
+.sandcastle .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, calc(4 * var(--vw)), 48px); pointer-events: none; }
 
 .sandcastle .sand-rack {
   display: flex;

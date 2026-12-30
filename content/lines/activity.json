@@ -10,6 +10,7 @@
     "yes.4": { "text": "Hooray!" },
     "level-up": { "text": "You're getting so good at this!" },
     "all-done": { "text": "Good job! All done!" },
+    "slow-down": { "text": "Slow down. Listen first." },
     "shape.circle": { "text": "A circle." },
     "shape.cross": { "text": "A cross." },
     "shape.rectangle": { "text": "A rectangle." },

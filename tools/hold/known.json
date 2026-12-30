@@ -1,0 +1,5 @@
+{
+  "about": ["Every difference the held-press sweep finds today (docs/dev.md \"The held-press sweep\"): a thing that ends differently after a held press than after a quick one. Each has a verdict: fault (a child meets it; with its triage entry), drag (a held press on it is the start of a carry or a stroke, as meant) or harmless (with the reason). The sweep exits 0 only when what it finds is exactly this list.", "found is what differed when the line was written, for the reader; it is not compared."],
+  "differences": [
+  ]
+}

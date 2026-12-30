@@ -45,6 +45,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { decodePng, encodePng } from './png.mjs';
 import { crop, findTears, guideCompare, isBlank, motion } from './frame-checks.mjs';
+import { goFromMap, openMap } from './map-route.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PROD = 'https://kids-learning-app-jade.vercel.app';
@@ -56,8 +57,9 @@ const SOFTWARE_ARGS = ['--use-angle=swiftshader', '--ignore-gpu-blocklist'];
 /** A GPU fault in the console: WebGL errors, lost contexts, shader failures. Not Chrome's driver performance notes ("GPU stall due to ReadPixels"), which the script's own screenshots cause. */
 const GPU_FAULT = /WebGL: [A-Z_]+|GL_INVALID|GL_OUT_OF_MEMORY|CONTEXT_LOST|context lost|shader|GPU process/i;
 const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,/i;
-/** Design-pixel spots on the route (tests/e2e/helpers.ts SPOTS.map and mapSpot('maker'); src/core/layout.ts ACTIVITY_BAR.close). */
-const SPOT = { mapButton: { x: 350, y: 70 }, makerOnMap: { x: 860, y: 570 }, closeGame: { x: 1180 - 105, y: 178 } };
+/** Design-pixel spot on the route (src/core/layout.ts ACTIVITY_BAR.close). The map's own spots come from the layout file, through scripts/map-route.mjs. */
+const SPOT = { closeGame: { x: 1180 - 105, y: 178 } };
+const ROUTE_PLACE = 'maker';
 const ROUTE_GAME = 'maker/my-room';
 /** C4: the test bed's renders and the limits PANT-2038 set for them (keep in step with scripts/guide-check.mjs LIMITS and PAD). */
 const C4_REF = 'tests/reference/guide-c4';
@@ -212,6 +214,7 @@ async function walk(browser, url, dir, run, args) {
     if (!box) throw new Error('no game canvas');
     await page.touchscreen.tap(box.x + (x / VIEW.width) * box.width, box.y + (y / VIEW.height) * box.height);
   };
+  const io = { press: tap, attr, pause: (ms) => page.waitForTimeout(ms) };
   const waitAttr = async (name, test, ms) => {
     const end = Date.now() + ms;
     for (;;) {
@@ -338,15 +341,13 @@ async function walk(browser, url, dir, run, args) {
     });
 
     await step('map', async () => {
-      await tap(SPOT.mapButton);
-      await waitAttr('map', (v) => v === '1', 10_000);
+      await openMap(io, 10_000);
       await page.waitForTimeout(800);
       await shot('map');
     });
 
     await step('maker', async () => {
-      await tap(SPOT.makerOnMap);
-      await waitAttr('map', (v) => v === '0', 10_000);
+      await goFromMap(io, ROUTE_PLACE, 10_000);
       await settle();
       await shot('maker');
     });

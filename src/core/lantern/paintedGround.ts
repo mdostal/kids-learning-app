@@ -244,7 +244,97 @@ export const PAINTED_BLOCKERS: readonly PaintedBlocker[] = [
     about: 'The fenced vegetable beds.',
     outline: [{ x: 2075, y: 1032 }, { x: 2242, y: 917 }, { x: 2388, y: 1001 }, { x: 2242, y: 1136 }, { x: 2075, y: 1074 }],
   },
-
+  // The south row (ow-04), traced from the same kind of crops.
+  {
+    id: 'schoolhouse',
+    kind: 'building',
+    about: 'The schoolhouse and its bell tower.',
+    outline: [{ x: -1040, y: 1600 }, { x: -905, y: 1520 }, { x: -855, y: 1610 }, { x: -770, y: 1595 }, { x: -630, y: 1810 }, { x: -660, y: 1990 }, { x: -880, y: 2120 }, { x: -1140, y: 2020 }, { x: -1175, y: 1820 }, { x: -1040, y: 1730 }],
+  },
+  {
+    id: 'school-blackboards',
+    kind: 'building',
+    about: 'The two blackboards by the school path.',
+    outline: [{ x: -600, y: 1915 }, { x: -505, y: 1960 }, { x: -480, y: 1970 }, { x: -375, y: 2020 }, { x: -380, y: 2100 }, { x: -480, y: 2060 }, { x: -600, y: 1990 }],
+  },
+  {
+    id: 'school-desks',
+    kind: 'building',
+    about: 'The desks and chairs on the school grass.',
+    outline: [{ x: -670, y: 2060 }, { x: -590, y: 2005 }, { x: -515, y: 2060 }, { x: -420, y: 2135 }, { x: -400, y: 2260 }, { x: -740, y: 2290 }, { x: -860, y: 2170 }, { x: -760, y: 2115 }],
+  },
+  {
+    id: 'school-well',
+    kind: 'building',
+    about: 'The well by the school path.',
+    outline: [{ x: -255, y: 1930 }, { x: -225, y: 1885 }, { x: -95, y: 1935 }, { x: -75, y: 2030 }, { x: -105, y: 2090 }, { x: -150, y: 2105 }, { x: -245, y: 2075 }],
+  },
+  {
+    id: 'boulders-south-west',
+    kind: 'rocks',
+    about: 'The boulders below the well.',
+    outline: [{ x: -225, y: 2190 }, { x: -160, y: 2180 }, { x: -55, y: 2200 }, { x: -55, y: 2260 }, { x: -110, y: 2290 }, { x: -215, y: 2290 }],
+  },
+  {
+    id: 'farm-shop',
+    kind: 'building',
+    about: 'The farm shop with the striped awning, its hay bale and its box.',
+    outline: [{ x: 175, y: 1735 }, { x: 285, y: 1520 }, { x: 410, y: 1530 }, { x: 470, y: 1520 }, { x: 545, y: 1520 }, { x: 560, y: 1590 }, { x: 700, y: 1690 }, { x: 690, y: 1870 }, { x: 600, y: 1890 }, { x: 520, y: 1960 }, { x: 430, y: 2010 }, { x: 330, y: 2005 }, { x: 180, y: 1940 }, { x: 205, y: 1770 }],
+  },
+  {
+    id: 'farm-shop-hay',
+    kind: 'building',
+    about: 'The hay bales by the shop door.',
+    outline: [{ x: 675, y: 1850 }, { x: 740, y: 1810 }, { x: 785, y: 1860 }, { x: 735, y: 1895 }, { x: 705, y: 1930 }, { x: 670, y: 1910 }],
+  },
+  {
+    id: 'farm-shop-fence',
+    kind: 'building',
+    about: 'The fence south of the farm shop.',
+    outline: [{ x: 105, y: 1900 }, { x: 150, y: 1960 }, { x: 265, y: 2040 }, { x: 440, y: 2045 }, { x: 440, y: 2085 }, { x: 280, y: 2090 }, { x: 150, y: 2005 }],
+  },
+  {
+    id: 'haystack-left',
+    kind: 'building',
+    about: 'The left haystack.',
+    outline: [{ x: 720, y: 1685 }, { x: 720, y: 1600 }, { x: 760, y: 1555 }, { x: 820, y: 1600 }, { x: 835, y: 1690 }, { x: 770, y: 1710 }],
+  },
+  {
+    id: 'haystack-middle',
+    kind: 'building',
+    about: 'The middle haystack.',
+    outline: [{ x: 835, y: 1770 }, { x: 845, y: 1690 }, { x: 880, y: 1635 }, { x: 940, y: 1690 }, { x: 965, y: 1770 }, { x: 890, y: 1785 }],
+  },
+  {
+    id: 'haystack-right',
+    kind: 'building',
+    about: 'The right haystack.',
+    outline: [{ x: 925, y: 1690 }, { x: 930, y: 1580 }, { x: 985, y: 1510 }, { x: 1055, y: 1580 }, { x: 1085, y: 1690 }, { x: 1000, y: 1695 }],
+  },
+  {
+    id: 'duck-pond',
+    kind: 'water',
+    about: 'The duck pond.',
+    outline: [{ x: 1130, y: 1860 }, { x: 1190, y: 1730 }, { x: 1320, y: 1715 }, { x: 1500, y: 1740 }, { x: 1620, y: 1740 }, { x: 1720, y: 1715 }, { x: 1900, y: 1720 }, { x: 1955, y: 1800 }, { x: 1930, y: 1880 }, { x: 1820, y: 1960 }, { x: 1650, y: 2030 }, { x: 1430, y: 2075 }, { x: 1320, y: 2060 }, { x: 1310, y: 1990 }, { x: 1170, y: 1960 }],
+  },
+  {
+    id: 'pond-boulders',
+    kind: 'rocks',
+    about: 'The boulders on the north shore of the duck pond.',
+    outline: [{ x: 1435, y: 1680 }, { x: 1490, y: 1580 }, { x: 1570, y: 1560 }, { x: 1625, y: 1610 }, { x: 1620, y: 1690 }, { x: 1590, y: 1740 }, { x: 1510, y: 1740 }],
+  },
+  {
+    id: 'stone-bridge',
+    kind: 'rocks',
+    about: 'The west end of the stone bridge, which leads off the open land.',
+    outline: [{ x: 2460, y: 2195 }, { x: 2560, y: 2100 }, { x: 2750, y: 2130 }, { x: 2750, y: 2290 }, { x: 2590, y: 2290 }, { x: 2470, y: 2230 }],
+  },
+  {
+    id: 'orchard-south',
+    kind: 'pines',
+    about: 'The flowering bushes on the slope east of the pond.',
+    outline: [{ x: 2230, y: 1610 }, { x: 2370, y: 1510 }, { x: 2740, y: 1510 }, { x: 2740, y: 1870 }, { x: 2620, y: 1890 }, { x: 2600, y: 1730 }, { x: 2440, y: 1780 }, { x: 2420, y: 1690 }, { x: 2260, y: 1720 }],
+  },
 ];
 
 /** True when `p` is inside `outline` (even-odd rule). */

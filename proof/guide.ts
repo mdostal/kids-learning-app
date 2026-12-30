@@ -1,6 +1,6 @@
 /**
  * PANT-2038 test bed: the guide alone, still, facing the viewer, on a see-through page, drawn as
- * sharp as the screen allows. scripts/guide-check.mjs renders its reference crops from this page
+ * sharp as the screen allows, from the same painted sprite sheet the game draws it from. scripts/guide-check.mjs renders its reference crops from this page
  * and compares the app's guide (?guide=still) with them (playtest check C4).
  *
  *   ?scale=0.63   how big the guide is (default: its size on the home map)
@@ -33,7 +33,14 @@ class GuideBed extends Phaser.Scene {
   preload(): void {
     // The page sits in proof/, the art at the site root.
     this.load.setPath(`../${LANTERN_ASSET_ROOT}`)
-    for (const a of LANTERN_ASSETS) if (a.key.startsWith('face3d.') || a.key.startsWith(`${skin}.`)) this.load.image(a.key, a.file)
+    // The game draws a cast member as one painted sprite, cut from a sheet of poses (PuppetView.redraw), so
+    // the sheets are loaded here the way the game loads them: with their cells. Loaded as plain pictures,
+    // as this page once did, the whole sheet of eight poses is drawn where the guide stands (backlog t-088).
+    for (const a of LANTERN_ASSETS) {
+      if (!(a.key.startsWith('face3d.') || a.key.startsWith(`${skin}.`) || a.key.startsWith('lantern.plush.'))) continue
+      if (a.frame) this.load.spritesheet(a.key, a.file, a.frame)
+      else this.load.image(a.key, a.file)
+    }
   }
 
   create(): void {

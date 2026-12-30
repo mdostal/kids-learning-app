@@ -5,7 +5,7 @@ nearest walkable beach: the **Tide Pools hut** in Counting Cove (`tide-pools-hut
 painted 🏰🐚 sign on the hut's right-hand window (design point 830, 240, clear of the
 net and turtle spots below and of the jeweler sign planned for the middle window) opens
 the studio as a dialog, like the quilt corner and the garden kitchen: the hut pauses and
-the HUD input is held until the studio closes (`src/scenes/lantern/sandcastleSign.ts`).
+the HUD input is held until the studio closes (`src/scenes/lantern/studioSigns.ts`).
 
 The beach has six tower spots, each up to four blocks of packed sand. A block is packed
 with a wide, middle or narrow bucket. Shells (scallop, conch), kelp and crab doors are

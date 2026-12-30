@@ -79,7 +79,7 @@ test.describe('smoke', () => {
 
   test('installable manifest: Ramble Hollow branding, favicon.ico, Apple touch, standard + maskable icons, and OG share card', async ({ page, request }) => {
     await page.goto('./');
-    await expect(page).toHaveTitle('Ramble Hollow');
+    await expect(page).toHaveTitle('Ramble Hollow: free learning games for ages 3 to 7');
 
     // 1. Multi-resolution favicon.ico (ICO header magic: 00 00 01 00)
     const fav = await request.get('favicon.ico');
@@ -120,10 +120,12 @@ test.describe('smoke', () => {
     expect(icons.some((i) => i.purpose?.includes('maskable'))).toBe(true);
 
     // 4. Open Graph social share card (iMessage / WhatsApp / X link preview)
+    // The tag names the picture's full public address (a link preview needs that); the picture
+    // itself is fetched from this build, not from the live site.
     const ogImg = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(ogImg).toBeTruthy();
-    const ogRes = await request.get(ogImg!);
-    expect(ogRes.ok(), ogImg!).toBe(true);
+    expect(ogImg).toBe('https://ramblehollow.app/icons/og-share.jpg');
+    const ogRes = await request.get('icons/og-share.jpg');
+    expect(ogRes.ok(), 'icons/og-share.jpg').toBe(true);
     const ogBuf = await ogRes.body();
     expect(ogBuf.subarray(0, 2).toString('hex')).toBe('ffd8'); // JPEG
   });
@@ -166,7 +168,8 @@ test.describe('the install copy stays small in requests', () => {
     const sw = await (await request.get('sw.js')).text();
     const urls = [...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(50);
-    expect(urls.length, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
+    // The icons and the web manifest are listed twice with one revision; a device fetches each once (scripts/budget.mjs counts so too).
+    expect(new Set(urls).size, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
     expect(urls.filter((u) => /audio\/voice\/[^/]+\/[0-9a-f]{8}\.ogg$/.test(u))).toEqual([]);
     const packs = urls.filter((u) => u.endsWith('.pack'));
     expect(packs.length).toBeGreaterThan(0);

@@ -2,8 +2,8 @@
   border: 6px solid #ffe4bb;
   border-radius: 42px;
   box-sizing: border-box;
-  width: min(940px, 98vw);
-  height: min(790px, 98dvh);
+  width: min(940px, calc(98 * var(--vw)));
+  height: min(790px, calc(98 * var(--dvh)));
   max-width: none;
   max-height: none;
   padding: 14px;
@@ -21,13 +21,13 @@
   border-radius: 28px;
   background: #fffbee;
   box-shadow: 0 5px #ad715e;
-  font-size: clamp(40px, 5.2vw, 58px);
+  font-size: clamp(40px, calc(5.2 * var(--vw)), 58px);
   line-height: 1;
   padding: 0;
   touch-action: none;
   cursor: pointer;
 }
-.clinic header button:nth-child(2) { flex: 1; font-size: clamp(36px, 5vw, 54px); }
+.clinic header button:nth-child(2) { flex: 1; font-size: clamp(36px, calc(5 * var(--vw)), 54px); }
 .clinic .current { border-bottom: 5px solid #146459; }
 .clinic .cushion {
   position: relative;
@@ -44,10 +44,10 @@
   border: none;
   box-shadow: none;
 }
-.clinic .cushion span { position: absolute; pointer-events: none; font-size: clamp(48px, 8vw, 90px); }
+.clinic .cushion span { position: absolute; pointer-events: none; font-size: clamp(48px, calc(8 * var(--vw)), 90px); }
 .clinic .cue { top: 12%; left: 12%; }
 .clinic .effect { bottom: 18%; right: 16%; }
-.clinic .cushion .patch { bottom: 16%; left: 48%; font-size: clamp(32px, 5vh, 48px); }
+.clinic .cushion .patch { bottom: 16%; left: 48%; font-size: clamp(32px, calc(5 * var(--vh)), 48px); }
 .clinic .rack {
   display: grid;
   grid-template-columns: repeat(5, minmax(88px, 126px));
@@ -55,7 +55,7 @@
   border-radius: 36px;
   background: #814f50;
 }
-.clinic .rack button { height: clamp(88px, 14vh, 112px); box-shadow: none; }
+.clinic .rack button { height: clamp(88px, calc(14 * var(--vh)), 112px); box-shadow: none; }
 .clinic .rack button:nth-child(even) { background: #ffedcf; }
-.clinic .rack button:last-child { font-size: clamp(30px, 4vw, 44px); }
+.clinic .rack button:last-child { font-size: clamp(30px, calc(4 * var(--vw)), 44px); }
 .clinic button.hint { outline: 5px dashed #11645e; outline-offset: -8px; background: #d6fff4; z-index: 1; }

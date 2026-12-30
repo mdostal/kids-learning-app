@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
-import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
+import { findTile, inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { findTreasure, isTreasureId, TREASURE_IDS, TREASURE_KINDS, TREASURE_TOUCH, WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -43,7 +43,7 @@ describe('world treasures (W12)', () => {
   it('lie on painted tiles a child can walk to at launch', () => {
     for (const t of WORLD_TREASURES) {
       const cell = tileAt(t.at);
-      expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row), `${t.id} at ${t.at.x},${t.at.y}`).toBe(true);
+      expect(inBlock(OPEN_BLOCK, cell.col, cell.row), `${t.id} at ${t.at.x},${t.at.y}`).toBe(true);
       const tile = findTile(cell.col, cell.row);
       expect(tile, `${t.id} tile`).toBeDefined();
       expect(existsSync(`public/assets/lantern/${tile!.file}`), tile!.file).toBe(true);

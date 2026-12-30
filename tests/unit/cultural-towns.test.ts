@@ -15,7 +15,7 @@ import {
   tileBlocksGap,
 } from '../../src/core/lantern/culturalTowns';
 import { HOME_MAP } from '../../src/core/lantern/homeMap';
-import { inBlock, LAUNCH_BLOCK, PAINTED_BLOCK } from '../../src/core/lantern/tileBlocks';
+import { inBlock, OPEN_BLOCK, PAINTED_BLOCK } from '../../src/core/lantern/tileBlocks';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { CHINA_SPOTS, CHINA_VILLAGE } from '../../src/core/villages/china';
 import { DIWALI_SPOTS, DIWALI_VILLAGE } from '../../src/core/villages/diwali';
@@ -68,12 +68,12 @@ describe('Cultural World Towns map integration (PANT-2480)', () => {
     }
   });
 
-  it('places every cultural town inside PAINTED_BLOCK and buffered outside LAUNCH_BLOCK with zero crowding', () => {
+  it('places every cultural town inside PAINTED_BLOCK and buffered outside OPEN_BLOCK with zero crowding', () => {
     for (const town of CULTURAL_TOWNS) {
       expect(blockWithin(town.boundary, PAINTED_BLOCK), `${town.id} boundary within PAINTED_BLOCK`).toBe(true);
       expect(
-        tileBlocksGap(town.boundary, LAUNCH_BLOCK),
-        `${town.id} buffered from LAUNCH_BLOCK`,
+        tileBlocksGap(town.boundary, OPEN_BLOCK),
+        `${town.id} buffered from OPEN_BLOCK`,
       ).toBeGreaterThanOrEqual(CULTURAL_WORLD_RINGS.minBufferTiles);
 
       const anchorCell = tileAt(town.anchor);
@@ -112,13 +112,13 @@ describe('Cultural World Towns map integration (PANT-2480)', () => {
     expect(new Set(localOffsets).size).toBe(CULTURAL_TOWNS.length);
   });
 
-  it('routes every town cleanly from a LAUNCH_BLOCK departure gate to its outer-ring anchor', () => {
+  it('routes every town cleanly from a OPEN_BLOCK departure gate to its outer-ring anchor', () => {
     const modes = new Set(CULTURAL_TOWNS.map((t) => t.mode));
     expect(modes).toEqual(new Set(['walk', 'sail', 'bridge']));
 
     for (const town of CULTURAL_TOWNS) {
       const gateCell = tileAt(town.launchGate);
-      expect(inBlock(LAUNCH_BLOCK, gateCell.col, gateCell.row), `${town.id} launchGate inside LAUNCH_BLOCK`).toBe(true);
+      expect(inBlock(OPEN_BLOCK, gateCell.col, gateCell.row), `${town.id} launchGate inside OPEN_BLOCK`).toBe(true);
       expect(culturalTownAt(town.launchGate)).toBeNull();
 
       const route = culturalTownRoute(town);

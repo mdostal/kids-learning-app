@@ -94,18 +94,39 @@ export const laterPacks = (voice: string): string => `${voice}${LATER_SUFFIX}`;
 
 /** The part of a service worker container fetchLaterClips needs (a stand-in in the tests). */
 export interface ReadyLink {
-  readonly ready: Promise<{ readonly active: { postMessage(message: unknown): void } | null }>;
+  readonly ready: Promise<{ readonly active: { postMessage(message: unknown, transfer: Transferable[]): void } | null }>;
 }
 
-/** Asks the service worker, once it is in charge, to fetch the default voice's later clips. True when it was asked. */
-export async function fetchLaterClips(link: ReadyLink | null, voice: string = BASE_VOICE): Promise<boolean> {
-  if (!link) return false;
+/** With no word from the worker for this long, the later clips are taken to have ended (the browser stopped it). */
+const SILENT_MS = 120_000;
+
+/**
+ * Asks the service worker, once it is in charge, to fetch the default voice's later clips. True when it was asked.
+ * `over` is called once, when they have arrived, failed, or are not coming: the background packs start after it (src/core/packs.ts).
+ */
+export async function fetchLaterClips(link: ReadyLink | null, voice: string = BASE_VOICE, over: () => void = () => undefined): Promise<boolean> {
   try {
-    const worker = (await link.ready).active;
-    if (!worker) return false;
-    worker.postMessage({ type: SAVE_VOICE_MESSAGE, voice: laterPacks(voice) });
+    const worker = link && (await link.ready).active;
+    if (!worker) {
+      over();
+      return false;
+    }
+    const { port1, port2 } = new MessageChannel();
+    const end = () => {
+      clearTimeout(timer);
+      port1.close();
+      over();
+    };
+    let timer = setTimeout(end, SILENT_MS);
+    port1.onmessage = (e: MessageEvent<SaveMessage>) => {
+      clearTimeout(timer);
+      if (e.data.type === 'done') end();
+      else timer = setTimeout(end, SILENT_MS);
+    };
+    worker.postMessage({ type: SAVE_VOICE_MESSAGE, voice: laterPacks(voice) }, [port2]);
     return true;
   } catch {
+    over();
     return false;
   }
 }

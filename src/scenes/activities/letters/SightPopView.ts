@@ -3,6 +3,7 @@ import { line } from '../../../content';
 import { SightPop } from '../../../core/activities/letters/sight-pop';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
+import { inFlight } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { drawWord, wordWidth } from './draw';
@@ -34,6 +35,8 @@ export class SightPopView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new SightPop(s.mode, s.rng, s.level + 1);
+    // The word to find is only said: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     s.input.on(Phaser.Input.Events.POINTER_DOWN, () => (this.held = true));
     s.input.on(Phaser.Input.Events.POINTER_UP, () => (this.held = false));
@@ -49,6 +52,9 @@ export class SightPopView implements ActivityView {
   update(deltaMs: number): void {
     if (this.held) return;
     for (const b of this.bubbles) {
+      // A bubble shaking its "no" holds its sway until it is back: two things moving its place at once
+      // would leave it beside where the shake began (the motion sweep found this under fast wrong taps).
+      if (inFlight(b.g)) continue;
       b.phase += deltaMs / 1400;
       b.g.setPosition(b.home.x + Math.sin(b.phase * 0.7) * SIGHT_DRIFT * 0.5, b.home.y + Math.sin(b.phase) * SIGHT_DRIFT);
     }
@@ -129,7 +135,7 @@ export class SightPopView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current?.answer;
-        if (next) this.s.sayChain([line('letters.sightpop.find'), sightLine(next)]);
+        if (next) this.s.hear([line('letters.sightpop.find'), sightLine(next)]);
       }),
     );
   }

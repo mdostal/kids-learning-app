@@ -16,7 +16,7 @@
  */
 
 import { HOME_MAP, type Pt } from './homeMap';
-import { inBlock, LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
+import { inBlock, OPEN_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 
 export interface TileCell {
   readonly col: number;
@@ -52,18 +52,18 @@ export function tileId(col: number, row: number): string {
   return `c${col}r${row}`;
 }
 
-export { inBlock, LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
+export { inBlock, OPEN_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 
 /**
  * The block this launch shows: `?world=all` in the address shows every painted
- * tile, for building and reviewing the map; anything else shows LAUNCH_BLOCK.
- * Not remembered, so a child's device always opens on the launch block.
+ * tile, for building and reviewing the map; anything else shows OPEN_BLOCK.
+ * Not remembered, so a child's device always opens on the open block.
  */
 export function shownBlock(search: string): TileBlock {
-  return new URLSearchParams(search).get('world') === 'all' ? PAINTED_BLOCK : LAUNCH_BLOCK;
+  return new URLSearchParams(search).get('world') === 'all' ? PAINTED_BLOCK : OPEN_BLOCK;
 }
 
-/** The block shown in this launch (LAUNCH_BLOCK outside a browser, so tests see the launch world). */
+/** The block shown in this launch (OPEN_BLOCK outside a browser, so tests see what a child sees). */
 export const SHOWN_BLOCK: TileBlock = shownBlock(typeof location === 'undefined' ? '' : location.search);
 
 /** Every cell in a block, row by row. */
@@ -96,10 +96,10 @@ export const LARGE_TILE_SCALE = 2;
 
 /**
  * The same tile painted at twice the size, for screens where the small one would be stretched.
- * Only the launch block has them. The small tile is always shown first and stays the fallback.
+ * Only the open block has them. The small tile is always shown first and stays the fallback.
  */
 export function largeTile(tile: TileCell): { readonly file: string; readonly texture: string } | null {
-  if (!inBlock(LAUNCH_BLOCK, tile.col, tile.row)) return null;
+  if (!inBlock(OPEN_BLOCK, tile.col, tile.row)) return null;
   const id = tileId(tile.col, tile.row);
   return { file: `worlds/tiles2x/${id}.webp`, texture: `lantern.world.tile2x.${id}` };
 }

@@ -210,6 +210,11 @@ export class WalkOwner {
     if (this.owner === pointerId) this.owner = null;
   }
 
+  /** The map stops hearing fingers (a game or a sheet opens over it): a lift from now on is not heard, so nobody walks. */
+  release(): void {
+    this.owner = null;
+  }
+
   /** Whether this pointer may walk the guide now. */
   mayWalk(pointerId: number): boolean {
     return this.owner === null || this.owner === pointerId;

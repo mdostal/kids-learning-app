@@ -5,7 +5,7 @@ import { PrintLetters, type LetterSet, type TraceItem } from '../../../core/acti
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
-import { drawLine, glyphLines, TraceRunner } from './kit';
+import { BANNER_ROW, drawLine, glyphLines, TraceRunner } from './kit';
 
 /** What the guide says when a traced word is finished: "Fit! You wrote the word fit." (writing.word.<word>). */
 const WORD_DONE = new Set(lineGroup('writing.word.'));
@@ -72,6 +72,8 @@ export class PrintLettersView implements ActivityView {
       doneLine: this.lines.done,
       itemLines: (item) => glyphLines(item, this.a.style),
       itemDone: (item, next) => this.stamp(item, next),
+      // The row along the top (the letters done so far) stays in the clear.
+      question: BANNER_ROW,
     });
     this.runner.begin();
   }
