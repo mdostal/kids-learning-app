@@ -1,11 +1,11 @@
 .cobbler {
-  --tile: clamp(88px, 13vh, 118px);
+  --tile: clamp(88px, calc(13 * var(--vh)), 118px);
   --ink: #493345;
-  width: min(96vw, 1150px);
-  height: 95dvh;
+  width: min(calc(96 * var(--vw)), 1150px);
+  height: calc(95 * var(--dvh));
   max-width: none;
   max-height: none;
-  padding: 1.8vh 1vw;
+  padding: calc(1.8 * var(--vh)) calc(1 * var(--vw));
   box-sizing: border-box;
   overflow: hidden;
   border: 7px solid #845037;
@@ -15,8 +15,8 @@
   touch-action: none;
 }
 .cobbler::backdrop { background: #33243bbc; }
-.cobbler[open] { display: flex; flex-direction: column; gap: 1.8vh; }
-.cobbler > div { display: flex; align-items: center; justify-content: center; gap: 1.4vw; }
+.cobbler[open] { display: flex; flex-direction: column; gap: calc(1.8 * var(--vh)); }
+.cobbler > div { display: flex; align-items: center; justify-content: center; gap: calc(1.4 * var(--vw)); }
 .cobbler button {
   display: grid;
   place-items: center;
@@ -52,7 +52,7 @@
   align-items: center;
   justify-content: center;
   width: calc(var(--tile) * 2);
-  margin: 0 2vw;
+  margin: 0 calc(2 * var(--vw));
   border-radius: 35px;
   background: #fff3c4;
 }
@@ -63,13 +63,13 @@
   background: radial-gradient(ellipse at center, #fff6c9, #f6bb79);
   border-radius: 48px;
   border: 3px dashed #b27148;
-  gap: 4vw;
+  gap: calc(4 * var(--vw));
 }
-.cobbler .bench button { height: 90%; min-height: 88px; width: min(34vw, 36vh); border-radius: 22%; }
+.cobbler .bench button { height: 90%; min-height: 88px; width: min(calc(34 * var(--vw)), calc(36 * var(--vh))); border-radius: 22%; }
 .cobbler .trays:empty { display: none; }
-.cobbler .choices button { width: max(88px, min(14vw, 18vh)); height: max(88px, 17vh); }
+.cobbler .choices button { width: max(88px, min(calc(14 * var(--vw)), calc(18 * var(--vh)))); height: max(88px, calc(17 * var(--vh))); }
 .cobbler .hint { outline: 6px dashed #823d87; }
-.cobbler .finger { position: fixed; pointer-events: none; font-size: 56px; margin-left: -26px; }
+.cobbler .finger { position: absolute; pointer-events: none; font-size: 56px; margin-left: -26px; }
 .cobbler .bench[data-wet] { background: repeating-radial-gradient(ellipse at bottom, #adf0ff 0 13%, #6cc6de 14% 15%); }
 .cobbler .bench[data-wet] button::after { content: '💦'; position: absolute; bottom: 0; right: -14%; }
 .cobbler .bench[data-wet=jump] button { animation: cobble-hop .55s ease-in-out 2; }

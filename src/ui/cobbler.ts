@@ -4,6 +4,7 @@ import { Tones } from '../core/sound';
 import type { Services } from '../services';
 import { shoeArt } from './shoeArt';
 import { rackItem } from './studioRack';
+import { pageRect } from './stayWide';
 import './cobbler.css';
 
 const cues = new Set(lineGroup('cobbler.'));
@@ -112,11 +113,11 @@ export function openCobbler(svc: Services, done: () => void): () => void {
       const finger = document.createElement('span');
       finger.className = 'finger';
       finger.textContent = '👆';
-      modal.append(finger);
-      const from = hint.getBoundingClientRect();
-      const to = target.getBoundingClientRect();
-      finger.style.left = from.x + from.width / 2 + 'px';
-      finger.style.top = from.y + from.height / 2 + 'px';
+      hint.append(finger);
+      const from = pageRect(hint);
+      const to = pageRect(target);
+      finger.style.left = '50%';
+      finger.style.top = '50%';
       if (!calm) {
         const dx = to.x + to.width / 2 - from.x - from.width / 2;
         const dy = to.y + to.height / 2 - from.y - from.height / 2;
