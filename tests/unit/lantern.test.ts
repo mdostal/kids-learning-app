@@ -361,19 +361,21 @@ describe('painted art (docs/lantern/README.md)', () => {
     expect(unshown.length).toBeGreaterThan(0);
     // Launch tiles also exist at twice the size, loaded where the screen needs them.
     const large = blockTiles(OPEN_BLOCK).map((t) => largeTile(t)!.file);
-    // A row that is painted but not open yet may have its large tiles ready; the build leaves them out (tilesOutside).
+    // A large tile of a row that is not open yet would be in neither the install nor the pack: scripts/budget.mjs fails the build.
     const waiting = onDisk.filter((f) => f.startsWith('worlds/tiles2x/') && !large.includes(f));
-    expect(tilesOutside(PAINTED_BLOCK, waiting.map((f) => f.replace('worlds/tiles2x/', '')))).toEqual([]);
-    expect([...loaded, ...unshown, ...large, ...waiting].sort()).toEqual(onDisk);
+    expect(waiting).toEqual([]);
+    expect([...loaded, ...unshown, ...large].sort()).toEqual(onDisk);
     for (const a of all) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
     const keys = all.map((a) => a.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('the build leaves out every tile outside the open block, small or large, and nothing else', () => {
+  it('the build leaves out every small tile outside the open block, and nothing else of them; no large tile is in the install (ow-07)', () => {
     expect(tilesOutside(OPEN_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c0r3.webp', 'c-2r0.webp', 'readme.txt'])).toEqual(['c0r3.webp', 'c-2r0.webp']);
     const config = readFileSync('vite.config.ts', 'utf8');
-    expect(config).toContain("['tiles', 'tiles2x'].flatMap");
+    expect(config).toMatch(/tilesOutside\(\s*OPEN_BLOCK\b/);
+    // That none is really in the built list is checked in tests/e2e/open-south.spec.ts and by scripts/budget.mjs.
+    expect(config).not.toContain("['tiles', 'tiles2x'].flatMap");
   });
 
   it('every painted file says where it came from', () => {

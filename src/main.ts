@@ -20,13 +20,14 @@ import { appPlatform } from './parent/privacy';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
 import { allActivities, findWorld, SceneKey, WORLDS, zonesOf } from './core/worlds';
-import { installSource, keepInstallOffer, registerServiceWorker } from './pwa';
+import { installSource, keepInstallOffer, registerServiceWorker, updateUnderWay } from './pwa';
+import { Packs, packStart } from './core/packs';
 import { isNativeApp, nativeBackupStore, nativePinner, nativePlatform, nativeSpeaker } from './native';
 import { BackupMirror, launchAfterRestore, watched } from './core/backupMirror';
 import { copyAccept, copySaver } from './parent/copyFile';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
-import { LanternHomeScene } from './scenes/lantern/HomeScene';
+import { drawsLargeTiles, LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
 import { findStudio, studioRoom, studioStands } from './core/lantern/studioList';
@@ -292,6 +293,30 @@ const areaLock = new AreaLockStore(deviceStore());
 const phonicsLadder = new LadderStore(keptStore());
 const learning = new LearningSessionStore(keptStore());
 
+// The sharp map tiles, fetched in the background once the game is saved (src/core/packs.ts); after the voice's later clips.
+let laterClipsOver = (): void => undefined;
+const packs = new Packs(packStart({
+  web: import.meta.env.PROD && !isNativeApp(),
+  worker: navigator.serviceWorker as ServiceWorkerContainer | undefined,
+  store: lookStore,
+  draws: () => look === 'lantern' && drawsLargeTiles(game),
+  saveData: (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData,
+  estimate: (navigator.storage as StorageManager | undefined)?.estimate?.bind(navigator.storage),
+  voice: new Promise<void>((over) => (laterClipsOver = over)),
+  updating: updateUnderWay,
+}));
+let onMap = false;
+const mapState = { scene: '', activity: 'none' };
+watchState((key, value) => {
+  if (key !== 'scene' && key !== 'activity') return;
+  mapState[key] = value;
+  const now = mapState.scene === 'home' && mapState.activity === 'none';
+  if (now === onMap) return;
+  onMap = now;
+  if (now) packs.mapShown();
+  else packs.mapHidden();
+});
+
 const gameHost = document.getElementById('game')!;
 let trailBooted = false;
 const trail = new LearningTrailOverlay(gameHost, {
@@ -505,6 +530,7 @@ const parent = new ParentArea(gameHost, {
     : undefined,
   // "On this tablet": installed or not, saved for offline or not, and how to install (src/core/installHelp.ts).
   install: installSource({ nativeApp: isNativeApp(), offlineEnabled: import.meta.env.PROD && !isNativeApp() }),
+  packs,
   jump: {
     place: (placeId) => parentJump(() => {
       if (nav.place.scene === SceneKey.Hub) hubGo(placeId);
@@ -569,6 +595,7 @@ setServices(game, {
   pictures,
   season,
   areaLock,
+  packs,
   learning,
   openTrail: (opts) => trail.open(opts),
 });
@@ -700,7 +727,8 @@ if (import.meta.env.PROD && !isNativeApp()) {
   registerServiceWorker();
   // The recorded voice's later clips are not in the first download: the saved app fetches them now, in the
   // background, from this same site (src/core/voiceDownload.ts). Not on a device that uses its own speech.
-  if (useClips && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('refresh')) void fetchLaterClips(navigator.serviceWorker);
+  if (useClips && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('refresh')) void fetchLaterClips(navigator.serviceWorker, undefined, laterClipsOver);
+  else laterClipsOver();
 }
 }
 

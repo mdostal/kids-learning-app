@@ -2,6 +2,7 @@ import { expect, test, waitFor } from './test';
 import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, toMyStickers } from './helpers';
 import { gameNode, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, expectGuideAtOrBeside, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign, walkTrail } from './lantern-helpers';
+import { packArrives, sharpShown, watchSharp } from './pack-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { friendsAtHome, nearFriend } from '../../src/core/lantern/friends';
@@ -36,40 +37,43 @@ test.describe('which look opens', () => {
 });
 
 test.describe('map tiles in two sizes', () => {
-  // The saved copy would answer for the large pictures and hide the failure this test makes.
-  test.use({ serviceWorkers: 'block' });
+  test.use({ pinLook: null });
 
-  const held = async (page: import('@playwright/test').Page): Promise<string[]> => ((await page.locator('#game').getAttribute('data-tiles-large')) ?? '').split(' ').filter(Boolean);
-
-  test('the large pictures replace the small ones in view, never more than four; small on request; a large one that fails leaves the small one', async ({ page }) => {
+  test('once the large pictures are on the device they replace the small ones, never more than four; small on request; a large one that is lost leaves the small one', async ({ page, context }) => {
+    test.setTimeout(waitFor(180_000));
     const game = page.locator('#game');
-    await page.goto('./?look=lantern&tiles=large');
+    await page.clock.install();
+    await page.goto('./?look=lantern&tiles=large&swoop=0');
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-tiles', 'large');
-    // the village tile is in view: its large picture arrives
-    await expect.poll(() => held(page), { timeout: waitFor(30_000) }).toContain('home');
-    // and while the rest arrive there are never more than four
+    await packArrives(page); // ow-07: they are not in the install
+    await page.goto('./?look=lantern&tiles=large&swoop=0');
+    await expectScene(page, 'home');
+    // the village tile is in view: its large picture is drawn
+    await expect.poll(() => sharpShown(page), { timeout: waitFor(30_000) }).toContain('home');
+    // and while the rest are drawn there are never more than four
     for (let i = 0; i < 12; i++) {
-      const n = (await held(page)).length;
+      const n = (await sharpShown(page)).length;
       expect(n).toBeGreaterThanOrEqual(1);
       expect(n).toBeLessThanOrEqual(4);
       await page.waitForTimeout(250);
     }
 
-    await page.goto('./?look=lantern&tiles=small');
+    await page.goto('./?look=lantern&tiles=small&swoop=0');
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-tiles', 'small');
-    await page.waitForTimeout(1500);
-    expect(await held(page)).toEqual([]);
+    await page.clock.runFor(1500);
+    expect(await sharpShown(page)).toEqual([]);
 
-    let asked = 0;
-    await page.route('**/worlds/tiles2x/**', (route) => { asked++; return route.abort(); });
-    await page.goto('./?look=lantern&tiles=large');
+    // Gone from the device (the browser cleared them): the map is whole, small, and the server is not asked.
+    await page.evaluate(() => caches.delete('kla-v2-packs'));
+    const asked = watchSharp(context);
+    await page.goto('./?look=lantern&tiles=large&swoop=0');
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-tiles', 'large');
-    await expect.poll(() => asked, { timeout: waitFor(30_000) }).toBeGreaterThan(0); // the game did ask, and was refused
-    await page.waitForTimeout(1500);
-    expect(await held(page)).toEqual([]);
+    await page.clock.runFor(1500);
+    expect(await sharpShown(page)).toEqual([]);
+    expect(asked.filter((a) => !a.worker)).toEqual([]);
     expect((await game.getAttribute('data-world-tiles')) ?? '').toContain('home');
   });
 });

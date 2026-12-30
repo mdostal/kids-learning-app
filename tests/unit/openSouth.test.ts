@@ -75,14 +75,12 @@ describe('one open block (AC1)', () => {
   });
 
   // The files in the built install list are checked in tests/e2e/open-south.spec.ts.
-  it('is what the build installs: the build leaves out the tiles outside this same block, small and large', () => {
+  it('is what the build installs, small: the build leaves out the small tiles outside this same block', () => {
     expect(readFileSync('vite.config.ts', 'utf8')).toMatch(/tilesOutside\(\s*OPEN_BLOCK\b/);
-    for (const dir of ['tiles', 'tiles2x']) {
-      const files = readdirSync(`public/assets/lantern/worlds/${dir}`);
-      const out = tilesOutside(OPEN_BLOCK, files);
-      for (const col of [-1, 0, 1]) expect(files.filter((f) => !out.includes(f)), dir).toContain(`c${col}r2.webp`);
-      expect(out.filter((f) => /^c-?[01]r(-1|0|1|2)\.webp$/.test(f)), dir).toEqual([]);
-    }
+    const files = readdirSync('public/assets/lantern/worlds/tiles');
+    const out = tilesOutside(OPEN_BLOCK, files);
+    for (const col of [-1, 0, 1]) expect(files.filter((f) => !out.includes(f))).toContain(`c${col}r2.webp`);
+    expect(out.filter((f) => /^c-?[01]r(-1|0|1|2)\.webp$/.test(f))).toEqual([]);
   });
 });
 

@@ -1,0 +1,5 @@
+step_id: implement
+status: completed
+timestamp: '2026-12-30T09:18:58-06:00'
+artifacts:
+- src/core/packs.ts

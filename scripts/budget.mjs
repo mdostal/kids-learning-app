@@ -5,16 +5,20 @@
  *      is at most 55 MB (57,671,680 bytes): what a new device downloads to play offline
  *   2. the arrival assets of each hub (assets/<hub>/arrival/*: clip, landing frame, Lite layers)
  *      are at most 2 MB together
+ *   3. every file in a background pack's folder (scripts/packs.mjs) is in that pack and not in the
+ *      install: never in both, never in neither
  *
  * Prints the first download by kind (voice, place pictures, map tiles, code...), biggest first, then
- * the exact total and the room left under the limit, so every build says where the size goes.
+ * the exact total and the room left under the limit, so every build says where the size goes. Each
+ * pack follows with its files and size: they arrive after the first download.
  * Runs after `vite build` in `npm run build`.
  *
  *   node scripts/budget.mjs [dist]     dist defaults to dist
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PACK_FOLDERS, PACK_ROOT, readPackList } from './packs.mjs';
 
 export const BUDGET = {
   maxBytes: 55 * 1024 * 1024,
@@ -92,6 +96,25 @@ export function budgetProblems(t) {
   return out;
 }
 
+/** The background packs of a build: a line for each, and every file of theirs that is in the wrong place. */
+function checkPacks(dist, urls) {
+  const lines = [];
+  const problems = [];
+  for (const { id, files } of readPackList()) {
+    const bytes = files.reduce((n, f) => n + f.size, 0);
+    lines.push(`budget: the pack "${id}", after the first download: ${files.length} files, ${mb(bytes)}`);
+    const folder = `${PACK_ROOT}${PACK_FOLDERS[id]}/`;
+    const onSite = readdirSync(join(dist, folder)).map((f) => folder + f);
+    const inPack = new Set(files.map((f) => PACK_ROOT + f.path));
+    for (const f of onSite) {
+      if (inPack.has(f) && urls.includes(f)) problems.push(`${f} is in the install and in the pack "${id}"`);
+      if (!inPack.has(f) && !urls.includes(f)) problems.push(`${f} is in neither the install nor the pack "${id}" (a large tile of land that is not open?)`);
+    }
+    for (const f of inPack) if (!onSite.includes(f)) problems.push(`${f} is in the pack "${id}" but not in the build`);
+  }
+  return { lines, problems };
+}
+
 export const mb = (bytes) => `${(bytes / 1048576).toFixed(2)} MB`;
 
 function main(dist) {
@@ -105,7 +128,9 @@ function main(dist) {
   const hubs = Object.entries(t.arrival).map(([hub, bytes]) => `${hub} ${bytes} bytes (${mb(bytes)})`);
   for (const line of budgetReport(t)) console.log(line);
   console.log(`budget: arrival assets ${hubs.length ? hubs.join(', ') : 'none in the install yet'}`);
-  const problems = budgetProblems(t);
+  const packs = checkPacks(dist, urls);
+  for (const line of packs.lines) console.log(line);
+  const problems = [...budgetProblems(t), ...packs.problems];
   if (problems.length) {
     for (const p of problems) console.error(`budget: fail: ${p}`);
     process.exit(1);

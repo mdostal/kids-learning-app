@@ -34,6 +34,7 @@ source:
   - t-119
   - t-120
   - t-044
+  - t-145
   founder: '2026-12-28: "Let''s try to start getting the rest of the map blown out."'
 stories:
 - id: ow-01-smaller-pictures
@@ -64,5 +65,10 @@ stories:
 - id: ow-05-the-whole-walk
   title: The south walked as a child would, and the review page
   complexity: medium
+  depends_on:
+  - ow-06-the-big-door-goes-outside
+- id: ow-07-the-sharp-pack
+  title: The sharp map tiles arrive in the background
+  complexity: high
   depends_on:
   - ow-06-the-big-door-goes-outside
