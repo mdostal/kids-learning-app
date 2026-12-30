@@ -2,7 +2,7 @@
   "version": 1,
   "project": "Ramble Hollow",
   "repo": "mdostal/kids-learning-app",
-  "updated": "2026-12-25",
+  "updated": "2026-12-30",
   "eras": [
     {
       "id": "flat-2d",
@@ -1791,6 +1791,65 @@
       ],
       "pictures": [],
       "note": "In testing as version 1.1.2 on 2026-12-25, on a branch that was not yet on dev or main. Not released. Both store listings were still in review."
+    },
+    {
+      "id": "capture-2026-12-30-loom-rotation-fix",
+      "date": "2026-12-30",
+      "era": "stores",
+      "kind": "capture",
+      "title": "Production baseline during loom rotation review",
+      "what": "The story shot list, captured at 1180x820 from the production site. This records the production baseline during PR #399 review, not the branch's loom rotation changes.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/01-first-load.jpg",
+          "caption": "First load (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/02-home.jpg",
+          "caption": "Home, with the top bar (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/03-map.jpg",
+          "caption": "The map (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/04-sticker-book.jpg",
+          "caption": "The sticker book (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/05-place.jpg",
+          "caption": "A place (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/06-game.jpg",
+          "caption": "A game (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/07-place-card.jpg",
+          "caption": "A place's card on the map (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/08-todays-path.jpg",
+          "caption": "Today's path (loom-rotation-fix)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-loom-rotation-fix/09-grown-ups-gate.jpg",
+          "caption": "The grown-ups' gate (loom-rotation-fix)",
+          "source": "capture"
+        }
+      ],
+      "target": "production",
+      "build": "a31bd1cd9a3c"
     }
   ]
 }
