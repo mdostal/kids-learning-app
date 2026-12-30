@@ -55,6 +55,7 @@ Use this when a painted row below the open block is about to open. It cuts the d
 - An upright join needs its own `gaps` entry in the paths file; it is not found for you.
 - Match the take's colours against the picture without the pink, or everything turns rosy.
 - `ONLY="-1,1 -1,2" build.py ...` then writes just the changed tiles.
+- `MIN_Q=96 ONLY="-2,0" build.py ...` writes a tile a little finer: flat snow can put a join over 2.5 through compression alone.
 - An upright join in plain ground that still shows as a straight line of colour: `blend_join.py <left.png> <right.png>`, once on the small pair and once on the large pair, before `build.py`. It costs nothing and moves only colour.
 
 ### Opening a new column: `extend_col.py`
