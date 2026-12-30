@@ -1,6 +1,6 @@
 .craft {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -24,13 +24,13 @@
   background: #fff8ee;
   box-shadow: 0 5px #6d4426;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   color: #fff6c8;
   cursor: pointer;
   touch-action: none;
 }
-.craft header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); color: #c26a2a; }
+.craft header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); color: #c26a2a; }
 .craft button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
 .craft button.hint { outline: 5px dashed #7a2d8c; outline-offset: -8px; }
 .craft button[aria-pressed=true] { outline: 6px solid #7a2d8c; background: #f6e3ff; z-index: 2; }
@@ -66,7 +66,7 @@
 .craft .body { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
 .craft .panel {
   min-width: 0;
-  height: clamp(150px, 26dvh, 240px);
+  height: clamp(150px, calc(26 * var(--dvh)), 240px);
   border-radius: 18px;
   border-style: dashed;
   background: #fff8ee;
@@ -83,7 +83,7 @@
   background: repeating-linear-gradient(90deg, var(--c, #e7d3b0) 0 6px, #ffffff60 6px 9px);
   box-shadow: none;
 }
-.craft .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+.craft .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, calc(4 * var(--vw)), 48px); pointer-events: none; }
 
 .craft .street {
   display: flex;

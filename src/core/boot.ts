@@ -1,11 +1,11 @@
 /**
  * The boot screen's progress (C6; founder playtest 2026-12-05: "loading bar and whatnot is
- * needed"). The lantern and the empty bar are plain HTML in index.html, so they move from the first
- * paint, before any script has loaded; this fills the bar as the game loads.
+ * needed"). The guide by his frosty window is plain HTML in index.html (tools/boot/), so it moves from the
+ * first paint, before any script has loaded; this clears the panes and lights the lanterns as the game loads.
  *
- * Loading happens in steps, each with its share of the bar: the game's script (done once main.ts
+ * Loading happens in steps, each with its share: the game's script (done once main.ts
  * runs), the art (BootScene's loader) and the world round the guide (the home scene's loader).
- * The bar never goes back and reads 1 only when the first place is on screen.
+ * It never goes back and reads 1 only when the first place is on screen.
  */
 export const BOOT_STEPS = {
   script: [0, 0.1],

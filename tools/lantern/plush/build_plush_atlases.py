@@ -1439,7 +1439,7 @@ PLUSH_SKIN_IDS = ["lantern", "wick", "glim", "pipkin", "nubbin", "bramble", "pan
 OUT_ANCHORS = REPO / "src/core/lantern/plushAnchors.ts"
 
 
-HAT_PNG = REPO / "public/assets/lantern/outfits/winter/hat.png"
+HAT_PNG = REPO / "public/assets/lantern/outfits/winter/hat.webp"
 OUT_OVER_HAT = OUT_PLUSH / "over-hat.webp"
 # Skins with a smooth walk strip (plush/<id>-walk.webp, 4 cells in a row), as in plushSprites.ts.
 WALK_STRIPS = {"lantern": 4}
@@ -1568,7 +1568,7 @@ def write_hat_anchors(refit: bool = False) -> None:
         "  readonly over: PlushOverHat | null;",
         "}",
         "",
-        "/** The hat picture (outfits/winter/hat.png) in its own px, and how it is fitted. */",
+        "/** The hat picture (outfits/winter/hat.webp) in its own px, and how it is fitted. */",
         "export const PLUSH_HAT_ART = {",
         f"  width: {art['width']},",
         f"  height: {art['height']},",

@@ -7,6 +7,7 @@ import { Tones } from '../../core/sound';
 import { markState, services } from '../../services';
 import { heartBurst } from './heartBurst';
 import { storyPicture } from './storyPictures';
+import { thereAndBack } from '../steady';
 
 /** Only the pictures and hint timer are transient. The save owns each stitch. */
 export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, Hotspot>>, refreshPaw: () => void) {
@@ -46,7 +47,7 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
     const direction = reflection ? -1 : 1;
     if (calm) {
       body.setFrame(PLUSH_FRAME.cheer);
-      scene.tweens.add({ targets: actor, angle: direction * 4, duration: 420, yoyo: true });
+      thereAndBack(scene, actor, { angle: direction * 4 }, { duration: 420 });
     } else {
       const poses = [PLUSH_FRAME.walkA, PLUSH_FRAME.walkBack, PLUSH_FRAME.walkB, PLUSH_FRAME.cheer];
       poses.forEach((frame, i) =>
@@ -57,8 +58,8 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
           actor.setAngle(direction * [8, 0, -9, 0][i]);
         }),
       );
-      scene.tweens.add({ targets: actor, scaleX: scale * 0.68, duration: 145, yoyo: true, repeat: 1 });
-      scene.tweens.add({ targets: actor, y: actor.y - (reflection ? 8 : 28), delay: 435, duration: 240, yoyo: true, ease: 'Sine.easeOut' });
+      thereAndBack(scene, actor, { scaleX: scale * 0.68 }, { duration: 145, repeat: 1 });
+      thereAndBack(scene, actor, { y: (rest) => rest - (reflection ? 8 : 28) }, { delay: 435, duration: 240, ease: 'Sine.easeOut' });
     }
     return actor;
   }
@@ -87,7 +88,7 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
     if (n >= 2 || step) layer.add(scene.add.ellipse(tray.x - 31, tray.y + 36, 32, 19, 0x778895).setStrokeStyle(3, 0x453b45));
     if (n === 2) {
       const found = picture('button', tray, 68, 23, 5);
-      if (!calm) scene.tweens.add({ targets: found, y: found.y - 24, duration: 160, yoyo: true });
+      if (!calm) thereAndBack(scene, found, { y: (rest) => rest - 24 }, { duration: 160 });
     }
     picture('sewing', basket, 118);
     if (n === 3 && step) {
@@ -97,7 +98,7 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
       if (step >= 3) thread.lineBetween(8, -20, -8, -5);
       const needle = scene.add.rectangle(17, -42, 6, 64, 0xfff4db).setStrokeStyle(2, 0x625152).setAngle(30);
       layer.add(scene.add.container(basket.x, basket.y, [thread, needle]));
-      scene.tweens.add({ targets: needle, x: 4, y: -18, duration: 165, yoyo: true });
+      thereAndBack(scene, needle, { x: 4, y: -18 }, { duration: 165 });
     }
     if (!beat) {
       heartBurst(scene, { x: friend.x, y: friend.y - 64 }, calm ? 3 : 6, 900);
@@ -107,7 +108,7 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
     }
     const goal = spots[beat.target!];
     if (n === 1 && !step) {
-      scene.tweens.add({ targets: friend, angle: calm ? -4 : -10, duration: 240, yoyo: true });
+      thereAndBack(scene, friend, { angle: calm ? -4 : -10 }, { duration: 240 });
       const clue = picture('button', spots.nubbin, 32, 0, 8);
       scene.tweens.add({
         targets: clue,
@@ -136,7 +137,7 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
         if (pressed?.id !== p.id || pressed.at !== at) return;
         pressed = undefined;
         if (at !== goal) {
-          if (!calm) scene.tweens.add({ targets: friend, angle: 5, yoyo: true, duration: 120 });
+          if (!calm) thereAndBack(scene, friend, { angle: 5 }, { duration: 120 });
           sound.play(Tones.oops);
           hint(goal);
           return;

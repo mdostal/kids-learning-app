@@ -3,6 +3,7 @@ import { Clinic, tools, visits, type Tool } from '../core/lantern/clinic';
 import { PLUSH_FRAME } from '../core/lantern/plushSprites';
 import type { Services } from '../services';
 import './clinic.css';
+import { pagePoint, pageRect } from './stayWide';
 
 const names: Partial<Record<Tool, string>> = {
   listen: line('clinic.giggle'), temperature: line('clinic.check'), blanket: line('clinic.wrap'),
@@ -15,15 +16,17 @@ function icon(tool: Tool) {
 
 /** A short wobble is a tap. A longer drag can land anywhere on or near the cushion. */
 function rackGesture(button: HTMLButtonElement, cushion: HTMLElement, apply: () => void) {
-  let start: PointerEvent | undefined;
+  // In the page's own px, as in studioRack.ts.
+  let start: { id: number; x: number; y: number } | undefined;
   button.onpointerdown = (e) => {
     if (!e.isPrimary) return;
-    start = e;
+    start = { id: e.pointerId, ...pagePoint(e) };
     button.setPointerCapture(e.pointerId);
   };
   button.onpointermove = (e) => {
-    if (start?.pointerId !== e.pointerId) return;
-    button.style.translate = (e.clientX - start.clientX) + 'px ' + (e.clientY - start.clientY) + 'px';
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    button.style.translate = (at.x - start.x) + 'px ' + (at.y - start.y) + 'px';
     button.style.zIndex = '2';
   };
   button.onlostpointercapture = () => {
@@ -31,10 +34,11 @@ function rackGesture(button: HTMLButtonElement, cushion: HTMLElement, apply: () 
     start = undefined;
   };
   button.onpointerup = (e) => {
-    if (start?.pointerId !== e.pointerId) return;
-    const r = cushion.getBoundingClientRect();
-    if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 36 ||
-        (e.clientX >= r.left - 40 && e.clientX <= r.right + 40 && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40)) apply();
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    const r = pageRect(cushion);
+    if (Math.hypot(at.x - start.x, at.y - start.y) < 36 ||
+        (at.x >= r.left - 40 && at.x <= r.right + 40 && at.y >= r.top - 40 && at.y <= r.bottom + 40)) apply();
   };
   button.onclick = (e) => { if (e.detail === 0) apply(); };
 }
@@ -142,7 +146,7 @@ export function openClinic({ lines, progress, sound }: Services, resume: () => v
     const b = buttons.get(game.goal ?? 'listen')!;
     b.classList.add('hint');
     if (calm) return;
-    const a = b.getBoundingClientRect(), z = patient.getBoundingClientRect();
+    const a = pageRect(b), z = pageRect(patient);
     demo = b.animate([{ translate: '0 0' }, { translate: (z.x + z.width / 2 - a.x - a.width / 2) + 'px ' + (z.y + z.height / 2 - a.y - a.height / 2) + 'px' }], { duration: 1300, iterations: 2 });
   };
   close.onclick = () => dialog.close();

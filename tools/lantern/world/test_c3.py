@@ -1,4 +1,4 @@
-"""Check C3 on the 3 x 3 launch block, plus the detector on made-up joins.
+"""Check C3 on the open block, plus the detector on made-up joins.
 
 run from the repo root: python3 -m unittest discover -s tools/lantern/world -p 'test_*.py'
 (needs numpy and Pillow, like the rest of tools/lantern/world)
@@ -57,7 +57,7 @@ class Detector(unittest.TestCase):
 class LaunchBlock(unittest.TestCase):
     def test_no_smeared_joins(self):
         tiles = c3.load(WORLDS)
-        bad = c3.check(tiles, c3.LAUNCH_BLOCK, c3.LAUNCH_BLOCK)
+        bad = c3.check(tiles, c3.OPEN_COLS, c3.OPEN_ROWS)
         self.assertEqual([f"{c3.name(s['tile'])} {s['edge']} {s['at']}" for s in bad], [],
                          'smeared joins: repaint the strips (tools/lantern/world/repaint_strip.py)')
 

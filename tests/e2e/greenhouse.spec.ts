@@ -1,7 +1,6 @@
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace, welcomed } from './helpers';
 import { answerCard } from './lantern-helpers';
-import { paintedPlace } from '../../src/core/lantern/places';
 
 /*
  * PANT-2834 (docs/plan/garden-greenhouse.md): the Garden Greenhouse & Pollinator Patch opens
@@ -19,11 +18,6 @@ async function openGreenhouse(page: Page) {
   await tapMapPlace(page, 'letters');
   await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(30_000) });
   await answerCard(page, 'go');
-  await expectScene(page, 'world:letters');
-  await welcomed(page);
-  // Lantern uses the Reading Cabin archway instead of the standard next arrow.
-  const arch = paintedPlace('letters', 'main')!.wayOn!;
-  await tapDesign(page, arch.x, arch.y);
   await expectScene(page, 'world:letters:sprout-patch');
   await welcomed(page);
   await expect(game).toHaveAttribute('data-place', 'sprout-patch-shed');

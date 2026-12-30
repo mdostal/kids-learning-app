@@ -39,3 +39,24 @@ export const POCKET_CAP = 3;
  */
 export type Jars = 'two' | 'one';
 export const JARS: Jars = 'two';
+
+/**
+ * What the two counters mean, in words for a grown-up (the grown-ups' area, Progress). Built from the
+ * table above so it stays true when the numbers change. `shop` says what each kind buys
+ * (src/core/economy/catalog.ts gives it from the shop's own list).
+ */
+export function tokensExplained(shop: { hearts: readonly string[]; stars: readonly string[] }): { stars: string; hearts: string; spend: string } {
+  const n = (count: number): string => `${count} ${count === 1 ? 'heart' : 'hearts'}`;
+  const list = (words: readonly string[]): string => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+  return {
+    stars: 'A star is for learning: one for each game finished for the first time, and one the first time each friend gets a cocoa delivery.',
+    hearts:
+      `A heart is for kindness and for coming back: ${n(EARN['activity-replay'].hearts)} for playing a finished game again, ` +
+      `${n(EARN['meet-friend'].hearts)} for meeting a new friend, ${n(EARN['story-beat'].hearts)} for each step of a story ` +
+      `(${EARN['story-keepsake'].hearts} more the first time its keepsake is earned), ${n(EARN.delivery.hearts)} for bringing a friend cocoa ` +
+      `and ${n(EARN['trail-keepsake'].hearts)} for finishing a chapter of today's path. The jar holds up to ${HEART_CAP}.`,
+    spend:
+      `Both are spent at the Cozy Shop inside the house: hearts on ${list(shop.hearts)}; stars on ${list(shop.stars)}. ` +
+      'Nothing costs money, and a wrong answer never takes one away.',
+  };
+}

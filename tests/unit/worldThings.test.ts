@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
-import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
+import { findTile, inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import {
   ACORN_RUN, ACORN_XYLOPHONE, CHIME_BRIDGE, DIAL_BELL, GARDEN, GARDEN_TILE, MAX_ACORNS, PICK_REACH, pickAt, plankAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, THING_TAPS,
   WORLD_THINGS, type WorldThing,
@@ -40,7 +40,7 @@ describe('world things (check C8)', () => {
     for (const t of WORLD_THINGS) {
       for (const p of [t.area, TRAIL_NODES[t.node], ...t.parts.map((q) => q.at)]) {
         const cell = tileAt(p);
-        expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row), `${t.id} at ${p.x},${p.y}`).toBe(true);
+        expect(inBlock(OPEN_BLOCK, cell.col, cell.row), `${t.id} at ${p.x},${p.y}`).toBe(true);
         const tile = findTile(cell.col, cell.row);
         expect(tile, `${t.id} tile`).toBeDefined();
         expect(existsSync(`public/assets/lantern/${tile!.file}`), tile!.file).toBe(true);
@@ -163,7 +163,7 @@ describe('things that move when tapped', () => {
           { x: cut!.x + cut!.width / 2 - 1, y: cut!.y + cut!.height / 2 - 1 },
         ]) {
           const cell = tileAt(corner);
-          expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `${t.id}/${part.id} corner`).toBeTruthy();
+          expect(inBlock(OPEN_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `${t.id}/${part.id} corner`).toBeTruthy();
         }
       }
     }
@@ -186,7 +186,7 @@ describe('things that move when tapped', () => {
     expect(SLED_RIDE[0]).toEqual(SLED.parts[0]!.at);
     for (const p of SLED_RIDE) {
       const cell = tileAt(p);
-      expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `sled ride at ${p.x},${p.y}`).toBeTruthy();
+      expect(inBlock(OPEN_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `sled ride at ${p.x},${p.y}`).toBeTruthy();
     }
     // Downhill: each waypoint moves further down-right along the snowy slope.
     for (let i = 1; i < SLED_RIDE.length; i++) {

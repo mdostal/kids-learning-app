@@ -170,6 +170,10 @@ export const TRAIL_NODES = {
   postsLow: { x: 20, y: 700 },
   postsHigh: { x: 90, y: 560 },
   letters: { x: -370, y: 1019 },
+  // In front of the book house, a step off the end of the west path (ow-02).
+  sounds: { x: -1318, y: 1150 },
+  // On the Letters path below the red letter box (ow-02).
+  mail: { x: -75, y: 1026 },
   swMeadow: { x: -930, y: 872 },
   numbers: { x: 562, y: 1148 },
   maker: { x: 845, y: 1260 },
@@ -194,7 +198,10 @@ export const TRAIL_NODES = {
   // Where the woods trail bends round the xylophone (content/devmap/exports/2026-12-20-tidy.json).
   woodsBend: { x: 780, y: -285 },
 
-  // Walk points along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json), npm run devmap:apply): fitted to his strokes, knots merged, thinned.
+  // Stops from Dev Mode export content/devmap/exports/2026-12-29-south.json (npm run devmap:apply).
+  words: { x: -440, y: 1850 }, bellStop: { x: -536, y: 1470 }, shapes: { x: 600, y: 2008 }, duckStop: { x: 1070, y: 1815 },
+
+  // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
   s1p9: { x: 22, y: 1021 }, s1p11: { x: 113, y: 976 }, s1p13: { x: 200, y: 922 }, s1p14: { x: 293, y: 880 },
   s1p16: { x: 387, y: 840 }, s1p17: { x: 440, y: 800 }, s1p18: { x: 445, y: 728 }, s3p2: { x: -816, y: 843 },
@@ -204,39 +211,54 @@ export const TRAIL_NODES = {
   s9p2: { x: -1256, y: 1006 }, s9p4: { x: -1360, y: 1028 }, s10p0: { x: 1097, y: 631 }, s10p2: { x: 1190, y: 662 },
   s10p5: { x: 1329, y: 709 }, s10p6: { x: 1385, y: 740 }, s10p8: { x: 1457, y: 781 }, s11p0: { x: 1567, y: 908 },
   s11p2: { x: 1563, y: 1005 }, s11p3: { x: 1534, y: 1034 }, s11p6: { x: 1343, y: 1075 }, s11p9: { x: 1208, y: 1132 },
-  s11p10: { x: 1153, y: 1125 }, s12p2: { x: 1672, y: 1028 }, s12p6: { x: 1916, y: 1115 }, s13p3: { x: 1691, y: 768 },
-  s13p4: { x: 1790, y: 726 }, s14p0: { x: -88, y: -606 }, s14p2: { x: -5, y: -550 }, s14p4: { x: 82, y: -499 },
-  s14p5: { x: 157, y: -401 }, s14p7: { x: 85, y: -334 }, s14p9: { x: 10, y: -268 }, s14p11: { x: -69, y: -207 },
-  s14p13: { x: -150, y: -110 }, s14p15: { x: -215, y: -40 }, s14p17: { x: -255, y: 40 }, s14p19: { x: -264, y: 126 },
-  s14p20: { x: -290, y: 250 }, s15p1: { x: 107, y: -273 }, s15p3: { x: 195, y: -222 }, s15p5: { x: 291, y: -190 },
-  s15p7: { x: 392, y: -182 }, s15p9: { x: 494, y: -177 }, s15p10: { x: 595, y: -171 }, s15p12: { x: 697, y: -179 },
-  s15p14: { x: 799, y: -179 }, s15p16: { x: 900, y: -185 }, s15p18: { x: 1001, y: -200 }, s17p0: { x: 849, y: 390 },
-  s17p2: { x: 978, y: 314 }, s17p4: { x: 1054, y: 250 }, s17p6: { x: 1113, y: 170 }, s17p8: { x: 1184, y: 100 },
-  s17p10: { x: 1269, y: 47 }, s17p12: { x: 1349, y: -10 }, s17p14: { x: 1400, y: -96 }, s18p0: { x: 1442, y: -127 },
-  s18p3: { x: 1577, y: -176 }, s18p5: { x: 1668, y: -211 }, s18p8: { x: 1810, y: -244 }, s19p0: { x: 1242, y: -349 },
-  s19p2: { x: 1335, y: -329 }, s19p4: { x: 1438, y: -326 }, s19p5: { x: 1490, y: -324 }, s19p7: { x: 1592, y: -312 },
-  s19p9: { x: 1693, y: -268 }, s19p10: { x: 1746, y: -312 }, s19p12: { x: 1849, y: -307 }, s19p13: { x: 1898, y: -293 },
-  s20p0: { x: 1618, y: 58 }, s20p2: { x: 1522, y: 45 }, s20p9: { x: 1460, y: 30 }, s20p10: { x: 1388, y: -4 },
-  s21p2: { x: 1690, y: 172 }, s22p1: { x: 2138, y: 1203 }, s22p3: { x: 2236, y: 1232 }, s22p5: { x: 2337, y: 1243 },
-  s23p0: { x: 2425, y: 1236 }, s23p1: { x: 2459, y: 1194 }, s23p3: { x: 2525, y: 1124 }, s24p2: { x: 1051, y: 1132 },
-  s24p4: { x: 951, y: 1125 }, s24p6: { x: 852, y: 1114 }, s25p0: { x: 933, y: 1011 }, s25p2: { x: 843, y: 1072 },
-  s26p0: { x: 628, y: 1048 }, s26p4: { x: 777, y: 1175 }, s27p0: { x: 818, y: 974 }, s27p2: { x: 828, y: 1089 },
-  s28p0: { x: 634, y: 1295 }, s28p2: { x: 686, y: 1201 }, s29p0: { x: 805, y: 1304 }, s30p0: { x: 979, y: 1226 },
-  s30p3: { x: 849, y: 1172 }, s31p0: { x: 539, y: 1099 }, s31p2: { x: 637, y: 1119 }, s32p0: { x: 523, y: 1215 },
-  s32p2: { x: 618, y: 1170 }, s32p3: { x: 681, y: 1176 }, s33p3: { x: -222, y: 398 }, s33p6: { x: -113, y: 443 },
-  s33p9: { x: 30, y: 470 }, s33p11: { x: 123, y: 481 }, s34p12: { x: -558, y: 867 }, s35p0: { x: -730, y: 833 },
-  s35p2: { x: -725, y: 740 }, s35p5: { x: -738, y: 600 }, s35p8: { x: -725, y: 450 }, s35p10: { x: -750, y: 356 },
-  s35p12: { x: -752, y: 258 }, s36p0: { x: -1370, y: -188 }, s36p2: { x: -1302, y: -115 }, s36p5: { x: -1187, y: -22 },
-  s36p7: { x: -1116, y: 48 }, s36p9: { x: -1045, y: 117 }, s36p10: { x: -957, y: 162 }, s36p12: { x: -861, y: 189 },
-  s36p17: { x: -614, y: 209 }, s36p19: { x: -515, y: 205 }, s36p21: { x: -417, y: 193 }, s36p23: { x: -269, y: 172 },
-  s37p6: { x: 582, y: 1058 }, s37p8: { x: 669, y: 1098 }, x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 },
-  x4n8: { x: -748, y: 183 },
+  s12p2: { x: 1672, y: 1028 }, s12p6: { x: 1916, y: 1115 }, s13p3: { x: 1691, y: 768 }, s13p4: { x: 1790, y: 726 },
+  s14p0: { x: -88, y: -606 }, s14p2: { x: -5, y: -550 }, s14p4: { x: 82, y: -499 }, s14p5: { x: 157, y: -401 },
+  s14p7: { x: 85, y: -334 }, s14p9: { x: 10, y: -268 }, s14p11: { x: -69, y: -207 }, s14p13: { x: -150, y: -110 },
+  s14p15: { x: -215, y: -40 }, s14p17: { x: -255, y: 40 }, s14p19: { x: -264, y: 126 }, s14p20: { x: -290, y: 250 },
+  s15p1: { x: 107, y: -273 }, s15p3: { x: 195, y: -222 }, s15p5: { x: 291, y: -190 }, s15p7: { x: 392, y: -182 },
+  s15p9: { x: 494, y: -177 }, s15p10: { x: 595, y: -171 }, s15p12: { x: 697, y: -179 }, s15p14: { x: 799, y: -179 },
+  s15p16: { x: 900, y: -185 }, s15p18: { x: 1001, y: -200 }, s17p0: { x: 849, y: 390 }, s17p2: { x: 978, y: 314 },
+  s17p4: { x: 1054, y: 250 }, s17p6: { x: 1113, y: 170 }, s17p8: { x: 1184, y: 100 }, s17p10: { x: 1269, y: 47 },
+  s17p12: { x: 1349, y: -10 }, s17p14: { x: 1400, y: -96 }, s18p0: { x: 1442, y: -127 }, s18p3: { x: 1577, y: -176 },
+  s18p5: { x: 1668, y: -211 }, s18p8: { x: 1810, y: -244 }, s19p0: { x: 1242, y: -349 }, s19p2: { x: 1335, y: -329 },
+  s19p4: { x: 1438, y: -326 }, s19p5: { x: 1490, y: -324 }, s19p7: { x: 1592, y: -312 }, s19p9: { x: 1693, y: -268 },
+  s19p10: { x: 1746, y: -312 }, s19p12: { x: 1849, y: -307 }, s19p13: { x: 1898, y: -293 }, s20p0: { x: 1618, y: 58 },
+  s20p2: { x: 1522, y: 45 }, s20p9: { x: 1460, y: 30 }, s20p10: { x: 1388, y: -4 }, s21p2: { x: 1690, y: 172 },
+  s22p1: { x: 2138, y: 1203 }, s22p3: { x: 2236, y: 1232 }, s22p5: { x: 2337, y: 1243 }, s23p0: { x: 2425, y: 1236 },
+  s23p1: { x: 2459, y: 1194 }, s23p3: { x: 2525, y: 1124 }, s24p2: { x: 1051, y: 1132 }, s24p4: { x: 951, y: 1125 },
+  s24p6: { x: 852, y: 1114 }, s25p0: { x: 933, y: 1011 }, s25p2: { x: 843, y: 1072 }, s26p0: { x: 628, y: 1048 },
+  s26p4: { x: 777, y: 1175 }, s27p0: { x: 818, y: 974 }, s27p2: { x: 828, y: 1089 }, s28p0: { x: 634, y: 1295 },
+  s28p2: { x: 686, y: 1201 }, s29p0: { x: 805, y: 1304 }, s30p0: { x: 979, y: 1226 }, s30p3: { x: 849, y: 1172 },
+  s31p0: { x: 539, y: 1099 }, s31p2: { x: 637, y: 1119 }, s32p0: { x: 523, y: 1215 }, s32p2: { x: 618, y: 1170 },
+  s32p3: { x: 681, y: 1176 }, s33p3: { x: -222, y: 398 }, s33p6: { x: -113, y: 443 }, s33p9: { x: 30, y: 470 },
+  s33p11: { x: 123, y: 481 }, s34p12: { x: -558, y: 867 }, s35p0: { x: -730, y: 833 }, s35p2: { x: -725, y: 740 },
+  s35p5: { x: -738, y: 600 }, s35p8: { x: -725, y: 450 }, s35p10: { x: -750, y: 356 }, s35p12: { x: -752, y: 258 },
+  s36p0: { x: -1370, y: -188 }, s36p2: { x: -1302, y: -115 }, s36p5: { x: -1187, y: -22 }, s36p7: { x: -1116, y: 48 },
+  s36p9: { x: -1045, y: 117 }, s36p10: { x: -957, y: 162 }, s36p12: { x: -861, y: 189 }, s36p17: { x: -614, y: 209 },
+  s36p19: { x: -515, y: 205 }, s36p21: { x: -417, y: 193 }, s36p23: { x: -269, y: 172 }, s37p6: { x: 582, y: 1058 },
+  s37p8: { x: 669, y: 1098 }, s38p1: { x: -568, y: 1076 }, s38p2: { x: -557, y: 1123 }, s38p5: { x: -554, y: 1272 },
+  s38p7: { x: -555, y: 1371 }, s38p10: { x: -496, y: 1557 }, s38p12: { x: -441, y: 1639 }, s38p14: { x: -399, y: 1729 },
+  s38p19: { x: -320, y: 1961 }, s38p21: { x: -308, y: 2060 }, s40p0: { x: 1153, y: 1125 }, s40p2: { x: 1151, y: 1226 },
+  s40p4: { x: 1169, y: 1327 }, s40p6: { x: 1181, y: 1429 }, s40p8: { x: 1187, y: 1530 }, s40p9: { x: 1183, y: 1581 },
+  s40p11: { x: 1154, y: 1679 }, s40p13: { x: 1100, y: 1766 }, s40p15: { x: 1043, y: 1907 }, s40p16: { x: 1037, y: 1958 },
+  s41p2: { x: 938, y: 2053 }, s41p4: { x: 840, y: 2046 }, s41p7: { x: 696, y: 2027 }, s42p2: { x: 1117, y: 2115 },
+  s42p4: { x: 1212, y: 2140 }, s42p6: { x: 1310, y: 2155 }, s42p8: { x: 1409, y: 2155 }, s42p10: { x: 1507, y: 2140 },
+  s42p13: { x: 1654, y: 2120 }, s42p15: { x: 1753, y: 2112 }, s42p17: { x: 1852, y: 2109 }, s42p19: { x: 1951, y: 2106 },
+  s42p22: { x: 2100, y: 2108 }, x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 }, x4n8: { x: -748, y: 183 },
+  x9n0: { x: -345, y: 1830 }, x9n1: { x: 1035, y: 2060 },
 } as const satisfies Record<string, Pt>;
 
 export type TrailNode = keyof typeof TRAIL_NODES;
 
-/** A saved junction id, if the map still has it (saved ids outlive map changes). */
+/** Junctions a released version saved under a name the map no longer has, and the junction that stands there now. */
+const RENAMED_NODES: Readonly<Record<string, TrailNode>> = {
+  // 1.1.6: the end of the path by the Maker Barn; the shop's path was drawn through it (ow-04).
+  s11p10: 's40p0',
+};
+
+/** A saved junction id, if the map still has it, maybe under a new name (saved ids outlive map changes). */
 export function trailNode(id: string | undefined): TrailNode | undefined {
+  if (id !== undefined && Object.hasOwn(RENAMED_NODES, id)) return RENAMED_NODES[id];
   return id !== undefined && Object.hasOwn(TRAIL_NODES, id) ? (id as TrailNode) : undefined;
 }
 
@@ -276,48 +298,68 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-20-follow.json (npm run devmap:apply).
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-22-bridge-north.json (npm run devmap:apply).
   ['plazaW', 'sledHill'],
-  // Trails along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json), npm run devmap:apply).
-  ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 's1p8'],
-  ['s1p8', 's1p9'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'], ['s1p14', 's1p16'],
-  ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'], ['s3p2', 's6p3'],
-  ['s3p2', 's35p0'], ['s3p2', 'swMeadow'], ['s3p5', 's5p2'], ['s3p5', 's34p12'], ['s3p5', 's35p0'],
-  ['s3p10', 'x1n0'], ['s4p0', 's4p2'], ['s4p2', 'x1n0'], ['s4p5', 's4p7'], ['s4p5', 'x1n0'],
-  ['s5p2', 'writing'], ['s7p2', 's7p5'], ['s7p2', 's8p2'], ['s7p2', 'swMeadow'], ['s8p2', 's9p0'],
-  ['s9p0', 's9p2'], ['s9p2', 's9p4'], ['s10p0', 's10p2'], ['s10p0', 'shoreBend'], ['s10p2', 's10p5'],
-  ['s10p5', 's10p6'], ['s10p6', 's10p8'], ['s10p8', 'shore'], ['s11p0', 's11p2'], ['s11p0', 'shore'],
-  ['s11p2', 's11p3'], ['s11p2', 's12p2'], ['s11p3', 'market'], ['s11p6', 's11p9'], ['s11p6', 'market'],
-  ['s11p9', 's11p10'], ['s11p10', 's24p2'], ['s12p2', 'meadowPath'], ['s12p6', 'farm'], ['s12p6', 'meadowPath'],
-  ['s13p3', 'coastGate'], ['s13p3', 'shore'], ['s13p4', 'beachPath'], ['s13p4', 'coastGate'], ['s14p0', 's14p2'],
-  ['s14p2', 's14p4'], ['s14p4', 'nwPines'], ['s14p5', 's14p7'], ['s14p5', 'nwPines'], ['s14p7', 's14p9'],
-  ['s14p7', 's15p1'], ['s14p9', 's14p11'], ['s14p11', 's14p13'], ['s14p13', 's14p15'], ['s14p15', 's14p17'],
-  ['s14p15', 'nwClearing'], ['s14p17', 's14p19'], ['s14p19', 's36p23'], ['s14p19', 'westMeadow'], ['s14p20', 's33p3'],
-  ['s14p20', 'westMeadow'], ['s15p1', 's15p3'], ['s15p3', 's15p5'], ['s15p5', 's15p7'], ['s15p7', 's15p9'],
-  ['s15p9', 'northTrail'], ['s15p10', 's15p12'], ['s15p10', 'northTrail'], ['s15p12', 's15p14'], ['s15p14', 's15p16'],
-  ['s15p16', 's15p18'], ['s15p18', 'neOverlook'], ['s17p0', 'plaza'], ['s17p0', 'plazaNE'], ['s17p2', 's17p4'],
-  ['s17p2', 'plazaNE'], ['s17p4', 's17p6'], ['s17p6', 's17p8'], ['s17p8', 's17p10'], ['s17p10', 's17p12'],
-  ['s17p12', 's17p14'], ['s17p12', 's20p10'], ['s17p14', 's18p0'], ['s18p0', 's18p3'], ['s18p3', 's18p5'],
-  ['s18p5', 's18p8'], ['s18p8', 'neCoast'], ['s19p0', 's19p2'], ['s19p0', 'neOverlook'], ['s19p2', 's19p4'],
-  ['s19p4', 's19p5'], ['s19p5', 's19p7'], ['s19p7', 's19p9'], ['s19p9', 's19p10'], ['s19p10', 's19p12'],
-  ['s19p12', 's19p13'], ['s19p13', 'neCoast'], ['s20p0', 's20p2'], ['s20p0', 's21p2'], ['s20p0', 'rhymeBasketStop'],
-  ['s20p2', 's20p9'], ['s20p9', 's20p10'], ['s21p2', 'westShore4'], ['s22p1', 's22p3'], ['s22p1', 'farm'],
-  ['s22p3', 's22p5'], ['s22p5', 's23p0'], ['s23p0', 's23p1'], ['s23p0', 'house'], ['s23p1', 's23p3'],
-  ['s24p2', 's24p4'], ['s24p4', 's24p6'], ['s24p6', 'x4n1'], ['s25p0', 's25p2'], ['s25p2', 'x4n1'],
-  ['s26p0', 's37p6'], ['s26p0', 'x4n1'], ['s26p4', 's29p0'], ['s26p4', 'x4n1'], ['s27p0', 's27p2'],
-  ['s27p2', 'x4n1'], ['s28p0', 's28p2'], ['s28p2', 'x4n1'], ['s29p0', 'maker'], ['s30p0', 's30p3'],
-  ['s30p3', 'x4n1'], ['s31p0', 's31p2'], ['s31p0', 'numbers'], ['s31p2', 'x4n1'], ['s32p0', 's32p2'],
-  ['s32p0', 'numbers'], ['s32p2', 's32p3'], ['s32p3', 'x4n1'], ['s33p3', 's33p6'], ['s33p6', 's33p9'],
-  ['s33p9', 's33p11'], ['s33p11', 'sledHill'], ['s34p12', 'x1n0'], ['s35p0', 's35p2'], ['s35p2', 's35p5'],
-  ['s35p5', 's35p8'], ['s35p8', 's35p10'], ['s35p10', 's35p12'], ['s35p12', 'x4n8'], ['s36p0', 's36p2'],
-  ['s36p2', 's36p5'], ['s36p5', 's36p7'], ['s36p7', 's36p9'], ['s36p9', 'calm'], ['s36p10', 's36p12'],
-  ['s36p10', 'calm'], ['s36p12', 'x4n8'], ['s36p17', 's36p19'], ['s36p17', 'x4n8'], ['s36p19', 's36p21'],
-  ['s36p21', 'westMeadow'], ['s36p23', 'westMeadow'], ['s37p6', 's37p8'], ['s37p8', 'x4n1'],
+  // Trails along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json), npm run devmap:apply; each export says who drew it).
+  ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 'mail'],
+  ['s1p8', 's1p9'], ['s1p8', 'mail'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'],
+  ['s1p14', 's1p16'], ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'],
+  ['s3p2', 's6p3'], ['s3p2', 's35p0'], ['s3p2', 'swMeadow'], ['s3p5', 's5p2'], ['s3p5', 's34p12'],
+  ['s3p5', 's35p0'], ['s3p10', 'x1n0'], ['s4p0', 's4p2'], ['s4p2', 'x1n0'], ['s4p5', 's4p7'],
+  ['s4p5', 'x1n0'], ['s4p7', 's38p1'], ['s5p2', 'writing'], ['s7p2', 's7p5'], ['s7p2', 's8p2'],
+  ['s7p2', 'swMeadow'], ['s8p2', 's9p0'], ['s9p0', 's9p2'], ['s9p2', 's9p4'], ['s9p4', 'sounds'],
+  ['s10p0', 's10p2'], ['s10p0', 'shoreBend'], ['s10p2', 's10p5'], ['s10p5', 's10p6'], ['s10p6', 's10p8'],
+  ['s10p8', 'shore'], ['s11p0', 's11p2'], ['s11p0', 'shore'], ['s11p2', 's11p3'], ['s11p2', 's12p2'],
+  ['s11p3', 'market'], ['s11p6', 's11p9'], ['s11p6', 'market'], ['s11p9', 's40p0'], ['s12p2', 'meadowPath'],
+  ['s12p6', 'farm'], ['s12p6', 'meadowPath'], ['s13p3', 'coastGate'], ['s13p3', 'shore'], ['s13p4', 'beachPath'],
+  ['s13p4', 'coastGate'], ['s14p0', 's14p2'], ['s14p2', 's14p4'], ['s14p4', 'nwPines'], ['s14p5', 's14p7'],
+  ['s14p5', 'nwPines'], ['s14p7', 's14p9'], ['s14p7', 's15p1'], ['s14p9', 's14p11'], ['s14p11', 's14p13'],
+  ['s14p13', 's14p15'], ['s14p15', 's14p17'], ['s14p15', 'nwClearing'], ['s14p17', 's14p19'], ['s14p19', 's36p23'],
+  ['s14p19', 'westMeadow'], ['s14p20', 's33p3'], ['s14p20', 'westMeadow'], ['s15p1', 's15p3'], ['s15p3', 's15p5'],
+  ['s15p5', 's15p7'], ['s15p7', 's15p9'], ['s15p9', 'northTrail'], ['s15p10', 's15p12'], ['s15p10', 'northTrail'],
+  ['s15p12', 's15p14'], ['s15p14', 's15p16'], ['s15p16', 's15p18'], ['s15p18', 'neOverlook'], ['s17p0', 'plaza'],
+  ['s17p0', 'plazaNE'], ['s17p2', 's17p4'], ['s17p2', 'plazaNE'], ['s17p4', 's17p6'], ['s17p6', 's17p8'],
+  ['s17p8', 's17p10'], ['s17p10', 's17p12'], ['s17p12', 's17p14'], ['s17p12', 's20p10'], ['s17p14', 's18p0'],
+  ['s18p0', 's18p3'], ['s18p3', 's18p5'], ['s18p5', 's18p8'], ['s18p8', 'neCoast'], ['s19p0', 's19p2'],
+  ['s19p0', 'neOverlook'], ['s19p2', 's19p4'], ['s19p4', 's19p5'], ['s19p5', 's19p7'], ['s19p7', 's19p9'],
+  ['s19p9', 's19p10'], ['s19p10', 's19p12'], ['s19p12', 's19p13'], ['s19p13', 'neCoast'], ['s20p0', 's20p2'],
+  ['s20p0', 's21p2'], ['s20p0', 'rhymeBasketStop'], ['s20p2', 's20p9'], ['s20p9', 's20p10'], ['s21p2', 'westShore4'],
+  ['s22p1', 's22p3'], ['s22p1', 'farm'], ['s22p3', 's22p5'], ['s22p5', 's23p0'], ['s23p0', 's23p1'],
+  ['s23p0', 'house'], ['s23p1', 's23p3'], ['s24p2', 's24p4'], ['s24p2', 's40p0'], ['s24p4', 's24p6'],
+  ['s24p6', 'x4n1'], ['s25p0', 's25p2'], ['s25p2', 'x4n1'], ['s26p0', 's37p6'], ['s26p0', 'x4n1'],
+  ['s26p4', 's29p0'], ['s26p4', 'x4n1'], ['s27p0', 's27p2'], ['s27p2', 'x4n1'], ['s28p0', 's28p2'],
+  ['s28p2', 'x4n1'], ['s29p0', 'maker'], ['s30p0', 's30p3'], ['s30p3', 'x4n1'], ['s31p0', 's31p2'],
+  ['s31p0', 'numbers'], ['s31p2', 'x4n1'], ['s32p0', 's32p2'], ['s32p0', 'numbers'], ['s32p2', 's32p3'],
+  ['s32p3', 'x4n1'], ['s33p3', 's33p6'], ['s33p6', 's33p9'], ['s33p9', 's33p11'], ['s33p11', 'sledHill'],
+  ['s34p12', 'x1n0'], ['s35p0', 's35p2'], ['s35p2', 's35p5'], ['s35p5', 's35p8'], ['s35p8', 's35p10'],
+  ['s35p10', 's35p12'], ['s35p12', 'x4n8'], ['s36p0', 's36p2'], ['s36p2', 's36p5'], ['s36p5', 's36p7'],
+  ['s36p7', 's36p9'], ['s36p9', 'calm'], ['s36p10', 's36p12'], ['s36p10', 'calm'], ['s36p12', 'x4n8'],
+  ['s36p17', 's36p19'], ['s36p17', 'x4n8'], ['s36p19', 's36p21'], ['s36p21', 'westMeadow'], ['s36p23', 'westMeadow'],
+  ['s37p6', 's37p8'], ['s37p8', 'x4n1'], ['s38p1', 's38p2'], ['s38p2', 's38p5'], ['s38p5', 's38p7'],
+  ['s38p7', 'bellStop'], ['s38p10', 's38p12'], ['s38p10', 'bellStop'], ['s38p12', 's38p14'], ['s38p14', 'x9n0'],
+  ['s38p19', 's38p21'], ['s38p19', 'x9n0'], ['s40p0', 's40p2'], ['s40p2', 's40p4'], ['s40p4', 's40p6'],
+  ['s40p6', 's40p8'], ['s40p8', 's40p9'], ['s40p9', 's40p11'], ['s40p11', 's40p13'], ['s40p13', 'duckStop'],
+  ['s40p15', 's40p16'], ['s40p15', 'duckStop'], ['s40p16', 'x9n1'], ['s41p2', 's41p4'], ['s41p2', 'x9n1'],
+  ['s41p4', 's41p7'], ['s41p7', 'shapes'], ['s42p2', 's42p4'], ['s42p2', 'x9n1'], ['s42p4', 's42p6'],
+  ['s42p6', 's42p8'], ['s42p8', 's42p10'], ['s42p10', 's42p13'], ['s42p13', 's42p15'], ['s42p15', 's42p17'],
+  ['s42p17', 's42p19'], ['s42p19', 's42p22'], ['x9n0', 'words'],
 ];
 
 export interface HomeSpot {
-  /** Sign art file (public/assets/lantern/signs/<id>.png) and the node the guide stands on. */
+  /** Sign art file (public/assets/lantern/signs/<id>.webp) and the node the guide stands on. */
   id: TrailNode;
   /** The place in `places.ts` this sign leads to; omitted for a painted `room`. */
   placeId?: string;
+  /** The room the sign opens: the one by its building. Every sign of a place has one. */
+  zoneId?: string;
+  /**
+   * All the rooms behind this sign, in the order they stand side by side (`zonesOf` in worlds.ts): `zoneId` and
+   * the ones reached from it by archways. Each room of a place is behind exactly one sign; between two rooms
+   * with different signs the archway leads outside (`archway` in src/core/navigation.ts).
+   */
+  zoneIds?: readonly string[];
+  /** What a child learns behind this sign, when that is not the whole place's label (`skill` in places.ts). */
+  skill?: string;
+  /** The sign's name on the picture map, when it is not the whole place's (`placeCaption` in places.ts). */
+  name?: string;
   /** A painted room that is not a learning place (the Dress-up House). Opens with the same card. */
   room?: boolean;
   /** The short word shown with the sign's picture on the "go in?" card, after a tap. */
@@ -333,17 +375,27 @@ export interface HomeSpot {
 
 export const HOME_SPOTS: readonly HomeSpot[] = [
   // Center town (0, 0): Holiday cabin signposts tucked right beside each cottage yard, clear of doors & lanterns.
-  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 350, y: 487 }, door: { x: 460, y: 410 } },
-  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 879, y: 342 }, door: { x: 746, y: 284 } },
-  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1163, y: 600 }, door: { x: 1076, y: 452 } },
-  // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
-  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -460, y: 1140 } },
-  { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: -600, y: 760 } },
-  { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 636, y: 1217 } },
-  { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 600, y: -520 } },
-  { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 2148, y: 515 } },
-  { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1212, y: 1072 } },
-  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: -1126, y: 232 } },
+  { id: 'christmas', placeId: 'christmas', zoneId: 'main', zoneIds: ['main', 'gingerbread-lane', 'snow-yard'], word: 'Christmas', sign: { x: 350, y: 487 }, door: { x: 460, y: 410 } },
+  { id: 'hanukkah', placeId: 'hanukkah', zoneId: 'main', zoneIds: ['main', 'window-street'], word: 'Hanukkah', sign: { x: 879, y: 342 }, door: { x: 746, y: 284 } },
+  { id: 'kwanzaa', placeId: 'kwanzaa', zoneId: 'main', zoneIds: ['main', 'harvest-yard'], word: 'Kwanzaa', sign: { x: 1163, y: 600 }, door: { x: 1076, y: 452 } },
+  // The towns round the village, 3 tiles wide and 4 high (order preserved for stable skill-label reporting). A place's first sign
+  // here is the one used when only the place is known (`spotFor`).
+  { id: 'letters', placeId: 'letters', zoneId: 'sprout-patch', zoneIds: ['sprout-patch', 'block-bridge'], skill: 'Letters', word: 'Letters', sign: { x: -460, y: 1140 } },
+  // The book house (ow-02): the Reading Cabin has a sign of its own, in the snow by the front of the house.
+  { id: 'sounds', placeId: 'letters', zoneId: 'main', zoneIds: ['main'], skill: 'Sounds and reading', name: 'Reading Cabin', word: 'Sounds', sign: { x: -1210, y: 1230 } },
+  // The schoolhouse (ow-04): the Word Tree library, with Picture Pond through its archway. No path of stones leads
+  // round to the school's door, so the sign stands on the grass by its wall, next to the painted path.
+  { id: 'words', placeId: 'letters', zoneId: 'word-tree', zoneIds: ['picture-pond', 'word-tree'], skill: 'Words and spelling', name: 'Word Tree', word: 'Words', sign: { x: -570, y: 1860 } },
+  { id: 'writing', placeId: 'writing', zoneId: 'main', zoneIds: ['main', 'little-letters'], word: 'Writing', sign: { x: -600, y: 760 } },
+  // The red letter box (ow-02): the Paper Porch, with Loop Lane through its archway.
+  { id: 'mail', placeId: 'writing', zoneId: 'paper-porch', zoneIds: ['loop-lane', 'paper-porch'], skill: 'Joined writing and cards', name: 'Paper Porch', word: 'Mail', sign: { x: -65, y: 917 } },
+  { id: 'numbers', placeId: 'numbers', zoneId: 'main', zoneIds: ['main', 'hop-dock'], word: 'Counting', sign: { x: 636, y: 1217 } },
+  // The farm shop (ow-04): the Shape Shop, with Number Pier through its archway.
+  { id: 'shapes', placeId: 'numbers', zoneId: 'shape-shop', zoneIds: ['number-pier', 'shape-shop'], skill: 'Shapes and numbers', name: 'Shape Shop', word: 'Shapes', sign: { x: 745, y: 1985 }, door: { x: 558, y: 1950 } },
+  { id: 'woods', placeId: 'woods', zoneId: 'main', zoneIds: ['main', 'firefly-glen'], word: 'Woods', sign: { x: 600, y: -520 } },
+  { id: 'shore', placeId: 'shore', zoneId: 'main', zoneIds: ['main', 'tide-rocks'], word: 'Shore', sign: { x: 2148, y: 515 } },
+  { id: 'maker', placeId: 'maker', zoneId: 'main', zoneIds: ['main'], word: 'Making', sign: { x: 1212, y: 1072 } },
+  { id: 'calm', placeId: 'calm', zoneId: 'main', zoneIds: ['main', 'music-pond'], word: 'Clouds', sign: { x: -1126, y: 232 } },
   { id: 'house', room: true, word: 'House', sign: { x: 2335, y: 1358 }, door: { x: 2526, y: 1376 } },
 ];
 /**
@@ -442,17 +494,17 @@ export const SPOT_CRITTERS: readonly SpotCritter[] = [
   { id: 'critter-christmas-main', placeId: 'christmas', at: { x: 396, y: 748 }, node: 'plazaSW' },
   { id: 'critter-hanukkah-main', placeId: 'hanukkah', at: { x: 1040, y: 170 } },
   { id: 'critter-kwanzaa-harvest-yard', placeId: 'kwanzaa', at: { x: 1556, y: 698 }, node: 'shore' },
-  { id: 'critter-letters-word-tree', placeId: 'letters', at: { x: -10, y: 1095 } },
+  { id: 'critter-letters-word-tree', placeId: 'letters', at: { x: -215, y: 1790 } },
   { id: 'critter-writing-little-letters', placeId: 'writing', at: { x: -622, y: 500 } },
-  { id: 'critter-numbers-shape-shop', placeId: 'numbers', at: { x: 933, y: 1069 } },
+  { id: 'critter-numbers-shape-shop', placeId: 'numbers', at: { x: 933, y: 1069 }, node: 'numbers' },
   { id: 'critter-woods-main', placeId: 'woods', at: { x: 965, y: -450 } },
   { id: 'critter-calm-main', placeId: 'calm', at: { x: -880, y: 90 } },
 ];
 
-/** The junction the guide walks to to find a place's map critter: the place's own (its signpost's). */
+/** The junction the guide walks to to find a place's map critter: that of the sign its own room is behind. */
 export function spotCritterNode(c: SpotCritter): TrailNode {
   if (c.node) return c.node;
-  const spot = HOME_SPOTS.find((s) => s.placeId === c.placeId);
+  const spot = spotFor(c.placeId, c.id.slice(`critter-${c.placeId}-`.length));
   return spot ? spotNode(spot) : HOME_START;
 }
 
@@ -535,15 +587,23 @@ export function clearOfSigns(p: Pt, signs: readonly SignBox[], crowd: (q: Pt) =>
 }
 
 /**
- * The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign.
+ * The painted houses that are tapped like their signs (centre and size in painting pixels). Tapping one is the same as tapping its sign.
  * `windows` are the middles of the painted window panes, which glow amber at dusk (PANT-2651).
+ * A building that stands at a slant has two boxes, one above the other, so that its door is covered to its foot.
+ * `doorstep: false`: no lamplight on the ground and no glow at the door; those are made for a door that faces us.
  */
-export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number; windows: readonly Pt[] })[] = [
+export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number; windows: readonly Pt[]; doorstep?: false })[] = [
   { id: 'christmas', x: 400, y: 330, width: 250, height: 210, windows: [{ x: 330, y: 307 }, { x: 425, y: 378 }, { x: 493, y: 362 }] },
   { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170, windows: [{ x: 746, y: 203 }, { x: 697, y: 262 }, { x: 795, y: 262 }] },
   { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210, windows: [{ x: 1045, y: 385 }, { x: 1170, y: 438 }, { x: 1213, y: 424 }] },
   // The lower cottage on the farm tile (painting pixels of the world, not the tile).
   { id: 'house', x: 2520, y: 1288, width: 200, height: 160, windows: [{ x: 2533, y: 1338 }] },
+  // The farm shop and the schoolhouse (t-142). The school's box starts below the bell, which rings when it is tapped.
+  // Beside the shop's sign only the lower box is narrower, so that a tap on the sign stays the sign's.
+  { id: 'shapes', x: 468, y: 1768, width: 456, height: 136, windows: [{ x: 637, y: 1818 }], doorstep: false },
+  { id: 'shapes', x: 450, y: 1903, width: 420, height: 138, windows: [{ x: 467, y: 1895 }], doorstep: false },
+  { id: 'words', x: -902, y: 1895, width: 486, height: 200, windows: [{ x: -1103, y: 1935 }, { x: -714, y: 1930 }], doorstep: false },
+  { id: 'words', x: -945, y: 2054, width: 400, height: 126, windows: [{ x: -955, y: 2022 }, { x: -848, y: 2014 }], doorstep: false },
 ];
 
 /** Where the guide stands on a fresh launch. */
@@ -553,8 +613,10 @@ export function findSpot(id: string): HomeSpot | undefined {
   return HOME_SPOTS.find((s) => s.id === id);
 }
 
-export function spotForPlace(placeId: string): HomeSpot | undefined {
-  return HOME_SPOTS.find((s) => s.placeId === placeId);
+/** The sign a room is behind; the place's first sign when the room is not known (or is not one of its rooms). */
+export function spotFor(placeId: string, zoneId?: string): HomeSpot | undefined {
+  const own = HOME_SPOTS.filter((s) => s.placeId === placeId);
+  return (zoneId === undefined ? undefined : own.find((s) => s.zoneIds?.includes(zoneId))) ?? own[0];
 }
 
 function dist(a: Pt, b: Pt): number {

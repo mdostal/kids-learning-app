@@ -13,12 +13,21 @@ import { Pictures, memoryBackend, validPicture } from '../../src/core/pictures';
 import * as L from '../../src/scenes/activities/calm/layout';
 import { ACTIVITY_AREA, ACTIVITY_BAR } from '../../src/core/layout';
 
+/** A pair to turn next in a pair game: the partner of the open card, or a whole pair still face down. */
+function nextPair(g: { cards: readonly unknown[]; open: number[]; matched: Set<number>; partner(i: number): number }): number[] {
+  if (g.open.length === 1) return [g.partner(g.open[0]!)];
+  const i = g.cards.findIndex((_, j) => !g.matched.has(j));
+  return i < 0 ? [] : [i, g.partner(i)];
+}
+
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levels = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
-function checkLadder(first: Outcome, second: Outcome): void {
+/** The shared hint ladder: the 1st and 2nd wrong tries say a hint, the 3rd also shows the answer. */
+function checkLadder(first: Outcome, second: Outcome, third: Outcome): void {
   expect(first).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
-  expect(second).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
+  expect(second).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+  expect(third).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
 }
 
 describe('Cloud Meadow levels', () => {
@@ -247,11 +256,13 @@ describe('CA-03 mazes', () => {
     }
   });
 
-  it('a wall stops the line gently: hint, then the next cell glows; going back shrinks the line', () => {
+  it('a wall stops the line gently: hint twice, then the next cell glows on the third; going back shrinks the line', () => {
     const g = new MazeTrace('easy', seededRng(1));
     const start = g.grid.start;
     const wall = [{ col: start.col, row: start.row + 1 }, { col: start.col + 1, row: start.row }].find((c) => g.grid.inside(c) && !g.grid.open(c))!;
-    checkLadder(g.enter(wall), g.enter(g.grid.goal));
+    checkLadder(g.enter(wall), g.enter(g.grid.goal), g.enter(wall));
+    expect(g.line).toHaveLength(1);
+    expect(g.points).toBe(0);
     expect(g.nextStep).toEqual(g.grid.path(start)[1]);
     expect(g.enter(g.nextStep!)).toMatchObject({ verdict: 'right' });
     expect(g.line).toHaveLength(2);
@@ -299,9 +310,9 @@ describe('CA-04 dot to dot', () => {
     expect(new DotToDot('hard', seededRng(1)).rounds.map((r) => r.labels)).toEqual(['twos', 'letters']);
   });
 
-  it('the next dot joins; another dot gets a hint, then the next dot glows; the last picture earns the star', () => {
+  it('the next dot joins; another dot gets a hint twice, then the next dot glows on the third; the last picture earns the star', () => {
     const g = new DotToDot('easy', seededRng(2));
-    checkLadder(g.tap(3), g.tap(5));
+    checkLadder(g.tap(3), g.tap(5), g.tap(7));
     expect(g.next).toBe(0);
     expect(g.tap(0)).toMatchObject({ verdict: 'right', roundDone: false, done: false });
     expect(g.tap(0).verdict).toBe('ignored');
@@ -334,31 +345,46 @@ describe('CA-09 memory match', () => {
     expect(new Set(CARD_FACES).size).toBe(CARD_FACES.length);
   });
 
-  it('a pair is a point; a miss is a hint, then the partner glows; the last pair earns the star', () => {
+  it('a pair is a point; a miss is not judged and never a hint, however many; the last pair earns the star', () => {
     const g = new MemoryMatch('easy', seededRng(4));
     const a = 0;
     const miss = g.cards.findIndex((f) => f !== g.cards[a]);
-    expect(g.turn(a).verdict).toBe('ignored');
+    expect(g.press(a).out.verdict).toBe('ignored');
     expect(g.faceUp(a)).toBe(true);
-    expect(g.turn(a).verdict).toBe('ignored');
-    expect(g.turn(miss)).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    expect(g.turn(g.partner(a)).verdict).toBe('ignored'); // two showing: wait for them to flip back
-    g.hideMiss();
-    expect(g.faceUp(a)).toBe(false);
-    g.turn(a);
-    expect(g.turn(miss)).toMatchObject({ verdict: 'wrong', hint: 'show' });
-    g.hideMiss();
-    g.turn(a);
-    expect(g.hint).toEqual([g.partner(a)]);
-    expect(g.turn(g.partner(a))).toMatchObject({ verdict: 'right', done: false });
+    expect(g.press(a).out.verdict).toBe('ignored');
+    // Before t-118 a miss was a wrong try: a hint line twice, and from the third the partner glowed.
+    for (let m = 1; m <= 5; m++) {
+      if (m > 1) expect(g.press(a)).toMatchObject({ kind: 'first', help: null });
+      expect(g.press(miss)).toMatchObject({ kind: 'miss', help: null, out: { verdict: 'ignored', hint: 'none' } });
+      expect(g.missShowing).toBe(true);
+      // One of the two showing does nothing.
+      expect(g.press(a).out.verdict).toBe('ignored');
+      expect(g.open).toEqual([a, miss]);
+      g.hideMiss();
+      expect(g.faceUp(a)).toBe(false);
+      expect(g.board.misses).toBe(m);
+    }
+    expect(g.hints.tries).toBe(0);
+    expect(g.points).toBe(0);
+    // A third card while two show: they flip back at once and it is the first card of a new turn.
+    g.press(a);
+    g.press(miss);
+    const third = g.cards.findIndex((_, i) => i !== a && i !== miss);
+    expect(g.press(third)).toMatchObject({ kind: 'first', closed: [a, miss] });
+    expect(g.open).toEqual([third]);
+    expect(nextPair(g)).toEqual([g.partner(third)]);
+    expect(g.press(g.partner(third)).out).toMatchObject({ verdict: 'right', done: false });
+    expect(g.board.misses).toBe(0);
     let out: Outcome | undefined;
     while (!g.done) {
-      const [i, j] = g.hint;
-      g.turn(i);
-      out = g.turn(j);
+      const [i, j] = nextPair(g);
+      g.press(i);
+      out = g.press(j).out;
     }
     expect(out!.done).toBe(true);
     expect(g.points).toBe(3);
+    // Over: a press does nothing.
+    expect(g.press(0).kind).toBe('none');
   });
 });
 

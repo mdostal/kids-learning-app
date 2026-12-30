@@ -20,6 +20,7 @@
  */
 import { BUILD, UpdateWatch, type UpdateState } from './core/update';
 import { detectPlatform, isInstalled, offlineState, PRECACHE_PREFIX, type InstallSource, type OfflineState } from './core/installHelp';
+import { askWorker, PACK_MESSAGE, roomLeft } from './core/packs';
 import { markState, watchState } from './services';
 import { mountUpdateBar } from './ui/updateBar';
 
@@ -27,12 +28,20 @@ import { mountUpdateBar } from './ui/updateBar';
 const ASK_EVERY_MS = 15 * 60 * 1000;
 /** A fetch of the new version that failed (a dropped connection) is tried again this often until it works. */
 const RETRY_MS = 30 * 1000;
+/** How long the packs may take to go before a failed fetch is tried again all the same (a worker of 1.1.6 does not know them). */
+const DROP_MS = 5000;
+/** With room to spare a failed fetch is most likely the line; after this many in a row the packs go all the same. */
+const DROP_AFTER = 3;
 /** After the tap, how long to wait for the new version to take over before reloading anyway. */
 const TAKE_OVER_MS = 4000;
 /** The screens the bar may show on. */
 const BAR_SCENES = new Set(['home', 'hub']);
 /** What a new version asks open pages while it is fetched (public/sw-update.js): "do you have the bar?" */
 const HAS_BAR = 'KLA_HAS_UPDATE_BAR';
+
+let updateState: UpdateState = 'none';
+/** A newer version is coming in, waiting for its tap, or failed and about to be tried again: no pack is fetched (src/core/packs.ts). */
+export const updateUnderWay = (): boolean => updateState !== 'none';
 
 /** Escape hatch (?refresh=1): drop every saved cache and service worker, then reload clean. */
 async function resetSavedApp(sw: ServiceWorkerContainer): Promise<void> {
@@ -68,11 +77,10 @@ export function registerServiceWorker(): void {
   });
 
   // What the bar shows: the state, but nothing while a child is in a game or a place.
-  let state: UpdateState = 'none';
   let scene = document.getElementById('game')?.dataset.scene ?? '';
   let activity = 'none';
   const show = mountUpdateBar(document.body, () => watch.tap());
-  const paint = () => show(BAR_SCENES.has(scene) && activity === 'none' ? state : 'none');
+  const paint = () => show(BAR_SCENES.has(scene) && activity === 'none' ? updateState : 'none');
   watchState((key, value) => {
     if (key === 'scene') scene = value;
     else if (key === 'activity') activity = value;
@@ -82,6 +90,9 @@ export function registerServiceWorker(): void {
 
   let registration: ServiceWorkerRegistration | null = null;
   let retry: number | null = null;
+  /** The last fetch of the newer version failed, and none has worked since. */
+  let failing = false;
+  let failures = 0;
   let tapped = false;
 
   // The tap: tell the waiting version to take over; the page reloads when it has (`controllerchange`).
@@ -93,7 +104,7 @@ export function registerServiceWorker(): void {
     window.setTimeout(() => window.location.reload(), waiting ? TAKE_OVER_MS : 0);
   };
   const watch = new UpdateWatch(changeOver, (next) => {
-    state = next;
+    updateState = next;
     markState('update', next);
     paint();
   });
@@ -112,16 +123,31 @@ export function registerServiceWorker(): void {
     const newer = registration.active !== null && registration.active !== worker;
     if (!newer) return;
     watch.sawNewer();
+    let fetched = false;
     const settled = () => {
       if (worker.state === 'installed' || worker.state === 'activated') {
         // Fetched: waiting for the tap (or, with no page left to ask, already in charge).
+        fetched = true;
+        failing = false;
+        failures = 0;
         if (retry !== null) window.clearInterval(retry);
         retry = null;
         watch.fetchedNewer();
       } else if (worker.state === 'redundant' && !tapped) {
         // The fetch failed part way (2,000 or so files): keep asking until it works; what did arrive is kept.
         watch.fetchFailed();
-        retry ??= window.setInterval(ask, RETRY_MS);
+        failing = true;
+        failures++;
+        // It may have found no room: the background packs give theirs back first, and come again after the update.
+        const active = registration?.active;
+        const giveRoom = async () => {
+          if (!active || fetched) return;
+          if (failures < DROP_AFTER && (await roomLeft(navigator.storage?.estimate?.bind(navigator.storage)))) return;
+          await askWorker(active, { type: PACK_MESSAGE.drop }, DROP_MS);
+        };
+        void giveRoom().then(() => {
+          if (failing) retry ??= window.setInterval(ask, RETRY_MS);
+        });
       }
     };
     worker.addEventListener('statechange', settled);

@@ -40,6 +40,7 @@ export class MissingNumberView implements ActivityView {
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => this.drop(obj));
     s.setInstruction(line('cove.missing-number.intro'));
+    s.setQuestion([s.shortAsk]);
     this.showRound();
   }
 
@@ -139,6 +140,7 @@ export class MissingNumberView implements ActivityView {
     }
     const back = this.game.config.order === 'down';
     this.s.feedback(out, {
+      answer: `${buoy.n}>${gap}`,
       // Count along the pier up to the gap: "Count along the pier. Four, five, six..."
       say: [back ? line('cove.missing-number.again.back') : line('cove.missing-number.again'), ...r.run.slice(0, gap).map(numberLine)],
       show: () => {
@@ -175,6 +177,8 @@ export class MissingNumberView implements ActivityView {
         this.s.time.delayedCall(900, () => {
           this.s.locked = false;
           this.showRound();
+          // A new pier: "Which number is missing?" is heard before a buoy can be moved.
+          this.s.hear([this.s.shortAsk]);
         });
       });
     });

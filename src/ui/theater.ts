@@ -1,11 +1,10 @@
-import { lineGroup } from '../content';
 import {
   MIDDLE, NEAR, PLACES, SHOWN, STORIES, TheaterStudio, actors, backdrops, effects, fableOf, props, shadowScale,
   type Actor, type Backdrop, type Feeling, type Cue, type Effect, type Goal, type Outcome, type Prop, type Stage,
 } from '../core/lantern/theater';
 import { Tones } from '../core/sound';
 import type { Services } from '../services';
-import { rackItem } from './studioRack';
+import { add, control, rackItem, studioVoice } from './studioRack';
 import './theater.css';
 
 export const actorIcons: Record<Actor, string> = { bunny: '🐰', fox: '🦊', bear: '🐻', owl: '🦉' };
@@ -26,41 +25,9 @@ export function openPuppetTheater({ progress, lines, sound }: Services, resume: 
   dialog.ariaLabel = 'Puppet Theater';
   // Free play holds one actor or one prop until it is put on the stage.
   let held: { actor?: Actor; prop?: Prop } = {};
-  let then: { id: string; next: () => void } | undefined;
   let demo: Animation | undefined;
   let replay: ReturnType<typeof setTimeout> | undefined;
-  const cues = lineGroup('theater.');
-  const offSpeak = lines.onSpeak((line, speaking) => {
-    if (speaking || then?.id !== line.id) return;
-    const { next } = then;
-    then = undefined;
-    next();
-  });
-
-  function say(key: string, slots: Record<string, string> = {}, next?: () => void) {
-    then = undefined;
-    const id = 'theater.' + key;
-    if (!cues.includes(id)) return next?.();
-    for (const [k, v] of Object.entries(slots)) lines.setSlot(k, v);
-    const spoken = lines.say(id);
-    for (const k of Object.keys(slots)) lines.setSlot(k, '');
-    if (next) {
-      if (spoken) then = { id, next };
-      else next();
-    }
-  }
-  function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
-    const el = document.createElement(tag);
-    el.className = css;
-    parent.append(el);
-    return el;
-  }
-  function control(parent: HTMLElement, name: string, picture = '', css = '') {
-    const el = add('button', parent, css);
-    el.ariaLabel = name;
-    el.innerHTML = picture;
-    return el;
-  }
+  const { say, hush } = studioVoice(lines, 'theater.', true);
 
   const bar = add('header', dialog);
   const back = control(bar, 'Back', '↩️');
@@ -392,8 +359,7 @@ export function openPuppetTheater({ progress, lines, sound }: Services, resume: 
   dialog.onclose = () => {
     stopReplay();
     demo?.cancel();
-    then = undefined;
-    offSpeak();
+    hush();
     lines.stop();
     persist();
     dialog.remove();

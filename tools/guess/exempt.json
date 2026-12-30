@@ -1,0 +1,200 @@
+{
+  "about": "The doing levels of the guess sweep (docs/dev.md \"The guess sweep\"). free: nothing she does there is wrong. shown: the next thing glows from the start and anything else is refused. A free level is not asked checks b, c and d; a shown level is not asked them either, nor the waiting child of the browser part. The sweep checks this list against the games: a level listed free where a made-up child had a wrong try stops the sweep, and a top level is listed only when it asks nothing.",
+  "levels": [
+    {
+      "game": "coloring",
+      "levels": [
+        "L1",
+        "L2"
+      ],
+      "kind": "free",
+      "reason": "colouring: any crayon on any part is right. The rules still call a tap on the picture before a crayon is picked a wrong try (ColoringGame.tapAt)."
+    },
+    {
+      "game": "hanukkah-coloring",
+      "levels": [
+        "L1",
+        "L2"
+      ],
+      "kind": "free",
+      "reason": "colouring: any crayon on any part is right. The rules still call a tap beside the picture a wrong try (Coloring.tap); the design discussion's Rule 7 takes that away."
+    },
+    {
+      "game": "calm-coloring",
+      "levels": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "kind": "free",
+      "reason": "colouring: CalmColoring.tapAt never answers wrong."
+    },
+    {
+      "game": "free-draw",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "she draws what she likes; the done button on an empty page only says a line."
+    },
+    {
+      "game": "sticker-scene",
+      "levels": [
+        "L1",
+        "L2"
+      ],
+      "kind": "free",
+      "reason": "she puts stickers where she likes; the view gives the board no rules."
+    },
+    {
+      "game": "breathing",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "she breathes with the balloon; every breath out is noted right."
+    },
+    {
+      "game": "hush-song",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "she taps what made a sound; the view hands the panel no answer."
+    },
+    {
+      "game": "read-reveal",
+      "levels": [
+        "L1",
+        "L2"
+      ],
+      "kind": "free",
+      "reason": "she slides under the words and the book reads them; the view hands the panel no answer."
+    },
+    {
+      "game": "xylophone",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "the free level (echo 0 in content/calm/levels.json): every bar not played yet is right."
+    },
+    {
+      "game": "rhythm",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "the tap-along level (beats 0 in content/calm/levels.json): any tap counts."
+    },
+    {
+      "game": "trim-tree",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "no goal card at the first level; she hangs what she likes."
+    },
+    {
+      "game": "gingerbread",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "the house stands already at the first level; she decorates it."
+    },
+    {
+      "game": "hanukkah-window",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "the menorah is lit already at the first level; she picks one and decorates the window (docs/decisions.md 2026-12-02, PANT-1659)."
+    },
+    {
+      "game": "season-tree",
+      "levels": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "kind": "free",
+      "reason": "below the top level the tray holds only this season's things (SeasonTree on Easy), so nothing she hangs is wrong. The game has four levels; the first three play alike."
+    },
+    {
+      "game": "build-house",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "no card to copy at the first level: she builds and decorates as she likes."
+    },
+    {
+      "game": "my-room",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "no direction is given at the first level: she furnishes the room as she likes. Not named in story 01's list; it is the same kind of level as build-house L1."
+    },
+    {
+      "game": "make-ten",
+      "levels": [
+        "L1",
+        "L2"
+      ],
+      "kind": "free",
+      "reason": "the drag levels: a round ends the moment the balance is level, so she can never drop one apple too many (docs/decisions.md 2026-12-03, PANT-1667)."
+    },
+    {
+      "game": "coins",
+      "levels": [
+        "L1"
+      ],
+      "kind": "free",
+      "reason": "only 1s to pay with, and they never run out: no coin pays too much (docs/decisions.md 2026-12-03, PANT-1668)."
+    },
+    {
+      "game": "kwanzaa-table",
+      "levels": [
+        "L1",
+        "L2"
+      ],
+      "kind": "free",
+      "reason": "L1 and L2 set the symbols freely (docs/decisions.md 2026-12-02, PANT-1659)."
+    },
+    {
+      "game": "pattern-quilt",
+      "levels": [
+        "L1",
+        "L3"
+      ],
+      "kind": "free",
+      "reason": "the free quilt and the mirror quilt have no row to copy: any colour on any square is right (Quilt.want gives nothing). L3 is the top level and asks nothing."
+    },
+    {
+      "game": "snow-friend",
+      "levels": [
+        "L1"
+      ],
+      "kind": "shown",
+      "reason": "L1 glows the next snowball from the start (docs/decisions.md 2026-12-02, PANT-1659)."
+    },
+    {
+      "game": "kinara",
+      "levels": [
+        "L1"
+      ],
+      "kind": "shown",
+      "reason": "Easy glows the next candle (docs/decisions.md 2026-11-29, PANT-1547)."
+    },
+    {
+      "game": "latkes",
+      "levels": [
+        "L1"
+      ],
+      "kind": "shown",
+      "reason": "Easy glows the step to do next (Latkes.glowing)."
+    }
+  ]
+}

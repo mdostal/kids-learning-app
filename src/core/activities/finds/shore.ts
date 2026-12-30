@@ -146,7 +146,8 @@ export const HUNT_THINGS = ['ball', 'flag', 'spade'] as const;
 export const HUNT_LEVELS = [
   { pool: 'primary', colors: 1, need: 4, others: 4 },
   { pool: 'secondary', colors: 1, need: 4, others: 4 },
-  { pool: 'all', colors: 2, need: 3, others: 2 },
+  // Sorting: every toy has a bucket. A toy with none could be picked up and never put anywhere.
+  { pool: 'all', colors: 2, need: 3, others: 0 },
 ] as const;
 
 export function huntSetup(level: number, rng: Rng): CollectSetup<HuntColor> {

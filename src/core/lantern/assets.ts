@@ -13,8 +13,9 @@ import type { Critter } from '../activities/finds/everywhere';
 import { FOOTBRIDGE_ART } from './footbridge';
 import SLED_ART from './sledArt.json' with { type: 'json' };
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
-import { PAINTED_PLACES, type PaintedPlace } from './places';
+import { ARCH_FRAME, ARCH_ROOMS, PAINTED_PLACES, type PaintedPlace } from './places';
 import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_OVER_HAT_ASSET, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
+import SOUTH_THINGS from './southThings.json' with { type: 'json' };
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TOYLAND_KEY, TOYLAND_SHEET } from './toyland';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
@@ -27,7 +28,7 @@ export interface PaintedFile {
   frame?: { readonly frameWidth: number; readonly frameHeight: number };
 }
 
-const OUTFIT_FILES = ['outfits/winter/hat.png', 'outfits/winter/scarf.png', 'outfits/winter/mitten.png', 'outfits/winter/mitten-red.png'] as const;
+const OUTFIT_FILES = ['outfits/winter/hat.webp', 'outfits/winter/scarf.webp', 'outfits/winter/mitten.webp', 'outfits/winter/mitten-red.webp'] as const;
 /** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
 export const SIGN_BOARD = 0.72;
 
@@ -35,13 +36,13 @@ export function signKey(spotId: string): string {
   return `lantern.sign.${spotId}`;
 }
 
-/** A game's painted sign on the home map (a round wooden medallion, signs/games/<game>.png): every game there has one. */
+/** A game's painted sign on the home map (a round wooden medallion, signs/games/<game>.webp): every game there has one. */
 export function gameSignKey(activityId: string): string {
   return `lantern.gamesign.${activityId}`;
 }
 
 /**
- * The peek-a-boo critters that have a painting (critters/<art>.png). The rest
+ * The peek-a-boo critters that have a painting (critters/<art>.webp). The rest
  * keep their flat picture until theirs is painted (tools/lantern/critters/).
  */
 export const PAINTED_CRITTERS: readonly Critter[] = ['mouse', 'beetle', 'chick', 'mole', 'caterpillar', 'owlet', 'lizard', 'bat'];
@@ -51,7 +52,7 @@ export function critterKey(art: Critter): string {
   return PAINTED_CRITTERS.includes(art) ? `lantern.critter.${art}` : `critter-${art}`;
 }
 
-/** A treasure's painting on the home map (treasures/<kind>.png). The sticker book keeps the flat pictures. */
+/** A treasure's painting on the home map (treasures/<kind>.webp). The sticker book keeps the flat pictures. */
 export function treasureKey(kind: TreasureKind): string {
   return `lantern.treasure.${kind}`;
 }
@@ -93,6 +94,9 @@ export const FOOTBRIDGE_KEY = 'lantern.props.footbridge';
  */
 export const SLED_KEY = 'lantern.props.sled';
 export const SLED_BARE_KEY = 'lantern.props.sled-hill-snow';
+
+/** The school bell and the pond's ducks, cut out of the painting to move when tapped (tools/lantern/south/build.py). */
+export const SOUTH_THINGS_KEY = 'lantern.props.south-things';
 
 /**
  * Painted story props (story/props.webp, 8x3, 224x224 cells): the soup story's wash tub, pot, soup
@@ -140,6 +144,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: FOOTBRIDGE_KEY, file: FOOTBRIDGE_ART.file },
   { key: SLED_KEY, file: SLED_ART.file },
   { key: SLED_BARE_KEY, file: SLED_ART.bare.file },
+  { key: SOUTH_THINGS_KEY, file: SOUTH_THINGS.file },
   { key: 'lantern.props.door-thresholds', file: 'props/door-thresholds.webp', frame: { frameWidth: 320, frameHeight: 320 } },
   // Toy Land: the painted toys cut out of the map tiles (tools/lantern/toyland/build.py, src/core/lantern/toyland.ts).
   { key: TOYLAND_KEY, file: TOYLAND_SHEET.file, frame: { frameWidth: TOYLAND_SHEET.cell, frameHeight: TOYLAND_SHEET.cell } },
@@ -166,11 +171,11 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   // Antennae, ears and horns drawn over the Dress-up hat (frames are cut from it at runtime).
   { key: PLUSH_OVER_HAT_ASSET.key, file: PLUSH_OVER_HAT_ASSET.file },
   ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),
-  ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
-  ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
-  ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.png` }))),
-  ...TREASURE_KINDS.map((kind) => ({ key: treasureKey(kind), file: `treasures/${kind}.png` })),
-  ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.png` })),
+  ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.webp', '')}`, file })),
+  ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.webp` })),
+  ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.webp` }))),
+  ...TREASURE_KINDS.map((kind) => ({ key: treasureKey(kind), file: `treasures/${kind}.webp` })),
+  ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.webp` })),
 ];
 
 /** Queue a PaintedFile onto a Phaser Loader (spritesheet when `frame` is set, otherwise image). */
@@ -189,7 +194,9 @@ export const PLACE_ASSETS: readonly PaintedFile[] = [
   ...PAINTED_PLACES.flatMap((place) => [
     placeAsset(place),
     ...(place.layers ?? []).map((layer) => ({ key: layer.texture, file: layer.file })),
+    ...(place.wayBack.outside ? [{ key: place.wayBack.outside.texture, file: place.wayBack.outside.file }] : []),
   ]),
+  ...[ARCH_ROOMS, ARCH_FRAME].map(({ texture, file }) => ({ key: texture, file })),
   ...(PAINTED_PLACES.some((p) => p.medallions) ? [{ key: 'lantern.place.sky-medallion', file: 'places/sky-medallion.webp' }] : []),
   ...(PAINTED_PLACES.some((p) => p.tufts) ? [{ key: 'lantern.place.cloud-meadow.tuft', file: 'places/cloud-meadow/tuft.webp' }] : []),
 ];

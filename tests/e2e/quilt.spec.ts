@@ -1,10 +1,13 @@
 import { expect, test, waitFor } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } from './helpers';
 import { answerCard } from './lantern-helpers';
+import { studioOpen } from '../../src/core/lantern/studios';
 
-/** The quilt on the Reading Cabin's wall (src/scenes/lantern/WorldScene.ts addQuiltSign). */
+/** The quilt on the Reading Cabin's wall (src/scenes/lantern/studioSigns.ts, `quilt`). */
 const SIGN = { x: 775, y: 190 };
 
+// Closed until its hands-on revamp (src/core/lantern/studios.ts): this spec runs again when the studio opens.
+test.skip(!studioOpen('quilt'), 'studio closed until its hands-on revamp');
 test.describe('Quilt Corner (PANT-2837)', () => {
   test('the Reading Cabin quilt opens the studio; shapes are named, it closes back to the cabin', async ({ page }) => {
     test.setTimeout(waitFor(180_000));
@@ -15,8 +18,8 @@ test.describe('Quilt Corner (PANT-2837)', () => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     await openMap(page);
-    await tapMapPlace(page, 'letters');
-    await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(30_000) });
+    await tapMapPlace(page, 'sounds');
+    await expect(game).toHaveAttribute('data-card', 'sounds', { timeout: waitFor(30_000) });
     await answerCard(page, 'go');
     await expectScene(page, 'world:letters');
     await expect(game).toHaveAttribute('data-place', 'reading-cabin');

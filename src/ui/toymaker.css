@@ -1,6 +1,6 @@
 .toymaker {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -22,7 +22,7 @@
   background: #fff7e6;
   box-shadow: 0 5px #5a3a22;
   padding: 0;
-  font-size: clamp(38px, 5vw, 54px);
+  font-size: clamp(38px, calc(5 * var(--vw)), 54px);
   line-height: 1;
   cursor: pointer;
 }

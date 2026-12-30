@@ -550,7 +550,7 @@ export async function applyExport(file, { dry = false, date = null, force = fals
       }
       const walk = Object.keys(nodes).filter((id) => WALK_POINT.test(id)).sort(byId);
       if (walk.length > 0) {
-        out += `\n  // Walk points along the paths the founder drew (${about}): fitted to his strokes, knots merged, thinned.\n`;
+        out += `\n  // Walk points along the drawn paths (${about}; each export says who drew it): fitted to the strokes, knots merged, thinned.\n`;
         for (let i = 0; i < walk.length; i += 4) out += `  ${walk.slice(i, i + 4).map((id) => `${id}: ${xy(nodes[id])},`).join(' ')}\n`;
       }
       return out;
@@ -590,7 +590,7 @@ export async function applyExport(file, { dry = false, date = null, force = fals
         .map(([a, b]) => (byId(a, b) <= 0 ? [a, b] : [b, a]))
         .sort(([a, b], [c, d]) => byId(a, c) || byId(b, d));
       if (walk.length > 0) {
-        out += `\n  // Trails along the paths the founder drew (${about}).`;
+        out += `\n  // Trails along the drawn paths (${about}; each export says who drew it).`;
         for (let i = 0; i < walk.length; i += 5) out += `\n  ${walk.slice(i, i + 5).map(([a, b]) => `['${a}', '${b}'],`).join(' ')}`;
       }
       return out;
