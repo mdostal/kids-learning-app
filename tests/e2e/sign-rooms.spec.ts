@@ -78,40 +78,40 @@ test('the Letters sign opens Sprout Patch; its way back leads outside, and the r
   await tapDesign(page, patch.wayBack.x, patch.wayBack.y);
   await outsideAt(page, 'letters');
 
-  // Joined rooms stay joined: through the archway to Block Bridge, back through its own, and out.
+  // Joined rooms stay joined: through the archway to Block Bridge, back through the one there, and out.
   await tapSign(page, 'letters');
   await answerCard(page, 'go');
   await inRoom(page, 'sprout-patch-shed');
   await walkToZone(page, 'world:letters:block-bridge', patch.wayOn!);
-  await walkToZone(page, 'world:letters:sprout-patch', paintedPlace('letters', 'block-bridge')!.wayBack);
+  await walkToZone(page, 'world:letters:sprout-patch', paintedPlace('letters', 'block-bridge')!.wayOn!);
   await tapDesign(page, patch.wayBack.x, patch.wayBack.y);
   await outsideAt(page, 'letters');
 });
 
-test('the red letter box opens Paper Porch, with Loop Lane through its archway, which leads out to the letter box', async ({ page }) => {
+test('the red letter box opens Paper Porch, with Loop Lane through its small arch, whose door leads out to the letter box', async ({ page }) => {
   await page.goto('./');
   await expectScene(page, 'home');
   const porch = paintedPlace('writing', 'paper-porch')!;
   const attic = paintedPlace('writing', 'loop-lane')!;
 
   await goIn(page, 'mail', 'paper-porch');
-  await walkToZone(page, 'world:writing:loop-lane', porch.wayBack);
+  await walkToZone(page, 'world:writing:loop-lane', porch.arch!);
   await inRoom(page, 'loop-lane-attic');
-  await tapDesign(page, attic.wayBack.x, attic.wayBack.y);
+  await tapDesign(page, attic.wayOn!.x, attic.wayOn!.y);
   await outsideAt(page, 'mail');
 
   await tapSign(page, 'mail');
   await answerCard(page, 'go');
   await inRoom(page, 'paper-porch');
 
-  // The other side of that cut: Little Letters' archway leads to the Writing sign.
+  // The other side of that cut: Little Letters' door leads to the Writing sign.
   // From inside a room the map goes straight into the next one, with no card at the door.
   await openMap(page);
   await tapMapPlace(page, 'writing');
   await inRoom(page, 'big-letters-cabin');
   await walkToZone(page, 'world:writing:little-letters', paintedPlace('writing', 'main')!.wayOn!);
   const garden = paintedPlace('writing', 'little-letters')!;
-  await tapDesign(page, garden.wayOn!.x, garden.wayOn!.y);
+  await tapDesign(page, garden.wayBack.x, garden.wayBack.y);
   await outsideAt(page, 'writing');
 });
 
@@ -228,7 +228,7 @@ for (const south of [
     await tapSign(page, id);
     await answerCard(page, 'go');
     await inRoom(page, south.room);
-    await walkToZone(page, `world:${south.place}:${south.other}`, paintedPlace(south.place, south.main)!.wayBack);
+    await walkToZone(page, `world:${south.place}:${south.other}`, paintedPlace(south.place, south.main)!.arch!);
     await inRoom(page, south.otherRoom);
     // The archway to the room before is a cut now: it leads outside.
     await expect(page.locator('#game')).toHaveAttribute('data-zone-back', 'none');
@@ -287,7 +287,7 @@ test('a way out under the guide still answers: he stands on the medallion, a tap
   await inRoom(page, 'reading-cabin');
 });
 
-test('after the game nearest the archway outside of Paper Porch, the guide stands beside it and its middle still leads out', async ({ page }) => {
+test('after the game nearest the small arch of Paper Porch, the guide stands beside it, its middle still leads through, and the door still leads out', async ({ page }) => {
   await page.goto('./');
   await expectScene(page, 'home');
   await goIn(page, 'mail', 'paper-porch');
@@ -296,6 +296,8 @@ test('after the game nearest the archway outside of Paper Porch, the guide stand
   const pencil = porch.spots['free-letters']!;
   await tapDesign(page, pencil.standAt.x, pencil.standAt.y);
   await expect(game).toHaveAttribute('data-guide-at', `${pencil.standAt.x},${pencil.standAt.y}`, { timeout: waitFor(15_000) });
+  await walkToZone(page, 'world:writing:loop-lane', porch.arch!);
+  await inRoom(page, 'loop-lane-attic');
   await tapWayOutside(page);
   await outsideAt(page, 'mail');
 });

@@ -12,7 +12,7 @@ import { PAINTED_PLACES } from '../../src/core/lantern/places';
 test.use({ viewport: { width: 1024, height: 768 } });
 
 /** The painted way back out of a room. */
-const wayBack = (id: string) => PAINTED_PLACES.find((p) => p.id === id)!.wayBack;
+const archIn = (id: string) => PAINTED_PLACES.find((p) => p.id === id)!.arch!;
 
 test('Picture Pond has no Clay Hut sign, and a tap where it stood opens nothing', async ({ page }) => {
   test.slow();
@@ -24,10 +24,10 @@ test('Picture Pond has no Clay Hut sign, and a tap where it stood opens nothing'
   await tapMapPlace(page, 'words');
   await expect(game).toHaveAttribute('data-card', 'words', { timeout: waitFor(30_000) });
   await answerCard(page, 'go');
-  // Picture Pond is behind the schoolhouse's sign, through the door of the Word Tree library (ow-04).
+  // Picture Pond is behind the schoolhouse's sign, through the small arch in the Word Tree library (ow-06).
   await expectScene(page, 'world:letters:word-tree');
   await expect(game).toHaveAttribute('data-place', 'word-tree-library');
-  await walkToZone(page, 'world:letters:picture-pond', wayBack('word-tree-library'));
+  await walkToZone(page, 'world:letters:picture-pond', archIn('word-tree-library'));
   await expect(game).toHaveAttribute('data-place', 'picture-pond-clearing', { timeout: waitFor(15_000) });
   // Where the sign stood (src/scenes/lantern/studioSigns.ts, `clay`): on the far bank, between the bubble and the lily pad.
   await tapDesign(page, 680, 255);

@@ -9,7 +9,7 @@ import { tileAt } from '../../src/core/lantern/worldMap';
 import { GEO } from '../../src/core/geography';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { MAP_SHEET, mapCaptionBox, mapChipBox, type Box } from '../../src/core/layout';
-import { archway, Navigator, wayOutside, type Place } from '../../src/core/navigation';
+import { archway, Navigator, roomWays, type Place } from '../../src/core/navigation';
 import { PLACES } from '../../src/core/places';
 import { findWorld, SceneKey, WORLDS, zonesOf } from '../../src/core/worlds';
 
@@ -107,22 +107,18 @@ describe('where an archway leads', () => {
     expect(archway('numbers', zoneAt('numbers', 'hop-dock'), 'next', null)).toEqual({ to: 'map', sign: 'numbers' });
   });
 
-  it('from every room a sign opens a child can go straight outside: by its door, or by a way outside of its own (t-135)', () => {
-    const own: string[] = [];
-    for (const s of HOME_SPOTS.filter((x) => x.placeId)) {
-      const zone = zoneAt(s.placeId!, s.zoneId!);
-      const door = (['back', 'next'] as const).some((side) => archway(s.placeId!, zone, side, null)?.to === 'map');
-      const way = wayOutside(s.placeId!, zone, null);
-      expect(way, s.id).toBe(door ? null : s.id);
-      if (way) own.push(s.id);
-      // A place to stand and a picture, in exactly the rooms that need one.
-      expect(!!paintedPlace(s.placeId!, s.zoneId!)?.wayOutside, s.id).toBe(!!way);
-      // A locked child has no map to go out to.
-      expect(wayOutside(s.placeId!, zone, wholeLock(s.placeId!)), s.id).toBeNull();
+  it('from every room behind a sign a child can go straight outside, to that sign (t-135; by its door since ow-06)', () => {
+    for (const s of HOME_SPOTS.filter((x) => x.placeId && x.zoneIds)) {
+      // Maker Barn and Shell Shore are played on the map itself: they have no painted room.
+      for (const id of s.zoneIds!.filter((z) => paintedPlace(s.placeId!, z))) {
+        const zone = zoneAt(s.placeId!, id);
+        const out = roomWays(s.placeId!, zone, null).filter((w) => w.to.to === 'map');
+        expect(out.length, `${s.id}/${id}`).toBeGreaterThan(0);
+        for (const w of out) expect(w.to, `${s.id}/${id}`).toEqual({ to: 'map', sign: s.id });
+        // A locked child has no map to go out to.
+        expect(roomWays(s.placeId!, zone, wholeLock(s.placeId!)).filter((w) => w.to.to === 'map'), `${s.id}/${id}`).toEqual([]);
+      }
     }
-    expect(own).toEqual(['words', 'mail', 'shapes']);
-    // The other room behind such a sign has its archway outside, and no second way.
-    expect(wayOutside('letters', zoneAt('letters', 'picture-pond'), null)).toBeNull();
   });
 
   it('the first room\'s door leads home, and there is nothing past the last room', () => {

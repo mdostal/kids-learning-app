@@ -22,10 +22,10 @@ describe('the guide and the ways out', () => {
     expect(PAINTED_PLACES.flatMap(covered)).toEqual([]);
   });
 
-  it.each(PAINTED_PLACES.filter((p) => p.wayOutside).map((p) => [p.id, p] as const))('%s: no spot has the guide over any part of the archway outside', (_id, place) => {
-    const { x, y, width, height } = place.wayOutside!;
+  it.each(PAINTED_PLACES.filter((p) => p.arch).map((p) => [p.id, p] as const))('%s: no spot has the guide over any part of the arch on the floor', (_id, place) => {
+    const { x, y, width, height } = place.arch!;
     const over = standingSpots(place).filter(({ name, at }) => {
-      if (name === 'way back') return false; // from there it goes out
+      if (name === 'arch') return false; // from there it goes through
       const g = guideTouchBox(place, at);
       return g.x < x + width / 2 && g.x + g.width > x - width / 2 && g.y < y + height / 2 && g.y + g.height > y - height / 2;
     });
