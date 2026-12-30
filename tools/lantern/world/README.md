@@ -57,6 +57,45 @@ Use this when a painted row below the open block is about to open. It cuts the d
 - `ONLY="-1,1 -1,2" build.py ...` then writes just the changed tiles.
 - An upright join in plain ground that still shows as a straight line of colour: `blend_join.py <left.png> <right.png>`, once on the small pair and once on the large pair, before `build.py`. It costs nothing and moves only colour.
 
+### Opening a new column: `extend_col.py`
+
+Use this when a painted column beside the open block is about to open (first used for the west). The new tiles are taken whole from the paint; a finished tile changes only in the spots you name, and every pixel outside them stays byte for byte the same. The block is two columns, C0 and C0 + 1, and the rows R0..R1; its windows are 2 x 2 tiles, each one row further down (rows -1..2 give three windows). From the working folder that holds `tiles/` and `restored2x/`:
+
+```
+export C0=-2 R0=-1 R1=2 OUT=out/col-2 PATHS=west-paths.json      # these are the defaults, but for PATHS (<OUT>/paths.json)
+extend_col.py sketch                      # before.png, sketch.png, mask.png (white may change), w<c>_<r>/source.png
+extend_col.py paint 3 --dry               # says how many pictures are missing and what they cost; sends nothing
+extend_col.py paint 3 --limit 2.50        # three takes of every window, 4K
+extend_col.py compose -1=2 0=1 1=3        # one take for each window, named by its upper row
+```
+
+The paths file, in block pixels at tile size from the block's top left. Each key may be missing; a key it does not know is an error:
+
+```json
+{
+ "paths": [{"name": "over the bridge", "points": [[700, 1900], [1100, 1960], [1700, 1900]], "width": 78}],
+ "gaps": [[1336, 768, 1416, 2304]],
+ "repairs": [[1500, 900, 1640, 980]],
+ "new": [[-2, -1], [-2, 0], [-2, 1], [-2, 2]]
+}
+```
+
+- `gaps` are cut out in pink. No join is cut out unasked, not even the one between the two columns: name every strip.
+- `repairs` are parts of a finished tile to take from the paint. The painter does not see them marked, so the prompt must say what is wrong there.
+- The mask reaches at most 16 px past what is named, and the fade between old and new lies in those 16 px. `sketch` prints how much of each finished tile may change, and where the mask touches the outer edge of the block: there the join with the tile beyond changes too, so look at it.
+- Words: `<OUT>/prompt.txt` is written with the prompt of `extend_row.py` when it is not there. Edit it before the first paid picture. A `prompt.txt` in a window's own folder goes before it for that window.
+- After a change to the paths file run `sketch` again; `paint` and `compose` refuse until you do. Once there are takes, only `repairs` and `new` may still change, because the takes were painted from the sketch.
+
+**The money limit.** `paint` sends nothing without `--limit` (dollars, for everything ever sent in this OUT folder, not for one run). Each picture counts at `--price` (default 0.27: check today's price first), also one that came back empty, and it is written to `<OUT>/spent.json` before it is sent. The picture that would pass the limit is not sent: the ones before it are saved and the tool exits with an error. The first take of every window comes before the second of any. Takes on disk are not paid for again; to get a new one, move the old one away. Everything the painter sent stays in `raw<n>/`.
+
+Then: pick the takes by eye, `compose`, and look at `<OUT>/after.jpg` and `cuts.jpg` (magenta: where one window's paint passes into the next). The tiles are in `extended/` and `extended2x/`; `tiles/` and `restored2x/` are never written. Copy them over (old ones to `backup/`), then `ONLY="..." build.py` and the join meter below.
+
+### Measuring the joins: `join_meter.py`
+
+`join_meter.py public/assets/lantern/worlds` prints one number for each join between the shipped tiles, such as `-2,1|-1,1 12.8`. It is the mean colour step over the join line divided by the ordinary step beside it (the 14 steps that lie 2 to 8 lines away; `seams.py` takes six, so its numbers differ a little). It needs no working folder and always exits 0: it measures and does not judge. Before a build, on the working tiles: `python3 -c "import c3, join_meter as j; print(j.measure(c3.load_working('<folder>/tiles'), cols=[-2, -1]))"`, run from this folder.
+
+What it can tell: about 1 is a join no different from the lines beside it; a high number is a straight line of colour that can be seen (the worst joins of the west gave 12.8 and 5.2). What it cannot tell: it is a mean over the whole join, so a short bad piece in a long good join hides in it; and it sees only the 9 lines on each side, so a smear, a haze, a doubled tree or a road that ends at the join can all give 1. In flat snow a step too small to see can give a high number, and in busy ground a visible one a low number. Use it to compare a join before and after; whether the join is good is decided by eye on the join sheet.
+
 What a number can and cannot tell: drift and the changed-spots list catch a moved or lost thing. Nothing here measures a streak; `c3.py` passed the damaged tiles. Streaks, ghosts and haze are caught by looking at the join sheet, which is why the release rule in `docs/dev.md` names it.
 
 What the whole-canvas trial showed: one 4 x 4 window of the whole block also removes the streaks and moves nothing, but small things (cabins, stalls, the sled) lose their detail. Windows of 2 x 2 keep it.
