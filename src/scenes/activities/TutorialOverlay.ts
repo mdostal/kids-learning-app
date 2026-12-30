@@ -1,12 +1,13 @@
 /**
- * The "how to play" card: a three-step animated sample of a game, shown once on the game's first
+ * The "how to play" card: an animated sample of a game in two steps and a star (three steps and a
+ * star for the jigsaw, whose framed picture is a button of its own), shown once on the game's first
  * open ('auto') and again any time from the "?" button ('replay').
  *
  * What it must get right (founder play test, 2026-12-22):
  *
  * - **The sample is the real game.** Each film (tutorialDemos.ts) plays the game the way a child
  *   plays it, with the game's own pictures, from the game's own sample (src/core/tutorials.ts).
- * - **Clear controls, the same in both modes.** A step-before arrow, three step dots, a next-step
+ * - **Clear controls, the same in both modes.** A step-before arrow, a dot for each step, a next-step
  *   arrow, "Again", and one big green "Let's play!" that closes the instructions and nothing else.
  * - **The way out closes the instructions, not the game.** While the card is up a shield over the
  *   whole panel takes every tap: a tap beside the card (on the game's own close button, say) only
@@ -18,17 +19,18 @@
  *   until "Let's play!".
  *
  * Marks on #game for tests and tools: `data-tutorial` (auto, replay, none), `data-tutorial-step`
- * (1, 2, 3) and `data-tutorial-demo` (the film's kind). The last two say what the card showed last:
+ * (1, 2, 3, and 4 on a card with a step more) and `data-tutorial-demo` (the film's kind). The last two say what the card showed last:
  * they keep their value after it closes, so read `data-tutorial` to know whether a card is up.
  */
 
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { FOCUS } from '../../core/mirrorLayout';
+import { reducedMotion } from '../../core/motion';
 import { Palette, PaletteHex } from '../../core/palette';
 import { Tones } from '../../core/sound';
 import { TutorialClock } from '../../core/tutorialClock';
-import { TUTORIAL_CARD, tutorialFor, type TutorialSpec } from '../../core/tutorials';
+import { TUTORIAL_CARD, tutorialDots, tutorialFor, type TutorialSpec } from '../../core/tutorials';
 import type { ActivityKind } from '../../core/worlds';
 import { markState } from '../../services';
 import { mirror } from '../../ui/a11yMirrors';
@@ -50,7 +52,8 @@ const STEP_REST = 1300;
 /** The most time one frame may play: a stalled tab must not skip half a step when it wakes. */
 const FRAME_CAP = 120;
 
-type Step = 0 | 1 | 2;
+/** A step of the card, from 0; the last one is the star. */
+type Step = number;
 type Stop = { stopPropagation(): void } | undefined;
 
 export interface TutorialOverlayHost {
@@ -58,6 +61,20 @@ export interface TutorialOverlayHost {
   /** The level being played, from 0: some games are played another way on a later level. */
   level?: number;
   playTone(tone: typeof Tones.tap): void;
+  /**
+   * May "Let's play!" or a tap beside the card close it now? Not while a child hears a game's opening
+   * for the first time (src/core/listen.ts): the card stays until the voice has finished. The arrows
+   * and "Again" work all the while, and a first-time card still closes by itself after its star.
+   */
+  mayClose?: () => boolean;
+  /** A tap that wanted to close the card and has to wait: the host answers it (a soft sound). */
+  onWait?: () => void;
+  /**
+   * While the card waits: a tap at (x, y) beside it. True when it was on the game's own close button
+   * and the host has left the game: a child is never kept in a game, and a hearing cut off by leaving
+   * is said in full next time.
+   */
+  leaveAt?: (x: number, y: number) => boolean;
   onDismiss?: () => void;
 }
 
@@ -72,6 +89,8 @@ export class TutorialOverlay {
   private readonly stage: Phaser.GameObjects.Container;
   private readonly clock = new TutorialClock();
   private readonly stepMs: number;
+  /** The star's step: 2 on almost every card, 3 on one with a step more. */
+  private readonly last: Step;
   private readonly stepDots: Phaser.GameObjects.Arc[] = [];
   private readonly badgeBg: Phaser.GameObjects.Graphics;
   private readonly badgeText: Phaser.GameObjects.Text;
@@ -91,6 +110,10 @@ export class TutorialOverlay {
   /** Resting at the end of a held step: milliseconds left before it plays again (null: not resting). */
   private rest: number | null = null;
   private paused = false;
+  /** Taps that wanted to close the card while the voice had to be heard out. */
+  private waits = 0;
+  /** "Let's play!" has to wait for the voice: it is pale until then (null: not looked at yet). */
+  private playWaits: boolean | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -100,14 +123,17 @@ export class TutorialOverlay {
   ) {
     this.spec = tutorialFor(kind, host.level ?? 0);
     this.stepMs = host.calm ? 2100 : 2300;
+    this.last = this.spec.steps.length - 1;
 
     // The game goes dim behind the card, and a shield over everything takes every tap (see the top of this file).
     const dim = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.48).setOrigin(0).setDepth(DEPTH).setName('tutorial-scrim');
     this.shield = scene.add.zone(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT).setDepth(DEPTH).setName('tutorial-shield').setInteractive();
-    this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => {
+    this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer, _x: unknown, _y: unknown, e: Stop) => {
       e?.stopPropagation();
+      // The card has to wait for the voice, and the tap is on the game's X: the game closes.
+      if (!(this.host.mayClose?.() ?? true) && this.host.leaveAt?.(p.x, p.y)) return;
       // Beside the card: the instructions close. Nothing under them hears the tap.
-      this.close(true);
+      this.wantClose();
     });
     this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => e?.stopPropagation());
     this.topObjects.push(dim);
@@ -166,23 +192,24 @@ export class TutorialOverlay {
       .setName('tutorial-caption');
     this.root.add(this.captionText);
 
-    // The controls, left to right: step before, the three step dots, next step, again, let's play.
+    // The controls, left to right: step before, a dot for each step, next step, again, let's play.
     const y = CONTROLS.y;
-    this.prev = this.arrowButton(CONTROLS.prev.x, y, -1, 'tutorial-prev', 'Step before', () => this.go((this.step - 1) as Step));
-    CONTROLS.dots.forEach((x) => {
+    this.prev = this.arrowButton(CONTROLS.prev.x, y, -1, 'tutorial-prev', 'Step before', () => this.go(this.step - 1));
+    tutorialDots(this.spec.steps.length).forEach((x) => {
       const dot = scene.add.circle(x, y, 9, Palette.snowShade, 1).setStrokeStyle(2.5, Palette.woodDark, 0.7);
       this.stepDots.push(dot);
       this.root.add(dot);
     });
-    this.next = this.arrowButton(CONTROLS.next.x, y, 1, 'tutorial-next', 'Next step', () => this.go((this.step + 1) as Step));
+    this.next = this.arrowButton(CONTROLS.next.x, y, 1, 'tutorial-next', 'Next step', () => this.go(this.step + 1));
     this.pillButton(CONTROLS.again.x, y, CONTROLS.again.width, 'Again', 'again', Palette.white, Palette.wood, 'tutorial-again', 'Show it again', () => {
       this.touched = true;
       this.show(0, false);
     });
-    this.play = this.pillButton(CONTROLS.play.x, y, CONTROLS.play.width, "Let's play!", 'play', Palette.grass, Palette.leafDark, 'tutorial-close', "Let's play", () => this.close(true));
+    this.play = this.pillButton(CONTROLS.play.x, y, CONTROLS.play.width, "Let's play!", 'play', Palette.grass, Palette.leafDark, 'tutorial-close', "Let's play", () => this.wantClose());
 
     markState('tutorial', mode);
     markState('tutorialDemo', this.spec.demo);
+    this.showPlay();
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.tick, this);
     this.show(0, false);
 
@@ -214,7 +241,7 @@ export class TutorialOverlay {
 
   /** A round arrow button: -1 points back, 1 points on. */
   private arrowButton(x: number, y: number, dir: -1 | 1, name: string, label: string, onTap: () => void): Control {
-    const control = this.control(x, y, CONTROLS.size, name, label, () => (dir < 0 ? this.step > 0 : this.step < 2), onTap);
+    const control = this.control(x, y, CONTROLS.size, name, label, () => (dir < 0 ? this.step > 0 : this.step < this.last), onTap);
     const g = this.scene.add.graphics();
     const r = CONTROLS.size / 2 - 3;
     g.fillStyle(Palette.sun, 1).fillCircle(0, 0, r);
@@ -265,13 +292,15 @@ export class TutorialOverlay {
     this.stage.removeAll(true);
     const demo = new TutorialDemo(this.scene, this.stage, this.clock, this.spec, this.host.calm, S);
     demo.build();
-    this.clock.after(S, () => this.setStep(1));
-    this.clock.after(S * 2, () => {
-      this.setStep(2);
-      demo.star();
-    });
+    const last = this.last;
+    for (let i = 1; i <= last; i++) {
+      this.clock.after(S * i, () => {
+        this.setStep(i);
+        if (i === last) demo.star();
+      });
+    }
     // A first-time card nobody has touched closes itself after the star.
-    if (this.mode === 'auto' && !this.touched) this.clock.after(S * 2 + STAR_REST, () => this.close(false));
+    if (this.mode === 'auto' && !this.touched) this.clock.after(S * last + STAR_REST, () => this.close(false));
     this.setStep(0);
     this.rest = null;
     this.paused = false;
@@ -279,12 +308,29 @@ export class TutorialOverlay {
     this.stopAt = null;
     this.clock.advance(step * S);
     if (this.destroyed) return;
-    this.stopAt = hold && step < 2 ? (step + 1) * S - 1 : null;
+    this.stopAt = hold && step < last ? (step + 1) * S - 1 : null;
+  }
+
+  /**
+   * "Let's play!" is the listening cue while the card is up (src/core/listenCue.ts): pale, like an
+   * arrow with no step to go to, while the voice has to be heard out, and bright with a little hop
+   * the moment it may be tapped. Marked for the tests as `data-tutorial-play` (waits, ready).
+   */
+  private showPlay(): void {
+    const waits = !(this.host.mayClose?.() ?? true);
+    if (waits === this.playWaits) return;
+    const woke = this.playWaits === true && !waits;
+    this.playWaits = waits;
+    this.play.look.setAlpha(waits ? 0.45 : 1);
+    markState('tutorialPlay', waits ? 'waits' : 'ready');
+    if (woke) this.nudge();
   }
 
   /** Every frame: play the sample on by the frame's time. */
   private tick(_time: number, delta: number): void {
-    if (this.destroyed || this.paused) return;
+    if (this.destroyed) return;
+    this.showPlay();
+    if (this.paused) return;
     const ms = Math.min(delta, FRAME_CAP);
     if (this.rest !== null) {
       this.rest -= ms;
@@ -306,21 +352,30 @@ export class TutorialOverlay {
       dot.setFillStyle(i === index ? Palette.sun : i < index ? Palette.grass : Palette.snowShade, 1);
       dot.setScale(i === index ? 1.25 : 1);
     });
-    const fill = index === 2 ? Palette.sunDark : index === 1 ? Palette.leafDark : Palette.blue;
+    const fill = index === this.last ? Palette.sunDark : index === 0 ? Palette.blue : index === 1 ? Palette.leafDark : Palette.guideShade;
     this.badgeBg.clear();
     this.badgeBg.fillStyle(fill, 1).fillRoundedRect(LEFT + 22, CARD.captionY - 17, 92, 34, 17);
     this.badgeText.setText(step.badge);
     this.captionText.setText(step.caption);
     // No step before the first, none after the last: that arrow goes pale and does nothing.
     this.prev.look.setAlpha(index > 0 ? 1 : 0.35);
-    this.next.look.setAlpha(index < 2 ? 1 : 0.35);
+    this.next.look.setAlpha(index < this.last ? 1 : 0.35);
     markState('tutorialStep', index + 1);
   }
 
   /** A tap on the card that hit no control: "Let's play!" gives a little hop, to say "this is the way on". */
   private nudge(): void {
-    if (this.destroyed || this.host.calm) return;
+    // No hop in Calm, nor on a device that asks for reduced motion.
+    if (this.destroyed || reducedMotion(this.host.calm)) return;
     thereAndBack(this.scene, this.play.look, { scale: 1.08 }, { duration: 130, ease: 'Sine.easeOut' });
+  }
+
+  /** "Let's play!" or a tap beside the card: close, unless the voice has to be heard out first; then the tap is answered and waits. */
+  private wantClose(): void {
+    if (this.host.mayClose?.() ?? true) return this.close(true);
+    markState('tutorialWaits', ++this.waits);
+    this.host.onWait?.();
+    this.nudge();
   }
 
   /** Close the instructions (the scene calls this when it shuts down or opens them again). */

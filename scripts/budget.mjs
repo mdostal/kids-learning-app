@@ -6,7 +6,9 @@
  *   2. the arrival assets of each hub (assets/<hub>/arrival/*: clip, landing frame, Lite layers)
  *      are at most 2 MB together
  *
- * Prints the exact totals, since the headroom is thin. Runs after `vite build` in `npm run build`.
+ * Prints the first download by kind (voice, place pictures, map tiles, code...), biggest first, then
+ * the exact total and the room left under the limit, so every build says where the size goes.
+ * Runs after `vite build` in `npm run build`.
  *
  *   node scripts/budget.mjs [dist]     dist defaults to dist
  */
@@ -26,16 +28,56 @@ export function precacheUrls(sw) {
   return [...new Set([...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]))];
 }
 
-/** Totals for a list of `{ url, bytes }`: all of it, and the arrival assets of each hub. */
+/**
+ * What a file of the first download is, by where it lives: the first rule that fits. Anything else
+ * (small art, critters, props, panels) is "other".
+ */
+const KIND_RULES = [
+  ['voice', /^audio\/voice\//],
+  ['music', /^audio\/music\//],
+  ['place pictures', /^assets\/[^/]+\/places\//],
+  ['map tiles', /^assets\/[^/]+\/worlds\//],
+  ['plush', /^assets\/[^/]+\/plush\//],
+  ['signs', /^assets\/[^/]+\/signs\//],
+  ['sticker pages', /^assets\/[^/]+\/sticker-play\//],
+  ['the fly-in', ARRIVAL_DIR],
+  ['icons', /^icons\/|^favicon\.ico$/],
+  ['code', /\.(js|css|html|webmanifest)$/],
+];
+/** Every kind the print-out can name. */
+export const KINDS = [...KIND_RULES.map(([kind]) => kind), 'other'];
+
+/** The kind of one file of the first download, by its path in the build. */
+export function kindOf(url) {
+  return KIND_RULES.find(([, re]) => re.test(url))?.[0] ?? 'other';
+}
+
+/** Totals for a list of `{ url, bytes }`: all of it, each kind (`{ files, bytes }`), and the arrival assets of each hub. */
 export function tally(files) {
   const arrival = {};
+  const kinds = {};
   let bytes = 0;
   for (const f of files) {
     bytes += f.bytes;
     const hub = ARRIVAL_DIR.exec(f.url)?.[1];
     if (hub) arrival[hub] = (arrival[hub] ?? 0) + f.bytes;
+    const kind = (kinds[kindOf(f.url)] ??= { files: 0, bytes: 0 });
+    kind.files++;
+    kind.bytes += f.bytes;
   }
-  return { files: files.length, bytes, arrival };
+  return { files: files.length, bytes, arrival, kinds };
+}
+
+/** The print-out: one line a kind, biggest first, then the total and the room left under the limit. */
+export function budgetReport(t) {
+  const rows = Object.entries(t.kinds ?? {}).sort((a, b) => b[1].bytes - a[1].bytes);
+  const room = BUDGET.maxBytes - t.bytes;
+  return [
+    'budget: the first download, by kind',
+    ...rows.map(([kind, k]) => `budget:   ${kind.padEnd(14)} ${String(k.files).padStart(3)} ${k.files === 1 ? 'file ' : 'files'} ${mb(k.bytes).padStart(8)}`),
+    `budget: total ${t.files} files, ${t.bytes} bytes (${mb(t.bytes)}) of ${mb(BUDGET.maxBytes)}`,
+    room >= 0 ? `budget: room left ${mb(room)}` : `budget: over the limit by ${mb(-room)}`,
+  ];
 }
 
 /** What is over the budget; empty when it passes. */
@@ -61,7 +103,7 @@ function main(dist) {
   const urls = precacheUrls(readFileSync(swPath, 'utf8'));
   const t = tally(urls.map((url) => ({ url, bytes: statSync(join(dist, url)).size })));
   const hubs = Object.entries(t.arrival).map(([hub, bytes]) => `${hub} ${bytes} bytes (${mb(bytes)})`);
-  console.log(`budget: install ${t.files} files, ${t.bytes} bytes (${mb(t.bytes)}) of ${mb(BUDGET.maxBytes)}; headroom ${mb(BUDGET.maxBytes - t.bytes)}`);
+  for (const line of budgetReport(t)) console.log(line);
   console.log(`budget: arrival assets ${hubs.length ? hubs.join(', ') : 'none in the install yet'}`);
   const problems = budgetProblems(t);
   if (problems.length) {

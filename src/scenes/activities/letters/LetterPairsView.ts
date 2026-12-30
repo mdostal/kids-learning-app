@@ -103,6 +103,7 @@ export class LetterPairsView implements ActivityView {
     if (!r) return;
     const out = this.game.answer(letter);
     this.s.feedback(out, {
+      answer: letter,
       say: [line('letters.pairs.again'), nameLine(r.answer)],
       show: () => {
         const at = this.pots.find((p) => p.letter === r.answer)?.at;

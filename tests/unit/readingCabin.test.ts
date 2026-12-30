@@ -66,6 +66,48 @@ describe('slide track', () => {
     expect(t.reach(1)).toEqual([]);
     expect(t.reach(9)).toEqual([]);
   });
+
+  it('one touch on the last letter reads nothing, in a word of any length: the finger has to travel the word', () => {
+    for (const word of [['a', 't'], ['s', 'a', 't'], ['f', 'r', 'o', 'g'], ['a', 'pin', 'in', 'a', 'tin']]) {
+      const t = new SlideTrack(word);
+      const last = word.length - 1;
+      expect(t.reach(last), word.join('')).toEqual([]);
+      expect(t.passed).toBe(0);
+      expect(t.complete).toBe(false);
+      expect(t.tooFar(last), word.join('')).toBe(true);
+      // The same touch again and again changes nothing.
+      for (let k = 0; k < 5; k++) expect(t.reach(last)).toEqual([]);
+      expect(t.passed).toBe(0);
+    }
+  });
+
+  it('a quick finger may jump one letter and no more, anywhere along the word', () => {
+    const t = new SlideTrack(['f', 'r', 'o', 'g']);
+    expect(t.reach(3)).toEqual([]);
+    expect(t.reach(2)).toEqual([]);
+    expect(t.reach(1)).toEqual(['f', 'r']);
+    expect(t.tooFar(3)).toBe(false);
+    expect(t.reach(3)).toEqual(['o', 'g']);
+    expect(t.complete).toBe(true);
+    // Behind the finger, or off the row, is not "too far": it is nothing.
+    expect(t.tooFar(0)).toBe(false);
+    expect(t.tooFar(9)).toBe(false);
+  });
+
+  it('every letter crossed in order reads the word, however the finger wobbles back on the way', () => {
+    for (const word of [['a', 't'], ['s', 'a', 't'], ['f', 'r', 'o', 'g']]) {
+      const t = new SlideTrack(word);
+      const said: string[] = [];
+      // Forward one, back one, forward again: what a small hand does.
+      for (let i = 0; i < word.length; i++) {
+        said.push(...t.reach(i));
+        if (i > 0) said.push(...t.reach(i - 1));
+        said.push(...t.reach(i));
+      }
+      expect(said).toEqual(word);
+      expect(t.complete).toBe(true);
+    }
+  });
 });
 
 describe('Sound Bench', () => {
@@ -135,7 +177,10 @@ describe('Sound Bench', () => {
     expect(r.step).toBe('blend');
     expect(r.choices).toHaveLength(2);
     expect(b.answer(r.answer)).toBe(IGNORED);
-    expect(b.slide(r.sounds.length - 1)).toEqual(r.sounds);
+    // One touch on the last sound is not a slide: nothing is read and the picture still waits.
+    expect(b.slide(r.sounds.length - 1)).toEqual([]);
+    expect(b.answer(r.answer)).toBe(IGNORED);
+    expect(r.sounds.flatMap((_, i) => b.slide(i))).toEqual(r.sounds);
     expect(b.answer(r.answer)).toMatchObject({ verdict: 'right', done: true });
     expect(b.star).toBe(true);
   });
@@ -169,6 +214,9 @@ describe('Slide Sled', () => {
       while (!g.done) {
         const r = g.current!;
         expect(g.answer(r.answer)).toBe(IGNORED);
+        // One touch on the last letter is not a ride: nothing is said and the pictures still wait.
+        expect(g.slide(r.sounds.length - 1)).toEqual([]);
+        expect(g.answer(r.answer)).toBe(IGNORED);
         r.sounds.forEach((_, i) => expect(g.slide(i)).toEqual([r.sounds[i]]));
         const other = r.choices.find((c) => c !== r.answer)!;
         expect(g.answer(other).verdict).toBe('wrong');
@@ -197,9 +245,12 @@ describe('Story Book', () => {
       while (!b.done) {
         const p = b.current!;
         expect(b.finishPage()).toBe(IGNORED);
+        // One touch on the last tile does not read the page.
+        expect(b.slide(p.tiles.length - 1)).toEqual([]);
+        expect(b.finishPage()).toBe(IGNORED);
         b.slide(0);
         expect(b.finishPage()).toBe(IGNORED);
-        b.slide(p.tiles.length - 1);
+        for (let i = 1; i < p.tiles.length; i++) b.slide(i);
         const out = b.finishPage();
         expect(out.verdict).toBe('right');
       }

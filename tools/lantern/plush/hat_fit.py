@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fit the shared Dress-up hat (outfits/winter/hat.png) to every plush head, frame by frame.
+Fit the shared Dress-up hat (outfits/winter/hat.webp) to every plush head, frame by frame.
 
 A plush without a knitted-on hat (the Lantern Kin, Rocket Panda, Ember, Bramble, and any look without a
 `winter` model) wears the one shared hat picture on top of its atlas frame. One fixed size floated as a big

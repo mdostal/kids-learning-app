@@ -1,7 +1,7 @@
 /* The Kite Workshop (PANT-2846). Kept small: the install budget (scripts/budget.mjs) is nearly full. */
 .kites {
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -21,12 +21,12 @@
   min-height: 88px;
   background: #fbfdff;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   touch-action: none;
 }
 .kites [hidden] { display: none !important; }
-.kites header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.kites header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .kites .hint { outline: 5px dashed #c2410c; outline-offset: -8px; }
 .kites [aria-pressed=true] { outline: 6px solid #c2410c; background: #ffedd5; z-index: 2; }
 
@@ -62,7 +62,7 @@
   align-items: center;
   min-width: 36px;
   background: linear-gradient(90deg, #0000 46%, #e8574c 0 54%, #0000 0);
-  font-size: clamp(22px, 3vw, 32px);
+  font-size: clamp(22px, calc(3 * var(--vw)), 32px);
 }
 
 /* Free play's sky: cells to swoop the kite across, with bells to catch. */

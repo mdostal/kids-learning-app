@@ -1,8 +1,8 @@
 .picnic {
   --check: #d65966;
   --pale: #ffdfd4;
-  width: min(98vw, 1100px);
-  height: min(98dvh, 860px);
+  width: min(calc(98 * var(--vw)), 1100px);
+  height: min(calc(98 * var(--dvh)), 860px);
   max-width: none;
   max-height: none;
   box-sizing: border-box;
@@ -26,12 +26,12 @@
   background: #fff9e9;
   box-shadow: 0 5px #804637;
   padding: 0;
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(40px, calc(5 * var(--vw)), 56px);
   line-height: 1;
   cursor: pointer;
   touch-action: none;
 }
-.picnic header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.picnic header button:nth-child(2) { flex: 1; font-size: clamp(30px, calc(4.6 * var(--vw)), 52px); }
 .picnic .places {
   padding: 12px;
   border: 4px dashed #fff6e0;
@@ -49,7 +49,7 @@
   box-shadow: none;
 }
 .picnic .guest { height: 100%; aspect-ratio: 4/5; max-width: 100%; background: 0 0 / 400% 200% no-repeat; }
-.picnic .badge, .picnic .reaction { position: absolute; top: 6%; left: 5%; font-size: clamp(30px,4vw,48px); }
+.picnic .badge, .picnic .reaction { position: absolute; top: 6%; left: 5%; font-size: clamp(30px,calc(4 * var(--vw)),48px); }
 .picnic .reaction { left: auto; right: 5%; top: 27%; }
 .picnic .dishes {
   width: 90%;
@@ -58,7 +58,7 @@
   border: 3px solid #cb9470;
   border-radius: 30px;
   background: #fff9ec;
-  font-size: clamp(22px,3vw,34px);
+  font-size: clamp(22px,calc(3 * var(--vw)),34px);
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -70,9 +70,9 @@
   background: #663931;
   border-radius: 34px;
 }
-.picnic-rack button { height: clamp(88px,13vh,116px); box-shadow: none; }
+.picnic-rack button { height: clamp(88px,calc(13 * var(--vh)),116px); box-shadow: none; }
 .picnic-rack button:first-child { background: repeating-linear-gradient(45deg,var(--pale) 0 12px,white 12px 24px); }
-.picnic-rack button:nth-child(n+10):nth-child(-n+12) { font-size: clamp(30px,3.8vw,42px); }
+.picnic-rack button:nth-child(n+10):nth-child(-n+12) { font-size: clamp(30px,calc(3.8 * var(--vw)),42px); }
 .picnic button.hint { outline: 5px dashed #006058; outline-offset: -8px; }
 .picnic button[aria-pressed=true] { outline: 6px solid #006058; background: #cdfff1; z-index: 2; }
 .picnic .dish {

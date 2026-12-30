@@ -33,10 +33,21 @@ export async function openMap(io, ms = 30_000) {
   await waitAttr(io, 'map-sheet', (v) => v === 'open', ms);
 }
 
+/**
+ * A pin's spot on the open map. The game says where its pins are (`data-map-pins`, "id:x,y ..."): on the painted
+ * map each sign has one, read off the painting. A build from before that has one pin per place, at MAP_PINS.
+ */
+async function pinSpot(io, place) {
+  const said = await io.attr('map-pins');
+  if (!said) return MAP_PINS[place];
+  const [x, y] = (said.split(' ').find((p) => p.startsWith(`${place}:`))?.split(':')[1] ?? '').split(',').map(Number);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : undefined;
+}
+
 /** With the map open: press a place's pin, wait for its card, press the card's go button, wait for the map to close. */
 export async function goFromMap(io, place, ms = 30_000) {
-  const pin = MAP_PINS[place];
-  if (!pin) throw new Error(`no map pin for "${place}" in src/core/layout.ts MAP_PINS`);
+  const pin = await pinSpot(io, place);
+  if (!pin) throw new Error(`no map pin for "${place}"`);
   await io.press(pin);
   await waitAttr(io, 'map-rooms', (v) => (v ?? '').startsWith(`${place}:`), ms);
   await waitAttr(io, 'map-card-sheet', (v) => v === 'open', ms);

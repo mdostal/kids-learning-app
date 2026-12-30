@@ -9,6 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, phonemeLine, Points, roundBox, sayThenRun, wordLine } from './kit';
 import { BLEND_CARD, blendChoiceAt, ROBOT } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** Blend it (SP-16): Robo says a word one sound at a time; tap the picture it makes. Tap Robo to hear it again. */
 export class BlendItView implements ActivityView {
@@ -20,13 +21,15 @@ export class BlendItView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new BlendIt(s.mode, s.rng, s.level + 1);
+    // The word's sounds are only said: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     this.robot = s.add.image(ROBOT.x, ROBOT.y, Tex.Robot).setScale(2);
-    tapZone(s, ROBOT.x, ROBOT.y, 260, 260, () => {
+    notAnAnswer(tapZone(s, ROBOT.x, ROBOT.y, 260, 260, () => {
       if (this.s.locked) return;
       this.s.pop(this.robot);
       this.s.sayChain(this.sounds());
-    }).setName('robot');
+    }).setName('robot'));
     this.showRound();
   }
 

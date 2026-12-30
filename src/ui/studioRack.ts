@@ -1,5 +1,6 @@
 import { lineGroup } from '../content';
 import type { LinePlayer } from '../core/lines';
+import { pagePoint, pageRect } from './stayWide';
 
 /** Make an element with a class and append it. */
 export function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
@@ -8,6 +9,27 @@ export function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLE
   parent.append(el);
   return el;
 }
+
+/**
+ * For the browser tests and the table check only (navigator.webdriver): a studio writes what it is
+ * doing on its dialog, squares and buttons as data attributes, so a tool reads the state and not
+ * the picture (docs/dev.md "The table check"). Nothing a player sees depends on them. A value is
+ * written only when it changed; undefined takes the attribute away.
+ */
+export function markStudio(el: HTMLElement, state: Record<string, string | number | undefined>): void {
+  if (!navigator.webdriver) return;
+  let was = marked.get(el);
+  if (!was) marked.set(el, (was = {}));
+  for (const [key, value] of Object.entries(state)) {
+    const now = value === undefined ? undefined : String(value);
+    if (was[key] === now) continue;
+    was[key] = now;
+    if (now === undefined) delete el.dataset[key];
+    else el.dataset[key] = now;
+  }
+}
+/** What markStudio last wrote on each element, so an unchanged value costs the page nothing. */
+const marked = new WeakMap<HTMLElement, Record<string, string | undefined>>();
 
 /** A large button with a spoken name and a picture. */
 export function control(parent: HTMLElement, name: string, picture = '', css = '') {
@@ -69,15 +91,17 @@ export function studioVoice(lines: LinePlayer, prefix: string, always = false) {
 
 /** Tap to pick up or slide onto a large seat. Resolve overlapping margins by distance. */
 export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick: () => void, drop: (i: number) => void) {
-  let start: PointerEvent | undefined;
+  // Where the finger landed, in the page's own px: a turn of the tablet in mid-carry does not move it.
+  let start: { id: number; x: number; y: number } | undefined;
   button.onpointerdown = e => {
     if (!e.isPrimary) return;
-    start = e;
+    start = { id: e.pointerId, ...pagePoint(e) };
     button.setPointerCapture(e.pointerId);
   };
   button.onpointermove = e => {
-    if (start?.pointerId !== e.pointerId) return;
-    button.style.translate = (e.clientX - start.clientX) + 'px ' + (e.clientY - start.clientY) + 'px';
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    button.style.translate = (at.x - start.x) + 'px ' + (at.y - start.y) + 'px';
     button.style.zIndex = '5';
   };
   button.onlostpointercapture = () => {
@@ -85,13 +109,14 @@ export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick
     button.style.translate = button.style.zIndex = '';
   };
   button.onpointerup = e => {
-    if (start?.pointerId !== e.pointerId) return;
-    if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 32) return pick();
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    if (Math.hypot(at.x - start.x, at.y - start.y) < 32) return pick();
     let best = -1, nearest = Infinity;
     targets.forEach((target, i) => {
-      const r = target.getBoundingClientRect();
-      const dx = Math.abs(e.clientX - r.x - r.width / 2);
-      const dy = Math.abs(e.clientY - r.y - r.height / 2);
+      const r = pageRect(target);
+      const dx = Math.abs(at.x - r.x - r.width / 2);
+      const dy = Math.abs(at.y - r.y - r.height / 2);
       if (dx <= r.width / 2 + 36 && dy <= r.height / 2 + 36 && dx < nearest) {
         nearest = dx;
         best = i;

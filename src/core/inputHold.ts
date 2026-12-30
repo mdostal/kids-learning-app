@@ -7,6 +7,10 @@
  *
  * The press that opened the sheet may still be down. Its lift has to reach the game first, or the game
  * keeps a pointer that never came up; so the hold starts at the first step with every pointer up.
+ * The gate opens on a finger's press, so it is also tried just after each lift, and again as each new
+ * press starts, before the game hears it: a step later, a press that came within that frame reached
+ * the game (found 12-28: a mouse press 6 ms after the lift walked the guide to the Christmas door; on a
+ * busy page the press can even come before a timer set at the lift).
  */
 export interface HeldInput {
   enabled: boolean;
@@ -18,25 +22,52 @@ export interface Steps {
   off(event: string, fn: () => void): unknown;
 }
 
+/** Tells its listeners just after the game has heard a lift, and as a new press starts, before the game hears it. */
+export interface Lifts {
+  on(fn: () => void): unknown;
+  off(fn: () => void): unknown;
+}
+
 /** Hold the game's input from now (or from the lift of a press still down). Returns the release; calling it twice is safe. */
-export function holdInput(input: HeldInput, steps: Steps, stepEvent: string): () => void {
+export function holdInput(input: HeldInput, steps: Steps, stepEvent: string, lifts?: Lifts): () => void {
   let waiting = true;
   let released = false;
-  const tryHold = (): void => {
-    if (!waiting || input.pointers.some((p) => p.isDown)) return;
+  const stopWaiting = (): void => {
     waiting = false;
     steps.off(stepEvent, tryHold);
+    lifts?.off(tryHold);
+  };
+  const tryHold = (): void => {
+    if (!waiting || input.pointers.some((p) => p.isDown)) return;
+    stopWaiting();
     input.enabled = false;
   };
   steps.on(stepEvent, tryHold);
+  lifts?.on(tryHold);
   tryHold();
   return () => {
     if (released) return;
     released = true;
-    if (waiting) steps.off(stepEvent, tryHold);
-    waiting = false;
+    if (waiting) stopWaiting();
     input.enabled = true;
   };
+}
+
+/**
+ * The page's lifts, told once the event has reached everything on the page (the game's own
+ * listeners included, so its pointer is up by then); and the page's presses, told as they start, so
+ * before the game hears them (any lift before has reached it by then). Heard on the way down, where
+ * no sheet can stop them.
+ */
+export function pageLifts(page: Pick<Window, 'addEventListener' | 'setTimeout'>): Lifts {
+  const fns = new Set<() => void>();
+  const tell = (): void => [...fns].forEach((fn) => fn());
+  const lifted = (): void => {
+    page.setTimeout(tell, 0);
+  };
+  for (const type of ['mouseup', 'touchend', 'touchcancel']) page.addEventListener(type, lifted, true);
+  for (const type of ['mousedown', 'touchstart']) page.addEventListener(type, tell, true);
+  return { on: (fn) => fns.add(fn), off: (fn) => fns.delete(fn) };
 }
 
 /**

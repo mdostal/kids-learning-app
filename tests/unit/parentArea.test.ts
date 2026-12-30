@@ -154,6 +154,19 @@ describe('ParentArea: the grown-up gate', () => {
     expect(s.area.unlocked).toBe(true);
   });
 
+  it('lifting the holding finger does not type the key now under it (PANT-2403)', () => {
+    s.area.open();
+    hold(s, HOLD_MS);
+    const five = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-num-key')].find((x) => x.textContent === '5')!;
+    // The finger went down on Hold, so the tablet's click lands on the pad with no press of its own.
+    five.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(q('.p-typed')!.textContent).not.toContain('5');
+    // A real tap on the pad (finger down on it, then click) still types.
+    fire(five, 'pointerdown');
+    five.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(q('.p-typed')!.textContent).toContain('5');
+  });
+
   it('the right answer opens the settings', () => {
     unlock(s);
     expect(s.area.unlocked).toBe(true);
@@ -193,6 +206,23 @@ describe('ParentArea: settings', () => {
     expect(s.progress.mode).toBe('play');
     expect(button('Play').getAttribute('aria-pressed')).toBe('true');
     expect([...document.querySelectorAll('.p-help')].some((el) => el.textContent?.includes('no ladder'))).toBe(true);
+  });
+
+  it('the tab bar stays put while the tabs change, so the motion kit pill can glide', () => {
+    const bar = q('.p-tabs')!;
+    expect(bar.classList.contains('mt-pill-list')).toBe(true);
+    expect(bar.querySelectorAll(':scope > .mt-pill').length).toBe(1);
+    q('[data-tab="device"]')!.click();
+    expect(q('.p-tabs')).toBe(bar);
+    expect(q('[data-tab="device"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(q('[data-tab="kids"]')!.getAttribute('aria-selected')).toBe('false');
+    expect(q('.p-tab-panel')!.dataset.panel).toBe('device');
+    expect(document.querySelectorAll('#parent .p-settings h1').length).toBe(1);
+    // Closing and opening again draws a fresh bar behind the gate, with one pill.
+    button('Back to play').click();
+    unlock(s);
+    expect(q('.p-tabs')).not.toBe(bar);
+    expect(q('.p-tabs')!.querySelectorAll(':scope > .mt-pill').length).toBe(1);
   });
 
   it('sound on and off', () => {

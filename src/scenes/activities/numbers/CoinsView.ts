@@ -81,7 +81,7 @@ export class CoinsView implements ActivityView {
     this.updateTarget();
     // The guide button says this round's own question again, after the game's opening line.
     this.s.setAsk([line('cove.coins.price'), ...priceLines(r.price)]);
-    if (ask) this.s.sayChain([line('cove.coins.price'), ...priceLines(r.price)]);
+    if (ask) this.s.hear([line('cove.coins.price'), ...priceLines(r.price)]);
   }
 
   private trayCoin(value: number, home: Pt): TrayCoin {
@@ -114,6 +114,8 @@ export class CoinsView implements ActivityView {
     const out = this.game.pay(c.value);
     if (out.verdict === 'ignored') return;
     this.s.feedback(out, {
+      // Every coin is paid on the one counter: the answer is the coin.
+      answer: c.value,
       say: line('cove.coins.again'),
       show: () => {
         const k = this.tray.find((t) => t.value === hint);

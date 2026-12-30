@@ -5,7 +5,7 @@ import { CursiveJoins, type TraceItem } from '../../../core/activities/writing/t
 import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { nameLine } from '../letters/kit';
-import { TraceRunner } from './kit';
+import { BANNER_ROW, TraceRunner } from './kit';
 
 /** Segment colors along the caterpillar. */
 const SEGMENTS = [Palette.grass, Palette.sun, Palette.grassLight, Palette.portal];
@@ -37,6 +37,8 @@ export class CursiveJoinsView implements ActivityView {
       doneLine: line('writing.cursive-joins.done'),
       itemLines: (item) => this.itemLines(item),
       itemDone: (item, next) => this.grow(item, next),
+      // The row along the top (the letters done so far) stays in the clear.
+      question: BANNER_ROW,
     });
     this.runner.begin();
   }

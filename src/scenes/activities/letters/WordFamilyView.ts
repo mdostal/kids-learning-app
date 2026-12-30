@@ -10,6 +10,7 @@ import { tapZone } from '../common';
 import { drawLetter } from './draw';
 import { addPicture, Points, roundBox, sayThenRun, soundLine, wordLine } from './kit';
 import { FAMILY_BLOCK, FAMILY_PICTURE, FAMILY_PICTURE_BOX, FAMILY_TREE, FAMILY_TREE_SIZE, familyBlockAt, FRUIT, FRUIT_R } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** How long the block may rest on another word before Nubbin helps. */
 const SETTLE_MS = 2200;
@@ -61,15 +62,17 @@ export class WordFamilyView implements ActivityView {
     markState('check', 'none');
 
     const key = familyPicture(r.target);
+    // A word with no picture is only said: a question for the ear (src/core/listen.ts).
+    this.s.askByEar(!key);
     if (key) {
       const frame = this.s.add.graphics();
       roundBox(frame, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width + 20, FAMILY_PICTURE_BOX.height + 20, Palette.white, Palette.snowShade, 28);
       const pic = addPicture(this.s, key, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width, FAMILY_PICTURE_BOX.height);
-      const zone = tapZone(this.s, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width, FAMILY_PICTURE_BOX.height, () => {
+      const zone = notAnAnswer(tapZone(this.s, FAMILY_PICTURE.x, FAMILY_PICTURE.y, FAMILY_PICTURE_BOX.width, FAMILY_PICTURE_BOX.height, () => {
         if (this.s.locked) return;
         this.s.pop(pic);
         this.s.say(wordLine(r.target));
-      }).setName('family-picture');
+      }).setName('family-picture'));
       this.roundObjects.push(frame, pic, zone);
     }
 

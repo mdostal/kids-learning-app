@@ -46,6 +46,17 @@ Playtest 2026-12-12: the launch block still showed streaked and banded trees, do
 4. Copy `restored/` over `tiles/` (keep the old ones in `backup/`), then `HOME_TILE=1 build.py tiles <worlds> restored2x` writes the small tiles, the home tile and the large tiles (`worlds/tiles2x`).
 5. `npm run join-sheet -- --out <dir>` cuts a close-up of every inside join from the shipped files. Look at each.
 
+### Opening a new row: `extend_row.py`
+
+Use this when a painted row below the open block is about to open. It cuts the damaged join out as a flat pink strip, sketches new paths as plain earth bands, and lets the painter fill both in 2 x 2 windows at 4K. Three takes a window, picked by eye. What we learned on the south (2026-12-29, 15 pictures, about $4):
+
+- A smeared join that is only described in the prompt stays smeared. Cut out in pink, it was mended in every take.
+- Stones sketched as discs come back as discs. A plain band comes back as real stones.
+- An upright join needs its own `gaps` entry in the paths file; it is not found for you.
+- Match the take's colours against the picture without the pink, or everything turns rosy.
+- `ONLY="-1,1 -1,2" build.py ...` then writes just the changed tiles.
+- An upright join in plain ground that still shows as a straight line of colour: `blend_join.py <left.png> <right.png>`, once on the small pair and once on the large pair, before `build.py`. It costs nothing and moves only colour.
+
 What a number can and cannot tell: drift and the changed-spots list catch a moved or lost thing. Nothing here measures a streak; `c3.py` passed the damaged tiles. Streaks, ghosts and haze are caught by looking at the join sheet, which is why the release rule in `docs/dev.md` names it.
 
 What the whole-canvas trial showed: one 4 x 4 window of the whole block also removes the streaks and moves nothing, but small things (cabins, stalls, the sled) lose their detail. Windows of 2 x 2 keep it.

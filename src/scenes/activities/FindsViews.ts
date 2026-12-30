@@ -292,7 +292,8 @@ export function cornForEachView(s: ActivityScene): CollectView<CornFind> {
       s.time.delayedCall(LOOK_MS, () => {
         s.tweens.add({ targets: g, alpha: 1, duration: 400 });
         s.setInstruction(line('kwanzaa.corn-for-each.remember'));
-        s.say(line('kwanzaa.corn-for-each.remember'));
+        // The look may end while the opening is still being said: the new question waits its turn.
+        s.afterOpening(() => s.hear([line('kwanzaa.corn-for-each.remember')]));
       });
     },
     binTap: () => {

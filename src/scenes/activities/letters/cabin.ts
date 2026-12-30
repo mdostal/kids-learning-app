@@ -6,6 +6,7 @@ import { Palette } from '../../../core/palette';
 import { deviceStore } from '../../../core/sound';
 import { markState, services } from '../../../services';
 import { screenAt } from '../../hiDpi';
+import { tapNudge } from '../../tapNudge';
 import type { ActivityScene } from '../ActivityScene';
 import { numberStyle } from '../common';
 import { drawLetter, drawWord } from './draw';
@@ -192,6 +193,8 @@ export interface SlideRowOptions {
   face: (i: number, g: Phaser.GameObjects.Graphics) => void;
   /** The finger (or the sled) is over tile i. */
   reach: (i: number) => void;
+  /** Tile i is too far ahead to be read from where the slide is (SlideTrack.tooFar): it only bobs. */
+  tooFar: (i: number) => boolean;
   /** The finger lifted. */
   lift?: () => void;
   /** Texture that rides along under the finger (the sled), if any. */
@@ -203,12 +206,20 @@ export interface SlideRowOptions {
  * A row of tiles the child slides a finger along, left to right. One touch
  * area covers the row: touching or sliding over a tile reaches it. Tapping
  * tiles one by one works too, so a child who cannot drag yet still reads.
+ *
+ * The finger has to cross the letters in order. A touch on a tile further along than the slide can
+ * reach (the last letter, with nothing read yet) gets a soft bob of that tile and nothing else: no
+ * sound is said, nothing lights, nothing is counted against her.
  */
 export class SlideRow {
   readonly objects: Phaser.GameObjects.GameObject[] = [];
   private readonly tiles: Phaser.GameObjects.Graphics[] = [];
   private readonly rider?: Phaser.GameObjects.Image;
   private down = false;
+  /** Where the finger was at its last sample of this touch. */
+  private lastX: number | null = null;
+  /** The tile that bobbed last in this touch, so a finger resting on it does not bob it on every move. */
+  private bobbed = -1;
 
   constructor(
     private readonly s: ActivityScene,
@@ -227,7 +238,8 @@ export class SlideRow {
       this.rider = s.add
         .image(first.x - o.width, first.y + o.height / 2 + 10, o.rider.key)
         .setDisplaySize(o.rider.width, o.rider.height)
-        .setDepth(5);
+        .setDepth(5)
+        .setName(`rider-${o.name}`); // named for the browser test, which reads where the sled is
       this.objects.push(this.rider);
     }
     // The touch area runs a tile's width past each end, so starting just left of the word counts.
@@ -239,6 +251,8 @@ export class SlideRow {
       .setInteractive({ useHandCursor: true });
     zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
       this.down = true;
+      this.lastX = null;
+      this.bobbed = -1;
       this.over(screenAt(p).x);
     });
     zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_MOVE, (p: Phaser.Input.Pointer) => {
@@ -256,9 +270,35 @@ export class SlideRow {
 
   private over(x: number): void {
     if (this.s.locked) return;
-    if (this.rider) this.rider.x = Phaser.Math.Clamp(x, this.o.at[0].x - this.o.width, this.o.at[this.o.at.length - 1].x + this.o.width);
-    const i = this.o.at.findIndex((p) => Math.abs(p.x - x) <= this.o.width / 2);
-    if (i >= 0) this.o.reach(i);
+    // A finger is sampled, not followed: between two samples a fast one has crossed tiles it was never
+    // seen on. Every tile between the last sample and this one counts as crossed, in the order of travel,
+    // so a real slide over every letter is never short of one.
+    const from = this.lastX ?? x;
+    this.lastX = x;
+    const lo = Math.min(from, x) - this.o.width / 2;
+    const hi = Math.max(from, x) + this.o.width / 2;
+    const crossed = this.o.at.map((_, i) => i).filter((i) => this.o.at[i].x >= lo && this.o.at[i].x <= hi);
+    if (x < from) crossed.reverse();
+    for (const i of crossed) this.touch(i);
+    // The sled rides under the finger, but only where the slide has got to: with the finger on a letter
+    // that is still out of reach it stays where it was, so a touch on the last letter does not park it
+    // at the end as if the ride had been made.
+    if (this.rider) {
+      const far = this.o.at.findIndex((_, i) => this.o.tooFar(i));
+      if (far < 0 || x < this.o.at[far].x - this.o.width / 2) {
+        this.rider.x = Phaser.Math.Clamp(x, this.o.at[0].x - this.o.width, this.o.at[this.o.at.length - 1].x + this.o.width);
+      }
+    }
+  }
+
+  private touch(i: number): void {
+    if (!this.o.tooFar(i)) {
+      this.o.reach(i);
+      return;
+    }
+    if (this.bobbed === i) return;
+    this.bobbed = i;
+    tapNudge(this.s, this.tiles[i], `${this.o.name}-ahead`);
   }
 
   /** Tiles before `passed` light up (they have been said). */

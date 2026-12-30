@@ -86,7 +86,8 @@ export class PictureWordView implements ActivityView {
     this.cards.forEach((c) => c.box.setScale(1).setDepth(0));
     this.selected = card;
     card.box.setScale(1.08).setDepth(10);
-    if (this.game.spoken) this.s.say(wordLine(card.word));
+    // The card's word is heard before it is put down.
+    if (this.game.spoken) this.s.sayAndWait([wordLine(card.word)]);
     this.updateTarget();
   }
 
@@ -124,6 +125,8 @@ export class PictureWordView implements ActivityView {
     if (!r) return;
     const out = this.game.place(card.word, picture);
     this.s.feedback(out, {
+      // The answer is the card and the picture: another card on this picture is another answer.
+      answer: `${card.word}>${picture}`,
       say: this.middle ? line('letters.picture.hint-middle') : line('letters.picture.hint'),
       show: () => {
         const at = pictureAt(r.pictures.findIndex((w) => w.word === card.word));
@@ -142,7 +145,7 @@ export class PictureWordView implements ActivityView {
     card.box.disableInteractive().setScale(1).setDepth(0);
     this.s.tweens.add({ targets: card.box, x: to.x, y: to.y, duration: 260, ease: 'Quad.easeOut', onComplete: () => this.s.pop(card.box) });
     if (!out.roundDone) {
-      this.s.say(wordLine(card.word));
+      this.s.sayAndWait([wordLine(card.word)]);
       this.updateTarget();
       return;
     }

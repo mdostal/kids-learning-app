@@ -8,6 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawLetter } from './draw';
 import { anyWordLine, checkMark, nameLine, Points, roundBox, sayThenRun, spelledLines } from './kit';
 import { BEE_KEY, BEE_SPOT, beeBlankAt, beeKeyAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 // Every bee word's sentence is spoken (the lines test reads this prefix).
 const BEE_LINES = new Set(lineGroup('letters.bee.say.'));
@@ -31,9 +32,11 @@ export class SpellingBeeView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new SpellingBee(s.mode, s.rng, s.level + 1);
+    // The word to spell is only said: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     const bee = s.add.image(BEE_SPOT.x, BEE_SPOT.y, Tex.BeeBadge).setScale(1.4).setName('bee');
-    bee.setInteractive({ useHandCursor: true });
+    notAnAnswer(bee).setInteractive({ useHandCursor: true });
     bee.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       if (this.s.locked) return;
       this.s.pop(bee);

@@ -30,7 +30,7 @@ const TARGETS = {
 };
 const DESIGN = { width: 1180, height: 820 };
 const WINTER = ['kwanzaa', 'christmas', 'hanukkah'];
-const LEARNING = ['letters', 'writing', 'numbers', 'woods', 'shore', 'maker', 'calm'];
+const LEARNING = ['letters', 'sounds', 'words', 'writing', 'mail', 'numbers', 'shapes', 'woods', 'shore', 'maker', 'calm'];
 const PLACES = [...WINTER, ...LEARNING];
 const VIEWS = [
   { name: 'desktop', viewport: { width: 1413, height: 893 }, deviceScaleFactor: 1 },
@@ -110,7 +110,7 @@ async function run(view) {
             await page.waitForTimeout(400);
             const [gx, gy] = ((await attr('data-card-go')) ?? '').split(',').map(Number);
             await click(gx, gy);
-            await page.waitForFunction((id) => document.getElementById('game')?.dataset.scene === `world:${id}`, place, { timeout: WAIT });
+            await page.waitForFunction(() => (document.getElementById('game')?.dataset.scene ?? '').startsWith('world:'), null, { timeout: WAIT });
             await page.waitForTimeout(2500);
             const painted = await attr('data-place');
             entry.what = painted && painted !== 'none' ? `painted inside (${painted})` : 'FLAT SCREEN (no painted inside)';

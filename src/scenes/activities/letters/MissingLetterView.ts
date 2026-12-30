@@ -8,6 +8,7 @@ import { tapZone } from '../common';
 import { drawLetter, drawWord } from './draw';
 import { addPicture, Points, sayThenRun, soundLine, wordLine } from './kit';
 import { BUBBLE_R, bubbleAt, MISSING_PICTURE, MISSING_WORD } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 const WORD_K = 1.15;
 
@@ -39,10 +40,10 @@ export class MissingLetterView implements ActivityView {
     const word = r.word.word;
     markState('word', word);
     const pic = addPicture(this.s, r.word.picture, MISSING_PICTURE.x, MISSING_PICTURE.y, 300, 260);
-    const zone = tapZone(this.s, MISSING_PICTURE.x, MISSING_PICTURE.y, 300, 260, () => {
+    const zone = notAnAnswer(tapZone(this.s, MISSING_PICTURE.x, MISSING_PICTURE.y, 300, 260, () => {
       this.s.pop(pic);
       this.s.say(wordLine(word));
-    }).setName('missing-picture');
+    }).setName('missing-picture'));
     const g = this.s.add.graphics();
     const at = drawWord(g, word, MISSING_WORD.x, MISSING_WORD.y, WORD_K, Palette.ink, [r.gap]);
     this.gapAt = at[r.gap];

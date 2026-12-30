@@ -7,7 +7,8 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, SLED_BARE_KEY, treasureKey } from '../../core/lantern/assets';
 import { besideFriends, buddyTarget, FRIEND_GREET_TONES, friendsAtHome, nearFriend, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { clearOfSigns, critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { clearOfSigns, critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotFor, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { signSkill, signStars } from '../../core/lantern/signRooms';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
@@ -23,11 +24,11 @@ import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
 import { DPR } from '../hiDpi';
 import { findTile, HOME_TILE_ID, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
-import { inBlock, LAUNCH_BLOCK } from '../../core/lantern/tileBlocks';
+import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
-import { findPlace, isOpen, starTotal } from '../../core/places';
+import { findPlace, isOpen } from '../../core/places';
 import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { roundCreature } from '../../lantern/rig';
@@ -44,7 +45,7 @@ import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
-import { boot } from '../../ui/bootScreen';
+import { boot, BOOT_GROW_MS, holdBoot, releaseBoot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
 import { currentQualityTier, detectDeviceFacts, qualityProfile, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
@@ -64,6 +65,7 @@ import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '.
 import { insideOutline, PAINTED_BLOCKERS } from '../../core/lantern/paintedGround';
 import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, SLED_RUN_MS, sledRun, sledRunEase, sledRunPose, type SledSeat } from '../../core/lantern/sledRig';
 import { SledProp, sledTextures } from './sledProp';
+import { bobDuck, ringBell, type ThingMoved } from './southThings';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
 import { poseOf, rebaseDevMapPatch, type DevPose } from '../../core/lantern/devMapOps';
@@ -83,11 +85,12 @@ import { openTrailEdges } from '../../core/lantern/errands';
 import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 import { settle, thereAndBack } from '../steady';
+import { tapNudge } from '../tapNudge';
 
 /** No part is busy: a tap is asked only whether it reaches a part at all. */
 const NO_PARTS: ReadonlySet<string> = new Set();
 const WORLD_SCREEN = worldScreenBounds();
-/** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
+/** The backdrop is a picture of every painted tile, so it covers the painted block even when only the open block is shown. */
 const BACKDROP_SCREEN = worldScreenBounds(PAINTED_BOUNDS);
 const TILE_BY_ID = new Map(WORLD_TILES.map((t) => [t.id, t]));
 const TILE_BY_TEXTURE = new Map(WORLD_TILES.map((t) => [t.texture, t]));
@@ -346,9 +349,14 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /** The sign of the room the child came out of (or of the place they were sent to), if they came from one. */
+  private arrivedSpot(): HomeSpot | undefined {
+    return this.at ? (spotFor(this.at, this.from) ?? findSpot(this.at)) : undefined;
+  }
+
   /** Out of a place (or sent to one played on the map): its node. Otherwise where this child left the guide last time. */
   private startNode(): TrailNode {
-    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
+    const spot = this.arrivedSpot();
     return (spot ? spotNode(spot) : undefined) ?? trailNode(services(this).progress.homeAt) ?? HOME_START;
   }
 
@@ -356,6 +364,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc = services(this);
     paintGuide(this, true);
     this.leaving = false;
+    this.markedAt = ''; // out of a room onto the junction the guide left from: said again, not only when it differs
     this.card = null;
     this.walkToken = 0;
     this.sledWalk = null;
@@ -661,6 +670,12 @@ export class LanternHomeScene extends Phaser.Scene {
       this.dragging = true;
       this.dragNode = null;
       follow(p);
+      // He stands there already, so nobody walks: he waves instead, so that no tap is silent.
+      const at = this.dragNode && toScreen(TRAIL_NODES[this.dragNode as TrailNode]);
+      if (at && Phaser.Math.Distance.BetweenPoints(this.hero, at) < 4) {
+        tapNudge(this, this.hero, 'guide', { bounce: false });
+        this.hero.puppet.play('wave');
+      }
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
       if (this.dragging && p.isDown && this.walkOwner.current === p.id && !this.card && !this.leaving && !this.playing && !this.devEditing) follow(p);
@@ -671,9 +686,19 @@ export class LanternHomeScene extends Phaser.Scene {
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, lift);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, lift);
+    // A game or a sheet opened while a finger walked the guide: its lift is not heard here, so the walk ends now.
+    const endWalk = (): void => {
+      this.dragging = false;
+      this.walkOwner.release();
+    };
+    this.events.on(Phaser.Scenes.Events.PAUSE, endWalk);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.PAUSE, endWalk);
+      endWalk();
+    });
 
     const welcome = () => this.say(line('lantern.welcome'));
-    const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
+    const arrivedFrom = this.arrivedSpot();
     const queuedOpen = this.pendingOpenActivity;
     this.pendingOpenActivity = null;
     if (queuedOpen) {
@@ -742,7 +767,9 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     if (autoArrive) {
       sessionArrivalPlayed = true;
-      this.time.delayedCall(120, () => this.triggerFlyIn());
+      // Once the boot screen's window has grown to the clip's own first frame (tools/boot/boot.css).
+      holdBoot();
+      this.time.delayedCall(BOOT_GROW_MS, () => this.triggerFlyIn());
     }
     if (LANDING_CAPTURE) this.holdLanding();
   }
@@ -893,6 +920,7 @@ export class LanternHomeScene extends Phaser.Scene {
           if (f.visible) f.puppet.play('wave');
         }
       },
+      onShown: releaseBoot,
       onDone: () => {
         this.flyIn = null;
         markState('flyIn', 'done');
@@ -1141,7 +1169,7 @@ export class LanternHomeScene extends Phaser.Scene {
         this.loadingTiles.add(tile.id);
         // Outer world tiles are outside the precache manifest (see vite.config.ts), so tag them
         // with the build id to bypass any pre-fix 1-year HTTP cache entries on returning devices.
-        const suffix = inBlock(LAUNCH_BLOCK, tile.col, tile.row) ? '' : `?v=${encodeURIComponent(BUILD)}`;
+        const suffix = inBlock(OPEN_BLOCK, tile.col, tile.row) ? '' : `?v=${encodeURIComponent(BUILD)}`;
         this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file + suffix);
         queued = true;
       }
@@ -1175,11 +1203,11 @@ export class LanternHomeScene extends Phaser.Scene {
     return this.guideMapPt();
   }
 
-  /** The map button, while at home: fast-hop straight to the place's landmark and ask or greet there. */
+  /** The map button, while at home: fast-hop straight to a sign (its id, or a place's) and ask or greet there. */
   goToPlace(id: string): void {
     // A game's name card left open under the map: the child picked somewhere else instead.
     if (this.card?.name === GAME_CARD) this.closeGameCard();
-    const spot = spotForPlace(id) ?? findSpot(id);
+    const spot = findSpot(id) ?? spotFor(id);
     if (spot) this.hopToSpot(spot);
   }
 
@@ -1357,7 +1385,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private addHero(): void {
-    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
+    const spot = this.arrivedSpot();
     const node = this.startNode();
     // The saved junction can be behind the same board as a freshly visited doorway.
     const start = this.standClear(toScreen(TRAIL_NODES[node]));
@@ -1963,7 +1991,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * A signpost: the symbol, with the place's skill in big words over it
+   * A signpost: the symbol, with what is learned behind it in big words over it
    * (playtest check C7). The place's name shows on the card after a tap. Every
    * sign sways a little and takes a small hop now and then, so a child can see
    * it is something to tap.
@@ -1979,9 +2007,9 @@ export class LanternHomeScene extends Phaser.Scene {
     let labelView: Phaser.GameObjects.Container | null = null;
     if (place) {
       // Clear of the sign's hop, so the words stay still while the board moves.
-      labelView = addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      labelView = addSkillLabel(this, { id: spot.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: signSkill(spot), size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
       this.labelViews.push({ view: labelView, fixed: false });
-      this.placeLabels.push({ id: place.id, text: place.skill });
+      this.placeLabels.push({ id: spot.id, text: signSkill(spot) });
     }
     // Crisp warm lantern halo behind the board plus two-layer grounded winter shadow
     // (angled directional cast shadow matching upper-left sun + tight base contact shade).
@@ -2159,7 +2187,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * The three painted houses are the biggest, warmest things on the map, so a small child taps
+   * The painted houses are the biggest, warmest things on the map, so a small child taps
    * them first. A tap on a house does the same as a tap on its sign.
    */
   private addHouses(): void {
@@ -2167,34 +2195,9 @@ export class LanternHomeScene extends Phaser.Scene {
       const spot = HOME_SPOTS.find((s) => s.id === house.id);
       if (!spot) return;
       const at = toScreen(house);
-      const doorAt = toScreen(exitDoor(spot));
       const w = house.width * HOME_MAP.scale;
       const h = house.height * HOME_MAP.scale;
-      // Warm lamplit snow pool spilling out onto the doorstep
-      this.richGlowObjs.push(
-        this.add
-          .image(at.x, at.y + h * 0.44, FX_GLOW)
-          .setDisplaySize(w * 0.85, h * 0.42)
-          .setAlpha(0.32)
-          .setDepth(at.y + h * 0.35),
-      );
-      // Main Village Center doorway threshold lantern glow (PANT-2818): gentle hearth pulse on Rich, calm rest in Calm/Lite.
-      const doorGlow = this.add
-        .image(doorAt.x, doorAt.y - 10, FX_GLOW)
-        .setDisplaySize(96, 72)
-        .setAlpha(0.28)
-        .setDepth(doorAt.y - 2);
-      this.richGlowObjs.push(doorGlow);
-      if (!this.calm && !detectDeviceFacts().reducedMotion) {
-        this.tweens.add({
-          targets: doorGlow,
-          alpha: { from: 0.22, to: 0.42 },
-          duration: 2400 + idx * 380,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
-      }
+      if (house.doorstep !== false) this.lightDoorstep(spot, at, w, h, idx);
       const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
       zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving || this.devEditing) return;
@@ -2202,6 +2205,36 @@ export class LanternHomeScene extends Phaser.Scene {
         this.visit(spot);
       });
     });
+  }
+
+  /** The lamplight in front of a house whose door faces us (`at`, `w`, `h`: its box on screen). */
+  private lightDoorstep(spot: HomeSpot, at: Pt, w: number, h: number, idx: number): void {
+    const doorAt = toScreen(exitDoor(spot));
+    // Warm lamplit snow pool spilling out onto the doorstep
+    this.richGlowObjs.push(
+      this.add
+        .image(at.x, at.y + h * 0.44, FX_GLOW)
+        .setDisplaySize(w * 0.85, h * 0.42)
+        .setAlpha(0.32)
+        .setDepth(at.y + h * 0.35),
+    );
+    // Main Village Center doorway threshold lantern glow (PANT-2818): gentle hearth pulse on Rich, calm rest in Calm/Lite.
+    const doorGlow = this.add
+      .image(doorAt.x, doorAt.y - 10, FX_GLOW)
+      .setDisplaySize(96, 72)
+      .setAlpha(0.28)
+      .setDepth(doorAt.y - 2);
+    this.richGlowObjs.push(doorGlow);
+    if (!this.calm && !detectDeviceFacts().reducedMotion) {
+      this.tweens.add({
+        targets: doorGlow,
+        alpha: { from: 0.22, to: 0.42 },
+        duration: 2400 + idx * 380,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
   }
 
   /**
@@ -2240,7 +2273,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /**
    * The "go in?" card: the sign's picture, its word, any stars this child has
-   * earned there, and two buttons. It waits as long as the child likes; nothing is on a
+   * earned in the rooms behind it, and two buttons. It waits as long as the child likes; nothing is on a
    * timer, and tapping outside it means stay.
    */
   private ask(spot: HomeSpot, source: 'trail' | 'map' = 'trail'): void {
@@ -2284,11 +2317,11 @@ export class LanternHomeScene extends Phaser.Scene {
       cardX: placed.cardX,
       picture: signKey(spot.id),
       word: spot.word,
-      stars: Math.min(this.svc.progress.starsIn(place.id), starTotal(place)),
+      stars: signStars(spot, this.svc.progress),
       depth: CARD_DEPTH,
       calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
-      onGo: () => this.closeCard('go', place.id),
+      onGo: () => this.closeCard('go', place.id, spot.zoneId),
       onStay: () => this.closeCard('stay'),
     });
     this.card = shown.container;
@@ -2325,7 +2358,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('card', spot.id);
   }
 
-  private closeCard(answer: 'go' | 'stay', placeId?: string): void {
+  private closeCard(answer: 'go' | 'stay', placeId?: string, zoneId?: string): void {
     const card = this.card;
     if (!card) return;
     this.card = null;
@@ -2351,7 +2384,8 @@ export class LanternHomeScene extends Phaser.Scene {
       holdAt: Number.isFinite(holdRaw) ? holdRaw : undefined,
       onEnter: () => {
         this.entranceMoment = null;
-        if (!this.svc.nav.enterWorld(placeId)) this.leaving = false;
+        const { nav } = this.svc;
+        if (!(zoneId ? nav.enterZone(placeId, zoneId) : nav.enterWorld(placeId))) this.leaving = false;
       },
     });
   }
@@ -3044,11 +3078,17 @@ export class LanternHomeScene extends Phaser.Scene {
   private react(thing: WorldThing, part: ThingPart): void {
     if (thing.tap === 'pick' || thing.tap === 'note' || thing.tap === 'dusk') return;
     const key = `${thing.id}/${part.id}`;
+    // The bell and the ducks move as pictures of their own (southThings.ts), not as a cut made here.
+    const southThing = thing.tap === 'ring' || thing.tap === 'quack';
     this.moving.add(key);
     this.tapped.add(key);
     this.markThings();
-    this.svc.sound.play(Tones[thing.tap]);
-    const tex = part.cut ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
+    this.svc.sound.play(part.id === 'duckling' ? Tones.peep : Tones[thing.tap]);
+    // Data for the tests: how far it really moved, when it is over.
+    const moved = (most: ThingMoved): void => markState('thingMoved', `${key}:${most.angle.toFixed(1)}deg,${most.lift.toFixed(1)}px,${most.lines}lines`);
+    if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
+    else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
+    const tex = part.cut && !southThing ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
     if (thing.tap === 'shake') this.shake(part, tex);
     else if (thing.tap === 'swing') this.swing(part, tex);
     else if (thing.tap === 'puff') this.puff(part);
@@ -3063,7 +3103,7 @@ export class LanternHomeScene extends Phaser.Scene {
         this.markThings();
       });
     } else if (thing.tap === 'spin') this.spin(part);
-    else this.peek(part, tex);
+    else if (thing.tap === 'peek') this.peek(part, tex);
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
     if (thing.tap === 'ride') return;
     this.time.delayedCall(TAP_MS[thing.tap], () => {

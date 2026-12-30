@@ -45,7 +45,7 @@ export interface Outfit {
 const S = 1 / GUIDE_TEXELS;
 
 function mount(layer: OutfitLayer, slot: string, bone: string, z: number, file: string, place: Pick<LayerMount, 'x' | 'y' | 'ox' | 'oy'>): LayerMount {
-  return { slot, bone, z, texture: `outfit.winter.${layer === 'mittens' ? file.split('/').pop()!.replace('.png', '') : layer}`, file, ...place };
+  return { slot, bone, z, texture: `outfit.winter.${layer === 'mittens' ? file.split('/').pop()!.replace('.webp', '') : layer}`, file, ...place };
 }
 
 /**
@@ -54,9 +54,9 @@ function mount(layer: OutfitLayer, slot: string, bone: string, z: number, file: 
  * match the guide's own scarf, is Luma's alone (founder, 2026-12-20: the rabbit's are red, the
  * green ones are another character's).
  */
-export const MITTEN_FILE = 'outfits/winter/mitten-red.png';
+export const MITTEN_FILE = 'outfits/winter/mitten-red.webp';
 export const OWN_MITTENS: Partial<Record<CastSkin, { texture: string; file: string }>> = {
-  lantern: { texture: 'outfit.winter.mitten', file: 'outfits/winter/mitten.png' },
+  lantern: { texture: 'outfit.winter.mitten', file: 'outfits/winter/mitten.webp' },
 };
 
 /**
@@ -64,8 +64,8 @@ export const OWN_MITTENS: Partial<Record<CastSkin, { texture: string; file: stri
  * knitted scarf, and a pair of mittens (one is the other mirrored, thumbs inward).
  */
 export const WINTER_MOUNTS: readonly LayerMount[] = [
-  mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.png', { x: 0, y: -84, ox: 0.5, oy: 0.86 }),
-  mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.png', { x: 0, y: -49, ox: 0.5, oy: 0.34 }),
+  mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.webp', { x: 0, y: -84, ox: 0.5, oy: 0.86 }),
+  mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.webp', { x: 0, y: -49, ox: 0.5, oy: 0.34 }),
   { ...mount('mittens', 'mittenL', 'armL', 8, MITTEN_FILE, { x: 6, y: 34, ox: 0.5, oy: 0.3 }), flip: true },
   mount('mittens', 'mittenR', 'armR', 8, MITTEN_FILE, { x: -6, y: 34, ox: 0.5, oy: 0.3 }),
 ];

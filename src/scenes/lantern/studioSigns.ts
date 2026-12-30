@@ -6,6 +6,7 @@ import { openKitchen } from '../../ui/kitchen';
 import { openKiteWorkshop } from '../../ui/kites';
 import { openLanternCraft } from '../../ui/lanternCraft';
 import { openMailroom } from '../../ui/mailroom';
+import { openOrigami } from '../../ui/origami';
 import { openQuiltStudio } from '../../ui/quilt';
 import { openPuppetTheater } from '../../ui/theater';
 import { openToymaker } from '../../ui/toymaker';
@@ -196,6 +197,49 @@ export const STUDIO_SIGNS: Readonly<Record<string, StudioSign>> = {
     standX: 800,
     standY: 700,
     open: openMailroom,
+  },
+  /**
+   * The Brookside Pavilion's Folding Bench (PANT-2847): a big paper boat floats on Hop Dock's open
+   * water, between the parrot's post and the balance scale, and opens the origami bench.
+   */
+  origami: {
+    key: 'lantern.origami-sign',
+    w: 150,
+    h: 120,
+    draw: (g, W, H) => {
+      // The ripple it floats on.
+      g.fillStyle = '#bfe6ff';
+      g.beginPath();
+      g.ellipse(W / 2, H - 16, 68, 12, 0, 0, Math.PI * 2);
+      g.fill();
+      // The folded hull: a coral washi boat with a sky sail, crease lines in cream.
+      g.fillStyle = '#f28b7d';
+      g.strokeStyle = '#fffbee';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(12, 64);
+      g.lineTo(W - 12, 64);
+      g.lineTo(W - 38, H - 20);
+      g.lineTo(38, H - 20);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#7cc4ef';
+      g.beginPath();
+      g.moveTo(W / 2, 6);
+      g.lineTo(W / 2 + 40, 62);
+      g.lineTo(W / 2 - 40, 62);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.moveTo(W / 2, 6);
+      g.lineTo(W / 2, 62);
+      g.stroke();
+    },
+    at: { x: 720, y: 170 },
+    standY: 690,
+    open: openOrigami,
   },
   /**
    * The Charm Jeweler (PANT-2840): a string of beads hangs in the Tide Pools beach hut's middle

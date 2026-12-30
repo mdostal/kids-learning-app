@@ -45,7 +45,7 @@ Builder proposals go through the same tool: write them as an export with a `labe
 ## Draw the walk graph: `npm run devmap:picture`
 
 ```sh
-npm run devmap:picture -- --out map.png --scale 0.45                       # the whole 3x3 world
+npm run devmap:picture -- --out map.png --scale 0.45                       # the whole open block
 npm run devmap:picture -- --out letters.png --crop -1376,250,1900,1300 --scale 0.6 --export content/devmap/exports/2026-12-19.json
 ```
 

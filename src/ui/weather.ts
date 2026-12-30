@@ -7,6 +7,7 @@ import { Tones, type Tone } from '../core/sound';
 import type { Services } from '../services';
 import { add, control } from './studioRack';
 import './weather.css';
+import { pagePoint, pageRect } from './stayWide';
 
 const weatherIcons: Record<Weather, string> = { sun: '☀️', cumulus: '☁️', drizzle: '🌧️', flurry: '❄️', breeze: '🍃', aurora: '🌌' };
 const seasonIcons: Record<Season, string> = { spring: '🌷', summer: '🏖️', autumn: '🍂', winter: '⛄' };
@@ -225,9 +226,10 @@ export function openWeatherConductor({ progress, lines, sound }: Services, resum
   sky.onclick = (e: MouseEvent) => {
     if (!game.free) return prompt();
     stopShow();
-    const r = sky.getBoundingClientRect();
-    const x = r.width ? ((e.clientX - r.left) / r.width) * 100 : 50;
-    const y = r.height ? ((e.clientY - r.top) / r.height) * 100 : 50;
+    const r = pageRect(sky);
+    const at = pagePoint(e);
+    const x = r.width ? ((at.x - r.left) / r.width) * 100 : 50;
+    const y = r.height ? ((at.y - r.top) / r.height) * 100 : 50;
     const note = game.spark(x, y);
     if (note === false) return;
     sound.play(sparkTones(note));

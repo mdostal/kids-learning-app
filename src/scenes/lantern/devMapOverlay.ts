@@ -65,6 +65,8 @@ import {
   type DevChangeKind,
   type DevPose,
 } from '../../core/lantern/devMapOps';
+import type { PageRect } from '../../core/stayWide';
+import { pagePoint, pageRect, pageSize } from '../../ui/stayWide';
 
 export type DevObjectKind = 'tree' | 'sign' | 'game' | 'critter' | 'friend' | 'prop';
 
@@ -260,7 +262,7 @@ export function attachDevMapOverlay(
   toolbar.style.cssText = [
     'position:fixed;top:8px;left:0;right:0;margin:0 auto;width:fit-content;pointer-events:auto;',
     'display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:6px;',
-    'padding:6px 8px;border-radius:16px;max-width:calc(100vw - 16px);',
+    'padding:6px 8px;border-radius:16px;max-width:calc(calc(100 * var(--vw)) - 16px);',
     'background:rgba(18,27,48,0.96);border:2px solid rgba(245,207,122,0.85);',
     'box-shadow:0 10px 28px rgba(8,14,28,0.48);backdrop-filter:blur(8px);color:#fff9ed;',
   ].join('');
@@ -414,7 +416,7 @@ export function attachDevMapOverlay(
   const changesPanel = document.createElement('div');
   changesPanel.id = 'ramble-dev-map-changes';
   changesPanel.style.cssText = [
-    'position:fixed;top:124px;right:10px;width:300px;max-height:calc(100vh - 220px);overflow:auto;display:none;',
+    'position:fixed;top:124px;right:10px;width:300px;max-height:calc(calc(100 * var(--vh)) - 220px);overflow:auto;display:none;',
     'pointer-events:auto;padding:10px;border-radius:14px;background:rgba(18,27,48,0.96);',
     'border:1.5px solid rgba(245,207,122,0.7);box-shadow:0 10px 24px rgba(8,14,28,0.45);color:#eaf4ff;font-size:12px;',
   ].join('');
@@ -428,7 +430,7 @@ export function attachDevMapOverlay(
     'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);pointer-events:auto;',
     'display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 14px;border-radius:14px;',
     'background:rgba(18,28,48,0.94);border:1.5px solid rgba(138,216,255,0.58);',
-    'box-shadow:0 8px 22px rgba(8,14,28,0.45);color:#eaf4ff;font-size:12.5px;max-width:calc(100vw - 28px);',
+    'box-shadow:0 8px 22px rgba(8,14,28,0.45);color:#eaf4ff;font-size:12.5px;max-width:calc(calc(100 * var(--vw)) - 28px);',
   ].join('');
   root.appendChild(subbar);
   isolateDom(subbar);
@@ -475,8 +477,8 @@ export function attachDevMapOverlay(
 
   const openCommentPop = (clientX: number, clientY: number, existing?: DevCommentPin, pt?: Pt): void => {
     commentPop.innerHTML = '';
-    const left = Math.max(12, Math.min(window.innerWidth - 284, clientX + 12));
-    const top = Math.max(68, Math.min(window.innerHeight - 190, clientY - 24));
+    const left = Math.max(12, Math.min(pageSize().width - 284, clientX + 12));
+    const top = Math.max(68, Math.min(pageSize().height - 190, clientY - 24));
     commentPop.style.left = `${left}px`;
     commentPop.style.top = `${top}px`;
     commentPop.style.display = 'block';
@@ -564,7 +566,7 @@ export function attachDevMapOverlay(
 
     const card = document.createElement('div');
     card.style.cssText = [
-      'width:min(820px,96vw);max-height:86vh;overflow:auto;padding:20px;border-radius:18px;',
+      'width:min(820px,calc(96 * var(--vw)));max-height:calc(86 * var(--vh));overflow:auto;padding:20px;border-radius:18px;',
       'background:#152036;border:2px solid #f5cf7a;color:#f4f8ff;box-shadow:0 18px 46px rgba(0,0,0,0.6);',
     ].join('');
 
@@ -676,9 +678,9 @@ export function attachDevMapOverlay(
   document.body.appendChild(root);
 
   // ── Coordinate Conversions (Exact across any zoom/aspect/DPR) ───────────────
-  const getCanvasRect = (): DOMRect => scene.game.canvas.getBoundingClientRect();
+  const getCanvasRect = (): PageRect => pageRect(scene.game.canvas);
 
-  const paintingToOverlay = (pt: Pt, rect: DOMRect): Pt => {
+  const paintingToOverlay = (pt: Pt, rect: PageRect): Pt => {
     const cam = scene.cameras.main;
     const v = cam.worldView;
     const wx = pt.x * HOME_MAP.scale;
@@ -1475,7 +1477,7 @@ export function attachDevMapOverlay(
     e.preventDefault();
     e.stopPropagation();
     overlayCanvas.setPointerCapture(e.pointerId);
-    const pt = clientToPainting(e.clientX, e.clientY);
+    const pt = clientToPainting(pagePoint(e).x, pagePoint(e).y);
     cursorPaintingPt = roundPt(pt);
 
     if (tool === 'draw') {
@@ -1493,7 +1495,7 @@ export function attachDevMapOverlay(
 
     if (tool === 'comment') {
       const hitPin = findCommentAt(pt);
-      openCommentPop(e.clientX, e.clientY, hitPin ?? undefined, pt);
+      openCommentPop(pagePoint(e).x, pagePoint(e).y, hitPin ?? undefined, pt);
       return;
     }
 
@@ -1507,7 +1509,7 @@ export function attachDevMapOverlay(
         const graph = effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES);
         const npt = graph.nodes[hitNode]!;
         dragOffset = { x: npt.x - pt.x, y: npt.y - pt.y };
-        panLastClient = { x: e.clientX, y: e.clientY };
+        panLastClient = pagePoint(e);
         return;
       }
       const hitEdge = !linkFromNodeId ? findEdgeAt(pt) : null;
@@ -1520,7 +1522,7 @@ export function attachDevMapOverlay(
         dragNodeId = newId;
         selectedNodeId = newId;
         dragOffset = { x: hitEdge.pt.x - pt.x, y: hitEdge.pt.y - pt.y };
-        panLastClient = { x: e.clientX, y: e.clientY };
+        panLastClient = pagePoint(e);
         hoveredEdge = null;
         persist();
         showToast(`New point "${newId}" on ${hitEdge.a} ↔ ${hitEdge.b}`);
@@ -1539,7 +1541,7 @@ export function attachDevMapOverlay(
       linkFromNodeId = null;
       selectedNodeId = null;
       dragMode = 'pan';
-      panLastClient = { x: e.clientX, y: e.clientY };
+      panLastClient = pagePoint(e);
       refreshToolbar();
       return;
     }
@@ -1568,14 +1570,14 @@ export function attachDevMapOverlay(
 
     selectedObjId = null;
     dragMode = 'pan';
-    panLastClient = { x: e.clientX, y: e.clientY };
+    panLastClient = pagePoint(e);
     refreshToolbar();
   });
 
   overlayCanvas.addEventListener('dblclick', (e) => {
     if (!active || tool !== 'paths') return;
     e.preventDefault();
-    const pt = roundPt(clientToPainting(e.clientX, e.clientY));
+    const pt = roundPt(clientToPainting(pagePoint(e).x, pagePoint(e).y));
     if (findNodeAt(pt)) return;
     const newId = nextCustomId(patch, TRAIL_NODES);
     const from = linkFromNodeId;
@@ -1591,7 +1593,7 @@ export function attachDevMapOverlay(
 
   overlayCanvas.addEventListener('pointermove', (e) => {
     if (!active) return;
-    const pt = clientToPainting(e.clientX, e.clientY);
+    const pt = clientToPainting(pagePoint(e).x, pagePoint(e).y);
     cursorPaintingPt = roundPt(pt);
     coordBadge.textContent = `${tileLabelFor(cursorPaintingPt)} · (${cursorPaintingPt.x}, ${cursorPaintingPt.y})`;
 
@@ -1617,7 +1619,7 @@ export function attachDevMapOverlay(
     }
 
     if (dragMode === 'node' && dragNodeId) {
-      if (Math.hypot(e.clientX - panLastClient.x, e.clientY - panLastClient.y) > 4) {
+      if (Math.hypot(pagePoint(e).x - panLastClient.x, pagePoint(e).y - panLastClient.y) > 4) {
         patch.trailNodes[dragNodeId] = roundPt({ x: pt.x + dragOffset.x, y: pt.y + dragOffset.y });
       }
       return;
@@ -1626,9 +1628,9 @@ export function attachDevMapOverlay(
     if (dragMode === 'pan') {
       const rect = getCanvasRect();
       const cam = scene.cameras.main;
-      const dxCss = e.clientX - panLastClient.x;
-      const dyCss = e.clientY - panLastClient.y;
-      panLastClient = { x: e.clientX, y: e.clientY };
+      const dxCss = pagePoint(e).x - panLastClient.x;
+      const dyCss = pagePoint(e).y - panLastClient.y;
+      panLastClient = pagePoint(e);
       if (rect.width > 0 && rect.height > 0) {
         cam.scrollX -= (dxCss / rect.width) * cam.worldView.width;
         cam.scrollY -= (dyCss / rect.height) * cam.worldView.height;
@@ -1661,7 +1663,7 @@ export function attachDevMapOverlay(
       if (before) commit(before);
       else persist();
     } else if (dragMode === 'node' && dragNodeId) {
-      const movedPx = Math.hypot(e.clientX - panLastClient.x, e.clientY - panLastClient.y);
+      const movedPx = Math.hypot(pagePoint(e).x - panLastClient.x, pagePoint(e).y - panLastClient.y);
       if (movedPx <= 4) {
         // A tap on a point: the first picks it, a second point connects the two (or cuts them).
         if (!linkFromNodeId) {

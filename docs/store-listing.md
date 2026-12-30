@@ -2,7 +2,7 @@
 
 The Google Play text below is what was sent for review on 2026-12-23 (version 1.0.0). The Apple text is in `tools/store/apple-listing.json` for upload. Facts checked against the release branch on 2026-12-22: 10 worlds, 118 games, no ads, no purchases, no accounts, nothing sent off the tablet. Form answers are in docs/store.md; this file is the words.
 
-Store rules this draft follows: no "free", prices or rankings in the app name or subtitle (both stores reject that); they are fine in the description.
+Store rules this draft follows: no "free", prices or rankings in the app name or subtitle (both stores reject that), and none in Apple's screenshots either (guideline 2.3.7); they are fine in the description.
 
 ## Google Play
 

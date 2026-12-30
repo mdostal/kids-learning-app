@@ -33,6 +33,7 @@ import { CabinLadder, cabinSoundLine, drawGrapheme, drawMouth, mouthOf, REMIND_E
 import { addPicture, nameLine, Points, roundBox, sayThenRun, wordLine } from './kit';
 import { PathWordsPlay } from './pathWordsView';
 import { BENCH_CX, MOUTH, MOUTH_CARD, SLED_CARD, SLED_TRACK_Y, sledChoiceAt, SLIDE_TILE, slideTileAt, SOUND_CARD, soundCardAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 const TILE_COLORS = [Palette.cream, Palette.portalLight, Palette.guideBelly];
 
@@ -268,7 +269,7 @@ export class SoundBenchView implements ActivityView {
     this.clearBoard();
     this.s.clearTarget();
     this.mouth.setVisible(true);
-    this.mouthZone = tapZone(this.s, MOUTH.x, MOUTH.y, MOUTH_CARD.width, MOUTH_CARD.height, () => this.replay()).setName('mouth');
+    this.mouthZone = notAnAnswer(tapZone(this.s, MOUTH.x, MOUTH.y, MOUTH_CARD.width, MOUTH_CARD.height, () => this.replay()).setName('mouth'));
     this.showRound();
     const opening = fresh ? line('letters.path.new') : third ? line('letters.path.third') : line('letters.path.again');
     this.s.hear([opening, ...this.asked()]);
@@ -421,6 +422,7 @@ export class SoundBenchView implements ActivityView {
           this.s.setTarget(next.x, next.y);
         }
       },
+      tooFar: (i) => this.game?.track.tooFar(i) ?? false,
       name: 'slide-track',
     });
     r.choices.forEach((w, i) => {

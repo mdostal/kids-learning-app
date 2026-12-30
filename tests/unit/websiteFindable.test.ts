@@ -1,10 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { creditsFor } from '../../src/parent/credits';
 
 // The overview site (website/, served at ramblehollow.com) is the page a parent finds in search
 // (founder, 2026-12-23: "we want it to be findable ... Same with RambleHollow.com").
 const SITE = 'https://ramblehollow.com/';
-const PAGES = ['index.html', 'stories.html', 'engineering.html', 'press.html', 'privacy.html'];
+const PAGES = [
+  'index.html',
+  'stories.html',
+  'engineering.html',
+  'press.html',
+  'privacy.html',
+  'terms.html',
+  'accessibility.html',
+  'licenses.html',
+  'contact.html',
+];
 const read = (path: string) => readFileSync(`website/${path}`, 'utf8');
 const attr = (html: string, pattern: RegExp) => pattern.exec(html)?.[1] ?? '';
 const unescape = (s: string) =>
@@ -84,6 +95,43 @@ describe('findable overview site', () => {
       const inReview = /^in review/.test(status);
       expect(html.includes(`<span class="get-status">${card}</span>`), `${card} card vs feed "${status}"`).toBe(inReview);
       expect(html.includes(answer), `"${answer}" vs feed "${status}"`).toBe(inReview);
+    }
+    // A store that has approved the app gets a real link on its card, to the address in the feed.
+    const playCard = /<li class="get-card" data-store="google-play">[\s\S]*?<\/li>/.exec(html)?.[0] ?? '';
+    expect(playCard.includes(`href="${urls.googlePlay}"`), 'the Google Play card links to the listing').toBe(!/^in review/.test(urls.googlePlayStatus));
+  });
+
+  // Both store listings give ramblehollow.com as the support address, and Apple's review rule 1.5
+  // asks that the support page has an easy way to reach the developer.
+  it('the home page has a help part with a way to write to us, linked from the footer', () => {
+    const html = read('index.html');
+    const support = /<section id="support"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    expect(support).toMatch(/Help and contact/);
+    const mail = attr(support, /href="mailto:([^"]+)"/);
+    expect(mail).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]+$/);
+    // The same address the site's privacy page gives.
+    expect(read('privacy.html')).toContain(`href="mailto:${mail}"`);
+    expect(support).toContain('href="privacy.html"');
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+    expect(footer).toContain('href="#support"');
+  });
+
+  // The prelaunch compliance check (PANT-3751) looks for these from the home page.
+  it('the footer links the terms, accessibility, licences and contact pages', () => {
+    for (const page of PAGES) {
+      const footer = /<footer[\s\S]*?<\/footer>/.exec(read(page))?.[0] ?? '';
+      for (const legal of ['terms.html', 'accessibility.html', 'licenses.html', 'contact.html', 'privacy.html']) {
+        expect(footer, `${page} footer links ${legal}`).toContain(`href="${legal}"`);
+      }
+    }
+    expect(read('contact.html')).toContain('href="mailto:me@mdostal.com"');
+  });
+
+  it('the licences page carries every notice the app shows in a browser', () => {
+    const text = unescape(read('licenses.html'));
+    for (const { heading, paragraphs } of creditsFor('web')) {
+      expect(text).toContain(heading);
+      for (const line of paragraphs) expect(text).toContain(line);
     }
   });
 });

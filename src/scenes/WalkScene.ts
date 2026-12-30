@@ -132,9 +132,13 @@ export abstract class WalkScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
       if (this.dragging && p.isDown) this.walkTo({ x: p.worldX, y: p.worldY });
     });
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
+    const endWalk = (): void => {
       this.dragging = false;
-    });
+    };
+    this.input.on(Phaser.Input.Events.POINTER_UP, endWalk);
+    // A game or a sheet opened while a finger walked the guide: its lift is not heard here, so the walk ends now.
+    this.events.on(Phaser.Scenes.Events.PAUSE, endWalk);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.PAUSE, endWalk));
 
     this.cameras.main.fadeIn(250, 255, 255, 255);
     markState('leaving', 'no');
@@ -324,7 +328,8 @@ export abstract class WalkScene extends Phaser.Scene {
    * Marked: the finds on the ground at home, and a world's game signs and
    * critters (the guide can come to rest on those when it walks into a zone).
    * Not marked: doors and arrows. The guide waits in front of those after
-   * using them, and a tap on the guide there is a hello.
+   * using them, and a tap on the guide there is a hello. (In a painted room the way out wins that
+   * tap: `waysFirst` in lantern/WorldScene.ts.)
    */
   protected tapUnderGuide(pointer: Phaser.Input.Pointer): boolean {
     if (this.leaving || this.underGuide.size === 0) return false;

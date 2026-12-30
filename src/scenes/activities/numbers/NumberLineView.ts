@@ -40,7 +40,7 @@ export class NumberLineView implements ActivityView {
   constructor(private readonly s: ActivityScene) {
     this.game = new NumberLine(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
-    s.setInstruction(askLine(this.game.jump));
+    s.setAsk([askLine(this.game.jump)], true);
     this.showRound();
   }
 
@@ -167,9 +167,10 @@ export class NumberLineView implements ActivityView {
           this.s.locked = false;
           if (out.roundDone) this.showRound();
           else this.showAsk();
+          // The next jump is heard before a plank takes a tap.
           const ask = askLine(this.game.jump);
-          this.s.setInstruction(ask);
-          this.s.say(ask);
+          this.s.setAsk([ask], true);
+          this.s.hear([ask]);
         });
       });
     });

@@ -1,0 +1,68 @@
+name: open-world
+title: Open the rest of the painted map, land by land; first the south, with no more than two rooms side by side
+target_codebase: /pantheon/code/worktrees/kids-learning-app/open-world
+methodology: tdd
+version_bump: minor
+sidecar_retention: committed
+git_flow:
+  base_branch: dev
+  branch_strategy: per-story
+  note: each story ships alone to dev
+planning_team:
+  matched_tags:
+  - architecture
+  - ui
+  - performance
+  roster:
+  - orchestrator (research, writing)
+  - tpm (independent grill, one round)
+  per_tag_reasoning:
+    architecture: what a sign, a room and the open block mean in the code
+    ui: doors, archways, the picture map
+    performance: first download and tiles held
+  confidence: matched
+  gate_decisions:
+    lite: true
+    skip_sign_off: the founder said go on 2026-12-28; he sees the doors on the review page before a public release
+    not_run: separate researcher, writer, architect and ui-designer personas; concept illustration (image tool not connected); tracker publishing
+source:
+  triage: t-127
+  related:
+  - t-094
+  - t-111
+  - t-007
+  - t-119
+  - t-120
+  - t-044
+  founder: '2026-12-28: "Let''s try to start getting the rest of the map blown out."'
+stories:
+- id: ow-01-smaller-pictures
+  title: Signs, critters, outfits and treasures as WebP
+  complexity: low
+  depends_on: []
+- id: ow-02-signs-name-rooms
+  title: A sign names its rooms, and an archway at a cut leads outside
+  complexity: high
+  depends_on:
+  - ow-01-smaller-pictures
+- id: ow-03-paint-the-south
+  title: Paths and joins for the south, and its large tiles
+  complexity: medium
+  depends_on:
+  - ow-01-smaller-pictures
+- id: ow-04-open-the-south
+  title: 'The south opens: school, farm shop, duck pond'
+  complexity: high
+  depends_on:
+  - ow-02-signs-name-rooms
+  - ow-03-paint-the-south
+- id: ow-06-the-big-door-goes-outside
+  title: The big door goes outside, in every painted room
+  complexity: medium
+  depends_on:
+  - ow-04-open-the-south
+- id: ow-05-the-whole-walk
+  title: The south walked as a child would, and the review page
+  complexity: medium
+  depends_on:
+  - ow-06-the-big-door-goes-outside

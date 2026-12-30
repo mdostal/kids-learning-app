@@ -10,7 +10,7 @@ import { findStudio, STUDIOS } from '../../src/core/lantern/studioList';
  * and studio it had before, and tapping it pauses the world, opens the studio and resumes the
  * world when the studio closes. Since triage t-110 the signs are one table (studioSigns.ts), one
  * for each studio in the list of studios (src/core/lantern/studioList.ts), and the six that had
- * code of their own (train, clay, quilt, lantern craft, jeweler) go through the helper too.
+ * code of their own (train, clay, quilt, lantern craft, jeweler, origami) go through the helper too.
  */
 vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
 vi.mock('../../src/services', () => ({ markState: vi.fn() }));
@@ -31,6 +31,7 @@ vi.mock('../../src/ui/kitchen', () => ({ openKitchen: opener('kitchen') }));
 vi.mock('../../src/ui/kites', () => ({ openKiteWorkshop: opener('kites') }));
 vi.mock('../../src/ui/lanternCraft', () => ({ openLanternCraft: opener('lantern-craft') }));
 vi.mock('../../src/ui/mailroom', () => ({ openMailroom: opener('mailroom') }));
+vi.mock('../../src/ui/origami', () => ({ openOrigami: opener('origami') }));
 vi.mock('../../src/ui/quilt', () => ({ openQuiltStudio: opener('quilt') }));
 vi.mock('../../src/ui/theater', () => ({ openPuppetTheater: opener('theater') }));
 vi.mock('../../src/ui/toymaker', () => ({ openToymaker: opener('toymaker') }));
@@ -52,6 +53,7 @@ const signs: [string, string, { x: number; y: number }, { x: number; y: number }
   ['quilt-studio', 'quilt', { x: 775, y: 190 }, { x: 760, y: 700 }, [150, 150]],
   ['lantern-craft', 'lantern-craft', { x: 1060, y: 250 }, { x: 1050, y: 780 }, [150, 170]],
   ['jeweler', 'jeweler', { x: 590, y: 230 }, { x: 590, y: 700 }, [170, 130]],
+  ['origami-bench', 'origami', { x: 720, y: 170 }, { x: 720, y: 690 }, [150, 120]],
 ];
 
 type Add = (scene: Phaser.Scene, svc: Services, addSpot: AddSpot) => () => void;
@@ -62,8 +64,10 @@ beforeEach(() => {
   vi.mocked(markState).mockClear();
 });
 
+/** A scene's pause and resume wait for the game's next step, as Phaser's do (its scene plugin queues them). */
 function fakeScene() {
-  let paused = false;
+  let status: 'running' | 'paused' | 'shutdown' = 'running';
+  const queue: (() => void)[] = [];
   const image = { setDepth: vi.fn().mockReturnThis(), setName: vi.fn().mockReturnThis() };
   const g = new Proxy({}, { get: () => vi.fn(), set: () => true });
   const hud = { enabled: true };
@@ -72,13 +76,16 @@ function fakeScene() {
     add: { image: vi.fn(() => image) },
     events: { once: vi.fn(), off: vi.fn() },
     scene: {
-      pause: vi.fn(() => { paused = true; }),
-      resume: vi.fn(() => { paused = false; }),
-      isPaused: () => paused,
+      pause: vi.fn(() => queue.push(() => { if (status === 'running') status = 'paused'; })),
+      resume: vi.fn(() => queue.push(() => { if (status === 'paused') status = 'running'; })),
+      isPaused: () => status === 'paused',
+      isActive: () => status === 'running',
       manager: { getScene: () => ({ input: hud }) },
     },
   };
-  return { scene, image, hud };
+  const step = (): void => queue.splice(0).forEach((op) => op());
+  const shutdown = (): void => { status = 'shutdown'; };
+  return { scene, image, hud, step, shutdown, status: () => status };
 }
 
 it('has a sign for every studio in the list, and no sign without a studio', () => {
@@ -118,6 +125,23 @@ it.each(signs)('the %s sign keeps its spot and opens its studio over a paused wo
   expect(scene.events.off).toHaveBeenCalledWith('shutdown', opened[0].close);
   expect(hud.enabled).toBe(true);
   expect(scene.scene.resume).toHaveBeenCalled();
+});
+
+it('a studio closed in the frame it opened in still gives the world back (the pause had not yet come)', () => {
+  const { scene, step, status } = fakeScene();
+  put('train')(scene as unknown as Phaser.Scene, { sound: { play: vi.fn() } } as unknown as Services, vi.fn())();
+  opened[0].resume();
+  step();
+  expect(status()).toBe('running');
+});
+
+it('a studio closed by its scene shutting down does not wake the scene', () => {
+  const { scene, step, shutdown } = fakeScene();
+  put('train')(scene as unknown as Phaser.Scene, { sound: { play: vi.fn() } } as unknown as Services, vi.fn())();
+  step();
+  shutdown();
+  opened[0].resume();
+  expect(scene.scene.resume).not.toHaveBeenCalled();
 });
 
 it('draws a sign texture only once per game', () => {

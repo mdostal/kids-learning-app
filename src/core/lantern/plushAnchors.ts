@@ -28,7 +28,7 @@ export interface PlushHatAnchor {
   readonly over: PlushOverHat | null;
 }
 
-/** The hat picture (outfits/winter/hat.png) in its own px, and how it is fitted. */
+/** The hat picture (outfits/winter/hat.webp) in its own px, and how it is fitted. */
 export const PLUSH_HAT_ART = {
   width: 236,
   height: 242,

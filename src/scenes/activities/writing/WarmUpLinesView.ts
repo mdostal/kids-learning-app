@@ -77,6 +77,7 @@ export class WarmUpLinesView implements ActivityView {
       end: () => this.a.up(),
       cancel: () => this.a.up(),
     });
+    this.input.surface();
     this.build();
   }
 
@@ -104,7 +105,7 @@ export class WarmUpLinesView implements ActivityView {
     const size = this.a.flier;
     this.bug = addPicture(s, this.look.flier, start.x, start.y, size, size).setDepth(8);
     this.rest = this.bug.scale;
-    if (this.a.round > 0) moveLine(this.a.names[this.a.round]).forEach((id) => s.say(id));
+    if (this.a.round > 0) s.hear(moveLine(this.a.names[this.a.round]));
     this.fill.clear();
     this.markTarget();
     markState('trace', path.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(';'));

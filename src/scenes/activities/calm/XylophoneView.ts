@@ -1,4 +1,4 @@
-import { WRONG_HOLD_MS } from '../../../core/listen';
+import { TUNE_WRONG_MS } from '../../../core/listen';
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Xylophone } from '../../../core/activities/calm/xylophone';
@@ -12,6 +12,7 @@ import { drawDots, isCalm } from '../numbers/kit';
 import { thereAndBack } from '../../steady';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, XYLO, XYLO_LISTEN, barAt, barHeight } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** Bar colors, low to high (a rainbow). Each bar also has its number, that many dots and its own length, so color is never the only cue. */
 const BAR_COLORS = [Palette.berry, Palette.coral, Palette.sun, Palette.leaf, Palette.guide, Palette.portal, Palette.blue, Palette.lilac] as const;
@@ -51,7 +52,7 @@ export class XylophoneView implements ActivityView {
       const g = s.add.graphics();
       roundBox(g, XYLO_LISTEN.x, XYLO_LISTEN.y, BUTTON, BUTTON, Palette.skyHigh, Palette.ink, 48);
       drawSpeaker(g, XYLO_LISTEN.x, XYLO_LISTEN.y, 56);
-      tapZone(s, XYLO_LISTEN.x, XYLO_LISTEN.y, BUTTON, BUTTON, () => this.playTune()).setName('listen');
+      notAnAnswer(tapZone(s, XYLO_LISTEN.x, XYLO_LISTEN.y, BUTTON, BUTTON, () => this.playTune()).setName('listen'));
     }
     markState('bars', String(BARS));
     this.markTarget();
@@ -110,7 +111,7 @@ export class XylophoneView implements ActivityView {
     const out = this.game.tap(i);
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'wrong') {
-      this.judgeFrom = this.s.time.now + WRONG_HOLD_MS;
+      this.judgeFrom = this.s.time.now + TUNE_WRONG_MS;
       // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the third miss, the glow).
       this.s.noteRound(out.hint === 'show' ? 'glow' : 'hint');
       markState('hint', out.hint);

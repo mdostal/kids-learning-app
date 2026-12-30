@@ -1,7 +1,8 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
-import { countedHold, holdInput } from './core/inputHold';
+import { countedHold, holdInput, pageLifts } from './core/inputHold';
 import { watchFingers } from './core/lostFingers';
 import Phaser from 'phaser';
+import './ui/motion.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
@@ -48,7 +49,7 @@ import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { STICKER_TEX } from './scenes/stickers';
 import { ACTIVITY_CLOSED, ActivityScene } from './scenes/activities/ActivityScene';
 import { ShopScene } from './scenes/ShopScene';
-import { FIRST_TAP, markState, setServices, watchState } from './services';
+import { FIRST_TAP, markState, services, setServices, watchState } from './services';
 import { gamePicture } from './core/gameList';
 import { LearningSessionStore, type ActivityClosed } from './core/learningSession';
 import { LearningTrailOverlay } from './ui/learningTrailOverlay';
@@ -66,12 +67,17 @@ import { captureMiniScreenshot, installErrorLog, readGameContext } from './ui/fe
 import { mountFeedbackUi } from './ui/feedbackPanel';
 import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
+import { installOwnLifts } from './scenes/ownLifts';
+import { followPage, installTurnedInput } from './scenes/turnedInput';
+import { neverTurn, startStayWide } from './ui/stayWide';
 import { boot } from './ui/bootScreen';
 import { isDevMapAllowed } from './core/lantern/devMapEditor';
 import { mirrors } from './ui/a11yMirrors';
 import { CaptionBar } from './ui/captionBar';
 import { motionProbe } from './ui/motionProbe';
 import { watchMotion } from './ui/motionWatch';
+import { openStudioOver } from './scenes/lantern/studioSign';
+import { STUDIO_SIGNS } from './scenes/lantern/studioSigns';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
@@ -102,6 +108,10 @@ function deviceHasNoProgress(): boolean {
     return false;
   }
 }
+
+// The game stays wide however the tablet is held (src/ui/stayWide.ts); the two text pages for developers do not turn.
+if (studio?.get('soundAudit') === '1' || studio?.get('voiceStudio') === '1') neverTurn();
+else startStayWide();
 
 if (mirror) {
   launchAfterRestore(mirror, start, () => window.location.reload());
@@ -153,6 +163,10 @@ function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
 
   // The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
   installHiDpi();
+  // A finger's lift acts only in the scene that heard it land: not on the map that wakes under a game's close button (scenes/ownLifts.ts).
+  installOwnLifts();
+  // On a turned page Phaser's fingers and sizes are read in the page's own px (scenes/turnedInput.ts).
+  installTurnedInput();
   const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -173,6 +187,8 @@ function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
   // launch badge picker ("who is playing?") draws over the UI.
   scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, KoreaScene, ShopScene, UiScene, WhoScene],
 });
+
+followPage(game);
 
 // The tap sweep (tools/taps/sweep.mjs) reads the game's tappable objects; only its test browser sets the global.
 // The motion sweep (tools/motion/sweep.mjs) opens every game in turn the same way: it lists them and starts one
@@ -400,7 +416,8 @@ const feedbackDeps = (() => {
  * The sheets that lie over the whole game (the grown-ups' area, the wait until the tablet is pinned)
  * each hold the game's presses (src/core/inputHold.ts); it takes them again when the last one goes.
  */
-const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP));
+const gameLifts = pageLifts(window);
+const holdGameInput = countedHold(() => holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP, gameLifts));
 
 // Keep the tablet on the game (t-107): the Android app can ask the tablet to pin it to the screen.
 const stay = new StayLock(deviceStore(), nativePinner() ?? testPinner());
@@ -650,8 +667,12 @@ watchState((key) => {
 });
 
 // Calm stills the page's own motion too (today's path), the way prefers-reduced-motion does (src/style.css).
+// `data-motion="reduce"` is the same switch for src/ui/motion.css; without it that follows the device.
 const markCalm = (): void => {
-  document.documentElement.dataset.calm = progress.child.calm ? '1' : '0';
+  const root = document.documentElement;
+  root.dataset.calm = progress.child.calm ? '1' : '0';
+  if (progress.child.calm) root.dataset.motion = 'reduce';
+  else delete root.dataset.motion;
 };
 markCalm();
 progress.onChange(markCalm);
@@ -662,6 +683,17 @@ if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTwe
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaMotion = watchMotion(game);
 // Browser tests only: say a line by its id through the game's own player, so a test can hear which voice speaks it.
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaSay = (id: string) => lines.say(id);
+// Browser tests and tools only (tools/table, docs/dev.md "The table check"): open a studio by its id over the
+// place showing, by the very steps its sign takes (studioSign.ts). False when it cannot (no place, or a dialog is open).
+if (navigator.webdriver) {
+  (window as unknown as Record<string, unknown>).__klaOpenStudio = (id: string): boolean => {
+    const sign = STUDIO_SIGNS[id];
+    const under = [SceneKey.World, SceneKey.Hub].map((key) => game.scene.getScene(key)).find((s) => s?.scene.isActive());
+    if (!sign || !under || document.querySelector('dialog[open]')) return false;
+    openStudioOver(under, services(under), id, sign);
+    return true;
+  };
+}
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) {

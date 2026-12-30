@@ -14,6 +14,7 @@
 import type { ToyFoley } from './foleyToys';
 import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
+import SOUTH from './southThings.json' with { type: 'json' };
 
 /**
  * What a tap does:
@@ -26,11 +27,13 @@ import { type Pt, type TrailNode } from './homeMap';
  * - `spin`: the guide does a spinning pirouette on the ice with sparkles (ice pond).
  * - `note`: the part plays its pentatonic note (a plank, an icicle or a log) and bounces (PANT-2651).
  *   It is never busy: the voice budget in foleyToys.ts keeps fast taps from piling up.
+ * - `ring`: the school bell swings in its tower and rings (ow-04).
+ * - `quack`: the duck bobs on the pond and quacks (ow-04).
  * - `dusk`: the sun-and-moon bell rings and the home map drifts into dusk, or back to day (PANT-2651).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'dusk';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'dusk';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'dusk'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'dusk'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
 export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
@@ -40,6 +43,8 @@ export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
   peek: 2400,
   ride: 2600,
   spin: 2200,
+  ring: 2400,
+  quack: 1400,
   dusk: 1200,
 };
 
@@ -358,6 +363,34 @@ export const DIAL_BELL: WorldThing = {
   parts: [{ id: 'bell', at: { x: 900, y: 450 }, r: 20 }],
 };
 
+/** Where a picture cut out of the painted south (tools/lantern/south/build.py) belongs in the painting. */
+const southCut = (frame: keyof typeof SOUTH.frames): Pt & { width: number; height: number } => {
+  const f = SOUTH.frames[frame];
+  return { ...f.at, width: f.width / SOUTH.pxPerPainting, height: f.height / SOUTH.pxPerPainting };
+};
+
+/** The bell in the schoolhouse's tower (ow-04), seen and tapped from the trail that comes down past it. */
+export const SCHOOL_BELL: WorldThing = {
+  id: 'school-bell',
+  tap: 'ring',
+  node: 'bellStop',
+  area: { x: -945, y: 1651, width: 100, height: 116 },
+  parts: [{ id: 'bell', at: { x: -955, y: 1651 }, r: 38, cut: southCut('bell') }],
+};
+
+/** The three wooden ducks on the pond (ow-04): each answers for itself, a tap between them reaches the nearest. */
+export const POND_DUCKS: WorldThing = {
+  id: 'pond-ducks',
+  tap: 'quack',
+  node: 'duckStop',
+  area: { x: 1385, y: 1873, width: 214, height: 124 },
+  parts: [
+    { id: 'duck-brown', at: southCut('duck-brown'), r: 34, cut: southCut('duck-brown') },
+    { id: 'duck-big', at: southCut('duck-big'), r: 40, cut: southCut('duck-big') },
+    { id: 'duckling', at: southCut('duckling'), r: 28, cut: southCut('duckling') },
+  ],
+};
+
 /** Every interactive thing on the home map. */
 export const WORLD_THINGS: readonly WorldThing[] = [
   GARDEN,
@@ -377,6 +410,8 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   CHIME_BRIDGE,
   ACORN_XYLOPHONE,
   DIAL_BELL,
+  SCHOOL_BELL,
+  POND_DUCKS,
 ];
 
 /** How long a picked part takes to grow back (ms). */

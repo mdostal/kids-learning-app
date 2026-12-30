@@ -13,6 +13,7 @@ import { tapZone } from '../common';
 import { drawLetter, drawWord, wordWidth } from './draw';
 import { addPicture, checkMark, meaningLine, nameLine, Points, roundBox, sayThenRun, soundLine, spelledLines, wordLine } from './kit';
 import { BLOCK_Y, blockAt, blockSize, PICTURE, PICTURE_BOX, WORD_SIGN } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** How long a block may rest on a wrong letter before Nubbin helps. */
 const SETTLE_MS = 2200;
@@ -94,12 +95,12 @@ export class SpinBlocksView implements ActivityView {
     markState('ring', r.blocks[0]?.ring.length ?? 0);
 
     const pic = addPicture(this.s, r.word.picture, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height);
-    const picZone = tapZone(this.s, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height, () => {
+    const picZone = notAnAnswer(tapZone(this.s, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height, () => {
       if (this.s.locked) return;
       this.s.pop(pic);
       this.s.say(wordLine(word));
       if (this.game.peek) this.peek();
-    }).setName('spin-picture');
+    }).setName('spin-picture'));
     this.roundObjects.push(pic, picZone);
 
     // The word on a sign; holiday words use their world's door color.
