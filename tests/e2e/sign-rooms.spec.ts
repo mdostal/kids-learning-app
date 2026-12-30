@@ -362,17 +362,27 @@ test('the small arch shows the next room and leads there, and the one in that ro
   await inRoom(page, 'shape-shop');
 });
 
-test('an arch whose picture does not load still stands there, is not said to show the room, and leads to it', async ({ page }) => {
-  await page.addInitScript(() => ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
-  await page.route(/arch-rooms\.webp/, (route) => route.abort());
-  await page.goto('./');
-  await expectScene(page, 'home');
-  await goIn(page, 'shapes', 'shape-shop');
-  const { x, y } = paintedPlace('numbers', 'shape-shop')!.arch!;
-  await expect(page.locator('#game')).toHaveAttribute('data-arches', `empty@${x},${y}`);
-  expect(await drawnNamed(page, 'arch-picture')).toEqual([true]);
-  await tapDesign(page, x, y);
-  await inRoom(page, 'number-pier');
+test.describe('a picture that does not load', () => {
+  // Without the offline copy, which would hand over the picture that is blocked here.
+  test.use({ serviceWorkers: 'block' });
+
+  test('an arch whose picture does not load still stands there, is not said to show the room, and leads to it', async ({ page }) => {
+    await page.addInitScript(() => ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+    const blocked: string[] = [];
+    await page.route(/arch-rooms\.webp/, (route) => {
+      blocked.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await goIn(page, 'shapes', 'shape-shop');
+    const { x, y } = paintedPlace('numbers', 'shape-shop')!.arch!;
+    await expect(page.locator('#game')).toHaveAttribute('data-arches', `empty@${x},${y}`);
+    expect(blocked.length).toBeGreaterThan(0);
+    expect(await drawnNamed(page, 'arch-picture')).toEqual([true]);
+    await tapDesign(page, x, y);
+    await inRoom(page, 'number-pier');
+  });
 });
 
 test('a child locked to Paper Porch, in Calm, sees no way outside, and the big door lights up at a tap and stays shut', async ({ page }) => {
