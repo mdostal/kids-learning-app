@@ -1,0 +1,183 @@
+id: tt-07-lessons-and-speech
+epic: train-table
+title: Lessons by the house rules, and what is said
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- tt-05-the-screen
+parallel_allowed: true
+parallel_rationale: bounded-slice
+description: 'The two lessons made to follow the house rules for the first time (a short lock-out, a teaching hint, then the answer on the third wrong try), Say again that shows the move on the real table without making it, a first instruction that is heard to its end, one line reworded and recorded, and seven lines retired (design 3.5 and 3.6).
+
+
+  It needs the games'' hold and their per-child ''heard'' mark from story gdd-05 of the games epic, which must be in dev first. It can run beside tt-06: it owns the lessons part of the screen and the line files.'
+scope:
+  do:
+  - the ladder, the shown move, the first-hearing hold
+  - record the reworded free line; retire seven lines and their clips
+  do_not:
+  - touch src/ui/train/train.ts (story tt-06)
+  - copy gdd-05's Hold or heard mark (use them)
+  - use device speech or any voice but the narrator's
+  - add any other line
+  - raise the first-download limit
+  - add a saved field
+acceptance_criteria:
+- id: AC1
+  text: 'The ladder, on each of the seven lesson steps: a wrong piece on the gap hops back to the rack, presses wait about a second and the cue is said again; on the second wrong try the right piece lifts out of the rack, glides to the gap and back once while the cue is said; on the third the right piece lays itself and the lesson goes on. On the switch step (no rack piece) the lever is ringed and rocks once, then flips itself. Tested on the dialog with a fake clock, step by step.'
+- id: AC2
+  text: Say again in a lesson says the step's cue and shows the same glide; it lays nothing. In free play it says the free line and shows a ghost finger laying three squares and then GO's ring; nothing on her table changes.
+- id: AC3
+  text: 'A first instruction is heard to its end: the first time this child hears the free line or a lesson cue, a press on the table lays nothing; the square shows a ring and the narrator''s face bobs. The bar still works. The wait is the clip''s length, 10 seconds at most; with the sound off it is one second. Later hearings can be cut by a press.'
+- id: AC4
+  text: '''Heard'' is kept for each child with the games'' own mark (src/core/progress.ts) and the wait uses the games'' own Hold (src/core/listen.ts): it survives a reload; a second child hears the line in full; a hearing cut short by Back is not saved.'
+- id: AC5
+  text: 'The free line reads exactly: "Build your own railway! Lay some track, then press Go." It is recorded with the narrator''s voice as docs/dev.md says, is in the first download, and passes the word check. Its length is measured on the built game.'
+- id: AC6
+  text: The lines help, whistle, stuck, empty, flip, lift and clear are gone from content/lines/train.json; their clips leave content/voice-later.json and its kept list (which only gets shorter); tests/unit/lineLevels.test.ts passes. A 300-child run of the check's dialog part shows none of them is ever said.
+- id: AC7
+  text: 'The finish of a lesson: the train runs the finished track and the friends wave (not in Calm Mode); no confetti; the finished track shows for at least three seconds (first aid''s rule).'
+- id: AC8
+  text: A tap on the glowing gap that fills it stays for the steps that have it today.
+- id: AC9
+  text: 'The waits are measured on the built game with the real clips, not only with held speech: a browser test with real clips for the free line and for the first cue shows presses open when the clip ends.'
+- id: AC10
+  text: The first download is at or under 54.90 MB; the report gives it, and how much the later download shrank.
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into the epic branch feat/train-table-floor: types, lint, unit tests, the build and its size, the train browser tests, the check with a known list that only shrinks. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/train-ride.spec.ts tests/e2e/train-lessons.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: content/lines/train.json
+    purpose: the eighteen spoken lines
+  - path: src/core/listen.ts
+    purpose: Hold, and the lengths the games use (from story gdd-05)
+  - path: src/core/progress.ts
+    purpose: the per-child heard mark (heardGames) and its parse rule
+  - path: src/ui/train/lessons.ts
+    purpose: the lessons part of the screen (made in tt-05)
+  - path: content/voice-later.json
+    purpose: the later download's clips; all eighteen train clips are here today
+  - path: content/voice-later-kept.json
+    purpose: the kept list; may only get shorter
+  - path: tests/unit/lineLevels.test.ts
+    purpose: holds that a line said outside the games is in the first download
+  - path: docs/dev.md
+    purpose: how the narrator's clips are made; lines 384 on, the first-download rule
+  - path: tools/voice
+    purpose: the recording tools
+files_to_modify:
+- file: src/ui/train/lessons.ts
+  change: the ladder, the glide, the hold
+- file: src/ui/train/sayAgain.ts
+  change: new
+- file: content/lines/train.json
+  change: free reworded; seven lines removed
+- file: content/voice-later.json
+  change: seven clips removed
+- file: content/voice-later-kept.json
+  change: seven entries removed
+- file: public/audio/voice/leda/**
+  change: one new clip
+- file: src/core/progress.ts
+  change: only if the heard mark's key rule needs a studio key
+- file: tests/unit/trainLessonsUi.test.ts
+  change: 'new: the ladder, the shown move and the hold on the dialog'
+- file: tests/e2e/train-lessons.spec.ts
+  change: 'new: the hold with real clips'
+design_decisions:
+- decision: Each rung of the ladder adds something to see
+  rationale: today the right piece and the gap glow from the start, so 'the piece glows' taught nothing new
+- decision: Say again shows the move and does not make it
+  rationale: 'the founder''s rules: how-to help is the real game, and a hint comes before the answer; today''s Help lays the piece'
+- decision: One reworded line, not two
+  rationale: help described the old turn and Say again takes its place; each new clip costs first-download room
+- decision: This story's tests go in their own files (trainLessonsUi.test.ts, train-lessons.spec.ts); it does not edit trainUi.test.ts, train.spec.ts or the check's known list (the orchestrator shrinks the list at the merge)
+  rationale: stories tt-06 and tt-07 run side by side; two stories writing one test file would collide at the merge
+risks:
+- severity: high
+  description: The hold makes the table ignore her on a first visit
+  mitigation: About four seconds for the free line; every waiting press gets a ring and a bob; the bar works
+- severity: medium
+  description: gdd-05 is not in dev when this story starts
+  mitigation: The story waits; nothing here copies its code
+- severity: medium
+  description: A held-speech test passes while the real clip ends early or late
+  mitigation: The browser test with real clips (the house lesson from the games epic)
+metric:
+  applies: true
+  name: train.spoken_lines
+  direction: down
+  unit: lines in content/lines/train.json
+  baseline: 18
+  target: 11
+  window: this story's pull request
+  source:
+    kind: manual
+    ref: content/lines/train.json
+  verify_at: integrate
+  owner: reviewer
+checks:
+- 'npx tsc --noEmit: clean'
+- 'npx eslint .: clean'
+- 'npx vitest run: all pass'
+- 'npm run build: first download at or under 54.90 MB, number reported'
+- 'npx playwright test on the train spec files: all pass'
+- 'npm run table:check: no new failure, no listed line that now passes left on the list'
+- independent review of the diff
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.5'
+  relevant_excerpt: The wrong-try ladder, for the first time ...
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.6'
+  relevant_excerpt: 'free: Reworded, because it tells her to blow the whistle to send the train: "Build your own railway! Lay some track, then press Go."'

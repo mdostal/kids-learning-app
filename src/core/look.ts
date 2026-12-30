@@ -28,6 +28,13 @@ export const OLD_LOOK_KEY = 'kla.look.v1';
  */
 export const TEST_LOOK_GLOBAL = '__klaTestLook';
 
+/**
+ * A page global the tap sweep (tools/taps/sweep.mjs) sets before the app starts: when it is there, the game is
+ * also put on `window.__klaGame` so the sweep can list every tappable object. Like the look pin, it lives for
+ * one page load and only a test browser sets it; a child's device never has it.
+ */
+export const TEST_GAME_GLOBAL = '__klaTapSweep';
+
 type LookStore = Pick<Storage, 'removeItem'>;
 
 export function parseLook(value: string | null | undefined): Look | null {

@@ -21,7 +21,7 @@ import {
   STORY_IDS,
   STORY_LINES,
 } from '../../src/core/lantern/stories';
-import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
+import { findTile, inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { Progress } from '../../src/core/progress';
 import type { KeyValueStore } from '../../src/core/sound';
@@ -44,7 +44,7 @@ describe('lantern stories data (PANT-2382)', () => {
       expect(isStoryId(story.id)).toBe(true);
       expect(findStory(story.id)).toBe(story);
       expect([...FRIEND_IDS, 'crab'], story.id).toContain(story.friend);
-      expect(inBlock(LAUNCH_BLOCK, story.tile.col, story.tile.row), `${story.id} tile`).toBe(true);
+      expect(inBlock(OPEN_BLOCK, story.tile.col, story.tile.row), `${story.id} tile`).toBe(true);
       expect(findTile(story.tile.col, story.tile.row), `${story.id} tile`).toBeDefined();
       expect(story.beats.length, story.id).toBeGreaterThanOrEqual(3);
       expect(story.beats.length, story.id).toBeLessThanOrEqual(5);

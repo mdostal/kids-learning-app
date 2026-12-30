@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kids Learning App</string>
-    <string name="title_activity_main">Kids Learning App</string>
-    <string name="package_name">com.mdostal.kidslearning</string>
-    <string name="custom_url_scheme">com.mdostal.kidslearning</string>
+    <string name="app_name">Ramble Hollow</string>
+    <string name="title_activity_main">Ramble Hollow</string>
+    <string name="package_name">app.ramblehollow</string>
+    <string name="custom_url_scheme">app.ramblehollow</string>
 </resources>

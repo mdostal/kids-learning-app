@@ -1,7 +1,7 @@
 """Repaint the smeared strips that check C3 finds along the tile joins.
 
 usage: repaint_strip.py [--block] [--apply] [--dry]   (run from the working folder that holds tiles/)
-For each strip c3.py flags in tiles/ (the 3 x 3 launch block only with --block), the painter gets a 768 x 432 crop
+For each strip c3.py flags in tiles/ (the open block only with --block), the painter gets a 768 x 432 crop
 across the join and repaints the smear so the picture runs on across the line. Only a feathered band on the smeared
 side is kept: DEPTH px into the tile, the strip and MARGIN px either side, so the neighbour tile does not change.
 Each strip goes to out/strip-<tile>-<edge>-<at>/: fixed.png (the whole tile), compare.jpg (before above, after below)
@@ -89,7 +89,7 @@ def repaint(tiles, s):
 
 def main(argv):
     tiles = c3.load_working('tiles')
-    bad = c3.check(tiles, c3.LAUNCH_BLOCK, c3.LAUNCH_BLOCK) if '--block' in argv else c3.check(tiles)
+    bad = c3.check(tiles, c3.OPEN_COLS, c3.OPEN_ROWS) if '--block' in argv else c3.check(tiles)
     print(len(bad), 'smeared strips')
     for s in bad:
         print(' ', c3.name(s['tile']), s['edge'], s['at'])

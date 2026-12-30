@@ -1,0 +1,46 @@
+id: reading-path-1
+epic: reading-path
+title: The path model and path stars (pure rules)
+status: done
+complexity: medium
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: bounded-slice
+files_to_modify:
+  - file: src/core/activities/letters/readingPath.ts
+    change: new, pure (no Phaser) — stages, the 57 steps built from UNITS, stars, opening, glowing stone, step sitting plan, grown-ups summary
+  - file: src/core/activities/letters/phonemeLadder.ts
+    change: LadderRecord.path (best stars per step id), parsed and clamped in parseLadders; SOUND_ALIKES
+  - file: tests/unit/readingPath.test.ts
+    change: new
+description: |
+  The path from design-discussion sections 3, 4 and 6 as pure data and rules: the 57 stones in order (Sounds
+  stones from the ladder's units in 1–2 new sounds, no Sounds stone for u8; Blend, Words, Sentences per unit;
+  Stories from u3), stars per Sounds stone from the ladder records (kept at their best in LadderRecord.path),
+  the opening rule (★★ on the playable stone before AND unitUnlocked), the glowing stone, and planStepSitting
+  (6 prompts, wins first, never a sound-alike tile).
+acceptance_criteria:
+  - Given UNITS, when the path is built, then it has 23 Sounds, 9 Blend, 9 Words, 9 Sentences and 7 Story steps, in unit order, and no Sounds step for u8.
+  - Given a fresh record, when the board asks, then only step 1 (s a) is open and it glows.
+  - Given s and a each with 2 first-try hits, when stars are worked out, then step 1 has ★★ and step 2 (t p) opens.
+  - Given a sound that was mastered and then missed once, when stars are worked out again, then its step keeps ★★★.
+  - Given every u1 Sounds stone at ★★ but u1 not 80% mastered, then no u2 stone opens and the glow goes to the earliest u1 stone below ★★★.
+  - Given a step and a record with wins, when a sitting is planned, then it has 6 prompts, starts on a win, and asks each step sound twice.
+  - Given saved data with an unknown step id or a star count of 9, when it is loaded, then the id is dropped and the count clamped to 3.
+steps:
+  - {id: research, agent: researcher, description: phonemeLadder.ts and sound-bench.ts}
+  - {id: test-spec, agent: tester, depends_on: [research], description: tests/unit/readingPath.test.ts from the criteria}
+  - {id: implement, agent: developer, depends_on: [test-spec], description: readingPath.ts and the ladder record field}
+  - {id: review, agent: reviewer, depends_on: [implement], description: phonics order and decodability against docs/sources.md}
+  - {id: integrate, agent: developer, depends_on: [review], description: commit on feat/reading-path}
+context:
+  key_files:
+    - path: src/core/activities/letters/phonemeLadder.ts
+      purpose: UNITS, SOUNDS, isMastered, unitUnlocked, PhonicsSitting, LadderStore (kla.phonics) — the path is built on these
+design_decisions:
+  - decision: Path stars are stored in the ladder record, not a new store
+    rationale: one reset path (LadderStore.forget), one reader for the grown-ups' view
+metric:
+  applies: false
+  justification: The app sends no analytics (privacy rule), so the effect of the rules story is checked by its unit tests and by the founder's play-test, not by a measured number.

@@ -1,0 +1,18 @@
+{
+  "model": "gemini-3-pro-image",
+  "provider": "gemini",
+  "prompt": "Reference image 1 shows ONLY THE POSE AND CAMERA: a different plush (a bunny) sitting. Do not copy the bunny's ears, colours, face, tail or scarf.\nReferences 2 and 3 show THE CHARACTER to paint: Sprout: a round plush creature in soft mint-green fur, two green leaf-shaped ears, a pale mint tummy, a small magenta berry pom-pom tail, round dark glossy eyes, rosy cheeks, a tiny smile, and an olive-gold chunky-knit scarf.\n\nPaint ONE small handmade plush toy: exactly the character from references 2 and 3 (same head shape, face, proportions, colours, fur, scarf and every accessory), now SITTING DOWN in the same pose and camera as reference 1: three-quarter view facing to the RIGHT, sitting on its bottom as if riding a little sled, both legs stretched forward to the right with the knees slightly bent, both whole feet clearly visible at the front with their soles showing, the bottom resting on the ground at the back. Both arms reaching forward and resting on the knees, as if holding a sled rope. Head upright, happy excited smile, eyes open looking ahead to the right. The full body is visible: head, ears or antennae, arms, both legs and both feet whole, nothing cropped or hidden.\n\nSame feature-film 3D animated storybook plush look as references 2 and 3: soft velvety micro-fur, visible fine seam stitching, chunky rounded limbs with no fingers. Warm key light from the upper left, a subtle golden rim light, soft cool sky-blue bounce in the shadows. The head is the same size relative to the body as in the standing reference (the seated figure is about 3/4 as tall as the standing one).\n\nComposition: the single figure centered on a flat, even, pale warm-grey studio background (#E9E6E1), with no floor, no ground plane, no cast shadow, no sled, no rope, no props, no text, no grid lines. At least 8% empty margin on every side; nothing touches the image edge. Clear background visible between the legs and the body.\n\nDo not: add outlines, a flat 2D look, paper or cardboard edges, text, logos, extra limbs, fingers, teeth, claws, frowns, a scary face, a background scene, a second character, or cut-off legs.\n",
+  "references": [
+    "art/characters/nubbin/seat/nubbin_seat.jpg (pose and camera only)",
+    "public/assets/lantern/plush/sprout.webp (idle + walkA cells, and the whole atlas)"
+  ],
+  "size": null,
+  "aspect": "4:5",
+  "seed": null,
+  "date": "2026-12-20",
+  "cost": null,
+  "ticket": "nubbin-sled-sit round 2 (founder 12-20: every rider sits on the sled, legs whole, on the deck)",
+  "picked": "sprout-seatb-03.jpg of 3 tries",
+  "tool": "dostal-tools art generate-image",
+  "approved_by": null
+}

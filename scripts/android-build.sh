@@ -57,6 +57,8 @@ fi
 
 npm run build
 npx cap sync android
+# The app plays single clips; the web install's voice packs are a second copy nothing in it reads.
+node scripts/store-web.mjs android/app/src/main/assets/public
 
 out="$root/build/android"
 mkdir -p "$out"

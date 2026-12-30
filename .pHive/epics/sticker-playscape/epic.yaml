@@ -1,0 +1,45 @@
+name: sticker-playscape
+title: Sticker book play pages (free-form sticker play, themed stickers per place)
+methodology: classic
+owner: hive loop (implementation agent), founder approves the look
+source:
+  founder: >-
+    2026-12-18: the book is "mostly kind of an achievement thing". The front of the book should be
+    "a couple pages of just free form" where children pull stickers out and place them; earned and
+    achievement stickers stay separate and show greyed until earned; each place gets something
+    special (seashells, a mermaid, Christmas trees, ornaments...); children "drag, drop, save them,
+    and put them on those pages and just leave them be".
+scope: >-
+  The sticker book only (src/scenes/StickerBookScene.ts and its new play view), the progress store,
+  the sticker art and its tools, and the lines the book says. The home map, world objects, voice
+  studio and tools/story are out of scope.
+design: .pHive/epics/sticker-playscape/design-discussion.md
+rules:
+  - CONTRIBUTING.md kid rules: no reading needed, everything spoken, targets of at least 64 px, no
+    failure screens or wrong moves, no outside links or data, progress stays on the device, original
+    art only, cultural items fact-checked in docs/sources.md.
+  - Every animation has a still path under reduced motion or the grown-ups' Calm setting (src/core/motion.ts).
+  - Screen spots live in src/core/layout.ts (BOOK.play); tests read them from there.
+  - The install budget (55 MB) passes.
+stories:
+  - id: sticker-playscape-1
+    title: Themed sticker art, one per game, plus free starters
+    file: stories/sticker-playscape-1-art.yaml
+    depends_on: []
+  - id: sticker-playscape-2
+    title: Saved placements per child
+    file: stories/sticker-playscape-2-store.yaml
+    depends_on: [sticker-playscape-1]
+  - id: sticker-playscape-3
+    title: Play pages, tray and drag-and-drop
+    file: stories/sticker-playscape-3-play.yaml
+    depends_on: [sticker-playscape-1, sticker-playscape-2]
+  - id: sticker-playscape-4
+    title: My stickers keeps working, with the themed art
+    file: stories/sticker-playscape-4-mine.yaml
+    depends_on: [sticker-playscape-1, sticker-playscape-3]
+delivery:
+  - slice: 1
+    branch: feat/sticker-playscape
+    base: feat/ui-redo-book (PR 240), then dev once 240 merges
+    stories: [sticker-playscape-1, sticker-playscape-2, sticker-playscape-3, sticker-playscape-4]

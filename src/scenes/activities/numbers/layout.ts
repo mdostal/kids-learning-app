@@ -187,11 +187,19 @@ export function slotAt(i: number, n: number): Pt {
 
 // MA-16 Skip counting: stepping stones in a 6 x 2 grid across the water; the frog starts on the left bank.
 export const STONE = { width: 120, height: 100 };
+/**
+ * The two banks and the river between them, mirrored about the game's middle (x 590), and the stones centred on
+ * the river (layout sweep, t-016: the banks were 60..180 and 1030..1140, the river 15 px right of the middle and
+ * the stones 40 px right, the last ones on the far bank).
+ */
+export const BANKS = { near: { x: 50, width: 120 }, far: { x: 1010, width: 120 }, y: 280, height: 440 };
+export const RIVER = { x: 160, y: 290, width: 860, height: 420 };
+const STONE_STEP = 148; // six stones fill the river: 5 x 148 + 120 = 860, 28 px apart.
 export function stoneAt(i: number): Pt {
-  return { x: 630 + ((i % 6) - 2.5) * 160, y: 400 + Math.floor(i / 6) * 200 };
+  return { x: RIVER.x + RIVER.width / 2 + ((i % 6) - 2.5) * STONE_STEP, y: 400 + Math.floor(i / 6) * 200 };
 }
-export const BANK_FROG: Box = { x: 115, y: 500, width: 90, height: 90 };
-export const FAR_BANK: Pt = { x: 1085, y: 500 };
+export const BANK_FROG: Box = { x: 110, y: 500, width: 90, height: 90 };
+export const FAR_BANK: Pt = { x: 1070, y: 500 };
 
 // Shape Shop (story K13). Band A targets are at least 96 px, band B 80 px, band C 64 px, 24 px apart.
 
@@ -305,6 +313,7 @@ export const morePileWidth = (n: number): number => n * MORE_ASK.dot.r * 2 + (n 
  * Heavier or lighter: a small tipped balance on the card under the name
  * plate. The pan to find (the low one for heavier, the high one for lighter)
  * is gold, with a hand pointing down at it. Offsets are from the card's middle.
+ * The little balance is always tipped the same way (balanceAskPans).
  */
 export const BALANCE_ASK = {
   /** Each pan's middle: the low pan sits `low` below the card's middle, the high one at `high`. */
@@ -314,3 +323,15 @@ export const BALANCE_ASK = {
   /** The hand's tip stops `gap` above its pan. */
   hand: { size: 30, wide: 21, gap: 2 },
 } as const;
+
+/**
+ * The two pans of the little balance, from the card's middle: the low one on the left, the high one
+ * on the right, in every round. The card says which KIND of pan is wanted (the one that sank, or the
+ * one that rose), never which side. It used to be tipped the way the big balance was, so its hand sat
+ * over the answer's side and the first level could be played by tapping under the hand (games deep
+ * dive, story 04). It takes nothing, so it cannot follow a round.
+ */
+export function balanceAskPans(): { low: Pt; high: Pt } {
+  const { x, low, high } = BALANCE_ASK.pan;
+  return { low: { x: -x, y: low }, high: { x, y: high } };
+}

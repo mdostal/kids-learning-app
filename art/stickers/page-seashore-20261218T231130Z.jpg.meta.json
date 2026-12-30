@@ -1,0 +1,15 @@
+{
+  "file": "page-seashore-20261218T231130Z.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "A wide, calm backdrop for a toddler sticker book page, in the same soft plush look as the attached references: a handmade felt and fleece diorama, soft stitching, gentle cheerful colours, soft even light. A sunny seashore: a pale sky with a few soft clouds, a calm turquoise sea with tiny soft waves across the middle, and smooth warm sand along the bottom; nothing else on the beach. Simple and uncluttered, with wide open empty space across the middle for stickers to be placed on; seen straight on, filling the whole picture edge to edge. No characters, no animals, no people, no text, no letters, no numbers, no border, no frame.\n",
+  "references": [
+    "art/characters/pip/model-sheet/pip_plush_sheet.png",
+    "public/assets/lantern/signs/games/shell-sort.png",
+    "public/assets/lantern/sticker/star-kite.webp"
+  ],
+  "aspect": "21:9",
+  "size": "2K",
+  "created": "2026-12-18T23:11:50+00:00",
+  "approved_by": null
+}

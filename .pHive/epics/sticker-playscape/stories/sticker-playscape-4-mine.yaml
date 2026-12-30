@@ -1,0 +1,15 @@
+id: sticker-playscape-4
+title: My stickers keeps working, with the themed art
+branch: feat/sticker-playscape
+acceptance:
+  - id: AC1
+    text: My stickers (the ui-redo-2 achievement view) opens from the play pages' star tab on the first place with a sticker earned, and its place tabs, finds basket and close all work as before.
+  - id: AC2
+    text: Each game's slot shows its themed sticker, faint until earned; tapping says the game name as before.
+  - id: AC3
+    text: The spotlight on a sticker still shows the game's own picture (a small badge), so a child can tell which game it came from.
+  - id: AC4
+    text: Existing book tests are updated, not deleted (tab count, finds tab, the new first page).
+checks:
+  - npx vitest run tests/unit/book.test.ts
+  - Playwright (canvas and WebGL): book, progress, finds, button, soup-shell, everywhere -g finds, lantern -g Treasures, panel-clearance

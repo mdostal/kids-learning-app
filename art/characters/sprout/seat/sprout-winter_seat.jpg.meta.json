@@ -1,0 +1,18 @@
+{
+  "model": "gemini-3-pro-image",
+  "provider": "gemini",
+  "prompt": "Repaint the FIRST reference image exactly: the same plush (Sprout), the same sitting pose (three-quarter view facing right, sitting on its bottom, both legs stretched forward with knees slightly bent, both whole feet visible, arms forward), the same camera, scale, framing, lighting, fur and scarf. The only change: the character now wears the full winter set from the second reference image: the same knitted bobble hat on its head (same colour, pattern and pom-pom, with ears, leaves or puffs poking out exactly as in that reference) and the same chunky knitted mittens on both front paws, knitted in the same yarn as the scarf and part of the plush, never floating stickers. Feet stay bare.\n\nFlat, even, pale warm-grey studio background (#E9E6E1), no floor, no ground plane, no cast shadow, no sled, no props, no text. At least 8% empty margin on every side; clear background visible between the legs and the body. Do not add outlines, extra limbs, fingers, text, or a second character, and do not crop the legs.\n",
+  "references": [
+    "art/characters/sprout/seat/sprout_seat.jpg (the picked base seat painting, sprout-seatb-03.jpg)",
+    "public/assets/lantern/plush/sprout-winter.webp (idle + walkA cells)"
+  ],
+  "size": null,
+  "aspect": "4:5",
+  "seed": null,
+  "date": "2026-12-20",
+  "cost": null,
+  "ticket": "nubbin-sled-sit round 2 (founder 12-20: every rider sits on the sled, legs whole, on the deck)",
+  "picked": "sprout-winter-seatb-01.jpg of 2 tries",
+  "tool": "dostal-tools art generate-image",
+  "approved_by": null
+}

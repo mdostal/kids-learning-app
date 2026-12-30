@@ -4,7 +4,8 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #bfe8ff;
+  /* The ground beside the game in a window of another shape: the start picture's navy, as the loading screen leaves it. */
+  background: #1a2f4e;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -15,17 +16,76 @@ html, body {
   width: 100%;
   height: 100%;
 }
-#rotate {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #bfe8ff;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
+/*
+ * The game stays wide (backlog t-125, src/ui/stayWide.ts, docs/dev.md). In an upright window on a touch
+ * screen the body is drawn a quarter turn round. Every layer in it hangs on it and turns with it; a studio's
+ * <dialog> is drawn outside the page (the browser's top layer) and carries the turn itself.
+ *
+ * vw, vh, dvh and the safe-area insets always mean the glass, so nothing here uses them: --vw, --vh, --dvh
+ * and --safe-* are one hundredth of the page and the page's own edges, whichever way it is turned. A media
+ * query cannot read them: one about width or height needs a second line for the turned page (see the others).
+ */
+:root {
+  --vw: 1vw;
+  --vh: 1vh;
+  --dvh: 1dvh;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
-@media (orientation: portrait) {
-  #rotate { display: flex; }
+html[data-turn='90'], html[data-turn='270'] {
+  --vw: calc(var(--page-w) / 100);
+  --vh: calc(var(--page-h) / 100);
+  --dvh: calc(var(--page-h) / 100);
+  --turned: translate(-50%, -50%) rotate(90deg);
+  --safe-top: env(safe-area-inset-right, 0px);
+  --safe-right: env(safe-area-inset-bottom, 0px);
+  --safe-bottom: env(safe-area-inset-left, 0px);
+  --safe-left: env(safe-area-inset-top, 0px);
+}
+html[data-turn='270'] {
+  --turned: translate(-50%, -50%) rotate(270deg);
+  --safe-top: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-right, 0px);
+  --safe-left: env(safe-area-inset-bottom, 0px);
+}
+/* Its middle is given in px: a keyboard that makes the window shorter must not move the page. */
+html[data-turn='90'] body, html[data-turn='270'] body {
+  position: absolute;
+  left: calc(var(--page-h) / 2);
+  top: calc(var(--page-w) / 2);
+  width: var(--page-w);
+  height: var(--page-h);
+  transform: var(--turned);
+}
+html[data-turn='90'] dialog, html[data-turn='270'] dialog {
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: var(--turned);
+}
+/* A sheet someone types in faces the way the keyboard does (standUp in src/ui/stayWide.ts). */
+html[data-turn='90'] :is(#parent, #feedback-ui .fb-overlay)[data-upright],
+html[data-turn='270'] :is(#parent, #feedback-ui .fb-overlay)[data-upright] {
+  --vw: 1vw;
+  --vh: 1vh;
+  --dvh: 1dvh;
+  inset: 50% auto auto 50%;
+  width: var(--page-h);
+  height: var(--page-w);
+  box-sizing: border-box;
+  align-items: flex-start;
+  padding-top: max(16px, env(safe-area-inset-top, 0px));
+  /* The keyboard's part of the glass: the card ends above it and scrolls. */
+  padding-bottom: calc(var(--page-w) - var(--seen-h, var(--page-w)) + 16px);
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+html[data-turn='270'] :is(#parent, #feedback-ui .fb-overlay)[data-upright] { transform: translate(-50%, -50%) rotate(90deg); }
+html[data-turn]:not([data-turn='0']) [data-upright] :is(.p-card, .fb-card) { max-height: 100%; }
+/* Before the script has said which way. The turn of the page itself, for these first frames, is inline with the loading screen (tools/boot/boot.css), which paints before this file is here. */
+@media (orientation: portrait) and (pointer: coarse) {
+  html:not([data-turn]) { --vw: 1vh; --vh: 1vw; --dvh: 1vw; }
 }
 
 /* Parent area (grown-ups only): plain DOM over the game. Kids never need to read anything else. */
@@ -47,8 +107,8 @@ html, body {
   border: 5px solid #2b3a55;
   border-radius: 28px;
   padding: 28px 40px;
-  width: min(640px, 86vw);
-  max-height: 88vh;
+  width: min(640px, calc(86 * var(--vw)));
+  max-height: calc(88 * var(--vh));
   overflow: auto;
   box-sizing: border-box;
   text-align: center;
@@ -72,6 +132,12 @@ html, body {
 #parent .p-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 #parent .p-toggle { min-width: 112px; padding: 8px 18px; }
 #parent .p-toggle[aria-pressed="true"] { background: #0f766e; color: #ffffff; }
+/* The sound and its lock, above the tabs: one row (Sound, On, Off, then Lock a little apart). */
+#parent .p-sound { margin: 8px 0 2px; }
+#parent .p-sound .p-row { align-items: center; }
+#parent .p-sound h2 { margin: 0 4px 0 0; }
+#parent .p-sound .p-sound-lock { margin-left: 16px; }
+#parent .p-sound .p-help { margin: 6px 0 0; text-align: center; }
 #parent .p-reset { background: #ffffff; margin: 8px 0; }
 #parent .p-confirm { background: #b91c1c; color: #ffffff; }
 #parent .p-close { margin-top: 22px; background: #ffd34d; }
@@ -100,11 +166,93 @@ html, body {
 #parent .p-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 #parent .p-choice { font-size: 28px; padding: 0; }
 #parent .p-pin-dots { font-size: 32px; letter-spacing: 8px; min-height: 44px; margin: 12px 0; }
-#parent .p-pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
-#parent .p-pin-key { font-size: 28px; padding: 0; min-height: 72px; }
+#parent .p-pin-pad, #parent .p-num-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
+#parent .p-pin-key, #parent .p-num-key { font-size: 28px; padding: 0; min-height: 72px; }
 #parent .p-pin-ok { background: #0f766e; color: #ffffff; font-size: 22px; }
 #parent .p-pin-back { font-size: 24px; }
+/* The grown-ups gate (ui-redo slice 4): what it protects on the left, the step on the right, a chevron to go back to play. */
+#parent .p-card.p-gate {
+  position: relative;
+  width: min(940px, calc(94 * var(--vw)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px 32px;
+  align-items: center;
+  padding: 24px 36px 28px;
+  border: 10px solid #a0643a;
+  border-radius: 34px;
+  box-shadow: 0 10px 0 rgba(122, 74, 42, 0.35);
+  /* The chevron hangs over the corner, like the sheets'. */
+  overflow: visible;
+  max-height: none;
+}
+#parent .p-gate-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#parent .p-gate-side h1 { font-size: 28px; }
+#parent .p-gate-badge svg { width: 200px; height: 120px; display: block; }
+#parent .p-protects { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+#parent .p-protect { display: flex; align-items: center; gap: 10px; background: #ffffff; border: 3px solid #e8c88a; border-radius: 18px; padding: 6px 10px; font-size: 18px; font-weight: 700; text-align: left; }
+#parent .p-protect-pic svg { width: 44px; height: 44px; display: block; }
+#parent .p-gate-step { display: flex; flex-direction: column; align-items: center; }
+#parent .p-gate-step .p-hold { margin: 10px auto 4px; }
+#parent .p-hold.is-resting { opacity: 0.55; cursor: default; }
+#parent .p-gate-step .p-sum { margin: 4px 0; font-size: 32px; }
+#parent .p-typed { font-size: 36px; font-weight: 800; letter-spacing: 6px; min-height: 44px; margin: 0 0 10px; }
+#parent .p-gate-step .p-pin-pad, #parent .p-gate-step .p-num-pad { width: 100%; max-width: 300px; gap: 10px; }
+#parent .p-gate-step .p-pin-key, #parent .p-gate-step .p-num-key { min-height: 66px; }
+#parent .p-gate-step .p-pin-dots { margin: 4px 0 10px; }
+#parent .p-chevron {
+  position: absolute;
+  bottom: -26px;
+  width: 88px;
+  height: 88px;
+  min-width: 88px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 6px solid #a0643a;
+  background: #fff3d6;
+  color: #7a4a2a;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
+}
+#parent .p-chevron-right { right: -26px; }
+#parent .p-chevron-left { left: -26px; }
+#parent .p-chevron svg { width: 48px; height: 48px; display: block; margin: 0 auto; }
+#parent .p-chevron:active { transform: translateY(3px) scale(0.94); }
+@media (max-width: 760px) and (orientation: landscape), (max-width: 760px) and (pointer: fine), (max-height: 760px) and (orientation: portrait) and (pointer: coarse) {
+  #parent .p-card.p-gate { grid-template-columns: 1fr; }
+  #parent .p-gate-badge svg { width: 150px; height: 90px; }
+}
+/*
+ * A phone on its side (up to 520 px tall): the gate was taller than the window and its chevron hung off the
+ * bottom (layout sweep, t-016). It shrinks to fit, keys and buttons stay at least 48 px; a window shorter
+ * still scrolls instead of cutting the card off.
+ */
+@media (max-height: 520px), (max-width: 520px) and (orientation: portrait) and (pointer: coarse) {
+  #parent { align-items: safe center; overflow-y: auto; padding: 24px 0; box-sizing: border-box; }
+  #parent .p-card { max-height: calc(calc(100 * var(--vh)) - 48px); }
+  #parent .p-card.p-gate { padding: 10px 28px 14px; gap: 2px 24px; border-width: 8px; }
+  #parent .p-gate-badge svg { width: 120px; height: 72px; }
+  #parent .p-gate-side { gap: 2px; }
+  #parent .p-gate-side h1 { font-size: 22px; margin: 0; }
+  #parent .p-protects { gap: 6px; margin-top: 2px; }
+  #parent .p-protect { padding: 2px 8px; font-size: 15px; border-radius: 14px; }
+  #parent .p-protect-pic svg { width: 30px; height: 30px; }
+  #parent .p-gate-step p { margin: 2px 0; font-size: 17px; }
+  #parent .p-gate-step .p-hold { width: 132px; height: 132px; margin: 6px auto 2px; font-size: 22px; }
+  #parent .p-gate-step .p-sum { font-size: 24px; margin: 0; }
+  #parent .p-gate-step .p-typed { font-size: 26px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-dots { font-size: 24px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-pad, #parent .p-gate-step .p-num-pad { gap: 6px; max-width: 260px; }
+  #parent .p-gate-step .p-pin-key, #parent .p-gate-step .p-num-key { min-height: 48px; font-size: 22px; }
+  #parent .p-chevron { width: 72px; height: 72px; min-width: 72px; bottom: -20px; border-width: 5px; }
+  #parent .p-chevron svg { width: 40px; height: 40px; }
+  #parent .p-chevron-right { right: -20px; }
+  #parent .p-chevron-left { left: -20px; }
+}
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
+#parent .p-credits { text-align: left; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; }
+#parent .p-credits h3 { margin: 18px 0 6px; font-size: 19px; }
+#parent .p-credits p { margin-bottom: 12px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
 #parent .p-children, #parent .p-badges { flex-wrap: wrap; gap: 10px; }
@@ -126,15 +274,33 @@ html, body {
 #parent .p-jump-place { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
 #parent .p-jump-place[data-open="0"] { background: #f4ebd8; color: #3f4d63; border-style: dashed; }
 #parent .p-jump-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-#parent .p-jump-act { min-height: 48px; font-size: 16px; padding: 0 14px; }
+#parent .p-jump-act, #parent .p-jump-studio { min-height: 48px; font-size: 16px; padding: 0 14px; }
+/* A studio (the train table, the band jam) beside the place's games: the same button, on the place's sign board colour. */
+#parent .p-jump-studio { background: #f3d7a6; }
 
 /* Parent tab navigation (4 tabs, or 5 with Adaptive Learning) & Area Lock controls */
 #parent .p-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
 #parent .p-tab { min-height: 52px; padding: 0 8px; font-size: 17px; font-weight: 700; border-radius: 16px; }
 #parent .p-tab[aria-selected="true"] { background: #0f766e; color: #ffffff; }
+/* The pill glide (src/ui/motion.ts): one teal pill slides to the picked tab. */
+#parent .p-tabs.mt-pill-list .p-tab { background: transparent; transition: color var(--mt-duration-base) var(--mt-easing-out); }
+#parent .p-tabs .mt-pill { --mt-pill-bg: #0f766e; --mt-pill-radius: 16px; }
 #parent .p-tab-panel { text-align: center; }
-#parent .p-more-settings { margin: 14px 0 6px; padding: 6px 14px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
-#parent .p-more-settings summary { min-height: 48px; line-height: 48px; font-size: 18px; font-weight: 700; cursor: pointer; }
+#parent .p-more-settings, #parent .p-tokens { margin: 14px 0 6px; padding: 6px 14px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
+/* Keep the tablet on Ramble Hollow (Lock tab): numbered steps read left to right, and the folded how-to rows. */
+#parent .p-steps { margin: 6px 0 10px; padding-left: 28px; text-align: left; font-size: 16px; color: #3f4d63; }
+#parent .p-steps li { margin: 4px 0; }
+#parent .p-stay-how summary { min-height: 48px; line-height: 48px; font-size: 18px; font-weight: 700; cursor: pointer; }
+/* The wait until the tablet is pinned (src/ui/stayCover.ts): over the game and today's path (z-index 18), under the grown-ups' sheet (20). */
+#stay-cover { position: fixed; inset: 0; z-index: 19; display: grid; place-items: center; background: rgba(30, 40, 59, 0.82); font: 20px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b3a55; touch-action: manipulation; }
+#stay-cover[hidden] { display: none; }
+#stay-cover .s-card { background: #fff3d6; border: 5px solid #2b3a55; border-radius: 28px; padding: 24px 36px; width: min(520px, calc(86 * var(--vw))); max-height: calc(92 * var(--vh)); overflow: auto; box-sizing: border-box; text-align: center; }
+#stay-cover button { font: inherit; color: inherit; border: 4px solid #2b3a55; border-radius: 22px; background: #ffffff; cursor: pointer; }
+#stay-cover .s-pin { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 14px 18px 16px; background: #ffd24a; font-size: 26px; font-weight: 700; }
+#stay-cover .s-pin img { width: min(150px, calc(30 * var(--vh))); height: min(150px, calc(30 * var(--vh))); }
+#stay-cover .s-help { margin: 12px 0; font-size: 16px; color: #3f4d63; }
+#stay-cover .s-grown-ups { min-height: 48px; padding: 6px 22px; font-size: 16px; }
+#parent .p-more-settings summary, #parent .p-tokens summary { min-height: 48px; line-height: 48px; font-size: 18px; font-weight: 700; cursor: pointer; }
 #parent .p-jump-search { font: inherit; width: 100%; min-height: 52px; border: 4px solid #2b3a55; border-radius: 16px; padding: 0 14px; box-sizing: border-box; background: #ffffff; color: #2b3a55; margin: 6px 0 12px; }
 #parent .p-jump-world { margin: 8px 0; padding: 8px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
 #parent .p-jump-world[hidden] { display: none; }
@@ -143,7 +309,7 @@ html, body {
 #parent .p-jump-coming .p-jump-place { margin: 0; min-height: 50px; padding: 6px 14px; font-size: 18px; }
 #parent .p-jump-count { font-size: 14px; font-weight: 700; color: #3f4d63; white-space: nowrap; }
 #parent .p-jump-world .p-jump-acts { margin-top: 10px; padding-top: 8px; border-top: 2px dashed #2b3a55; }
-#parent .p-jump-act[hidden] { display: none; }
+#parent .p-jump-act[hidden], #parent .p-jump-studio[hidden] { display: none; }
 #parent .p-lock-status { display: inline-block; margin: 6px 0 12px; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 16px; background: #ffffff; border: 3px solid #2b3a55; color: #2b3a55; }
 #parent .p-lock-status[data-locked="1"] { background: #0f766e; color: #ffffff; }
 #parent .p-lock-quick { margin-bottom: 12px; }
@@ -152,7 +318,7 @@ html, body {
 #parent .p-select { font: inherit; min-height: 52px; border: 4px solid #2b3a55; border-radius: 14px; padding: 0 12px; background: #ffffff; color: #2b3a55; box-sizing: border-box; width: 100%; }
 #parent .p-lock-apply { background: #0f766e; color: #ffffff; margin-top: 4px; }
 
-#parent .p-progress { width: min(860px, 94vw); }
+#parent .p-progress { width: min(860px, calc(94 * var(--vw))); }
 #parent .p-table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 6px 0 10px; }
 #parent .p-table th, #parent .p-table td { border-bottom: 2px solid #e8d9b5; padding: 6px 8px; text-align: left; }
 #parent .p-skills { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -162,13 +328,14 @@ html, body {
 #parent .p-card-actions { gap: 8px; margin-left: auto; }
 #p-print { display: none; }
 @media print {
+  html[data-turn]:not([data-turn='0']) body { position: static; width: auto; height: auto; transform: none; }
   body.p-printing > *:not(#p-print) { display: none !important; }
   body.p-printing #p-print { display: block; }
   #p-print img { width: 100%; height: auto; }
 }
 
 /* View tools (?tools=1): a round button in the bottom-left corner and a small panel of big buttons. */
-#view-tools { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 15; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+#view-tools { position: fixed; left: max(12px, var(--safe-left)); bottom: max(12px, var(--safe-bottom)); z-index: 15; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 #view-tools .vt-panel { display: grid; gap: 8px; padding: 10px; border-radius: 18px; background: rgba(43, 58, 85, 0.78); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
 #view-tools .vt-panel[hidden] { display: none; }
 #view-tools .vt-row { display: flex; gap: 8px; align-items: center; }
@@ -179,7 +346,7 @@ html, body {
 #view-tools .vt-readout { font: 600 14px/1.2 system-ui, sans-serif; color: #fff6e3; font-variant-numeric: tabular-nums; min-width: 80px; }
 
 /* The "new version" bar (src/ui/updateBar.ts). */
-#update-bar { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 16; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 40px; background: #fff6e3; border: 3px solid #2b3a55; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); color: #2b3a55; font: 700 16px/1.2 system-ui, sans-serif; white-space: nowrap; }
+#update-bar { position: fixed; left: 50%; bottom: max(10px, var(--safe-bottom)); transform: translateX(-50%); z-index: 16; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 40px; background: #fff6e3; border: 3px solid #2b3a55; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); color: #2b3a55; font: 700 16px/1.2 system-ui, sans-serif; white-space: nowrap; }
 #update-bar[hidden] { display: none; }
 #update-bar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #update-bar[data-state='getting'] svg, #update-bar[data-state='updating'] svg { animation: ub-turn 1.2s linear infinite; }
@@ -191,7 +358,7 @@ html, body {
 
 /* Debug / playtest feedback mode (?debug=1 / ?feedback=1, or toggled in Grown-ups' area). */
 #feedback-ui { font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b3a55; touch-action: manipulation; }
-#feedback-ui .fb-hud { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 15; display: flex; gap: 10px; align-items: center; }
+#feedback-ui .fb-hud { position: fixed; right: max(12px, var(--safe-right)); bottom: max(12px, var(--safe-bottom)); z-index: 15; display: flex; gap: 10px; align-items: center; }
 #feedback-ui .fb-hud[hidden] { display: none; }
 #feedback-ui .fb-fab { position: relative; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #2b3a55; background: #fff6e3; color: #2b3a55; display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 5px 16px rgba(0, 0, 0, 0.25), inset 0 -4px 0 rgba(0, 0, 0, 0.12); opacity: 0.92; }
 #feedback-ui .fb-fab:active { transform: translateY(2px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
@@ -200,11 +367,11 @@ html, body {
 #feedback-ui .fb-badge { position: absolute; top: -6px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: #b91c1c; color: #fff; font: 700 13px/24px system-ui, sans-serif; text-align: center; box-sizing: border-box; border: 2px solid #fff6e3; }
 #feedback-ui .fb-badge[hidden] { display: none; }
 
-#feedback-ui .fb-overlay { position: fixed; inset: 0; z-index: 25; background: rgba(30, 40, 59, 0.62); display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); box-sizing: border-box; }
+#feedback-ui .fb-overlay { position: fixed; inset: 0; z-index: 25; background: rgba(30, 40, 59, 0.62); display: flex; align-items: center; justify-content: center; padding: max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom)) max(12px, var(--safe-left)); box-sizing: border-box; }
 #feedback-ui .fb-overlay[hidden] { display: none; }
-#feedback-ui .fb-card { background: #fff6e3; border: 4px solid #2b3a55; border-radius: 22px; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; max-height: 92vh; overflow: auto; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
-#feedback-ui .fb-composer-card { width: min(680px, 95vw); }
-#feedback-ui .fb-drawer-card { width: min(860px, 96vw); height: min(88vh, 760px); }
+#feedback-ui .fb-card { background: #fff6e3; border: 4px solid #2b3a55; border-radius: 22px; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; max-height: calc(92 * var(--vh)); overflow: auto; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+#feedback-ui .fb-composer-card { width: min(680px, calc(95 * var(--vw))); }
+#feedback-ui .fb-drawer-card { width: min(860px, calc(96 * var(--vw))); height: min(calc(88 * var(--vh)), 760px); }
 
 #feedback-ui .fb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #feedback-ui .fb-head strong { font-size: 19px; margin-right: auto; }
@@ -213,19 +380,19 @@ html, body {
 
 #feedback-ui .fb-shot-wrap { background: #1e283b; border-radius: 14px; overflow: hidden; border: 3px solid #2b3a55; display: flex; flex-direction: column; }
 #feedback-ui .fb-shot-stage { background: #1e283b; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-#feedback-ui .fb-canvas { display: block; width: min(100%, calc(44vh * var(--fb-ar, 1.438))); height: auto; max-width: 100%; max-height: 44vh; touch-action: none; cursor: crosshair; background: #1e283b; }
+#feedback-ui .fb-canvas { display: block; width: min(100%, calc(calc(44 * var(--vh)) * var(--fb-ar, 1.438))); height: auto; max-width: 100%; max-height: calc(44 * var(--vh)); touch-action: none; cursor: crosshair; background: #1e283b; }
 #feedback-ui .fb-shot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: #2b3a55; color: #fff6e3; font-size: 13px; }
 #feedback-ui .fb-shot-bar span { margin-right: auto; opacity: 0.9; }
 
 /* Full-screen draw mode: strip modal card chrome so the user circles directly on the full-size game frame. */
-#feedback-ui .fb-overlay.fb-annotating { background: rgba(15, 22, 34, 0.86); padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-#feedback-ui .fb-overlay.fb-annotating .fb-composer-card { background: transparent; border: none; box-shadow: none; padding: 0; width: auto; max-width: 98vw; max-height: 98vh; overflow: visible; gap: 0; }
+#feedback-ui .fb-overlay.fb-annotating { background: rgba(15, 22, 34, 0.86); padding: max(10px, var(--safe-top)) max(10px, var(--safe-right)) max(10px, var(--safe-bottom)) max(10px, var(--safe-left)); }
+#feedback-ui .fb-overlay.fb-annotating .fb-composer-card { background: transparent; border: none; box-shadow: none; padding: 0; width: auto; max-width: calc(98 * var(--vw)); max-height: calc(98 * var(--vh)); overflow: visible; gap: 0; }
 #feedback-ui .fb-overlay.fb-annotating .fb-head,
 #feedback-ui .fb-overlay.fb-annotating .fb-chips,
 #feedback-ui .fb-overlay.fb-annotating .fb-textarea,
 #feedback-ui .fb-overlay.fb-annotating .fb-actions { display: none; }
 #feedback-ui .fb-overlay.fb-annotating .fb-shot-wrap { border-color: #ffd34d; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); }
-#feedback-ui .fb-overlay.fb-annotating .fb-canvas { width: min(96vw, calc((100vh - 86px) * var(--fb-ar, 1.438))); height: auto; max-width: 96vw; max-height: calc(100vh - 86px); }
+#feedback-ui .fb-overlay.fb-annotating .fb-canvas { width: min(calc(96 * var(--vw)), calc((calc(100 * var(--vh)) - 86px) * var(--fb-ar, 1.438))); height: auto; max-width: calc(96 * var(--vw)); max-height: calc(calc(100 * var(--vh)) - 86px); }
 
 #feedback-ui .fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 #feedback-ui .fb-chip { min-height: 38px; padding: 4px 12px; border-radius: 999px; border: 2px solid #2b3a55; background: #fff; color: #2b3a55; font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; }
@@ -268,12 +435,12 @@ html, body {
 
 #feedback-ui .fb-lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(15, 22, 34, 0.88); display: grid; place-items: center; padding: 18px; cursor: zoom-out; }
 #feedback-ui .fb-lightbox[hidden] { display: none; }
-#feedback-ui .fb-lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 12px; border: 3px solid #fff6e3; }
+#feedback-ui .fb-lightbox img { max-width: calc(96 * var(--vw)); max-height: calc(92 * var(--vh)); border-radius: 12px; border: 3px solid #fff6e3; }
 
-#feedback-ui .fb-toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 35; background: #2b3a55; color: #fff6e3; padding: 10px 18px; border-radius: 999px; font: 700 15px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); pointer-events: none; }
+#feedback-ui .fb-toast { position: fixed; left: 50%; top: max(14px, var(--safe-top)); transform: translateX(-50%); z-index: 35; background: #2b3a55; color: #fff6e3; padding: 10px 18px; border-radius: 999px; font: 700 15px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); pointer-events: none; }
 #feedback-ui .fb-toast[hidden] { display: none; }
 
-/* Adaptive Learning Trail Overlay (child-facing storybook card, below #parent z-index 20) */
+/* Today's path (ui-redo slice 4): the Learning Trail as a sheet of pictures, below #parent (z-index 20). */
 #learning-trail {
   position: fixed;
   inset: 0;
@@ -281,230 +448,244 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-  background: radial-gradient(circle at 50% 35%, rgba(44, 34, 24, 0.64), rgba(22, 18, 14, 0.82));
-  font: 18px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #2b3a55;
+  padding: max(40px, var(--safe-top)) max(40px, var(--safe-right)) max(44px, var(--safe-bottom)) max(40px, var(--safe-left));
+  background: rgba(30, 22, 14, 0.55);
+  font: 20px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #3a2415;
   touch-action: manipulation;
   box-sizing: border-box;
 }
 #learning-trail[hidden] { display: none; }
 #learning-trail .lt-card {
-  width: min(740px, 94vw);
-  max-height: 92vh;
-  overflow: auto;
-  background: linear-gradient(180deg, #fff9ea 0%, #fff1cf 100%);
-  border: 6px solid #7a4b25;
-  border-radius: 32px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.85);
-  padding: 20px 26px 24px;
+  position: relative;
+  width: min(760px, calc(92 * var(--vw)));
   box-sizing: border-box;
+  padding: 30px 34px 38px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  gap: 22px;
+  background: #fff6e3;
+  border: 10px solid #8a5a2e;
+  border-radius: 36px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 0 0 3px #e9d2a6;
 }
-#learning-trail .lt-head {
+#learning-trail button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#learning-trail button svg { display: block; pointer-events: none; }
+
+/* Today's stops (triage t-035): each the place's signpost with the game's sticker on it, and a star slot under it. */
+#learning-trail .lt-stops { list-style: none; margin: 42px 0 0; padding: 0; display: flex; align-items: center; justify-content: center; }
+#learning-trail .lt-stop-slot { display: flex; }
+#learning-trail .lt-stop {
+  position: relative;
+  width: 132px;
+  height: 178px;
+  box-sizing: border-box;
+  padding: 8px 6px 6px;
+  border-radius: 26px;
+  border: 5px solid #d9c4a0;
+  background: #fffdf6;
+  color: inherit;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  box-shadow: 0 6px 0 rgba(122, 90, 50, 0.3);
+  transition: transform 0.15s ease-out;
 }
-#learning-trail .lt-title-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-#learning-trail .lt-lantern { font-size: 26px; }
-#learning-trail h1 { margin: 0; font-size: 25px; color: #3a2415; }
-#learning-trail .lt-pill {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: #f6e4bc;
-  color: #5a371c;
-  border: 2px solid #c9a165;
-}
-#learning-trail .lt-timer-pill { background: #e9f5f3; color: #0f5f58; border-color: #7cc0b7; }
-#learning-trail .lt-icon-btn {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 3px solid #7a4b25;
-  background: #ffffff;
-  color: #3a2415;
-  font: 700 15px/1 system-ui, sans-serif;
-  cursor: pointer;
-}
-#learning-trail .lt-parent-btn { background: #f4ebd8; border-color: #5f4b3c; }
-#learning-trail .lt-stones {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding: 6px 4px;
-}
-#learning-trail .lt-stone {
-  width: 44px;
-  height: 44px;
+#learning-trail .lt-stop-pic { position: relative; width: 100%; height: 118px; pointer-events: none; }
+#learning-trail .lt-stop-sign { display: block; width: 100%; height: 100%; object-fit: contain; }
+#learning-trail .lt-stop-game {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  width: 54px;
+  height: 54px;
+  box-sizing: border-box;
+  padding: 3px;
   border-radius: 50%;
-  border: 3px solid #bfa074;
-  background: #f5e6c4;
-  color: #7a5a35;
-  font: 800 18px/1 system-ui, sans-serif;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
+  object-fit: contain;
+  background: #fffdf6;
+  border: 3px solid #e9d2a6;
+  box-shadow: 0 3px 0 rgba(122, 90, 50, 0.3);
 }
-#learning-trail .lt-stone.is-done {
-  background: #ffd34d;
-  border-color: #b46c0c;
-  color: #592e00;
-  box-shadow: 0 0 12px rgba(255, 196, 46, 0.65);
+#learning-trail .lt-stop-star { width: 40px; height: 40px; pointer-events: none; }
+#learning-trail .lt-stop-star svg { width: 100%; height: 100%; }
+#learning-trail .lt-stop.is-done { border-color: #e0a82e; background: #fff1c4; }
+#learning-trail .lt-stop.is-picked {
+  border: 6px solid #ffcf4d;
+  transform: translateY(-6px);
+  box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 30px rgba(255, 186, 60, 0.85);
+  animation: lt-glow 1.8s ease-in-out infinite;
 }
-#learning-trail .lt-stone.is-current {
-  background: #fff3c4;
-  border-color: #d97706;
-  transform: scale(1.12);
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
-}
-#learning-trail .lt-stone-link {
-  width: 34px;
-  height: 6px;
-  border-radius: 4px;
-  background: #dec89d;
-}
-#learning-trail .lt-stone-link.is-done { background: #f0b429; }
-#learning-trail .lt-game-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-  padding: 18px 20px;
-  border-radius: 24px;
-  background: #ffffff;
-  border: 3.5px solid #d5b47c;
-  box-shadow: 0 6px 18px rgba(90, 55, 28, 0.12);
-}
-#learning-trail .lt-art-medallion {
-  width: 148px;
-  height: 148px;
-  border-radius: 26px;
-  background: radial-gradient(circle at 50% 45%, #fff9e5, #f6e0aa);
-  border: 4px solid #d99b38;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  margin: 0 auto;
-}
-#learning-trail .lt-game-art {
+/* The lantern hangs over the stop it suggests: "follow the lantern". */
+#learning-trail .lt-stop-lantern { position: absolute; top: -54px; left: 50%; width: 46px; height: 54px; margin-left: -23px; pointer-events: none; }
+#learning-trail .lt-stop-lantern svg { width: 100%; height: 100%; transform-origin: 50% 0; animation: lt-sway 2.4s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 190, 70, 0.9)); }
+#learning-trail .lt-stop.is-new-star .lt-stop-star svg { animation: lt-pop 0.6s ease-out both; }
+#learning-trail .lt-stop-star.is-heard svg { animation: lt-pulse 0.6s ease-out; }
+#learning-trail .lt-stone-link { width: 26px; height: 10px; margin: 0 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, #c9b8a0 0 8px, transparent 8px 13px); }
+#learning-trail .lt-stone-link.is-done { background: #e0a82e; }
+#learning-trail .lt-stops[data-count='5'] .lt-stop { width: 114px; }
+#learning-trail .lt-stops[data-count='5'] .lt-stone-link { width: 14px; margin: 0 3px; }
+
+/* The guide on the sheet's corner: tap to hear what today's path is. */
+#learning-trail .lt-guide {
+  position: absolute;
+  top: -44px;
+  left: -36px;
   width: 112px;
   height: 112px;
-  object-fit: contain;
+  padding: 0;
+  border-radius: 50%;
+  border: 6px solid #8a5a2e;
+  background: #fff3d6;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
+}
+#learning-trail .lt-guide-face {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 80px;
+  height: 100px;
+  margin-left: -40px;
+  border-radius: 0 0 40px 40px;
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+  background-position: 100% 0;
   pointer-events: none;
 }
-#learning-trail .lt-game-art-fallback { font-size: 56px; }
-#learning-trail .lt-game-meta {
-  flex: 1;
-  min-width: 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
+#learning-trail .lt-guide .lt-hear-mark { right: -14px; bottom: -8px; width: 52px; height: 52px; }
+#learning-trail .lt-guide .lt-hear-mark svg { width: 30px; height: 30px; }
+#learning-trail .lt-guide.is-heard .lt-hear-mark { animation: lt-pulse 0.6s ease-out; }
+#learning-trail .lt-hear-mark {
+  position: absolute;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #4aa3df;
+  color: #fff;
+  border: 4px solid #fff6e3;
+  box-shadow: 0 4px 0 rgba(30, 80, 120, 0.35);
+  pointer-events: none;
 }
-#learning-trail .lt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-#learning-trail .lt-subject-chip {
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffffff;
-  padding: 4px 12px;
-  border-radius: 999px;
-}
-#learning-trail .lt-world-chip {
-  font-size: 13px;
-  font-weight: 700;
-  color: #4f3a29;
-  background: #f5ebd6;
-  padding: 4px 12px;
-  border-radius: 999px;
-}
-#learning-trail .lt-game-title {
-  margin: 2px 0 0;
-  font-size: 30px;
-  line-height: 1.15;
-  color: #26344a;
-}
-#learning-trail .lt-gentle-note {
-  margin: 0 0 6px;
-  font-size: 15px;
-  color: #635345;
-  font-weight: 600;
-}
+
+/* The picked stop's name, and the big play button that starts it. */
+#learning-trail .lt-next { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#learning-trail .lt-game-title { margin: 0; font-size: 26px; font-weight: 800; text-align: center; color: #3a2415; }
 #learning-trail .lt-play-btn {
-  min-height: 66px;
-  padding: 0 28px;
-  border-radius: 22px;
-  border: 4px solid #14532d;
-  background: linear-gradient(180deg, #27a157 0%, #177a40 100%);
-  color: #ffffff;
-  font: 800 24px/1 system-ui, sans-serif;
-  cursor: pointer;
-  box-shadow: 0 6px 0 #14532d;
-  align-self: flex-start;
+  width: 200px;
+  height: 96px;
+  border-radius: 48px;
+  border: 5px solid #fff6e3;
+  background: linear-gradient(180deg, #5cbf4f, #2f8a36);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 0 #22662a;
 }
-#learning-trail .lt-play-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #14532d; }
-#learning-trail .lt-steer-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+#learning-trail .lt-play-btn svg { width: 60px; height: 60px; }
+#learning-trail .lt-play-btn:active,
+#learning-trail .lt-stop:active,
+#learning-trail .lt-guide:active,
+#learning-trail .lt-chevron:active { transform: translateY(4px); } /* the sink; the squeeze is .mt-press (src/ui/motion.css) */
+
+/* Back to play: the cream chevron the book and the map use, on the child's hand side. */
+#learning-trail .lt-chevron {
+  position: absolute;
+  bottom: -34px;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border-radius: 50%;
+  border: 6px solid #8a5a2e;
+  background: #fff3d6;
+  color: #7a4a2a;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
 }
-#learning-trail .lt-steer-btn {
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 3px solid #967247;
-  background: #fffaf0;
-  color: #3a2415;
-  font: 700 15px/1 system-ui, sans-serif;
-  cursor: pointer;
+#learning-trail .lt-chevron svg { width: 52px; height: 52px; }
+#learning-trail .lt-chevron-right { right: -34px; }
+#learning-trail .lt-chevron-left { left: -34px; }
+
+/* Locked to the path: a padlock picture for the grown-up, no way out for the child. */
+#learning-trail .lt-parent-btn {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border-radius: 50%;
+  border: 5px solid #fff6e3;
+  background: #2b3a55;
+  color: #fff6e3;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 rgba(20, 30, 50, 0.35);
 }
-#learning-trail .lt-steer-btn.is-active {
-  background: #0f766e;
-  border-color: #0b4f4a;
-  color: #ffffff;
+#learning-trail .lt-parent-btn svg { width: 44px; height: 44px; }
+
+/* A finished path: the lantern lights up, the hearts earned, and play for a new path. */
+#learning-trail .lt-celebrate { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#learning-trail .lt-celebrate-lantern svg { width: 150px; height: 175px; filter: drop-shadow(0 0 24px rgba(255, 190, 70, 0.9)); animation: lt-sway 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+#learning-trail .lt-hearts { display: flex; gap: 12px; }
+#learning-trail .lt-heart svg { width: 60px; height: 60px; animation: lt-pop 0.5s ease-out both; }
+#learning-trail .lt-heart:nth-child(2) svg { animation-delay: 0.15s; }
+#learning-trail .lt-heart:nth-child(3) svg { animation-delay: 0.3s; }
+
+@keyframes lt-glow { 0%, 100% { box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 22px rgba(255, 186, 60, 0.7); } 50% { box-shadow: 0 0 0 9px rgba(255, 211, 77, 0.6), 0 0 36px rgba(255, 186, 60, 1); } }
+@keyframes lt-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes lt-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes lt-pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  #learning-trail .lt-stop.is-picked,
+  #learning-trail .lt-stop-lantern svg,
+  #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+  #learning-trail .lt-stop-star.is-heard svg,
+  #learning-trail .lt-guide.is-heard .lt-hear-mark,
+  #learning-trail .lt-celebrate-lantern svg,
+  #learning-trail .lt-heart svg { animation: none; }
+  #learning-trail .lt-stop { transition: none; }
 }
-#learning-trail .lt-celebrate {
-  text-align: center;
-  padding: 12px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+@media (max-height: 700px), (max-width: 700px) and (orientation: portrait) and (pointer: coarse) {
+  #learning-trail .lt-card { gap: 14px; padding: 22px 28px 30px; }
+  #learning-trail .lt-stop { height: 150px; }
+  #learning-trail .lt-stop-pic { height: 94px; }
 }
-#learning-trail .lt-celebrate-badge { font-size: 36px; }
-#learning-trail .lt-celebrate h2 { margin: 0; font-size: 32px; color: #3a2415; }
-#learning-trail .lt-celebrate-hearts {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  color: #b4234a;
-  background: #ffe9ef;
-  border: 2.5px solid #e68ca3;
-  padding: 6px 18px;
-  border-radius: 999px;
+/*
+ * A phone on its side (360 to 520 px tall): the card is taller than the window, so its play button and chevron
+ * were off the bottom (layout sweep, t-016). Everything shrinks to fit; the stops and buttons stay at least
+ * 64 px. If a window is shorter still, the sheet scrolls rather than cutting the card off (`safe center`).
+ */
+@media (max-height: 520px), (max-width: 520px) and (orientation: portrait) and (pointer: coarse) {
+  #learning-trail { padding: 30px 40px; align-items: safe center; overflow-y: auto; }
+  #learning-trail .lt-card { gap: 8px; padding: 10px 24px 22px; border-width: 8px; border-radius: 30px; }
+  #learning-trail .lt-stops { margin-top: 34px; }
+  #learning-trail .lt-stop { width: 112px; height: 116px; padding: 5px 5px 4px; border-radius: 20px; }
+  #learning-trail .lt-stops[data-count='5'] .lt-stop { width: 100px; }
+  #learning-trail .lt-stop-pic { height: 70px; }
+  #learning-trail .lt-stop-game { width: 40px; height: 40px; }
+  #learning-trail .lt-stop-star { width: 30px; height: 30px; }
+  #learning-trail .lt-stop-lantern { top: -40px; width: 34px; height: 40px; margin-left: -17px; }
+  #learning-trail .lt-guide { top: -30px; left: -26px; width: 84px; height: 84px; border-width: 5px; }
+  #learning-trail .lt-guide-face { width: 60px; height: 75px; margin-left: -30px; }
+  #learning-trail .lt-guide .lt-hear-mark { right: -12px; bottom: -8px; width: 44px; height: 44px; }
+  #learning-trail .lt-guide .lt-hear-mark svg { width: 26px; height: 26px; }
+  #learning-trail .lt-next { gap: 4px; }
+  #learning-trail .lt-game-title { font-size: 21px; }
+  #learning-trail .lt-play-btn { width: 160px; height: 66px; border-radius: 33px; box-shadow: 0 6px 0 #22662a; }
+  #learning-trail .lt-play-btn svg { width: 42px; height: 42px; }
+  #learning-trail .lt-chevron { width: 72px; height: 72px; bottom: -26px; }
+  #learning-trail .lt-chevron svg { width: 42px; height: 42px; }
+  #learning-trail .lt-chevron-right { right: -26px; }
+  #learning-trail .lt-chevron-left { left: -26px; }
+  #learning-trail .lt-parent-btn { width: 64px; height: 64px; top: -24px; right: -24px; }
+  #learning-trail .lt-parent-btn svg { width: 36px; height: 36px; }
+  #learning-trail .lt-celebrate { gap: 8px; }
+  #learning-trail .lt-celebrate-lantern svg { width: 90px; height: 105px; }
+  #learning-trail .lt-heart svg { width: 40px; height: 40px; }
 }
-#learning-trail .lt-celebrate-sub { margin: 0; font-size: 16px; color: #5f4c3b; }
-#learning-trail .lt-celebrate-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  margin-top: 8px;
-}
-#learning-trail .lt-celebrate .lt-play-btn { align-self: center; }
 
 /* Parent Area Learning Tab (mastery badges, presets, explainability card) */
 #parent .p-learn-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0 14px; }
@@ -555,3 +736,106 @@ html, body {
 #parent .p-skill-bar-fill { height: 100%; border-radius: 999px; background: #0f766e; }
 #parent .p-skill-bar-band { font-size: 11px; font-weight: 700; text-transform: uppercase; min-width: 72px; text-align: right; color: #465368; }
 
+
+/*
+ * Accessible mirrors of the canvas controls (ui-redo slice 5, src/ui/a11yMirrors.ts). One layer the game's
+ * design size (1180 x 820), laid over the canvas by a transform; each mirror is a real button over its control.
+ * They take no pointer events, so a finger still reaches the canvas; a keyboard or a screen reader uses them,
+ * and only the focused one shows: a thick gold ring with an ink edge, readable on snow, grass and the night sky.
+ */
+#a11y-mirrors,
+#a11y-captions {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1180px;
+  height: 820px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+#a11y-mirrors { z-index: 2; }
+#a11y-captions { z-index: 19; }
+#a11y-mirrors .a11y-mirror {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: transparent;
+  font-size: 1px;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#a11y-mirrors .a11y-mirror[hidden] { display: none; }
+#a11y-mirrors .a11y-mirror:focus { outline: none; }
+#a11y-mirrors .a11y-mirror:focus-visible {
+  outline: 6px solid #ffd34d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #223355, 0 0 0 14px rgba(34, 51, 85, 0.45);
+}
+
+/* The caption bubble: the words the guide says, in the top bar's free middle, with a sound-wave mark (AC2). */
+#a11y-captions .cap-bubble {
+  position: absolute;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  padding: 10px 22px 10px 12px;
+  border-radius: 28px;
+  background: #fff6e3;
+  border: 4px solid #8a5a2e;
+  box-shadow: 0 5px 0 rgba(90, 58, 28, 0.3);
+  color: #2b2018;
+  font-family: "Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.18;
+  overflow: hidden;
+}
+#a11y-captions .cap-bubble[hidden] { display: none; }
+#a11y-captions .cap-wave { flex: none; width: 44px; height: 44px; }
+#a11y-captions .cap-wave svg { display: block; width: 44px; height: 44px; }
+#a11y-captions .cap-text { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Calm (a grown-up's setting) stills the page's own motion the way prefers-reduced-motion does (ui-redo slice 5, AC3). */
+:root[data-calm='1'] #learning-trail .lt-stop.is-picked,
+:root[data-calm='1'] #learning-trail .lt-stop-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+:root[data-calm='1'] #learning-trail .lt-stop-star.is-heard svg,
+:root[data-calm='1'] #learning-trail .lt-guide.is-heard .lt-hear-mark,
+:root[data-calm='1'] #learning-trail .lt-celebrate-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-heart svg { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-stop { transition: none; }
+:root[data-calm='1'] #learning-trail .lt-play-btn:active,
+:root[data-calm='1'] #learning-trail .lt-stop:active,
+:root[data-calm='1'] #learning-trail .lt-guide:active,
+:root[data-calm='1'] #learning-trail .lt-chevron:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  #learning-trail .lt-play-btn:active,
+  #learning-trail .lt-stop:active,
+  #learning-trail .lt-guide:active,
+  #learning-trail .lt-chevron:active { transform: none; }
+}
+
+/* "On this tablet" (src/core/installHelp.ts): installed or not, saved for offline or not, install steps */
+#parent .p-install-state { font-size: 18px; font-weight: 700; margin: 4px 0; }
+#parent .p-install-state[data-installed="yes"], #parent .p-install-state[data-offline="ready"] { color: #0f766e; }
+#parent .p-install-state[data-offline="saving"] { color: #8a5200; }
+#parent .p-install-state[data-installed="no"], #parent .p-install-state[data-offline="checking"] { color: #3f4d63; }
+#parent .p-install-steps { list-style: none; padding: 0; margin: 10px auto; max-width: 520px; display: grid; gap: 8px; text-align: left; }
+#parent .p-install-steps li { display: flex; align-items: center; gap: 12px; background: #ffffff; border: 3px solid #e8c88a; border-radius: 16px; padding: 6px 12px; font-size: 17px; }
+#parent .p-step-icon { flex: none; width: 40px; height: 40px; color: #2b3a55; }
+#parent .p-step-icon svg { width: 40px; height: 40px; display: block; }
+#parent .p-install-go { background: #0f766e; color: #ffffff; margin: 6px 0; }
+#parent .p-install-go:disabled { opacity: 0.55; cursor: default; }
+/* Keep the progress: save a copy, bring one back (src/parent/parentArea.ts copySection). */
+#parent .p-copy-note { font-weight: 700; color: #0f766e; }
+#parent .p-copy-note[data-bad="yes"] { color: #b91c1c; }
+#parent .p-copy-ask { background: #ffffff; border: 3px solid #e8c88a; border-radius: 16px; padding: 10px 14px; margin: 8px 0; }
+#parent .p-copy-ask p { font-size: 18px; }
+#parent .p-copy-replaces { font-weight: 700; }
+#parent .p-copy button:disabled { opacity: 0.55; cursor: default; }

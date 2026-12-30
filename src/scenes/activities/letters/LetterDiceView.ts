@@ -23,6 +23,8 @@ export class LetterDiceView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new LetterDice(s.mode, s.rng, s.level + 1);
+    // With no sign the letter is only named: a question for the ear (src/core/listen.ts).
+    s.askByEar(!this.game.showSign);
     this.points = new Points(s);
     const table = s.add.graphics();
     roundBox(table, DICE_TABLE.x, DICE_TABLE.y, DICE_TABLE.width, DICE_TABLE.height, Palette.wood, Palette.woodDark, 18);
@@ -109,7 +111,7 @@ export class LetterDiceView implements ActivityView {
     this.s.time.delayedCall(1000, () => {
       this.s.locked = false;
       this.showRound();
-      this.s.sayChain(this.ask());
+      this.s.hear(this.ask());
     });
   }
 }

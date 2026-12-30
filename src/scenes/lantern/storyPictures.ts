@@ -1,8 +1,74 @@
 import { createCanvasTexture } from '../canvasTexture';
+import { STORY_PROP_FRAME, STORY_PROPS_KEY } from '../../core/lantern/assets';
 import type Phaser from 'phaser';
 
-/** Paint once per look in a 100-unit square, oversampled for the sticker book. */
+type PropFrame = keyof typeof STORY_PROP_FRAME;
+
+function isPropFrame(key: string): key is PropFrame {
+  return Object.prototype.hasOwnProperty.call(STORY_PROP_FRAME, key);
+}
+
+/** Where each turnip sits in a basket, in the basket frame's 100-unit square: centre and size. */
+const BASKET_TURNIPS = [{ x: 30, y: 48, s: 42 }, { x: 51, y: 43, s: 44 }, { x: 71, y: 48, s: 42 }] as const;
+
+/**
+ * A basket of turnips (`basketmmc`: muddy, muddy, clean) from the painted basket and turnips, drawn once
+ * into its own texture: the basket, then the turnips in it, then the basket's front again (below its
+ * front rim) over the turnips' bottoms, so they sit inside it.
+ */
+function paintedBasket(scene: Phaser.Scene, key: string): string | undefined {
+  const texture = 'lantern.story.painted.' + key;
+  if (scene.textures.exists(texture)) return texture;
+  const looks = [...key.slice('basket'.length)];
+  if (looks.some((l) => l !== 'm' && l !== 'c')) return undefined;
+  const canvas = createCanvasTexture(scene, texture, 256, 256);
+  if (!canvas) return undefined;
+  const c = canvas.context;
+  const unit = 2.56;
+  const draw = (frame: PropFrame, x: number, y: number, size: number) => {
+    const f = scene.textures.getFrame(STORY_PROPS_KEY, STORY_PROP_FRAME[frame]);
+    c.drawImage(f.source.image as CanvasImageSource, f.cutX, f.cutY, f.cutWidth, f.cutHeight,
+      (x - size / 2) * unit, (y - size / 2) * unit, size * unit, size * unit);
+  };
+  draw('basket', 50, 50, 100);
+  looks.forEach((look, i) => {
+    const at = BASKET_TURNIPS[i] ?? BASKET_TURNIPS[1];
+    draw(look === 'c' ? 'clean' : 'muddy', at.x, at.y, at.s);
+  });
+  c.save();
+  c.beginPath();
+  c.moveTo(0, 48 * unit);
+  c.quadraticCurveTo(50 * unit, 78 * unit, 100 * unit, 48 * unit);
+  c.lineTo(100 * unit, 100 * unit);
+  c.lineTo(0, 100 * unit);
+  c.closePath();
+  c.clip();
+  draw('basket', 50, 50, 100);
+  c.restore();
+  canvas.refresh();
+  return texture;
+}
+
+/** Whether `key` has a painting in the loaded story props (a frame, or a basket of painted turnips). */
+export function hasPaintedStoryPicture(scene: Phaser.Scene, key: string): boolean {
+  return scene.textures.exists(STORY_PROPS_KEY) && (isPropFrame(key) || /^basket[mc]{1,3}$/.test(key));
+}
+
+/**
+ * A story prop's picture, about `size` px square: its painting from the story props sheet
+ * (tools/lantern/story/) when that has loaded, else the drawing below.
+ */
 export function storyPicture(scene: Phaser.Scene, key: string, size: number): Phaser.GameObjects.Image {
+  if (scene.textures.exists(STORY_PROPS_KEY)) {
+    if (isPropFrame(key)) return scene.add.image(0, 0, STORY_PROPS_KEY, STORY_PROP_FRAME[key]).setDisplaySize(size, size);
+    const basket = key.startsWith('basket') ? paintedBasket(scene, key) : undefined;
+    if (basket) return scene.add.image(0, 0, basket).setDisplaySize(size, size);
+  }
+  return drawnStoryPicture(scene, key, size);
+}
+
+/** Paint once per look in a 100-unit square, oversampled for the sticker book (the fallback when the painting is missing). */
+function drawnStoryPicture(scene: Phaser.Scene, key: string, size: number): Phaser.GameObjects.Image {
   const texture = 'lantern.story.' + key;
   if (!scene.textures.exists(texture)) {
     const canvas = createCanvasTexture(scene, texture, 256, 256)!;
