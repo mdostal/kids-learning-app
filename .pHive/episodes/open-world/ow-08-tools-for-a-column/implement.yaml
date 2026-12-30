@@ -1,0 +1,7 @@
+step_id: implement
+status: completed
+timestamp: '2026-12-30T10:28:00-06:00'
+artifacts:
+- tools/lantern/world/extend_col.py
+- tools/lantern/world/join_meter.py
+- tools/lantern/world/README.md
