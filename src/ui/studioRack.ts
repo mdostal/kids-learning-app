@@ -142,16 +142,17 @@ export function studioRack<T extends string>(
     paint(picture.getContext('2d')!, choice);
     tile.append(picture);
     rack.append(tile);
-    let start: PointerEvent | undefined;
+    let start: { pointerId: number; x: number; y: number } | undefined;
     tile.onpointerdown = (e) => {
       if (!e.isPrimary) return;
-      start = e;
+      start = { pointerId: e.pointerId, ...pagePoint(e) };
       tile.setPointerCapture(e.pointerId);
       tile.style.zIndex = '1';
     };
     tile.onpointermove = (e) => {
       if (start?.pointerId !== e.pointerId) return;
-      picture.style.translate = e.clientX - start.clientX + 'px ' + (e.clientY - start.clientY) + 'px';
+      const at = pagePoint(e);
+      picture.style.translate = at.x - start.x + 'px ' + (at.y - start.y) + 'px';
     };
     tile.onlostpointercapture = () => {
       start = undefined;
@@ -160,13 +161,14 @@ export function studioRack<T extends string>(
     };
     tile.onpointerup = (e) => {
       if (start?.pointerId !== e.pointerId) return;
-      if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 24) return choose(choice);
-      const box = board.getBoundingClientRect();
+      const at = pagePoint(e);
+      if (Math.hypot(at.x - start.x, at.y - start.y) < 24) return choose(choice);
+      const box = pageRect(board);
       const norm = (v: number) => Math.max(-1, Math.min(1, v));
-      if (e.clientX >= box.left - 48 && e.clientX <= box.right + 48 && e.clientY >= box.top - 48 && e.clientY <= box.bottom + 48)
+      if (at.x >= box.x - 48 && at.x <= (box.x + box.width) + 48 && at.y >= box.y - 48 && at.y <= (box.y + box.height) + 48)
         choose(choice, {
-          x: norm((4 * (e.clientX - box.left)) / box.width - 2),
-          y: norm((4 * (e.clientY - box.top)) / box.height - 2),
+          x: norm((4 * (at.x - box.x)) / box.width - 2),
+          y: norm((4 * (at.y - box.y)) / box.height - 2),
         });
     };
     tile.onclick = (e) => {

@@ -11,6 +11,7 @@ import {
   type Globe,
   type Placement,
 } from '../../core/activities/calm/globe';
+import { pageRect } from '../../ui/stayWide';
 import { studioRack } from '../../ui/studioRack';
 import { artwork, draw, icon } from './art';
 import './studio.css';
@@ -80,8 +81,8 @@ export function openGlasshouse(scene: Phaser.Scene, calm: boolean): void {
     lines.say(line('glass.help'));
     const tile = rack.querySelector<HTMLButtonElement>('[aria-label="' + (target(state) ?? 'star') + '"]')!;
     if (calm) return tile.focus();
-    const from = tile.getBoundingClientRect(),
-      to = dome.getBoundingClientRect();
+    const from = pageRect(tile),
+      to = pageRect(dome);
     tile.firstElementChild!.animate(
       [
         { translate: '0 0' },
