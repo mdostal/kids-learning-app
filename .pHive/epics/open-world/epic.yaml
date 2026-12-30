@@ -1,5 +1,5 @@
 name: open-world
-title: Open the rest of the painted map, land by land; first the south, with no more than two rooms side by side
+title: Open the rest of the painted map, land by land; the south, then the west, with no more than two rooms side by side
 target_codebase: /pantheon/code/worktrees/kids-learning-app/open-world
 methodology: tdd
 version_bump: minor
@@ -72,3 +72,35 @@ stories:
   complexity: high
   depends_on:
   - ow-06-the-big-door-goes-outside
+- id: ow-08-tools-for-a-column
+  title: 'Painting tools: open a column, and measure joins on shipped tiles'
+  complexity: medium
+  depends_on:
+  - ow-07-the-sharp-pack
+- id: ow-09-paint-the-west
+  title: Joins, paths and signs for the west
+  complexity: high
+  depends_on:
+  - ow-08-tools-for-a-column
+- id: ow-10-open-the-west
+  title: 'The west opens: the painting orchard and the frozen lake'
+  complexity: high
+  depends_on:
+  - ow-09-paint-the-west
+- id: ow-11-my-picture-on-the-easel
+  title: The child's last drawing hangs on the easel
+  complexity: medium
+  depends_on:
+  - ow-10-open-the-west
+- id: ow-12-more-to-touch-in-the-west
+  title: Apples, baskets, the mill and an animal answer
+  complexity: medium
+  depends_on:
+  - ow-10-open-the-west
+- id: ow-13-the-west-walked
+  title: The west walked as a child would, and the review page
+  complexity: medium
+  depends_on:
+  - ow-11-my-picture-on-the-easel
+  - ow-12-more-to-touch-in-the-west
+release_gate: The west (ow-10 on) goes from dev to main only with ow-11 in it and after the founder has chosen where drawing lives (west-design.md section 9).

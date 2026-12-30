@@ -1,0 +1,93 @@
+id: ow-09-paint-the-west
+epic: open-world
+title: Joins, paths and signs for the west
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-08-tools-for-a-column
+description: Three 2 x 2 windows at 4K, top to bottom, over columns -2 and -1 (design section 4 and 13). The money limit is $5 for everything painted in the west; check today's price first and keep a list of every picture and its cost.
+acceptance_criteria:
+- 'AC1: every join of the block -2..1 x -1..2 measures at most 2.5 on the shipped files, and each was looked at in full size with npm run join-sheet; the sheet is kept as evidence.'
+- 'AC2: column -1 is byte for byte the same outside the masks, and snow reaches its west edge, so today''s map looks right with the west closed. The change to grass is on column -2 by the bridge.'
+- 'AC3: painted paths run without a break: book house to bridge to easel; bridge to the table on -2,2 along the bank; sled track to the lake; lake over -2,0 to the bridge''s west foot. The fog over the mill tile is gone.'
+- 'AC4: the easel has a wide blank sheet about 200 px across. Easel, paint table and desk still fit one screen.'
+- 'AC5: the two broken benches on -1,0 and the letter-like marks on the red book are mended. Nothing else is added or lost (the changed-spots list was looked at).'
+- 'AC6: a sign "Painting" with a brush, and round pictures for free draw, coloring and dot to dot, in the style of those we have. They join the install only with the story that shows them.'
+- 'AC7: the picture list adds to at most $5. The install stays under 47.8 MB and 545 files. The sharp tiles of column -2 are in the painters'' folder, not in the repo.'
+metric:
+  applies: true
+  name: worst join in the new block
+  direction: down
+  unit: ratio
+  baseline: '12.8'
+  target: '2.5'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: tools/lantern/world/join_meter.py
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: public/assets/lantern/worlds/tiles
+  change: mended tiles of columns -2 and -1
+- file: public/assets/lantern/worlds/tiles2x
+  change: sharp tiles of column -1
+- file: src/core/packList.ts
+  change: npm run packs
+- file: public/assets/lantern/worlds (backdrop, snow map)
+  change: written by build.py
+- file: tools/lantern/world
+  change: the paths file of the west
+references:
+- path: .pHive/epics/open-world/docs/west-design.md
+  relevant_excerpt: Section 13 answers each finding of the grill and wins where an older line differs.
+- path: .pHive/epics/open-world/docs/research-brief-west.md
+  relevant_excerpt: Section 8 lists every file and test that holds the 3 x 4 shape.
+- path: .pHive/epics/open-world/docs/grill-record-west.md
+  relevant_excerpt: Each finding with its file and line.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-09-paint-the-west-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

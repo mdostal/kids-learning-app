@@ -1,7 +1,7 @@
 id: ow-07-the-sharp-pack
 epic: open-world
 title: The sharp map tiles arrive in the background
-status: in_progress
+status: complete
 complexity: high
 methodology: tdd
 depends_on:
