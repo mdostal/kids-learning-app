@@ -17,6 +17,7 @@ import { ARRIVAL, arrivalPath, clampCentre, LITE_LAYERS, liteLayerAt, panPath, t
 import type { QualityTier } from '../../core/lantern/quality';
 import { markState } from '../../services';
 import { playClip, releaseClip, type ClipControl } from './arrivalClip';
+import { onPageChange, pageRect } from '../../ui/stayWide';
 
 export interface FlyInOptions {
   readonly tier: QualityTier;
@@ -28,6 +29,8 @@ export interface FlyInOptions {
   readonly reducedMotion?: boolean;
   /** Called at the end of the pan, once the camera rests on the guide, so characters can cheer. */
   readonly onLand?: () => void;
+  /** Called once the arrival's own first picture is on screen (or it turns out there is none), so whatever covered the map can go. */
+  readonly onShown?: () => void;
   /** Called once the arrival is completely finished and cleaned up (also after `cancel`). */
   readonly onDone?: () => void;
 }
@@ -81,6 +84,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     if (finished) return;
     finished = true;
     for (const fn of undo.splice(0).reverse()) fn();
+    opts.onShown?.();
     if (landed && scene.sys.isActive()) opts.onLand?.();
     opts.onDone?.();
   };
@@ -145,6 +149,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
         }
       };
       draw();
+      scene.game.events.once(Phaser.Core.Events.POST_RENDER, () => opts.onShown?.());
       let taps = 0;
       const zoom = scene.tweens.add({
         targets: step,
@@ -177,6 +182,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
   const path = arrivalPath(opts.tier, opts.reducedMotion ?? prefersReducedMotion());
 
   if (path === 'reduced') {
+    // Any cover (the boot screen's view) stays until this fade is over, so opening the game never shows its white.
     mark('reduced');
     cam.fadeIn(ARRIVAL.reducedFadeMs, 255, 255, 255);
     const t = scene.time.delayedCall(ARRIVAL.reducedFadeMs, () => pan(true));
@@ -185,20 +191,22 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     runLite('lite', () => {});
   } else {
     mark('3d');
-    const rect = scene.game.canvas.getBoundingClientRect();
     const wrapper = document.createElement('div');
     wrapper.setAttribute('data-flyin', 'clip');
     Object.assign(wrapper.style, {
       position: 'fixed',
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${rect.height}px`,
       zIndex: '40',
       overflow: 'hidden',
       pointerEvents: 'auto',
-      transition: `opacity ${ARRIVAL.cutMs}ms linear`,
+      opacity: '0',
     });
+    // Over the game's canvas, and still over it when the tablet turns in mid-clip.
+    const place = (): void => {
+      const rect = pageRect(scene.game.canvas);
+      for (const side of ['left', 'top', 'width', 'height'] as const) wrapper.style[side] = `${rect[side]}px`;
+    };
+    place();
+    later(onPageChange(place));
     const video = document.createElement('video');
     video.muted = true;
     video.playsInline = true;
@@ -206,11 +214,18 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     video.setAttribute('muted', '');
     video.setAttribute('playsinline', '');
     video.setAttribute('disablepictureinpicture', '');
-    video.poster = ARRIVAL.poster;
     Object.assign(video.style, { width: '100%', height: '100%', display: 'block', objectFit: 'cover' });
     video.src = ARRIVAL.clip;
     wrapper.appendChild(video);
     document.body.appendChild(wrapper);
+    // Unseen until the clip has a frame to show. Until then the boot screen's grown window, which is a picture
+    // of that same first frame, is still up (src/ui/bootScreen.ts).
+    const show = (): void => {
+      wrapper.style.opacity = '1';
+      opts.onShown?.();
+    };
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show);
+    else video.addEventListener('timeupdate', show, { once: true });
 
     let clip: ClipControl | null = null;
     const unmount = (): void => {
@@ -227,6 +242,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
     clip = playClip(video, {
       onCut: () => {
+        wrapper.style.transition = `opacity ${ARRIVAL.cutMs}ms linear`;
         wrapper.style.opacity = '0';
         const t = window.setTimeout(() => {
           unmount();
@@ -234,7 +250,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
         }, ARRIVAL.cutMs);
         later(() => window.clearTimeout(t));
       },
-      // The poster (the landing frame) stays up until the Lite layers are drawn, so the switch does not show.
+      // Whatever is up (the clip's last frame, or the boot screen's view) stays until the Lite layers are drawn, so the switch does not show.
       onStuck: () => runLite('lite-fallback', unmount),
     });
   }

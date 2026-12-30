@@ -1,0 +1,161 @@
+id: tt-08-the-proof
+epic: train-table
+title: The proof, the review page and the merge
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- tt-01-the-check
+- tt-02-look-stills
+- tt-03-rules-for-laying
+- tt-04-rules-for-the-ride
+- tt-05-the-screen
+- tt-06-the-train-on-the-table
+- tt-07-lessons-and-speech
+description: 'The floor is whole on its branch. This story proves it the way the founder will look at it, puts it in front of him, and merges it into dev when he has said yes (design sections 1 and 7).
+
+
+  If the review page is not with him by Monday 2027-01-04, or his yes has not come by Friday 2027-01-08, the release takes first aid''s table and this story''s pull request stays open.'
+scope:
+  do:
+  - run every gate
+  - bring the walk-through tool to the new screen
+  - make the review page; rewrite the docs
+  - open the pull request into dev
+  do_not:
+  - merge into dev before the founder has said yes
+  - change the game to pass a gate without sending the fault back to its story
+  - make the review page public
+  - ship any part of the redo if a date is missed
+acceptance_criteria:
+- id: AC1
+  text: The check's known list is empty at 1180 by 820 and 1024 by 768. The small form's report (844 by 390) is attached.
+- id: AC2
+  text: 'On the epic branch with dev merged in: the whole browser suite once, the motion sweep, types, lint, unit tests, the build (at or under 54.90 MB) and the preview deploy check.'
+- id: AC3
+  text: 'The Android emulator, on a debug build of the epic branch, with real touch events, read from the page''s own state: a tap lays a piece; an 800 ms press lays exactly one piece; a slide across four squares lays four joined pieces; GO runs the train over them and it comes back; New table then Undo brings them back. Two fingers at once and a flat hand are run and what happened is reported.'
+- id: AC4
+  text: tools/dive/train.dive.ts is brought to the new screen and run; its pictures sit beside the first walk-through's.
+- id: AC5
+  text: The 30 made-up players are asked again against the new walk-through; each cohort's mean is shown beside its old one (4.71 overall; craft critics 4.43; children who cannot read 4.53; access 3.90). It is a report, not a gate.
+- id: AC6
+  text: 'A private review page for the founder: a playable link to the branch, the stills and the real screen, the walk-through before and after, every new sound and the new line as play buttons with what to listen for, the nine moves, the five questions, and three things to tell us: could she lay a line; did the train run on it; was any button a mystery.'
+- id: AC7
+  text: docs/plan/train-table.md is rewritten to the table as built; docs/decisions.md has the dated entry with his words; docs/dev.md is right.
+- id: AC8
+  text: The pull request from feat/train-table-floor into dev is open with the review comment. It merges only when the founder has said yes to the look and the nine moves.
+- id: AC9
+  text: 'Backlog: t-108 is closed when it merges; t-109 has the pointer to tools/table/core; t-113 (riding the train) is linked to this epic.'
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into the epic branch feat/train-table-floor: types, lint, unit tests, the build and its size, the train browser tests, the check with a known list that only shrinks. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: tools/dive/train.dive.ts
+    purpose: the walk-through tool
+  - path: scripts/deploy-check.mjs
+    purpose: the preview check
+  - path: docs/android.md
+    purpose: the debug build and the emulator
+  - path: docs/plan/train-table.md
+    purpose: to rewrite
+files_to_modify:
+- file: tools/dive/train.dive.ts
+  change: brought to the new screen
+- file: docs/plan/train-table.md
+  change: rewritten
+- file: docs/decisions.md
+  change: one dated entry
+- file: docs/dev.md
+  change: as needed
+- file: tools/table/known/train.json
+  change: empty for the tablet sizes
+design_decisions:
+- decision: The redo reaches dev whole, with his yes
+  rationale: so the January release never waits on it and nothing half-built ships
+- decision: The panel is a report
+  rationale: made-up players who press nothing cannot judge a finger
+risks:
+- severity: high
+  description: The founder says the look is not the game
+  mitigation: It is one code file; restyle on the branch and show again; the release takes first aid's table meanwhile
+- severity: medium
+  description: The emulator shows a fault the browser did not
+  mitigation: That is what the gate is for; the fault goes back to the story that owns it
+metric:
+  applies: true
+  name: table_check.known_failures
+  direction: down
+  unit: lines in tools/table/known/train.json for the two tablet sizes
+  baseline: the count at tt-01's first list
+  target: 0
+  window: by this story's pull request
+  source:
+    kind: manual
+    ref: tools/table/known/train.json
+  verify_at: integrate
+  owner: reviewer
+checks:
+- 'the check: known list empty at both tablet sizes'
+- whole browser suite once on the epic branch with dev merged in
+- motion sweep
+- 'npm run build: at or under 54.90 MB'
+- preview deploy check
+- the emulator gate, five things seen
+- independent review of the whole epic diff
+- the founder's yes to the look and the nine moves
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '1'
+  relevant_excerpt: 'Mon 2027-01-04: the floor is whole on its branch, every gate passed, and the review page with a playable link is with the founder. Fri 2027-01-08: the founder has said yes ... If a date is missed, nothing of the redo ships and nothing is lost'
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '7'
+  relevant_excerpt: The Android emulator, with real touch events ...

@@ -92,6 +92,16 @@ test.describe('the grown-ups area: On this tablet', () => {
       await expect(steps(page).nth(0)).toContainText('menu ⋮');
       await expect(steps(page).nth(1)).toContainText('Install app');
 
+      // Before Chrome offers anything the Install button is already there. A tap says plainly why nothing installs
+      // (a managed browser, such as a child's supervised profile, never offers), and the button stays.
+      const go = page.locator('#parent .p-install-go');
+      await expect(go).toHaveText('Install');
+      await expect(page.locator('#parent .p-install-none')).toBeHidden();
+      await go.click();
+      await expect(page.locator('#parent .p-install-none')).toContainText('managed');
+      await expect(page.locator('#parent .p-install-none')).toContainText('still plays');
+      await expect(go).toBeEnabled();
+
       // Chrome offers to install: the app keeps the offer and the grown-up gets one button for it.
       await page.evaluate(() => {
         const w = window as unknown as { __prompted: number };

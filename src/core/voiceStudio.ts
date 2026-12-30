@@ -14,6 +14,7 @@
  * the device's speech. Nothing here is uploaded anywhere; the zip export is a download.
  */
 import type { Line, LineCatalog } from './lines';
+import { cleanWordTimes, type WordTime } from './soundHints';
 import { isBaseClip, textHash } from './voicePack';
 
 export type TakeVerdict = 'keep' | 'redo';
@@ -39,6 +40,11 @@ export interface TakeRecord {
   readonly recordedAt: string;
   /** Where it came from when not recorded in the studio ('sound-audit': brought in from the Sound Audit). */
   readonly from?: string;
+  /**
+   * A sound hint's example words, when he tapped them as he said them (optional): when each starts, in
+   * ms from the start of this clip (src/core/soundHints.ts), so the hint card's pictures can follow him.
+   */
+  readonly words?: readonly WordTime[];
 }
 
 /** A keep/redo mark and a note, per line id and voice set (a line can be marked before it has a take). */
@@ -245,6 +251,8 @@ export interface TakesManifest {
     note: string | null;
     /** His own direction for the line, when he wrote one. */
     direction?: string;
+    /** A sound hint's word timings (ms into the clip), when he tapped them. */
+    words?: WordTime[];
   }[];
 }
 
@@ -277,6 +285,7 @@ export function planExport(catalog: LineCatalog, takes: TakeIndex, marks: Readon
       verdict: mark?.verdict ?? null,
       note: mark?.note?.trim() ? mark.note.trim() : null,
       ...(mark?.direction?.trim() ? { direction: mark.direction.trim() } : {}),
+      ...(cleanWordTimes(take.words).length ? { words: cleanWordTimes(take.words) } : {}),
     });
   }
   // Two lines with the same words point at the one file kept for them.

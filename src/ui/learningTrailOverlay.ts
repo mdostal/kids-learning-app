@@ -32,7 +32,7 @@ import { line } from '../content';
 import { type AreaLockStore } from '../core/areaLock';
 import { gameNameLine, gamePicture } from '../core/gameList';
 import { LANTERN_ASSET_ROOT } from '../core/lantern/assets';
-import { spotForPlace } from '../core/lantern/homeMap';
+import { spotForActivity } from '../core/lantern/signRooms';
 import { type LearningNode, type LearningPresetId } from '../core/learningGraph';
 import type { ScoredCandidate } from '../core/learningEngine';
 import type { LearningSessionStore, TodaysPath } from '../core/learningSession';
@@ -81,7 +81,8 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 /** A picture button: no words on it, its name for screen readers. */
 function pictureButton(className: string, label: string, svg: string): HTMLButtonElement {
-  const b = el('button', { type: 'button', className });
+  // mt-press: the squeeze under the finger (motion.css), still under reduced motion and Calm.
+  const b = el('button', { type: 'button', className: `${className} mt-press` });
   b.setAttribute('aria-label', label);
   b.innerHTML = svg;
   return b;
@@ -113,10 +114,10 @@ function pictureUrl(kind: ActivityKind, worldId: string): string {
   }
 }
 
-/** A place's painted signpost (the one standing on the home map), or '' for a place with none. */
-export function signUrl(worldId: string): string {
-  const spot = spotForPlace(worldId);
-  return spot ? `${LANTERN_ASSET_ROOT}signs/${spot.id}.png` : '';
+/** The painted signpost a game is behind (the one standing on the home map), or '' for a place with none. */
+export function signUrl(worldId: string, activityId: string): string {
+  const spot = spotForActivity(worldId, activityId);
+  return spot ? `${LANTERN_ASSET_ROOT}signs/${spot.id}.webp` : '';
 }
 
 export class LearningTrailOverlay {
@@ -347,7 +348,7 @@ export class LearningTrailOverlay {
         lamp.innerHTML = SVG.lantern;
         b.append(lamp);
       }
-      const sign = signUrl(node.worldId);
+      const sign = signUrl(node.worldId, node.activityId);
       const game = pictureUrl(node.kind, node.worldId);
       const frame = el('span', { className: 'lt-stop-pic' });
       if (sign) frame.append(el('img', { className: 'lt-stop-sign', src: sign, alt: '', draggable: false }));

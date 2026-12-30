@@ -143,12 +143,13 @@ test.describe('calm-mode sensory check (PANT-2653)', () => {
     test.setTimeout(waitFor(60_000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    // The footbridge lies on the plaza's south spoke, turned a quarter (Dev Map 12-19): walking south crosses it 0..5.
-    await openAt(page, 'plaza', 'rich', { calm: true });
+    // The footbridge lies along the trail from Sled Hill to the west of the plaza ring, turned there on the ground
+    // (Dev Map 12-22): walking east from Sled Hill to the ring's north-west junction crosses it 0..5.
+    await openAt(page, 'sledHill', 'rich', { calm: true });
     const game = page.locator('#game');
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
-    const to = toScreen(TRAIL_NODES.plazaS);
+    const to = toScreen(TRAIL_NODES.plazaNW);
     await tapDesign(page, to.x - camX, to.y - camY);
     // Crossing wakes the beaver only after all 6 planks (0..5) are stepped on in order.
     // Under calm mode's 3-voice budget (260 ms marimba), fast frames may drop a plank note

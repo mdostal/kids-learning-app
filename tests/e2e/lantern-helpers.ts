@@ -2,7 +2,7 @@ import { waitFor } from './test';
 import { PATH_LANTERN } from '../../src/core/layout';
 import { expect, type Page } from '@playwright/test';
 import { answerGameCard, tapDesign } from './helpers';
-import { toScreen, trailBetween, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
+import { gameNode, HOME_PLAYS, toScreen, trailBetween, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
 
 /** A sign's centre on screen right now (the home map scrolls under the camera), or null when it is off screen. */
 /** Today's path's lantern covers the bottom right corner of the home map: a sign under it is not tappable. */
@@ -79,6 +79,27 @@ export async function openHomeGame(page: Page, id: string, kind: string): Promis
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(30_000) });
 }
 
+/** The junction a home game's card belongs to (`place/activity`), or undefined. */
+function cardStop(key: string): TrailNode | undefined {
+  const [placeId, activityId] = key.split('/');
+  const play = HOME_PLAYS.find((p) => p.placeId === placeId);
+  const g = play?.games.find((x) => x.activityId === activityId);
+  return play && g ? gameNode(play, g) : undefined;
+}
+
+/**
+ * The guide rests at `at`, or just beside it: back on a saved junction that a sign board would hide it behind,
+ * it stands to one side of the board (same height on the map, at most a board and a body away).
+ */
+export async function expectGuideAtOrBeside(page: Page, at: { x: number; y: number }, timeout = waitFor(15_000)): Promise<void> {
+  await expect
+    .poll(async () => {
+      const [x, y] = ((await page.locator('#game').getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      return Number.isFinite(x) && Math.abs(x! - at.x) <= 240 && Math.abs(y! - at.y) <= 1;
+    }, { timeout })
+    .toBe(true);
+}
+
 /** The trail junction the guide stands on now (`data-guide-at` is in screen-map px). */
 async function guideNode(page: Page): Promise<TrailNode> {
   const [x, y] = ((await page.locator('#game').getAttribute('data-guide-at')) ?? '').split(',').map(Number);
@@ -95,23 +116,32 @@ async function guideNode(page: Page): Promise<TrailNode> {
 /**
  * Walk the guide along the trail to `to` by tapping junctions on screen: each tap is the farthest junction
  * of the walk that is in view and clear of signs, games and world things, so the walk follows the graph however
- * the Dev Map drew it. `until` ends the walk early (say, once a game sign is in view), and so does a game card
- * opening (the guide stepped onto that game's stop).
+ * the Dev Map drew it. `until` ends the walk early (say, once a game sign is in view), and so does the card of
+ * the game whose stop is `to` opening (the guide stepped onto that stop). Another game's card on the way is
+ * answered "stay".
  */
 export async function walkTrail(page: Page, to: TrailNode, until?: () => Promise<boolean>): Promise<void> {
   const game = page.locator('#game');
   for (let hop = 0; hop < 20; hop++) {
     await mapSettled(page);
     if (until && (await until())) return;
-    // Arriving on a game's own stop opens its card: the walk ends there.
-    if (((await game.getAttribute('data-game-card')) ?? 'none') !== 'none') return;
+    // Arriving on a game's own stop opens its card: the walk ends there when it is the stop walked to. A hop that
+    // ends on another game's stop on the way (the shell sort's, on the walk up to the treasure map) answers "stay"
+    // to that card, as a child would, and walks on.
+    const card = (await game.getAttribute('data-game-card')) ?? 'none';
+    if (card !== 'none') {
+      if (cardStop(card) === to) return;
+      await answerGameCard(page, 'stay');
+      continue;
+    }
     const path = trailBetween(await guideNode(page), to);
     if (path.length <= 1) return;
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
     // Signs, games, world things, toys and critters answer a tap themselves: never tap the trail right beside one.
     const things: { x: number; y: number }[] = [];
-    for (const attr of ['data-signs', 'data-home-games', 'data-world-things', 'data-map-toys', 'data-home-critter']) {
+    // A treasure by the trail takes a tap near it too (they sit within 40 px of a trail).
+    for (const attr of ['data-signs', 'data-home-games', 'data-world-things', 'data-map-toys', 'data-home-critter', 'data-home-treasure']) {
       for (const entry of ((await game.getAttribute(attr)) ?? '').split(' ').filter(Boolean)) {
         const [x, y] = (entry.split(':').pop() ?? '').split(',').map(Number);
         if (Number.isFinite(x) && Number.isFinite(y)) things.push({ x: x! - camX, y: y! - camY });

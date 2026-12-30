@@ -38,6 +38,14 @@ Both studios open only on the dev preview, a branch preview, or `npm run dev`. T
    `node tools/voice/import-takes.mjs ramble-hollow-<voice>-takes-<date>.zip`
    (the set's name comes from the zip). Lines marked redo are left out. Nothing reaches a child until you say the set is right; then Claude runs it again with `--confirm`, and with `--default` if your recordings should replace the usual voice for every child (your pure phonics sounds, say). A confirmed set that is not the default shows in the grown-ups' **Voice** setting (Kids tab, per child).
 
+## Sound hints (for the hint card)
+
+The hint card (coming later) shows a picture per word and lights them up as you read: "This letter makes the /h/ sound, like in hat, happy and heart." The lines are in content/lines/hints.json, one per sound of the phonics set, in teaching order (src/core/soundHints.ts).
+
+- Open **💡 Sound hints** in the left column, or go straight there: `…/?voiceStudio=1&group=hints`. **🔁 Sounds, three times** (`&group=three`) is the optional Phonicademy-style set: quick sounds three times with a gap ("/b/ ... /b/ ... /b/"), sounds you can hold once, held about a second. **▶ Run a section → Sound hints** runs either group and opens on the first sound with no take.
+- The part between slashes is the **bare sound**. These lines have no usual voice: the device never reads "/h/" (src/core/lines.ts isBareSoundText), and no made voice is generated for them.
+- **Word chips (optional):** under a hint line are its words. While recording, tap each as you start saying it, or press **1–4** (**W** = the next word). The times are saved with the take (in ms from the start of the trimmed clip) and go in the export's manifest.json as `words`. Not tapping is fine.
+
 ## Keys
 
 | In the studio | | In a section run | |

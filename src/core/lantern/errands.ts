@@ -84,7 +84,7 @@ export const FIREFLY_ERRAND: Errand = {
   id: 'firefly-lantern',
   tile: { col: 0, row: 0 },
   spots: [
-    { id: 'hedgehog', kind: 'hedgehog', at: { x: 800, y: 575 }, touch: 96, art: 'lantern.critter.hedgehog' },
+    { id: 'hedgehog', kind: 'hedgehog', at: { x: 815, y: 560 }, touch: 96, art: 'lantern.critter.hedgehog' },
     { id: 'firefly-a', kind: 'firefly', at: { x: 835, y: 430 }, touch: 72, art: 'lantern.fx.firefly' },
     { id: 'firefly-b', kind: 'firefly', at: { x: 650, y: 630 }, touch: 72, art: 'lantern.fx.firefly' },
     { id: 'firefly-c', kind: 'firefly', at: { x: 905, y: 525 }, touch: 72, art: 'lantern.fx.firefly' },
@@ -141,7 +141,8 @@ export const TEA_PICNIC_ERRAND: Errand = {
 export const LANTERN_SHORTCUT_ERRAND: Errand = {
   id: 'lantern-shortcut',
   tile: { col: 0, row: 1 },
-  moreTiles: [{ col: 0, row: 0 }],
+  // The founder set the second post down by the Letters path (12-20), on the tile west of the bend.
+  moreTiles: [{ col: 0, row: 0 }, { col: -1, row: 1 }],
   spots: ([] as ErrandSpot[]).concat([
     { id: 'post-1', kind: 'post-1', at: { x: 290, y: 840 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'southWestBend' },
     { id: 'post-2', kind: 'post-2', at: { x: 150, y: 790 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'postsLow', hiddenUntilStep: 1 },

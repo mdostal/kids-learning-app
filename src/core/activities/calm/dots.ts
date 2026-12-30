@@ -9,7 +9,7 @@
  * touch size (a unit test checks every level can find one).
  *
  * - The next dot: joined, a point; the last dot closes the picture.
- * - Another dot: a gentle hint (the next dot glows from the second try).
+ * - Another dot: a gentle hint (the next dot glows from the third try).
  * - A dot already joined: nothing happens.
  */
 

@@ -21,6 +21,8 @@ const CREAM = 0xfff6e2;
 const WOOD = 0x9a6a3c;
 const GO_GREEN = 0x3fae5a;
 const STAY_BLUE = 0x7f9bb8;
+/** The go button's radius on this card. */
+const GO_R = 82;
 
 export const CARD_W = HOME_CARD.width;
 export const CARD_H = HOME_CARD.height;
@@ -63,13 +65,15 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
   const cx = spec.cardX;
   const cy = GAME_HEIGHT / 2 + 44;
   const card = scene.add.container(0, 0).setDepth(spec.depth);
+  const press = new CardPress();
   const shade = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.56).setOrigin(0).setInteractive();
-  shade.on(Phaser.Input.Events.POINTER_UP, () => spec.onStay());
+  press.tap(shade, () => spec.onStay());
   const panel = scene.add.graphics();
   panel.fillStyle(0x000000, 0.18).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 4, CARD_W + 28, CARD_H + 28, 50);
   panel.fillStyle(WOOD, 1).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 14, CARD_W + 28, CARD_H + 28, 50);
   panel.fillStyle(CREAM, 1).fillRoundedRect(cx - CARD_W / 2, cy - CARD_H / 2, CARD_W, CARD_H, 38);
   const block = scene.add.zone(cx, cy, CARD_W + 28, CARD_H + 28).setInteractive();
+  press.tap(block, () => {});
   const picture = scene.add.image(cx, cy - 150, spec.picture).setName('card-picture');
   picture.setScale(Math.min(PICTURE / picture.height, (CARD_W - 60) / picture.width));
   const word = scene.add.text(cx, cy - 24, spec.word, { fontFamily: FONT, fontSize: '52px', fontStyle: 'bold', color: INK }).setOrigin(0.5, 0).setName('card-word');
@@ -84,14 +88,14 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
 
   const goAt = { x: cx + 62, y: cy + 150 };
   const stayAt = { x: cx - 122, y: cy + 166 };
-  const go = cardButton(scene, goAt.x, goAt.y, 82, GO_GREEN, 'go', () => {
+  const go = cardButton(scene, press, goAt.x, goAt.y, GO_R, GO_GREEN, 'go', () => {
     spec.onTap();
     spec.onGo();
   });
   card.add(go);
   if (!spec.calm) scene.tweens.add({ targets: go[0], alpha: { from: 1, to: 0.86 }, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   card.add(
-    cardButton(scene, stayAt.x, stayAt.y, 50, STAY_BLUE, 'stay', () => {
+    cardButton(scene, press, stayAt.x, stayAt.y, 50, STAY_BLUE, 'stay', () => {
       spec.onTap();
       spec.onStay();
     }),
@@ -110,19 +114,58 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
 }
 
 /**
+ * A tap on the card is a press that went down on one of its things and came up on the same one.
+ *
+ * The card can open while a finger is still down: a sign the guide already stands at opens it on
+ * the press, with no walk first. That finger then lifts over the shade. Acting on any lift, the
+ * shade took it for "not now" and the card closed the moment it opened, every time, so a child
+ * could not open a game again from where she stood (backlog t-102, 2026-12-26). The same lift
+ * over the go button would have gone in unasked.
+ */
+class CardPress {
+  private on: Phaser.GameObjects.GameObject | null = null;
+
+  tap(target: Phaser.GameObjects.GameObject, act: () => void): void {
+    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      this.on = target;
+    });
+    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      const tapped = this.on === target;
+      this.on = null;
+      if (tapped) act();
+    });
+  }
+}
+
+/** A round button's face: its shadow, its color and a white ring. `k` scales the shadow and the ring (1 on this card). */
+function roundFace(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, color: number, k = 1): void {
+  g.fillStyle(0x000000, 0.18).fillCircle(x, y + 6 * k, r);
+  g.fillStyle(color, 1).fillCircle(x, y, r);
+  g.lineStyle(Math.max(4, 6 * k), 0xffffff, 0.95).strokeCircle(x, y, r - 6 * k);
+  g.fillStyle(0xffffff, 1);
+}
+
+/**
+ * The picture of "go": a green round button with a white ring and a white play triangle. This
+ * card draws it, and so does the map's place card (MapScene), so "go there" is one picture
+ * everywhere a child meets it (founder play-test 2026-12-22: the map card's footprints and
+ * arrow on a green bar read as nothing in particular).
+ */
+export function drawGoButton(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number): void {
+  roundFace(g, x, y, r, GO_GREEN, r / GO_R);
+  g.fillTriangle(x - r * 0.26, y - r * 0.42, x - r * 0.26, y + r * 0.42, x + r * 0.46, y);
+}
+
+/**
  * A round button with a picture and no words: a forward arrow for go, a turn-back arrow for
  * stay (not a cross, which children read as "wrong"). They differ by size, shape and place,
  * not only by color.
  */
-function cardButton(scene: Phaser.Scene, x: number, y: number, r: number, color: number, kind: 'go' | 'stay', action: () => void): Phaser.GameObjects.GameObject[] {
+function cardButton(scene: Phaser.Scene, press: CardPress, x: number, y: number, r: number, color: number, kind: 'go' | 'stay', action: () => void): Phaser.GameObjects.GameObject[] {
   const g = scene.add.graphics();
-  g.fillStyle(0x000000, 0.18).fillCircle(x, y + 6, r);
-  g.fillStyle(color, 1).fillCircle(x, y, r);
-  g.lineStyle(6, 0xffffff, 0.95).strokeCircle(x, y, r - 6);
-  g.fillStyle(0xffffff, 1);
-  if (kind === 'go') {
-    g.fillTriangle(x - r * 0.26, y - r * 0.42, x - r * 0.26, y + r * 0.42, x + r * 0.46, y);
-  } else {
+  if (kind === 'go') drawGoButton(g, x, y, r);
+  else {
+    roundFace(g, x, y, r, color);
     // A U-turn: an arc open to the left with an arrowhead on its lower end.
     g.lineStyle(9, 0xffffff, 1);
     g.beginPath();
@@ -132,7 +175,7 @@ function cardButton(scene: Phaser.Scene, x: number, y: number, r: number, color:
     g.fillTriangle(x - r * 0.42, y + r * 0.34, x + r * 0.06, y + r * 0.08, x + r * 0.06, y + r * 0.6);
   }
   const hit = scene.add.zone(x, y, Math.max(2 * r, 112), Math.max(2 * r, 112)).setInteractive({ useHandCursor: true }).setName(`card-${kind}`);
-  hit.on(Phaser.Input.Events.POINTER_UP, action);
+  press.tap(hit, action);
   mirror(scene, hit, { label: kind === 'go' ? 'Go in' : 'Stay here', order: FOCUS.modal + 10 });
   return [g, hit];
 }

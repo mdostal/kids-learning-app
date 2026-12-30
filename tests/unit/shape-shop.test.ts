@@ -33,9 +33,11 @@ import * as L from '../../src/scenes/activities/numbers/layout';
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levelsOf = (a: NumbersActivity) => NUMBER_LEVELS[a].map((_, i) => i + 1);
 
-function checkLadder(first: Outcome, second: Outcome): void {
+/** The shared hint ladder: the 1st and 2nd wrong tries say a hint, the 3rd also shows the answer. */
+function checkLadder(first: Outcome, second: Outcome, third: Outcome): void {
   expect(first).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
-  expect(second).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
+  expect(second).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+  expect(third).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
 }
 
 describe('MA-13 find the shape', () => {
@@ -78,10 +80,11 @@ describe('MA-13 find the shape', () => {
     expect(TURN.circle.stretch).toEqual([1, 1]);
   });
 
-  it('wrong says, then shows; right is a point; done once', () => {
+  it('wrong says twice, then shows on the third; right is a point; done once', () => {
     const g = new ShapeHunt('easy', seededRng(5));
     const wrong = () => g.current!.items.findIndex((it) => it.shape !== g.current!.target);
-    checkLadder(g.tap(wrong()), g.tap(wrong()));
+    checkLadder(g.tap(wrong()), g.tap(wrong()), g.tap(wrong()));
+    expect(g.points).toBe(0);
     expect(g.tap(9).verdict).toBe('ignored');
     while (!g.done) expect(g.tap(g.answer).verdict).toBe('right');
     expect(g.points).toBe(g.rounds.length);
@@ -110,11 +113,11 @@ describe('MA-14 shape sorting', () => {
     for (const s of l3.config.shapes) expect(SIDES[s as keyof typeof SIDES]).not.toBeNull();
   });
 
-  it('wrong hole says, then shows; each right block is a point; done once', () => {
+  it('wrong hole says twice, then shows on the third; each right block is a point; done once', () => {
     const g = new ShapeSort('easy', seededRng(3));
     const b = g.next!;
     const wrongBin = (g.binOf(b) + 1) % g.current!.bins.length;
-    checkLadder(g.drop(b, wrongBin), g.drop(b, wrongBin));
+    checkLadder(g.drop(b, wrongBin), g.drop(b, wrongBin), g.drop(b, wrongBin));
     expect(g.drop(b, g.binOf(b))).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.drop(b, g.binOf(b)).verdict).toBe('ignored');
     while (!g.done) g.drop(g.next!, g.binOf(g.next!));
@@ -149,10 +152,10 @@ describe('MA-15 what comes next', () => {
     for (const l of NUMBER_LEVELS.patterns.filter((x) => x.sounds)) for (const u of l.units) expect(new Set(u).size).toBe(2);
   });
 
-  it('wrong says, then shows; right is a point; done once', () => {
+  it('wrong says twice, then shows on the third; right is a point; done once', () => {
     const g = new Patterns('easy', seededRng(9));
     const wrong = () => g.current!.choices.find((b) => b !== g.answer)!;
-    checkLadder(g.pick(wrong()), g.pick(wrong()));
+    checkLadder(g.pick(wrong()), g.pick(wrong()), g.pick(wrong()));
     while (!g.done) expect(g.pick(g.answer!).verdict).toBe('right');
     expect(g.points).toBe(g.rounds.length);
   });
@@ -192,14 +195,15 @@ describe('MA-17 play coins', () => {
     }
   });
 
-  it('a coin that pays too much says, then shows, and is not taken; taking a coin back is free', () => {
+  it('a coin that pays too much says twice, then shows on the third, and is not taken; taking a coin back is free', () => {
     const g = new Coins('hard', seededRng(4));
-    const price = g.current!.price;
-    const big = g.config.coins.find((v) => v > price) ?? 25;
-    if (big > price) {
-      checkLadder(g.pay(big), g.pay(big));
-      expect(g.total).toBe(0);
-    }
+    // Pay tens until a 25 is too much (prices are 10 to 50), so the ladder is checked whatever the price.
+    while (g.left >= 25) expect(g.pay(10)).toMatchObject({ verdict: 'right', roundDone: false });
+    const paid = g.total;
+    checkLadder(g.pay(25), g.pay(25), g.pay(25));
+    expect(g.total).toBe(paid);
+    while (g.paid.length > 0) expect(g.takeBack(0)).toBe(true);
+    expect(g.total).toBe(0);
     expect(g.pay(1)).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.points).toBe(0);
     expect(g.takeBack(0)).toBe(true);
@@ -229,10 +233,11 @@ describe('MA-18 shopkeeper', () => {
     expect(NUMBER_LEVELS['shop-change'].map((l) => l.paid)).toEqual([[0], [0], [25, 50]]);
   });
 
-  it('wrong says, then shows; L3 is total then change, a point each; done once', () => {
+  it('wrong says twice, then shows on the third; L3 is total then change, a point each; done once', () => {
     const g = new ShopChange('hard', seededRng(2));
     const wrong = () => g.choices.find((k) => k !== g.answer)!;
-    checkLadder(g.answerWith(wrong()), g.answerWith(wrong()));
+    checkLadder(g.answerWith(wrong()), g.answerWith(wrong()), g.answerWith(wrong()));
+    expect(g.step).toBe(0);
     expect(g.answerWith(g.answer!)).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.step).toBe(1);
     expect(g.answerWith(g.answer!)).toMatchObject({ verdict: 'right', roundDone: true });
@@ -259,7 +264,8 @@ describe('MA-19 measuring', () => {
     const g = new Measure('easy', seededRng(6), 2);
     const r = g.current!;
     const order = [...r.lengths].sort((a, b) => a - b).map((n) => r.lengths.indexOf(n));
-    checkLadder(g.tap(order[2]), g.tap(order[2]));
+    // Out of order: a hint twice, then the glow on the third wrong tap.
+    checkLadder(g.tap(order[2]), g.tap(order[2]), g.tap(order[1]));
     expect(g.tap(order[0])).toMatchObject({ verdict: 'right', roundDone: false });
     expect(g.tap(order[0]).verdict).toBe('ignored');
     expect(g.tap(order[1]).verdict).toBe('right');
@@ -283,10 +289,10 @@ describe('MA-19 measuring', () => {
     }
   });
 
-  it('wrong says, then shows; done once', () => {
+  it('wrong says twice, then shows on the third; done once', () => {
     const g = new Measure('easy', seededRng(5));
     const off = 1 - g.answer;
-    checkLadder(g.tap(off), g.tap(off));
+    checkLadder(g.tap(off), g.tap(off), g.tap(off));
     while (!g.done) expect(g.tap(g.answer).verdict).toBe('right');
     expect(g.tap(0).verdict).toBe('ignored');
   });
@@ -327,10 +333,11 @@ describe('MA-20 heavier or lighter', () => {
     expect(l3.weigh(sum)).toMatchObject({ verdict: 'right', roundDone: true });
   });
 
-  it('wrong says, then shows; done once', () => {
+  it('wrong says twice, then shows on the third; done once', () => {
     const g = new Balance('hard', seededRng(12));
     const wrong = () => g.current!.choices.find((k) => k !== g.answer)!;
-    checkLadder(g.weigh(wrong()), g.weigh(wrong()));
+    checkLadder(g.weigh(wrong()), g.weigh(wrong()), g.weigh(wrong()));
+    expect(g.points).toBe(0);
     while (!g.done) g.weigh(g.answer);
     expect(g.points).toBe(g.rounds.length);
     expect(g.weigh(5).verdict).toBe('ignored');

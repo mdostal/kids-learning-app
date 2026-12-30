@@ -1,10 +1,9 @@
-import { lineGroup } from '../content';
 import {
   BORDER, LanternCraft, PANELS, POSTS, colors, shapes,
   type Color, type Goal, type Lantern, type Outcome, type Shape,
 } from '../core/lantern/lanternCraft';
 import type { Services } from '../services';
-import { rackItem } from './studioRack';
+import { add, control, rackItem, studioVoice } from './studioRack';
 import './lanternCraft.css';
 
 export const shades: Record<Color, string> = {
@@ -38,40 +37,8 @@ export function openLanternCraft({ progress, lines }: Services, resume: () => vo
   dialog.ariaLabel = 'Lantern Workshop';
   let held: Held | undefined;
   let dusk = true;
-  let then: { id: string; next: () => void } | undefined;
   let demo: Animation | undefined;
-  const cues = lineGroup('craft.');
-  const offSpeak = lines.onSpeak((line, speaking) => {
-    if (speaking || then?.id !== line.id) return;
-    const { next } = then;
-    then = undefined;
-    next();
-  });
-
-  function say(key: string, slots: Record<string, string> = {}, next?: () => void) {
-    then = undefined;
-    const id = 'craft.' + key;
-    if (!cues.includes(id)) return;
-    for (const [k, v] of Object.entries(slots)) lines.setSlot(k, v);
-    const spoken = lines.say(id);
-    for (const k of Object.keys(slots)) lines.setSlot(k, '');
-    if (next) {
-      if (spoken) then = { id, next };
-      else next();
-    }
-  }
-  function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
-    const el = document.createElement(tag);
-    el.className = css;
-    parent.append(el);
-    return el;
-  }
-  function control(parent: HTMLElement, name: string, picture = '', css = '') {
-    const el = add('button', parent, css);
-    el.ariaLabel = name;
-    el.innerHTML = picture;
-    return el;
-  }
+  const { say, hush } = studioVoice(lines, 'craft.');
 
   const bar = add('header', dialog);
   const back = control(bar, 'Back', '↩️');
@@ -299,8 +266,7 @@ export function openLanternCraft({ progress, lines }: Services, resume: () => vo
   back.onclick = () => dialog.close();
   dialog.onclose = () => {
     demo?.cancel();
-    then = undefined;
-    offSpeak();
+    hush();
     lines.stop();
     persist();
     dialog.remove();

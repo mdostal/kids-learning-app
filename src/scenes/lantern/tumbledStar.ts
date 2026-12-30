@@ -142,7 +142,8 @@ export function tumbledStar(
       : scene.add.circle(puffAt.x, puffAt.y - 6, 36, 0x89cff0).setStrokeStyle(3, 0x453b45);
     layer.add(puff);
     if (!calm && n === 1 && !step) {
-      scene.tweens.add({ targets: puff, angle: { from: -6, to: 6 }, duration: 240, yoyo: true, repeat: 1 });
+      // steady-ok: puff is made just above and this runs once as the scene is laid out; it ends upright
+      scene.tweens.add({ targets: puff, angle: { from: -6, to: 6 }, duration: 240, yoyo: true, repeat: 1, onComplete: () => puff.setAngle(0) });
     }
 
     // Picture bubble showing the little star while Beats 1..3 wait.

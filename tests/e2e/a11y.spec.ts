@@ -87,6 +87,27 @@ async function settledCheck(page: Page): Promise<void> {
   await expect.poll(() => a11yCheck(page), { timeout: waitFor(5_000) }).toEqual([]);
 }
 
+/**
+ * The caption bubble's box, read in the page the moment it shows. Muted words
+ * go after holdMs (2-9 s), so separate visible/boundingBox calls on a busy
+ * machine can land after it has gone.
+ */
+async function shownBubble(page: Page): Promise<{ x: number; y: number; width: number; height: number; wave: boolean }> {
+  const handle = await page.waitForFunction(
+    () => {
+      const b = document.querySelector<HTMLElement>('#a11y-captions .cap-bubble');
+      if (!b || b.hidden) return null;
+      const r = b.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return null;
+      const svg = b.querySelector('svg')?.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height, wave: !!svg && svg.width > 0 && svg.height > 0 };
+    },
+    undefined,
+    { timeout: waitFor(5_000) },
+  );
+  return (await handle.jsonValue())!;
+}
+
 async function openHome(page: Page): Promise<void> {
   await page.goto('./?look=lantern');
   await expectScene(page, 'home');
@@ -192,7 +213,7 @@ test.describe('mirrors, captions and target sizes (ui-redo slice 5)', () => {
     await press(page, 'Who walks');
     await expect(game).toHaveAttribute('data-walker-tray', /^open/, { timeout: waitFor(5_000) });
     await expect(game).toHaveAttribute('data-labels-shown', '0');
-    expect((await shown(page)).length).toBeGreaterThan(6);
+    await expect.poll(async () => (await shown(page)).length, { timeout: waitFor(5_000) }).toBeGreaterThan(6);
     await settledCheck(page);
     await press(page, 'Who walks');
     await expect(game).toHaveAttribute('data-walker-tray', /^closed/, { timeout: waitFor(5_000) });
@@ -248,11 +269,11 @@ test.describe('mirrors, captions and target sizes (ui-redo slice 5)', () => {
     await press(page, 'Map');
     await expect(game).toHaveAttribute('data-caption', said('guide.map.open'), { timeout: waitFor(5_000) });
     await expect(game).toHaveAttribute('data-caption-place', 'bar');
-    await expect(bubble).toBeVisible();
-    await expect(bubble.locator('svg')).toBeVisible();
     const canvas = (await page.locator('#game canvas').boundingBox())!;
     const s = canvas.width / 1180;
-    const box = (await bubble.boundingBox())!;
+    // Muted, the words stay only a few seconds (holdMs): read the shown bubble in one look, not across round-trips.
+    const box = await shownBubble(page);
+    expect(box.wave).toBe(true);
     expect(box.x).toBeGreaterThanOrEqual(canvas.x + CAPTION.box.left * s - 1);
     expect(box.x + box.width).toBeLessThanOrEqual(canvas.x + CAPTION.box.right * s + 1);
     expect(box.y).toBeGreaterThanOrEqual(canvas.y + CAPTION.box.top * s - 1);
@@ -269,8 +290,7 @@ test.describe('mirrors, captions and target sizes (ui-redo slice 5)', () => {
     await expect(game).toHaveAttribute('data-activity', /:play$/, { timeout: waitFor(30_000) });
     await expect(game).not.toHaveAttribute('data-caption', 'none', { timeout: waitFor(10_000) });
     await expect(game).toHaveAttribute('data-caption-place', 'under-plate');
-    await expect(bubble).toBeVisible();
-    const under = (await bubble.boundingBox())!;
+    const under = await shownBubble(page);
     expect(under.y).toBeGreaterThanOrEqual(canvas.y + (ACTIVITY_NAME.y + ACTIVITY_NAME.height / 2) * s);
   });
 

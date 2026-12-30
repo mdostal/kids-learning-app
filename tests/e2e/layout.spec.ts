@@ -83,9 +83,10 @@ test.describe('layout faults the layout sweep found (t-016)', () => {
 
   test.describe('a game\'s first tutorial', () => {
     // The tutorial card is the same in both looks; the classic look reaches a game in fewer steps.
-    test.use({ pinLook: 'classic' });
+    // These are about the card itself, so the first-time card is on (tests/e2e/test.ts turns it off elsewhere).
+    test.use({ pinLook: 'classic', pinTutorials: null });
 
-    test("its title sits on the card's middle, and its hint fits inside its pill", async ({ page }) => {
+    test("its title sits on the card's middle, and the words on its buttons fit inside them", async ({ page }) => {
       await probes(page);
       await page.goto('./');
       await expectScene(page, 'hub');
@@ -112,8 +113,9 @@ test.describe('layout faults the layout sweep found (t-016)', () => {
       // Was: 12 px right of the card's middle.
       expect(title).not.toBeNull();
       expect(Math.abs(title!.x - GAME_WIDTH / 2)).toBeLessThanOrEqual(1);
-      // Was: "Watch a quick sample — tap anywhere to play!" reached 20 px past each end of its 330 px pill.
-      const bad = (await faults(page, ['off-centre', 'text-overflow', 'text-clipped'])).filter((f) => f.about.some((a) => a.includes('Watch a quick sample') || a.includes(title!.text)));
+      // Was: "Watch a quick sample — tap anywhere to play!" reached 20 px past each end of its 330 px pill. That hint is
+      // gone (a tap no longer closes the card by going through it); the words on the two buttons must fit theirs.
+      const bad = (await faults(page, ['off-centre', 'text-overflow', 'text-clipped'])).filter((f) => f.about.some((a) => a.includes('Again') || a.includes("Let's play") || a.includes(title!.text)));
       expect(bad).toEqual([]);
     });
 
@@ -145,9 +147,9 @@ test.describe('layout faults the layout sweep found (t-016)', () => {
       await expectScene(page, 'world:christmas');
       await openSign(page, { x: 1040, y: 560 }, 'coloring');
       const game = page.locator('#game');
-      // A first visit shows the game's tutorial over the page: tap it away (its dim hides what is under it from the probe).
+      // If the game's tutorial is over the page, close it with its "Let's play!" (its dim hides what is under it from the probe).
       await page.waitForTimeout(600);
-      if (((await game.getAttribute('data-tutorial')) ?? 'none') !== 'none') await tapDesign(page, 590, 470);
+      if (((await game.getAttribute('data-tutorial')) ?? 'none') !== 'none') await tapDesign(page, 795, 712);
       await expect(game).toHaveAttribute('data-tutorial', 'none', { timeout: waitFor(10_000) });
       await page.waitForTimeout(600);
       // Was: the paper (top 190) covered the Play mode button (down to 222), so a tap there could color the star instead.

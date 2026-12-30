@@ -18,8 +18,10 @@ import {
 import type { FriendId } from '../../core/lantern/friends';
 import { HOME_MAP, nearestNode, toScreen, TRAIL_NODES, type OpenEdges, type Pt } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
-import { SLED_SEATS } from '../../core/lantern/sledRig';
+import { seatPoint, SLED_CONTACT_Y, SLED_TOW_SCALE } from '../../core/lantern/sledRig';
+import { SLED_SHADOW_ALPHA } from './sledProp';
 import { DUSK_DEPTH } from '../../core/lantern/twilight';
+import { pointerTravel } from '../hiDpi';
 import { REGROW_MS } from '../../core/lantern/worldThings';
 import { ease, ROPE_LEN, Tow } from '../../core/lantern/tow';
 import { JARS } from '../../core/economy/earn';
@@ -35,6 +37,7 @@ import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState, type Services } from '../../services';
 import { mirror } from '../../ui/a11yMirrors';
+import { restOf, thereAndBack } from '../steady';
 
 /**
  * The tandem sled cocoa delivery on the home map (PANT-2641, plan
@@ -63,8 +66,8 @@ export interface CocoaHost {
   say(id: string): void;
   /** The friend's view on the map now (the home one, or the buddy following the guide). */
   friendView(id: FriendId): PuppetView | null;
-  /** The painted sled cut from the map, or null while its tiles are loading. */
-  sledTexture(): string | null;
+  /** The painted sled's layers (its shadow, its body, and its near rail, which is drawn over the rider), or null if the picture did not load. */
+  sledArt(): { body: string; rail: string; shadow: string } | null;
   /**
    * Walk the guide along the trails to a junction, then `done`. Returns a
    * check that is true while this walk is still the guide's walk (a tap
@@ -81,8 +84,13 @@ export interface CocoaHost {
 export const TOW_SPEED = 0.8;
 /** The shown sled eases toward its tow point with this time constant (ms). */
 const SLED_TAU = 90;
-/** The rider's seat in the sled: the sled rig's back seat (PANT-2632), sled px before the map scale. */
-const SEAT = SLED_SEATS.back;
+/**
+ * The tow sled: the hill's sled picture at SLED_TOW_SCALE, big enough for one seated rider on the deck (founder
+ * 12-20: riders sit on the deck, not over it). Its picture's centre sits this far above the runners' contact (painting px).
+ */
+const TOW_SLED_LIFT = SLED_CONTACT_Y * SLED_TOW_SCALE;
+/** Where the rider sits on the tow sled's deck. */
+const TOW_SEAT = 'solo';
 /** The payoff lasts this long (ms), shorter in calm mode. */
 const PAYOFF_MS = 3600;
 const PAYOFF_CALM_MS = 2400;
@@ -112,14 +120,22 @@ interface Toy {
   readonly baseScaleY: number;
   at: Pt;
   popped: boolean;
+  /** A bell's swing, kept so a new tap ends the one still going (it rests at angle 0). */
+  swing?: Phaser.Tweens.Tween;
 }
 
 export class CocoaDelivery {
   private readonly tow = new Tow(ROPE_LEN * HOME_MAP.scale);
   private kettleView: Phaser.GameObjects.Container | null = null;
+  /** The kettle's "one at a time" jiggle, kept so a new tap ends the one still going (it rests at angle 0). */
+  private kettleShake?: Phaser.Tweens.Tween;
   private kettleZone: Phaser.GameObjects.Zone | null = null;
   private kettleAt: Pt = { ...COCOA_KETTLE.at };
   private sled: Phaser.GameObjects.Container | null = null;
+  /** The sled's near rail, drawn over the rider (a separate picture so it sorts above the rider). */
+  private rail: Phaser.GameObjects.Image | null = null;
+  /** Scratch point for the rider's seat each frame. */
+  private readonly seatAt = { x: 0, y: 0 };
   private rope: Phaser.GameObjects.Graphics | null = null;
   private rider: PuppetView | null = null;
   private mug: Phaser.GameObjects.Container | null = null;
@@ -191,6 +207,7 @@ export class CocoaDelivery {
     this.steam.length = 0;
     this.kettleView = this.kettleZone = null;
     this.sled = this.rope = this.mug = this.ring = null;
+    this.rail = null;
     this.rider = null;
     this.shiverBase = null;
     this.bubble = null;
@@ -216,11 +233,12 @@ export class CocoaDelivery {
     const ring = this.ring;
     const bubble = this.bubble;
     if (this.still) {
-      if (bubble) scene.tweens.add({ targets: bubble, alpha: 0.55, duration: 160, yoyo: true });
+      if (bubble) thereAndBack(scene, bubble, { alpha: 0.55 }, { duration: 160 });
       return;
     }
-    if (ring) scene.tweens.add({ targets: ring, scale: ring.scale * 1.35, duration: 260, yoyo: true, ease: 'Sine.easeOut' });
-    if (bubble) scene.tweens.add({ targets: bubble, scale: 1.25, duration: 200, yoyo: true, ease: 'Sine.easeOut' });
+    // The ring is wider than it is tall and `scale` is the middle of the two: both go out to that size, as they always have.
+    if (ring) thereAndBack(scene, ring, { scale: ((restOf(ring, 'scaleX') + restOf(ring, 'scaleY')) / 2) * 1.35 }, { duration: 260, ease: 'Sine.easeOut' });
+    if (bubble) thereAndBack(scene, bubble, { scale: 1.25 }, { duration: 200, ease: 'Sine.easeOut' });
   }
 
   /**
@@ -305,13 +323,17 @@ export class CocoaDelivery {
     this.kettleZone = this.touchZone(COCOA_KETTLE, 'cocoa-kettle', () => this.tapKettle()).setDepth(DUSK_DEPTH);
   }
 
-  /** A tap box over a cocoa thing; a tap on it never walks the guide (the scene skips taps that hit a game object). */
+  /**
+   * A tap box over a cocoa thing; a tap on it never walks the guide (the scene skips taps that hit a game object).
+   * A finger lifted at the end of a drag is not a tap: carrying the guide and letting go over the kettle's big
+   * box started a delivery nobody asked for, and every sign after that only said "cocoa first".
+   */
   private touchZone(spot: CocoaSpot, name: string, tap: () => void): Phaser.GameObjects.Zone {
     const at = toScreen(spot.at);
     const size = spot.size * HOME_MAP.scale;
     const zone = this.host.scene.add.zone(at.x, at.y, size, size).setInteractive({ useHandCursor: true }).setName(name);
-    zone.on(Phaser.Input.Events.POINTER_UP, () => {
-      if (!this.host.busy()) tap();
+    zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+      if (!this.host.busy() && pointerTravel(p) < 12) tap();
     });
     return zone;
   }
@@ -325,7 +347,12 @@ export class CocoaDelivery {
       svc.sound.play(Tones.tap);
       this.host.say(line('lantern.sled.cocoa-waiting'));
       const kettle = this.kettleView;
-      if (kettle && !this.still) this.host.scene.tweens.add({ targets: kettle, angle: { from: -6, to: 6 }, duration: 90, yoyo: true, repeat: 1, onComplete: () => kettle.setAngle(0) });
+      if (kettle && !this.still) {
+        this.kettleShake?.stop();
+        kettle.setAngle(0);
+        // steady-ok: guarded by hand, the rest value is angle 0 (the old jiggle is stopped above; both ends are fixed from/to)
+        this.kettleShake = this.host.scene.tweens.add({ targets: kettle, angle: { from: -6, to: 6 }, duration: 90, yoyo: true, repeat: 1, onComplete: () => kettle.setAngle(0) });
+      }
       this.pointToFriend();
       this.mark('carrying');
       return;
@@ -338,9 +365,10 @@ export class CocoaDelivery {
     this.dropParked();
     this.markDelivery();
     this.mark('start', to);
-    // The guide steps over to the sled by the kettle, and the rider climbs in. Walk off first
-    // (a tap elsewhere) and the sled hooks on where the guide is (`tick`), so a delivery never sits without one.
-    this.loading = this.host.walkToNode('sledHill', () => {
+    // The guide steps over to the sled by the kettle (its nearest open junction: the founder moved the
+    // kettle from Sled Hill down to the plaza on 12-19, and Dev Mode can move it again), and the rider climbs in.
+    // Walk off first (a tap elsewhere) and the sled hooks on where the guide is (`tick`), so a delivery never sits without one.
+    this.loading = this.host.walkToNode(nearestNode(this.kettleAt, this.host.openEdges()), () => {
       if (this.carrying && !this.sled) this.load(false);
     });
     this.syncStop();
@@ -375,10 +403,12 @@ export class CocoaDelivery {
   private buildSled(x: number, y: number): void {
     const { scene } = this.host;
     const s = HOME_MAP.scale;
-    const tex = this.host.sledTexture();
+    const tex = this.host.sledArt();
     const body: Phaser.GameObjects.GameObject[] = [];
-    if (tex) body.push(scene.add.image(0, -20 * s, tex).setScale(s * 0.8));
-    else {
+    if (tex) {
+      body.push(scene.add.image(0, -TOW_SLED_LIFT * s, tex.shadow).setScale(s * SLED_TOW_SCALE).setAlpha(SLED_SHADOW_ALPHA));
+      body.push(scene.add.image(0, -TOW_SLED_LIFT * s, tex.body).setScale(s * SLED_TOW_SCALE));
+    } else {
       // Drawn fallback: two runners curling up at the front and a wooden deck.
       const g = scene.add.graphics();
       g.lineStyle(4 * s, 0x6b4a33);
@@ -392,10 +422,12 @@ export class CocoaDelivery {
       body.push(g);
     }
     const sled = scene.add.container(x, y, body).setName('cocoa-sled');
+    // The tap box stays the old sled's size (not grown with the art), so friends and signs beside a parked sled still take their taps.
     sled.setSize(90 * s, 60 * s);
     sled.setInteractive({ useHandCursor: true });
     sled.on(Phaser.Input.Events.POINTER_UP, () => this.giggle());
     this.sled = sled;
+    this.rail = tex ? scene.add.image(x, y, tex.rail).setScale(s * SLED_TOW_SCALE).setName('cocoa-sled-rail') : null;
     this.rope = scene.add.graphics().setName('cocoa-rope');
   }
 
@@ -654,6 +686,8 @@ export class CocoaDelivery {
     this.rider = null;
     this.sled?.destroy();
     this.sled = null;
+    this.rail?.destroy();
+    this.rail = null;
     this.host.riderChanged();
     this.markDelivery();
     this.mark('stop');
@@ -704,14 +738,21 @@ export class CocoaDelivery {
     sled.scaleX = this.tow.facing;
     sled.angle = this.tow.tilt;
     sled.setDepth(this.shownY);
+    // The art's centre, turned with the sled about its runners' contact point (the container's origin).
+    const r = (this.tow.tilt * Math.PI) / 180;
+    const cx = this.shownX + TOW_SLED_LIFT * s * Math.sin(r);
+    const cy = this.shownY - TOW_SLED_LIFT * s * Math.cos(r);
+    this.rail?.setPosition(cx, cy).setScale(s * SLED_TOW_SCALE * this.tow.facing, s * SLED_TOW_SCALE).setAngle(this.tow.tilt).setDepth(this.shownY + 1.5);
     const rider = this.rider;
+    // The deck seat, mirrored with the sled when it faces left, then turned with it.
+    const seat = seatPoint(cx, cy, this.tow.tilt, TOW_SEAT, { dx: 0, dy: 0 }, s * SLED_TOW_SCALE, this.seatAt, this.tow.facing);
     if (rider) {
       rider.facing = this.tow.facing;
       // Ground-contact depth just over the sled (PANT-2632): riding, the puppet keeps it instead of its feet.
-      rider.rideTo(this.shownX + SEAT.x * s * this.tow.facing, this.shownY + SEAT.y * s, this.tow.tilt * 0.55, this.shownY + 1);
+      rider.rideTo(seat.x, seat.y, this.tow.tilt, this.shownY + 1);
     }
     // The mug stays upright whatever the tilt (it never spills).
-    this.mug?.setPosition(this.shownX + (SEAT.x + 18) * s * this.tow.facing, this.shownY + (SEAT.y - 30) * s).setDepth(this.shownY + 2);
+    this.mug?.setPosition(seat.x + 18 * s * this.tow.facing, seat.y - 30 * s).setDepth(this.shownY + 2);
   }
 
   /** The knit rope from the guide's paw to the sled's front: taut while pulling, drooping when slack. */
@@ -722,8 +763,9 @@ export class CocoaDelivery {
     const { hero } = this.host;
     const ax = hero.x - hero.facing * 14 * s;
     const ay = hero.y - 30 * s;
-    const bx = this.shownX + this.tow.facing * 36 * s;
-    const by = this.shownY - 10 * s;
+    // The top of the tow sled's far runner curl, from its runners' contact point (painting px).
+    const bx = this.shownX + this.tow.facing * 66 * s;
+    const by = this.shownY - 24 * s;
     const moving = hero.walkingTo !== null && !this.host.calm();
     const wobble = moving ? Math.sin(this.time * Math.PI * 6) : 0;
     const cx = (ax + bx) / 2;
@@ -772,7 +814,7 @@ export class CocoaDelivery {
     // 2. The friend's scarf wraps on (400 ms), 3. the mugs clink.
     scene.time.delayedCall(500 * k, () => {
       dressWorn(scene, friend.puppet, { ...svc.progress.outfitOf(friend.puppet.skin), scarf: true });
-      if (!calm) scene.tweens.add({ targets: friend, scaleX: friend.scaleX * 1.06, duration: 200 * k, yoyo: true });
+      if (!calm) thereAndBack(scene, friend, { scaleX: (rest) => rest * 1.06 }, { duration: 200 * k });
       scene.time.delayedCall(400 * k, () => svc.sound.play(Tones.clink));
     });
     // 4. A group hug (900 ms): the three squeeze together and cheer.
@@ -780,7 +822,7 @@ export class CocoaDelivery {
       for (const v of [hero, friend, rider]) {
         if (!v) continue;
         v.puppet.play('cheer');
-        if (!calm) scene.tweens.add({ targets: v, scaleY: v.scaleY * 0.94, duration: 220, yoyo: true, repeat: 1 });
+        if (!calm) thereAndBack(scene, v, { scaleY: (rest) => rest * 0.94 }, { duration: 220, repeat: 1 });
       }
     });
     // 5. The hearts (and a star the first time for this friend), then the delivery is done.
@@ -838,6 +880,18 @@ export class CocoaDelivery {
   private endPayoff(friend: PuppetView): void {
     this.paying = false;
     this.parked = true;
+    // The tow can stop against the lit spruce and post by Wick. Roll the empty
+    // sled onto the open stretch below the mouse, keeping its rail in register.
+    if (friend.puppet.skin === 'wick' && this.sled) {
+      const park = toScreen({ x: 405, y: 876 });
+      this.host.scene.tweens.add({
+        targets: this.rail ? [this.sled, this.rail] : this.sled,
+        x: `+=${park.x - this.sled.x}`,
+        y: `+=${park.y - this.sled.y}`,
+        duration: this.still ? 0 : 360,
+        ease: 'Quad.easeOut',
+      });
+    }
     this.host.hero.speedScale = 1;
     this.rope?.destroy();
     this.rope = null;
@@ -855,10 +909,12 @@ export class CocoaDelivery {
   /** A new delivery: the parked sled from the last one fades away (it is back by the kettle). */
   private dropParked(): void {
     const sled = this.sled;
+    const rail = this.rail;
     this.parked = false;
     this.sled = null;
+    this.rail = null;
     if (!sled) return;
-    this.host.scene.tweens.add({ targets: sled, alpha: 0, duration: 600, onComplete: () => sled.destroy() });
+    this.host.scene.tweens.add({ targets: rail ? [sled, rail] : sled, alpha: 0, duration: 600, onComplete: () => (sled.destroy(), rail?.destroy()) });
   }
 
   /** Tapping the sled or the rider: a giggle and a puff of steam. It never cancels anything. */
@@ -1005,7 +1061,12 @@ export class CocoaDelivery {
     const { toy, view } = entry;
     if (toy.kind === 'bell') {
       svc.sound.play(bellTone(toy, svc.progress.equipped('chime')));
-      if (!this.host.calm()) scene.tweens.add({ targets: view, angle: { from: -14, to: 14 }, duration: 120, yoyo: true, repeat: 1, onComplete: () => view.setAngle(0) });
+      if (!this.host.calm()) {
+        entry.swing?.stop();
+        view.setAngle(0);
+        // steady-ok: guarded by hand, the rest value is angle 0 (the old swing is stopped above; both ends are fixed from/to)
+        entry.swing = scene.tweens.add({ targets: view, angle: { from: -14, to: 14 }, duration: 120, yoyo: true, repeat: 1, onComplete: () => view.setAngle(0) });
+      }
       return;
     }
     if (entry.popped) {

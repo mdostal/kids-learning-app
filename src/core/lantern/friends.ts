@@ -53,13 +53,13 @@ export type FriendSpot = HomeFriendSpot | PlaceFriendSpot;
  *   sit on the four seats in the Dress-up House.
  */
 export const FRIEND_SPOTS: readonly FriendSpot[] = [
-  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 920, y: 615 }, facing: -1 },
-  { id: 'wick', where: 'home', at: { x: 258, y: 622 }, facing: 1 },
+  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 900, y: 670 }, facing: -1 },
+  { id: 'wick', where: 'home', at: { x: 99, y: 918 }, facing: 1 },
   { id: 'glim', where: 'home', at: { x: -225, y: 905 }, facing: -1 },
   { id: 'pipkin', where: 'home', at: { x: 1420, y: 970 }, facing: -1 },
   { id: 'bramble', where: 'home', at: { x: 276, y: -277 }, facing: 1 },
   { id: 'panda', where: 'home', at: { x: -926, y: 790 }, facing: 1 },
-  { id: 'ember', where: 'home', at: { x: 762, y: 1070 }, facing: -1 },
+  { id: 'ember', where: 'home', at: { x: 735, y: 1010 }, facing: -1 },
   { id: 'puff', where: 'place', placeId: 'dress-up-house', seatId: 'bench', facing: 1 },
   { id: 'sprout', where: 'place', placeId: 'dress-up-house', seatId: 'chair', facing: 1 },
   { id: 'plum', where: 'place', placeId: 'dress-up-house', seatId: 'window-seat', facing: -1 },
@@ -156,4 +156,23 @@ export function buddyTarget(
   const ty = Math.min(bounds.maxY, Math.max(bounds.minY, rawY));
   if (Math.hypot(tx - buddy.x, ty - buddy.y) < BUDDY_FOLLOW_THRESHOLD) return null;
   return { x: tx, y: ty };
+}
+
+/** Space for two plush walkers, including a little snow between their coats (screen px). */
+const STEP_ASIDE = 144;
+
+/** Overlap in the painting matters even when a friend stands a little further up the trail. */
+export function nearFriend(p: Pt, other: Pt, margin = 0): boolean {
+  return Math.abs(p.x - other.x) < STEP_ASIDE - 8 + margin && Math.abs(p.y - other.y) < 174;
+}
+
+/** At rest, step to the nearer clear side. Prefer open ground over a roof or sign. */
+export function besideFriends(at: Pt, friends: readonly Pt[], crowd: (p: Pt) => number): Pt {
+  const near = friends.find((f) => nearFriend(at, f));
+  if (!near) return at;
+  const side = at.x < near.x ? -1 : 1;
+  const choices = [side, -side].map((dir) => ({ x: near.x + dir * STEP_ASIDE, y: at.y }))
+    .filter((p) => !friends.some((f) => nearFriend(p, f)));
+  if (!choices.length) return at;
+  return choices.reduce((best, p) => crowd(p) < crowd(best) ? p : best);
 }

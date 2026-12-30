@@ -6,6 +6,8 @@ export interface ApplyResult {
   changedFiles: string[];
   /** Set when the export is already listed in devMapBaked.json `bakes` (and `force` was not given). */
   alreadyBaked?: boolean;
+  /** devMapBaked.json `props` as written (or, in a dry run, as it would be): each prop's place, spin, size and ground turn. */
+  props?: Record<string, { x: number; y: number; rotation?: number; scale?: number; ground?: number }>;
 }
 
 export function applyExport(

@@ -67,19 +67,21 @@ function spell(sounds: readonly string[]): string {
 }
 
 describe('reading path word stones: decodable only', () => {
-  it('every word on a Blend or Words stone uses only sounds taught by then; tricky words only from their own Words stone', () => {
-    for (const st of WORD_STONES) {
-      const taught = taughtSounds(st);
-      const tricky = new Set(taughtTricky(st));
-      const { decode, tricky: asked } = wordsShown(st);
-      expect(decode.size, st.id).toBeGreaterThan(0);
-      for (const w of decode) {
-        if (st.unit.unit < CLUSTERS_FROM) expect(hasCluster(w), `${st.id}: "${w}" starts or ends on two consonants`).toBe(false);
-        const bad = wordSounds(w).filter((id) => !taught.has(id));
-        expect(bad, `${st.id}: "${w}" uses sounds not taught yet`).toEqual([]);
-      }
-      for (const w of asked) expect(tricky.has(w), `${st.id}: tricky "${w}" not taught yet`).toBe(true);
+  // Generate each stone's seeded sittings once for all three coverage checks.
+  it.each(WORD_STONES)('$id uses only taught sounds and tricky words, real pictures and voiced words', (st) => {
+    const taught = taughtSounds(st);
+    const tricky = new Set(taughtTricky(st));
+    const { decode, tricky: asked } = wordsShown(st);
+    expect(decode.size, st.id).toBeGreaterThan(0);
+    for (const w of decode) {
+      if (st.unit.unit < CLUSTERS_FROM) expect(hasCluster(w), `${st.id}: "${w}" starts or ends on two consonants`).toBe(false);
+      const pic = pictureOf(w);
+      if (pic) expect(() => artSize(pic), `${w}: ${pic}`).not.toThrow();
+      expect(LINES.has(`words.${w}`), `words.${w}`).toBe(true);
+      const bad = wordSounds(w).filter((id) => !taught.has(id));
+      expect(bad, `${st.id}: "${w}" uses sounds not taught yet`).toEqual([]);
     }
+    for (const w of asked) expect(tricky.has(w), `${st.id}: tricky "${w}" not taught yet`).toBe(true);
   });
 
   it('splits spell their words, and every split sound is a ladder sound', () => {
@@ -105,17 +107,7 @@ describe('reading path word stones: decodable only', () => {
     }
   });
 
-  it('every picture a word stone shows is real art', () => {
-    for (const st of WORD_STONES) {
-      for (const w of wordsShown(st).decode) {
-        const pic = pictureOf(w);
-        if (pic) expect(() => artSize(pic), `${w}: ${pic}`).not.toThrow();
-      }
-    }
-  });
-
-  it('every word on a stone can be said (a words line), and every tricky word too (a sight line)', () => {
-    for (const st of WORD_STONES) for (const w of wordsShown(st).decode) expect(LINES.has(`words.${w}`), `words.${w}`).toBe(true);
+  it('every tricky word has a sight line', () => {
     for (const w of Object.values(TRICKY_WORDS).flat()) expect(LINES.has(`words.sight.${w.toLowerCase()}`), w).toBe(true);
   });
 

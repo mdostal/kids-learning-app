@@ -14,7 +14,7 @@
  */
 
 import { edgeKey, effectiveTrailGraph, normalizeEdge, roundPt, toggleTrailEdge, type DevMapPatch, type DevPropEdit, type DevStroke, type DevTreeEdit, type VillageTreeDef } from './devMapEditor';
-import type { Pt } from './homeMap';
+import { GROUND_RATIO, type Pt } from './homeMap';
 
 // ── Geometry ────────────────────────────────────────────────────────────────
 
@@ -355,6 +355,345 @@ export function fitStrokes(
   return { nodes, edges, removed, spurs, chains: out };
 }
 
+// ── Knots where drawn paths meet ────────────────────────────────────────────
+
+export interface MergeResult {
+  /** Each merged point and the point it became. */
+  into: Record<string, string>;
+  /** Where the points that took others in now stand (walk points move to the middle of their knot). */
+  moved: Record<string, Pt>;
+}
+
+/**
+ * Drawn paths that meet near one spot leave a knot of crossings and loose ends a few px apart (the
+ * market's star of paths left seven; the Letters crossing five). Every walk point where trails meet
+ * (three or more edges) or end (one edge) within `radius` px of another such point merges with it
+ * into one point in their middle; a knot within `radius` of a named junction (`isWalk` false) merges
+ * into the junction, which stays where it is. Two named junctions never merge.
+ */
+export function mergeKnots(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  isWalk: (id: string) => boolean,
+  radius = 50,
+): MergeResult {
+  const degree = new Map<string, number>();
+  for (const [a, b] of edges) {
+    degree.set(a, (degree.get(a) ?? 0) + 1);
+    degree.set(b, (degree.get(b) ?? 0) + 1);
+  }
+  const loose = Object.keys(nodes).filter((id) => isWalk(id) && degree.has(id) && degree.get(id) !== 2);
+  const named = Object.keys(nodes).filter((id) => !isWalk(id) && degree.has(id));
+  const parent = new Map<string, string>();
+  const find = (id: string): string => {
+    let r = id;
+    while (parent.has(r) && parent.get(r) !== r) r = parent.get(r)!;
+    return r;
+  };
+  const namedIn = new Map<string, string>();
+  const join = (a: string, b: string): void => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra === rb) return;
+    const na = namedIn.get(ra);
+    const nb = namedIn.get(rb);
+    if (na && nb && na !== nb) return;
+    parent.set(rb, ra);
+    if (nb) namedIn.set(ra, nb);
+  };
+  for (const id of named) namedIn.set(id, id);
+  for (let i = 0; i < loose.length; i++) {
+    for (let j = i + 1; j < loose.length; j++) if (dist(nodes[loose[i]!]!, nodes[loose[j]!]!) <= radius) join(loose[i]!, loose[j]!);
+  }
+  // Each knot goes to its nearest named junction in reach, if any.
+  for (const id of loose) {
+    let best: string | null = null;
+    for (const n of named) if (dist(nodes[id]!, nodes[n]!) <= radius && (!best || dist(nodes[id]!, nodes[n]!) < dist(nodes[id]!, nodes[best]!))) best = n;
+    if (best) join(best, id);
+  }
+  const groups = new Map<string, string[]>();
+  for (const id of [...loose, ...named]) {
+    const r = find(id);
+    groups.set(r, [...(groups.get(r) ?? []), id]);
+  }
+  const into: Record<string, string> = {};
+  const moved: Record<string, Pt> = {};
+  for (const members of groups.values()) {
+    if (members.length < 2) continue;
+    // A named junction takes the knot in; else a crossing (x…n…), else the first point by name.
+    const keepId = members.find((m) => !isWalk(m)) ?? [...members].sort((a, b) => Number(!a.startsWith('x')) - Number(!b.startsWith('x')) || a.localeCompare(b, 'en', { numeric: true }))[0]!;
+    if (isWalk(keepId)) {
+      const mid = { x: members.reduce((t, m) => t + nodes[m]!.x, 0) / members.length, y: members.reduce((t, m) => t + nodes[m]!.y, 0) / members.length };
+      moved[keepId] = roundPt(mid);
+    }
+    for (const m of members) if (m !== keepId) into[m] = keepId;
+  }
+  return { into, moved };
+}
+
+/**
+ * A drawn path that ends on another trail (its last point within `reach` px of that trail, but not
+ * at one of its points) is joined to it there: the end moves onto the trail and splits it, so the
+ * two paths meet instead of the end dangling beside the other one.
+ */
+export function joinEnds(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  isEnd: (id: string) => boolean,
+  reach = 40,
+): { moved: Record<string, Pt>; cut: [string, string][]; added: [string, string][] } {
+  const next = new Map<string, string[]>();
+  for (const [a, b] of edges) {
+    next.set(a, [...(next.get(a) ?? []), b]);
+    next.set(b, [...(next.get(b) ?? []), a]);
+  }
+  const moved: Record<string, Pt> = {};
+  const cut: [string, string][] = [];
+  const added: [string, string][] = [];
+  const used = new Set<string>();
+  for (const id of Object.keys(nodes)) {
+    if (next.get(id)?.length !== 1 || !isEnd(id)) continue;
+    const own = next.get(id)![0]!;
+    let best: { d: number; at: Pt; a: string; b: string } | null = null;
+    for (const [a, b] of edges) {
+      if (a === id || b === id || a === own || b === own || used.has(edgeKey(a, b))) continue;
+      const seg = toSegment(nodes[id]!, nodes[a]!, nodes[b]!);
+      if (seg.d <= reach && (!best || seg.d < best.d)) best = { d: seg.d, at: seg.at, a, b };
+    }
+    if (!best) continue;
+    used.add(edgeKey(best.a, best.b));
+    moved[id] = roundPt(best.at);
+    cut.push(normalizeEdge(best.a, best.b));
+    added.push(normalizeEdge(best.a, id), normalizeEdge(id, best.b));
+  }
+  return { moved, cut, added };
+}
+
+// ── Steps across a tile corner ────────────────────────────────────────────
+
+/**
+ * A new walk point on the drawn path one end of a step belongs to: `s<N>p<next>` after the path's
+ * last point (or `x<N>n<next>` for a crossing batch), never an id `nodes` has. Dev Mode's own new
+ * points are `custom<N>`, so a baked point never takes one of those.
+ */
+export function nextPointId(nodes: Readonly<Record<string, Pt>>, a: string, b: string): string {
+  for (const end of [a, b]) {
+    const m = end.match(/^(s\d+p|x\d+n)\d+$/);
+    if (!m) continue;
+    let n = 0;
+    for (const id of Object.keys(nodes)) if (id.startsWith(m[1]!) && /^\d+$/.test(id.slice(m[1]!.length))) n = Math.max(n, Number(id.slice(m[1]!.length)) + 1);
+    return `${m[1]}${n}`;
+  }
+  let n = 1;
+  while (nodes[`s0p${n}`]) n++;
+  return `s0p${n}`;
+}
+
+export interface CornerSplit {
+  /** New walk points, where the step crosses a tile that shares an edge with both ends' tiles. */
+  points: Record<string, Pt>;
+  cut: [string, string][];
+  added: [string, string][];
+}
+
+/**
+ * A straight step from one world tile to a tile that only touches it at a corner (the window
+ * streams tiles that share an edge, tests/unit/worldMap.test.ts) gets a point in the middle of the
+ * stretch it runs through a tile beside both, so the walk stays on its line and every step joins
+ * edge-sharing tiles. Steps further apart than that are left alone (none should be).
+ */
+export function splitCornerSteps(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  tileOf: (p: Pt) => { col: number; row: number },
+  newId?: (a: string, b: string) => string,
+): CornerSplit {
+  const out: CornerSplit = { points: {}, cut: [], added: [] };
+  for (const [a, b] of edges) {
+    const pa = nodes[a];
+    const pb = nodes[b];
+    if (!pa || !pb) continue;
+    const ta = tileOf(pa);
+    const tb = tileOf(pb);
+    if (Math.abs(ta.col - tb.col) !== 1 || Math.abs(ta.row - tb.row) !== 1) continue;
+    // Walk the step in small slices; the longest stretch in a side tile holds the new point.
+    const SLICES = 200;
+    let best: { from: number; to: number } | null = null;
+    let run: { from: number; to: number } | null = null;
+    for (let k = 0; k <= SLICES; k++) {
+      const t = k / SLICES;
+      const p = { x: pa.x + (pb.x - pa.x) * t, y: pa.y + (pb.y - pa.y) * t };
+      const c = tileOf(p);
+      const side = (c.col === ta.col && c.row === tb.row) || (c.col === tb.col && c.row === ta.row);
+      if (side) run = run ? { from: run.from, to: t } : { from: t, to: t };
+      else run = null;
+      if (run && (!best || run.to - run.from > best.to - best.from)) best = { ...run };
+    }
+    if (!best) continue;
+    const t = (best.from + best.to) / 2;
+    const id = newId ? newId(a, b) : nextPointId({ ...nodes, ...out.points }, a, b);
+    out.points[id] = roundPt({ x: pa.x + (pb.x - pa.x) * t, y: pa.y + (pb.y - pa.y) * t });
+    out.cut.push(normalizeEdge(a, b));
+    out.added.push(normalizeEdge(a, id), normalizeEdge(id, b));
+  }
+  return out;
+}
+
+// ── Fewer walk points ─────────────────────────────────────────────────────
+
+export interface ThinOptions {
+  /** A walk point this close (px) to the straight line between the points kept either side of it goes. */
+  readonly tolerance: number;
+  /** No straight step between kept points longer than this (px): a long run keeps points along it. */
+  readonly maxStep: number;
+  /** No step shorter than this (px): a point this close to the one before it goes, unless it ends the run. */
+  readonly minStep: number;
+  /**
+   * May a straight step join these two points? Steps it refuses keep a point between them, as a step
+   * longer than `maxStep` does (the bake refuses steps across corner-touching world tiles).
+   */
+  readonly allow?: (a: Pt, b: Pt) => boolean;
+}
+
+/** About the plaza ring's spacing: its eight points stand some 150 px apart. */
+export const THIN_DEFAULTS: ThinOptions = { tolerance: 12, maxStep: 150, minStep: 32 };
+
+export interface ThinResult {
+  /** Walk points dropped. */
+  removed: string[];
+  /** Edges cut (every edge that touched a dropped point). */
+  cut: [string, string][];
+  /** Edges added between the points kept along each run. */
+  added: [string, string][];
+}
+
+/**
+ * Thin the walk points along the trails, as the plaza circle became an eight-sided ring: a drawn path
+ * is fitted with a point every ~50 px (`fitStrokes`), more than the walk needs. Every run of plain
+ * walk points between two points that stay (a junction where three or more trails meet, a trail end,
+ * or any point `keep` names: named junctions and points the code or tests refer to) keeps only the
+ * points needed to stay within `tolerance` of the drawn line (Ramer–Douglas–Peucker) and no step
+ * longer than `maxStep` (nor one `allow` refuses). Runs keep their ends, so nothing is cut off and
+ * no new dead end appears.
+ */
+export function thinTrails(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  keep: (id: string) => boolean,
+  opts: ThinOptions = THIN_DEFAULTS,
+): ThinResult {
+  const next = new Map<string, string[]>();
+  const link = (a: string, b: string): void => {
+    const list = next.get(a) ?? [];
+    if (!list.includes(b)) list.push(b);
+    next.set(a, list);
+  };
+  for (const [a, b] of edges) {
+    if (a === b || !nodes[a] || !nodes[b]) continue;
+    link(a, b);
+    link(b, a);
+  }
+  const stays = (id: string): boolean => keep(id) || (next.get(id)?.length ?? 0) !== 2;
+  const walked = new Set<string>();
+  const runs: string[][] = [];
+  const walkRun = (from: string, first: string): string[] => {
+    const run = [from, first];
+    walked.add(edgeKey(from, first));
+    let prev = from;
+    let here = first;
+    while (!stays(here) && here !== from) {
+      const on = next.get(here)!.find((n) => n !== prev)!;
+      walked.add(edgeKey(here, on));
+      run.push(on);
+      prev = here;
+      here = on;
+    }
+    return run;
+  };
+  for (const id of Object.keys(nodes)) {
+    if (!next.has(id) || !stays(id)) continue;
+    for (const n of next.get(id)!) if (!walked.has(edgeKey(id, n))) runs.push(walkRun(id, n));
+  }
+  // A loop of plain walk points with nothing that stays on it: its first point stays.
+  for (const id of Object.keys(nodes)) {
+    if (!next.has(id) || stays(id)) continue;
+    for (const n of next.get(id)!) if (!walked.has(edgeKey(id, n))) runs.push(walkRun(id, n));
+  }
+
+  const have = new Set(edges.map(([a, b]) => edgeKey(a, b)));
+  const removed = new Set<string>();
+  const cut: [string, string][] = [];
+  const added: [string, string][] = [];
+  for (const run of runs) {
+    if (run.length <= 2) continue;
+    const pts = run.map((id) => nodes[id]!);
+    const kept = new Set<number>([0, run.length - 1]);
+    // Douglas–Peucker over the run's points (indices).
+    const stack: [number, number][] = [[0, run.length - 1]];
+    while (stack.length > 0) {
+      const [i, j] = stack.pop()!;
+      let worst = -1;
+      let worstD = opts.tolerance;
+      for (let k = i + 1; k < j; k++) {
+        const d = toSegment(pts[k]!, pts[i]!, pts[j]!).d;
+        if (d > worstD) {
+          worst = k;
+          worstD = d;
+        }
+      }
+      if (worst > 0) {
+        kept.add(worst);
+        stack.push([i, worst], [worst, j]);
+      }
+    }
+    // No step longer than maxStep: split a long one at the point nearest its middle, until none is.
+    let order = [...kept].sort((a, b) => a - b);
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (let q = 1; q < order.length; q++) {
+        const i = order[q - 1]!;
+        const j = order[q]!;
+        if (j - i < 2 || (dist(pts[i]!, pts[j]!) <= opts.maxStep && (opts.allow?.(pts[i]!, pts[j]!) ?? true))) continue;
+        let along = 0;
+        const cum = [0];
+        for (let k = i + 1; k <= j; k++) cum.push((along += dist(pts[k - 1]!, pts[k]!)));
+        let mid = i + 1;
+        for (let k = i + 1; k < j; k++) if (Math.abs(cum[k - i]! - along / 2) < Math.abs(cum[mid - i]! - along / 2)) mid = k;
+        kept.add(mid);
+        changed = true;
+      }
+      order = [...kept].sort((a, b) => a - b);
+    }
+    // No step shorter than minStep: a point crowding the one before it (or the run's end) goes.
+    for (let q = 1; q < order.length - 1; ) {
+      const crowded = dist(pts[order[q - 1]!]!, pts[order[q]!]!) < opts.minStep || dist(pts[order[q]!]!, pts[order[q + 1]!]!) < opts.minStep;
+      if (crowded && (opts.allow?.(pts[order[q - 1]!]!, pts[order[q + 1]!]!) ?? true)) order.splice(q, 1);
+      else q++;
+    }
+    kept.clear();
+    for (const k of order) kept.add(k);
+    if (order.length === run.length) continue;
+    for (let k = 1; k < run.length; k++) cut.push(normalizeEdge(run[k - 1]!, run[k]!));
+    for (let k = 1; k < run.length - 1; k++) if (!kept.has(k)) removed.add(run[k]!);
+    for (let q = 1; q < order.length; q++) {
+      const a = run[order[q - 1]!]!;
+      const b = run[order[q]!]!;
+      const key = edgeKey(a, b);
+      if (a === b) continue;
+      if (order[q]! - order[q - 1]! === 1) {
+        // An edge of the run kept as it was.
+        const at = cut.findIndex(([u, v]) => edgeKey(u, v) === key);
+        if (at >= 0) cut.splice(at, 1);
+        continue;
+      }
+      if (have.has(key)) continue;
+      have.add(key);
+      added.push(normalizeEdge(a, b));
+    }
+  }
+  return { removed: [...removed], cut, added };
+}
+
 function shortestPath(graph: ReadonlyMap<string, readonly { to: string; len: number }[]>, from: string, to: string): string[] | null {
   const cost = new Map<string, number>([[from, 0]]);
   const via = new Map<string, string>();
@@ -484,9 +823,11 @@ export function traceStrokeIntoPatch(
 export interface DevPose {
   x: number;
   y: number;
-  /** Degrees clockwise. */
+  /** Degrees clockwise on the screen. */
   rotation: number;
   scale: number;
+  /** A turn on the ground: degrees clockwise seen from above (left out or 0 = as drawn). See `groundTurn`. */
+  ground?: number;
 }
 
 export const SCALE_LIMITS = { min: 0.4, max: 2.5 } as const;
@@ -494,7 +835,10 @@ export const SCALE_LIMITS = { min: 0.4, max: 2.5 } as const;
 /** A prop edit as a full pose (defaults filled in). */
 export function poseOf(edit: DevPropEdit | Pt): DevPose {
   const e = edit as DevPropEdit;
-  return { x: e.x, y: e.y, rotation: normalizeRotation(e.rotation ?? 0), scale: e.scale ?? 1 };
+  const pose: DevPose = { x: e.x, y: e.y, rotation: normalizeRotation(e.rotation ?? 0), scale: e.scale ?? 1 };
+  const ground = normalizeRotation(e.ground ?? 0);
+  if (ground !== 0) pose.ground = ground;
+  return pose;
 }
 
 /** Degrees in -180 (excluded) .. 180, rounded to a whole degree. */
@@ -514,15 +858,23 @@ export function propEdit(pose: DevPose): DevPropEdit {
   const out: DevPropEdit = { x: Math.round(pose.x), y: Math.round(pose.y) };
   const rotation = normalizeRotation(pose.rotation);
   const scale = clampScale(pose.scale);
+  const ground = normalizeRotation(pose.ground ?? 0);
   if (rotation !== 0) out.rotation = rotation;
   if (scale !== 1) out.scale = scale;
+  if (ground !== 0) out.ground = ground;
   return out;
 }
 
 export function samePose(a: DevPropEdit | Pt, b: DevPropEdit | Pt): boolean {
   const p = poseOf(a);
   const q = poseOf(b);
-  return Math.round(p.x) === Math.round(q.x) && Math.round(p.y) === Math.round(q.y) && p.rotation === q.rotation && Math.abs(p.scale - q.scale) < 0.005;
+  return (
+    Math.round(p.x) === Math.round(q.x) &&
+    Math.round(p.y) === Math.round(q.y) &&
+    p.rotation === q.rotation &&
+    Math.abs(p.scale - q.scale) < 0.005 &&
+    (p.ground ?? 0) === (q.ground ?? 0)
+  );
 }
 
 /** Turn a point about a centre by `deg` degrees clockwise (screen y points down). */
@@ -533,18 +885,178 @@ export function rotateAbout(p: Pt, centre: Pt, deg: number): Pt {
   return { x: centre.x + dx * Math.cos(r) - dy * Math.sin(r), y: centre.y + dx * Math.sin(r) + dy * Math.cos(r) };
 }
 
-/** A part of a group placed by its pose: sized and turned about the group's drawn centre, then moved. */
-export function placePart(part: Pt, drawnCentre: Pt, pose: DevPose): Pt {
-  const scaled = { x: drawnCentre.x + (part.x - drawnCentre.x) * pose.scale, y: drawnCentre.y + (part.y - drawnCentre.y) * pose.scale };
-  const turned = rotateAbout(scaled, drawnCentre, pose.rotation);
-  return { x: turned.x + pose.x - drawnCentre.x, y: turned.y + pose.y - drawnCentre.y };
+/**
+ * A step on the map, turned on the ground by `deg` degrees clockwise seen from above. The painting shows
+ * the ground squashed from front to back by `ratio` (`GROUND_RATIO`), so the step is stretched back to
+ * the ground's own shape, turned there, and squashed again: P·R(deg)·P⁻¹ with P = diag(1, ratio). A
+ * step east turned a quarter points south and is `ratio` as long on the map; a circle on the ground (an
+ * ellipse on the map) turns onto itself. 0 is no turn: the step comes back as it is.
+ */
+export function groundTurn(v: Pt, deg: number, ratio: number = GROUND_RATIO): Pt {
+  if (!deg) return v;
+  const r = (deg * Math.PI) / 180;
+  const cos = Math.cos(r);
+  const sin = Math.sin(r);
+  return { x: v.x * cos - (v.y / ratio) * sin, y: v.x * ratio * sin + v.y * cos };
+}
+
+/** Which way a step on the map points on the ground: degrees clockwise from east, seen from above. */
+export function groundBearing(v: Pt, ratio: number = GROUND_RATIO): number {
+  return (Math.atan2(v.y / ratio, v.x) * 180) / Math.PI;
+}
+
+/** A step in a prop as drawn, as the pose shows it on the map: sized, turned on the ground, then turned on the screen. */
+export function poseStep(v: Pt, pose: Pick<DevPose, 'rotation' | 'scale' | 'ground'>, ratio: number = GROUND_RATIO): Pt {
+  const turned = groundTurn({ x: v.x * pose.scale, y: v.y * pose.scale }, pose.ground ?? 0, ratio);
+  return pose.rotation ? rotateAbout(turned, { x: 0, y: 0 }, pose.rotation) : turned;
+}
+
+/** The inverse of `poseStep`: a step on the map, in the prop as drawn. */
+export function unposeStep(v: Pt, pose: Pick<DevPose, 'rotation' | 'scale' | 'ground'>, ratio: number = GROUND_RATIO): Pt {
+  const unturned = groundTurn(pose.rotation ? rotateAbout(v, { x: 0, y: 0 }, -pose.rotation) : v, -(pose.ground ?? 0), ratio);
+  return { x: unturned.x / pose.scale, y: unturned.y / pose.scale };
+}
+
+/**
+ * The ground turn that aims a prop's long axis (`axis`, a step in the prop as drawn) at the point `to`
+ * on the map, from the prop's middle `mid`: what dragging the editor's aim knob sets. Whole degrees,
+ * snapped to `snap` degrees (1 = every degree).
+ */
+export function aimGround(mid: Pt, to: Pt, axis: Pt, rotation: number, snap = 1, ratio: number = GROUND_RATIO): number {
+  const v = rotateAbout({ x: to.x - mid.x, y: to.y - mid.y }, { x: 0, y: 0 }, -rotation);
+  const deg = groundBearing(v, ratio) - groundBearing(axis, ratio);
+  return normalizeRotation(Math.round(deg / snap) * snap);
+}
+
+const samePoint = (a: Pt, b: Pt): boolean => a.x === b.x && a.y === b.y;
+
+/**
+ * A part of a group placed by its pose. The pose's `x, y` is where the group's drawn centre stands when
+ * it is not turned; the group is sized about that centre and turned about `pivot`, its visual middle
+ * (the middle of the footbridge's deck), so a turn never swings it away from where it lies. A group
+ * with no pivot of its own turns about its drawn centre.
+ */
+export function placePart(part: Pt, drawnCentre: Pt, pose: DevPose, pivot: Pt = drawnCentre): Pt {
+  if (!pose.ground && (!pose.rotation || samePoint(pivot, drawnCentre))) {
+    const scaled = { x: drawnCentre.x + (part.x - drawnCentre.x) * pose.scale, y: drawnCentre.y + (part.y - drawnCentre.y) * pose.scale };
+    const turned = rotateAbout(scaled, drawnCentre, pose.rotation);
+    return { x: turned.x + pose.x - drawnCentre.x, y: turned.y + pose.y - drawnCentre.y };
+  }
+  const step = poseStep({ x: part.x - pivot.x, y: part.y - pivot.y }, pose);
+  return { x: pose.x + (pivot.x - drawnCentre.x) * pose.scale + step.x, y: pose.y + (pivot.y - drawnCentre.y) * pose.scale + step.y };
+}
+
+/** One picture of a group as drawn: its spot (painting px), own angle (degrees), size and depth (screen). */
+export interface DrawnMember {
+  readonly at: Pt;
+  readonly angle: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly depth: number;
+}
+
+/**
+ * How a picture of a group takes a turn on the ground:
+ * - `flat` (the default): it lies on the ground (the footbridge's deck, its shadow, a plank), so it is
+ *   turned and squashed with the ground;
+ * - `hung`: it keeps its own shape and hangs from the flat picture (an icicle under the beam): its spot
+ *   moves with the ground and it stays in the flat pictures' drawing order;
+ * - `standing`: it keeps its own shape and stands on the ground by itself (the beaver on the bank): its
+ *   spot moves with the ground and it sorts by where its feet now are.
+ */
+export type GroundStance = 'flat' | 'hung' | 'standing';
+
+export interface MemberPlacing {
+  /** The group's visual middle (painting px, as drawn), which turns pivot about. Default: the drawn centre. */
+  readonly pivot?: Pt;
+  readonly stance?: GroundStance;
+  /**
+   * A shadow cast by the picture at this spot of the group (painting px, as drawn): on a ground turn it
+   * stays the same way from that spot, since the light does not turn with the prop.
+   */
+  readonly castFrom?: Pt;
+}
+
+/** One picture of a group as placed, on screen (design px). */
+export interface PlacedMember {
+  readonly x: number;
+  readonly y: number;
+  readonly angle: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly depth: number;
+  /**
+   * Set for a flat picture turned on the ground. It is then drawn as R(spin)·P·R(ground)·P⁻¹ over the
+   * picture at its own `angle` and size, with P = diag(1, ratio): an outer holder turned `spin` degrees
+   * with scaleY `ratio`, in it a holder turned `ground` degrees with scaleY 1/`ratio`, and in that the picture.
+   */
+  readonly skew?: { readonly spin: number; readonly ground: number; readonly ratio: number };
+}
+
+/**
+ * A picture of a group placed by the group's pose exactly as one flat picture of the whole group is
+ * moved, turned and sized (founder, 12-20): its spot turns about the group's middle and its own angle
+ * turns by the same amount, it takes the group's size, and its depth keeps its drawn place against
+ * the group's other pictures (offset from the group centre, sized) so the drawing order never changes
+ * as the group turns. `mapScale` is the map's painting-to-screen scale (`HOME_MAP.scale`): it is the
+ * same both ways, so a turn on the painting is the same turn on screen.
+ *
+ * A turn on the ground (`pose.ground`) moves every spot by `groundTurn`; a flat picture is drawn with
+ * the same mapping (`skew`), one that hangs or stands keeps its shape (`GroundStance`).
+ */
+export function placeMember(m: DrawnMember, drawnCentre: Pt, pose: DevPose, mapScale: number, how: MemberPlacing = {}): PlacedMember {
+  const pivot = how.pivot ?? drawnCentre;
+  const ground = pose.ground ?? 0;
+  if (!ground) {
+    const at = placePart(m.at, drawnCentre, pose, pivot);
+    return {
+      x: at.x * mapScale,
+      y: at.y * mapScale,
+      angle: m.angle + pose.rotation,
+      scaleX: m.scaleX * pose.scale,
+      scaleY: m.scaleY * pose.scale,
+      depth: pose.y * mapScale + (m.depth - drawnCentre.y * mapScale) * pose.scale,
+    };
+  }
+  let at: Pt;
+  if (how.castFrom) {
+    const from = placePart(how.castFrom, drawnCentre, pose, pivot);
+    const cast = poseStep({ x: m.at.x - how.castFrom.x, y: m.at.y - how.castFrom.y }, { rotation: pose.rotation, scale: pose.scale });
+    at = { x: from.x + cast.x, y: from.y + cast.y };
+  } else {
+    at = placePart(m.at, drawnCentre, pose, pivot);
+  }
+  const stance = how.stance ?? 'flat';
+  const groupDepth = pose.y * mapScale + (m.depth - drawnCentre.y * mapScale) * pose.scale;
+  return {
+    x: at.x * mapScale,
+    y: at.y * mapScale,
+    angle: stance === 'flat' ? m.angle : m.angle + pose.rotation,
+    scaleX: m.scaleX * pose.scale,
+    scaleY: m.scaleY * pose.scale,
+    // A standing picture sorts by its feet, wherever the turn put them.
+    depth: stance === 'standing' ? at.y * mapScale + (m.depth - m.at.y * mapScale) * pose.scale : groupDepth,
+    ...(stance === 'flat' ? { skew: { spin: pose.rotation, ground, ratio: GROUND_RATIO } } : {}),
+  };
+}
+
+/** A step in a flat picture's own frame (after its own angle and size), as a `skew` shows it on screen. */
+export function skewStep(v: Pt, skew: NonNullable<PlacedMember['skew']>): Pt {
+  return rotateAbout(groundTurn(v, skew.ground, skew.ratio), { x: 0, y: 0 }, skew.spin);
 }
 
 /** The inverse of `placePart`: where a point on the placed group was in the group as drawn. */
-export function unplacePart(p: Pt, drawnCentre: Pt, pose: DevPose): Pt {
-  const back = { x: p.x - pose.x + drawnCentre.x, y: p.y - pose.y + drawnCentre.y };
-  const unturned = rotateAbout(back, drawnCentre, -pose.rotation);
-  return { x: drawnCentre.x + (unturned.x - drawnCentre.x) / pose.scale, y: drawnCentre.y + (unturned.y - drawnCentre.y) / pose.scale };
+export function unplacePart(p: Pt, drawnCentre: Pt, pose: DevPose, pivot: Pt = drawnCentre): Pt {
+  if (!pose.ground && (!pose.rotation || samePoint(pivot, drawnCentre))) {
+    const back = { x: p.x - pose.x + drawnCentre.x, y: p.y - pose.y + drawnCentre.y };
+    const unturned = rotateAbout(back, drawnCentre, -pose.rotation);
+    return { x: drawnCentre.x + (unturned.x - drawnCentre.x) / pose.scale, y: drawnCentre.y + (unturned.y - drawnCentre.y) / pose.scale };
+  }
+  const step = unposeStep(
+    { x: p.x - pose.x - (pivot.x - drawnCentre.x) * pose.scale, y: p.y - pose.y - (pivot.y - drawnCentre.y) * pose.scale },
+    pose,
+  );
+  return { x: pivot.x + step.x, y: pivot.y + step.y };
 }
 
 // ── Rebase over the baked layout ────────────────────────────────────────────
@@ -687,7 +1199,7 @@ export function listPatchChanges(patch: DevMapPatch): DevChange[] {
   for (const [kind, word, rec] of named) for (const [id, p] of Object.entries(rec)) out.push({ kind, id, text: `${word} ${id} → ${xy(p)}`, at: p });
   for (const [id, p] of Object.entries(patch.props)) {
     const pose = poseOf(p);
-    const extra = `${pose.rotation ? ` · turned ${pose.rotation}°` : ''}${pose.scale !== 1 ? ` · ×${pose.scale}` : ''}`;
+    const extra = `${pose.ground ? ` · turned ${pose.ground}° on the ground` : ''}${pose.rotation ? ` · turned ${pose.rotation}°` : ''}${pose.scale !== 1 ? ` · ×${pose.scale}` : ''}`;
     out.push({ kind: 'prop', id, text: `Prop ${id} → ${xy(p)}${extra}`, at: p });
   }
   for (const [id, p] of Object.entries(patch.trailNodes)) out.push({ kind: 'point', id, text: `Path point ${id} → ${xy(p)}`, at: p });

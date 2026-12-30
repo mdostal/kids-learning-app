@@ -1,0 +1,56 @@
+id: ow-04-open-the-south-manual
+title: "The south opens: a child walks to the school, the farm shop and the pond"
+description: "What the automatic tests cannot judge: how the new land looks, sounds and feels on the built game, and what the version before (1.1.6) does with a place saved there."
+mode: spec-walk
+story: ow-04-open-the-south
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1180 x 820, in the painted look, with sound on and the recorded voice"
+  - "The story's unit tests and the named browser tests pass on the same build"
+  - "A build of release 1.1.6 (commit e2ae1ab9) is ready to be served at the same address, so it reads the same saved game"
+steps:
+  - action: "From the plaza, walk by tapping the trail: past the toy blocks, down to the schoolhouse"
+    expected: "The guide stays on the painted stones the whole way, crosses no wall, desk or well, and the ground shows no seam, blur or empty tile where the snow row meets the green row"
+    actor: tester
+  - action: "Walk from the market down to the farm shop, then along the pond to where the trail ends"
+    expected: "The guide goes round the fence, haystacks and pond, and turns before the stone bridge; the end of the trail looks like an end, and tapping the bridge does nothing odd"
+    actor: tester
+  - action: "Look at the schoolhouse sign and the farm shop sign at full size, then tap each one"
+    expected: "An open book and three shapes, sharp, not covering a door or the guide; the recorded voice asks about that place in full before the child can go in; a tap during the question is not lost"
+    actor: tester
+  - action: "Go into the school, through the archway to Picture Pond, back, and outside; do the same for the farm shop and Number Pier"
+    expected: "Each room says its own name; each has a way outside a child who cannot read would find, clearly different from the archway to the next room; outside, the guide stands by the sign just used"
+    actor: tester
+  - action: "Go into Paper Porch from the red letter box and leave without going through Loop Lane"
+    expected: "The way outside is in the room, looks like a way out, and does not cover a game"
+    actor: tester
+  - action: "Go into the Reading Cabin by its own sign, and by the round reading medallion in Sprout Patch"
+    expected: "Both times the welcome is for the Reading Cabin, in the recorded voice, never 'Welcome to the Letter Garden!'. After the medallion the child is not lost: it is clear they are in another place, and the way out leads to the book house"
+    actor: tester
+  - action: "Tap the three ducks, then the school bell, several times quickly"
+    expected: "Each answers at once with a sound and a small movement cut cleanly from the painting; the bell sounds like a bell; fast taps pile up no noise"
+    actor: tester
+  - action: "Look for the critter on the new land without being told where it is, then tap it"
+    expected: "It can be found by looking, is not hidden behind a sign or a roof, and goes into the sticker book"
+    actor: tester
+  - action: "Turn on reduced motion on the device, reload by the pond, and tap a duck and the bell"
+    expected: "They still answer, with a sound, and without swinging, hopping or a loop; nothing by the pond or the school moves on its own"
+    actor: tester
+  - action: "Open the picture map at 1180 x 820, 1024 x 768 and 844 x 390"
+    expected: "All 3 x 4 tiles are seen, not squashed; every sign has a pin close to its building, names and stars are not covered, and each pin can be hit with a small finger; the paper beside the painting looks meant"
+    actor: tester
+  - action: "Open the game and the picture map in the first look (?look=classic)"
+    expected: "Nothing has changed: same map picture, same pins, same rooms and arrows, same spoken welcome"
+    actor: tester
+  - action: "Lock the child to Letters in the grown-ups' area and walk through all five rooms and back; repeat with a lock on Paper Porch alone"
+    expected: "Every archway leads on to the next room, no room shows a way outside, and in the one-room lock no way out shows at all"
+    actor: tester
+  - action: "Install fresh, wait until the game is saved for offline play, turn the network off, reopen, and walk to the school, the shop and the pond"
+    expected: "Every tile shows, sharp on a large screen; both places open; every line is spoken by the recorded voice"
+    actor: tester
+  - action: "Leave the guide by the pond, close the game, and open the 1.1.6 build on the same saved game"
+    expected: "1.1.6 opens with no error, with the guide on the plaza; stars, stickers and finds are all there. Opening the new build again works too"
+    actor: tester
+postconditions:
+  - "Screenshots of both new signs, each new way outside, the picture map at the three sizes, and the joins between the snow row and the green row are kept for the review page"
+  - "Frame rate on the slow-tablet setting is written down for tile 0,1 and for tiles -1,2, 0,2 and 1,2, from the same build and the same quiet machine"

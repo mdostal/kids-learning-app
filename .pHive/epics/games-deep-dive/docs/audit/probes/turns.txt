@@ -1,0 +1,12 @@
+print: 62 glyphs, 34 with more than one stroke, 11 whose strokes meet but hold no in-stroke turn of 60 degrees or more
+  turns 25-60 deg: 1  Y:30
+  turns 60-100 deg: 3  G:92 L:90 e:93
+  turns 100-140 deg: 13  1:131 2:127 4:116 7:110 M:125 Z:120 Z:120 v:126 w:135 w:127 w:135 z:129 z:129
+  turns 140-165 deg: 9  5:141 M:152 M:152 N:153 N:153 V:142 W:147 W:140 W:147
+  turns 165-180 deg: 2  3:174 9:177
+cursive: 52 glyphs, 12 with more than one stroke, 4 whose strokes meet but hold no in-stroke turn of 60 degrees or more
+  turns 25-60 deg: 93  A:42 A:33 A:52 A:25 F:30 H:33 H:38 I:52 I:53 I:35 J:53 J:47 L:30 L:29 M:32 M:47 M:32 M:30 M:46 M:32 M:30 M:46 M:31 M:48 M:30 N:32 N:47 N:32 N:30 N:46 N:31 N:48 N:30 O:48 R:55 T:25 U:26 U:33 U:38 V:31 V:60 V:27 V:38 W:26 W:31 W:56 W:31 W:31 W:29 W:42 X:26 Y:26 Y:26 a:31 a:36 a:25 c:59 d:46 d:33 d:52
+  turns 60-100 deg: 11  C:77 D:99 G:77 G:92 O:64 W:60 a:60 d:60 g:60 q:60 v:90
+  turns 100-140 deg: 20  A:107 A:109 K:125 Z:119 Z:115 a:104 a:115 g:104 g:115 o:123 q:104 q:115 k:135 r:124 r:106 s:135 s:119 y:103 z:117 z:117
+  turns 140-165 deg: 3  B:159 R:158 S:159
+  turns 165-180 deg: 27  E:169 M:179 M:179 N:179 U:180 W:169 Y:179 d:173 q:173 i:173 t:172 u:173 u:179 w:174 w:179 b:168 h:179 k:179 f:173 j:172 p:173 p:180 p:168 n:178 m:178 m:178 y:179

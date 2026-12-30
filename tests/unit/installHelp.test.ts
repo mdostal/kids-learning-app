@@ -3,6 +3,7 @@ import { HOLD_MS } from '../../src/core/gate';
 import {
   detectPlatform,
   installHelp,
+  NO_OFFER,
   isInstalled,
   OFFLINE_WORDS,
   offlineState,
@@ -12,7 +13,7 @@ import {
   type Platform,
 } from '../../src/core/installHelp';
 import { Progress } from '../../src/core/progress';
-import { ParentArea } from '../../src/parent/parentArea';
+import { KEPT_WORDS, ParentArea, type ParentAreaDeps } from '../../src/parent/parentArea';
 
 /** Real user agents, as the browsers send them. */
 const UA = {
@@ -94,12 +95,30 @@ describe('installHelp', () => {
   });
   it('Android: the menu, then Install app; or the one-tap button when the browser offered it', () => {
     const steps = installHelp('android', browser)!;
-    expect(steps.button).toBe(false);
-    expect(steps.steps.map((s) => s.icon)).toEqual(['menu', 'add', 'home']);
+    // The Install button is there before Chrome offers anything: a grown-up looks for a button.
+    expect(steps.button).toBe(true);
+    expect(steps.offered).toBe(false);
+    expect(steps.noOffer).toBe(NO_OFFER);
+    expect(steps.steps.map((s) => s.icon)).toEqual(['menu', 'add', 'home', 'install']);
     expect(steps.steps[1].text).toContain('Install app');
     const offered = installHelp('android', { installed: false, canPrompt: true })!;
     expect(offered.button).toBe(true);
+    expect(offered.offered).toBe(true);
     expect(offered.steps).toHaveLength(1);
+  });
+  it('only a browser that can install gets the button: Chrome and Edge, not Safari or the rest', () => {
+    expect(installHelp('desktop', browser)!.button).toBe(true);
+    expect(installHelp('desktop', browser)!.noOffer).toBe(NO_OFFER);
+    for (const platform of ['ios', 'mac-safari', 'other'] as const) {
+      expect(installHelp(platform, browser)!.button).toBe(false);
+      expect(installHelp(platform, browser)!.noOffer).toBeUndefined();
+    }
+  });
+  it('with no offer, the words say a managed browser blocks it and the game still plays', () => {
+    expect(NO_OFFER).toContain('managed');
+    expect(NO_OFFER).toContain('supervised profile');
+    expect(NO_OFFER).toContain('still plays');
+    expect(NO_OFFER).toContain(OFFLINE_WORDS.ready);
   });
   it('computer Chrome and Edge: the install icon in the address bar; Mac Safari: Add to Dock', () => {
     expect(installHelp('desktop', browser)!.steps[0]).toEqual({ icon: 'install', text: expect.stringContaining('address bar') });
@@ -157,13 +176,13 @@ function fakeSource(over: Partial<{ platform: Platform; installed: boolean; offl
 
 const SUM = /What is (\d+) \+ (\d+) \+ (\d+)\?/;
 
-function openDevice(install?: InstallSource) {
+function openDevice(install?: InstallSource, appPlatform?: 'web' | 'android' | 'ios', packs?: ParentAreaDeps['packs']) {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const data = new Map<string, string>();
   const progress = new Progress({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) });
   const clock = { t: 0 };
-  const area = new ParentArea(host, { progress, sound: { muted: false, setMuted: () => undefined }, now: () => clock.t, rng: () => 0.3, install });
+  const area = new ParentArea(host, { progress, sound: { muted: false, setMuted: () => undefined }, now: () => clock.t, rng: () => 0.3, install, appPlatform, packs });
   area.open();
   const hold = document.querySelector('#parent .p-hold')!;
   hold.dispatchEvent(new Event('pointerdown', { bubbles: true }));
@@ -235,9 +254,124 @@ describe('the grown-ups area: On this tablet', () => {
     expect(q('.p-install-lead')!.textContent).toContain('Installed');
   });
 
+  it('with no offer from the browser the Install button is still there, and a tap says why nothing installs', async () => {
+    const { src, prompt } = fakeSource({ platform: 'android' });
+    openDevice(src);
+    expect(q('.p-install-help')!.dataset.steps).toBe('steps');
+    const go = q('.p-install-go') as HTMLButtonElement;
+    expect(go.textContent).toBe('Install');
+    expect((q('.p-install-none') as HTMLElement).hidden).toBe(true);
+    go.click();
+    await flush();
+    expect(prompt).not.toHaveBeenCalled();
+    expect(go.disabled).toBe(false);
+    expect((q('.p-install-none') as HTMLElement).hidden).toBe(false);
+    expect(q('.p-install-none')!.textContent).toBe(NO_OFFER);
+  });
+
+  it('in a browser the game is kept by the browser; in the tablet apps by the app', () => {
+    openDevice(fakeSource({ platform: 'ios' }).src);
+    expect(q('.p-install-kept')!.textContent).toBe(KEPT_WORDS.browser);
+    for (const platform of ['android', 'ios'] as const) {
+      openDevice(fakeSource({ installed: true }).src, platform);
+      expect(q('.p-install-kept')!.textContent).toBe(KEPT_WORDS.app);
+      expect(q('.p-install')!.textContent).not.toContain('browser');
+    }
+  });
+
+  it('the iPad app shows a privacy text and credits that never name Android or Google backup', () => {
+    openDevice(fakeSource({ installed: true }).src, 'ios');
+    const privacy = q('.p-privacy')!.textContent!;
+    expect(privacy).toContain('iCloud backup');
+    expect(privacy).not.toMatch(/Android|Google/);
+    expect(q('.p-credits')!.textContent).not.toMatch(/android/i);
+    expect(q('.p-credits')!.textContent).toContain('@capacitor/core and @capacitor/ios');
+    // Nothing on the whole Device tab names another mobile platform or its store and browser.
+    expect(q('[data-panel="device"]')!.textContent).not.toMatch(/Android|Google Play|Chrome|Play Store/);
+    // The Android app the other way round.
+    openDevice(fakeSource({ installed: true }).src, 'android');
+    expect(q('.p-privacy')!.textContent).toContain('Google backup');
+    expect(q('[data-panel="device"]')!.textContent).not.toMatch(/iCloud|iPad|Safari|App Store|@capacitor\/ios/);
+    expect(q('.p-credits')!.textContent).toContain('@capacitor/core and @capacitor/android');
+    // A browser keeps the full text.
+    openDevice(fakeSource({ platform: 'ios' }).src);
+    expect(q('.p-privacy')!.textContent).toContain('Google or iCloud backup');
+    expect(q('.p-credits')!.textContent).toContain('@capacitor/android');
+  });
+
   it('is absent when the host gives no install source', () => {
     openDevice();
     expect(q('[data-panel="device"]')).not.toBeNull();
     expect(q('.p-install')).toBeNull();
+  });
+});
+
+/*
+ * The sharp pictures (ow-07, .pHive/epics/open-world/docs/packs-design.md decision 12). The contract:
+ * ParentAreaDeps.packs?: { setting(): PackSetting | null }   (src/core/packs.ts; the words come from there)
+ * In "On this tablet": the line in [data-packs] (hidden when there is none), and under the words "Keep the download
+ * small" the two buttons [data-small-download="on"] and ="off", as every other switch here (aria-pressed).
+ */
+describe('the grown-ups area: the sharper pictures', () => {
+  /** Each look at the line takes the next answer; the last one stays. */
+  function fakePacks(lines: (string | null)[], small = false) {
+    const left = [...lines];
+    const setting = {
+      small,
+      setSmall: vi.fn((on: boolean) => void (setting.small = on)),
+      line: async () => (left.length > 1 ? left.shift()! : left[0]!),
+    };
+    return { setting, packs: { setting: () => setting } };
+  }
+  const line = () => {
+    const at = q('.p-install [data-packs]');
+    return at && !at.hidden ? at.textContent : null;
+  };
+  const pressed = () => [...document.querySelectorAll<HTMLElement>('#parent .p-install [data-small-download]')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.smallDownload);
+
+  it('shows the line and one switch, and the switch changes the setting and the line', async () => {
+    const { setting, packs } = fakePacks(['Sharper pictures: 5 of 12 saved. The rest arrive while the game is open.', 'Sharper pictures: 5 of 12 saved, no more are downloaded.']);
+    openDevice(fakeSource().src, undefined, packs);
+    await flush();
+    expect(line()).toBe('Sharper pictures: 5 of 12 saved. The rest arrive while the game is open.');
+    expect(q('.p-install')!.textContent).toContain('Keep the download small');
+    expect(pressed()).toEqual(['off']);
+    q('[data-small-download="on"]')!.click();
+    await flush();
+    expect(setting.setSmall.mock.calls).toEqual([[true]]);
+    expect(pressed()).toEqual(['on']);
+    expect(line()).toBe('Sharper pictures: 5 of 12 saved, no more are downloaded.');
+  });
+
+  it('the count goes on while the area is open', async () => {
+    vi.useFakeTimers();
+    try {
+      const said = [5, 6].map((n) => `Sharper pictures: ${n} of 12 saved. The rest arrive while the game is open.`);
+      openDevice(fakeSource().src, undefined, fakePacks(said).packs);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(line()).toBe(said[0]);
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(line()).toBe(said[1]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('with nothing to say there is no line, and the switch is there', async () => {
+    openDevice(fakeSource().src, undefined, fakePacks([null]).packs);
+    await flush();
+    expect(line()).toBeNull();
+    expect(pressed()).toEqual(['off']);
+  });
+
+  it('a device that does not draw them, and the tablet apps: no line and no switch', async () => {
+    for (const packs of [{ setting: () => null }, undefined]) {
+      openDevice(fakeSource().src, undefined, packs);
+      await flush();
+      expect(q('.p-install')).not.toBeNull();
+      expect(line()).toBeNull();
+      expect(q('[data-small-download]')).toBeNull();
+      expect(q('.p-install')!.textContent).not.toContain('Keep the download small');
+    }
   });
 });

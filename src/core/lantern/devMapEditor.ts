@@ -117,12 +117,16 @@ export interface DevSnap {
 
 /**
  * Where a prop (a music toy, a lantern post, a treasure, a kettle...) stands, and how it is turned
- * and sized: `rotation` in degrees clockwise (0 = as drawn), `scale` against its drawn size (1 = as drawn).
- * Both are left out when they are the defaults, so a plain move stays `{ x, y }`.
+ * and sized: `rotation` in degrees clockwise on the screen (0 = as drawn), `scale` against its drawn
+ * size (1 = as drawn), and `ground`, a turn on the ground in degrees clockwise seen from above (0 = as
+ * drawn), for a flat thing lying on the snow such as the chime footbridge: it is turned in the ground
+ * plane and then squashed as the painting squashes the ground (`GROUND_RATIO`), so it still lies flat.
+ * Each is left out when it is the default, so a plain move stays `{ x, y }`.
  */
 export interface DevPropEdit extends Pt {
   rotation?: number;
   scale?: number;
+  ground?: number;
 }
 
 export interface DevMapPatch {
@@ -530,7 +534,8 @@ export function generateTypeScriptPatch(patch: DevMapPatch): string {
     for (const [id, pt] of propEntries) {
       const turn = pt.rotation ? `, rotation: ${Math.round(pt.rotation)}` : '';
       const size = pt.scale !== undefined && pt.scale !== 1 ? `, scale: ${Math.round(pt.scale * 100) / 100}` : '';
-      lines.push(`// ${id}: at: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)}${turn}${size} }`);
+      const ground = pt.ground ? `, ground: ${Math.round(pt.ground)}` : '';
+      lines.push(`// ${id}: at: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)}${turn}${size}${ground} }`);
     }
     lines.push('');
   }

@@ -28,7 +28,11 @@ export interface CocoaSpot {
   readonly size: number;
 }
 
-/** The steaming kettle on a stump beside the sled at Sled Hill: tap it to start a delivery. */
+/**
+ * The steaming kettle on a stump: tap it to start a delivery. It began beside the sled at Sled Hill; the
+ * founder moved it south of the plaza (Dev Mode, 12-19 and 12-20), so its junction is the nearest one there
+ * (`bakedSpot`), and a tap walks the guide to that junction to load the sled.
+ */
 export const COCOA_KETTLE: CocoaSpot = bakedSpot<CocoaSpot>('cocoa-kettle', { id: 'kettle', node: 'sledHill', at: { x: 286, y: 605 }, size: 84 });
 
 /** A snowdrift pops into a puff and grows back; a bell rings one note. */
@@ -204,6 +208,11 @@ export class WalkOwner {
   /** A pointer lifted (or was cancelled): its ownership ends. */
   up(pointerId: number): void {
     if (this.owner === pointerId) this.owner = null;
+  }
+
+  /** The map stops hearing fingers (a game or a sheet opens over it): a lift from now on is not heard, so nobody walks. */
+  release(): void {
+    this.owner = null;
   }
 
   /** Whether this pointer may walk the guide now. */

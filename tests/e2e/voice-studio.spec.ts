@@ -21,7 +21,8 @@ const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).
  */
 // The fake microphone flags are in both configs (FAKE_MIC in playwright.config.ts), so this spec runs on the
 // run's own renderer: setting launchOptions here would replace the WebGL run's GPU flags with Canvas ones.
-test.use({ permissions: ['microphone'] });
+// On Firefox (playwright.firefox.config.ts) the fake mic comes from prefs: it has no microphone permission to grant.
+test.use({ permissions: async ({ browserName }, use) => use(browserName === 'chromium' ? ['microphone'] : []) });
 
 test('record a line, keep it after a reload, and hear it in the game ahead of the recorded voice', async ({ page }) => {
   test.slow();

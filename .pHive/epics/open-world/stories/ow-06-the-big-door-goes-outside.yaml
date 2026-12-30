@@ -1,0 +1,87 @@
+id: ow-06-the-big-door-goes-outside
+epic: open-world
+title: The big door goes outside, in every painted room
+status: complete
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-04-open-the-south
+description: 'One rule a child can learn: in every painted room the big door leads outside to the map, in one tap; a small arch with a picture of the next room leads there. Triage t-139, from the walk of the south and the founder''s words of 2026-12-29. No new paintings: pictures in the arches are cut from the room paintings we have.'
+acceptance_criteria:
+- 'AC1: In every painted room of an unlocked child, one tap on a big door goes to the map, and the guide stands at the sign of that room.'
+- 'AC2: A way to another room is a small arch that shows a picture of that room, never the land outside or a sign. In a room with a room on each side, both arches show their own.'
+- 'AC3: Gingerbread Lane, Snow Yard, Window Street, Harvest Yard, Firefly Glen and Music Pond have a one-tap way outside.'
+- 'AC4: Where a room has two big doors or none, exactly one way is marked as outside, and it is the one that looks most like it (listed per room in the review).'
+- 'AC5: No way out covers a game, the guide''s start, a critter or the round buttons; each is at least the touch target size; the guide does not come to rest on one.'
+- 'AC6: A child locked to some rooms sees no way outside, and no painted door that swallows a tap in silence.'
+- 'AC7: The first look does not change.'
+- 'AC8: A tap on the farm shop or the schoolhouse, door and windows included, opens the card of its sign when the guide is near, and walks him there first when he is not (t-142, only these two buildings).'
+- 'AC9: First download at most 54.70 MB (the cap tests/e2e/open-south.spec.ts already holds).'
+metric:
+  applies: false
+  justification: The result is a rule that holds in all 25 rooms or a list of rooms where it does not; no number moves over time.
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/places.ts
+  change: see the criteria
+- file: src/core/navigation.ts
+  change: see the criteria
+- file: src/scenes/lantern/WorldScene.ts
+  change: see the criteria
+- file: src/scenes/WorldScene.ts
+  change: see the criteria
+- file: src/scenes/lantern/HomeScene.ts
+  change: see the criteria
+- file: tools/lantern/south/build.py
+  change: see the criteria
+references:
+- path: .pHive/epics/open-world/docs/design-discussion.md
+  relevant_excerpt: Sections 3.1, 3.4
+- path: .pHive/epics/open-world/docs/research-brief.md
+  relevant_excerpt: Measured facts, 2026-12-29
+- path: .pHive/epics/open-world/docs/grill-record.md
+  relevant_excerpt: Code references for each risk
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-06-the-big-door-goes-outside-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

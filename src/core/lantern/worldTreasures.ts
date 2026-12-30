@@ -41,14 +41,14 @@ export const TREASURE_TOUCH = 96;
 export const WORLD_TREASURES: readonly WorldTreasure[] = ([] as WorldTreasure[]).concat([
   // South-east meadow & farm trail (1, 1) and (0, 1).
   { id: 'treasure-coin-market', kind: 'coin', at: { x: 1410, y: 1185 }, node: 'market' },
-  { id: 'treasure-ring-market-mid', kind: 'ring', at: { x: 1235, y: 815 }, node: 'marketMid' },
+  { id: 'treasure-ring-market-mid', kind: 'ring', at: { x: 1235, y: 815 }, node: 'shore' },
   { id: 'treasure-star-meadow-path', kind: 'star', at: { x: 1795, y: 1235 }, node: 'meadowPath' },
   { id: 'treasure-coin-meadow-turn', kind: 'coin', at: { x: 1805, y: 905 }, node: 'meadowTurn' },
   { id: 'treasure-ring-farm', kind: 'ring', at: { x: 1965, y: 1415 }, node: 'farm' },
   // East Shell Shore coast path (1, 0).
   { id: 'treasure-ring-coast-gate', kind: 'ring', at: { x: 1445, y: 755 }, node: 'shore' },
   { id: 'treasure-star-beach-path', kind: 'star', at: { x: 1995, y: 745 }, node: 'beachPath' },
-  { id: 'treasure-coin-coast', kind: 'coin', at: { x: 2255, y: 765 }, node: 'coast' },
+  { id: 'treasure-coin-coast', kind: 'coin', at: { x: 2255, y: 765 }, node: 'sands' },
   // Center plaza (0, 0).
   { id: 'treasure-star-plaza-s', kind: 'star', at: { x: 685, y: 710 }, node: 'plazaS' },
   // South & South-west meadow yards (0, 1) and (-1, 1).
@@ -56,8 +56,8 @@ export const WORLD_TREASURES: readonly WorldTreasure[] = ([] as WorldTreasure[])
   { id: 'treasure-star-letters', kind: 'star', at: { x: -65, y: 1185 }, node: 'letters' },
   { id: 'treasure-coin-sw-meadow', kind: 'coin', at: { x: -895, y: 1130 }, node: 'swMeadow' },
   // West Town trail (-1, 0).
-  { id: 'treasure-coin-writing', kind: 'coin', at: { x: -725, y: 310 }, node: 'writing' },
-  { id: 'treasure-star-west-meadow', kind: 'star', at: { x: -985, y: 865 }, node: 'swMeadow' },
+  { id: 'treasure-coin-writing', kind: 'coin', at: { x: -725, y: 310 }, node: 's35p10' },
+  { id: 'treasure-star-west-meadow', kind: 'star', at: { x: -985, y: 865 }, node: 's8p2' },
   // North Whisper Woods, NW Pine Forest & NE Headlands ((0, -1), (-1, -1), (1, -1)).
   { id: 'treasure-ring-woods', kind: 'ring', at: { x: 435, y: -345 }, node: 'woods' },
   { id: 'treasure-ring-north-trail', kind: 'ring', at: { x: 755, y: -185 }, node: 'northTrail' },

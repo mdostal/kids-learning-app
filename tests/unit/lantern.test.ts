@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
-import { blockTiles, findTile, largeTile, LAUNCH_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
-import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { tilesOutside } from '../../src/core/lantern/tileBlocks';
+import { blockTiles, findTile, largeTile, OPEN_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotFor, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -72,7 +73,7 @@ describe('home base map', () => {
   const nodes = Object.keys(TRAIL_NODES) as TrailNode[];
 
   it('has a sign for every place in the app, under the same ids', () => {
-    for (const place of PLACES) expect(spotForPlace(place.id), `no sign for ${place.id}`).toBeDefined();
+    for (const place of PLACES) expect(spotFor(place.id), `no sign for ${place.id}`).toBeDefined();
     const ids = HOME_SPOTS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -111,13 +112,15 @@ describe('home base map', () => {
   });
 
   it('walks the short way round and never doubles back', () => {
-    expect(trailBetween('hanukkah', 'numbers')).toEqual(['hanukkah', 'plazaN', 'plaza', 'plazaS', 'numbers']);
+    // (The Counting stop is reached by the founder's market paths since 12-20, not straight down from plazaS.)
+    // The plaza is a ring with nothing across its middle (12-20): from the north point the short way round is west.
+    expect(trailBetween('hanukkah', 'plazaS')).toEqual(['hanukkah', 'plaza', 'plazaNW', 'plazaW', 'plazaSW', 'plazaSSW', 'plazaS']);
     expect(trailBetween('letters', 'letters')).toEqual(['letters']);
     // Standing between two junctions, heading for the far one: skip the one behind.
-    const mid = { x: 700, y: 610 };
+    const mid = { x: 735, y: 619 };
     expect(nearestNode(mid)).toBe('plazaS');
     const path = walkTo(mid, 'letters');
-    expect(path[0]).toEqual(TRAIL_NODES.plazaSW);
+    expect(path[0]).toEqual(TRAIL_NODES.plazaSSW);
     expect(path.at(-1)).toEqual(TRAIL_NODES.letters);
   });
 
@@ -135,8 +138,12 @@ describe('home base map', () => {
     // Released over a junction, it lands on the junction.
     for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n], ALL_HIDDEN)).toEqual(TRAIL_NODES[n]);
     // Released off the middle of a trail, it lands between the two junctions, on the trail itself.
-    const mid = { x: (TRAIL_NODES.plaza.x + TRAIL_NODES.plazaS.x) / 2, y: (TRAIL_NODES.plaza.y + TRAIL_NODES.plazaS.y) / 2 };
-    expect(nearestTrailPoint({ x: mid.x + 30, y: mid.y })).toEqual(mid);
+    const [A, B] = [TRAIL_NODES.plazaSSW, TRAIL_NODES.plazaS];
+    const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+    const len = dist(A, B);
+    const landed = nearestTrailPoint({ x: mid.x - (30 * (B.y - A.y)) / len, y: mid.y - (30 * (A.x - B.x)) / len });
+    expect(landed.x).toBeCloseTo(mid.x, 6);
+    expect(landed.y).toBeCloseTo(mid.y, 6);
     // Far off the trail it still comes down somewhere on the trail, not past an end.
     const far = nearestTrailPoint({ x: 2400, y: 900 });
     expect(onTrail(far)).toBeLessThanOrEqual(1);
@@ -202,14 +209,14 @@ describe('small places played on the map itself (PANT-1835)', () => {
   it('each place played on the map has a signpost, a reachable play junction, and every one of its games on the map once', () => {
     expect(playedAtHome('maker')).toBe(true);
     expect(playedAtHome('shore')).toBe(true);
-    expect(spotNode(spotForPlace('maker')!)).toBe('maker');
-    expect(spotNode(spotForPlace('shore')!)).toBe('sands');
-    expect(spotNode(spotForPlace('letters')!)).toBe('letters');
+    expect(spotNode(spotFor('maker')!)).toBe('maker');
+    expect(spotNode(spotFor('shore')!)).toBe('sands');
+    expect(spotNode(spotFor('letters')!)).toBe('letters');
     expect(new Set(HOME_PLAYS.map((p) => p.placeId)).size, 'a place is on the map twice').toBe(HOME_PLAYS.length);
     for (const play of HOME_PLAYS) {
       const world = findWorld(play.placeId)!;
       expect(world, play.placeId).toBeDefined();
-      const spot = spotForPlace(play.placeId);
+      const spot = spotFor(play.placeId);
       expect(spot, `no signpost for ${play.placeId}`).toBeDefined();
       expect(spotNode(spot!)).toBe(play.node);
       expect(trailNode(play.node), `${play.node} is not a trail junction`).toBe(play.node);
@@ -353,11 +360,22 @@ describe('painted art (docs/lantern/README.md)', () => {
     const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));
     expect(unshown.length).toBeGreaterThan(0);
     // Launch tiles also exist at twice the size, loaded where the screen needs them.
-    const large = blockTiles(LAUNCH_BLOCK).map((t) => largeTile(t)!.file);
+    const large = blockTiles(OPEN_BLOCK).map((t) => largeTile(t)!.file);
+    // A large tile of a row that is not open yet would be in neither the install nor the pack: scripts/budget.mjs fails the build.
+    const waiting = onDisk.filter((f) => f.startsWith('worlds/tiles2x/') && !large.includes(f));
+    expect(waiting).toEqual([]);
     expect([...loaded, ...unshown, ...large].sort()).toEqual(onDisk);
     for (const a of all) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
     const keys = all.map((a) => a.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('the build leaves out every small tile outside the open block, and nothing else of them; no large tile is in the install (ow-07)', () => {
+    expect(tilesOutside(OPEN_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c0r3.webp', 'c-2r0.webp', 'readme.txt'])).toEqual(['c0r3.webp', 'c-2r0.webp']);
+    const config = readFileSync('vite.config.ts', 'utf8');
+    expect(config).toMatch(/tilesOutside\(\s*OPEN_BLOCK\b/);
+    // That none is really in the built list is checked in tests/e2e/open-south.spec.ts and by scripts/budget.mjs.
+    expect(config).not.toContain("['tiles', 'tiles2x'].flatMap");
   });
 
   it('every painted file says where it came from', () => {
@@ -378,7 +396,7 @@ describe('painted art (docs/lantern/README.md)', () => {
     for (const art of CRITTERS) {
       if (PAINTED_CRITTERS.includes(art)) {
         expect(critterKey(art), art).toBe(`lantern.critter.${art}`);
-        expect(files.get(critterKey(art)), art).toBe(`critters/${art}.png`);
+        expect(files.get(critterKey(art)), art).toBe(`critters/${art}.webp`);
       } else {
         expect(critterKey(art), art).toBe(`critter-${art}`);
       }

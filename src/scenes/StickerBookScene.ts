@@ -11,7 +11,8 @@ import { TREASURE_KINDS, WORLD_TREASURES } from '../core/lantern/worldTreasures'
 import { ERRANDS } from '../core/lantern/errands';
 import { heldProp, STORIES } from '../core/lantern/stories';
 import { signKey } from '../core/lantern/assets';
-import { spotForPlace } from '../core/lantern/homeMap';
+import { spotFor } from '../core/lantern/homeMap';
+import { spotForActivity } from '../core/lantern/signRooms';
 import { treasureArt } from './treasureArt';
 import { errandKeepsakeArt, storyKeepsakeArt } from './storyArt';
 import { drawLeaf, drawThing } from './activities/WoodsShoreViews';
@@ -31,6 +32,7 @@ import { addStickerImage, ensureLoaded, hasStickerPicture, PlayPages } from './s
 import { sheetsFor, themedSticker } from '../core/stickerPlay';
 import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
+import { thereAndBack } from './steady';
 
 /** A find's or keepsake's id as a few spoken-style words for its mirror ("leaf-oak" reads "leaf oak"). */
 function idWords(id: string): string {
@@ -273,9 +275,12 @@ export class StickerBookScene extends Phaser.Scene {
     if (hasStickerPicture(this, 'cove-seahorse')) pic.add(addStickerImage(this, 8, 6, 'cove-seahorse').setScale(44 / 256).setAngle(-8));
   }
 
-  /** A place's signpost picture, or the place's own picture when the painted signs are not loaded (the classic look). */
-  private placePicture(id: string, x: number, y: number, size: number): Phaser.GameObjects.GameObject[] {
-    const spot = id === HUB_ID ? undefined : spotForPlace(id);
+  /**
+   * A place's signpost picture (with `activityId`, the sign that game is behind), or the place's own picture
+   * when the painted signs are not loaded (the classic look).
+   */
+  private placePicture(id: string, x: number, y: number, size: number, activityId?: string): Phaser.GameObjects.GameObject[] {
+    const spot = id === HUB_ID ? undefined : activityId ? spotForActivity(id, activityId) : spotFor(id);
     const key = id === HUB_ID ? signKey('house') : spot ? signKey(spot.id) : '';
     if (key && this.textures.exists(key)) {
       const img = this.add.image(x, y, key);
@@ -494,8 +499,12 @@ export class StickerBookScene extends Phaser.Scene {
     leaves.fillStyle(Palette.potato, 0.8).fillRect(BOOK.middle - 2, pg.top + 10, 4, pg.bottom - pg.top - 20);
     c.add(leaves);
 
-    // Left page header: the sign, the name, and the skill line.
-    const sign = this.placePicture(place.id, L.left + 34, pg.top + 36, 64);
+    // The spotlight's sticker: the next one to earn, or the last one with every one earned.
+    const next = place.slots.find((sl) => !done(sl));
+    const spot = next ?? place.slots[place.slots.length - 1];
+
+    // Left page header: the sign (the one the spotlight's game is behind, so it says where to go), the name, and the skill line.
+    const sign = this.placePicture(place.id, L.left + 34, pg.top + 36, 64, spot?.activityId);
     c.add(sign);
     this.answerTap(sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image), 'book-place-sign');
     c.add(
@@ -521,8 +530,6 @@ export class StickerBookScene extends Phaser.Scene {
     c.add(this.add.text(R.right - 38, pg.top + 32, String(got), { fontFamily: FONT, fontSize: '30px', fontStyle: 'bold', color: PaletteHex.ink }).setOrigin(0, 0.5).setName('book-place-count'));
 
     // The spotlight: the next sticker to earn, big, with its game's name under it; or, with every one earned, the last one, shining.
-    const next = place.slots.find((sl) => !done(sl));
-    const spot = next ?? place.slots[place.slots.length - 1];
     if (spot) {
       const sx = (L.left + L.right) / 2;
       const sy = pg.top + 64 + (pg.bottom - pg.top - 64) / 2 - 24;
@@ -616,8 +623,9 @@ export class StickerBookScene extends Phaser.Scene {
       // Say what the sticker is for: its game's name (home stickers say the sticker line).
       lines.say(nameLine ?? line('guide.sticker.tap'));
       if (this.still() || this.tweens.isTweening(sticker)) return;
+      // steady-ok: the isTweening check above keeps a second one from starting; the angle's ends are fixed and onComplete puts angle and size back
       if (earned) this.tweens.add({ targets: sticker, angle: { from: -12, to: 12 }, scale: 1.15, duration: 120, yoyo: true, repeat: 1, onComplete: () => sticker.setAngle(col % 2 ? 5 : -5).setScale(1) });
-      else this.tweens.add({ targets: sticker, x: x + 6, duration: 60, yoyo: true, repeat: 2, onComplete: () => sticker.setX(x) });
+      else thereAndBack(this, sticker, { x: x + 6 }, { duration: 60, repeat: 2 });
     });
     c.add(sticker);
     const nameId = stickerNameLine(slot, (id) => lines.has(id));
@@ -680,6 +688,7 @@ export class StickerBookScene extends Phaser.Scene {
         y: y - 30,
         angle: { from: -8, to: 8 },
         duration: 160,
+        // steady-ok: the isTweening check above keeps a second one from starting; the angle's ends are fixed and it lands on 0
         yoyo: true,
         ease: 'Quad.easeOut',
         onComplete: () => item.setAngle(0),
@@ -760,6 +769,7 @@ export class StickerBookScene extends Phaser.Scene {
             y: y - 30,
             angle: { from: -8, to: 8 },
             duration: 160,
+            // steady-ok: the isTweening check above keeps a second one from starting; the angle's ends are fixed and it lands on 0
             yoyo: true,
             ease: 'Quad.easeOut',
             onComplete: () => item.setAngle(0),
@@ -827,13 +837,16 @@ export class StickerBookScene extends Phaser.Scene {
         }
         lines.say(line('guide.sticker.tap'));
         if (this.still() || this.tweens.isTweening(sticker)) return;
+        const tilt = sticker.angle;
         this.tweens.add({
           targets: sticker,
           angle: { from: -12, to: 12 },
           scale: 1.15,
           duration: 120,
+          // steady-ok: the isTweening check above keeps a second one from starting; the sticker goes back to its own tilt at the end
           yoyo: true,
           repeat: 1,
+          onComplete: () => sticker.setAngle(tilt),
         });
       });
       c.add(sticker);

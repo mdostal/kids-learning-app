@@ -10,6 +10,7 @@ import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { BASKET, basketApple, BEAM_Y, EMPTY_BASKET, HAVE_BASKET, LEAN_MAX, LEAN_PX, PILE_APPLE, pileAt, STAND, WHOLE_BASKET, type Pt } from './layout';
 import { pointerTravel } from '../../hiDpi';
+import { thereAndBack } from '../../steady';
 
 const SMALL_APPLE = { width: 26, height: 28 };
 /** The white card a basket's number stands on (the numbers task). */
@@ -50,9 +51,8 @@ export class MakeTenView implements ActivityView {
       obj.setPosition(x, y).setDepth(20);
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Image) => this.drop(obj));
-    s.setInstruction(this.asks()[0]);
-    // The guide says the whole question again, not only its first line.
-    s.setAsk(this.asks().slice(1));
+    // The guide says the whole question again, and only the question.
+    s.setAsk(this.asks(), true);
     this.showRound();
   }
 
@@ -196,8 +196,8 @@ export class MakeTenView implements ActivityView {
       // Not reachable in play (the round ends when level); kept so a stray extra apple rolls back.
       const d = Math.min(LEAN_MAX, this.game.lean + 1) * LEAN_PX;
       if (this.left && this.right && !isCalm(this.s)) {
-        this.s.tweens.add({ targets: this.left, y: -d, duration: 200, yoyo: true, ease: 'Sine.easeInOut' });
-        this.s.tweens.add({ targets: this.right, y: d, duration: 200, yoyo: true, ease: 'Sine.easeInOut' });
+        thereAndBack(this.s, this.left, { y: -d }, { duration: 200, ease: 'Sine.easeInOut' });
+        thereAndBack(this.s, this.right, { y: d }, { duration: 200, ease: 'Sine.easeInOut' });
       }
       this.goHome(apple);
       this.s.time.delayedCall(240, () => this.s.shake(apple.img));
@@ -287,10 +287,10 @@ export class MakeTenView implements ActivityView {
       this.s.time.delayedCall(900, () => {
         this.s.locked = false;
         this.showRound();
+        // Each round's question is heard before an apple can be moved.
         const asks = this.asks();
-        this.s.setInstruction(asks[0]);
-        this.s.setAsk(asks.slice(1));
-        this.s.sayChain(asks);
+        this.s.setAsk(asks, true);
+        this.s.hear(asks);
       });
     });
   }
