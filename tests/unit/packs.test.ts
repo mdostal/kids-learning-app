@@ -204,6 +204,19 @@ describe('a file that is not right (AC4)', () => {
     expect(site.tiles()).toEqual([bad]);
   });
 
+  it('a picture that cannot be written down is not shown as saved, and is not fetched again at every visit', async () => {
+    const { site, tablet, open } = setUp();
+    tablet.caches.full = true;
+    const packs = open();
+    for (let visit = 0; visit < 5; visit++) {
+      await onTheMap(packs);
+      await still(tablet);
+      packs.mapHidden();
+    }
+    for (const t of TILES) expect(packs.ask(fileName(t))).toBeNull();
+    expect(site.asked).toHaveLength(2);
+  });
+
   it('an error page is not kept', async () => {
     const { site, tablet, open } = setUp();
     delete site.pictures[TILES[0]!];
@@ -301,6 +314,37 @@ describe('after an update (AC5)', () => {
     const want = Object.entries(next).map(([t, b]) => `${t}?h=${hashOf(b)}`).sort();
     await until(() => tablet.held().join() === want.join(), 'only the new build\'s files are left');
     expect(site.tiles().sort()).toEqual(['c0r1', 'c2r0']);
+  });
+
+  it('a download that stops half way leaves the old build\'s files alone', async () => {
+    const { site, tablet, open, body, newPack } = await updated();
+    site.before = () => {
+      site.offline = site.asked.length === 2; // the first new file comes, the second does not
+    };
+    await onTheMap(open({}, newPack));
+    await until(() => site.asked.length === 2, 'the line drops');
+    await still(tablet);
+    for (const [t, b] of Object.entries(body)) expect(tablet.held(), t).toContain(`${t}?h=${hashOf(b)}`);
+  });
+
+  it('with too little room the old build\'s files go too', async () => {
+    const { site, tablet, open, newPack } = await updated();
+    await onTheMap(open({ free: async () => 149 * MB }, newPack));
+    await until(() => !tablet.heldTiles().includes('c1r1'), 'the old files are gone');
+    expect(tablet.heldTiles().sort()).toEqual(['c0r0', 'c0r2', 'c1r0']);
+    expect(site.asked).toEqual([]);
+  });
+
+  it('an update that is found during a download leaves the old build\'s files alone', async () => {
+    const { site, tablet, open, body, newPack } = await updated();
+    let updating = false;
+    site.before = () => {
+      if (site.asked.length === 2) updating = true; // the last new file is on its way
+    };
+    await onTheMap(open({ updating: () => updating }, newPack));
+    await until(() => site.asked.length === 2, 'the last new file');
+    await still(tablet);
+    for (const [t, b] of Object.entries(body)) expect(tablet.held(), t).toContain(`${t}?h=${hashOf(b)}`);
   });
 
   it('a tile made for another version is never shown: the repainted one stays normal until its own has come', async () => {
@@ -448,6 +492,11 @@ describe('the words in the grown-ups\' area (AC6, the table in decision 12)', ()
     expect(await line(open({ free: async () => 149 * MB }))).toBe('Sharper pictures: this tablet has too little free space.');
   });
 
+  it('while an update is on its way or waits for its tap', async () => {
+    const { open } = big();
+    expect(await line(open({ updating: () => true }))).toBe("Sharper pictures: 0 of 12 saved. The rest arrive after the game's update.");
+  });
+
   it('no line while no worker is in charge; the switch is there', async () => {
     const { open } = big();
     const packs = open({ link: new Link(null) });
@@ -593,6 +642,12 @@ describe('packStart: whether and when', () => {
     expect(packs.ask(fileName('c0r0'))).toBeNull();
     expect(packs.known).toBe(true);
     expect(packs.setting()).toBeNull();
+  });
+
+  it('main.ts hands over the device as it is', () => {
+    // main.ts starts the whole game, so its few lines of wiring are read, not run.
+    const wiring = /new Packs\(packStart\(\{([\s\S]*?)\n\}\)\)/.exec(readFileSync('src/main.ts', 'utf8'))?.[1] ?? '';
+    for (const part of ['web: import.meta.env.PROD && !isNativeApp(),', 'updating: updateUnderWay,', 'estimate: (navigator.storage as StorageManager | undefined)?.estimate?.bind(navigator.storage),', "draws: () => look === 'lantern' && drawsLargeTiles(game),"]) expect(wiring).toContain(part);
   });
 
   it('the free room is what the browser allows less what is used; null when it does not say', async () => {

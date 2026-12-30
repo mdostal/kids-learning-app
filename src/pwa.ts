@@ -20,7 +20,7 @@
  */
 import { BUILD, UpdateWatch, type UpdateState } from './core/update';
 import { detectPlatform, isInstalled, offlineState, PRECACHE_PREFIX, type InstallSource, type OfflineState } from './core/installHelp';
-import { askWorker, PACK_MESSAGE } from './core/packs';
+import { askWorker, PACK_MESSAGE, roomLeft } from './core/packs';
 import { markState, watchState } from './services';
 import { mountUpdateBar } from './ui/updateBar';
 
@@ -30,6 +30,8 @@ const ASK_EVERY_MS = 15 * 60 * 1000;
 const RETRY_MS = 30 * 1000;
 /** How long the packs may take to go before a failed fetch is tried again all the same (a worker of 1.1.6 does not know them). */
 const DROP_MS = 5000;
+/** With room to spare a failed fetch is most likely the line; after this many in a row the packs go all the same. */
+const DROP_AFTER = 3;
 /** After the tap, how long to wait for the new version to take over before reloading anyway. */
 const TAKE_OVER_MS = 4000;
 /** The screens the bar may show on. */
@@ -90,6 +92,7 @@ export function registerServiceWorker(): void {
   let retry: number | null = null;
   /** The last fetch of the newer version failed, and none has worked since. */
   let failing = false;
+  let failures = 0;
   let tapped = false;
 
   // The tap: tell the waiting version to take over; the page reloads when it has (`controllerchange`).
@@ -126,6 +129,7 @@ export function registerServiceWorker(): void {
         // Fetched: waiting for the tap (or, with no page left to ask, already in charge).
         fetched = true;
         failing = false;
+        failures = 0;
         if (retry !== null) window.clearInterval(retry);
         retry = null;
         watch.fetchedNewer();
@@ -133,10 +137,15 @@ export function registerServiceWorker(): void {
         // The fetch failed part way (2,000 or so files): keep asking until it works; what did arrive is kept.
         watch.fetchFailed();
         failing = true;
+        failures++;
         // It may have found no room: the background packs give theirs back first, and come again after the update.
         const active = registration?.active;
-        const room = active && !fetched ? askWorker(active, { type: PACK_MESSAGE.drop }, DROP_MS) : Promise.resolve(null);
-        void room.then(() => {
+        const giveRoom = async () => {
+          if (!active || fetched) return;
+          if (failures < DROP_AFTER && (await roomLeft(navigator.storage?.estimate?.bind(navigator.storage)))) return;
+          await askWorker(active, { type: PACK_MESSAGE.drop }, DROP_MS);
+        };
+        void giveRoom().then(() => {
           if (failing) retry ??= window.setInterval(ask, RETRY_MS);
         });
       }

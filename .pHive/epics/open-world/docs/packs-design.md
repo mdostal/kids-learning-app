@@ -28,14 +28,15 @@ Triage t-145. Written 2026-12-30 by the orchestrator. It takes the smallest usef
 7. **Only a device that will draw them** (`wantLargeTiles`, the rich tier) fetches the pack. (H9)
 8. **On the web the map asks for a sharp tile only when the worker has it**, so no sharp tile ever comes straight from the server and the switch really saves data. In the tablet apps and on a dev server it asks as today. (H1)
 9. **No swap in view because of a pack:** a tile that arrives is used the next time that tile comes into view or the map is entered. (H7)
-10. **Room.** No pack while the browser reports less than 150 MB free (room for a whole update twice over). An update that fails to save asks the worker to drop the packs before the next try. (H6) From the moment an update is found until it is in (coming, failed and waiting to be tried again, or waiting for its tap) no pack file is fetched; the pack goes on after it. (added at implementation)
-11. **Clean-up.** All packs are in one cache, `kla-v2-packs`. When this build's files are all there, or the switch is on, addresses this build does not name are deleted. (H11)
+10. **Room.** No pack while the browser reports less than 150 MB free (room for a whole update twice over). An update that fails to save asks the worker to drop the packs before the next try, when the browser reports less than 150 MB free or does not say; with room to spare a failure is most likely the line, and the packs stay until the third in a row. (H6, changed after the review: one lost request threw 8 MB away) From the moment an update is found until it is in (coming, failed and waiting to be tried again, or waiting for its tap) no pack file is fetched; the pack goes on after it. (added at implementation)
+11. **Clean-up.** All packs are in one cache, `kla-v2-packs`. When this build's files are all there, the switch is on or there is too little room, addresses this build does not name are deleted. (H11)
 12. **The grown-ups' area,** "On this tablet", has one switch and one line. The browser's data saver sets the switch's first position; a grown-up can change it. (U3, C2) With all 12 saved and the switch on, the line is that of "all saved": turning the switch on never deletes a saved file of this build, it only stops new ones. (added at implementation)
 
     | State | Words |
     |---|---|
     | all saved | Sharper pictures: saved on this tablet (8 MB). |
     | some saved, on the way | Sharper pictures: 5 of 12 saved. The rest arrive while the game is open. |
+    | an update on its way, or waiting for its tap | Sharper pictures: 5 of 12 saved. The rest arrive after the game's update. |
     | switch "Keep the download small" on | Sharper pictures: not downloaded. (with files saved: 5 of 12 saved, no more are downloaded.) |
     | under 150 MB free | Sharper pictures: this tablet has too little free space. |
     | no worker yet, no answer, install still saving | no line |

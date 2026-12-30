@@ -47,6 +47,8 @@ const MAP_UP_MS = 10_000;
 const NO_ANSWER_MS = 30_000;
 /** Room for a whole update twice over: with less, packs are not fetched. */
 const MIN_FREE = 150 * 1024 * 1024;
+/** After this many downloads that met a file they could not keep, no more are started until the game is opened again. */
+const MAX_SPOILT = 2;
 /** The switch "Keep the download small": '1' or '0'; not there until a grown-up has chosen. */
 export const SMALL_DOWNLOAD_KEY = 'kla.small-download.v1';
 
@@ -121,6 +123,12 @@ export function packStart(d: PackDevice): PackHost {
   };
 }
 
+/** Whether the browser says there is room. False: it says there is too little; null: it does not say. */
+export async function roomLeft(estimate: PackDevice['estimate']): Promise<boolean | null> {
+  const e = await Promise.resolve(estimate?.()).catch(() => undefined);
+  return e?.quota === undefined ? null : e.quota - (e.usage ?? 0) >= MIN_FREE;
+}
+
 /** One question to a worker and its answer, or null when there is none within `waitMs`. */
 export function askWorker<T>(worker: PackWorker, message: unknown, waitMs: number): Promise<T | null> {
   return new Promise((resolve) => {
@@ -153,6 +161,8 @@ export class Packs {
   /** The map has been on screen for long enough. */
   private due = false;
   private running = false;
+  /** Downloads so far that met a file that could not be kept. */
+  private spoilt = 0;
   /** The grown-up's choice, where the device keeps nothing. */
   private chosen: string | null = null;
 
@@ -242,6 +252,7 @@ export class Packs {
       bytes: this.files.reduce((n, f) => n + f.size, 0),
       small: this.small,
       noRoom: await this.noRoom(),
+      updating: this.updating(),
     });
   }
 
@@ -265,7 +276,7 @@ export class Packs {
 
   /** Starts a download if it is time for one and none is running. */
   private go(): void {
-    if (!this.due || !this.voiceOver || this.running || !this.host.link?.controller || !this.host.draws()) return;
+    if (!this.due || !this.voiceOver || this.running || this.spoilt >= MAX_SPOILT || !this.host.link?.controller || !this.host.draws()) return;
     this.running = true;
     void this.run().finally(() => (this.running = false));
   }
@@ -276,17 +287,22 @@ export class Packs {
 
   private async run(): Promise<void> {
     if (this.updating() || !(await this.look())) return;
+    let kept = true;
     for (const f of this.files) {
       if (this.have.has(addressOf(f))) continue;
       if (this.small || !this.host.draws() || (await this.noRoom()) || this.updating()) break;
       const said = await this.tell<{ ok: boolean; why?: string }>({ type: PACK_MESSAGE.get, address: addressOf(f) });
       if (!said) return;
       if (said.ok) this.have.add(addressOf(f));
-      // A file the server has in another version is passed over; with no connection or no room the rest would fail too.
-      else if (said.why !== 'wrong') break;
+      else {
+        if (said.why !== 'offline') kept = false;
+        // A file the server has in another version is passed over; with no connection or no room the rest would fail too.
+        if (said.why !== 'wrong') break;
+      }
     }
+    if (!kept) this.spoilt++;
     // What this build does not name goes: once its own files are all there, or when they are not going to come.
-    if (this.updating() || !(this.small || this.files.every((f) => this.have.has(addressOf(f))))) return;
+    if (this.updating() || !(this.small || this.files.every((f) => this.have.has(addressOf(f))) || (await this.noRoom()))) return;
     await this.tell({ type: PACK_MESSAGE.tidy, keep: this.files.map(addressOf) });
   }
 }

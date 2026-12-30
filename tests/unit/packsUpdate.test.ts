@@ -5,7 +5,8 @@ import { FakeCaches, Site, startWorker, type Worker } from './packTablet';
  * An update that fails to save gives the packs' room back before the next try (ow-07 AC9).
  * registerServiceWorker (src/pwa.ts) runs for real against a stand-in registration whose worker in charge is
  * the real public/sw-update.js. The contract: when a newer worker ends as 'redundant', the page has the worker
- * in charge delete the cache 'kla-v2-packs', and only then asks for the update again. A worker that does not
+ * in charge delete the cache 'kla-v2-packs', and only then asks for the update again. With 150 MB free or more
+ * a failure is most likely the line, so the packs stay until the third in a row. A worker that does not
  * answer (1.1.6) must not keep the update from being tried.
  */
 class Installing extends EventTarget {
@@ -27,7 +28,12 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, 'serviceWorker');
+  Reflect.deleteProperty(navigator, 'storage');
 });
+
+const MB = 1024 * 1024;
+/** What the browser says is free. */
+const room = (free: number) => Object.defineProperty(navigator, 'storage', { value: { estimate: async () => ({ quota: free + 60 * MB, usage: 60 * MB }) }, configurable: true });
 
 /** The page is open on the old version; the new one starts to come in. `tries` is what was saved at each look for an update. */
 async function updating(active: Worker) {
@@ -67,6 +73,28 @@ describe('an update that could not be saved (AC9)', () => {
     await seconds(65);
     expect(tries.length).toBeGreaterThan(0);
     expect(tries[0]).toEqual(['kla-v2-precache-v2', 'kla-v2-voice-leda-later']);
+  });
+
+  it('with little room they go at the first failure', async () => {
+    room(149 * MB);
+    const { comes } = await updating(startWorker(caches, new Site({})));
+    comes().becomes('redundant');
+    await seconds(10);
+    expect([...caches.all.keys()]).not.toContain('kla-v2-packs');
+  });
+
+  it('with room to spare a dropped line costs no pictures; a third failure in a row does', async () => {
+    room(10_000 * MB);
+    const { tries, comes } = await updating(startWorker(caches, new Site({})));
+    for (const failure of [1, 2]) {
+      comes().becomes('redundant');
+      await seconds(35);
+      expect(tries.length, `failure ${failure} is tried again`).toBeGreaterThanOrEqual(failure);
+      expect([...caches.all.keys()], `after failure ${failure}`).toContain('kla-v2-packs');
+    }
+    comes().becomes('redundant');
+    await seconds(10);
+    expect([...caches.all.keys()]).not.toContain('kla-v2-packs');
   });
 
   it('no pack is fetched from the moment an update is found: while it comes in, after it failed, and while it waits for its tap', async () => {

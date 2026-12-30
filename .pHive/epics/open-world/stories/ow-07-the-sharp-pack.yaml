@@ -1,7 +1,7 @@
 id: ow-07-the-sharp-pack
 epic: open-world
 title: The sharp map tiles arrive in the background
-status: pending
+status: in_progress
 complexity: high
 methodology: tdd
 depends_on:
@@ -16,7 +16,7 @@ acceptance_criteria:
 - 'AC6 (unit, browser): With "Keep the download small" on, the map asks the server for no sharp tile, seen in view or not, and a running download ends with the file it is on. The words in every state are those of the table in decision 12.'
 - 'AC7 (unit): Every pack request goes to our own site with nothing but the picture''s hash. The tablet apps ask for the sharp tiles as today, and show no line and no switch. A device that does not draw sharp tiles fetches none.'
 - 'AC8 (build): The build prints the pack''s files and size, and fails when a file in worlds/tiles2x is in both the install and the pack, or in neither.'
-- 'AC9 (unit): Under 150 MB free no pack is fetched; an update that fails to save has the packs dropped before the next try.'
+- 'AC9 (unit): Under 150 MB free no pack is fetched; an update that fails to save for want of room (under 150 MB free, not known, or the third failure in a row) has the packs dropped before the next try.'
 metric:
   applies: true
   name: first download on the web

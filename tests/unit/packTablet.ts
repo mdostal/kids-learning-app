@@ -74,12 +74,14 @@ const bare = (url: string): string => url.split('?')[0]!;
 
 class FakeCache {
   readonly held = new Map<string, Uint8Array<ArrayBuffer>>();
+  constructor(private readonly full: () => boolean = () => false) {}
   async match(key: Key, opts?: CacheQueryOptions): Promise<Response | undefined> {
     const url = at(key);
     const hit = this.held.get(url) ?? (opts?.ignoreSearch ? [...this.held].find(([k]) => bare(k) === bare(url))?.[1] : undefined);
     return hit && new Response(hit, { headers: { 'Content-Type': 'image/webp' } });
   }
   async put(key: Key, res: Response): Promise<void> {
+    if (this.full()) throw new DOMException('no room', 'QuotaExceededError');
     this.held.set(at(key), new Uint8Array(await res.arrayBuffer()));
   }
   async delete(key: Key): Promise<boolean> {
@@ -91,9 +93,11 @@ class FakeCache {
 }
 
 export class FakeCaches {
+  /** A full tablet: nothing more can be written. */
+  full = false;
   readonly all = new Map<string, FakeCache>();
   async open(name: string): Promise<FakeCache> {
-    if (!this.all.has(name)) this.all.set(name, new FakeCache());
+    if (!this.all.has(name)) this.all.set(name, new FakeCache(() => this.full));
     return this.all.get(name)!;
   }
   async match(key: Key, opts?: CacheQueryOptions): Promise<Response | undefined> {
