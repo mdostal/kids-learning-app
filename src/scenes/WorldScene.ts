@@ -194,7 +194,7 @@ export class WorldScene extends WalkScene {
     const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
     // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
     markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
-    // The archway on the far side when it leads outside (the next room has a sign of its own on the map, or the door is on that side).
+    // A second way outside, where there is one: the far archway in the flat rooms, the other painted opening in the painted ones.
     const wayOut = this.children.getByName('way-out') as Phaser.GameObjects.Image | null;
     markState('wayOut', wayOut ? `${Math.round(wayOut.x)},${Math.round(wayOut.y)}` : 'none');
     this.addCritter();

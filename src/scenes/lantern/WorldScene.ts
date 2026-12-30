@@ -307,7 +307,7 @@ export class LanternWorldScene extends WorldScene {
       const img = drawn ? this.addArch(drawn) : null;
       const light = this.halo(at, marked ? HALO_DOOR : to.to === 'room' ? HALO_WAY : HALO_EARNED);
       const spot = { img: light, standAt: at.standAt };
-      if (to.to === 'map') this.addWayOut(spot, way === 'wayBack' ? 'home' : 'way-out');
+      if (to.to === 'map') this.addWayOut(spot, marked ? 'home' : 'way-out');
       else if (to.to === 'room') this.addZoneSign(to.zone < this.zoneIndex ? 'back' : 'next', to.zone, spot);
       else this.addShut(light.setName(`shut-door-${way}`), at);
       if (picture) arches.push(`${picture.of}@${Math.round(picture.x)},${Math.round(picture.y)}`);
