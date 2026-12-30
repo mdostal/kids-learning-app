@@ -587,7 +587,7 @@ export function clearOfSigns(p: Pt, signs: readonly SignBox[], crowd: (q: Pt) =>
 }
 
 /**
- * The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign.
+ * The painted houses that are tapped like their signs (centre and size in painting pixels). Tapping one is the same as tapping its sign.
  * `windows` are the middles of the painted window panes, which glow amber at dusk (PANT-2651).
  */
 export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number; windows: readonly Pt[] })[] = [
@@ -596,6 +596,9 @@ export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height:
   { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210, windows: [{ x: 1045, y: 385 }, { x: 1170, y: 438 }, { x: 1213, y: 424 }] },
   // The lower cottage on the farm tile (painting pixels of the world, not the tile).
   { id: 'house', x: 2520, y: 1288, width: 200, height: 160, windows: [{ x: 2533, y: 1338 }] },
+  // The farm shop and the schoolhouse (t-142). The school's box starts below the bell, which rings when it is tapped.
+  { id: 'shapes', x: 450, y: 1812, width: 420, height: 224, windows: [{ x: 467, y: 1895 }, { x: 637, y: 1818 }] },
+  { id: 'words', x: -900, y: 1910, width: 430, height: 230, windows: [{ x: -1103, y: 1928 }, { x: -955, y: 2010 }, { x: -850, y: 2010 }, { x: -714, y: 1920 }] },
 ];
 
 /** Where the guide stands on a fresh launch. */

@@ -1,5 +1,6 @@
 import { lockAllowsZone, type AreaLock } from './areaLock';
 import { spotFor } from './lantern/homeMap';
+import { archPictureOf, paintedPlace, type ArchBox, type Hotspot, type WaySpot } from './lantern/places';
 import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
 
@@ -44,18 +45,75 @@ export function archway(worldId: string, zone: number, side: 'back' | 'next', lo
   return { to: 'map', ...(sign ? { sign: sign.id } : {}) };
 }
 
+/** The picture of a room in the arch that leads to it, as drawn (design px). */
+export interface ArchPicture extends ArchBox {
+  /** The id of the painted place it shows. */
+  of: string;
+  texture: string;
+  /** Under public/assets/lantern/. */
+  file: string;
+}
+
+/** One way out of a painted room. */
+export interface RoomWay {
+  /** Outside, to a room, or 'shut': a painted opening with nowhere to go for a child who is locked in; it only answers the tap. */
+  to: Archway | { to: 'shut' };
+  /** Which of the room's ways it is. */
+  way: WaySpot;
+  /** What a tap reaches, and where the guide stands for it. */
+  at: Hotspot;
+  /** The one way that is shown as the way outside. */
+  marked?: true;
+  /** On every way to another room, and on no other. */
+  picture?: ArchPicture;
+  /** What is seen through a way outside that does not look like one. */
+  view?: ArchBox & { texture: string; file: string };
+}
+
 /**
- * The sign a room leads out to by a way outside of its own, or null when it needs none (ow-04, triage t-135).
- * A child who goes in at a sign can go straight out again from the room it opens. Most of those rooms have their
- * door for that; one that comes last in its row of rooms has only the way back to the room before it, and so gets
- * a way outside beside it. None for a locked child, who has no map to go out to.
+ * Every way out of a painted room (ow-06). One rule, in every room: the painted opening that looks most like a door
+ * leads outside, to the map; a room next door is behind an arch with a picture of that room in it. `archway` says
+ * which rooms are joined, this says which thing in the room leads there:
+ * - the big door (`door` in places.ts) leads outside and is the one way marked so;
+ * - a room next door has its picture in the other painted opening, or in the small arch on the floor (`arch`) when
+ *   there is no opening for it. A second opening with no picture leads outside too;
+ * - for a locked child, who has no outside, the left opening leads to the room before and the right one to the room
+ *   after, each with its picture. One with no room to go to is shut, and says so when it is tapped.
  */
-export function wayOutside(worldId: string, zone: number, lock: AreaLock | null): string | null {
+export function roomWays(worldId: string, zone: number, lock: AreaLock | null): RoomWay[] {
   const world = findWorld(worldId);
-  const here = world && zonesOf(world)[zone];
-  const sign = here && spotFor(worldId, here.id);
-  if (lock || !sign || sign.zoneId !== here.id) return null;
-  return (['back', 'next'] as const).some((side) => archway(worldId, zone, side, lock)?.to === 'map') ? null : sign.id;
+  const zones = world ? zonesOf(world) : [];
+  const place = zones[zone] && paintedPlace(worldId, zones[zone].id);
+  if (!place) return [];
+  const rooms = (['back', 'next'] as const).flatMap((side) => {
+    const a = archway(worldId, zone, side, lock);
+    return a?.to === 'room' ? [{ side, to: a }] : [];
+  });
+  const toRoom = (way: WaySpot, at: Hotspot, show: ArchBox, to: Extract<Archway, { to: 'room' }>): RoomWay => {
+    const of = paintedPlace(worldId, zones[to.zone].id);
+    return { to, way, at, ...(of ? { picture: { ...show, of: of.id, ...archPictureOf(of) } } : {}) };
+  };
+  const openings = (['wayBack', 'wayOn'] as const).flatMap((way) => (place[way] ? [{ way, side: way === 'wayBack' ? 'back' : 'next', at: place[way] }] : []));
+  if (lock) {
+    return openings.map(({ way, side, at }) => {
+      const room = rooms.find((r) => r.side === side);
+      return room ? toRoom(way, at, at.show ?? at, room.to) : { to: { to: 'shut' }, way, at };
+    });
+  }
+  const sign = spotFor(worldId, zones[zone].id);
+  const outside: Archway = { to: 'map', ...(sign ? { sign: sign.id } : {}) };
+  const door = place.door ?? 'wayBack';
+  const other = openings.find((o) => o.way !== door);
+  // More rooms than the arch on the floor can take: one of them is in the other opening, the one on its own side first.
+  const inOther = other && rooms.length > (place.arch ? 1 : 0) ? (rooms.find((r) => r.side === other.side) ?? rooms[0]) : undefined;
+  const onFloor = rooms.find((r) => r !== inOther);
+  return [
+    ...openings.map(({ way, at }): RoomWay => {
+      if (way !== door) return inOther ? toRoom(way, at, at.show ?? at, inOther.to) : { to: outside, way, at };
+      return { to: outside, way, at, marked: true, ...(at.outside ? { view: at.outside } : {}) };
+    }),
+    ...(onFloor && place.arch ? [toRoom('arch', place.arch, { x: place.arch.x, y: place.arch.y, width: place.arch.width, height: place.arch.height, framed: true }, onFloor.to)] : []),
+  ];
 }
 
 export type SceneStarter = (place: Place) => void;

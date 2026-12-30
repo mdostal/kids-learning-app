@@ -9,13 +9,13 @@ import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
-import { enterPlaceAt, HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { ARCH_FRAME, enterPlaceAt, HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH, type ENTER_AT } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, covers, type Point, type Rect } from '../../core/walk';
-import { archway, wayOutside, type Archway } from '../../core/navigation';
+import { archway, roomWays, type Archway, type RoomWay } from '../../core/navigation';
 import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import { itemsIn } from '../../core/economy/catalog';
 import type { SkillLabelSpot } from '../skillLabel';
@@ -26,13 +26,15 @@ import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSp
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
-import { markState } from '../../services';
+import { markState, services } from '../../services';
+import { bounce } from '../steady';
 import { tapNudge } from '../tapNudge';
 import { signTexture } from '../spotSign';
 import type { ShopLaunch } from '../ShopScene';
 import { shopPicture } from '../shopArt';
 import { Tex } from '../textures';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
+import { archTexture } from './archPicture';
 import { haloTexture, paceWords } from './shared';
 import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
@@ -53,6 +55,8 @@ const HALO_EARNED = 0.12;
 const HALO_HOVER = 0.85;
 /** The ways out are lit too, but still and fainter: the games are what the room is for. */
 const HALO_WAY = 0.22;
+/** The big door that leads outside is lit a little more than the other ways (ow-06). */
+const HALO_DOOR = 0.4;
 /** What the world scene calls its ways out (WorldScene.buildPlace). */
 const WAY_NAMES: ReadonlySet<string> = new Set(['home', 'way-out', 'zone-back', 'zone-next', 'medallion']);
 /** A walk shorter than this is not worth starting (a finger dragged slowly just ahead of the guide). */
@@ -64,7 +68,7 @@ const STUDIO_ARRIVE_MS = 400;
  * A world in the lantern look. A zone with a painted place
  * (`core/lantern/places.ts`) is shown as that place: the painting fills the
  * screen, each game is a thing in it with a soft light round it and its star
- * pinned to its corner, the door and the archway are the ways out, and the
+ * pinned to its corner, the door leads outside and an arch shows the room next door, and the
  * guide is the lantern puppet. Everything else (stars, names, the game panel,
  * the critter, the top bar) is the world scene's own.
  *
@@ -105,7 +109,16 @@ export class LanternWorldScene extends WorldScene {
 
   protected override enterFrom(side: keyof typeof ENTER_AT): Point {
     const place = this.paintedHere();
-    return place ? enterPlaceAt(place, side) : super.enterFrom(side);
+    if (!place) return super.enterFrom(side);
+    // Beside the way that leads back to the room the child came from, wherever in this room it is.
+    const from = this.zoneIndex + (side === 'fromLeft' ? -1 : 1);
+    const way = this.waysHere().find((w) => w.to.to === 'room' && w.to.zone === from)?.way;
+    return enterPlaceAt(place, way ?? (side === 'fromLeft' ? 'wayBack' : 'wayOn'));
+  }
+
+  /** Every way out of this room for this child. (Asked for before the scene has its services, too: the guide's way in depends on it.) */
+  private waysHere(): RoomWay[] {
+    return roomWays(this.world.id, this.zoneIndex, services(this).areaLock.lock);
   }
 
   override init(data: { worldId?: string; zone?: number; open?: string; studio?: string }): void {
@@ -131,7 +144,7 @@ export class LanternWorldScene extends WorldScene {
   preload(): void {
     const place = this.place;
     if (!place) return;
-    for (const asset of [...LANTERN_ASSETS, ...placeFiles(place, this.tier)]) {
+    for (const asset of [...LANTERN_ASSETS, ...placeFiles(place, this.tier), ...this.wayFiles()]) {
       if (!this.textures.exists(asset.key)) loadPaintedFile(this.load, asset);
     }
     // No painting, no place: the flat view still works. A preview place draws placeholders instead.
@@ -140,6 +153,12 @@ export class LanternWorldScene extends WorldScene {
     };
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, failed);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, failed));
+  }
+
+  /** What stands in this room's ways out: pictures of the rooms next door only. */
+  private wayFiles(): { key: string; file: string }[] {
+    const drawn = this.waysHere().flatMap((w) => w.picture ?? w.view ?? []);
+    return [...drawn, ...(drawn.some((d) => d.framed) ? [ARCH_FRAME] : [])].map(({ texture, file }) => ({ key: texture, file }));
   }
 
   protected override get walkArea(): Rect {
@@ -262,11 +281,6 @@ export class LanternWorldScene extends WorldScene {
     };
   }
 
-  protected override homeDoor(): TapSpot {
-    if (!this.place) return super.homeDoor();
-    return { img: this.halo(this.place.wayBack, HALO_WAY), standAt: this.place.wayBack.standAt };
-  }
-
   /** The medallion is not in the painting: its picture stands in the place's medallion box. */
   protected override medallionSpot(): TapSpot | null {
     const at = this.place?.medallion;
@@ -282,27 +296,54 @@ export class LanternWorldScene extends WorldScene {
   }
 
   /**
-   * The way outside of a room that a sign opens and that has only its door to the room before (ow-04): an open
-   * archway beside the door, with daylight, the land outside and that same sign in it. A closed door is a room,
-   * the open archway is outside.
+   * The painted room's ways out (`roomWays` says which leads where, ow-06): the big door leads outside, and an arch
+   * with a picture of the room behind it leads to that room. A door that is shut for a locked child answers and stays shut.
    */
-  protected override ownWayOutside(): TapSpot | null {
-    const at = this.place?.wayOutside;
-    if (!at || !this.textures.exists(at.texture) || !wayOutside(this.world.id, this.zoneIndex, this.svc.areaLock.lock)) return null;
-    this.halo(at, HALO_WAY).setDepth(0.9);
-    this.add.ellipse(at.x, at.y + at.height / 2 - 1, at.width * 1.12, 20, 0x2a160c, 0.35).setDepth(0.9);
-    return { img: this.add.image(at.x, at.y, at.texture).setDisplaySize(at.width, at.height).setDepth(1), standAt: at.standAt };
+  protected override buildWays(): void {
+    if (!this.place) return super.buildWays();
+    const arches: string[] = [];
+    for (const { to, way, at, marked, picture, view } of this.waysHere()) {
+      const drawn = picture ?? view;
+      const img = drawn ? this.addArch(drawn) : null;
+      const light = this.halo(at, marked ? HALO_DOOR : to.to === 'room' ? HALO_WAY : HALO_EARNED);
+      const spot = { img: light, standAt: at.standAt };
+      if (to.to === 'map') this.addWayOut(spot, way === 'wayBack' ? 'home' : 'way-out');
+      else if (to.to === 'room') this.addZoneSign(to.zone < this.zoneIndex ? 'back' : 'next', to.zone, spot);
+      else this.addShut(light.setName(`shut-door-${way}`), at);
+      if (picture) arches.push(`${picture.of}@${Math.round(picture.x)},${Math.round(picture.y)}`);
+      // The small arch is a thing of its own, so it answers the finger with its light.
+      if (img && drawn?.framed) light.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => !this.leaving && bounce(this, [img], 1.06, { duration: 90, ease: 'Quad.easeOut' }));
+    }
+    markState('arches', arches.join(' ') || 'none');
+  }
+
+  /** What is seen through a way: it fills a painted opening, or stands on the floor in its own small arch. */
+  private addArch(at: NonNullable<RoomWay['picture'] | RoomWay['view']>): Phaser.GameObjects.Image | null {
+    const key = archTexture(this, at);
+    if (!key) return null;
+    if (at.framed) {
+      const foot = at.y + at.height / 2;
+      // In the sky there is no floor: it stands on a cloud of its own.
+      if (this.place?.tufts && at.y < this.place.floor.y - at.height) this.add.image(at.x, foot + 14, tuftTexture(this)).setDisplaySize(at.width * 1.3, 58).setDepth(0.8);
+      else this.add.ellipse(at.x, foot - 1, at.width * 1.12, 20, 0x2a160c, 0.35).setDepth(0.6);
+    }
+    return this.add.image(at.x, at.y, key).setDisplaySize(at.width, at.height).setDepth(0.7).setName('arch-picture');
+  }
+
+  /** A door with nowhere to go for a child who is locked in: it answers at once and stays shut. */
+  private addShut(light: Phaser.GameObjects.Image, at: Hotspot): void {
+    light.setInteractive({
+      hitArea: new Phaser.Geom.Rectangle(HALO_PAD, HALO_PAD, at.width, at.height),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      useHandCursor: true,
+    });
+    light.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => !this.leaving && tapNudge(this, light));
+    this.ways.push({ x: at.x - at.width / 2, y: at.y - at.height / 2, width: at.width, height: at.height });
   }
 
   /** The Reading Cabin is a place of its own on this map, with its own sign: it welcomes a child to itself, not to the Letter Garden. */
   protected override arriveLine(): string {
     return this.place?.id === 'reading-cabin' ? line('lantern.sounds.arrive') : super.arriveLine();
-  }
-
-  protected override zoneSign(side: 'next' | 'back'): TapSpot {
-    const at = side === 'next' ? this.place?.wayOn : this.place?.wayBack;
-    if (!at) return super.zoneSign(side);
-    return { img: this.halo(at, HALO_WAY), standAt: at.standAt };
   }
 
   protected override spotSign(spot: ActivitySpot): SpotSign {
@@ -395,17 +436,17 @@ export class LanternWorldScene extends WorldScene {
 
   protected override skillLabelAvoid(): Rect[] {
     if (!this.place) return [];
+    const arches = this.waysHere().flatMap(({ picture: a }) => (a ? [{ x: a.x - a.width / 2, y: a.y - a.height / 2, width: a.width, height: a.height }] : []));
     if (this.place.medallions) {
       const m = MEDALLION_SIZE / 2;
-      return Object.values(this.place.spots).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }));
+      return [...arches, ...Object.values(this.place.spots).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }))];
     }
     const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
     const plaques = Object.values(this.place.spots).map((at) => {
       const tag = plaqueAt(at);
       return { x: tag.x - r, y: tag.y - r, width: r * 2, height: r * 2 };
     });
-    const out = this.place.wayOutside;
-    return out ? [...plaques, { x: out.x - out.width / 2, y: out.y - out.height / 2, width: out.width, height: out.height }] : plaques;
+    return [...plaques, ...arches];
   }
 
   /**

@@ -16,7 +16,7 @@ acceptance_criteria:
 - 'AC6: A child locked to some rooms sees no way outside, and no painted door that swallows a tap in silence.'
 - 'AC7: The first look does not change.'
 - 'AC8: A tap on the farm shop or the schoolhouse, door and windows included, opens the card of its sign when the guide is near, and walks him there first when he is not (t-142, only these two buildings).'
-- 'AC9: First download at most 54.80 MB.'
+- 'AC9: First download at most 54.70 MB (the cap tests/e2e/open-south.spec.ts already holds).'
 metric:
   applies: false
   justification: The result is a rule that holds in all 25 rooms or a list of rooms where it does not; no number moves over time.

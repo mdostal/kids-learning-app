@@ -2180,7 +2180,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * The three painted houses are the biggest, warmest things on the map, so a small child taps
+   * The painted houses are the biggest, warmest things on the map, so a small child taps
    * them first. A tap on a house does the same as a tap on its sign.
    */
   private addHouses(): void {

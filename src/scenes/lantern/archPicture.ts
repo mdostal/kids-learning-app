@@ -1,0 +1,54 @@
+import type Phaser from 'phaser';
+import { ARCH_FRAME, type ArchBox } from '../../core/lantern/places';
+import { createCanvasTexture } from '../canvasTexture';
+
+/** The opening in the frame, in parts of its width and height (printed by tools/lantern/south/ways_out.py). */
+const IN_FRAME = { left: 0.151, right: 0.868, top: 0.135, spring: 0.466 } as const;
+/** How high the round top of a painted opening is, in parts of its width. */
+const ROUND = 0.62;
+/** Pixels for each design px, as the room paintings have. */
+const K = 2;
+
+/**
+ * The picture that stands in a way out (ow-06): the piece of a room, cut to the round shape of the opening, with a
+ * little shade at its edge so it lies behind the wall. `framed` puts the small wooden arch round it. Returns the
+ * texture's key, which holds the picture's own, or null when the picture did not load (the way itself still works).
+ */
+export function archTexture(scene: Phaser.Scene, at: ArchBox & { texture: string }): string | null {
+  const { textures } = scene;
+  if (!textures.exists(at.texture)) return null;
+  const key = `${at.texture}.${Math.round(at.width)}x${Math.round(at.height)}${at.framed ? '.framed' : ''}`;
+  if (textures.exists(key)) return key;
+  const w = Math.round(at.width * K);
+  const h = Math.round(at.height * K);
+  const tex = createCanvasTexture(scene, key, w, h);
+  if (!tex) return null;
+  const c = tex.getContext();
+  const left = at.framed ? w * IN_FRAME.left : 0;
+  const right = at.framed ? w * IN_FRAME.right : w;
+  const top = at.framed ? h * IN_FRAME.top : 0;
+  const spring = at.framed ? h * IN_FRAME.spring : w * ROUND;
+  const wide = right - left;
+  const high = h - top;
+  c.save();
+  c.beginPath();
+  c.moveTo(left, h);
+  c.lineTo(left, spring);
+  c.ellipse(left + wide / 2, spring, wide / 2, spring - top, 0, Math.PI, 2 * Math.PI);
+  c.lineTo(right, h);
+  c.closePath();
+  c.clip();
+  // Fill the opening and keep the picture's middle, where the room's thing is.
+  const src = textures.get(at.texture).getSourceImage() as HTMLImageElement;
+  const s = Math.max(wide / src.width, high / src.height);
+  c.drawImage(src, left + (wide - src.width * s) / 2, top + (high - src.height * s) / 2, src.width * s, src.height * s);
+  c.strokeStyle = 'rgba(36, 16, 6, 0.13)';
+  for (const width of [6, 12, 20, 30]) {
+    c.lineWidth = width;
+    c.stroke();
+  }
+  c.restore();
+  if (at.framed && textures.exists(ARCH_FRAME.texture)) c.drawImage(textures.get(ARCH_FRAME.texture).getSourceImage() as HTMLImageElement, 0, 0, w, h);
+  tex.refresh();
+  return key;
+}
