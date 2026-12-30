@@ -446,7 +446,7 @@ test.describe('the lantern look', () => {
     await tapDesign(page, place.wayOn!.x, place.wayOn!.y);
     await playAll('little-letters', 'little-letters-garden-room');
     const garden = paintedPlace('writing', 'little-letters')!;
-    await tapDesign(page, garden.wayBack.x, garden.wayBack.y);
+    await tapDesign(page, garden.wayOn!.x, garden.wayOn!.y); // the arch with the cabin in it; the door leads outside (ow-06)
     await expectScene(page, 'world:writing');
     await page.waitForTimeout(600);
     await expect(game).toHaveAttribute('data-place', 'big-letters-cabin');
@@ -457,17 +457,17 @@ test.describe('the lantern look', () => {
     await tapDesign(page, place.wayBack.x, place.wayBack.y);
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
 
-    // The porch is behind the red letter box, with the attic through its archway; the attic's way back leads outside.
+    // The porch is behind the red letter box, with the attic through its small arch; the attic's door leads outside.
     await openMap(page);
     await tapMapPlace(page, 'mail');
     await expect(game).toHaveAttribute('data-card', 'mail', { timeout: waitFor(30_000) });
     await answerCard(page, 'go');
     await playAll('paper-porch', 'paper-porch');
     expect(paintedPlace('writing', 'paper-porch')!.wayOn).toBeUndefined();
-    const porch = paintedPlace('writing', 'paper-porch')!.wayBack;
+    const porch = paintedPlace('writing', 'paper-porch')!.arch!;
     await tapDesign(page, porch.x, porch.y);
     await playAll('loop-lane', 'loop-lane-attic');
-    const attic = paintedPlace('writing', 'loop-lane')!.wayBack;
+    const attic = paintedPlace('writing', 'loop-lane')!.wayOn!;
     await tapDesign(page, attic.x, attic.y);
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
     expect(errors).toEqual([]);

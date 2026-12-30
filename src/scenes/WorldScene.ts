@@ -152,14 +152,7 @@ export class WorldScene extends WalkScene {
   protected buildPlace(): void {
     const { areaLock } = this.svc;
     const zones = zonesOf(this.world);
-    const behind = this.archway('back');
-    if (behind?.to === 'room') this.addZoneSign('back', behind.zone);
-    else if (behind) this.addWayOut(this.zoneIndex === 0 ? this.homeDoor() : this.zoneSign('back'), 'home');
-    const ahead = this.archway('next');
-    if (ahead?.to === 'room') this.addZoneSign('next', ahead.zone);
-    else if (ahead) this.addWayOut(this.zoneSign('next'), 'way-out');
-    const outside = this.ownWayOutside();
-    if (outside) this.addWayOut(outside, 'way-out');
+    this.buildWays();
     const medallion = this.zoneIndex > 0 && areaLock.allowsZoneChange(this.world.id, zones[0].id) ? this.medallionSpot() : null;
     if (medallion) {
       this.addSpot(medallion.img.setName('medallion'), medallion.standAt, () => {
@@ -201,7 +194,7 @@ export class WorldScene extends WalkScene {
     const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
     // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
     markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
-    // The archway on the far side when it leads outside (the next room has a sign of its own on the map), or the room's own way outside.
+    // A second way outside, where there is one: the far archway in the flat rooms, the other painted opening in the painted ones.
     const wayOut = this.children.getByName('way-out') as Phaser.GameObjects.Image | null;
     markState('wayOut', wayOut ? `${Math.round(wayOut.x)},${Math.round(wayOut.y)}` : 'none');
     this.addCritter();
@@ -245,14 +238,19 @@ export class WorldScene extends WalkScene {
     });
   }
 
+  /** The ways out: the door home in the first room, and the arrow signs to the rooms next door. */
+  protected buildWays(): void {
+    const behind = this.archway('back');
+    if (behind?.to === 'room') this.addZoneSign('back', behind.zone);
+    else if (behind) this.addWayOut(this.zoneIndex === 0 ? this.homeDoor() : this.zoneSign('back'), 'home');
+    const ahead = this.archway('next');
+    if (ahead?.to === 'room') this.addZoneSign('next', ahead.zone);
+    else if (ahead) this.addWayOut(this.zoneSign('next'), 'way-out');
+  }
+
   /** What the guide says on arriving in this room. */
   protected arriveLine(): string {
     return this.zone.arriveLine;
-  }
-
-  /** The way outside of a room that has only a way to the room before it (the painted look's; the flat look has none). */
-  protected ownWayOutside(): TapSpot | null {
-    return null;
   }
 
   /** True when this arrival opens something over the room at once, other than a game (the painted look's studios). */
@@ -299,7 +297,7 @@ export class WorldScene extends WalkScene {
   }
 
   /** A way out to the map: the first room's door, or an archway where the row of rooms is cut. */
-  private addWayOut(way: TapSpot, name: 'home' | 'way-out'): void {
+  protected addWayOut(way: TapSpot, name: 'home' | 'way-out'): void {
     this.addSpot(way.img.setName(name), way.standAt, () => {
       this.svc.sound.play(Tones.door);
       this.say(line('guide.home.back'));
@@ -309,8 +307,7 @@ export class WorldScene extends WalkScene {
     });
   }
 
-  private addZoneSign(side: 'next' | 'back', toZone: number): void {
-    const sign = this.zoneSign(side);
+  protected addZoneSign(side: 'next' | 'back', toZone: number, sign = this.zoneSign(side)): void {
     this.addSpot(sign.img.setName(`zone-${side}`), sign.standAt, () => {
       this.svc.sound.play(Tones.door);
       this.leave(() => this.svc.nav.goZone(toZone));

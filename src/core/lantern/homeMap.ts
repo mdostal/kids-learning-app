@@ -587,15 +587,23 @@ export function clearOfSigns(p: Pt, signs: readonly SignBox[], crowd: (q: Pt) =>
 }
 
 /**
- * The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign.
+ * The painted houses that are tapped like their signs (centre and size in painting pixels). Tapping one is the same as tapping its sign.
  * `windows` are the middles of the painted window panes, which glow amber at dusk (PANT-2651).
+ * A building that stands at a slant has two boxes, one above the other, so that its door is covered to its foot.
+ * `doorstep: false`: no lamplight on the ground and no glow at the door; those are made for a door that faces us.
  */
-export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number; windows: readonly Pt[] })[] = [
+export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number; windows: readonly Pt[]; doorstep?: false })[] = [
   { id: 'christmas', x: 400, y: 330, width: 250, height: 210, windows: [{ x: 330, y: 307 }, { x: 425, y: 378 }, { x: 493, y: 362 }] },
   { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170, windows: [{ x: 746, y: 203 }, { x: 697, y: 262 }, { x: 795, y: 262 }] },
   { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210, windows: [{ x: 1045, y: 385 }, { x: 1170, y: 438 }, { x: 1213, y: 424 }] },
   // The lower cottage on the farm tile (painting pixels of the world, not the tile).
   { id: 'house', x: 2520, y: 1288, width: 200, height: 160, windows: [{ x: 2533, y: 1338 }] },
+  // The farm shop and the schoolhouse (t-142). The school's box starts below the bell, which rings when it is tapped.
+  // Beside the shop's sign only the lower box is narrower, so that a tap on the sign stays the sign's.
+  { id: 'shapes', x: 468, y: 1768, width: 456, height: 136, windows: [{ x: 637, y: 1818 }], doorstep: false },
+  { id: 'shapes', x: 450, y: 1903, width: 420, height: 138, windows: [{ x: 467, y: 1895 }], doorstep: false },
+  { id: 'words', x: -902, y: 1895, width: 486, height: 200, windows: [{ x: -1103, y: 1935 }, { x: -714, y: 1930 }], doorstep: false },
+  { id: 'words', x: -945, y: 2054, width: 400, height: 126, windows: [{ x: -955, y: 2022 }, { x: -848, y: 2014 }], doorstep: false },
 ];
 
 /** Where the guide stands on a fresh launch. */

@@ -5,6 +5,7 @@ import { HOME_SPOTS, spotFor, spotNode, toScreen, TRAIL_NODES } from '../../src/
 import { guideTouchBox, paintedPlace } from '../../src/core/lantern/places';
 import { covers } from '../../src/core/walk';
 import { tileAt } from '../../src/core/lantern/worldMap';
+import { ROOM_DOORS } from '../unit/roomDoors';
 
 /*
  * A sign names its rooms (epic open-world, story ow-02). The book house has its own sign for the Reading Cabin
@@ -77,40 +78,40 @@ test('the Letters sign opens Sprout Patch; its way back leads outside, and the r
   await tapDesign(page, patch.wayBack.x, patch.wayBack.y);
   await outsideAt(page, 'letters');
 
-  // Joined rooms stay joined: through the archway to Block Bridge, back through its own, and out.
+  // Joined rooms stay joined: through the archway to Block Bridge, back through the one there, and out.
   await tapSign(page, 'letters');
   await answerCard(page, 'go');
   await inRoom(page, 'sprout-patch-shed');
   await walkToZone(page, 'world:letters:block-bridge', patch.wayOn!);
-  await walkToZone(page, 'world:letters:sprout-patch', paintedPlace('letters', 'block-bridge')!.wayBack);
+  await walkToZone(page, 'world:letters:sprout-patch', paintedPlace('letters', 'block-bridge')!.wayOn!);
   await tapDesign(page, patch.wayBack.x, patch.wayBack.y);
   await outsideAt(page, 'letters');
 });
 
-test('the red letter box opens Paper Porch, with Loop Lane through its archway, which leads out to the letter box', async ({ page }) => {
+test('the red letter box opens Paper Porch, with Loop Lane through its small arch, whose door leads out to the letter box', async ({ page }) => {
   await page.goto('./');
   await expectScene(page, 'home');
   const porch = paintedPlace('writing', 'paper-porch')!;
   const attic = paintedPlace('writing', 'loop-lane')!;
 
   await goIn(page, 'mail', 'paper-porch');
-  await walkToZone(page, 'world:writing:loop-lane', porch.wayBack);
+  await walkToZone(page, 'world:writing:loop-lane', porch.arch!);
   await inRoom(page, 'loop-lane-attic');
-  await tapDesign(page, attic.wayBack.x, attic.wayBack.y);
+  await tapDesign(page, attic.wayOn!.x, attic.wayOn!.y);
   await outsideAt(page, 'mail');
 
   await tapSign(page, 'mail');
   await answerCard(page, 'go');
   await inRoom(page, 'paper-porch');
 
-  // The other side of that cut: Little Letters' archway leads to the Writing sign.
+  // The other side of that cut: Little Letters' door leads to the Writing sign.
   // From inside a room the map goes straight into the next one, with no card at the door.
   await openMap(page);
   await tapMapPlace(page, 'writing');
   await inRoom(page, 'big-letters-cabin');
   await walkToZone(page, 'world:writing:little-letters', paintedPlace('writing', 'main')!.wayOn!);
   const garden = paintedPlace('writing', 'little-letters')!;
-  await tapDesign(page, garden.wayOn!.x, garden.wayOn!.y);
+  await tapDesign(page, garden.wayBack.x, garden.wayBack.y);
   await outsideAt(page, 'writing');
 });
 
@@ -227,7 +228,7 @@ for (const south of [
     await tapSign(page, id);
     await answerCard(page, 'go');
     await inRoom(page, south.room);
-    await walkToZone(page, `world:${south.place}:${south.other}`, paintedPlace(south.place, south.main)!.wayBack);
+    await walkToZone(page, `world:${south.place}:${south.other}`, paintedPlace(south.place, south.main)!.arch!);
     await inRoom(page, south.otherRoom);
     // The archway to the room before is a cut now: it leads outside.
     await expect(page.locator('#game')).toHaveAttribute('data-zone-back', 'none');
@@ -286,7 +287,7 @@ test('a way out under the guide still answers: he stands on the medallion, a tap
   await inRoom(page, 'reading-cabin');
 });
 
-test('after the game nearest the archway outside of Paper Porch, the guide stands beside it and its middle still leads out', async ({ page }) => {
+test('after the game nearest the small arch of Paper Porch, the guide stands beside it, its middle still leads through, and the door still leads out', async ({ page }) => {
   await page.goto('./');
   await expectScene(page, 'home');
   await goIn(page, 'mail', 'paper-porch');
@@ -295,6 +296,174 @@ test('after the game nearest the archway outside of Paper Porch, the guide stand
   const pencil = porch.spots['free-letters']!;
   await tapDesign(page, pencil.standAt.x, pencil.standAt.y);
   await expect(game).toHaveAttribute('data-guide-at', `${pencil.standAt.x},${pencil.standAt.y}`, { timeout: waitFor(15_000) });
+  await walkToZone(page, 'world:writing:loop-lane', porch.arch!);
+  await inRoom(page, 'loop-lane-attic');
   await tapWayOutside(page);
   await outsideAt(page, 'mail');
+});
+
+/*
+ * The big door goes outside, and another room is a small arch with its picture (ow-06). That this holds in all 25
+ * rooms is in tests/unit/bigDoor.test.ts; here a finger does it, in the rooms where it was most wrong.
+ */
+test('one tap on the big door leads outside: from the library, from the middle room of three, and from a last room that had no way out', async ({ page }) => {
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const visits: { sign: SignId; first: string; then?: { scene: string; room: string } }[] = [
+    { sign: 'words', first: 'word-tree-library' }, // the last room of a row: its door went to Picture Pond
+    { sign: 'christmas', first: 'christmas-living-room', then: { scene: 'world:christmas:gingerbread-lane', room: 'gingerbread-lane' } }, // its door went on to the Snow Yard
+    { sign: 'woods', first: 'leafy-trail', then: { scene: 'world:woods:firefly-glen', room: 'firefly-glen' } },
+  ];
+  for (const { sign, first, then } of visits) {
+    await test.step(then?.room ?? first, async () => {
+      await goIn(page, sign, first);
+      if (then) {
+        await walkToZone(page, then.scene, ROOM_DOORS[first]!.others![0]!.at);
+        await inRoom(page, then.room);
+      }
+      const { door } = ROOM_DOORS[then?.room ?? first]!;
+      await tapDesign(page, door.x, door.y); // once
+      await outsideAt(page, sign);
+    });
+  }
+});
+
+/** Tap the arch that shows this room (a painted place's id), where the room says it is, once its picture is seen to be drawn there. */
+async function tapArch(page: Page, to: string): Promise<void> {
+  // The arches of the room, as `data-spots` lists its games: "<painted place>@<x>,<y>", the middle of each picture.
+  const arches = ((await page.locator('#game').getAttribute('data-arches')) ?? '').split(' ');
+  const at = arches.find((a) => a.startsWith(`${to}@`));
+  expect(at, `an arch that shows ${to}, among [${arches.join(' ')}]`).toBeDefined();
+  const [x, y] = at!.split('@')[1]!.split(',').map(Number);
+  const pictures = await page.evaluate(([px, py]) => {
+    type Drawn = { texture?: { key: string }; visible: boolean; getBounds?: () => { contains(x: number, y: number): boolean } };
+    const { __klaGame: g } = window as unknown as { __klaGame: { scene: { getScenes(active: boolean): { children: { list: Drawn[] } }[] } } };
+    return g.scene.getScenes(true).flatMap((s) => s.children.list).filter((o) => o.visible && o.texture && o.getBounds?.().contains(px!, py!)).map((o) => o.texture!.key);
+  }, [x!, y!]);
+  expect(pictures.filter((key) => key.includes(to)), `a picture of ${to} at ${x},${y}`).not.toEqual([]);
+  await tapDesign(page, x!, y!);
+}
+
+/** Whether each thing of this name in the room is seen. (Needs `__klaTapSweep`: the game on window.) */
+const drawnNamed = (page: Page, name: string): Promise<boolean[]> =>
+  page.evaluate((wanted) => {
+    const { __klaGame: g } = window as unknown as { __klaGame: { scene: { getScenes(active: boolean): { children: { list: { name: string; visible: boolean }[] } }[] } } };
+    return g.scene.getScenes(true).flatMap((s) => s.children.list).filter((o) => o.name === wanted).map((o) => o.visible);
+  }, name);
+
+test('the small arch shows the next room and leads there, and the one in that room leads back', async ({ page }) => {
+  await page.addInitScript(() => ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true)); // the game on window, to see what is drawn
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await goIn(page, 'shapes', 'shape-shop');
+  await tapArch(page, 'number-pier');
+  await inRoom(page, 'number-pier');
+  await tapArch(page, 'shape-shop');
+  await inRoom(page, 'shape-shop');
+});
+
+test.describe('a picture that does not load', () => {
+  // Without the offline copy, which would hand over the picture that is blocked here.
+  test.use({ serviceWorkers: 'block' });
+
+  test('an arch whose picture does not load still stands there, is not said to show the room, and leads to it', async ({ page }) => {
+    await page.addInitScript(() => ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+    const blocked: string[] = [];
+    await page.route(/arch-rooms\.webp/, (route) => {
+      blocked.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await goIn(page, 'shapes', 'shape-shop');
+    const { x, y } = paintedPlace('numbers', 'shape-shop')!.arch!;
+    await expect(page.locator('#game')).toHaveAttribute('data-arches', `empty@${x},${y}`);
+    expect(blocked.length).toBeGreaterThan(0);
+    expect(await drawnNamed(page, 'arch-picture')).toEqual([true]);
+    await tapDesign(page, x, y);
+    await inRoom(page, 'number-pier');
+  });
+});
+
+test('a child locked to Paper Porch, in Calm, sees no way outside, and the big door lights up at a tap and stays shut', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true;
+    if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], calm: true }] }));
+  });
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const game = page.locator('#game');
+  await tapSpot(page, SPOTS.grownUp);
+  await passGate(page);
+  await page.locator('#parent [data-tab="lock"]').click();
+  await page.locator('#parent [data-lock-world]').selectOption('writing');
+  await page.locator('#parent [data-lock-scope]').selectOption('room:paper-porch');
+  await page.locator('#parent [data-lock-apply="1"]').click();
+  await expect(game).toHaveAttribute('data-area-lock', 'room:writing:paper-porch');
+  await inRoom(page, 'paper-porch');
+  for (const way of ['way-home', 'way-out', 'zone-back', 'zone-next']) await expect(game).toHaveAttribute(`data-${way}`, 'none');
+
+  const before = await game.getAttribute('data-tap-nudge');
+  const { door } = ROOM_DOORS['paper-porch']!;
+  expect(await drawnNamed(page, 'shut-door-lit')).toEqual([false]);
+  // The light is on for less than a second, so every frame is watched for it.
+  await page.evaluate(() => {
+    type Named = { visible: boolean };
+    const w = window as unknown as { __shutLit: boolean; __klaGame: { scene: { getScenes(active: boolean): { children: { getByName(name: string): Named | null } }[] } } };
+    w.__shutLit = false;
+    const look = (): void => {
+      if (w.__klaGame.scene.getScenes(true).some((s) => s.children.getByName('shut-door-lit')?.visible)) w.__shutLit = true;
+      else requestAnimationFrame(look);
+    };
+    look();
+  });
+  await tapDesign(page, door.x, door.y);
+  // The answer every tap with nowhere to go gives (src/scenes/tapNudge.ts): a sound, and what answered.
+  await expect.poll(async () => game.getAttribute('data-tap-nudge'), { timeout: waitFor(10_000) }).not.toBe(before);
+  await expect(game).toHaveAttribute('data-tap-nudge', /door/);
+  // Seen as well as heard: the door is lit, still, for a moment, and then as before.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __shutLit: boolean }).__shutLit)).toBe(true);
+  await expect.poll(() => drawnNamed(page, 'shut-door-lit'), { timeout: waitFor(10_000) }).toEqual([false]);
+  await page.waitForTimeout(1500); // long enough to have walked over and gone through
+  await expect(game).toHaveAttribute('data-scene', 'world:writing:paper-porch');
+});
+
+test('a tap on the farm shop walks the guide over and opens its card; a tap on the schoolhouse beside him opens its own (t-142)', async ({ page }) => {
+  // On the path to the shop, a few steps short of its sign.
+  await page.addInitScript((json) => {
+    if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', json);
+  }, JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 's41p4' }] }));
+  await page.goto('./');
+  await expectScene(page, 'home');
+  const game = page.locator('#game');
+  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES.s41p4));
+  /** Tap a painted spot of the land (painting px). */
+  const tapLand = async (x: number, y: number) => {
+    await mapSettled(page);
+    const s = toScreen({ x, y });
+    await tapDesign(page, s.x - Number(await game.getAttribute('data-cam-x')), s.y - Number(await game.getAttribute('data-cam-y')));
+  };
+  await tapLand(555, 1890); // the shop's door
+  await expect(game).toHaveAttribute('data-card', 'shapes', { timeout: waitFor(30_000) });
+  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES.shapes));
+  await answerCard(page, 'stay');
+  // He stands there already: the foot of the door, beside him, still opens the card.
+  await tapLand(535, 1950);
+  await expect(game).toHaveAttribute('data-card', 'shapes', { timeout: waitFor(30_000) });
+  await answerCard(page, 'stay');
+  // Nor is a tap on the ground there silent: he comes to the path, and once he is on it he waves.
+  await expect(async () => {
+    await tapLand(480, 2075);
+    expect(await game.getAttribute('data-tap-nudge')).toMatch(/^guide:/);
+  }).toPass({ timeout: waitFor(30_000) });
+
+  await openMap(page);
+  await tapMapPlace(page, 'words');
+  await expect(game).toHaveAttribute('data-card', 'words', { timeout: waitFor(60_000) });
+  await answerCard(page, 'stay');
+  await tapLand(-780, 2015); // the foot of the middle side window (the door is off the screen from the sign)
+  await expect(game).toHaveAttribute('data-card', 'words', { timeout: waitFor(30_000) });
+  await answerCard(page, 'stay');
+  await tapLand(-714, 1920); // the window nearest the sign
+  await expect(game).toHaveAttribute('data-card', 'words', { timeout: waitFor(30_000) });
 });

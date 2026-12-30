@@ -13,7 +13,7 @@ import type { Critter } from '../activities/finds/everywhere';
 import { FOOTBRIDGE_ART } from './footbridge';
 import SLED_ART from './sledArt.json' with { type: 'json' };
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
-import { PAINTED_PLACES, type PaintedPlace } from './places';
+import { ARCH_FRAME, ARCH_ROOMS, PAINTED_PLACES, type PaintedPlace } from './places';
 import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_OVER_HAT_ASSET, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import SOUTH_THINGS from './southThings.json' with { type: 'json' };
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
@@ -194,8 +194,9 @@ export const PLACE_ASSETS: readonly PaintedFile[] = [
   ...PAINTED_PLACES.flatMap((place) => [
     placeAsset(place),
     ...(place.layers ?? []).map((layer) => ({ key: layer.texture, file: layer.file })),
-    ...(place.wayOutside ? [{ key: place.wayOutside.texture, file: place.wayOutside.file }] : []),
+    ...(place.wayBack.outside ? [{ key: place.wayBack.outside.texture, file: place.wayBack.outside.file }] : []),
   ]),
+  ...[ARCH_ROOMS, ARCH_FRAME].map(({ texture, file }) => ({ key: texture, file })),
   ...(PAINTED_PLACES.some((p) => p.medallions) ? [{ key: 'lantern.place.sky-medallion', file: 'places/sky-medallion.webp' }] : []),
   ...(PAINTED_PLACES.some((p) => p.tufts) ? [{ key: 'lantern.place.cloud-meadow.tuft', file: 'places/cloud-meadow/tuft.webp' }] : []),
 ];

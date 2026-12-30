@@ -85,6 +85,7 @@ import { openTrailEdges } from '../../core/lantern/errands';
 import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 import { settle, thereAndBack } from '../steady';
+import { tapNudge } from '../tapNudge';
 
 /** No part is busy: a tap is asked only whether it reaches a part at all. */
 const NO_PARTS: ReadonlySet<string> = new Set();
@@ -669,6 +670,12 @@ export class LanternHomeScene extends Phaser.Scene {
       this.dragging = true;
       this.dragNode = null;
       follow(p);
+      // He stands there already, so nobody walks: he waves instead, so that no tap is silent.
+      const at = this.dragNode && toScreen(TRAIL_NODES[this.dragNode as TrailNode]);
+      if (at && Phaser.Math.Distance.BetweenPoints(this.hero, at) < 4) {
+        tapNudge(this, this.hero, 'guide', { bounce: false });
+        this.hero.puppet.play('wave');
+      }
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
       if (this.dragging && p.isDown && this.walkOwner.current === p.id && !this.card && !this.leaving && !this.playing && !this.devEditing) follow(p);
@@ -2180,7 +2187,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * The three painted houses are the biggest, warmest things on the map, so a small child taps
+   * The painted houses are the biggest, warmest things on the map, so a small child taps
    * them first. A tap on a house does the same as a tap on its sign.
    */
   private addHouses(): void {
@@ -2188,34 +2195,9 @@ export class LanternHomeScene extends Phaser.Scene {
       const spot = HOME_SPOTS.find((s) => s.id === house.id);
       if (!spot) return;
       const at = toScreen(house);
-      const doorAt = toScreen(exitDoor(spot));
       const w = house.width * HOME_MAP.scale;
       const h = house.height * HOME_MAP.scale;
-      // Warm lamplit snow pool spilling out onto the doorstep
-      this.richGlowObjs.push(
-        this.add
-          .image(at.x, at.y + h * 0.44, FX_GLOW)
-          .setDisplaySize(w * 0.85, h * 0.42)
-          .setAlpha(0.32)
-          .setDepth(at.y + h * 0.35),
-      );
-      // Main Village Center doorway threshold lantern glow (PANT-2818): gentle hearth pulse on Rich, calm rest in Calm/Lite.
-      const doorGlow = this.add
-        .image(doorAt.x, doorAt.y - 10, FX_GLOW)
-        .setDisplaySize(96, 72)
-        .setAlpha(0.28)
-        .setDepth(doorAt.y - 2);
-      this.richGlowObjs.push(doorGlow);
-      if (!this.calm && !detectDeviceFacts().reducedMotion) {
-        this.tweens.add({
-          targets: doorGlow,
-          alpha: { from: 0.22, to: 0.42 },
-          duration: 2400 + idx * 380,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
-      }
+      if (house.doorstep !== false) this.lightDoorstep(spot, at, w, h, idx);
       const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
       zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving || this.devEditing) return;
@@ -2223,6 +2205,36 @@ export class LanternHomeScene extends Phaser.Scene {
         this.visit(spot);
       });
     });
+  }
+
+  /** The lamplight in front of a house whose door faces us (`at`, `w`, `h`: its box on screen). */
+  private lightDoorstep(spot: HomeSpot, at: Pt, w: number, h: number, idx: number): void {
+    const doorAt = toScreen(exitDoor(spot));
+    // Warm lamplit snow pool spilling out onto the doorstep
+    this.richGlowObjs.push(
+      this.add
+        .image(at.x, at.y + h * 0.44, FX_GLOW)
+        .setDisplaySize(w * 0.85, h * 0.42)
+        .setAlpha(0.32)
+        .setDepth(at.y + h * 0.35),
+    );
+    // Main Village Center doorway threshold lantern glow (PANT-2818): gentle hearth pulse on Rich, calm rest in Calm/Lite.
+    const doorGlow = this.add
+      .image(doorAt.x, doorAt.y - 10, FX_GLOW)
+      .setDisplaySize(96, 72)
+      .setAlpha(0.28)
+      .setDepth(doorAt.y - 2);
+    this.richGlowObjs.push(doorGlow);
+    if (!this.calm && !detectDeviceFacts().reducedMotion) {
+      this.tweens.add({
+        targets: doorGlow,
+        alpha: { from: 0.22, to: 0.42 },
+        duration: 2400 + idx * 380,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
   }
 
   /**

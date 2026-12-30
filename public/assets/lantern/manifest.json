@@ -3237,35 +3237,21 @@
         "public/assets/lantern/worlds/tiles2x/c1r2.webp"
       ]
     },
-    "places/way-out-words.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "252x344",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "The open archway that leads outside from the Word Tree library (ow-04, triage t-135): the wooden door frame of Paper Porch, and in it the painted map by the words sign with that sign.",
-      "sources": [
-        "public/assets/lantern/places/paper-porch.jpg",
-        "public/assets/lantern/signs/words.webp"
-      ]
-    },
     "places/way-out-shapes.webp": {
       "kind": "prop",
       "provider": "derived (the paintings it is cut from; nothing new generated)",
       "model": "gemini-3-pro-image",
       "approved_by": null,
       "created_at": "2026-12-29T19:00:00Z",
-      "size": "252x344",
+      "size": "200x440",
       "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "The open archway that leads outside from the Shape Shop (ow-04, triage t-135): the wooden door frame of Paper Porch, and in it the painted map by the shapes sign with that sign.",
+      "notes": "What shows through an open archway that leads outside but does not look like it (Number Pier): the painted map by the shapes sign with that sign (ow-06).",
       "sources": [
-        "public/assets/lantern/places/paper-porch.jpg",
+        "public/assets/lantern/worlds/tiles2x/c0r2.webp",
         "public/assets/lantern/signs/shapes.webp"
       ]
     },
-    "places/way-out-mail.webp": {
+    "places/arch-frame.webp": {
       "kind": "prop",
       "provider": "derived (the paintings it is cut from; nothing new generated)",
       "model": "gemini-3-pro-image",
@@ -3273,10 +3259,45 @@
       "created_at": "2026-12-29T19:00:00Z",
       "size": "252x344",
       "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "The open archway that leads outside from Paper Porch (ow-04, triage t-135): the wooden door frame of Paper Porch, and in it the painted map by the mail sign with that sign.",
+      "notes": "The frame of the small arch to another room, empty: the wooden door frame of Paper Porch, shorter (ow-06).",
       "sources": [
+        "public/assets/lantern/places/paper-porch.jpg"
+      ]
+    },
+    "places/arch-rooms.webp": {
+      "kind": "prop",
+      "provider": "derived (the paintings it is cut from; nothing new generated)",
+      "model": "gemini-3-pro-image",
+      "approved_by": null,
+      "created_at": "2026-12-29T19:00:00Z",
+      "size": "2000x1317",
+      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
+      "notes": "What the arch that leads to each room shows, on one sheet (ow-06). big-letters-cabin: the sun and the ladybug; little-letters-garden-room: the snail on its pot; loop-lane-attic: the crown on its cushion; paper-porch: the red mailbox; reading-cabin: the bee at the window; sprout-patch-shed: the flower with a face; block-bridge-playroom: the colour wheel; picture-pond-clearing: the frog by the pond; word-tree-library: the little tree before the books; tide-pools-hut: the red crab; hop-dock: the parrot on its post; number-pier: the striped buoy; shape-shop: the striped awning; leafy-trail: the tree of four seasons; firefly-glen: the jar of fireflies; cloud-meadow-sky: the pinwheel on its cloud; music-pond: the xylophone; christmas-living-room: the lit tree; gingerbread-lane: the gingerbread house; snow-yard: the snowman; hanukkah-dining-room: the menorah in the window; window-street: the big dreidel; kwanzaa-family-room: the kinara; harvest-yard: the corn.",
+      "sources": [
+        "public/assets/lantern/places/big-letters-cabin.jpg",
+        "public/assets/lantern/places/little-letters-garden-room.jpg",
+        "public/assets/lantern/places/loop-lane-attic.jpg",
         "public/assets/lantern/places/paper-porch.jpg",
-        "public/assets/lantern/signs/mail.webp"
+        "public/assets/lantern/places/reading-cabin.jpg",
+        "public/assets/lantern/places/sprout-patch-shed.jpg",
+        "public/assets/lantern/places/block-bridge-playroom.jpg",
+        "public/assets/lantern/places/picture-pond-clearing.jpg",
+        "public/assets/lantern/places/word-tree-library.jpg",
+        "public/assets/lantern/places/tide-pools-hut.jpg",
+        "public/assets/lantern/places/hop-dock.jpg",
+        "public/assets/lantern/places/number-pier.jpg",
+        "public/assets/lantern/places/shape-shop.jpg",
+        "public/assets/lantern/places/leafy-trail.jpg",
+        "public/assets/lantern/places/firefly-glen.jpg",
+        "public/assets/lantern/places/cloud-meadow-sky.jpg",
+        "public/assets/lantern/places/music-pond.jpg",
+        "public/assets/lantern/places/christmas-living-room.jpg",
+        "public/assets/lantern/places/gingerbread-lane.jpg",
+        "public/assets/lantern/places/snow-yard.jpg",
+        "public/assets/lantern/places/hanukkah-dining-room.jpg",
+        "public/assets/lantern/places/window-street.jpg",
+        "public/assets/lantern/places/kwanzaa-family-room.jpg",
+        "public/assets/lantern/places/harvest-yard.jpg"
       ]
     }
   }

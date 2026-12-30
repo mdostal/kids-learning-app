@@ -56,8 +56,13 @@ stories:
   depends_on:
   - ow-02-signs-name-rooms
   - ow-03-paint-the-south
+- id: ow-06-the-big-door-goes-outside
+  title: The big door goes outside, in every painted room
+  complexity: medium
+  depends_on:
+  - ow-04-open-the-south
 - id: ow-05-the-whole-walk
   title: The south walked as a child would, and the review page
   complexity: medium
   depends_on:
-  - ow-04-open-the-south
+  - ow-06-the-big-door-goes-outside
