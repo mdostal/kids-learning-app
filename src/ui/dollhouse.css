@@ -4,8 +4,8 @@
   border: 6px solid #f6d7a8;
   border-radius: 42px;
   box-sizing: border-box;
-  width: min(1160px, 99vw);
-  height: min(810px, 99dvh);
+  width: min(1160px, 99 * var(--vw));
+  height: min(810px, 99 * var(--dvh));
   max-width: none;
   max-height: none;
   padding: 12px;
@@ -23,7 +23,7 @@
   border-radius: 24px;
   background: #fffaf0;
   box-shadow: 0 4px #a0704f;
-  font-size: clamp(36px, 4.6vw, 52px);
+  font-size: clamp(36px, 4.6 * var(--vw), 52px);
   line-height: 1;
   padding: 0;
   touch-action: none;
@@ -132,7 +132,7 @@
 .dollhouse.night .room:has(.cell.lit) { filter: brightness(.8); }
 .dollhouse.night .cell.lit { box-shadow: 0 0 34px 16px #ffe28a; background: #fff1b8; }
 
-@media (max-height: 760px) {
+@media (max-height: 760px) and (orientation: landscape), (max-height: 760px) and (pointer: fine), (max-width: 760px) and (orientation: portrait) and (pointer: coarse) {
   .dollhouse .room .sign { min-height: 88px; }
   .dollhouse .tile { height: 52px; font-size: 34px; }
 }

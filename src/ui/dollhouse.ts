@@ -4,6 +4,7 @@ import {
   type Friend, type Goal, type Paper, type PieceId, type Result, type RoomId, type Spot,
 } from '../core/lantern/dollhouse';
 import type { Services } from '../services';
+import { pagePoint, pageRect } from './stayWide';
 import './dollhouse.css';
 
 /** Pictures for the clue card's relation words: under, next to, above, between. */
@@ -295,7 +296,7 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
   /** The room and slot nearest a point, within the forgiving snap distance; the slot by column. */
   function landing(x: number, y: number): { room: RoomId; slot: number; at: HTMLElement } | undefined {
     for (const [room, el] of roomEls) {
-      const r = el.getBoundingClientRect();
+      const r = pageRect(el);
       if (x < r.left - SNAP || x > r.right + SNAP || y < r.top - SNAP || y > r.bottom + SNAP) continue;
       const slot = Math.max(0, Math.min(SLOTS - 1, Math.floor(((x - r.left) / r.width) * SLOTS)));
       const row = y < r.top + r.height * 0.55 ? 'wall' : 'floor';
@@ -306,15 +307,16 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
 
   /** A short wobble is a tap (pick it up); a drag drops it on the nearest slot. */
   function gesture(button: HTMLButtonElement, what: Held) {
-    let start: PointerEvent | undefined;
+    let start: { pointerId: number; x: number; y: number } | undefined;
     button.onpointerdown = (e) => {
       if (!e.isPrimary) return;
-      start = e;
+      start = { pointerId: e.pointerId, ...pagePoint(e) };
       button.setPointerCapture(e.pointerId);
     };
     button.onpointermove = (e) => {
       if (start?.pointerId !== e.pointerId) return;
-      button.style.translate = (e.clientX - start.clientX) + 'px ' + (e.clientY - start.clientY) + 'px';
+      const { x, y } = pagePoint(e);
+      button.style.translate = (x - start.x) + 'px ' + (y - start.y) + 'px';
       button.style.zIndex = '3';
     };
     button.onlostpointercapture = () => {
@@ -323,8 +325,9 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
     };
     button.onpointerup = (e) => {
       if (start?.pointerId !== e.pointerId) return;
-      if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 36) { select(what); return; }
-      const land = landing(e.clientX, e.clientY);
+      const { x, y } = pagePoint(e);
+      if (Math.hypot(x - start.x, y - start.y) < 36) { select(what); return; }
+      const land = landing(x, y);
       if (land) drop(land.room, land.slot, land.at, what, button);
     };
     button.onclick = (e) => { if (e.detail === 0) select(what); };
@@ -358,7 +361,7 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
     else if (spot) glow(spot.room);
     if (calm || !spot) return;
     const target = cells.get(key(spot.room, spot.layer === 'wall' ? 'wall' : 'floor', spot.slot))!;
-    const a = b.getBoundingClientRect(), z = target.getBoundingClientRect();
+    const a = pageRect(b), z = pageRect(target);
     demo = b.animate(
       [{ translate: '0 0' }, { translate: (z.x + z.width / 2 - a.x - a.width / 2) + 'px ' + (z.y + z.height / 2 - a.y - a.height / 2) + 'px' }],
       { duration: 1300, iterations: 2 },
