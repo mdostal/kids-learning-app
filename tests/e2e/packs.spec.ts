@@ -1,8 +1,9 @@
+import { PACKS } from '../../src/core/packList';
 import { HOME_SPOTS } from '../../src/core/lantern/homeMap';
 import { blockCells, OPEN_BLOCK, tileId } from '../../src/core/lantern/worldMap';
 import { expectScene, passGate, SPOTS, tapSpot, type SignId } from './helpers';
 import { mapSettled, openHomeGame } from './lantern-helpers';
-import { hopTo, installed, packArrives, sharpSaved, sharpShown, watchSharp } from './pack-helpers';
+import { hopTo, installed, packArrives, SHARP_TILES, sharpSaved, sharpShown, watchSharp } from './pack-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
 /*
@@ -14,7 +15,8 @@ test.use({ pinLook: null });
 test.setTimeout(waitFor(240_000));
 
 const MAP = './?tiles=large&swoop=0';
-const TWELVE = blockCells(OPEN_BLOCK).map((c) => tileId(c.col, c.row)).sort();
+/** The sixteen sharp tiles of the open block (twelve before the west, ow-10). */
+const ALL = blockCells(OPEN_BLOCK).map((c) => tileId(c.col, c.row)).sort();
 
 /** Through the gate to "On this tablet". */
 async function openOnThisTablet(page: Page): Promise<void> {
@@ -43,9 +45,10 @@ test('with no tap the sharp tiles are saved once the map has been up for 10 s, a
   await page.goto(MAP);
   await expectScene(page, 'home');
   await packArrives(page);
-  expect(await sharpSaved(page)).toEqual(TWELVE);
+  expect(await sharpSaved(page)).toEqual(ALL);
+  expect(ALL).toHaveLength(16);
   // The worker fetched each once; the map itself asked the server for none.
-  expect(asked.filter((a) => a.worker)).toHaveLength(12);
+  expect(asked.filter((a) => a.worker)).toHaveLength(SHARP_TILES);
 
   await context.setOffline(true);
   await page.goto(MAP);
@@ -100,12 +103,12 @@ test('"Keep the download small": nothing sharp is asked for, the words say so, a
   // A grown-up may want them all the same, and that choice stays.
   await smallSwitch(page, 'off').click();
   await expect(smallSwitch(page, 'off')).toHaveAttribute('aria-pressed', 'true');
-  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 12 saved\. The rest arrive while the game is open\.$/);
+  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 16 saved\. The rest arrive while the game is open\.$/);
   await page.goto(MAP);
   await expectScene(page, 'home');
   await packArrives(page);
   await openOnThisTablet(page);
-  await expect(line(page)).toHaveText('Sharper pictures: saved on this tablet (8 MB).');
+  await expect(line(page)).toHaveText(`Sharper pictures: saved on this tablet (${Math.round(PACKS[0]!.files.reduce((n, f) => n + f.size, 0) / 1048576)} MB).`);
 });
 
 test('with a small download from the first launch, the whole open map and a game in each opened place play offline (AC1)', async ({ page, context }) => {
@@ -119,21 +122,22 @@ test('with a small download from the first launch, the whole open map and a game
   expect(await sharpSaved(page), 'the install holds no sharp tile').toEqual([]);
   await context.setOffline(true);
 
-  // The tiles round the woods in the north and round the farm shop in the south are the whole open block.
+  // The tiles round the woods in the north, round the farm shop in the south, and round Cloud Meadow and the book house
+  // in the west are the whole open block.
   const game = page.locator('#game');
   const seen = new Set<string>();
   await page.goto(MAP);
   await expectScene(page, 'home');
-  for (const [sign, row] of [['woods', 'c0r-1'], ['shapes', 'c0r2']] as const) {
+  for (const [sign, tile, col, row] of [['woods', 'c0r-1', 0, -1], ['shapes', 'c0r2', 0, 2], ['calm', 'c-1r0', -1, 0], ['sounds', 'c-1r1', -1, 1]] as const) {
     await hopTo(page, sign);
-    await expect(game).toHaveAttribute('data-world-tile', row);
-    const cells = blockCells(OPEN_BLOCK).filter((c) => (sign === 'woods' ? c.row <= 0 : c.row >= 1)).map((c) => (c.col === 0 && c.row === 0 ? 'home' : tileId(c.col, c.row)));
+    await expect(game).toHaveAttribute('data-world-tile', tile);
+    const cells = blockCells(OPEN_BLOCK).filter((c) => Math.abs(c.col - col) <= 1 && Math.abs(c.row - row) <= 1).map((c) => (c.col === 0 && c.row === 0 ? 'home' : tileId(c.col, c.row)));
     for (const id of cells) {
       await expect(game, `${id} is there`).toHaveAttribute('data-world-tiles', new RegExp(`(^| )${id}( |$)`), { timeout: waitFor(15_000) });
       seen.add(id);
     }
   }
-  expect(seen.size).toBe(12);
+  expect(seen.size).toBe(16);
   expect(await sharpShown(page)).toEqual([]);
 
   // The first game of every place on the map, by the grown-ups' list, each from a cold start.
