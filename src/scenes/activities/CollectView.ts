@@ -7,6 +7,9 @@ import { Palette } from '../../core/palette';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { tapZone } from './common';
+import { thereAndBack } from '../steady';
+import { notAnAnswer } from './cueMarks';
+import { CUE_OVER } from './listenCue';
 
 export const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -167,6 +170,8 @@ export class CollectView<K extends string> implements ActivityView {
     if (!ask.length) return;
     this.s.setInstruction(ask[0]);
     this.s.setAsk(ask.slice(1));
+    // The same lines are the question on their own, when a later sitting cuts the opening short.
+    this.s.setQuestion(ask);
   }
 
   private askLines(i: number): string[] {
@@ -209,7 +214,9 @@ export class CollectView<K extends string> implements ActivityView {
         dots.fillStyle(Palette.snowShade, 1).fillCircle(p.x, p.y, 13);
         dots.lineStyle(3, Palette.ink, 0.6).strokeCircle(p.x, p.y, 13);
       }
-      tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.tapBin(i)).setName(`bin-${i}`);
+      const zone = tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.tapBin(i)).setName(`bin-${i}`);
+      // Only a sorting game's baskets are answers. The others show what to find: the question's own picture.
+      if (this.game.style !== 'sort') notAnAnswer(zone);
     });
   }
 
@@ -228,7 +235,7 @@ export class CollectView<K extends string> implements ActivityView {
       dots.fillStyle(Palette.snowShade, 1).fillCircle(p.x, p.y, 13);
       dots.lineStyle(3, Palette.ink, 0.6).strokeCircle(p.x, p.y, 13);
     }
-    tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.spec.binTap?.(this.game.binIndex)).setName('bin-0');
+    notAnAnswer(tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.spec.binTap?.(this.game.binIndex)).setName('bin-0'));
   }
 
   private dotsHeight(need: number): number {
@@ -276,7 +283,7 @@ export class CollectView<K extends string> implements ActivityView {
       },
     });
     // A little bounce in the step.
-    this.s.tweens.add({ targets: this.nubbin, scaleY: NUBBIN_SCALE * guideScale(this.s) * 0.94, duration: 110, yoyo: true, repeat: Math.max(0, Math.round(d / 120) - 1) });
+    thereAndBack(this.s, this.nubbin, { scaleY: NUBBIN_SCALE * guideScale(this.s) * 0.94 }, { duration: 110, repeat: Math.max(0, Math.round(d / 120) - 1) });
   }
 
   private tapFind(f: Find<K>): void {
@@ -295,7 +302,8 @@ export class CollectView<K extends string> implements ActivityView {
     if (this.s.locked || !this.game.held) return;
     const f = this.game.held;
     const out = this.game.drop(i);
-    this.s.feedback(out, { say: this.spec.hint(f, undefined), show: () => this.showNext() }, this.spec.finaleAsks === true);
+    // The answer is the thing carried and the basket: another thing in this basket is another answer.
+    this.s.feedback(out, { answer: `${f.id}>${i}`, say: this.spec.hint(f, undefined), show: () => this.showNext() }, this.spec.finaleAsks === true);
     if (out.verdict === 'wrong') this.s.shake(this.frames[i]);
     if (out.verdict !== 'right') return;
     const c = this.carrying!;
@@ -331,7 +339,8 @@ export class CollectView<K extends string> implements ActivityView {
       this.zones.get(prev.id)?.setInteractive();
     }
     const c = this.pieces.get(f.id)!;
-    c.setDepth(10);
+    // The thing carried is what the question is about: over the listening cue's curtains, wherever she stands with it.
+    c.setDepth(CUE_OVER);
     this.zones.get(f.id)?.disableInteractive();
     this.s.locked = true;
     this.s.tweens.add({
@@ -346,8 +355,8 @@ export class CollectView<K extends string> implements ActivityView {
       },
     });
     const hint = this.spec.hint(f, undefined);
-    if (typeof hint === 'string') this.s.say(hint);
-    else this.s.sayChain(hint);
+    // What was picked up is the question ("A red leaf. Where does it go?"): heard before a basket takes it.
+    this.s.hear(typeof hint === 'string' ? [hint] : hint);
     this.refresh();
   }
 
@@ -404,7 +413,10 @@ export class CollectView<K extends string> implements ActivityView {
     const yes = lineGroup('activity.yes.');
     const ask = this.askLines(this.game.binIndex);
     this.repeat(ask);
-    this.sayAll([...lines, yes[Math.floor(Math.random() * yes.length)]], () => this.s.sayChain(ask));
+    // The next thing to find is a new question: taps wait from the count, through "Yes!", to the end of the ask.
+    const before = [...lines, yes[Math.floor(Math.random() * yes.length)]];
+    this.s.listen(this.s.sayingTimeOf(before));
+    this.sayAll(before, () => this.s.hear(ask));
   }
 
   /** Say lines one after another, then run `then` (it runs even if a voice never reports the end). */
@@ -421,8 +433,9 @@ export class CollectView<K extends string> implements ActivityView {
     const n = this.game.next();
     if (!n) return undefined;
     if ('bin' in n) {
+      // Nothing to point at when the thing in hand has no basket (the rules say -1): never read past the cards.
       const r = this.cards[n.bin];
-      return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+      return r && { x: r.x + r.w / 2, y: r.y + r.h / 2 };
     }
     return n.find.at;
   }

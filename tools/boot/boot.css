@@ -1,0 +1,56 @@
+/* The loading screen. Source of the inline block in index.html: run tools/boot/make-boot.py after a change.
+   1em is 1% of the stage's width; the stage is the rectangle the game will use (1180:820, fitted and centred).
+   Only transform and opacity move, so it stays smooth while the main thread is busy. */
+html { background: #1a2f4e; }
+/* An upright tablet: the page is drawn a quarter turn round from the very first frame, before the script says which way (src/ui/stayWide.ts then sets data-turn). */
+body { margin: 0; }
+@media (orientation: portrait) and (pointer: coarse) { html:not([data-turn]) body { position: absolute; left: 50%; top: 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); } }
+#boot { position: fixed; inset: 0; z-index: 5; overflow: hidden; container-type: size; background: #1a2f4e; pointer-events: none; }
+#boot i { position: absolute; display: block; }
+/* The room: a wooden wall in lantern light. */
+#boot .boot-wall { inset: 0; background: radial-gradient(circle at 50% 45%, #ffb65a2e, #140a0499), url(WOOD) 50% 0 / 100% 100vmin, #774626; }
+#boot .boot-stage { position: absolute; inset: 0; margin: auto; width: min(100vw, 143.9vh); width: min(100cqw, 143.9cqh); aspect-ratio: 1180 / 820; font-size: min(1vw, 1.439vh); font-size: min(1cqw, 1.439cqh); }
+/* The window. Its view has the stage's own shape, so grown by 1 / 0.7 it is exactly the opening clip's first frame. */
+#boot .boot-window { left: 15%; top: 6%; width: 70%; height: 70%; transform-origin: 50% 20%; }
+#boot .boot-view { inset: 0; background: url(VIEW) 0 0 / 100% 100%; }
+#boot .boot-panes { inset: 0; overflow: hidden; }
+#boot .boot-frost { width: 50%; height: 50%; background: radial-gradient(circle at 50% 55%, #7f9fd0, #a9c2ea 70%, #e8f1ff); opacity: clamp(0, calc((var(--at) - var(--boot-progress, 0)) / .235), .97); transition: opacity .3s linear; }
+#boot .boot-frame { inset: -2em; border: 2em solid; border-color: #b0733c #935c2e #7f4d25 #a3683a; border-radius: 2.4em; background: radial-gradient(ellipse 14em 3.4em at 6% 101%, #fff 80%, #fff0), radial-gradient(ellipse 11em 2.6em at 42% 101%, #f3f8ff 80%, #fff0), radial-gradient(ellipse 13em 3em at 62% 101%, #fff 80%, #fff0), radial-gradient(ellipse 9em 2em at 10% 49%, #fff 80%, #fff0), radial-gradient(ellipse 12em 2.4em at 90% 49%, #fff 80%, #fff0) no-repeat; box-shadow: 0 0 0 .4em #4f2d17, inset 0 0 0 .4em #4f2d17, 0 1.4em 2.6em #0008; }
+#boot .boot-frame::before, #boot .boot-frame::after { content: ""; position: absolute; background: #9c6533; box-shadow: 0 0 0 .35em #4f2d17; }
+#boot .boot-frame::before { left: calc(50% - .9em); width: 1.8em; top: .3em; bottom: .3em; }
+#boot .boot-frame::after { top: calc(50% - .9em); height: 1.8em; left: .3em; right: .3em; }
+/* The sill: four lanterns on cream. Unlit is small and dark, lit is bigger, bright and glowing. */
+#boot .boot-bar { left: 18%; top: 82.5%; width: 48em; height: 11em; border-radius: 3em; background: #fff3d6; box-shadow: 0 0 0 .7em #97602f, 0 0 0 1.05em #4f2d17, 0 1.6em 2em .6em #0007; }
+#boot .boot-light { top: 1.2em; width: 6em; height: 8.6em; }
+#boot .boot-light i { inset: 0; }
+#boot .boot-unlit, #boot .boot-lit::after { background: url(LIGHT) 0 0 / 100% 100%; }
+#boot .boot-unlit { filter: grayscale(1) brightness(.34); transform: scale(.86); }
+#boot .boot-lit { opacity: clamp(0, calc((var(--boot-progress, 0) - var(--at)) * 1000 + 1), 1); transform: scale(calc(.6 + .4 * clamp(0, (var(--boot-progress, 0) - var(--at)) * 1000 + 1, 1))); transition: opacity .2s ease-out, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+#boot .boot-lit::before { content: ""; position: absolute; inset: -3.4em; border-radius: 50%; background: radial-gradient(closest-side, #ffb52ee6 35%, #ffb52e66 60%, #ffb52e00); animation: boot-breathe 1.6s ease-in-out infinite alternate; }
+#boot .boot-lit::after { content: ""; position: absolute; inset: 0; transform: scale(1.18); }
+/* The guide: on the first frame he stands where the native start picture shows him, then hops to his place as the room lights up. */
+#boot .boot-dark { inset: 0; background: #1a2f4e; opacity: 0; animation: boot-dusk .8s ease-in-out; }
+#boot .boot-guide { left: 72.5em; top: 35.4em; width: 25em; aspect-ratio: 174 / 230; transform-origin: 50% 100%; animation: boot-in .8s ease-in-out; }
+#boot .boot-guide i { inset: 0; }
+#boot .boot-glow { inset: -32% -34% 22%; border-radius: 50%; background: radial-gradient(closest-side, #ffd98ab3, #ffc7664d 55%, #ffc76600); animation: boot-breathe 1.6s ease-in-out infinite alternate; }
+#boot .boot-lantern { background: url(GUIDE) 0 0 / 100% 100%; transform-origin: 50% 100%; animation: boot-hop 1.1s ease-in-out infinite; }
+#boot .boot-flake { top: 0; width: 1em; height: 1em; border-radius: 50%; background: #fff; animation: boot-snow 7s linear infinite; }
+/* The game is ready: the window grows into the game's own rectangle, the room goes, and the view gives way to the map (src/ui/bootScreen.ts times both). */
+#boot.boot-gone { opacity: 0; transition: opacity .14s linear; }
+#boot.boot-done .boot-window { transform: scale(1.42857); transition: transform .3s ease-in-out; }
+#boot.boot-done .boot-wall, #boot.boot-done .boot-frame, #boot.boot-done .boot-bar, #boot.boot-done .boot-guide, #boot.boot-done .boot-flake { opacity: 0; transition: opacity .24s ease-out; }
+#boot.boot-done .boot-wall { transition: opacity .2s ease-in .1s; }
+@keyframes boot-hop { 0%, 100% { transform: translateY(0) rotate(-3deg) scale(1.03, .97); } 50% { transform: translateY(-7%) rotate(3deg) scale(.98, 1.02); } }
+@keyframes boot-breathe { from { opacity: .65; } to { opacity: 1; } }
+@keyframes boot-dusk { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes boot-in { 0%, 15% { transform: translate(-35em, -7em) scale(1.25); } 60% { transform: translate(-12em, -9em) scale(1.08); } 100% { transform: none; } }
+@keyframes boot-snow { from { transform: translate(1em, -3em); } to { transform: translate(-5em, 51em); } }
+/* Calm version: nothing travels, hops, falls or grows. Light still breathes slowly, and panes and lanterns fade. */
+@media (prefers-reduced-motion: reduce) {
+  #boot .boot-lantern, #boot .boot-guide { animation: none; }
+  #boot .boot-flake { display: none; }
+  #boot .boot-lit { transform: none; transition-property: opacity; }
+  #boot .boot-glow, #boot .boot-lit::before { animation-duration: 3s; }
+  #boot.boot-done .boot-window, #boot.boot-done .boot-window * { transform: none; }
+  #boot.boot-done .boot-wall, #boot.boot-done .boot-frame, #boot.boot-done .boot-bar, #boot.boot-done .boot-guide { opacity: 1; }
+}

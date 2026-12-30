@@ -22,6 +22,7 @@ export class PresentsView implements ActivityView {
     t.fillStyle(Palette.wood, 1).fillRoundedRect(430, 474, 320, 26, 10);
     t.lineStyle(5, Palette.ink, 1).strokeRoundedRect(430, 474, 320, 26, 10);
     t.fillStyle(Palette.woodDark, 1).fillRect(460, 500, 20, 60).fillRect(700, 500, 20, 60);
+    s.setQuestion([s.shortAsk]);
     this.showRound();
   }
 
@@ -77,6 +78,8 @@ export class PresentsView implements ActivityView {
     this.s.time.delayedCall(1000, () => {
       this.s.locked = false;
       this.showRound();
+      // A new present on the table: "Find the same present." is heard before one takes a tap.
+      this.s.hear([this.s.shortAsk]);
     });
   }
 }

@@ -67,6 +67,13 @@ export const HUD_SIZE = {
 
 export type HudButton = keyof typeof HUD_SIZE;
 
+/**
+ * The small padlock on the speaker's lower-right corner while a grown-up has locked the sound: where its
+ * middle sits from the speaker's middle, and how big it is drawn, in design pixels. It only shows; a tap
+ * on it reaches the speaker under it.
+ */
+export const MUTE_LOCK_BADGE = { dx: 30, dy: 28, size: 44 } as const;
+
 /** The top bar's tappable buttons (the jars are chips on them, not buttons). */
 export const HUD_BUTTONS = ['book', 'map', 'grownUp', 'mute'] as const satisfies readonly HudButton[];
 
@@ -172,6 +179,12 @@ export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 }
 
 /** The guide's picture (design pixels) and how far down it the feet are: what it hides when it stands still. */
 export const GUIDE = { width: 140, height: 170, feet: 0.92 } as const;
+
+/** The painted guide's touch box at full size (src/puppet/phaser/PuppetView.ts): as wide as this about its feet, and from `below` them up. */
+export const PUPPET_TOUCH = { width: 190, height: 260, below: 10 } as const;
+
+/** Where the guide appears after walking through an archway: at the edge it came in by. */
+export const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
 
 /** The arrow signs on a zone's edges (bottom centre), and where the guide stands to use them. */
 export const ZONE_SIGN = {
@@ -375,23 +388,27 @@ export function bookCell(count: number): number {
 
 /**
  * The picture map (MapScene, ui-redo slice 3): the same paper sheet as the
- * book, filled edge to edge with the painted 3x3 world, with each place as a
+ * book, with the whole open land painted on it, 3 tiles wide and 4 high, with each place as a
  * 96 px pin (its signpost picture on a white disc), its name on a plate under
  * it and its stars as a star-and-number chip on its shoulder. Tests tap these spots.
  */
 export const MAP_SHEET = (() => {
   const sheet = BOOK.sheet;
   const paper = BOOK.paper;
-  /** The painted world is 3x3 tiles of 1376x768 (src/core/lantern/homeMap.ts HOME_MAP.image), drawn to cover the paper. */
-  const aspect = 1376 / 768;
+  /** The open land is 3x4 tiles of 1376x768 (src/core/lantern/homeMap.ts HOME_MAP.image), as tall as the paper. */
   const height = paper.bottom - paper.top;
-  const width = Math.round(height * aspect);
-  const world = { x: Math.round((paper.left + paper.right - width) / 2), y: paper.top, width, height };
+  const across = (aspect: number) => {
+    const width = Math.round(height * aspect);
+    return { x: Math.round((paper.left + paper.right - width) / 2), y: paper.top, width, height };
+  };
+  const world = across((1376 * 3) / (768 * 4));
   return {
     sheet,
     paper,
-    /** The painting: as tall as the paper, a little wider, so its sides are cropped by the paper's edge. */
+    /** The painting, whole: as tall as the paper and in its middle; the paper left at the sides shows the land beyond, pale. */
     world,
+    /** The first look's drawn land: as tall as the paper, a little wider, so its sides are cropped by the paper's edge. */
+    classicWorld: across(1376 / 768),
     /** A pin's radius (96 px across, at least the 64 px touch target). */
     pin: 48,
     /** The white disc the signpost picture sits on is this much smaller than the pin. */
@@ -408,9 +425,10 @@ export const MAP_SHEET = (() => {
 })();
 
 /**
- * Each place's pin on the picture map, on its landmark in the painting
- * (MAP_SHEET.world). `house` is the Dress-Up House on the farm, kept clear of
- * the chevron at the lower right.
+ * Each place's pin on the picture map, on its landmark in the drawn land
+ * (MAP_SHEET.classicWorld). `house` is the Dress-Up House on the farm, kept clear of
+ * the chevron at the lower right. The first look's pins: the painted map has a pin for each
+ * sign, read off the painting (src/core/lantern/mapPins.ts).
  */
 export const MAP_PINS = {
   woods: { x: 584, y: 233 },
@@ -491,6 +509,14 @@ export const PLACE_CARD = {
   /** The round green go button, in the bottom middle of the room's picture: this far across (the sign card's is 164; that would hide half of this picture). */
   go: { size: 124 },
   sign: 96,
+  /** The cream band across the top of the room's picture (the place's sign, name and skill): this far in from the picture's edge, this tall. */
+  band: { inset: 8, height: 104 },
+  /**
+   * A studio of the room (the train table, the band jam: src/core/lantern/studioList.ts), as a tile on the
+   * room's picture between the band and the go button: this big (a game's tile is as tall), this far apart,
+   * and at most this many (two rows of two).
+   */
+  studio: { size: 120, gap: 6, max: 4 },
 } as const;
 
 export interface Box {
@@ -500,8 +526,8 @@ export interface Box {
   bottom: number;
 }
 
-/** Where everything on the place card goes for a child's hand, `rooms` room tabs and `games` tiles. */
-export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: number) {
+/** Where everything on the place card goes for a child's hand, `rooms` room tabs, `games` tiles and `studios` studio tiles. */
+export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: number, studios = 0) {
   const C = PLACE_CARD;
   const paper = BOOK.paper;
   const close = BOOK.close[hand];
@@ -537,7 +563,31 @@ export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: nu
     const play: Box = { left: tile.left, right: hear.left - C.hear.gap, top: tile.top, bottom: tile.bottom };
     return { tile, play, hear };
   });
-  return { card, inner, panel, go, rooms: roomBoxes, tiles, close, area };
+  return { card, inner, panel, go, rooms: roomBoxes, tiles, close, area, studios: placeCardStudios(panel, go, studios) };
+}
+
+/**
+ * The studio tiles on the room's picture: in the room left between the cream band and the go button,
+ * one row for one or two, two rows for three or four, each row centred.
+ */
+function placeCardStudios(panel: Box, go: Box, count: number): Box[] {
+  const { size, gap, max } = PLACE_CARD.studio;
+  const n = Math.min(Math.max(0, count), max);
+  if (!n) return [];
+  const top = panel.top + PLACE_CARD.band.inset + PLACE_CARD.band.height + gap;
+  const bottom = go.top - gap;
+  const rows = n > 2 ? 2 : 1;
+  const firstRow = Math.ceil(n / rows);
+  const midX = (panel.left + panel.right) / 2;
+  const rowsTop = (top + bottom) / 2 - (rows * size + (rows - 1) * gap) / 2;
+  return Array.from({ length: n }, (_, i) => {
+    const row = i < firstRow ? 0 : 1;
+    const inRow = row === 0 ? firstRow : n - firstRow;
+    const col = row === 0 ? i : i - firstRow;
+    const left = midX - (inRow * size + (inRow - 1) * gap) / 2 + col * (size + gap);
+    const y = rowsTop + row * (size + gap);
+    return { left, right: left + size, top: y, bottom: y + size };
+  });
 }
 
 /** The middle of a box. */

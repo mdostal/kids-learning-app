@@ -5,7 +5,7 @@ import { LetterPartners, type TraceItem } from '../../../core/activities/writing
 import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { nameLine } from '../letters/kit';
-import { drawLine, glyphLines, INK, letterLine, sayThenRun, TraceRunner } from './kit';
+import { BANNER_ROW, drawLine, glyphLines, INK, letterLine, sayThenRun, TraceRunner } from './kit';
 
 /** Heart colors along the top. */
 const HEARTS = [Palette.coral, Palette.cheek, Palette.lilac];
@@ -50,6 +50,8 @@ export class LetterPartnersView implements ActivityView {
       itemLines: (item) => this.itemLines(item),
       itemDone: (item, next) => this.itemDone(item, next),
       decorate: (item) => this.keep(item),
+      // The row along the top (the letters done so far) stays in the clear.
+      question: BANNER_ROW,
     });
     this.runner.begin();
   }

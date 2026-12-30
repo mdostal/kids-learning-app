@@ -68,12 +68,14 @@ describe('SP-02 letter pairs', () => {
       }
   });
 
-  it('a seed in the wrong pot is a hint, in its own pot moves on', () => {
+  it('a seed in the wrong pot is a hint (twice, then the glow on the third), in its own pot moves on', () => {
     const g = new LetterPairs('easy', seededRng(5));
     const r = g.current!;
     const wrong = r.choices.find((c) => c !== r.answer)!;
     expect(g.answer(wrong).hint).toBe('say');
+    expect(g.answer(wrong).hint).toBe('say');
     expect(g.answer(wrong).hint).toBe('show');
+    expect(g.round).toBe(0);
     expect(g.answer(r.answer).verdict).toBe('right');
     expect(g.round).toBe(1);
   });

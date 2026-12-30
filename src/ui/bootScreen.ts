@@ -1,7 +1,35 @@
 import { BootProgress } from '../core/boot';
 
-/** How long the boot screen takes to fade (matches the #boot transition in index.html). */
-const FADE_MS = 300;
+/**
+ * How the boot screen leaves (matches tools/boot/boot.css): its window grows into the game's own rectangle
+ * (`boot-done`), where its view is the opening clip's first frame, then fades (`boot-gone`). The map runs
+ * underneath and hears taps from the first moment, so no child waits for it.
+ */
+export const BOOT_GROW_MS = 300;
+const BOOT_FADE_MS = 140;
+/** The grown view gives way to the map after this long even if the arrival never reports back. */
+const BOOT_HOLD_MAX_MS = 1500;
+
+let grown = false;
+let held = false;
+
+function leave(): void {
+  const screen = document.getElementById('boot');
+  if (!screen || !grown || held || screen.classList.contains('boot-gone')) return;
+  screen.classList.add('boot-gone');
+  setTimeout(() => screen.remove(), BOOT_FADE_MS);
+}
+
+/** The arrival is about to play: the grown view stays up until its first picture is there, so the map does not blink between the two. */
+export function holdBoot(): void {
+  held = true;
+  setTimeout(releaseBoot, BOOT_HOLD_MAX_MS);
+}
+
+export function releaseBoot(): void {
+  held = false;
+  leave();
+}
 
 /**
  * The boot screen in index.html, driven by the game's loading. The value is also on the game
@@ -16,5 +44,8 @@ export const boot = new BootProgress((value, done) => {
   screen.style.setProperty('--boot-progress', String(value));
   if (!done) return;
   screen.classList.add('boot-done');
-  setTimeout(() => screen.remove(), FADE_MS);
+  setTimeout(() => {
+    grown = true;
+    leave();
+  }, BOOT_GROW_MS);
 });

@@ -16,7 +16,15 @@ import { ChoiceGame, type ChoiceRound } from './choice';
 import { readableWords, soundsOf, type LadderRecord } from './phonemeLadder';
 import { PHONICS_WORDS, type Word } from './words';
 
-/** A row of sound tiles the finger slides along, in order. */
+/** How many tiles a quick finger may jump on the way: it is sampled a tile apart, and the tile is said all the same. */
+export const SLIDE_SKIP = 1;
+
+/**
+ * A row of sound tiles the finger slides along, in order. The finger has to travel the word: it reads
+ * the next tile, or the one after it when it jumped one, and nothing further ahead. One touch on the
+ * last letter used to read the whole word (the track took any tile ahead and said the ones skipped), so
+ * a book was three touches and a ride one (games deep dive audit).
+ */
 export class SlideTrack {
   private at = 0;
 
@@ -32,11 +40,23 @@ export class SlideTrack {
   }
 
   /**
+   * Tile `i` is ahead of the finger and out of its reach: more than one tile was jumped, or the word
+   * would be read by a first touch on its last letter (a two-letter word, where the jump is one tile).
+   * The view answers such a touch with a soft bob and nothing else.
+   */
+  tooFar(i: number): boolean {
+    if (i < this.at || i >= this.tiles.length) return false;
+    if (i > this.at + SLIDE_SKIP) return true;
+    return this.at === 0 && i > 0 && i === this.tiles.length - 1;
+  }
+
+  /**
    * The finger is over tile `i`. Returns the tiles newly passed (a quick
-   * slide can skip one: it is said all the same), empty if it went back.
+   * slide can skip one: it is said all the same), empty if it went back or
+   * landed too far ahead (tooFar).
    */
   reach(i: number): string[] {
-    if (i < this.at || i >= this.tiles.length) return [];
+    if (i < this.at || i >= this.tiles.length || this.tooFar(i)) return [];
     const out = this.tiles.slice(this.at, i + 1);
     this.at = i + 1;
     return [...out];

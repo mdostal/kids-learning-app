@@ -85,7 +85,10 @@ const HUD = {
   unlock: { x: 590, y: 700 },
   book: { x: 72, y: 70 },
   maps: [{ x: 214, y: 70 }, { x: 356, y: 70 }],
-  /** The Letter Garden on the map: its sign pin since the map became pins (2026-12-19, MAP_PINS), then the old painted spot. */
+  /**
+   * The Letter Garden on the map: its pin on a build from 2026-12-19 on that does not say where its pins are
+   * (newer ones do: `data-map-pins`), then the old painted spot.
+   */
   mapLetters: [{ x: 197, y: 671 }, { x: 240, y: 585 }],
   /**
    * Places whose games stand on the home map, by their picture-map pins (MAP_PINS in src/core/layout.ts):
@@ -103,7 +106,9 @@ const HUD = {
  * (`data-map-card-sheet` "open"); older maps open a peek or go straight there. Returns 'card' when a card rose.
  */
 async function tapMapLetters(page, slow) {
-  const [pin, old] = HUD.mapLetters;
+  const [then, old] = HUD.mapLetters;
+  const said = ((await data(page, 'data-map-pins')) ?? '').match(/(?:^| )letters:(\d+),(\d+)/);
+  const pin = said ? { x: Number(said[1]), y: Number(said[2]) } : then;
   await tapDesign(page, pin.x, pin.y);
   if ((await waitData(page, 'data-map-card-sheet', (v) => v === 'open', 5000 * slow)) !== null) return 'card';
   if ((await data(page, 'data-map-card-sheet')) === null) await tapDesign(page, old.x, old.y);

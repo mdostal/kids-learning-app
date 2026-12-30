@@ -63,7 +63,7 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await tapMapPlace(page, 'letters');
     await expect(game).toHaveAttribute('data-card', 'letters');
     await answerCard(page, 'go');
-    await expectScene(page, 'world:letters');
+    await expectScene(page, 'world:letters:sprout-patch');
     expect((await me(page)).delivery).toEqual(pending);
     await page.waitForTimeout(600); // Let the world fade in before tapping Home.
     await tapSpot(page, SPOTS.homeDoor);

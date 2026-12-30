@@ -7,6 +7,7 @@ import type { Tone } from '../core/sound';
 import type { Services } from '../services';
 import { rackItem } from './studioRack';
 import './bandJam.css';
+import { pageRect } from './stayWide';
 
 /** The pins, low to high, as rainbow colours: their names are what a child hears and reads. */
 export const pinColors = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'] as const;
@@ -310,8 +311,8 @@ export function openBandJam({ progress, lines, sound }: Services, resume: () => 
       demo = from.animate([{ scale: '1' }, { scale: '1.15' }, { scale: '1' }], { duration: 700, iterations: 3 });
       return;
     }
-    const a = from.getBoundingClientRect();
-    const b = to.getBoundingClientRect();
+    const a = pageRect(from);
+    const b = pageRect(to);
     const x = b.x + b.width / 2 - a.x - a.width / 2;
     const y = b.y + b.height / 2 - a.y - a.height / 2;
     demo = from.animate([{ translate: '0 0' }, { translate: x + 'px ' + y + 'px' }], { duration: 1450, iterations: 2 });

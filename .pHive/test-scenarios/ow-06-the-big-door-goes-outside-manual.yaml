@@ -1,0 +1,34 @@
+id: ow-06-the-big-door-goes-outside-manual
+title: "The big door goes outside: would a child who cannot read find the way?"
+description: "What only an eye can judge. That every door leads where it should, covers nothing and is big enough is in the automatic tests; where each door leads is in tests/unit/roomDoors.ts."
+mode: spec-walk
+story: ow-06-the-big-door-goes-outside
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1180 x 820, in the painted look, with sound on and the recorded voice"
+  - "The story's unit tests and the named browser tests pass on the same build"
+steps:
+  - action: "Look at each of the 25 rooms for three seconds and point at the way out before tapping anything"
+    expected: "The first thing pointed at is the one that leads outside. Look hardest at Number Pier (two equal arches), the Kwanzaa family room, the attic, Hop Dock, Firefly Glen and Cloud Meadow"
+    actor: tester
+  - action: "Look at every small arch at full size"
+    expected: "It shows the room behind it well enough to name it, sharp, and looks like a doorway standing in this room: not a picture on a wall, a game or a sticker. It does not look like outside, not even where the room it shows is painted outdoors"
+    actor: tester
+  - action: "Go through each arch in Gingerbread Lane, the library, the Shape Shop and Paper Porch, and look at the room that opens"
+    expected: "It is the room that was in the picture, and the guide comes in beside the arch that leads back"
+    actor: tester
+  - action: "Look at the arches that stand in a painted opening, and at those that stand on the floor"
+    expected: "Each stands firmly, in the right size and light, with no gap, double frame or floating edge; the room does not look crowded"
+    actor: tester
+  - action: "Lock the child to Paper Porch, then to Letters, and tap every door"
+    expected: "A shut door answers at once and reads as shut, not as broken; nothing hints at an outside"
+    actor: tester
+  - action: "Tap the door, a window, the wall and the roof of the farm shop and the schoolhouse, from beside them and from down the path; then the school bell, and the grass and path next to each building"
+    expected: "Both buildings behave like the holiday houses. The bell still only rings, and taps on the grass and path still walk the guide"
+    actor: tester
+  - action: "Open the same rooms in the first look (?look=classic)"
+    expected: "Nothing has changed: same doors, arrows and rooms"
+    actor: tester
+postconditions:
+  - "A picture of all 25 rooms, each with its way outside and its arches, is kept for the review page"
+  - "Every room where the first thing pointed at was not the way out is written down"

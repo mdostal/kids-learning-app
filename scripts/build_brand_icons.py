@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """
 Build Ramble Hollow's favicon.ico, PWA icons (standard + maskable + Apple touch),
-iOS AppIcon, and 1200x630 Open Graph social share card from the approved morning-review
-brand artwork (Icon 4 + Wordmark 1).
+iOS AppIcon, the Android launcher icons, both tablet apps' launch screens, and the
+1200x630 Open Graph social share card from the approved morning-review brand artwork
+(Icon 4 + Wordmark 1).
+
+This is the only script that makes icons. Until 2026-12-25 two older scripts
+(make-icons.mjs, make-native-icons.mjs) drew the first guide (the green leaf one) from
+public/icons/icon.svg, and the Android app shipped with that icon and both apps with
+that launch screen. They are gone, and so is icon.svg.
+
+Run:  python3 scripts/build_brand_icons.py     (needs Pillow and numpy)
 """
 from __future__ import annotations
 
@@ -15,7 +23,11 @@ ROOT = Path(__file__).resolve().parent.parent
 BRAND = ROOT / "docs" / "brand"
 PUBLIC = ROOT / "public"
 ICONS = PUBLIC / "icons"
-IOS_ICON = ROOT / "ios" / "App" / "App" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon-512@2x.png"
+IOS_ASSETS = ROOT / "ios" / "App" / "App" / "Assets.xcassets"
+IOS_ICON = IOS_ASSETS / "AppIcon.appiconset" / "AppIcon-512@2x.png"
+ANDROID_RES = ROOT / "android" / "app" / "src" / "main" / "res"
+# Android launcher icon sizes in px: the old square and round icons are 48 dp, the adaptive layers 108 dp.
+ANDROID_DPI = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 # Deep starry winter navy sampled from Icon 4's interior background
 NAVY_ICON = (22, 46, 84)
@@ -94,6 +106,78 @@ def make_maskable_icon(square: Image.Image, size: int = 512) -> Image.Image:
     return canvas
 
 
+def make_adaptive_foreground(square: Image.Image, size: int) -> Image.Image:
+    """
+    Android's adaptive icon: a 108 dp layer of which a launcher shows the middle 72 dp, cut to its own
+    shape (a circle at the tightest, 66 dp across). The artwork is set at 60% of the layer on the same
+    navy, so the guide and both lanterns stay inside every launcher's cut.
+    """
+    navy = square.getpixel((10, 10))
+    canvas = Image.new("RGB", (size, size), navy)
+    inner_sz = int(round(size * 0.60))
+    inner = square.resize((inner_sz, inner_sz), Image.Resampling.LANCZOS)
+    offset = (size - inner_sz) // 2
+    canvas.paste(inner, (offset, offset))
+    return canvas
+
+
+def make_round_icon(square: Image.Image, size: int) -> Image.Image:
+    """The round launcher icon of Android 7: the maskable artwork cut to a circle."""
+    big = make_maskable_icon(square, size * 4).convert("RGBA")
+    mask = Image.new("L", (size * 4, size * 4), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
+    big.putalpha(mask)
+    return big.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def make_launch_screen(square: Image.Image, w: int, h: int) -> Image.Image:
+    """
+    The picture a tablet shows while the app starts: the guide in the middle of the same navy, at
+    about 45% of the short side. The artwork's edge is faded into the navy so no box shows.
+    """
+    navy = square.getpixel((10, 10))
+    canvas = Image.new("RGB", (w, h), navy)
+    side = int(round(min(w, h) * 0.45))
+    art = square.resize((side, side), Image.Resampling.LANCZOS)
+    fade = Image.new("L", (side, side), 0)
+    inset = max(2, int(side * 0.06))
+    ImageDraw.Draw(fade).rounded_rectangle((inset, inset, side - inset, side - inset), radius=int(side * 0.2), fill=255)
+    fade = fade.filter(ImageFilter.GaussianBlur(max(1, inset // 2)))
+    canvas.paste(art, ((w - side) // 2, (h - side) // 2), fade)
+    return canvas
+
+
+def make_tablet_app_art(full_bleed: Image.Image) -> list[Path]:
+    """Android launcher icons, and the launch screens of both tablet apps (sizes kept as they are on disk)."""
+    made: list[Path] = []
+    navy = full_bleed.getpixel((10, 10))
+    if ANDROID_RES.exists():
+        for dpi, px in ANDROID_DPI.items():
+            folder = ANDROID_RES / f"mipmap-{dpi}"
+            full_bleed.resize((px, px), Image.Resampling.LANCZOS).save(folder / "ic_launcher.png", optimize=True)
+            make_round_icon(full_bleed, px).save(folder / "ic_launcher_round.png", optimize=True)
+            layer = int(round(px * 108 / 48))
+            make_adaptive_foreground(full_bleed, layer).save(folder / "ic_launcher_foreground.png", optimize=True)
+            made += [folder / "ic_launcher.png", folder / "ic_launcher_round.png", folder / "ic_launcher_foreground.png"]
+        color = "#%02X%02X%02X" % navy
+        background = ANDROID_RES / "values" / "ic_launcher_background.xml"
+        background.write_text(
+            f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">{color}</color>\n</resources>\n'
+        )
+        made.append(background)
+        for splash in sorted(ANDROID_RES.glob("drawable*/splash.png")):
+            w, h = Image.open(splash).size
+            make_launch_screen(full_bleed, w, h).save(splash, optimize=True)
+            made.append(splash)
+    splash_set = IOS_ASSETS / "Splash.imageset"
+    if splash_set.exists():
+        for splash in sorted(splash_set.glob("*.png")):
+            w, h = Image.open(splash).size
+            make_launch_screen(full_bleed, w, h).save(splash, optimize=True)
+            made.append(splash)
+    return made
+
+
 def make_og_share_card(wordmark_path: Path, full_bleed_icon: Image.Image) -> Image.Image:
     """
     Build a 1200x630 Open Graph / iMessage / WhatsApp social share card using
@@ -162,6 +246,10 @@ def main() -> None:
     og = make_og_share_card(BRAND / "wordmark-1.jpg", full_bleed)
     og.save(ICONS / "og-share.jpg", format="JPEG", quality=88, optimize=True)
 
+    # 5. The tablet apps: Android launcher icons and both launch screens
+    tablet = make_tablet_app_art(full_bleed)
+
+    print(f"Generated {len(tablet)} tablet app files (Android icons, launch screens).")
     print("Generated brand icons:")
     for p in [
         PUBLIC / "favicon.ico",

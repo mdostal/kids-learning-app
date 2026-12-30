@@ -1,0 +1,100 @@
+id: ow-04-open-the-south
+epic: open-world
+title: 'The south opens: school, farm shop, duck pond'
+status: complete
+complexity: high
+methodology: tdd
+depends_on:
+- ow-02-signs-name-rooms
+- ow-03-paint-the-south
+description: The walkable block grows to columns -1 to 1, rows -1 to 2. The schoolhouse opens the Word Tree library with Picture Pond through its archway; the farm shop opens the Shape Shop with Number Pier through its archway. Trails, blockers, and things that answer a touch.
+acceptance_criteria:
+- 'AC1: LAUNCH_BLOCK is renamed OPEN_BLOCK and covers rows -1 to 2; walked, installed and large-tiled are the same block.'
+- 'AC2: Trails follow the painted paths; every junction can be reached from the plaza; no trail crosses the school, shop, pond, well or haystacks; the trail turns before the bridge at the east edge.'
+- 'AC3: After this no room of Letters, Counting or Writing is more than one archway from its sign.'
+- 'AC4: The picture map shows 3 x 4 tiles with every sign.'
+- 'AC5: The ducks and the school bell answer a touch; one critter hides on the new land; all fit the reduced-motion setting.'
+- 'AC6: A position saved on the new land opens at a valid place in 1.1.6 (its trailNode fallback).'
+- 'AC7: A fresh install works offline on the new land. First download stays at least 0.3 MB under the limit.'
+- 'AC8: The far towns keep one clear tile from the open block.'
+- 'AC9: At most 12 tiles are held; frame rate on the slow-tablet setting is no worse than on tile 0,1.'
+metric:
+  applies: true
+  name: map.open_tiles
+  direction: up
+  unit: tiles
+  baseline: 9
+  target: 12
+  window: story-integrate
+  source:
+    kind: manual
+    ref: OPEN_BLOCK
+  verify_at: integrate
+  owner: developer
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/tileBlocks.ts
+  change: see the criteria
+- file: src/core/lantern/homeMap.ts
+  change: see the criteria
+- file: src/core/lantern/paintedGround.ts
+  change: see the criteria
+- file: src/scenes/MapScene.ts
+  change: see the criteria
+- file: src/scenes/lantern/HomeScene.ts
+  change: see the criteria
+- file: content/devmap/exports/
+  change: see the criteria
+- file: content/lines/lantern.json
+  change: see the criteria
+references:
+- path: .pHive/epics/open-world/docs/design-discussion.md
+  relevant_excerpt: Sections 3.1, 3.4
+- path: .pHive/epics/open-world/docs/research-brief.md
+  relevant_excerpt: Measured facts, 2026-12-29
+- path: .pHive/epics/open-world/docs/grill-record.md
+  relevant_excerpt: Code references for each risk
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-04-open-the-south-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

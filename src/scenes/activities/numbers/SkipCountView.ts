@@ -32,6 +32,11 @@ export class SkipCountView implements ActivityView {
     this.showRound();
   }
 
+  /** Each path's question: "Tap the stones in order." and how the count starts ("ten, twenty, thirty"). */
+  private ask(): string[] {
+    return [this.s.shortAsk, ...(this.game.current?.path.slice(0, 3) ?? []).map(numberLine)];
+  }
+
   intro(): string[] {
     // "Cross the water! Tap the stones in skip order. Listen: ten, twenty, thirty."
     return [line('cove.skip-count.intro'), ...(this.game.current?.path.slice(0, 3) ?? []).map(numberLine)];
@@ -43,6 +48,7 @@ export class SkipCountView implements ActivityView {
     this.stones.clear();
     const r = this.game.current;
     if (!r) return;
+    this.s.setAsk(this.ask(), true);
     markState('check', 'none');
     markState('path', r.path.join(','));
     const g = this.s.add.graphics();
@@ -132,6 +138,8 @@ export class SkipCountView implements ActivityView {
           this.s.time.delayedCall(900, () => {
             this.s.locked = false;
             this.showRound();
+            // A new path: how it counts is heard before a stone takes a tap.
+            this.s.hear(this.ask());
           });
         });
       });

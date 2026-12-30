@@ -1,0 +1,429 @@
+[
+  {
+    "id": "color-hunt",
+    "rules": "src/core/activities/finds/shore.ts",
+    "view": "src/scenes/activities/WoodsShoreViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 8, "L2": 8, "L3": 8 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 12.2,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      { "what": "L3: two toys in every game belong in no bucket; picked up, the hint names a bucket that is not there and the view reads a missing card (likely freeze, read not run). Give every toy a bucket or let it be put down, and make nextPoint safe", "size": "S" },
+      { "what": "Do not ring the answer after 8 quiet seconds, or count it as help", "size": "S" },
+      { "what": "On a wrong toy say its own colour, then the colour wanted", "size": "S" }
+    ]
+  },
+  {
+    "id": "dreidel",
+    "rules": "src/core/hanukkah/dreidel.ts",
+    "view": "src/scenes/activities/DreidelView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 4, "L3": null },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 15.6,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "Easy shows two cards and says which to tap: show all four cards, keep the spoken meaning", "size": "S" },
+      { "what": "Hold the letter's name and meaning before the cards take a tap", "size": "S" },
+      { "what": "Wrong taps get no wait and no shown answer (react path): move menorah, dreidel, latkes and the window's candle step to the shared wait and show rules", "size": "M" }
+    ]
+  },
+  {
+    "id": "gelt-hunt",
+    "rules": "src/core/activities/finds/holiday.ts",
+    "view": "src/scenes/activities/FindsViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 6, "L2": 10, "L3": 14 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 7.2,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "Only 1 thing in 6 is wrong at L1 (2 in 14 at L3): add more things that are not coins", "size": "S" },
+      { "what": "The count is said for her and the pouch closes itself: ask how many at the end so the counting is checked", "size": "M" }
+    ]
+  },
+  {
+    "id": "gingerbread",
+    "rules": "src/core/activities/maker/steps.ts",
+    "view": "src/scenes/activities/maker/GingerbreadView.ts",
+    "kind": "tap",
+    "choices": { "L1": null, "L2": 4, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": null,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "A used shape is only faded and a second tap on it counts as a wrong try: stop it taking taps", "size": "S" },
+      { "what": "Hold the roof and door asks before a tap counts", "size": "S" }
+    ]
+  },
+  {
+    "id": "hanukkah-coloring",
+    "rules": "src/core/hanukkah/coloring.ts",
+    "view": "src/scenes/activities/HanukkahColoringView.ts",
+    "kind": "free",
+    "choices": { "L1": null, "L2": null, "L3": null },
+    "eliminates": false,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": null,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": null,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "A tap outside the picture is a wrong try with a soft wrong sound and stops the game counting as clean: say nothing and count nothing", "size": "S" }
+    ]
+  },
+  {
+    "id": "hanukkah-window",
+    "rules": "src/core/hanukkah/menorah.ts",
+    "view": "src/scenes/activities/maker/HanukkahWindowView.ts",
+    "kind": "tap",
+    "choices": { "L1": null, "L2": 9, "L3": 9 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": null,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "Candle step: wrong taps get no wait and no shown answer; use the shared wait and show rules (same work as menorah)", "size": "M" },
+      { "what": "Hold the night's line and show tonight's number as dots", "size": "S" },
+      { "what": "L2 accepts candles at the left end though the menorah game teaches right to left: accept from the right only, or say so", "size": "S" }
+    ]
+  },
+  {
+    "id": "harvest",
+    "rules": "src/core/activities/harvest.ts",
+    "view": "src/scenes/activities/HarvestView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": null },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8.8,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "Rounds 2 and 3 take taps 0.7 s before their question starts: ask each round with hear", "size": "S" },
+      { "what": "Count aloud on the first wrong try, not the third; the 8-second ring should start the count-along, not point at the number", "size": "S" },
+      { "what": "Easy to Hard drops the dots, adds a card, goes to 8 and adds things to leave out all at once: add a middle step", "size": "M" }
+    ]
+  },
+  {
+    "id": "harvest-walk",
+    "rules": "src/core/activities/finds/holiday.ts",
+    "view": "src/scenes/activities/FindsViews.ts",
+    "kind": "sort",
+    "choices": { "L1": 7, "L2": 8, "L3": 9 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9.5,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      { "what": "L2 and L3 say the kind and the basket as she picks a thing up, before she chooses: say only its name, keep the rest for after a wrong basket", "size": "S" },
+      { "what": "Do not ring the answer after 8 quiet seconds", "size": "S" }
+    ]
+  },
+  {
+    "id": "kinara",
+    "rules": "src/core/activities/kinara.ts",
+    "view": "src/scenes/activities/KinaraView.ts",
+    "kind": "tap",
+    "choices": { "L1": 7, "L2": 7, "L3": null },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 47.1,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "rework",
+    "changes": [
+      { "what": "Each day's line (the principle) is cut by the next tap after 0.7 s: hold it", "size": "S" },
+      { "what": "Easy keeps a glow on the next candle all game and the promised counting is absent: show the glow only after a wrong try or a wait, and count the candles aloud", "size": "S" },
+      { "what": "One glow-led Easy game (7 clean rounds) moves her to Hard: count an Easy candle as clean only when the glow was off", "size": "S" }
+    ]
+  },
+  {
+    "id": "kwanzaa-table",
+    "rules": "src/core/activities/maker/steps.ts",
+    "view": "src/scenes/activities/maker/KwanzaaTableView.ts",
+    "kind": "tap",
+    "choices": { "L1": null, "L2": null, "L3": 7 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": null,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      { "what": "L1 and L2 are free play and L3 is seven Swahili names from seven buttons: make L2 a first naming level with three symbols", "size": "M" },
+      { "what": "The hint is the ask again: say what she tapped and what it is for, then the ask", "size": "S" },
+      { "what": "A symbol already set out is only faded and a second tap counts as wrong: stop it taking taps", "size": "S" }
+    ]
+  },
+  {
+    "id": "latkes",
+    "rules": "src/core/hanukkah/latkes.ts",
+    "view": "src/scenes/activities/LatkesView.ts",
+    "kind": "tap",
+    "choices": { "L1": 5, "L2": 5, "L3": null },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 57.8,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "rework",
+    "changes": [
+      { "what": "The menu promises counting and no number is ever said: count the latkes aloud as they go in the pan and as they flip", "size": "S" },
+      { "what": "Easy glows the next tool at every step: show the glow only after a wrong tap or a wait", "size": "S" },
+      { "what": "Wrong taps get no wait and no shown answer: shared wait and show rules (same work as menorah)", "size": "M" }
+    ]
+  },
+  {
+    "id": "look-find",
+    "rules": "src/core/activities/letters/look-find.ts",
+    "view": "src/scenes/activities/letters/LookFindView.ts",
+    "kind": "tap",
+    "choices": { "L1": 4, "L2": 6, "L3": 8 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 10.2,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "slow",
+    "changes": [
+      { "what": "Only the first thing is asked for aloud; after each find the next name is set as text and never said: say it and hold it with hear", "size": "S" },
+      { "what": "The whole game is one round, so the wrong count never starts again and the level can hardly move: make each ask its own round", "size": "S" }
+    ]
+  },
+  {
+    "id": "menorah",
+    "rules": "src/core/hanukkah/menorah.ts",
+    "view": "src/scenes/activities/MenorahView.ts",
+    "kind": "tap",
+    "choices": { "L1": 9, "L2": 9, "L3": null },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 66.5,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "Wrong taps get no wait and nothing is ever pointed at (react path): move menorah, dreidel, latkes and the window's candle step to the shared wait and show rules", "size": "M" },
+      { "what": "The count is said for her and placing stops by itself: in Hard let her say when tonight's candles are all in, one short or over is a wrong try", "size": "M" }
+    ]
+  },
+  {
+    "id": "ornament-hunt",
+    "rules": "src/core/activities/finds/holiday.ts",
+    "view": "src/scenes/activities/FindsViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 7, "L2": 10, "L3": 10 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9.5,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "judge",
+    "changes": [
+      { "what": "L3 asks for three or four and the basket closes itself at the number, so stopping is never tested: leave it open until she taps it to say that's enough", "size": "M" },
+      { "what": "Hold the second basket's ask with hear", "size": "S" }
+    ]
+  },
+  {
+    "id": "presents",
+    "rules": "src/core/activities/presents.ts",
+    "view": "src/scenes/activities/PresentsView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": null },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9.2,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "Optional: three presents at Easy is thin; add a fourth after her first clean game", "size": "S" }
+    ]
+  },
+  {
+    "id": "scavenger-list",
+    "rules": "src/core/activities/finds/walks.ts",
+    "view": "src/scenes/activities/WalksViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 5, "L2": 5, "L3": 5 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 6.2,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 has 5 things and 4 are on the list, so tapping everything finishes with one wrong try: show 7 or 8 things for a list of 4", "size": "S" },
+      { "what": "Do not ring the answer after 8 quiet seconds", "size": "S" },
+      { "what": "L3 hides the list after 9 s (six things, four screens): keep it up for a child who keeps tapping it", "size": "S" }
+    ]
+  },
+  {
+    "id": "shape-hunt",
+    "rules": "src/core/activities/numbers/shop.ts",
+    "view": "src/scenes/activities/numbers/ShapeHuntView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 11.9,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "Rounds 2 on say the shape after taps are open: ask each round with hear", "size": "S" },
+      { "what": "Do not ring the answer after 8 quiet seconds", "size": "S" },
+      { "what": "The sign shows the wanted outline at every level, so the name is never needed: at L2 and L3 leave it off until the first wrong try", "size": "S" }
+    ]
+  },
+  {
+    "id": "shape-walk",
+    "rules": "src/core/activities/finds/walks.ts",
+    "view": "src/scenes/activities/WalksViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 6, "L2": 6, "L3": 6 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8.2,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "Do not ring the answer after 8 quiet seconds", "size": "S" },
+      { "what": "L3 has two signs, so each thing is a coin flip settled on the second tap: after a wrong sign say why (sides, corners)", "size": "S" }
+    ]
+  },
+  {
+    "id": "treasure-map",
+    "rules": "src/core/activities/finds/walks.ts",
+    "view": "src/scenes/activities/WalksViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 4, "L2": 4, "L3": 8 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 10.0,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 is one dig among four mounds (a first tap wins 1 game in 4): play three maps in a row before the star", "size": "M" },
+      { "what": "Do not ring the answer after 8 quiet seconds", "size": "S" },
+      { "what": "Hold the second clue with hear", "size": "S" }
+    ]
+  },
+  {
+    "id": "trim-tree",
+    "rules": "src/core/activities/maker/board.ts",
+    "view": "src/scenes/activities/maker/TrimTreeView.ts",
+    "kind": "free",
+    "choices": { "L1": null, "L2": null, "L3": null },
+    "eliminates": false,
+    "sameTapFinishes": "not checked",
+    "randomTapsToFinish": null,
+    "questionSpoken": true,
+    "questionHeld": true,
+    "teachingHint": false,
+    "playModeAcceptsAnything": null,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "Any five pieces give the star; the spoken wishes (star on top, red low, a garland pattern) are praised but not needed. If top, bottom and pattern are meant to be taught, hold the done button at L2 and L3 until the wish is met", "size": "M" }
+    ]
+  },
+  {
+    "id": "wreath-walk",
+    "rules": "src/core/activities/finds/holiday.ts",
+    "view": "src/scenes/activities/FindsViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 4, "L2": 9, "L3": 5 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 4.0,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 and L3 have nothing wrong on screen (random play finishes in exactly 4 and 5 taps): put unwanted things on the field at every level", "size": "S" },
+      { "what": "The count (and counting by twos) is said for her and the wreath closes itself: ask the number at the end or let her stop the wreath", "size": "M" }
+    ]
+  }
+]
