@@ -19,7 +19,7 @@ tiles, where there is no join, it still flags 8 of 576 (bamboo and birch trunks)
 at, not proof. MIN_RUN 12 or MAX_RUN 30 lose c0r1, so the limits sit close to the founder's case.
 
 usage: c3.py <public/assets/lantern/worlds> [--block] [--json out.json]
-Prints the failing strips and exits 1 when there are any. --block checks the 3 x 3 launch block only.
+Prints the failing strips and exits 1 when there are any. --block checks the open block (3 x 4) only.
 """
 import glob, json, os, sys
 import numpy as np
@@ -33,7 +33,7 @@ DEPTH = 96
 WINDOW = 32
 COLUMNS = 3
 GAP = 40
-LAUNCH_BLOCK = range(-1, 2)  # src/core/lantern/worldMap.ts
+OPEN_COLS, OPEN_ROWS = range(-1, 2), range(-1, 3)  # OPEN_BLOCK in src/core/lantern/tileBlocks.ts
 # Strips a person looked at and found to be real painted shapes, not smears: (tile, edge) and what it is.
 # A flagged strip on one of these edges is printed as "seen" and does not fail the check.
 SEEN = {
@@ -141,7 +141,7 @@ def main(argv):
     worlds = argv[1]
     block = '--block' in argv
     tiles = load(worlds)
-    bad = check(tiles, LAUNCH_BLOCK, LAUNCH_BLOCK) if block else check(tiles)
+    bad = check(tiles, OPEN_COLS, OPEN_ROWS) if block else check(tiles)
     found = bad
     bad = []
     for s in found:

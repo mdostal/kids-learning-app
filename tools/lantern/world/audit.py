@@ -25,8 +25,8 @@ for path in sorted(glob.glob(os.path.join(src, '*.png'))):
     if not os.path.exists(shipped):
         bad.append(name); print(name, 'MISSING'); continue
     painting = c2.rgb(path)
-    s = c2.score(c2.rgb(shipped), painting)
-    p = c2.score(painting)
+    s = c2.score(c2.rgb(shipped), painting, name)
+    p = c2.score(painting, name=name)
     ok = c2.passes(s)
     note = '' if c2.passes(p) else '  (the painting itself is blocky)'
     print(f"{name} {'ok  ' if ok else 'FAIL'} psnr {s['psnr']:.1f} blocks {s['blocks']:.2f} square {s['square']:.2f}"

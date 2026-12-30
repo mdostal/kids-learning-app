@@ -191,11 +191,13 @@ describe('BD-01 trim the big tree', () => {
 });
 
 describe('BD-02 gingerbread house', () => {
-  it('builds walls, roof, then door; a wrong shape gets a hint then the glow', () => {
+  it('builds walls, roof, then door; a wrong shape gets a hint twice, then the glow on the third', () => {
     const g = new ShapeBuild('hard', seededRng(1));
     expect(g.tray).toHaveLength(4);
     expect(g.choose('circle')).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    expect(g.choose('triangle')).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.choose('triangle')).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.choose('circle')).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.points).toBe(0);
     for (const [i, shape] of HOUSE_STEPS.entries()) expect(g.choose(shape)).toMatchObject({ verdict: 'right', done: i === HOUSE_STEPS.length - 1 });
     expect(g.built).toBe(true);
     expect(g.points).toBe(3);
@@ -286,11 +288,12 @@ describe('BD-04 Kwanzaa table', () => {
 });
 
 describe('BD-08 snow friend', () => {
-  it('stacks biggest to smallest; a wrong ball gets a hint, then the glow', () => {
+  it('stacks biggest to smallest; a wrong ball gets a hint twice, then the glow on the third', () => {
     const s = new SnowStack('easy', SNOW_LEVELS[0], seededRng(1));
     const [big, middle, small] = s.balls;
     expect(s.stack(small.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
-    expect(s.stack(middle.id)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(s.stack(middle.id)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(s.stack(small.id)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(s.stack(big.id)).toMatchObject({ verdict: 'right', done: false });
     expect(s.stack(big.id).verdict).toBe('ignored');
     expect(s.stack(middle.id).verdict).toBe('right');

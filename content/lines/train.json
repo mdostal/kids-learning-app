@@ -1,0 +1,22 @@
+{
+  "lines": {
+    "straight": { "text": "Welcome to the Meadow Overlook train table! Our loop has a gap. Slide a straight piece into it." },
+    "curve": { "text": "Here the track turns right. A curve piece bends the track. Put a curve in the corner." },
+    "bridge": { "text": "Oh! A river is in the way. Lay the bridge so the train goes over the water." },
+    "tunnel": { "text": "A big hill! Lay the tunnel so the train goes through the hill." },
+    "loop": { "text": "The loop is closed! All the way round, over the bridge and through the tunnel. Toot toot!" },
+    "cabin": { "text": "Now the train goes to work. Lay straight track from the Bakery to the Reading Cabin." },
+    "switch": { "text": "Uh oh, straight on is a dead end. Tap the switch so the track turns left." },
+    "shore": { "text": "Now lay a curve so the track turns to Shell Shore." },
+    "route": { "text": "Bakery, Reading Cabin, Shell Shore! Every stop, and no dead ends. You are a real track builder!" },
+    "free": { "text": "Build your own railway! Tap a piece, then tap the table. Blow the whistle to send the train." },
+    "help": { "text": "Tap the glowing piece, then tap the glowing square. Tap a piece on the table again to turn it." },
+    "rider": { "text": "All aboard! A friend is riding the train." },
+    "whistle": { "text": "Toot toot! Here comes the train!" },
+    "stuck": { "text": "The train stopped where the track ends. Add more track to keep it going." },
+    "empty": { "text": "Lay some track first, then blow the whistle." },
+    "flip": { "text": "Click clack! The switch changed the way." },
+    "lift": { "text": "Lifted off the table." },
+    "clear": { "text": "A clean table for a new railway." }
+  }
+}

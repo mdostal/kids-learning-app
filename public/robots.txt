@@ -1,2 +1,5 @@
+# Ramble Hollow is public: search engines and AI assistants are welcome.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://ramblehollow.app/sitemap.xml

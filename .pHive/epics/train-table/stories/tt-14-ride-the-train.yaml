@@ -1,0 +1,88 @@
+id: tt-14-ride-the-train
+epic: train-table
+title: 'Riding the train: three views'
+status: backlog, after the floor
+complexity: high
+methodology: tdd
+depends_on:
+- tt-08-the-proof
+description: 'Backlog t-113. Founder, 2026-12-26: "Once it''s all finished, one of the modes should be to actually be able to view and ride the train as if we''re kind of going through it in a 3D-ish along the way ... see our stuff as we took the train along our path ... One where they''re like the front of the train going through, or then sitting as a conductor on the train type thing. Another one where they''re like above the train, looking down at it, kind of thing, and then the overall just base train view of it going around. Those can be backlogged, they don''t have to be done soon." It gets its own design: three views in free play once the train runs, and things to decorate with beside the track.'
+acceptance_criteria:
+- id: AC1
+  text: A design discussion for the three views (from the train, above the train, the whole table) and for decorations, with what it costs to draw and what it needs from the 3D work.
+steps:
+- id: research
+  agent: researcher
+  description: Read the design discussion sections this story names and the files under context.key_files. Confirm each fact the story states still holds on your branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change an existing test only where this story makes it untrue, and name each such test in your report.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria, the design discussion and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into the epic branch feat/train-table-floor: types, lint, unit tests, the build and its size, the train browser tests, the check with a known list that only shrinks. The orchestrator merges.'
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90 (the train table itself is a DOM dialog over the game, not a Phaser scene)
+    build: Vite PWA, Capacitor 8 wrapper
+    unit: vitest (jsdom)
+    browser: Playwright
+  how_to_run:
+    types: npx tsc --noEmit
+    lint: npx eslint .
+    unit: npx vitest run
+    build: npm run build
+    train_browser_tests: npx playwright test tests/e2e/train.spec.ts tests/e2e/find-studio.spec.ts
+    check: npm run table:check (after story tt-01)
+  standing_rules:
+  - Work only in the worktree and on the port named in the task that hands you this story. One port per checkout; check it is free with ss before a browser run.
+  - 'Every node, npm, npx or playwright command needs: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2 E2E_PORT=<your port> E2E_SERVER_TIMEOUT=900000.'
+  - Scratch files only under /pantheon/scratch/kids-learning-app/<story>/. Never write work files in /home, /tmp or /.
+  - 'The machine is shared and loaded: kill no one else''s processes; never run the whole browser suite (the orchestrator runs it once per merge into dev); never run the game uncapped; do not run prettier.'
+  - 'Kid safety: nothing a child does leaves the device; no network calls, accounts, outside links, ads or analytics in anything a child sees.'
+  - New spoken words are the recorded narrator (Leda, made as docs/dev.md says), never device speech. No new line unless the story names its exact words.
+  - Nothing a player has today is switched off or removed beyond the nine moves listed in the design discussion, section 3.8.
+  - 'The child''s own settings are honoured: hand, captions, Words on signs, Calm Mode (reducedMotion(child.calm) also covers the device''s reduce-motion setting).'
+  - Tests tap in one frame; a child's finger stays down. Anything a press opens or changes gets a held-press test (holdDesign, or a real touch held 800 ms).
+  - The first download stays at or under 54.90 MB; npm run build prints it; put the number in your report.
+  - 'Commit on the story branch; each commit message ends with: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>. Do not push, open a pull request, rebase or force-push unless the task says so.'
+  - Write in plain words in code comments and docs. A child is 'she' or 'a child'; no child's name anywhere.
+  key_files:
+  - path: .pHive/epics/train-table/docs/design-discussion.md
+    purpose: section 3.9
+files_to_modify: []
+design_decisions: []
+risks:
+- severity: medium
+  description: Planned in outline only
+  mitigation: It gets its own short design or a fuller story before it is built
+metric:
+  applies: false
+  justification: Planned in outline only; its numbers are set when it is designed after the floor.
+checks:
+- 'npx tsc --noEmit: clean'
+- 'npx eslint .: clean'
+- 'npx vitest run: all pass'
+- 'npm run build: first download at or under 54.90 MB, number reported'
+- 'npx playwright test on the train spec files: all pass'
+- 'npm run table:check: no new failure, no listed line that now passes left on the list'
+- independent review of the diff
+references:
+- path: .pHive/epics/train-table/docs/design-discussion.md
+  section: '3.9'
+  relevant_excerpt: After the floor, in this order

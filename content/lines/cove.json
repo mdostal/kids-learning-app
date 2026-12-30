@@ -28,6 +28,7 @@
     "more-or-less.ask.fewer": { "text": "Which net has fewer fish? Tap it." },
     "more-or-less.ask.same": { "text": "Or do they have the same? Then tap the middle button." },
     "more-or-less.again": { "text": "Let's line the fish up, one and one. Which side has fish left over?" },
+    "more-or-less.again.fewer": { "text": "Let's line the fish up, one and one. Which side stops first?" },
     "more-or-less.done": { "text": "Sharp eyes! A fish net sticker for your book!" },
     "ten-frame.ask.1": { "text": "Put one friend in the boat." },
     "ten-frame.ask.2": { "text": "Put two friends in the boat." },
@@ -113,6 +114,7 @@
     "measure.ask.blocks": { "text": "Drag blocks along the ribbon, one after another, from the end with no gaps." },
     "measure.ask.count": { "text": "How many blocks long is the ribbon?" },
     "measure.again": { "text": "Line them up at the same start. Which one goes farther?" },
+    "measure.again.shorter": { "text": "Line them up at the same start. Which one stops first?" },
     "measure.done": { "text": "You measured everything! A ruler ribbon sticker for your book!" },
     "balance.intro": { "text": "This is a balance. The heavier side goes down." },
     "balance.ask.heavier": { "text": "Which one is heavier? Tap it." },
@@ -120,6 +122,7 @@
     "balance.ask.order": { "text": "Tap them from the lightest to the heaviest." },
     "balance.ask.weights": { "text": "Make it level! Which weight is the same as both of these together?" },
     "balance.again": { "text": "Think of holding them. Which would pull your hand down more?" },
+    "balance.again.lighter": { "text": "Think of holding them. Which would be easier to lift?" },
     "balance.done": { "text": "Nice and level! A balance sticker for your book!" }
   }
 }

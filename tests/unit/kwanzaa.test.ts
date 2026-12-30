@@ -44,15 +44,19 @@ describe('light the kinara', () => {
     expect(g.light(0)).toMatchObject({ verdict: 'ignored' });
   });
 
-  it.each(MODES)('%s: a candle out of turn gets a gentle hint, then show-me, and costs nothing', (mode) => {
+  // The same in every way of playing (Play too): a hint twice, then show-me on the third wrong try.
+  it.each(MODES)('%s: a candle out of turn gets a gentle hint twice, then show-me on the third, and costs nothing', (mode) => {
     const g = new KinaraGame(mode);
-    expect(g.light(0)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say', done: false });
-    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(g.light(0)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+    expect(g.light(0)).toMatchObject({ verdict: 'wrong', hint: 'show', done: false });
     expect(g.lit.some(Boolean)).toBe(false);
     expect(g.points).toBe(0);
     // Day one is still the black candle, and the next day starts with a fresh ladder.
     expect(g.light(3).verdict).toBe('right');
-    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
+    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: 'show' });
   });
 
   it('a candle that is already lit, or a tap off the kinara, is ignored', () => {
@@ -129,11 +133,12 @@ describe('harvest mat counting (muhindi and mazao)', () => {
     expect(g.answer(1).verdict).toBe('ignored');
   });
 
-  it.each(MODES)('%s: a wrong number gets a hint, then count-along; a number not offered is ignored', (mode) => {
+  it.each(MODES)('%s: a wrong number gets a hint twice, then count-along on the third; a number not offered is ignored', (mode) => {
     const g = new HarvestGame(mode, seededRng(5));
     const r = g.current!;
     const wrong = r.choices.find((k) => k !== r.n)!;
-    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.answer(99).verdict).toBe('ignored');
     // Hard: the total on the mat is not the answer when the other kind is mixed in.
@@ -187,10 +192,11 @@ describe('red, black and green bead patterns', () => {
     expect(g.pick('red').verdict).toBe('ignored');
   });
 
-  it.each(MODES)('%s: a wrong bead gets a hint, then show-me, and costs nothing', (mode) => {
+  it.each(MODES)('%s: a wrong bead gets a hint twice, then show-me on the third, and costs nothing', (mode) => {
     const g = new PatternGame(mode, seededRng(11));
     const wrong = BEADS.find((b) => b !== g.answer)!;
-    expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
+    expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.points).toBe(0);
     expect(g.round).toBe(0);
@@ -239,7 +245,9 @@ describe('Kwanzaa coloring page', () => {
     const g = new ColoringGame(mode, page);
     const parts = g.regions.filter((r) => !r.preset).length;
     const c0 = regionPoint(g.nextBlank!);
-    expect(g.tapAt(c0.x, c0.y)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
+    // No crayon yet: a hint in every way of playing (Play too), and no point.
+    expect(g.tapAt(c0.x, c0.y)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.points).toBe(0);
     g.pickColor('green');
     let out;
     for (let i = 0; i < g.regions.length && g.nextBlank; i++) {

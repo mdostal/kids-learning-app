@@ -1,0 +1,16 @@
+id: sticker-playscape-2
+title: Saved placements per child
+branch: feat/sticker-playscape
+acceptance:
+  - id: AC1
+    text: Each placement keeps sticker id, page, x and y (0..1 of the page), tilt and stacking order, saved per child in src/core/progress.ts (kla.progress) only when a sticker is dropped.
+  - id: AC2
+    text: Placements survive closing the book and a reload; another child's pages are their own.
+  - id: AC3
+    text: A page holds at most 40; placing past that is refused (the scene says the page is full).
+  - id: AC4
+    text: Reset clears the child's pages.
+  - id: AC5
+    text: A saved page with a renamed id loads under the new id (RENAMES); an unknown id is kept but not drawn or counted; broken entries are dropped; a saved file can't grow past 200 placements.
+checks:
+  - npx vitest run tests/unit/stickerPlay.test.ts tests/unit/progress.test.ts

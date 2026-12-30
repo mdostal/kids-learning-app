@@ -1,0 +1,441 @@
+[
+  {
+    "id": "balance",
+    "rules": "src/core/activities/numbers/shop.ts",
+    "view": "src/scenes/activities/numbers/BalanceView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 picture card copies the real tilt, so its hand sits on the answer's side: draw the little balance one fixed way", "size": "S" },
+      { "what": "L1 has two answers: after a wrong try deal a new pair, and count the round only when right first time", "size": "M" },
+      { "what": "One hint line fits 'heavier' only: give 'lighter', the order level and the number weights their own lines", "size": "S" }
+    ]
+  },
+  {
+    "id": "coins",
+    "rules": "src/core/activities/numbers/shop.ts",
+    "view": "src/scenes/activities/numbers/CoinsView.ts",
+    "kind": "drag",
+    "choices": { "L1": 1, "L2": 2, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": true,
+    "randomTapsToFinish": 17,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "rework",
+    "changes": [
+      { "what": "The round ends by itself at the exact price: let the child say 'paid' (a bell to tap), wrong when under or over", "size": "M" },
+      { "what": "One-coins never run out, so every price at every level is paid with ones and no wrong try: give a small supply of ones on L2 and L3", "size": "S" },
+      { "what": "A round where no wrong move was possible must not count as 'right first time' for moving up", "size": "S" }
+    ]
+  },
+  {
+    "id": "corn-for-each",
+    "rules": "src/core/activities/finds/holiday.ts",
+    "view": "src/scenes/activities/FindsViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 2, "L3": 2 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 4,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "rework",
+    "changes": [
+      { "what": "The game stops by itself when every child has an ear, so 'one for each' is never decided: let the child take ears freely and tap the family to say 'done' (too few or too many is the wrong try)", "size": "M" },
+      { "what": "L3 hides the children but the game still stops at the right count: with the change above the hidden picture starts to matter", "size": "S" },
+      { "what": "Say the question again when the child goes quiet, and hold taps while it is said", "size": "S" }
+    ]
+  },
+  {
+    "id": "count",
+    "rules": "src/core/activities/count.ts",
+    "view": "src/scenes/activities/CountView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "The hint says 'Touch each one' but ornaments take no tap: make a touched ornament say its number, as the crabs do", "size": "S" },
+      { "what": "Count along on the first or second wrong try, and keep the glow for the third", "size": "S" },
+      { "what": "Say 'how many?' at each new tree and hold taps while it is said", "size": "S" }
+    ]
+  },
+  {
+    "id": "count-tap",
+    "rules": "src/core/activities/numbers/games.ts",
+    "view": "src/scenes/activities/numbers/CountTapView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "The number buttons take a tap before any crab is counted: on L1 and L2 keep them asleep until every crab has its number", "size": "S" },
+      { "what": "The hint says 'count again' but counted crabs stay counted: clear the badges on a wrong try so the child can count again", "size": "S" },
+      { "what": "Hold taps while each round's 'How many crabs?' is said", "size": "S" }
+    ]
+  },
+  {
+    "id": "firefly-numbers",
+    "rules": "src/core/activities/finds/woods.ts",
+    "view": "src/scenes/activities/WoodsShoreViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 5, "L2": 10, "L3": 20 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 15,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "Every firefly counts as a round and the last ones are forced, so random play moves a child up (67% within 6 plays): record the whole jar as one round", "size": "S" },
+      { "what": "L1 shows numerals only: add the dots under the numeral on L1", "size": "S" },
+      { "what": "Just play lights the next firefly as the game opens: drop that glow", "size": "S" }
+    ]
+  },
+  {
+    "id": "fly-away",
+    "rules": "src/core/activities/numbers/hop.ts",
+    "view": "src/scenes/activities/numbers/HopView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "The count-along comes only with the glow on the third wrong try and is silent: count the birds aloud on the first wrong try", "size": "S" },
+      { "what": "Hold taps while 'How many birds are left?' is said", "size": "S" }
+    ]
+  },
+  {
+    "id": "hop-in",
+    "rules": "src/core/activities/numbers/hop.ts",
+    "view": "src/scenes/activities/numbers/HopView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "The count-along comes only with the glow on the third wrong try and is silent: count the frogs aloud on the first wrong try", "size": "S" },
+      { "what": "Hold taps while 'How many frogs are on the log now?' is said", "size": "S" }
+    ]
+  },
+  {
+    "id": "hungry-fish",
+    "rules": "src/core/activities/numbers/sense.ts",
+    "view": "src/scenes/activities/numbers/HungryFishView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 2, "L3": 2 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "Two answers at every level: after a wrong try deal a new pair, and count the round only when right first time", "size": "M" },
+      { "what": "Say the two numbers and the question at each new pair, and hold taps while they are said", "size": "S" },
+      { "what": "L3 jumps from 1 to 20 to 10 to 100: add a step between", "size": "S" }
+    ]
+  },
+  {
+    "id": "make-ten",
+    "rules": "src/core/activities/numbers/sense.ts",
+    "view": "src/scenes/activities/numbers/MakeTenView.ts",
+    "kind": "drag",
+    "choices": { "L1": 1, "L2": 1, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "rework",
+    "changes": [
+      { "what": "L1 and L2 end the round the moment the balance is level, so no apple is ever wrong: let the child add and take back apples and tap the balance to check", "size": "M" },
+      { "what": "Tapping apples moves a child up to L3 (numerals only) in 4 plays: rounds with no possible wrong move must not count as 'right first time'", "size": "S" },
+      { "what": "Add a level between apples and bare numerals: apples shown, answer by number button", "size": "M" }
+    ]
+  },
+  {
+    "id": "match-amount",
+    "rules": "src/core/activities/numbers/games.ts",
+    "view": "src/scenes/activities/numbers/MatchAmountView.ts",
+    "kind": "drag",
+    "choices": { "L1": 2, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 6,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 has two buckets: the first flag is a coin flip and the second is forced. Give L1 three buckets, or a spare flag that fits none", "size": "S" },
+      { "what": "A full bucket refuses flags, so the last flag of every round is forced: keep one more bucket than flags", "size": "S" },
+      { "what": "The hint is a line and then the bucket lit: count the shells of the tried bucket aloud instead", "size": "M" }
+    ]
+  },
+  {
+    "id": "measure",
+    "rules": "src/core/activities/numbers/shop.ts",
+    "view": "src/scenes/activities/numbers/MeasureView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 3, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 8,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 has two ribbons: after a wrong try deal a new pair (or show three ribbons), and count the round only when right first time", "size": "M" },
+      { "what": "The one hint line ('Which one goes farther?') points at the wrong ribbon when 'shorter' is asked, and fits neither plants nor blocks: one line per question", "size": "S" },
+      { "what": "Hold taps while each round's 'longer' or 'shorter' is said: it changes from round to round", "size": "S" }
+    ]
+  },
+  {
+    "id": "missing-number",
+    "rules": "src/core/activities/numbers/sense.ts",
+    "view": "src/scenes/activities/numbers/MissingNumberView.ts",
+    "kind": "drag",
+    "choices": { "L1": 3, "L2": 3, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      { "what": "Everything is a bare numeral up to 10 on L1: add a first level 1 to 5 with dots under each numeral", "size": "S" },
+      { "what": "A tap on a buoy is already the answer: let the first tap say the buoy's number and the second send it", "size": "S" },
+      { "what": "The count-along names the planks but nothing moves: light each plank as its number is said", "size": "S" }
+    ]
+  },
+  {
+    "id": "more-or-less",
+    "rules": "src/core/activities/numbers/games.ts",
+    "view": "src/scenes/activities/numbers/MoreOrLessView.ts",
+    "kind": "tap",
+    "choices": { "L1": 2, "L2": 2, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 6,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "A wrong try costs nothing and the round stays: after a wrong try line the fish up, then deal a new pair; finish needs three rounds right first time", "size": "M" },
+      { "what": "Show the line-up on the first wrong try without lighting the answer, and give 'fewer' and 'the same' their own hint lines", "size": "S" },
+      { "what": "Hold taps while each round's question is said, and mix 'more' and 'fewer' within a level so the picture card has to be read", "size": "S" }
+    ]
+  },
+  {
+    "id": "number-line",
+    "rules": "src/core/activities/numbers/sense.ts",
+    "view": "src/scenes/activities/numbers/NumberLineView.ts",
+    "kind": "tap",
+    "choices": { "L1": 10, "L2": 10, "L3": 10 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 30,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "The count-along is said but nothing moves: light each plank (or hop the frog there and back) as its number is said", "size": "S" },
+      { "what": "Hold taps while each jump is said; the 2.2 s wait after a wrong try is shorter than the count-along, so the next tap cuts it", "size": "S" },
+      { "what": "L1 asks jumps of up to five: start with one to three", "size": "S" }
+    ]
+  },
+  {
+    "id": "order-numbers",
+    "rules": "src/core/activities/numbers/sense.ts",
+    "view": "src/scenes/activities/numbers/OrderNumbersView.ts",
+    "kind": "drag",
+    "choices": { "L1": 3, "L2": 4, "L3": 5 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 18,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      { "what": "L1 is three bare numerals from 1 to 10: add a first level 1 to 5 with dots on each ball", "size": "S" },
+      { "what": "A tap on a ball is already the answer: let the first tap say its number and the second send it", "size": "S" },
+      { "what": "L3 'biggest first' is only said, once, as the game opens: show on screen which end of the row comes first, and say it each round", "size": "M" }
+    ]
+  },
+  {
+    "id": "quick-look",
+    "rules": "src/core/activities/numbers/sense.ts",
+    "view": "src/scenes/activities/numbers/QuickLookView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 3, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 12,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "slow",
+    "changes": [
+      { "what": "The first round's dots show for 2 s and tuck away while the opening is still being said and taps wait: start the look when the opening ends", "size": "S" },
+      { "what": "Later rounds say nothing: a short 'How many?' as the dots show, with taps held until they tuck", "size": "S" },
+      { "what": "Show the dots again on the first wrong try, not only with the glow on the third", "size": "S" }
+    ]
+  },
+  {
+    "id": "shop-change",
+    "rules": "src/core/activities/numbers/shop.ts",
+    "view": "src/scenes/activities/numbers/ShopChangeView.ts",
+    "kind": "tap",
+    "choices": { "L1": 3, "L2": 4, "L3": 4 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 9,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      { "what": "L1 is adding two numerals: show each price as that many coins beside the numeral, so a small child can count them all", "size": "M" },
+      { "what": "The hint is 'use your fingers' and then the answer lit: count on aloud across the coins on the second wrong try", "size": "M" },
+      { "what": "Hold taps while each round's two prices and question are said", "size": "S" }
+    ]
+  },
+  {
+    "id": "skip-count",
+    "rules": "src/core/activities/numbers/sense.ts",
+    "view": "src/scenes/activities/numbers/SkipCountView.ts",
+    "kind": "tap",
+    "choices": { "L1": 12, "L2": 12, "L3": 12 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 151,
+    "questionSpoken": false,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": true,
+    "verdict": "easier",
+    "changes": [
+      { "what": "L1 is counting by tens to 100, ten stones a round, two rounds: add a first level that counts by ones to 5, then by twos to 10", "size": "S" },
+      { "what": "Later rounds say nothing: say the first stones again at each new river", "size": "S" },
+      { "what": "With no stone crossed the hint has nothing to count on from: name the first stone", "size": "S" }
+    ]
+  },
+  {
+    "id": "ten-frame",
+    "rules": "src/core/activities/numbers/games.ts",
+    "view": "src/scenes/activities/numbers/TenFrameView.ts",
+    "kind": "tap",
+    "choices": { "L1": 11, "L2": 11, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 747,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": false,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "good",
+    "changes": [
+      { "what": "'Add one friend, try the sail' always finishes: after a wrong sail, empty the boat so the count starts again", "size": "S" },
+      { "what": "The third wrong try lights the last seat to fill: count the friends aloud against the flag's dots instead", "size": "S" },
+      { "what": "Hold taps while each round's 'Put three friends in the boat' is said", "size": "S" }
+    ]
+  },
+  {
+    "id": "tide-pool-count",
+    "rules": "src/core/activities/finds/shore.ts",
+    "view": "src/scenes/activities/WoodsShoreViews.ts",
+    "kind": "tap",
+    "choices": { "L1": 1, "L2": 2, "L3": 3 },
+    "eliminates": true,
+    "sameTapFinishes": false,
+    "randomTapsToFinish": 4,
+    "questionSpoken": true,
+    "questionHeld": false,
+    "teachingHint": true,
+    "playModeAcceptsAnything": false,
+    "tooHardFor3": false,
+    "verdict": "choices",
+    "changes": [
+      { "what": "L1 holds one kind of creature and nothing else, so no tap can be wrong: add two creatures of another kind", "size": "S" },
+      { "what": "'How many' is never asked: after the last one of a kind, ask how many with number buttons (dots on L1)", "size": "M" },
+      { "what": "A round where no wrong tap was possible must not count as 'right first time' (L1 moves every child up after four plays)", "size": "S" }
+    ]
+  }
+]
