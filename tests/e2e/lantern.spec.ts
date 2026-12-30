@@ -927,7 +927,9 @@ test.describe('the lantern look', () => {
           expect(entry, `${key} is listed`).toBeDefined();
           const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
           const p = { x: x! - camX, y: y! - camY };
-          expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `${key} on screen at ${p.x},${p.y}`).toBe(true);
+          // The lantern on the deck hangs at the top edge of the land: it shows, and is touched, between the top bar's buttons (ow-10).
+          const top = thing.id === 'deck-lantern' ? 40 : 130;
+          expect(p.x > 40 && p.x < 1140 && p.y > top && p.y < 790, `${key} on screen at ${p.x},${p.y}`).toBe(true);
           const guide = await game.getAttribute('data-guide-at');
 
           await tapDesign(page, p.x, p.y);

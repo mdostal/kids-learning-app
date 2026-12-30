@@ -219,6 +219,20 @@ test.describe('the Painting pin (AC4)', () => {
     });
   }
 
+  test('picked while another game is open over the map: the first closes and the new one opens, the press is not lost', async ({ page }) => {
+    const game = page.locator('#game');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await openMap(page);
+    await pick(page, 'coloring');
+    await expect(game).toHaveAttribute('data-activity', 'calm-coloring:play', { timeout: waitFor(60_000) });
+    await openMap(page);
+    await pick(page, 'dot-to-dot');
+    await expect(game).toHaveAttribute('data-map', '0', { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-activity', `${DOORS.find((d) => d.id === 'dot-to-dot')!.kind}:play`, { timeout: waitFor(60_000) });
+    await expect(game).toHaveAttribute('data-home-game', 'calm/dot-to-dot');
+  });
+
   test('a child a grown-up locked to Cloud Meadow sees no change: its six games in its room, opened there, and no way out', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('kla.areaLock.v1', JSON.stringify({ kind: 'world', worldId: 'calm' })));
     await page.goto('./');

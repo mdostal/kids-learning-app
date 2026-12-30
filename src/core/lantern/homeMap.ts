@@ -515,10 +515,20 @@ export const HOME_DOORS: readonly HomeDoor[] = [
   { placeId: 'calm', activityId: 'dot-to-dot', at: { x: -2264, y: 1469 }, stand: { x: -2374, y: 1426 }, thing: { x: -2115, y: 1397, width: 200, height: 176 } },
 ];
 
+/** The second door of a game, if it has one. */
+export function findDoor(placeId: string, activityId: string): HomeDoor | undefined {
+  return HOME_DOORS.find((d) => d.placeId === placeId && d.activityId === activityId);
+}
+
+/** The open-air sign a second door stands by. */
+export function doorSpot(door: HomeDoor): HomeSpot | undefined {
+  const key = `${door.placeId}/${door.activityId}`;
+  return HOME_SPOTS.find((s) => s.doors?.includes(key));
+}
+
 /** The junction a second door is played from: its own, or that of the sign it stands by. */
 export function doorNode(door: HomeDoor): TrailNode {
-  const key = `${door.placeId}/${door.activityId}`;
-  return door.node ?? HOME_SPOTS.find((s) => s.doors?.includes(key))?.id ?? HOME_START;
+  return door.node ?? doorSpot(door)?.id ?? HOME_START;
 }
 
 /**

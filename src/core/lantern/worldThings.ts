@@ -35,7 +35,7 @@ export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | '
 
 export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'dusk'];
 
-/** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
+/** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. A ride and a spin begin with a walk: they last until they are done. */
 export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
   shake: 1100,
   swing: 2000,
@@ -401,8 +401,8 @@ export const FROZEN_LAKE: WorldThing = {
 };
 
 /**
- * The lantern on the deck by the lake (ow-10). It hangs near the top edge of the open land, so on the screen its upper
- * half is under the top bar, which takes the taps there: its point is the lower rim, and the area goes on down its post.
+ * The lantern on the deck by the lake (ow-10). It hangs near the top edge of the open land, so on the screen it always
+ * shows between the top bar's buttons (HomeScene lets its touches through there), and the area goes on down below it.
  * The cut lies over two tiles.
  */
 export const DECK_LANTERN: WorldThing = {
