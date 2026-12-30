@@ -1,7 +1,7 @@
 id: ow-08-tools-for-a-column
 epic: open-world
 title: 'Painting tools: open a column, and measure joins on shipped tiles'
-status: in_progress
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

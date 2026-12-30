@@ -5,10 +5,10 @@ usage (from the working folder that holds tiles/ and restored2x/):
                                        the source of every window, and mask.png: what may change
   extend_col.py paint [takes] --limit <dollars> [--price <dollars>] [--dry]
                                        paint every window `takes` times (default 3), 4K each. Every picture sent counts at
-                                       --price (default 0.27), also over several runs (<out>/spent.json); the one that would
-                                       pass the limit is not sent. --dry sends nothing: look at the windows and prompt.txt first
+                                       --price (default 0.27), over all runs in this working folder, whatever OUT is
+                                       (out/spent.json); the one that would pass the limit is not sent. --dry sends nothing: look at the windows and prompt.txt first
   extend_col.py compose <r=take>..     one picture from one take per window, named by its upper row, e.g. -1=2 0=1 1=3
-                                       writes <out>/master.png, after.jpg, cuts.jpg and all tiles to extended/ and extended2x/
+                                       writes <out>/master.png, after.jpg, cuts.jpg and the tiles to <out>/extended/ and extended2x/
 
 The block is columns C0 and C0 + 1 (C0 default -2), rows R0..R1 (default -1..2). Its windows are 2 x 2 tiles, top to bottom,
 each one row further down. OUT (default out/col<C0>) is the folder for the work. PATHS (default <OUT>/paths.json) names a JSON file:
@@ -24,7 +24,7 @@ there is one, goes before it for that window.
 How it differs from extend_row.py: a finished tile changes only inside the mask, and every pixel outside it is the old one. A new
 tile is the paint whole, and its small tile is made from the large one, so both show the same land.
 """
-import argparse, fcntl, json, math, os, subprocess, sys, threading
+import argparse, fcntl, glob, json, math, os, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -35,6 +35,7 @@ from restore_block import S
 GROW = 16  # px at tile size the mask reaches past a strip, band or repair; the soft edge between old and new lies in there
 FULL, SOFT = 9, 7  # of these, px that are all paint and half the width of the fade; together GROW
 KEYS = ('paths', 'gaps', 'repairs', 'new')
+LEDGER = 'out/spent.json'  # one count for the working folder: a new OUT is not new money
 
 
 class Job:
@@ -135,7 +136,7 @@ def sketch(job):
     im = np.uint8(im * (1 - a) + earth * a)
     # The takes on disk were painted from the sketch that is there: never swap it under them. A new mask is fine.
     if takes_of(job) and not (os.path.exists(f'{job.out}/sketch.png') and np.array_equal(np.asarray(Image.open(f'{job.out}/sketch.png')), im)):
-        sys.exit(f'{job.out} holds takes that were painted from another sketch: move them away or use another OUT')
+        sys.exit(f'{job.out} holds takes that were painted from another sketch: move them away first (what they cost stays counted)')
     os.makedirs(job.out, exist_ok=True)
     Image.fromarray(before).save(f'{job.out}/before.png')
     Image.fromarray(im).save(f'{job.out}/sketch.png')
@@ -149,6 +150,14 @@ def sketch(job):
         Image.fromarray(im[y:y + 2 * job.th]).save(f'{job.wdir(r)}/source.png')
     with open(f'{job.out}/sketched.json', 'w') as f:
         json.dump(job.plan, f)
+    # a new tile meets a finished one in a hard line wherever nothing is named
+    if job.new:
+        print(f'the outer edges of the new tiles {job.new} are paint too: measure and look at their joins with the tiles beyond the block')
+    free = ~mask
+    for c, r in job.new:
+        for c2, r2, line in ((c - 1, r, lambda a: a[:, -1]), (c + 1, r, lambda a: a[:, 0]), (c, r - 1, lambda a: a[-1]), (c, r + 1, lambda a: a[0])):
+            if (c2, r2) in job.cells and (c2, r2) not in job.new and line(free[job.cell(c2, r2)]).any():
+                print(f'  {c},{r} is new and {c2},{r2} is kept: {line(free[job.cell(c2, r2)]).mean():.0%} of their join is not named and will be a hard line')
     for c, r in job.cells:
         if (c, r) in job.new:
             continue
@@ -167,37 +176,73 @@ def same_plan(job):
         sys.exit(f'the paths file is not the one {job.out}/sketch.png was made from: run sketch again')
 
 
+def picture_in(folder):
+    """The picture gen.sh left in `folder`: the first, should there be more than one."""
+    return next(iter(sorted(p for p in glob.glob(f'{glob.escape(folder)}/take-01*') if p.endswith(('.jpg', '.jpeg', '.png', '.webp')))), None)
+
+
 def send(prompt_file, source, folder):
     """One paid picture: gen.sh paints `source` at 4K into `folder`. Returns the picture's path, or None when none came."""
     os.makedirs(folder, exist_ok=True)
-    places = [f'{folder}/take-01.{e}' for e in ('jpg', 'png')]
-    for p in places:  # a picture from an earlier call must not pass for this one
-        if os.path.exists(p):
-            os.remove(p)
+    while (p := picture_in(folder)):  # a picture from an earlier call must not pass for this one
+        os.remove(p)
     r = subprocess.run(['sh', os.path.join(rb.HERE, 'gen.sh'), 'gemini-3-pro-image', prompt_file, '4K', folder, 'take', source], capture_output=True, text=True)
-    got = next((p for p in places if os.path.exists(p)), None)
+    got = picture_in(folder)
     if not got:
         print(f'no picture: {r.stdout[-500:]} {r.stderr[-500:]}')
     return got
 
 
-def spent(job):
-    """What was sent so far: {"pictures": n, "dollars": sum}."""
-    p = f'{job.out}/spent.json'
-    if not os.path.exists(p):
+def spent():
+    """What was sent so far from this working folder: {"pictures": n, "dollars": sum}."""
+    if not os.path.exists(LEDGER):
         return {'pictures': 0, 'dollars': 0}
-    with open(p) as f:
+    with open(LEDGER) as f:
         return json.load(f)
 
 
-def spend(job, price):
+def spend(price):
     """Write one more picture down, before it is sent. Returns its number."""
-    s = spent(job)
+    s = spent()
     s = {'pictures': s['pictures'] + 1, 'dollars': round(s['dollars'] + price, 6)}
-    with open(f'{job.out}/spent.json.new', 'w') as f:
+    with open(f'{LEDGER}.new', 'w') as f:
         json.dump(s, f)
-    os.replace(f'{job.out}/spent.json.new', f'{job.out}/spent.json')
+    os.replace(f'{LEDGER}.new', LEDGER)
     return s['pictures']
+
+
+def note(folder, word):
+    """What became of a paid picture: 'saved', 'refused' or 'none'. A raw folder without a note was interrupted."""
+    with open(f'{folder}/note', 'w') as f:
+        f.write(word)
+
+
+def keep(job, r, t, got, folder):
+    """Save a painted picture as a take, if it is one: the window's shape, and no smaller than the master."""
+    im = Image.open(got).convert('RGB')
+    w, h = 2 * job.tw * S, 2 * job.th * S
+    if im.width < w or im.height < h or abs(im.width * h / (im.height * w) - 1) > .01:
+        note(folder, 'refused')
+        print(f'{job.wdir(r)} take {t}: the picture is {im.size}, not {w} x {h}: refused, it stays in {folder}', flush=True)
+        return False
+    im.save(f'{job.wdir(r)}/take{t}.new.jpg', quality=97)
+    os.replace(f'{job.wdir(r)}/take{t}.new.jpg', f'{job.wdir(r)}/take{t}.jpg')
+    note(folder, 'saved')
+    print(job.wdir(r), 'take', t, 'ok', flush=True)
+    return True
+
+
+def pick_up(job, takes):
+    """Pictures that were paid for in a run that was stopped: save the ones that came, and wait for the others."""
+    for r in job.windows:
+        for t in range(1, takes + 1):
+            for d in sorted(glob.glob(f'{glob.escape(job.wdir(r))}/raw*-{t}')):
+                if os.path.exists(f'{d}/note') or os.path.exists(f'{job.wdir(r)}/take{t}.jpg'):
+                    continue
+                got = picture_in(d)
+                if not got:
+                    sys.exit(f'{d} was sent and paid for in a run that was stopped, and has no picture yet: wait for it, or delete the folder to pay again')
+                keep(job, r, t, got, d)
 
 
 def paint(job, takes=3, limit=None, price=0.27, dry=False):
@@ -212,40 +257,61 @@ def paint(job, takes=3, limit=None, price=0.27, dry=False):
     if not os.path.exists(f'{job.out}/prompt.txt'):
         with open(f'{job.out}/prompt.txt', 'w') as f:
             f.write(er.PROMPT)
-    with open(f'{job.out}/spent.lock', 'w') as held:
+    os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+    with open(f'{LEDGER}.lock', 'w') as held:
         try:
             fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)  # two runs at once would each spend the whole limit
         except BlockingIOError:
-            sys.exit(f'another run is painting in {job.out}')
+            sys.exit('another run is painting from this working folder')
+        if not dry:
+            pick_up(job, takes)
         # the first take of every window before the second of any: if the money ends early, no window is left without one
         todo = [(r, t) for t in range(1, takes + 1) for r in job.windows if not os.path.exists(f'{job.wdir(r)}/take{t}.jpg')]
-        had = spent(job)
+        had = spent()
         print(f'{len(todo)} pictures to paint, ${len(todo) * price:.2f}; sent so far {had["pictures"]}, ${had["dollars"]:.2f}')
         if dry:
             return
         fit = [i for i in range(len(todo)) if round(had['dollars'] + (i + 1) * price, 6) <= round(limit, 6)]
         lock = threading.Lock()
+        said = []
 
         def one(r, t):
             d = job.wdir(r)
             with lock:
-                n = spend(job, price)
-            got = None
+                if len(said) >= 3 and not any(said):  # a bad key or a service that is down: do not count the rest away
+                    return
+                n = spend(price)
+            raw = f'{d}/raw{n}-{t}'
+            ok = False
             try:
                 words = f'{d}/prompt.txt' if os.path.exists(f'{d}/prompt.txt') else f'{job.out}/prompt.txt'
-                got = send(words, f'{d}/source.png', f'{d}/raw{n}')
+                got = send(words, f'{d}/source.png', raw)
                 if got:
-                    Image.open(got).convert('RGB').save(f'{d}/take{t}.jpg', quality=97)
+                    ok = keep(job, r, t, got, raw)
+                else:
+                    os.makedirs(raw, exist_ok=True)
+                    note(raw, 'none')
+                    print(d, 'take', t, 'the painter returned nothing', flush=True)
             except Exception as e:  # the other pictures are paid for too: go on and save them
-                got = None
-                print(f'{d} take {t}: {e!r}')
-            print(d, 'take', t, 'ok' if got else 'the painter returned nothing', flush=True)
+                print(f'{d} take {t}: {e!r}', flush=True)
+            said.append(ok)
         with ThreadPoolExecutor(3) as pool:
             list(pool.map(lambda a: one(*a), todo[:len(fit)]))
-    now = spent(job)
+    now = spent()
     print(f'sent {now["pictures"]} pictures in all, ${now["dollars"]:.2f} of ${limit:.2f}')
     if len(fit) < len(todo):
         sys.exit(f'stopped: the next picture (${price:.2f}) would pass the limit of ${limit:.2f}; {len(todo) - len(fit)} not sent')
+    if not all(said) or len(said) < len(todo):
+        sys.exit(f'{len(todo) - sum(said)} of {len(todo)} takes are missing: see above')
+
+
+def far(d, width, block=256):
+    """The largest drift and where it is. New land moves by right; anywhere else a shift means a thing has moved."""
+    if not d.size:
+        return ''
+    i = int(d.argmax())
+    n = width // block
+    return f', largest {d[i]:.1f} px at {i % n * block + block // 2},{i // n * block + block // 2} of the window'
 
 
 def load_take(job, r, take):
@@ -259,7 +325,7 @@ def load_take(job, r, take):
     low = im.resize((2 * job.tw, 2 * job.th), Image.LANCZOS)
     shift = np.median((np.asarray(low, np.float32) - before)[same], 0)
     d = rb.drift(rb.grey(Image.fromarray(before)), rb.grey(low))
-    print(f'window {r} take {take}: colour shift {np.round(shift, 1)}, drift median {np.median(d):.1f} px')
+    print(f'window {r} take {take}: colour shift {np.round(shift, 1)}, drift median {np.median(d) if d.size else 0:.1f} px' + far(d, 2 * job.tw))
     return np.asarray(im.resize((2 * job.tw * S, 2 * job.th * S), Image.LANCZOS), np.float32) - np.float32(shift)
 
 
@@ -291,7 +357,8 @@ def compose(job, picks):
     # a finished small tile: shrinking is not exact, so outside the mask it takes its old pixels
     small = np.where(mask[..., None], np.asarray(low), block(job))
     big = np.asarray(master)
-    for a, size, folder in ((small, 1, 'extended'), (big, S, 'extended2x')):
+    # inside OUT, not beside tiles/: the shared extended/ of extend_row.py still holds tiles older than their last repair
+    for a, size, folder in ((small, 1, f'{job.out}/extended'), (big, S, f'{job.out}/extended2x')):
         os.makedirs(folder, exist_ok=True)
         for c, r in job.cells:
             Image.fromarray(a[job.cell(c, r, size)]).save(f'{folder}/{c}_{r}.png')
@@ -302,7 +369,7 @@ def compose(job, picks):
         for d in (-1, 0, 1):
             seen[np.clip(at + d, 0, len(seen) - 1), np.arange(len(at))] = (255, 0, 255)
     Image.fromarray(seen).save(f'{job.out}/cuts.jpg', quality=90)
-    print('wrote', f'{job.out}/master.png', f'{job.out}/after.jpg', f'{job.out}/cuts.jpg', 'extended/', 'extended2x/')
+    print('wrote', f'{job.out}/master.png', f'{job.out}/after.jpg', f'{job.out}/cuts.jpg', f'{job.out}/extended/', f'{job.out}/extended2x/')
 
 
 def main(argv):

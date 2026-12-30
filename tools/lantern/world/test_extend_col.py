@@ -36,14 +36,14 @@ CONTRACT for the developer: a new file, tools/lantern/world/extend_col.py. exten
 
   compose(job, picks)   picks: {row of the window: take}. Each take's colours are first moved by the median of (take - before.png),
                 measured only where sketch.png and before.png are the same. Writes <out>/master.png (twice tile size) and every
-                tile of the block to extended/ and extended2x/. Kept tile: outside the mask the bytes of tiles/ and
+                tile of the block to <out>/extended/ and <out>/extended2x/. Kept tile: outside the mask the bytes of tiles/ and
                 restored2x/. New tile: the master whole, and the small file is the large one made smaller, with no old pixels.
 
   main(argv)    argv[0] is the program, as in c3.py:
                 sketch | paint [takes] [--limit dollars] [--price dollars] [--dry] | compose <r=take>..
                 C0, R0, R1, OUT and PATHS come from the environment, read when main runs.
 """
-import json, os, shutil, socket, subprocess, tempfile, threading, unittest
+import fcntl, json, os, socket, subprocess, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
 import numpy as np
@@ -110,6 +110,7 @@ class Column(unittest.TestCase):
             self.fail('tools/lantern/world/extend_col.py does not exist yet')
         self.sent = []
         self.empty = False
+        self.reply = None  # another size for what the painter returns
         lock = threading.Lock()
 
         def send(prompt, source, folder):
@@ -120,7 +121,8 @@ class Column(unittest.TestCase):
                 return None
             os.makedirs(folder, exist_ok=True)
             got = os.path.join(folder, f'faked-{n}.png')
-            shutil.copy(source, got)
+            im = Image.open(source)  # as the painter does: the window's shape at master size
+            im.resize((im.width * 2, im.height * 2) if self.reply is None else self.reply).save(got)
             return got
         self.real_send = ec.send
         p = mock.patch.object(ec, 'send', send)
@@ -233,7 +235,7 @@ class Compose(Column):  # AC2 and AC3
     def test_a_kept_tile_is_byte_for_byte_the_same_outside_its_mask(self):
         self.compose(self.painted(), shifts=((9, -6, 4), (-8, 5, 0), (3, 3, -9)))
         mask = pixels('out/col/mask.png').max(2) > 0
-        for size, new, old in ((1, 'extended', 'tiles'), (2, 'extended2x', 'restored2x')):
+        for size, new, old in ((1, 'out/col/extended', 'tiles'), (2, 'out/col/extended2x', 'restored2x')):
             big = mask.repeat(size, 0).repeat(size, 1)
             for c, r in KEPT:
                 out = ~big[cell(c, r, size)]
@@ -248,7 +250,7 @@ class Compose(Column):  # AC2 and AC3
         want[y, x] = (200, 60, 40)  # a red bench where there was snow
         self.compose(want)
         ty, tx = slice(y.start - TH * 2, y.stop - TH * 2), slice(x.start - TW * 2, x.stop - TW * 2)
-        for size, folder in ((2, 'extended2x'), (1, 'extended')):
+        for size, folder in ((2, 'out/col/extended2x'), (1, 'out/col/extended')):
             k = 2 // size
             got = pixels(f'{folder}/-1_0.png')[ty.start // k:ty.stop // k, tx.start // k:tx.stop // k]
             self.assertLess(np.abs(got[3:-3, 3:-3].mean((0, 1)) - (200, 60, 40)).max(), 6, folder)
@@ -258,7 +260,7 @@ class Compose(Column):  # AC2 and AC3
         self.compose(want)
         master = pixels('out/col/master.png')
         for c, r in NEW:
-            got = pixels(f'extended2x/{c}_{r}.png')
+            got = pixels(f'out/col/extended2x/{c}_{r}.png')
             self.assertTrue((got == master[cell(c, r, 2)]).all())
             self.assertLess(np.abs(coarse(got - want[cell(c, r, 2)])).max(), 4, f'{c},{r}: part of it is not the new paint')
 
@@ -267,15 +269,15 @@ class Compose(Column):  # AC2 and AC3
         self.compose(twice(self.before), gaps=[], paths=[], repairs=[])
         inner = (slice(8, -8), slice(8, -8))  # at its border the result depends on whether one cuts or shrinks first
         for c, r in NEW:
-            small = pixels(f'extended/{c}_{r}.png')
-            shrunk = np.asarray(Image.open(f'extended2x/{c}_{r}.png').convert('RGB').resize((TW, TH), Image.LANCZOS), int)
+            small = pixels(f'out/col/extended/{c}_{r}.png')
+            shrunk = np.asarray(Image.open(f'out/col/extended2x/{c}_{r}.png').convert('RGB').resize((TW, TH), Image.LANCZOS), int)
             self.assertGreater(np.abs(shrunk - pixels(f'tiles/{c}_{r}.png'))[inner].mean(), 1, 'this test has lost its point')
             self.assertLessEqual(np.abs(small - shrunk)[inner].max(), 1, f'{c},{r}: small and large show different pictures')
 
     def test_only_the_tiles_marked_new_are_taken_whole(self):
         self.compose(self.painted(), gaps=[], paths=[], repairs=[], new=[[-2, 0]])
         for c, r in NEW + KEPT:
-            same = np.array_equal(pixels(f'extended/{c}_{r}.png'), pixels(f'tiles/{c}_{r}.png'))
+            same = np.array_equal(pixels(f'out/col/extended/{c}_{r}.png'), pixels(f'tiles/{c}_{r}.png'))
             self.assertEqual(same, (c, r) != (-2, 0), f'{c},{r}')
 
     def test_the_old_tiles_on_disk_are_not_touched(self):
@@ -292,8 +294,49 @@ class Compose(Column):  # AC2 and AC3
         want[:, gap[0] * 2:gap[2] * 2] = (235, 238, 242)
         self.compose(want, shifts=((10, -7, 9), (-9, 6, -4), (5, 8, -10)), gaps=[gap], paths=[], repairs=[])
         for c, r in NEW:
-            off = (pixels(f'extended2x/{c}_{r}.png') - want[cell(c, r, 2)])[:, :(gap[0] - 8) * 2]
+            off = (pixels(f'out/col/extended2x/{c}_{r}.png') - want[cell(c, r, 2)])[:, :(gap[0] - 8) * 2]
             self.assertLess(np.abs(off.mean((0, 1))).max(), 2.5, f'{c},{r} is off in colour by {off.mean((0, 1)).round(1)}')
+
+
+class Windows(Column):
+    """Each window and each take in a colour of its own, so that a mixed-up one shows."""
+
+    def test_every_row_comes_from_the_right_window_and_take(self):
+        job = self.job(gaps=[], paths=[], repairs=[])
+        ec.sketch(job)
+        picks = {-1: 2, 0: 1, 1: 3}
+        for r in range(R0, R1):
+            y = (r - R0) * TH
+            for t in (1, 2, 3):
+                a = twice(self.before[y:y + 2 * TH])
+                a[:, :40] = (0, 0, 200) if picks[r] != t else (60 + 60 * (r - R0), 0, 0)  # a mark at the left, too small to move the median
+                Image.fromarray(np.uint8(np.clip(a, 0, 255))).save(f'out/col/w{C0}_{r}/take{t}.jpg', quality=100, subsampling=0)
+        ec.compose(job, picks)
+        got = pixels('out/col/master.png')[:, 4:30].mean(1)
+        self.assertLess(got[:, 2].max(), 40, 'a take that was not picked is in the picture')
+        for row, want in ((TH, 60), (5 * TH // 2 * 2 - TH, 120), (7 * TH, 180)):
+            self.assertLess(abs(got[row, 0] - want), 12, f'line {row}')
+
+    def test_the_fade_between_old_and_new_is_soft(self):
+        want = twice(self.before)
+        want[156 * 2 - 40:174 * 2 + 40, 336 * 2 - 40:364 * 2 + 40] -= 60
+        self.compose(want)
+        a = pixels('out/col/extended2x/-1_0.png') - pixels('restored2x/-1_0.png')
+        line = a[(165 - TH) * 2 - 3:(165 - TH) * 2 + 3, (300 - TW) * 2:(345 - TW) * 2].mean((0, 2))
+        self.assertLess(np.abs(np.diff(line)).max(), 20, 'a hard edge')
+
+
+class Input(Column):
+    def test_a_misspelt_key_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.job(repair=[REPAIR])
+
+    def test_takes_are_never_put_under_another_sketch(self):
+        ec.paint(self.job(), takes=1, limit=5)
+        with self.assertRaises(SystemExit):
+            ec.sketch(self.job(gaps=[]))
+        with self.assertRaises(SystemExit):
+            ec.compose(self.job(gaps=[]), {r: 1 for r in range(R0, R1)})
 
 
 class Money(Column):  # AC4
@@ -337,6 +380,68 @@ class Money(Column):  # AC4
             ec.paint(self.job(), takes=1)
         self.assertEqual(self.sent, [])
 
+    def test_a_new_out_folder_is_not_new_money(self):
+        ec.paint(self.job(), takes=1, limit=1.0, price=.27)
+        other = ec.Job(C0, R0, R1, 'out/again', 'paths.json', tw=TW, th=TH)
+        with self.assertRaises(SystemExit):
+            ec.paint(other, takes=1, limit=1.0, price=.27)
+        self.assertEqual(len(self.sent), 3)
+
+    def test_a_picture_is_written_down_before_it_is_sent(self):
+        seen = []
+        fake = ec.send
+
+        def look(*args):
+            seen.append(ec.spent()['pictures'])
+            return fake(*args)
+        with mock.patch.object(ec, 'send', look):
+            ec.paint(self.job(), takes=1, limit=5, price=.27)
+        self.assertGreaterEqual(min(seen), 1)
+        self.assertEqual(ec.spent(), {'pictures': 3, 'dollars': .81})
+
+    def test_two_runs_at_once_are_refused(self):
+        os.makedirs('out')
+        with open(f'{ec.LEDGER}.lock', 'w') as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            with self.assertRaises(SystemExit):
+                ec.paint(self.job(), takes=1, limit=5)
+        self.assertEqual(self.sent, [])
+
+    def test_every_window_gets_a_first_take_before_any_gets_a_second(self):
+        with self.assertRaises(SystemExit):
+            ec.paint(self.job(), takes=3, limit=.81, price=.27)
+        self.assertEqual(self.takes(), ['w-2_-1/take1.jpg', 'w-2_0/take1.jpg', 'w-2_1/take1.jpg'])
+
+    def test_a_picture_of_the_wrong_size_or_shape_is_refused_and_counted(self):
+        for size in ((TW * 4, TW * 4), (TW * 2, TH * 2)):
+            self.reply = size
+            with self.assertRaises(SystemExit):
+                ec.paint(self.job(), takes=1, limit=5, price=.27)
+        self.assertEqual(self.takes(), [])
+        self.assertEqual(ec.spent()['pictures'], 6)
+
+    def test_when_nothing_comes_the_rest_is_not_sent(self):
+        self.empty = True
+        with self.assertRaises(SystemExit):
+            ec.paint(self.job(), takes=3, limit=5, price=.27)
+        self.assertLessEqual(len(self.sent), 5)  # three at a time: at most two more were on their way
+
+    def test_a_paid_picture_from_a_stopped_run_is_used_and_not_paid_for_again(self):
+        job = self.job()
+        ec.sketch(job)
+        raw = f'out/col/w{C0}_0/raw7-1'
+        os.makedirs(raw)
+        with self.assertRaises(SystemExit) as stop:  # still on its way
+            ec.paint(job, takes=1, limit=5)
+        self.assertIn('raw7-1', str(stop.exception))
+        self.assertEqual(self.sent, [])
+        Image.new('RGB', (TW * 4, TH * 4)).save(f'{raw}/take-01-1.png')
+        ec.paint(job, takes=1, limit=5)
+        self.assertEqual(len(self.sent), 2)
+        os.remove(f'out/col/w{C0}_0/take1.jpg')  # thrown away on purpose: that picture must not come back
+        ec.paint(job, takes=1, limit=5)
+        self.assertEqual(len(self.sent), 3)
+
     def test_send_is_the_call_to_the_paint_script(self):
         with open('prompt.txt', 'w') as f:
             f.write('words')
@@ -348,7 +453,7 @@ class Money(Column):  # AC4
         said = str(self.tries)
         self.assertEqual(len(self.tries), 1, 'one call, one picture')
         self.tries.clear()
-        for word in ('gen.sh', '4K', 'prompt.txt', 'source.png'):
+        for word in ('gen.sh', 'gemini-3-pro-image', '4K', 'prompt.txt', 'source.png'):
             self.assertIn(word, said)
 
 

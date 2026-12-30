@@ -76,3 +76,9 @@ The real painter, its price today, its reply size and picture quality; the brows
 **needs_revision.** Every criterion is met and `compose` keeps finished paint exactly. Findings 1 to 3 can each cost real money past the $5 or put wrong paint in the working tiles without a warning, so they come before ow-09 paints. 4 to 6 are small and worth doing in the same pass.
 
 skill_invoked: skills/verify/SKILL.md, skills/review/SKILL.md
+
+## After the review (orchestrator, same day)
+
+All ten findings are fixed. One count for the working folder; a picture of the wrong shape or size is refused; composed tiles go into OUT; pictures from a stopped run are used and not paid for again; the largest shift is printed with its place; the measuring command takes in the closed tiles; the Python tests run on every pull request; three failures with nothing to show stop the run; a hard line where a new tile meets a kept one is announced.
+
+Eleven tests were added, 50 in all, passing. Twelve of the thirteen breaks listed as missed have a test that catches them; I put these back one at a time, with one more (any picture size accepted), and each was caught. Not covered: colours of windows 2 and 3 matched against window 1.
