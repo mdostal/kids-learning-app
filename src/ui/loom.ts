@@ -2,6 +2,7 @@ import { lineGroup } from '../content';
 import { Loom, dyes, fibers, prints, patternStamp } from '../core/lantern/loom';
 import type { Services } from '../services';
 import { rackItem } from './studioRack';
+import { pageRect } from './stayWide';
 import { goalCard, swatch } from './studioSwatch';
 import './loom.css';
 
@@ -115,8 +116,8 @@ export function loomDoor({ progress, lines }: Services, skin: () => string, paus
     repeat();
     const target = game.free ? vats[0] : ready() ? send : game.order ? vats[game.next]
       : game.stage === 1 ? textures[1] : vats[game.bath === 0 ? 1 : 0];
-    const start = target.getBoundingClientRect();
-    const end = cloth.getBoundingClientRect();
+    const start = pageRect(target);
+    const end = pageRect(cloth);
     hand.hidden = false;
     hand.style.left = start.x + start.width/2 - 28 + 'px';
     hand.style.top = start.y + 32 + 'px';

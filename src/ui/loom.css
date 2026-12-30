@@ -19,10 +19,10 @@ dialog.loom[open] {
   max-width: none;
   max-height: none;
   border: 0;
-  padding: 2vh 1vw;
+  padding: calc(2 * var(--vh)) var(--vw);
   color: #ffe7b9;
   background:
-    repeating-linear-gradient(90deg,#c54551 0 7vw,#ffc672 7vw 14vw) top / 100% 10vh no-repeat,
+    repeating-linear-gradient(90deg,#c54551 0 calc(7 * var(--vw)),#ffc672 calc(7 * var(--vw)) calc(14 * var(--vw))) top / 100% calc(10 * var(--vh)) no-repeat,
     radial-gradient(ellipse at center,#298c86,#173455);
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -36,9 +36,9 @@ dialog.loom[open] {
 }
 .loom header button:nth-child(2) { flex: 1; max-width: 530px; font-size: 30px; }
 .loom aside { flex-direction: column; min-width: 88px; }
-.loom section { gap: 4vw; }
+.loom section { gap: calc(4 * var(--vw)); }
 .loom canvas {
-  width: min(55vw,72vh);
+  width: min(calc(55 * var(--vw)),calc(72 * var(--vh)));
   border: 20px ridge #cb7f48;
   border-radius: 14px;
   box-shadow: 0 12px #623228, 0 20px 32px #142839;
@@ -60,7 +60,7 @@ dialog.loom[open] {
 .loom .current, .loom [aria-pressed=true] { outline: 5px solid #ffcd51; box-shadow: 0 0 0 9px #542250; }
 .loom button:disabled { opacity: .52; }
 .loom i { position: fixed; font-size: 54px; pointer-events: none; }
-@media (max-width: 920px) {
+@media (max-width: 920px) and (orientation: landscape), (max-width: 920px) and (pointer: fine), (max-height: 920px) and (orientation: portrait) and (pointer: coarse) {
   .loom header span { width: 40px; height: 44px; }
   .loom header button:nth-child(2) { gap: 2px; }
 }
