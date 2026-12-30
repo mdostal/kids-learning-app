@@ -1,12 +1,15 @@
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } from './helpers';
 import { answerCard } from './lantern-helpers';
+import { studioOpen } from '../../src/core/lantern/studios';
 
 /*
  * PANT-2844 (docs/plan/weather-conductor.md): the Sky Deck weather conductor opens from the
  * rainbow sign at the top middle of Cloud Meadow. The sky words, sun and rain make a
  * rainbow, then a free sky that is kept for the child.
  */
+// Closed until its hands-on revamp (src/core/lantern/studios.ts): this spec runs again when the studio opens.
+test.skip(!studioOpen('weather'), 'studio closed until its hands-on revamp');
 test.use({ viewport: { width: 1024, height: 768 } });
 
 async function openDeck(page: Page) {

@@ -1,0 +1,76 @@
+id: ow-03-paint-the-south
+epic: open-world
+title: Paths and joins for the south, and its large tiles
+status: complete
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-01-smaller-pictures
+description: No painted path leads south. Paint one from the letters yard (-1,1) to the schoolhouse (-1,2), one from the market (0,1) to the farm shop (0,2), and join the school's path to the shop's. Repair the joins of row 2. At most $5 of painting through the Gemini wrapper.
+acceptance_criteria:
+- 'AC1: Two paths cross from row 1 to row 2 and the school is joined to the shop; a person following them with a finger never leaves the path.'
+- 'AC2: Only masked areas change: outside the mask the working picture is identical before encoding.'
+- 'AC3: c3.py finds no smeared strip on any join touching row 2 (columns -1 to 1), and no such join steps more than 2.5 times its neighbours.'
+- 'AC4: Small and large tiles for -1,2 / 0,2 / 1,2 and new ones for each edited tile; backdrop and snow map rebuilt.'
+- 'AC5: The build leaves out both small and large tiles that are outside the open block.'
+- 'AC6: Manifest records for each; full-size pictures of every join and path saved for the review page and looked at.'
+metric:
+  applies: false
+  justification: Painted pictures judged by eye against the criteria; the join limit in the tile check is the only number and it is a pass or fail.
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: public/assets/lantern/worlds/**
+  change: see the criteria
+- file: public/assets/lantern/manifest.json
+  change: see the criteria
+- file: tools/lantern/world/**
+  change: see the criteria
+- file: vite.config.ts
+  change: see the criteria
+- file: src/core/lantern/worldSnow.json
+  change: see the criteria
+references:
+- path: .pHive/epics/open-world/docs/design-discussion.md
+  relevant_excerpt: Sections 3.4
+- path: .pHive/epics/open-world/docs/research-brief.md
+  relevant_excerpt: Measured facts, 2026-12-29
+- path: .pHive/epics/open-world/docs/grill-record.md
+  relevant_excerpt: Code references for each risk
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.

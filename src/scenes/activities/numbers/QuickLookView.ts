@@ -10,6 +10,7 @@ import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { QUICK_DOT_R, shellDot, TURTLE } from './layout';
 import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
+import { notAnAnswer } from '../cueMarks';
 
 /**
  * Quick look (MA-03): dots show on the turtle's shell for a moment, then it
@@ -30,6 +31,7 @@ export class QuickLookView implements ActivityView {
     this.game = new QuickLook(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('cove.quick-look.intro'));
+    s.setQuestion([s.shortAsk]);
     // "This many on the turtle = ?": the turtle, not a dot (one dot would read as the number one).
     this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => addPicture(s, Tex.Turtle, x, y, size, size));
     this.showRound();
@@ -56,7 +58,7 @@ export class QuickLookView implements ActivityView {
     }
     this.dots = g;
     this.row = choiceRow(this.s, r.choices, this.game.look, (k) => this.answer(k));
-    this.roundObjects.push(this.turtle, g, tapZone(this.s, TURTLE.x, TURTLE.y, TURTLE.width, TURTLE.height, () => this.peek()).setName('turtle-zone'), ...this.row.objects);
+    this.roundObjects.push(this.turtle, g, notAnAnswer(tapZone(this.s, TURTLE.x, TURTLE.y, TURTLE.width, TURTLE.height, () => this.peek()).setName('turtle-zone')), ...this.row.objects);
     this.points.set(this.game.points);
     this.show();
     this.s.setTarget(this.row.at(r.n).x, this.row.at(r.n).y);
@@ -117,6 +119,8 @@ export class QuickLookView implements ActivityView {
       this.s.time.delayedCall(900, () => {
         this.s.locked = false;
         this.showRound();
+        // New dots: "How many dots?" is heard before a number takes a tap.
+        this.s.hear([this.s.shortAsk]);
       });
     });
   }

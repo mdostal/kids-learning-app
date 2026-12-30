@@ -15,11 +15,12 @@ describe('BD-06 build a house', () => {
     expect(h.choose('square').verdict).toBe('ignored');
   });
 
-  it('L2 copies the card: right blocks score, wrong ones hint then glow, done once', () => {
+  it('L2 copies the card: right blocks score, wrong ones hint twice then glow on the third, done once', () => {
     const h = new BlockHouse('easy', seededRng(2), BLOCK_HOUSE_LEVELS[1]);
     expect(HOUSE_CARDS).toContainEqual(h.card);
     const want = h.wantBlock!;
     const wrongBlock = BLOCKS.find((b) => b !== want)!;
+    expect(h.choose(wrongBlock)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(h.choose(wrongBlock)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(h.choose(wrongBlock)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(h.points).toBe(0);
@@ -37,6 +38,7 @@ describe('BD-06 build a house', () => {
     const other = BLOCKS.find((b) => b !== h.wantBlock)!;
     h.choose(other);
     h.choose(other);
+    expect(h.choose(other).hint).toBe('show'); // the third wrong try is the glow
     h.choose(h.wantBlock!);
     const next = BLOCKS.find((b) => b !== h.wantBlock)!;
     expect(h.choose(next).hint).toBe('say');
@@ -50,6 +52,8 @@ describe('BD-06 build a house', () => {
     expect(h.phase).toBe('place');
     const step = h.step!;
     const wrongSlot = SLOTS.find((s) => s !== step.slot)!;
+    // Position steps climb the same ladder: a hint twice, then the glow on the third wrong try.
+    expect(h.put(wrongSlot)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(h.put(wrongSlot)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(h.put(wrongSlot)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(h.put(step.slot)).toMatchObject({ verdict: 'right', done: false });
@@ -87,9 +91,10 @@ describe('BD-07 my room', () => {
     expect(r.points).toBe(1);
   });
 
-  it('L2 asks for the lamp next to the bed: wrong place hints then glows, right place scores', () => {
+  it('L2 asks for the lamp next to the bed: wrong place hints twice then glows on the third, right place scores', () => {
     const r = room(1);
     expect(r.direction).toEqual(LAMP_NEXT_BED);
+    expect(r.check('room-lamp', 750, 300)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(r.check('room-lamp', 750, 300)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(r.check('room-lamp', 750, 300)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     const at = r.spot!;
@@ -173,12 +178,13 @@ describe('BD-09 pattern quilt', () => {
     expect(q.points).toBe(1);
   });
 
-  it('L2 copies the row: a wrong color hints then glows, and leaves the square empty', () => {
+  it('L2 copies the row: a wrong color hints twice then glows on the third, and leaves the square empty', () => {
     const q = new Quilt('easy', seededRng(2), QUILT_LEVELS[1]);
     expect(q.row).toHaveLength(4);
     expect(new Set(q.row).size).toBe(2);
     const want = q.want(0)!;
     q.pick(QUILT_COLORS.find((c) => c !== want)!);
+    expect(q.paint(0)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(q.paint(0)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(q.paint(0)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(q.cells[0]).toBeNull();
@@ -245,11 +251,12 @@ describe('BD-10 seasonal hub tree', () => {
     expect(t.points).toBe(6);
   });
 
-  it('Hard hides one piece from another season: hint, then glow', () => {
+  it('Hard hides one piece from another season: hint twice, then glow on the third', () => {
     const t = new SeasonTree('hard', seededRng(2), 'winter');
     expect(t.tray).toHaveLength(5);
     expect(t.stray).not.toBeNull();
     expect(t.belongs(t.stray!)).toBe(false);
+    expect(t.check(t.stray!, 470, 430)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(t.check(t.stray!, 470, 430)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(t.check(t.stray!, 470, 430)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(t.points).toBe(0);
@@ -326,9 +333,10 @@ describe('CA-10 jigsaw', () => {
     expect(j.drop(0, j.home(0).x, j.home(0).y).verdict).toBe('ignored');
   });
 
-  it('another place on the board hints, then glows; off the board is ignored and stays put', () => {
+  it('another place on the board hints twice, then glows on the third; off the board is ignored and stays put', () => {
     const j = new Jigsaw('easy', seededRng(1), JIGSAW_LEVELS[1]);
     const other = j.home(8);
+    expect(j.drop(0, other.x, other.y)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(j.drop(0, other.x, other.y)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(j.drop(0, other.x, other.y)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(j.piece(0)!.placed).toBe(false);

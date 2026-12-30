@@ -4,15 +4,15 @@
  * Pure data and maths (no Phaser). Each W20 cultural village has:
  * - a 1-to-1 link to its real-world map country (`geoId`) and scene (`sceneKey`),
  * - a dedicated multi-tile town boundary inside `PAINTED_BLOCK` and strictly
- *   outside `LAUNCH_BLOCK`, buffered by at least one full tile from launch and
+ *   outside `OPEN_BLOCK`, buffered by at least one full tile from launch and
  *   from every other cultural town so no two towns crowd each other,
  * - a "slightly off" non-grid painting-pixel anchor inside its boundary, and
  * - a clear travel link (`walk`, `sail`, or `bridge`) from a gate on the edge
- *   of the 3x3 launch world to the town anchor.
+ *   of the open block to the town anchor.
  */
 
 import { HOME_MAP, type Pt } from './homeMap';
-import { inBlock, LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
+import { inBlock, OPEN_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 import { tileAt, type TileRect } from './worldMap';
 import { SceneKey } from '../worlds';
 
@@ -26,7 +26,7 @@ export interface CulturalTown {
   readonly geoId: string;
   /** Phaser scene key for the village. */
   readonly sceneKey: SceneKey;
-  /** Compass sector from the 3x3 launch world. */
+  /** Compass sector from the open block. */
   readonly direction: CompassDirection;
   /** How a child travels from the launch ring to this outer-ring town. */
   readonly mode: CulturalTravelMode;
@@ -34,7 +34,7 @@ export interface CulturalTown {
   readonly boundary: TileBlock;
   /** Staggered ("slightly off") painting-pixel town centre inside boundary. */
   readonly anchor: Pt;
-  /** Departure gate on the outer edge of LAUNCH_BLOCK (painting pixels). */
+  /** Departure gate on the outer edge of OPEN_BLOCK (painting pixels). */
   readonly launchGate: Pt;
   /** Accent colour representing this cultural town on portals and badges. */
   readonly themeColor: number;
@@ -50,7 +50,7 @@ function tilePt(col: number, row: number, dx: number, dy: number): Pt {
 /**
  * All 8 W20 cultural towns arranged around the outer compass rings of PAINTED_BLOCK
  * (cols [-5..6], rows [-5..6]), each separated by at least one full buffer tile from
- * LAUNCH_BLOCK ([-1..1] x [-1..1]) and from every neighbour.
+ * OPEN_BLOCK ([-1..1] x [-1..2]) and from every neighbour.
  */
 export const CULTURAL_TOWNS: readonly CulturalTown[] = [
   {
@@ -237,7 +237,7 @@ export function nearestCulturalTown(pt: Pt): { town: CulturalTown; distance: num
 
 /** Convenience sanity check exports for tests. */
 export const CULTURAL_WORLD_RINGS = {
-  launch: LAUNCH_BLOCK,
+  launch: OPEN_BLOCK,
   painted: PAINTED_BLOCK,
   minBufferTiles: 1,
 } as const;

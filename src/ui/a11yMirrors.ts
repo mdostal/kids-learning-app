@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Box } from '../core/layout';
 import { boxToScreen, focusCompare, layerTransform, mirrorName, onScreen, transformBox, transformCss, type CameraView, type Rect } from '../core/mirrorLayout';
 import { DPR } from '../scenes/hiDpi';
+import { pageRect } from './stayWide';
 
 /**
  * The page's accessible mirrors of the canvas controls (ui-redo slice 5, AC1).
@@ -238,7 +239,7 @@ export class MirrorLayer {
     if (!this.root || !this.game) return;
     const canvas = this.game.canvas;
     if (canvas) {
-      const r = canvas.getBoundingClientRect();
+      const r = pageRect(canvas);
       const css = transformCss(layerTransform({ x: r.left, y: r.top, width: r.width, height: r.height }));
       if (css !== this.transform) {
         this.transform = css;

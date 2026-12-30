@@ -53,7 +53,7 @@ describe('outfit layers (PANT-2145)', () => {
     expect(mittens('lantern')).toEqual(['outfit.winter.mitten']);
     expect(Object.keys(OWN_MITTENS)).toEqual(['lantern']);
     // Both pictures are painted files, loaded with the other lantern art.
-    for (const f of ['outfits/winter/mitten.png', 'outfits/winter/mitten-red.png']) expect(existsSync(join('public/assets/lantern', f)), f).toBe(true);
+    for (const f of ['outfits/winter/mitten.webp', 'outfits/winter/mitten-red.webp']) expect(existsSync(join('public/assets/lantern', f)), f).toBe(true);
   });
 
   it('swaps layers on a character and remembers the choice on the device', () => {

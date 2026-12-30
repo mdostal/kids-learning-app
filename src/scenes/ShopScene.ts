@@ -32,6 +32,7 @@ import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services, type Services } from '../services';
 import { priceIcon, shopPicture } from './shopArt';
+import { thereAndBack } from './steady';
 import { Tex } from './textures';
 
 /** Lines built from an item, a price or a slot (content/lines/shop.json): one missing is skipped, never a crash. */
@@ -68,6 +69,8 @@ export class ShopScene extends Phaser.Scene {
   /** Hollow price icons on the shelf and the counter, pulsed when the child is short. */
   private hollow: Pos[] = [];
   private jar!: Phaser.GameObjects.Container;
+  /** The jar's "not enough" wiggle, kept so a new tap ends the one still going (it rests at angle 0). */
+  private jarShake?: Phaser.Tweens.Tween;
   private busy = false;
 
   constructor() {
@@ -340,8 +343,11 @@ export class ShopScene extends Phaser.Scene {
 
   /** Short: the hollow icons pulse once, the jar wiggles and Pip says how many more and where they come from. No buzz. */
   private short(item: ShopItem): void {
-    for (const icon of this.hollow) this.tweens.add({ targets: icon, scale: icon.scale * 1.2, duration: 160, yoyo: true });
-    this.tweens.add({ targets: this.jar, angle: { from: -8, to: 8 }, duration: 90, yoyo: true, repeat: 2, onComplete: () => this.jar.setAngle(0) });
+    for (const icon of this.hollow) thereAndBack(this, icon, { scale: (rest) => rest * 1.2 }, { duration: 160 });
+    this.jarShake?.stop();
+    this.jar.setAngle(0);
+    // steady-ok: guarded by hand, the rest value is angle 0 (the old wiggle is stopped above; both ends are fixed from/to)
+    this.jarShake = this.tweens.add({ targets: this.jar, angle: { from: -8, to: 8 }, duration: 90, yoyo: true, repeat: 2, onComplete: () => this.jar.setAngle(0) });
     this.say(shortLine(item.pay, shortBy(item, this.have(item))));
     this.mark();
   }

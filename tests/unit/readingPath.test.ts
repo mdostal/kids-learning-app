@@ -100,15 +100,17 @@ describe('reading path: stars and opening', () => {
     expect(totalStars(rec)).toBe(0);
   });
 
-  it('one star once every sound is met, two at two first-try hits each, and two stars open the next stone', () => {
+  it('one star once every sound is met, two once each was right first time in two sittings, and two stars open the next stone', () => {
     const rec = freshRecord();
     const first = step('u1-sounds-s-a');
     recordAnswer(rec, 's', false);
     expect(liveStars(rec, first)).toBe(0); // a not met yet
     recordAnswer(rec, 'a', true);
     expect(liveStars(rec, first)).toBe(1);
-    hit(rec, 's', 2);
-    hit(rec, 'a', 1);
+    // Two more sittings: s was missed in the first, so it needs both; a needs one more.
+    hit(rec, 's', 2, 1);
+    expect(liveStars(rec, first)).toBe(1);
+    hit(rec, 'a', 1, 1);
     expect(liveStars(rec, first)).toBe(2);
     expect(isOpen(rec, step('u1-sounds-t-p'))).toBe(true);
     expect(glowingStep(rec).id).toBe('u1-sounds-t-p');
@@ -239,7 +241,20 @@ describe('reading path: a Sounds sitting', () => {
     }
     expect(finds).toBe(6);
     refreshStars(rec);
-    expect(starsOf(rec, first)).toBe(2);
+    // One sitting, however well it went, is one star: the second needs another sitting.
+    expect(starsOf(rec, first)).toBe(1);
+    expect(glowingStep(rec).id).toBe('u1-sounds-s-a');
+    const again = new SoundBench('easy', seededRng(8), rec, {
+      plan: (r, rng) => planStepSitting(r, rng, first),
+      tiles: (r) => tileSounds(r, first, introducedSounds(r)),
+    });
+    for (let guard = 0; guard < 40 && !again.done; guard++) {
+      const r = again.current!;
+      if (r.step === 'blend') r.sounds.forEach((_, i) => again.slide(i));
+      expect(again.answer(r.answer).verdict).toBe('right');
+    }
+    refreshStars(rec);
+    expect(starsOf(rec, first)).toBeGreaterThanOrEqual(2);
     expect(glowingStep(rec).id).toBe('u1-sounds-t-p');
   });
 

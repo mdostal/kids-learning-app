@@ -19,15 +19,22 @@ import { BANDS, isBigKid, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { BUILD } from '../core/update';
+import { shopBuys } from '../core/economy/catalog';
+import { tokensExplained } from '../core/economy/earn';
+import type { PackSetting } from '../core/packs';
 import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
-import { CREDITS } from './credits';
-import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
+import { CREDITS, creditsFor } from './credits';
+import { applyCopy, checkCopy, copyFileName, copyText, holdsWords, makeCopy, REFUSAL_WORDS, savedWords, summarize, undoCopy, type CopyStore, type CopySummary, type ProgressCopy, type Replaced } from '../core/progressCopy';
+import { COPY_ACCEPT, readCopyFile, type CopySaver } from './copyFile';
+import { type AppPlatform, PRIVACY_UPDATED, privacyPolicyFor } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
 import { gameName } from '../core/gameList';
 import { isOpen, PLACES } from '../core/places';
+import { studioSearchText, studiosOf } from '../core/lantern/studioList';
 import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
 import { DEFAULT_SET, type VoiceChoiceItem } from '../core/voicePack';
+import { pillGlide } from '../ui/motion';
 
 export type ParentTab = 'kids' | 'learning' | 'jump' | 'lock' | 'device';
 
@@ -58,6 +65,38 @@ const nameNote = (c: Child): string => {
 export interface SoundSetting {
   readonly muted: boolean;
   setMuted(muted: boolean): void;
+  /** The grown-ups' lock on the sound (src/core/sound.ts): while set, the child's speaker button changes nothing. */
+  readonly locked?: boolean;
+  setLocked?(locked: boolean): void;
+}
+
+/**
+ * "Keep the tablet on Ramble Hollow" (src/core/stayLock.ts StayLock): the switch that asks the tablet
+ * to pin the app to the screen. `available` is true only where the tablet can do it (the Android app).
+ */
+export interface StaySetting {
+  readonly available: boolean;
+  readonly wanted: boolean;
+  readonly pinned: boolean;
+  readonly failed: boolean;
+  turnOn(): Promise<void>;
+  turnOff(): Promise<void>;
+}
+
+/** The tablet's own way of holding one app on screen, for where the app cannot ask for it. */
+const GUIDED_ACCESS_STEPS = [
+  'Once: open the iPad\'s Settings, then Accessibility, then Guided Access. Turn it on and set a passcode under Passcode Settings.',
+  'Each time: open Ramble Hollow, then press the top button three times quickly (the Home button on an iPad that has one) and tap Start.',
+  'To leave: press the same button three times, type the passcode and tap End.',
+] as const;
+const PIN_BY_HAND_STEPS = [
+  'Once: open the tablet\'s Settings and search for "App pinning" (some tablets say "Pin app"). Turn it on, and turn on asking for the PIN before unpinning.',
+  'Each time: open Ramble Hollow, open the list of open apps, tap the picture above the game and choose Pin.',
+  'To leave: hold Back and Overview together, or swipe up from the bottom and hold, then type the tablet\'s PIN.',
+] as const;
+
+function steps(lines: readonly string[]): HTMLElement {
+  return el('ol', { className: 'p-steps' }, ...lines.map((textContent) => el('li', { textContent })));
 }
 
 export interface ParentLearningDeps {
@@ -66,9 +105,20 @@ export interface ParentLearningDeps {
   launchTrail: (opts: { presetId: LearningPresetId; locked: boolean }) => void;
 }
 
+/** Who keeps the game on the device: the browser for the web version, the app itself in the tablet apps. */
+export const KEPT_WORDS = {
+  browser: 'Nothing is sent anywhere: the game is saved on this device by the browser.',
+  app: 'Nothing is sent anywhere: the game is kept on this device by the app.',
+} as const;
+
 export interface ParentAreaDeps {
   progress: Progress;
   sound: SoundSetting;
+  /**
+   * Where the game runs: 'web' in a browser (the default), 'android' or 'ios' inside the tablet apps.
+   * The privacy text, the credits and the "On this tablet" words speak about that device only.
+   */
+  appPlatform?: AppPlatform;
   /** Clock in ms (performance.now in the browser; a fake in tests). */
   now?: () => number;
   rng?: Rng;
@@ -81,17 +131,22 @@ export interface ParentAreaDeps {
    * Lets a grown-up keep the child inside one world, room, or single game.
    */
   areaLock?: AreaLockStore;
+  /** Keep the tablet on the game (t-107): the switch on the Lock tab. Without it the tab shows the steps for the tablet's own lock. */
+  stay?: StaySetting;
   /** Where the child is right now, for one-tap "Lock to current place". */
   currentLocation?: () => AreaLock | null;
   /** Called whenever a grown-up locks or unlocks the area so scenes update immediately. */
   onAreaLockChange?: (lock: AreaLock | null) => void;
   /**
-   * Grown-up quick jump: one tap to a place or a game, then the area closes.
+   * Grown-up quick jump: one tap to a place, a game or a studio, then the area closes.
    * Without it the Jump list is hidden (tests, and any host that has no navigator).
+   * `studio` goes to the studio's place and opens it (the train table, the band jam...:
+   * src/core/lantern/studioList.ts); without it the list shows no studios (the flat look has none).
    */
   jump?: {
     place(placeId: string): void;
     activity(worldId: string, activityId: string): void;
+    studio?(studioId: string): void;
   };
   /**
    * Optional on-device playtest & feedback report tool (src/core/feedback.ts).
@@ -133,6 +188,11 @@ export interface ParentAreaDeps {
    */
   install?: InstallSource;
   /**
+   * In "On this tablet": the sharper map pictures that arrive in the background, a line about them and the
+   * switch "Keep the download small" (src/core/packs.ts). Neither is shown while `setting` gives null.
+   */
+  packs?: { setting(): PackSetting | null };
+  /**
    * The Voice setting, per child (src/core/voicePack.ts voiceChoices): the usual voice and every
    * confirmed voice set this device can play. Hidden while there is only the usual voice, so a child
    * never sees a voice they cannot use. `save` keeps a set outside the install for offline (a one-time
@@ -142,7 +202,53 @@ export interface ParentAreaDeps {
     choices(): readonly VoiceChoiceItem[];
     save?(voice: string, onProgress: (done: number, total: number) => void): Promise<boolean>;
   };
+  /**
+   * "Keep the progress" (src/core/progressCopy.ts): save a copy of the progress as a file, and
+   * bring one back. Hidden when omitted. Nothing is sent anywhere: the file goes through the
+   * device's own download, share sheet and file picker (src/parent/copyFile.ts).
+   */
+  copy?: ParentCopyDeps;
 }
+
+export interface ParentCopyDeps {
+  /** Where the progress is kept on this device (localStorage). */
+  store: CopyStore;
+  /** How this device saves the file; null where it has no way, and then there is no Save button. */
+  saver: CopySaver | null;
+  /** True in the iPad and Android apps, where the tablet's own backup also keeps the progress. */
+  nativeApp: boolean;
+  /** What the file picker offers (wider in the Android app). */
+  accept?: string;
+  /** The device's progress was replaced (a bring-back, or its undo): the game reads it again. */
+  replaced(): void;
+  /** The device clock; tests pass a fixed day. */
+  today?: () => Date;
+}
+
+/** The words of "Keep the progress", for a parent: plain and short. */
+export const COPY_WORDS = {
+  title: 'Keep the progress',
+  what: 'A copy is a small file with every child’s stars, stickers, levels and settings, and their first name if you typed one. It goes only where you put it: the game sends nothing anywhere. The grown-up PIN and the saved pictures are not in it.',
+  save: 'Save a copy',
+  bring: 'Bring back a copy',
+  saved: (name: string) => `The copy is named ${name}. Look for it in this device’s downloads.`,
+  shared: 'Done. The copy is where you chose to put it.',
+  cancelled: 'No copy was saved.',
+  failed: 'This device could not save a copy.',
+  unreadable: 'That file could not be read. Nothing was changed.',
+  holds: (s: CopySummary) => `This copy${savedWords(s) ? ` was saved on ${savedWords(s)}. It` : ''} holds ${holdsWords(s)}.`,
+  replaces: (s: CopySummary) => `This replaces what is on this device: ${holdsWords(s)}.`,
+  replace: 'Replace what is on this device',
+  cancel: 'Cancel',
+  kept: 'Nothing was changed.',
+  done: 'The copy is on this device now. You can undo this until you leave the grown-ups’ area.',
+  refused: 'This device could not take the copy. Nothing was changed.',
+  undo: 'Undo',
+  undone: 'What was on this device before is back.',
+  move: 'To move to the tablet app: save a copy here, then open this page in the app and choose Bring back a copy.',
+  backup: 'This tablet’s own backup also keeps the progress, if backup is turned on in the tablet’s settings. The game needs no account for that and sends nothing itself.',
+  noSave: 'This app can’t save a copy as a file on this tablet. To bring progress here from the browser version, save a copy there and bring it back here.',
+} as const;
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
 const MODE_HELP: Record<Mode, string> = {
@@ -235,22 +341,22 @@ function aboutSection(): HTMLElement {
 }
 
 /** The privacy policy, folded until a grown-up opens it (the stores ask for it inside the app). */
-function privacySection(): HTMLElement {
+function privacySection(platform: AppPlatform): HTMLElement {
   const details = el(
     'details',
     { className: 'p-privacy' },
     el('summary', { textContent: 'Privacy policy' }),
     el('p', { className: 'p-help', textContent: `Updated ${PRIVACY_UPDATED}.` }),
   );
-  for (const part of PRIVACY_POLICY) {
+  for (const part of privacyPolicyFor(platform)) {
     details.append(el('h3', { textContent: part.heading }), ...part.text.map((t) => el('p', { textContent: t })));
   }
   return el('section', {}, el('h2', { textContent: 'Privacy' }), details);
 }
 
-function creditsSection(): HTMLElement {
+function creditsSection(platform: AppPlatform): HTMLElement {
   const section = el('section', { className: 'p-credits' }, el('h2', { textContent: CREDITS.title }));
-  for (const { heading, paragraphs } of CREDITS.sections) {
+  for (const { heading, paragraphs } of creditsFor(platform)) {
     section.append(el('h3', { textContent: heading }), ...paragraphs.map((textContent) => el('p', { textContent })));
   }
   return section;
@@ -287,11 +393,35 @@ const GATE_PROTECTS: readonly { id: string; words: string; svg: string }[] = [
   },
 ];
 
+/**
+ * The gate's number pads take a pointer click only when the finger also went
+ * down on the pad. The pad replaces the Hold button while the finger is still
+ * holding it, so lifting that finger would otherwise "tap" the key now under
+ * it (a stray 5 on tablets, PANT-2403). Keyboard clicks (detail 0) always count.
+ */
+function pressedHere() {
+  let down = false;
+  return {
+    watch(pad: HTMLElement): HTMLElement {
+      pad.addEventListener('pointerdown', () => (down = true));
+      return pad;
+    },
+    ok(e: Event): boolean {
+      const took = (e as MouseEvent).detail === 0 || down;
+      down = false;
+      return took;
+    },
+  };
+}
+
 export class ParentArea {
   readonly root: HTMLDivElement;
   private gate: GrownUpGate;
   private readonly now: () => number;
   private didReset = false;
+  /** The settings tab bar while it is on screen, and the way to stop its pill glide (renderTabBar). */
+  private tabBar: HTMLElement | null = null;
+  private stopPill: (() => void) | null = null;
   /** The hub tree's season was changed while the area was open (the hub redraws). */
   private seasonChanged = false;
   private confirmUntil = 0;
@@ -304,6 +434,10 @@ export class ParentArea {
   /** A voice set being saved for offline, and what the line under it says. */
   private voiceSave: { voice: string; text: string; busy: boolean } | null = null;
   private jumpQuery = '';
+  /** Keep the progress: the line under the buttons, a checked copy waiting for a yes, and what a bring-back replaced. */
+  private copyNote: { text: string; bad: boolean } | null = null;
+  private copyPending: { copy: ProgressCopy; summary: CopySummary } | null = null;
+  private copyUndo: Replaced | null = null;
   private lockWorldId: string = WORLDS[0]?.id ?? 'letters';
   private lockScope = 'world';
 
@@ -370,6 +504,7 @@ export class ParentArea {
     this.activeTab = 'kids';
     this.moreOpen = false;
     this.jumpQuery = '';
+    this.forgetCopy();
     this.syncLockDraft();
     this.before = this.childrenKey();
     this.root.hidden = false;
@@ -381,6 +516,7 @@ export class ParentArea {
   close(): void {
     if (!this.isOpen) return;
     this.gate.close();
+    this.forgetCopy();
     this.root.hidden = true;
     this.root.replaceChildren();
     this.host.dataset.parent = 'closed';
@@ -412,7 +548,8 @@ export class ParentArea {
   /** A row of toggle buttons; the pressed one is `current`. */
   private toggles<T extends string>(attr: string, values: readonly T[], label: (v: T) => string, current: T, pick: (v: T) => void): HTMLElement {
     const buttons = values.map((v) => {
-      const b = el('button', { type: 'button', className: 'p-toggle', textContent: label(v) });
+      // mt-press: the squeeze under the finger (src/ui/motion.css), still under reduced motion and Calm.
+      const b = el('button', { type: 'button', className: 'p-toggle mt-press', textContent: label(v) });
       b.dataset[attr] = v;
       b.setAttribute('aria-pressed', String(v === current));
       b.addEventListener('click', () => {
@@ -599,10 +736,11 @@ export class ParentArea {
   /** A number pad: big digit keys and a delete key. Calls `typed` with what has been typed so far. */
   private numberPad(className: string, typed: (digits: string) => void, max: number): HTMLElement {
     let digits = '';
+    const pressed = pressedHere();
     const key = (d: string) => {
       const b = el('button', { type: 'button', className: className, textContent: d });
-      b.addEventListener('click', () => {
-        if (digits.length >= max) return;
+      b.addEventListener('click', (e) => {
+        if (!pressed.ok(e) || digits.length >= max) return;
         digits += d;
         typed(digits);
       });
@@ -610,11 +748,12 @@ export class ParentArea {
     };
     const back = el('button', { type: 'button', className: `${className} p-num-back`, textContent: '⌫' });
     back.setAttribute('aria-label', 'Delete last digit');
-    back.addEventListener('click', () => {
+    back.addEventListener('click', (e) => {
+      if (!pressed.ok(e)) return;
       digits = digits.slice(0, -1);
       typed(digits);
     });
-    return el('div', { className: 'p-num-pad' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key), back, key('0'));
+    return pressed.watch(el('div', { className: 'p-num-pad' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key), back, key('0')));
   }
 
   /** The second step: a two-step sum, answered on the number pad. It checks as soon as two digits are typed. */
@@ -678,10 +817,11 @@ export class ParentArea {
         this.renderGate(); // too many wrong: back to the hold, which rests
       }
     };
+    const pressed = pressedHere();
     const digit = (d: string) => {
       const b = el('button', { type: 'button', className: 'p-pin-key', textContent: d });
-      b.addEventListener('click', () => {
-        if (typed.length < PIN_MAX) {
+      b.addEventListener('click', (e) => {
+        if (pressed.ok(e) && typed.length < PIN_MAX) {
           typed += d;
           update();
         }
@@ -690,12 +830,15 @@ export class ParentArea {
     };
     const backspace = el('button', { type: 'button', className: 'p-pin-key p-pin-back', textContent: '⌫' });
     backspace.setAttribute('aria-label', 'Delete last digit');
-    backspace.addEventListener('click', () => {
+    backspace.addEventListener('click', (e) => {
+      if (!pressed.ok(e)) return;
       typed = typed.slice(0, -1);
       update();
     });
     const ok = el('button', { type: 'button', className: 'p-pin-key p-pin-ok', textContent: 'OK' });
-    ok.addEventListener('click', () => void submit());
+    ok.addEventListener('click', (e) => {
+      if (pressed.ok(e)) void submit();
+    });
     const keys = [
       ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(digit),
       backspace,
@@ -708,21 +851,37 @@ export class ParentArea {
         'div',
         { className: 'p-card p-gate' },
         this.gateHeader(),
-        el('div', { className: 'p-gate-step' }, el('p', { className: 'p-pin-ask', textContent: 'Type your PIN.' }), dots, el('div', { className: 'p-pin-pad' }, ...keys), wrongMsg),
+        el('div', { className: 'p-gate-step' }, el('p', { className: 'p-pin-ask', textContent: 'Type your PIN.' }), dots, pressed.watch(el('div', { className: 'p-pin-pad' }, ...keys)), wrongMsg),
         this.chevronClose(),
       ),
     );
     this.gateFocus('.p-pin-ask');
   }
 
+  /**
+   * The tab bar, kept while the settings card is open so the pill can glide from the old tab to
+   * the new one (a bar drawn fresh would only show the pill in its new place). Its labels and selection are
+   * brought up to date on every draw.
+   */
   private renderTabBar(): HTMLElement {
     const tabList = this.deps.learning ? ALL_TABS : BASE_TABS;
+    const labelOf = (id: ParentTab, label: string): string => (id === 'lock' && this.deps.areaLock?.locked ? `${label} ●` : label);
+    const kept = this.tabBar;
+    const keptTabs = kept ? [...kept.querySelectorAll<HTMLElement>('[role="tab"]')] : [];
+    if (kept && kept.isConnected && keptTabs.map((b) => b.dataset.tab).join() === tabList.map((t) => t.id).join()) {
+      tabList.forEach(({ id, label }, i) => {
+        keptTabs[i].textContent = labelOf(id, label);
+        keptTabs[i].setAttribute('aria-selected', String(this.activeTab === id));
+      });
+      return kept;
+    }
+    this.stopPill?.();
     const tabs = tabList.map(({ id, label }) => {
       const selected = this.activeTab === id;
       const b = el('button', {
         type: 'button',
         className: 'p-tab',
-        textContent: id === 'lock' && this.deps.areaLock?.locked ? `${label} ●` : label,
+        textContent: labelOf(id, label),
       });
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(selected));
@@ -737,6 +896,8 @@ export class ParentArea {
     const bar = el('div', { className: 'p-tabs' }, ...tabs);
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'Grown-up sections');
+    this.tabBar = bar;
+    this.stopPill = pillGlide(bar);
     return bar;
   }
 
@@ -767,12 +928,22 @@ export class ParentArea {
     panel.setAttribute('role', 'tabpanel');
     panel.dataset.panel = this.activeTab;
 
+    // While the settings card is up, everything round the tab bar is drawn again but the bar stays in place.
+    const bar = this.renderTabBar();
+    const card = bar.parentElement;
+    if (card?.classList.contains('p-settings') && card.parentElement === this.root && this.root.childElementCount === 1) {
+      for (const child of [...card.children]) if (child !== bar) child.remove();
+      bar.before(el('h1', { textContent: 'Grown-ups' }), this.soundRow());
+      bar.after(panel, this.closeButton('Back to play'));
+      return;
+    }
     this.root.replaceChildren(
       el(
         'div',
         { className: 'p-card p-settings' },
         el('h1', { textContent: 'Grown-ups' }),
-        this.renderTabBar(),
+        this.soundRow(),
+        bar,
         panel,
         this.closeButton('Back to play'),
       ),
@@ -912,6 +1083,7 @@ export class ParentArea {
         el('h2', { textContent: 'Progress' }),
         el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
         el('p', { className: 'p-help p-wallet', textContent: walletText(progress.hearts, progress.starJar, progress.shopCount) }),
+        tokensHelp(),
         el('div', { className: 'p-row' }, seeProgress, reset),
         el('p', {
           className: 'p-help',
@@ -1097,13 +1269,73 @@ export class ParentArea {
   }
 
   private lockTabContent(): (Node | string)[] {
-    const out: (Node | string)[] = [];
+    const out: (Node | string)[] = [this.staySection()];
     const area = this.areaLockSection();
     if (area) out.push(area);
     const pin = this.pinSection();
     if (pin) out.push(pin);
     if (!out.length) out.push(el('p', { className: 'p-help', textContent: 'Lock settings are not available here.' }));
     return out;
+  }
+
+  /** Draw the Lock tab again after something outside it changed (the tablet was pinned or unpinned). */
+  refreshLock(): void {
+    // Only while the tab itself is on screen: a PIN being typed (which replaces the sheet) is left alone.
+    if (this.isOpen && this.gate.isOpen && this.activeTab === 'lock' && this.root.querySelector('.p-tab-panel[data-panel="lock"]')) this.renderSettings();
+  }
+
+  /**
+   * Keep the tablet on Ramble Hollow (t-107; founder, 2026-12-26: "lock the device to the screen ... so
+   * that the kid can more easily basically stay on the screen and you can hand it over without worrying
+   * that they're going to get into another app"). In the Android app this is a switch: the tablet pins
+   * the game to the screen, and the game waits behind a cover whenever it is not pinned. An iPad and a
+   * browser cannot be asked by an app, so they get the steps for the tablet's own lock.
+   */
+  private staySection(): HTMLElement {
+    const stay = this.deps.stay;
+    const platform = this.deps.appPlatform ?? 'web';
+    const section = el('section', { className: 'p-stay' }, el('h2', { textContent: 'Keep the tablet on Ramble Hollow' }));
+    section.dataset.stay = stay?.available ? (stay.wanted ? 'on' : 'off') : 'steps';
+    if (stay?.available) {
+      const redraw = (): void => this.refreshLock();
+      section.append(
+        this.toggles('stayLock', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), stay.wanted ? 'on' : 'off', (v) => void (v === 'on' ? stay.turnOn() : stay.turnOff()).then(redraw, redraw)),
+        el('p', {
+          className: 'p-help p-stay-now',
+          textContent: !stay.wanted
+            ? stay.failed
+              ? 'This tablet would not pin the game, so this is off.'
+              : 'On: the tablet pins the game to the screen. Home, other apps and notifications stay closed, so a child cannot wander off into another app.'
+            : stay.pinned
+              ? 'On, and the game is pinned now.'
+              : 'On, but not pinned yet. Close this and tap the padlock, then tap "Got it" when the tablet asks.',
+        }),
+        el('p', {
+          className: 'p-help',
+          textContent: 'Each time the game is opened it waits behind a padlock until it is pinned: tap the padlock, then "Got it", before you hand the tablet over.',
+        }),
+        el('p', { className: 'p-help', textContent: 'To leave: turn this off here, or hold Back and Overview together (on a tablet with no buttons, swipe up from the bottom and hold).' }),
+        el('p', {
+          className: 'p-help',
+          textContent: 'For a lock a child cannot undo: in the tablet\'s Settings, search for "App pinning" (some tablets say "Pin app") and turn on asking for the PIN before unpinning.',
+        }),
+      );
+      return section;
+    }
+    if (platform === 'ios') {
+      section.append(el('p', { className: 'p-help', textContent: 'An iPad does this itself, with Guided Access. Home, other apps and notifications stay closed until you type a passcode.' }), steps(GUIDED_ACCESS_STEPS));
+      return section;
+    }
+    if (platform === 'android') {
+      section.append(el('p', { className: 'p-help', textContent: 'The tablet does this itself, with app pinning. Home, other apps and notifications stay closed until it is unpinned.' }), steps(PIN_BY_HAND_STEPS));
+      return section;
+    }
+    section.append(
+      el('p', { className: 'p-help', textContent: 'A web page cannot hold the screen, but the tablet can. The Ramble Hollow app from Google Play has a switch for it here.' }),
+      el('details', { className: 'p-stay-how' }, el('summary', { textContent: 'On an iPad' }), steps(GUIDED_ACCESS_STEPS)),
+      el('details', { className: 'p-stay-how' }, el('summary', { textContent: 'On an Android tablet' }), steps(PIN_BY_HAND_STEPS)),
+    );
+    return section;
   }
 
   /** The Voice setting for this child: only voices that can be heard now, and (with the switch on) ones to save. */
@@ -1154,18 +1386,49 @@ export class ParentArea {
     if (this.activeTab === 'kids' && this.host.dataset.parentTab === 'kids') this.renderSettings();
   }
 
-  private deviceTabContent(): (Node | string)[] {
+  /**
+   * The sound, and its lock: above the tabs, so it is the first thing a grown-up meets after the gate
+   * (founder, 2026-12-26: "it should be pretty super simple so that the parents can basically lock that
+   * sound in whatever state"). On and Off set it; Lock holds it there, and the speaker button on the
+   * game screen stops changing it until the lock is taken off here.
+   */
+  private soundRow(): HTMLElement {
     const { sound } = this.deps;
-    const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
+    const row = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
+    row.prepend(el('h2', { textContent: 'Sound' }));
+    const section = el('section', { className: 'p-sound' }, row);
+    const setLocked = sound.setLocked?.bind(sound);
+    if (!setLocked) return section;
+    const locked = !!sound.locked;
+    const lock = el('button', { type: 'button', className: 'p-toggle p-sound-lock mt-press', textContent: locked ? 'Locked' : 'Lock it' });
+    lock.dataset.soundLock = locked ? 'on' : 'off';
+    lock.setAttribute('aria-pressed', String(locked));
+    lock.addEventListener('click', () => {
+      setLocked(!locked);
+      this.renderSettings();
+    });
+    row.append(lock);
+    section.append(
+      el('p', {
+        className: 'p-help',
+        textContent: locked
+          ? `Locked: the sound stays ${sound.muted ? 'off' : 'on'}. The speaker button on the game screen will not change it.`
+          : 'Lock it to keep the sound as it is: the speaker button on the game screen stops changing it.',
+      }),
+    );
+    return section;
+  }
+
+  private deviceTabContent(): (Node | string)[] {
     return [
       this.installSection(),
-      el('section', {}, el('h2', { textContent: 'Sound' }), soundButtons),
+      this.copySection(),
       this.seasonSection(),
       this.picturesSection(),
       this.feedbackSection(),
       aboutSection(),
-      privacySection(),
-      creditsSection(),
+      privacySection(this.deps.appPlatform ?? 'web'),
+      creditsSection(this.deps.appPlatform ?? 'web'),
       el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
     ];
   }
@@ -1353,6 +1616,8 @@ export class ParentArea {
       });
     };
     look(true);
+    const sharp = this.deps.packs?.setting();
+    if (sharp) section.append(...this.sharpPictures(sharp));
 
     const help = el('div', { className: 'p-install-help' });
     const drawHelp = () => {
@@ -1392,7 +1657,166 @@ export class ParentArea {
       if (help.isConnected) drawHelp();
       else stop();
     });
-    section.append(help, el('p', { className: 'p-help', textContent: 'Nothing is sent anywhere: the game is saved on this device by the browser.' }));
+    section.append(help, el('p', { className: 'p-help p-install-kept', textContent: KEPT_WORDS[this.deps.appPlatform && this.deps.appPlatform !== 'web' ? 'app' : 'browser'] }));
+    return section;
+  }
+
+  /** The sharper map pictures (src/core/packs.ts): how many are here, counted on while the page is open, and the switch. */
+  private sharpPictures(setting: PackSetting): HTMLElement[] {
+    const line = el('p', { className: 'p-install-state', hidden: true });
+    line.dataset.packs = '';
+    line.setAttribute('aria-live', 'polite');
+    const look = () =>
+      void setting.line().then((words) => {
+        if ((words ?? '') !== line.textContent) line.textContent = words ?? '';
+        line.hidden = words === null;
+        window.setTimeout(() => {
+          if (line.isConnected) look();
+        }, OFFLINE_RECHECK_MS);
+      });
+    look();
+    return [
+      line,
+      el('h3', { textContent: 'Keep the download small' }),
+      this.toggles('smallDownload', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), setting.small ? 'on' : 'off', (v) => setting.setSmall(v === 'on')),
+    ];
+  }
+
+  /** Undo lasts only while the grown-ups' area is open: leaving it forgets what a bring-back replaced. */
+  private forgetCopy(): void {
+    this.copyNote = null;
+    this.copyPending = null;
+    this.copyUndo = null;
+  }
+
+  /**
+   * Draw the Device tab again after a copy step, then bring the answer (the question to confirm, or
+   * the line that says what happened) back into view: a redraw starts the panel at the top, and on
+   * a short screen this section sits below the fold.
+   */
+  private redrawCopy(section: HTMLElement): void {
+    if (!section.isConnected || this.activeTab !== 'device') return;
+    this.renderSettings();
+    const shown = this.root.querySelector<HTMLElement>('.p-copy-ask') ?? this.root.querySelector<HTMLElement>('.p-copy-note:not([hidden])');
+    shown?.scrollIntoView?.({ block: 'center' });
+  }
+
+  /**
+   * "Keep the progress": save a copy of the progress as a file, and bring one back (replacing what
+   * is here, after a look at what the file holds and a yes; one Undo until the area closes). A file
+   * that is not a copy this build can read is refused and nothing changes (src/core/progressCopy.ts).
+   */
+  private copySection(): HTMLElement | string {
+    const dep = this.deps.copy;
+    if (!dep) return '';
+    const section = el('section', { className: 'p-copy' }, el('h2', { textContent: COPY_WORDS.title }), el('p', { className: 'p-help', textContent: COPY_WORDS.what }));
+    section.dataset.copy = this.copyPending ? 'confirm' : this.copyUndo ? 'done' : 'idle';
+    const say = (text: string, bad = false) => {
+      this.copyNote = { text, bad };
+      this.redrawCopy(section);
+    };
+
+    const pending = this.copyPending;
+    if (pending) {
+      const replace = el('button', { type: 'button', className: 'p-reset p-confirm p-copy-replace', textContent: COPY_WORDS.replace });
+      replace.addEventListener('click', () => {
+        this.copyPending = null;
+        try {
+          this.copyUndo = applyCopy(dep.store, pending.copy);
+        } catch {
+          say(COPY_WORDS.refused, true);
+          return;
+        }
+        this.didReset = true;
+        dep.replaced();
+        say(COPY_WORDS.done);
+      });
+      const cancel = el('button', { type: 'button', className: 'p-see p-copy-cancel', textContent: COPY_WORDS.cancel });
+      cancel.addEventListener('click', () => {
+        this.copyPending = null;
+        say(COPY_WORDS.kept);
+      });
+      const ask = el(
+        'div',
+        { className: 'p-copy-ask' },
+        el('p', { className: 'p-copy-holds', textContent: COPY_WORDS.holds(pending.summary) }),
+        el('p', { className: 'p-copy-replaces', textContent: COPY_WORDS.replaces(summarize(this.deps.progress.snapshot())) }),
+        el('div', { className: 'p-row' }, cancel, replace),
+      );
+      ask.setAttribute('role', 'group');
+      ask.setAttribute('aria-label', COPY_WORDS.bring);
+      section.append(ask);
+      return section;
+    }
+
+    const row = el('div', { className: 'p-row' });
+    const saver = dep.saver;
+    if (saver) {
+      const save = el('button', { type: 'button', className: 'p-see p-copy-save', textContent: COPY_WORDS.save });
+      save.addEventListener('click', () => {
+        const now = (dep.today ?? (() => new Date()))();
+        const name = copyFileName(now);
+        save.disabled = true;
+        void saver.save(name, copyText(makeCopy(dep.store, now))).then((outcome) => {
+          if (outcome === 'saved') say(COPY_WORDS.saved(name));
+          else if (outcome === 'shared') say(COPY_WORDS.shared);
+          else if (outcome === 'cancelled') say(COPY_WORDS.cancelled);
+          else say(COPY_WORDS.failed, true);
+        });
+      });
+      row.append(save);
+    }
+
+    const pick = document.createElement('input');
+    pick.type = 'file';
+    pick.className = 'p-copy-file';
+    pick.accept = dep.accept ?? COPY_ACCEPT;
+    pick.hidden = true;
+    pick.setAttribute('aria-label', COPY_WORDS.bring);
+    pick.addEventListener('change', () => {
+      const file = pick.files?.[0];
+      if (!file) return;
+      void readCopyFile(file).then((read) => {
+        if (!read.ok) {
+          say(read.reason === 'too-big' ? REFUSAL_WORDS['too-big'] : COPY_WORDS.unreadable, true);
+          return;
+        }
+        const checked = checkCopy(read.text);
+        if (!checked.ok) {
+          say(REFUSAL_WORDS[checked.reason], true);
+          return;
+        }
+        this.copyNote = null;
+        this.copyPending = { copy: checked.copy, summary: checked.summary };
+        this.redrawCopy(section);
+      });
+    });
+    const bring = el('button', { type: 'button', className: 'p-see p-copy-bring', textContent: COPY_WORDS.bring });
+    bring.addEventListener('click', () => pick.click());
+    row.append(bring, pick);
+
+    const before = this.copyUndo;
+    if (before) {
+      const undo = el('button', { type: 'button', className: 'p-reset p-copy-undo', textContent: COPY_WORDS.undo });
+      undo.addEventListener('click', () => {
+        undoCopy(dep.store, before);
+        this.copyUndo = null;
+        this.didReset = true;
+        dep.replaced();
+        say(COPY_WORDS.undone);
+      });
+      row.append(undo);
+    }
+    section.append(row);
+
+    const note = el('p', { className: 'p-help p-copy-note', textContent: this.copyNote?.text ?? '' });
+    note.setAttribute('role', 'status');
+    note.dataset.bad = this.copyNote?.bad ? 'yes' : 'no';
+    note.hidden = !this.copyNote;
+    section.append(note);
+
+    if (!saver) section.append(el('p', { className: 'p-help p-copy-nosave', textContent: COPY_WORDS.noSave }));
+    section.append(el('p', { className: `p-help ${dep.nativeApp ? 'p-copy-backup' : 'p-copy-move'}`, textContent: dep.nativeApp ? COPY_WORDS.backup : COPY_WORDS.move }));
     return section;
   }
 
@@ -1423,9 +1847,9 @@ export class ParentArea {
     const search = document.createElement('input');
     search.type = 'search';
     search.className = 'p-jump-search';
-    search.placeholder = 'Search places or games…';
+    search.placeholder = jump.studio ? 'Search places, games or studios…' : 'Search places or games…';
     search.value = this.jumpQuery;
-    search.setAttribute('aria-label', 'Search places or games');
+    search.setAttribute('aria-label', jump.studio ? 'Search places, games or studios' : 'Search places or games');
 
     const rows: { el: HTMLElement; details?: HTMLDetailsElement; placeText: string; acts: { btn: HTMLButtonElement; text: string }[] }[] = [];
 
@@ -1457,28 +1881,37 @@ export class ParentArea {
         });
         return { btn: b, text: `${name} ${a.id}`.toLowerCase() };
       });
+      // The place's studios, beside its games: a sign in the place was the only way to one (triage t-110).
+      const goStudio = jump.studio?.bind(jump);
+      const studios = (goStudio ? studiosOf(place.id) : []).map((studio) => {
+        const b = el('button', { type: 'button', className: 'p-jump-studio', textContent: studio.name });
+        b.dataset.place = place.id;
+        b.dataset.studio = studio.id;
+        b.addEventListener('click', () => {
+          this.close();
+          goStudio!(studio.id);
+        });
+        return { btn: b, text: studioSearchText(studio) };
+      });
+      const items = [...acts, ...studios];
 
-      if (!acts.length) {
+      if (!items.length) {
         const item = el('div', { className: 'p-jump-world p-jump-coming' }, go);
         item.dataset.place = place.id;
-        rows.push({ el: item, placeText: `${place.name} ${place.id}`.toLowerCase(), acts });
+        rows.push({ el: item, placeText: `${place.name} ${place.id}`.toLowerCase(), acts: items });
         return item;
       }
 
-      const summary = el(
-        'summary',
-        { className: 'p-jump-summary' },
-        go,
-        el('span', { className: 'p-jump-count', textContent: `${acts.length} ${acts.length === 1 ? 'game' : 'games'}` }),
-      );
+      const count = [`${acts.length} ${acts.length === 1 ? 'game' : 'games'}`, ...(studios.length ? [`${studios.length} ${studios.length === 1 ? 'studio' : 'studios'}`] : [])].join(', ');
+      const summary = el('summary', { className: 'p-jump-summary' }, go, el('span', { className: 'p-jump-count', textContent: count }));
       const details = el(
         'details',
         { className: 'p-jump-world' },
         summary,
-        el('div', { className: 'p-jump-acts' }, ...acts.map((a) => a.btn)),
+        el('div', { className: 'p-jump-acts' }, ...items.map((a) => a.btn)),
       );
       details.dataset.place = place.id;
-      rows.push({ el: details, details, placeText: `${place.name} ${place.id}`.toLowerCase(), acts });
+      rows.push({ el: details, details, placeText: `${place.name} ${place.id}`.toLowerCase(), acts: items });
       return details;
     });
 
@@ -1517,7 +1950,7 @@ export class ParentArea {
       'section',
       { className: 'p-jumps' },
       el('h2', { textContent: 'Jump to a place' }),
-      el('p', { className: 'p-help', textContent: 'Tap a place name to go there, or open a place to jump straight to a game.' }),
+      el('p', { className: 'p-help', textContent: jump.studio ? 'Tap a place name to go there, or open a place to jump straight to a game or a studio (the train table, the band jam).' : 'Tap a place name to go there, or open a place to jump straight to a game.' }),
       search,
       ...places,
       empty,
@@ -1780,6 +2213,19 @@ function downloadImage(url: string, file: string): void {
 }
 
 const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+/** What the stars and hearts mean, how each is earned and what each buys: closed until a grown-up asks (founder, 2026-12-25). */
+function tokensHelp(): HTMLElement {
+  const t = tokensExplained(shopBuys());
+  return el(
+    'details',
+    { className: 'p-tokens' },
+    el('summary', { textContent: 'What the stars and hearts mean' }),
+    el('p', { className: 'p-help', textContent: t.stars }),
+    el('p', { className: 'p-help', textContent: t.hearts }),
+    el('p', { className: 'p-help', textContent: t.spend }),
+  );
+}
 
 /** The Cozy Shop wallet, for grown-ups (the child only ever sees pictures, PANT-2640). */
 export function walletText(hearts: number, starJar: number, owned: number): string {

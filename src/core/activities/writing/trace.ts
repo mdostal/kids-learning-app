@@ -150,9 +150,15 @@ export class PathFollower {
   /** Pixels along the path reached so far. */
   progress = 0;
 
+  /**
+   * `reach` is how far to the side of the line the finger may be and still pull the progress point
+   * along. It is the corridor unless the thing being pulled is a picture wider than the corridor
+   * (the ladybug on a narrow path): a finger on the picture must move it.
+   */
   constructor(
     readonly path: Stroke,
     readonly corridor: number,
+    readonly reach: number = corridor,
   ) {
     this.length = pathLength(path);
   }
@@ -172,7 +178,7 @@ export class PathFollower {
       }
     }
     const near = project(this.path, p, this.progress - this.corridor, this.progress + ahead);
-    if (near.dist > this.corridor) return false;
+    if (near.dist > this.reach) return false;
     this.progress = Math.max(this.progress, near.at);
     return true;
   }
