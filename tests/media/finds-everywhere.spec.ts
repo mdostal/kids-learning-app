@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { enterPlace, expectScene, tapDesign } from '../e2e/helpers';
+import { enterPlace, expectScene, tapDesign, toMyStickers } from '../e2e/helpers';
+import { BOOK, HUD } from '../../src/core/layout';
 
 /* PR screenshots for Finds everywhere (PANT-1663, story K14), at 1180x820. */
 
@@ -123,23 +124,24 @@ test('capture Whisper Woods, Shell Shore, daily finds and the critter parade at 
   await shot('20-tide-pool-count-photos');
   await finish(page, 'tide-pool-count', () => shot('21-tide-pool-count-done'));
 
-  // The sticker book: stickers page 2 (the new worlds and the hub row), then the finds side.
-  await tapDesign(page, 72, 70);
+  // The sticker book: it opens on the play pages; then my stickers' home tab, then the finds side.
+  await tapDesign(page, HUD.book.x, HUD.book.y);
   await expect(game).toHaveAttribute('data-book', 'open');
   await page.waitForTimeout(800);
-  await shot('22-book-stickers');
-  await tapDesign(page, 1096, 440);
+  await shot('22-book-play-pages');
+  await toMyStickers(page);
+  await tapDesign(page, BOOK.homeTab.x, BOOK.homeTab.y);
   await page.waitForTimeout(600);
   await shot('23-book-stickers-page-2');
-  await tapDesign(page, 290, 170);
+  await tapDesign(page, BOOK.findsTab.x, BOOK.findsTab.y);
   await page.waitForTimeout(600);
-  await tapDesign(page, 1096, 440);
+  await tapDesign(page, BOOK.next.x, BOOK.next.y);
   await page.waitForTimeout(600);
   await shot('24-book-shelf-woods-shore');
-  await tapDesign(page, 1096, 440);
+  await tapDesign(page, BOOK.next.x, BOOK.next.y);
   await page.waitForTimeout(600);
   await shot('25-book-daily-finds');
-  await tapDesign(page, 1096, 440);
+  await tapDesign(page, BOOK.next.x, BOOK.next.y);
   await page.waitForTimeout(600);
   await shot('26-book-critter-parade');
   await context.close();

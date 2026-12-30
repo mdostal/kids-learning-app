@@ -1,0 +1,8 @@
+step_id: implement
+status: completed
+timestamp: '2026-12-29T15:16:00-06:00'
+artifacts:
+- src/core/lantern/tileBlocks.ts
+- src/core/lantern/homeMap.ts
+- src/scenes/lantern/southThings.ts
+- tools/lantern/world/blend_join.py

@@ -1,0 +1,16 @@
+id: reading-path-8
+epic: reading-path
+title: Tiny decodable stories
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [reading-path-7]
+description: |
+  One story per unit from u3: 3 to 4 pages, a sentence and an existing picture per page, our own writing (P2), the decodability test, lines letters.story.<id>.<page>. Stars per design section 4.
+  Design: .pHive/epics/reading-path/docs/design-discussion.md. Kid rules and the install budget as in epic.yaml.
+acceptance_criteria:
+  - Unit tests for the new rules and a Playwright spec in both renderers.
+  - Every new line is in content/lines with a caption; nothing is fetched during play; nothing leaves the device.
+metric:
+  applies: false
+  justification: The app has no analytics by rule; this story is checked by its tests and the founder's play-test.

@@ -1,0 +1,94 @@
+{
+  "lines": {
+    "shape": {
+      "text": "Welcome to the kite workshop! Find the {shape} kite. Tap it."
+    },
+    "about-diamond": {
+      "text": "A diamond kite has four corners, like a square standing on its point."
+    },
+    "about-box": {
+      "text": "A box kite is made of squares, like a little flying box."
+    },
+    "about-dragon": {
+      "text": "A dragon kite has wide wings and a long, wiggly tail."
+    },
+    "count": {
+      "text": "Tie bows on the tail. Give it {n} bows."
+    },
+    "bow": {
+      "text": "{count}!"
+    },
+    "breeze": {
+      "text": "A breeze is a soft little wind. Which one is the breeze? Tap it."
+    },
+    "gust": {
+      "text": "A gust is a big, strong puff of wind. Which one is the gust? Tap it."
+    },
+    "lift": {
+      "text": "Lift is when the wind pushes the kite up. Which one shows lift? Tap it."
+    },
+    "tail": {
+      "text": "The tail hangs at the bottom of the kite. Which one is the tail? Tap it."
+    },
+    "panel": {
+      "text": "Let's balance the wings! Make the glowing wing the same color as the other one."
+    },
+    "weigh": {
+      "text": "This kite spins! Tie bows on its tail to make the bottom heavy."
+    },
+    "launch": {
+      "text": "Both sides match and the tail is heavy. Tap the kite to fly it!"
+    },
+    "steady": {
+      "text": "Whoosh! It flies steady in the gusts."
+    },
+    "built": {
+      "text": "Well done! You made it."
+    },
+    "light-done": {
+      "text": "Wonderful! The workshop is yours. Build any kite you like."
+    },
+    "all": {
+      "text": "Your kites fly steady and strong! What a windy day."
+    },
+    "free": {
+      "text": "Free play! Pick a shape and colors, tie bows, then fly your kite."
+    },
+    "pick-color": {
+      "text": "{color}! Tap a wing to paint it."
+    },
+    "first": {
+      "text": "Pick a color first, then tap a wing."
+    },
+    "full": {
+      "text": "That tail has all the bows it can hold."
+    },
+    "ribbon": {
+      "text": "Another ribbon tail! Wiggle, wiggle."
+    },
+    "fresh": {
+      "text": "A fresh sheet of tissue. Let's build a new kite!"
+    },
+    "fly": {
+      "text": "Up it goes! Tap the sky to swoop and catch the bells."
+    },
+    "spinning": {
+      "text": "It spins and twirls! Bows on the tail make it fly steady."
+    },
+    "tilting": {
+      "text": "It tips to one side! Matching wings make it fly straight."
+    },
+    "ring": {
+      "text": "Ding! You caught a bell."
+    },
+    "bells": {
+      "text": "You caught every bell! Here come more."
+    },
+    "land": {
+      "text": "The kite floats back down to the workshop."
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}

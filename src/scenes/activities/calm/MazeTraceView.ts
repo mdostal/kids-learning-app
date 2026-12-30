@@ -34,7 +34,8 @@ export class MazeTraceView implements ActivityView {
   private last: Pt | null = null;
 
   constructor(private readonly s: ActivityScene) {
-    this.game = new MazeTrace(s.mode, s.rng, s.level);
+    // The panel's level counts from 0, the level table's rows from 1.
+    this.game = new MazeTrace(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('calm.mazes.intro'));
     this.board = s.add.graphics();

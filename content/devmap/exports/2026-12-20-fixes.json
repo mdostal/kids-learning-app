@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "label": "fixes",
+  "updatedAt": "2026-12-20T12:00:00.000Z",
+  "about": "Builder fixes after PR 254 (cocoa delivery) met the 12-19 layout: the Letters sign stands below the Letters junction (the cocoa sled on its rope sits level with the guide and covered the sign), and the third secret-trail lantern post stands beside the start of the shortcut, in view from the second post, so a child finds it.",
+  "trees": {},
+  "signs": {
+    "letters": {
+      "x": -460,
+      "y": 1140
+    }
+  },
+  "games": {},
+  "critters": {},
+  "friends": {},
+  "props": {
+    "secret-post-3": {
+      "x": 125,
+      "y": 635,
+      "scale": 1.18
+    }
+  },
+  "trailNodes": {},
+  "addedEdges": [],
+  "removedEdges": [],
+  "removedNodes": [],
+  "comments": [],
+  "strokes": [],
+  "snaps": []
+}

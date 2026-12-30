@@ -1,0 +1,15 @@
+{
+  "file": "sheet-5-20261218T230421Z.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "A sheet of 9 separate handmade plush stickers for a toddler storybook app, in the same soft plush look as the attached references: wool felt, fleece and knit textures, visible soft stitching, chunky rounded friendly shapes, gentle cheerful colours, warm upper-left key light, a soft contact shadow under each. A flat, even, pale warm-grey background (#E9E6E1). Arranged in a 3 column by 3 row grid, evenly spaced, each object whole, centred in its own cell and filling about two thirds of it, with clear empty space all round; nothing touches or crosses a cell edge, and nothing overlaps another object. Original designs only: no characters from films, shows, games or brands, no logos. No text, no words, no numbers and no letters anywhere (except a letter that an item below asks for), no outlines, no grid lines, no borders, no frames, no white sticker edges.\nTop row, left to right: (1) a red knitted Christmas stocking with a white cuff; (2) a single red knitted mitten with a white snowflake pattern; (3) a golden Hanukkah menorah (hanukkiah) with exactly nine candle holders: eight in one straight row at the same height, and one helper candle (the shamash) raised higher in the middle; all nine blue and white candles lit with small flames.\nMiddle row, left to right: (4) a blue felt dreidel spinning top with a short handle on top and a point at the bottom, plain sides with white stitched dots, no letters; (5) a small plate with three golden potato latkes and a spoonful of applesauce; (6) a round sugar-dusted jelly doughnut (sufganiyah) with red jam peeking out.\nBottom row, left to right: (7) a little blue mesh bag of chocolate gelt: plain round gold foil coins with no writing, a few spilling out; (8) a small clay olive oil jug with a handle, in warm terracotta felt; (9) one tall blue-and-white striped candle with a small warm flame.\n",
+  "references": [
+    "art/characters/pip/model-sheet/pip_plush_sheet.png",
+    "public/assets/lantern/signs/games/shell-sort.png",
+    "public/assets/lantern/sticker/star-kite.webp"
+  ],
+  "aspect": "1:1",
+  "size": "2K",
+  "created": "2026-12-18T23:04:43+00:00",
+  "approved_by": null
+}

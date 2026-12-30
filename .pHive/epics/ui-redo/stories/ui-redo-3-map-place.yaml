@@ -1,0 +1,16 @@
+id: ui-redo-3
+title: Map and place card
+base: feat/ui-redo-hud
+findings: [four ways into the same games, 0/28 fractions, wrong legend icons (pause/speaker), Rooms dropdown, dense place panel with 9 px text and 22 px Play chips, X over the tabs]
+acceptance:
+  - id: AC1
+    text: The map is the painting, the place signs as 96 px pins and "you are here" (the guide medallion, bobbing; still under reduced motion). The Rooms dropdown, the room strip and the Learning Trail pill are gone from the map; today's path has its own lantern button.
+  - id: AC2
+    text: Each pin shows its name as a caption plate under it (for grown-ups and hearing-impaired children) and its earned stars as a star-and-number chip, never a fraction; home (the Dress-Up House pin) has a chip too. A place with no stars yet shows no chip, so a new child sees no rows of zeros. (Updated while building.)
+  - id: AC3
+    text: Tapping a pin raises the place card (a sheet from the bottom) with the place picture, one green "walk there" button, its rooms as distinct pictures and its games as 2-column tiles at least 120 px tall with the game's own sign picture and name caption. A played game shows a gold star seal on its picture instead of a star rating (the brief says no star ratings on the card). (Updated while building.)
+  - id: AC4
+    text: Each tile's hear-the-name button is a separate 72 px target outside the tile's hit area, uses a speech-bubble picture (never the speaker) and shows the name as a caption while speaking.
+  - id: AC5
+    text: No text under 18 px on the map or place card; the chevron close sits in thumb reach; nothing is drawn over the tabs.
+checks: [tsc, lint, vitest, build, Playwright map/place specs in canvas and WebGL, preview screenshots]

@@ -74,6 +74,8 @@ export class KwanzaaTableView implements ActivityView {
     drawTableStage(s.add.graphics().setDepth(0));
     if (level.named) {
       this.order = new SymbolOrder(s.mode, s.rng);
+      // The symbols are only named: a question for the ear (src/core/listen.ts).
+      s.askByEar();
       KWANZAA_SYMBOLS.forEach((symbol, i) => {
         const at = symbolAt(i);
         const bg = s.add.graphics().setDepth(30);
@@ -118,7 +120,7 @@ export class KwanzaaTableView implements ActivityView {
         const at = symbolAt(KWANZAA_SYMBOLS.indexOf(want));
         this.s.glow(at.x, at.y, 60);
       },
-    });
+    }, true); // the table is set, not the game: decorating comes next
     if (out.verdict === 'wrong') return this.s.shake(this.symbolViews.get(symbol)!);
     if (out.verdict !== 'right') return;
     this.symbolViews.get(symbol)!.setAlpha(0.3);
@@ -128,7 +130,8 @@ export class KwanzaaTableView implements ActivityView {
     this.s.pop(placed);
     if (!o.complete) {
       this.aim();
-      this.s.sayThen(SYMBOL[symbol], ASK[o.want!]);
+      const want = ASK[o.want!];
+      this.s.sayThenAsk(SYMBOL[symbol], () => this.s.hear([want]));
       return;
     }
     // All seven are out: on to decorating with our cloth patterns.
@@ -136,7 +139,7 @@ export class KwanzaaTableView implements ActivityView {
     for (const v of this.setOut) v.destroy();
     this.s.praise();
     this.s.setInstruction(line('maker.table.decorate'));
-    this.s.sayThen(SYMBOL[symbol], line('maker.table.decorate'));
+    this.s.sayThenAsk(SYMBOL[symbol], () => this.s.hear([line('maker.table.decorate')]));
     this.decorate([...TABLE_DECOR, ...KWANZAA_SYMBOLS]);
     // The seven symbols stay where they were set, as pieces the child can move.
     this.engine!.board.setUp(KWANZAA_SYMBOLS.map((k) => ({ kind: k, ...SYMBOL_SPOT[k] })));

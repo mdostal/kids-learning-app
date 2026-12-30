@@ -4,10 +4,14 @@ import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { Palette } from '../core/palette';
 import { isBigKid } from '../core/skills';
+import { BADGE_NAME } from '../core/progress';
 import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services } from '../services';
 import { badgeTex, Tex } from './textures';
+import { thereAndBack } from './steady';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
 
 /** Badges on the picker: this big, this far apart, centred in one row. */
 const BADGE_SCALE = 1.4;
@@ -25,6 +29,7 @@ export class WhoScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.picking = false;
     const { progress, lines, sound } = services(this);
     paintGuide(this);
     if (this.scene.isActive(SceneKey.Hub)) this.scene.pause(SceneKey.Hub);
@@ -52,13 +57,22 @@ export class WhoScene extends Phaser.Scene {
       }
       badge.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         sound.play(Tones.tap);
-        this.tweens.add({ targets: badge, scale: BADGE_SCALE * 1.12, duration: 90, yoyo: true, onComplete: () => this.pick(child.id) });
+        thereAndBack(this, badge, { scale: BADGE_SCALE * 1.12 }, { duration: 90 });
+        // The pick follows the first tap by one bounce, whatever the taps after it do: a child who keeps
+        // tapping her badge restarts the bounce each time, and must not wait for it to end.
+        if (this.picking) return;
+        this.picking = true;
+        this.time.delayedCall(180, () => this.pick(child.id));
       });
+      mirror(this, badge, { label: child.name?.trim() || BADGE_NAME[child.badge] || `Player ${i + 1}`, order: FOCUS.modal, modal: true });
     });
 
     lines.say(line('guide.who.pick'));
     markState('who', '1');
   }
+
+  /** A badge was tapped and its child is about to be picked (set back when the picker opens again). */
+  private picking = false;
 
   private pick(id: string): void {
     services(this).progress.selectChild(id);

@@ -1,0 +1,27 @@
+{
+  "$comment": "Which painted cell each story prop frame comes from (tools/lantern/story/README.md). Frames are packed in this order; STORY_PROP_FRAME in src/core/lantern/assets.ts lists the same keys in the same order (a unit test checks it). Cells are 1 to 9 of the 3x3 sheet, left to right, top to bottom.",
+  "frames": [
+    { "key": "barrel", "sheet": "sheet-c-20261219T184136Z-01.jpg", "cell": 4, "what": "wooden wash tub of water (the soup story's wash barrel)" },
+    { "key": "pot", "sheet": "sheet-d-20261219T184930Z-01.jpg", "cell": 1, "what": "lidded cooking pot over a little fire" },
+    { "key": "potOpen", "sheet": "sheet-d-20261219T184930Z-01.jpg", "cell": 5, "what": "the pot, lid off, turnip soup, ladle, steam" },
+    { "key": "bowl", "sheet": "sheet-d-20261219T184930Z-01.jpg", "cell": 3, "what": "teal felt bowl of turnip soup, steam (prop and keepsake)" },
+    { "key": "ladle", "sheet": "sheet-a-20261219T184310Z-01.jpg", "cell": 8, "what": "wooden ladle (the stir)" },
+    { "key": "muddy", "sheet": "sheet-c-20261219T184136Z-01.jpg", "cell": 7, "what": "muddy turnip" },
+    { "key": "clean", "sheet": "sheet-b-20261219T184127Z-02.jpg", "cell": 3, "what": "washed turnip with a sparkle" },
+    { "key": "basket", "sheet": "sheet-c-20261219T184136Z-01.jpg", "cell": 8, "what": "empty harvest basket (turnips are drawn into it)" },
+    { "key": "mound", "sheet": "sheet-b-20261219T184127Z-02.jpg", "cell": 4, "what": "sand mound" },
+    { "key": "spiral", "sheet": "sheet-a-20261219T184310Z-01.jpg", "cell": 3, "what": "big spiral shell (prop and keepsake)" },
+    { "key": "crab", "sheet": "sheet-a-20261219T184310Z-01.jpg", "cell": 2, "what": "crab with a too-small shell" },
+    { "key": "snug", "sheet": "sheet-c-20261219T184136Z-01.jpg", "cell": 9, "what": "crab snug in its new shell" },
+    { "key": "button", "sheet": "sheet-a-20261219T184310Z-01.jpg", "cell": 4, "what": "wooden button (prop and keepsake)" },
+    { "key": "vest", "sheet": "sheet-a-20261219T184310Z-01.jpg", "cell": 5, "what": "patchwork vest with an empty button spot" },
+    { "key": "boots", "sheet": "sheet-b-20261219T184127Z-02.jpg", "cell": 6, "what": "boots on the boot tray" },
+    { "key": "snow", "sheet": "sheet-b-20261219T184127Z-02.jpg", "cell": 5, "what": "snowy boots on the boot tray" },
+    { "key": "mirror", "sheet": "sheet-b-20261219T184127Z-02.jpg", "cell": 7, "what": "standing mirror" },
+    { "key": "sewing", "sheet": "sheet-b-20261219T184127Z-02.jpg", "cell": 9, "what": "sewing basket" },
+    { "key": "firefly-lantern", "sheet": "sheet-c-20261219T184136Z-01.jpg", "cell": 1, "what": "errand keepsake: firefly jar lantern" },
+    { "key": "tea-set", "sheet": "sheet-c-20261219T184136Z-01.jpg", "cell": 2, "what": "errand keepsake: tea set on a checked blanket" },
+    { "key": "lantern-post", "sheet": "sheet-c-20261219T184136Z-01.jpg", "cell": 3, "what": "errand keepsake: lit lantern post" },
+    { "key": "hedgehog", "sheet": "sheet-e-20261219T191928Z-01.jpg", "cell": 1, "what": "the firefly errand's hedgehog (it wore the mouse critter until now)" }
+  ]
+}

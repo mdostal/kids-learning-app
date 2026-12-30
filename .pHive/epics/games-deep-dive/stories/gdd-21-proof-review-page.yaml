@@ -1,0 +1,120 @@
+id: gdd-21-proof-review-page
+epic: games-deep-dive
+title: Proof, and a page to play
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gdd-19-family-finds-holidays
+description: |
+  The whole epic is checked the way the founder looks, and he is shown it once, when it is fit to play-test (his rule of 2026-12-05).
+acceptance_criteria:
+- id: AC1
+  text: npm run guess:sweep (rules and the full browser part) and npm run scribble:sweep exit 0 with both known-failures lists empty, or each line left has a reason and a backlog entry.
+- id: AC2
+  text: npm run motion:sweep is clean; the full unit and browser suites pass; the first download is inside the 55 MB limit, with the bytes the epic added stated.
+- id: AC3
+  text: Every one of the 118 games has its verify block (played at first and top level on the deployed preview), and each of the 26 games marked too hard has its first-levels block.
+- id: AC4
+  text: 'On the Android emulator (-gpu host) and on the tablet builds: ten games chosen across the families are played with sound on and off; the opening wait, a wrong try, the card and a drawn triangle are timed and recorded. The emulator steps used are written into docs/android.md and any script kept under tools/, not in scratch. A real finger on the triangle and on three letters is tried on the tablet build where one is at hand; if not, that is said plainly.'
+- id: AC5
+  text: 'A review page (kept in the repo and published like the earlier ones) has: the rules in the founder''s words with what was built for each; a short clip of the ladder and of each of the nine cards with what to listen for; each kind''s try-again line to hear; the circle on the triangle before and after; three nets in More or Less; the sweep numbers before and after per game; the list of what was declined and why; the open questions with the answer the plan followed.'
+- id: AC6
+  text: Triage t-098 and the items it holds (t-092, t-095, t-096, t-097, and t-099, which story 20 finished) are closed or re-scoped with what shipped; t-091 (the 30-persona judge) stays open as its own item and the page says so; the backlog entries this epic wrote (his hint takes and pictures, cursive measuring, missing pictures) are listed.
+- id: AC7
+  text: docs/decisions.md has each rule with its numbers, and each entry this epic changed (lines 51 and 164) is amended.
+- id: AC8
+  text: 'The review page puts three lists to the founder as questions, each with what the game does now: the games that carry the "for older children" mark (question 8); the helps the audit would take away and the plan kept (question 9); and what Just play does with the card and the waits (question 10).'
+steps:
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: tools/guess, tools/scribble, tools/motion
+    purpose: the three sweeps
+  - path: .pHive/epics/games-deep-dive/docs/verify/
+    purpose: per-game evidence
+  - path: docs/android.md, docs/ios.md
+    purpose: tablet builds and the emulator
+files_to_modify:
+- file: the review page folder
+  change: new page
+- file: .pHive/epics/games-deep-dive/docs/verify/proof.md
+  change: the proof
+- file: docs/decisions.md, docs/android.md
+  change: rules, numbers, emulator steps
+design_decisions:
+- decision: One look at the end
+  rationale: No pilot is shown early; things judged by ear go on the page as clips with what to listen for (rule of 2026-12-22).
+risks:
+- severity: medium
+  description: Nothing in the epic was measured on a real tablet until here.
+  mitigation: Stories 05 and 11 already time and draw things on the emulator; this story is the last check, not the first.
+metric:
+  applies: true
+  name: known_failures_left_without_a_reason
+  direction: down
+  unit: lines in both lists
+  baseline: set by stories 01 and 02
+  baseline_source: the sweeps
+  target: 0
+  window: the epic
+  source:
+    kind: manual
+    ref: tools/guess/known-failures.json, tools/scribble/known-failures.json
+  verify_at: integrate
+  owner: reviewer
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 8 How it is checked, game by game
+  relevant_excerpt: Stories 05, 11 and 21 time and draw things in the browser and on the Android emulator.
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'

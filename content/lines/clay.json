@@ -1,0 +1,24 @@
+{
+  "lines": {
+    "tall": { "text": "Welcome to the Riverbank Clay Hut! This shape is tall. Tap tall to pull the clay up high." },
+    "wide": { "text": "This one is wide. Tap wide to press the clay out into a bowl." },
+    "flat": { "text": "This one is flat, like a plate. Tap flat to squash the clay down low." },
+    "round": { "text": "This one is round, like a ball. Tap round to make a round jar." },
+    "handle": { "text": "A mug is tall, with a handle to hold. Make it tall, then add a handle." },
+    "spout": { "text": "A teapot! It is round, with a handle, and a spout for pouring. Make all three." },
+    "kiln": { "text": "It matches the shape! Tap the kiln to fire it." },
+    "light": { "text": "Tall, wide, flat, round, a handle and a spout. You know all the shape words!" },
+    "blue": { "text": "Now we paint glazes. Pick a color from the blue family for this bowl." },
+    "warm": { "text": "Pick a warm color for this jar. Warm like the sun: red, orange, yellow or pink." },
+    "green": { "text": "Pick a color from the green family for this vase." },
+    "border": { "text": "Stamp the border. Leaf, flower, leaf, flower. What comes next?" },
+    "border3": { "text": "Three stamps repeat this time. Leaf, shell, star. What comes next?" },
+    "deeper": { "text": "Color families and repeating borders! You are a real potter!" },
+    "fired": { "text": "Out of the kiln, warm and glowing! It goes on the shelf." },
+    "free": { "text": "Make anything you like! Shape the clay, paint a glaze, stamp the rim, and fire it in the kiln." },
+    "help": { "text": "Tap the glowing button. It shows what to do next." },
+    "squish": { "text": "Squish! Back to a soft lump of clay." },
+    "lump": { "text": "Shape the clay first, then fire it." },
+    "shelf": { "text": "Look at all the pottery you made!" }
+  }
+}

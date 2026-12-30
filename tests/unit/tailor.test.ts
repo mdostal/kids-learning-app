@@ -22,9 +22,11 @@ it('keeps a pattern per child, independent of named friends, and clears it on re
   const store = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k,v) };
   const p = new Progress(store);
   const save = stitch(starter, null, 0)!;
+  p.wearPatch('star');
   p.wearPlush(save);
   const q = new Progress(store);
   expect(q.child.tailor).toEqual(save);
+  expect(q.child.clinicPatch).toBe('star');
   expect(q.metFriends).toEqual([]);
   q.selectChild(q.addChild('owl')!);
   expect(q.child.tailor).toBeUndefined();
@@ -34,6 +36,8 @@ it('keeps a pattern per child, independent of named friends, and clears it on re
   q.wearPlush(save);
   expect(q.buddy).toBeUndefined();
   q.reset();
-  expect(new Progress(store).child.tailor).toBeUndefined();
+  const reset = new Progress(store).child;
+  expect(reset.tailor).toBeUndefined();
+  expect(reset.clinicPatch).toBeUndefined();
   expect(tailorSave.safeParse({ ...save, pattern: { ...starter, ears: 'unknown' } }).success).toBe(false);
 });

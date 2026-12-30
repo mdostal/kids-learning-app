@@ -1,0 +1,35 @@
+id: reading-path-2
+epic: reading-path
+title: The path board at the Sound Bench; Sounds stones playable
+status: done
+complexity: high
+methodology: tdd
+depends_on: [reading-path-1]
+files_to_modify:
+  - file: src/scenes/activities/letters/SoundBenchView.ts
+    change: open on the path board; a stone tap starts a sitting with the step plan; stars fill at the end, then done
+  - file: src/core/activities/letters/sound-bench.ts
+    change: optional plan argument; tiles never include a sound-alike of the answer
+  - file: src/core/layout.ts
+    change: PATH_BOARD (stone spots, size, ribbon) — tests read them from here
+  - file: content/lines/letters.json
+    change: letters.path.* lines (board intro, new stone, stars, third star, next stone open)
+  - file: tests/e2e/reading-path.spec.ts
+    change: new — enter the Letter Garden, open the Sound Bench, play the glowing stone, stars saved, grown-ups line
+description: |
+  Design sections 5 and 6. The Sound Bench's first screen is the path board: a ribbon of 5 stages, 7 stones (2 before
+  the glowing one, it, 4 after), Sounds stones showing their letters and 3 star slots, later stones dim. Tapping the
+  glowing (or an earlier played) stone runs a 6-prompt sitting planned by planStepSitting through the bench's own find
+  rounds (and its closing blend word). Then the board comes back, the stars fill with a chime, the next stone lights,
+  and the game ends with the bench's own star and sticker. data-target is set on the glowing stone.
+acceptance_criteria:
+  - Given the Sound Bench opens, then the board shows and the guide says the board line; no sitting is counted until a stone is tapped.
+  - Given the glowing stone is tapped, then 6 find prompts run on that stone's sounds, every answer is saved to the ladder, and the stars at the end are saved in kla.phonics.
+  - Given an Easy/Hard switch on the board, then nothing is counted and the board shows again.
+  - Every stone is at least 96 px and inside the panel (unit test on PATH_BOARD); every animation has a still path under reduced motion.
+  - The Playwright spec passes in both renderers (canvas and webgl configs).
+ui:
+  design_delegation: skipped — drawn in code inside an existing panel with the cabin's own tile and star styles; the founder reviews on the preview (P3)
+metric:
+  applies: false
+  justification: No analytics leave the device by rule, so the board's effect is checked by the e2e spec and the founder's play-test.

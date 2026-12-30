@@ -62,6 +62,8 @@ describe('Dev Map Editor gating (production safety)', () => {
     expect(shouldAutoOpenDevMap('?devEdit=1', true)).toBe(true);
     expect(shouldAutoOpenDevMap('?dev=1', true)).toBe(false);
     expect(shouldAutoOpenDevMap('?devEdit=1', false)).toBe(false);
+    expect(shouldAutoOpenDevMap('?devmap=1', true)).toBe(true);
+    expect(shouldAutoOpenDevMap('?devmap=1', false)).toBe(false);
   });
 });
 
@@ -72,14 +74,14 @@ describe('Dev Map Editor graph & tree merging', () => {
     expect(toggleTrailEdge(patch, 'plaza', 'plaza', TRAIL_EDGES)).toBe('noop');
 
     // Remove an existing base edge (reversed order still matches)
-    expect(toggleTrailEdge(patch, 'hanukkah', 'plazaN', TRAIL_EDGES)).toBe('removed');
+    expect(toggleTrailEdge(patch, 'hanukkah', 'plaza', TRAIL_EDGES)).toBe('removed');
     expect(patch.removedEdges).toHaveLength(1);
     const g1 = effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES);
-    expect(g1.edges.some(([a, b]) => (a === 'plazaN' && b === 'hanukkah') || (a === 'hanukkah' && b === 'plazaN'))).toBe(false);
+    expect(g1.edges.some(([a, b]) => (a === 'plaza' && b === 'hanukkah') || (a === 'hanukkah' && b === 'plaza'))).toBe(false);
     expect(g1.removedEdges).toHaveLength(1);
 
     // Toggling again restores the base edge
-    expect(toggleTrailEdge(patch, 'plazaN', 'hanukkah', TRAIL_EDGES)).toBe('added');
+    expect(toggleTrailEdge(patch, 'plaza', 'hanukkah', TRAIL_EDGES)).toBe('added');
     expect(patch.removedEdges).toHaveLength(0);
 
     // Add a brand-new edge between non-adjacent nodes
@@ -95,15 +97,15 @@ describe('Dev Map Editor graph & tree merging', () => {
 
   it('splits trail edges with a new waypoint and deletes custom nodes cleanly', () => {
     const patch = emptyDevMapPatch('2026-12-17T21:00:00Z');
-    expect(splitTrailEdge(patch, 'plazaN', 'hanukkah', 'custom1', { x: 830.4, y: 500.6 }, TRAIL_EDGES)).toBe(true);
+    expect(splitTrailEdge(patch, 'plaza', 'hanukkah', 'custom1', { x: 830.4, y: 500.6 }, TRAIL_EDGES)).toBe(true);
     const g1 = effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES);
     expect(g1.nodes.custom1).toEqual({ x: 830, y: 501 });
-    expect(g1.edges.some(([a, b]) => (a === 'plazaN' && b === 'hanukkah') || (a === 'hanukkah' && b === 'plazaN'))).toBe(false);
-    expect(g1.edges.some(([a, b]) => (a === 'plazaN' && b === 'custom1') || (a === 'custom1' && b === 'plazaN'))).toBe(true);
+    expect(g1.edges.some(([a, b]) => (a === 'plaza' && b === 'hanukkah') || (a === 'hanukkah' && b === 'plaza'))).toBe(false);
+    expect(g1.edges.some(([a, b]) => (a === 'plaza' && b === 'custom1') || (a === 'custom1' && b === 'plaza'))).toBe(true);
     expect(g1.edges.some(([a, b]) => (a === 'custom1' && b === 'hanukkah') || (a === 'hanukkah' && b === 'custom1'))).toBe(true);
 
     // Canonical base nodes cannot be deleted
-    expect(deleteCustomTrailNode(patch, 'plazaN', TRAIL_NODES)).toBe(false);
+    expect(deleteCustomTrailNode(patch, 'plaza', TRAIL_NODES)).toBe(false);
     // Custom node and its attached edges are removed
     expect(deleteCustomTrailNode(patch, 'custom1', TRAIL_NODES)).toBe(true);
     expect(patch.trailNodes.custom1).toBeUndefined();
@@ -215,5 +217,25 @@ describe('Dev Map Editor persistence & exports', () => {
     expect(html).toContain('<!doctype html>');
     expect(html).toContain('Move &lt;tree&gt; off sled run &amp; widen trail');
     expect(html).toContain('data:image/png;base64,iVBORw0KGgo=');
+  });
+});
+
+describe('deleted trail points and turned props in a patch (devmap v2)', () => {
+  it('drops a deleted point and its edges from the walk graph, and counts it as a change', async () => {
+    const { effectiveTrailGraph: graphOf, emptyDevMapPatch: empty, countPatchChanges: count, parseDevMapPatch: parse, generateTypeScriptPatch: ts } = await import('../../src/core/lantern/devMapEditor');
+    const p = empty();
+    p.removedNodes.push('plazaS');
+    const g = graphOf(p, TRAIL_NODES, TRAIL_EDGES);
+    expect(g.nodes.plazaS).toBeUndefined();
+    expect(g.edges.some(([a, b]) => a === 'plazaS' || b === 'plazaS')).toBe(false);
+    expect(count(p).paths).toBeGreaterThan(0);
+    expect(ts(p)).toContain('plazaS');
+    // An old saved patch (no removedNodes, props without turn) still loads.
+    const old = parse({ version: 1, props: { kettle: { x: 1, y: 2 } }, trees: {}, signs: {} });
+    expect(old.removedNodes).toEqual([]);
+    expect(old.props.kettle).toEqual({ x: 1, y: 2 });
+    const turned = parse({ ...p, props: { 'chime-bridge': { x: 1, y: 2, rotation: 90, scale: 1.2 } } });
+    expect(turned.props['chime-bridge']).toEqual({ x: 1, y: 2, rotation: 90, scale: 1.2 });
+    expect(ts(turned)).toMatch(/chime-bridge.*rotation: 90.*scale: 1\.2/);
   });
 });

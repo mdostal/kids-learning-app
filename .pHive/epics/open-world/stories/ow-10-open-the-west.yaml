@@ -1,0 +1,102 @@
+id: ow-10-open-the-west
+epic: open-world
+title: 'The west opens: the painting orchard and the frozen lake'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-09-paint-the-west
+description: OPEN_BLOCK grows to columns -2..1, rows -1..2 (16 tiles). Trails, blockers, the open-air sign, three second doors, the lake, the lantern on the deck. Measure every point on the painted result, not from the brief.
+acceptance_criteria:
+- 'AC1 (unit): the block is 16 tiles, each with a reachable junction; blockers keep the guide off mill, river, lake, boulders, furniture, trunks and deck. Existing trail, sign and game ids are unchanged; new names are new.'
+- 'AC2 (unit, browser): a sign has a room or doors, never both and never neither. A tap on the Painting sign walks the guide there and he greets the child in the recorded voice; no "soon", no "go in?".'
+- 'AC3 (browser): each door opens its game over the map, from its round sign and from the painted thing. Star, level and sticker are those of Cloud Meadow both ways and are counted once. The reward plays on the map. Cloud Meadow keeps its six games.'
+- 'AC4 (browser): the Painting pin''s card lists the three games; picking one goes to the orchard and opens it over the map. A child locked to one place sees no change.'
+- 'AC5 (unit, pictures looked at): the picture map shows 4 x 4 tiles inside its paper; no pin covers another and every name can be read on a 1024 x 768 tablet.'
+- 'AC6 (unit): over every trail there and back at most 16 normal tiles are held, and with more than 12 held at most 3 sharp ones; the decoded total is never above today''s worst case (about 116 MB).'
+- 'AC7: frame time on the slow-tablet setting is compared with dev on the same walk; more than 10% worse blocks the merge. If it cannot be measured the pull request says so.'
+- 'AC8 (browser): the guide spins on the lake and the deck''s lantern swings; with Calm or the device''s reduced motion both have a still version, here and everywhere else they are used.'
+- 'AC9 (unit): Greece and Italy keep one free tile from the open land.'
+- 'AC10 (build): install at most 47.8 MB and 545 files; pack of 16 sharp tiles; after an update only new and repainted ones are fetched.'
+metric:
+  applies: true
+  name: open map tiles
+  direction: up
+  unit: tiles
+  baseline: '12'
+  target: '16'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: src/core/lantern/tileBlocks.ts
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/tileBlocks.ts
+  change: the block
+- file: src/core/lantern/homeMap.ts
+  change: spot with doors, trails
+- file: src/scenes/lantern/HomeScene.ts
+  change: doors, reward, sharp limit, still versions
+- file: src/scenes/MapScene.ts
+  change: pin and card of an open-air sign
+- file: src/core/layout.ts
+  change: 4 x 4 fitted to the paper
+- file: src/core/lantern/culturalTowns.ts
+  change: far towns
+- file: src/core/lantern/worldThings.ts
+  change: lake, lantern
+- file: tests
+  change: those named in the brief, section 8, and signRooms.test.ts
+references:
+- path: .pHive/epics/open-world/docs/west-design.md
+  relevant_excerpt: Section 13 answers each finding of the grill and wins where an older line differs.
+- path: .pHive/epics/open-world/docs/research-brief-west.md
+  relevant_excerpt: Section 8 lists every file and test that holds the 3 x 4 shape.
+- path: .pHive/epics/open-world/docs/grill-record-west.md
+  relevant_excerpt: Each finding with its file and line.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - 'Every node, npm or playwright command: TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=1 E2E_SCALE=3 E2E_PORT=<your port>.'
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-10-open-the-west-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

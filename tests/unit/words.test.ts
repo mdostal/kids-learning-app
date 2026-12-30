@@ -128,6 +128,7 @@ describe('SP-11 word families', () => {
     expect(first.out.verdict).toBe('wrong');
     expect(first.real).toBe(TREE_WORDS.has(g.word));
     expect(first.out.hint).toBe('say');
+    // The ladder: a hint on the first wrong rest, the glow on the second (RESTING_TRIES_BEFORE_SHOW).
     expect(g.settle().out.hint).toBe('show');
     expect(g.points).toBe(0);
   });
@@ -185,47 +186,54 @@ describe('SP-13 sight word memory', () => {
       }
   });
 
-  it('a miss is not wrong: it is ignored, flips back, and no hint ladder; after two misses the partner glows', () => {
+  it('a miss is not wrong: it is ignored, flips back, and no hint ladder; no glow after three misses, help only at the threshold', () => {
     const g = new SightMemory('easy', seededRng(3), 2);
-    const missPair = () => {
-      const a = g.cards.findIndex((_, i) => !g.matched.has(i));
-      const b = g.cards.findIndex((c, i) => !g.matched.has(i) && c.word !== g.cards[a].word);
-      return [a, b];
+    const missPair = (m: number) => {
+      // Cards she has not turned yet first: by the 21st miss she has seen every one.
+      const all = g.cards.map((_, i) => (i + 2 * m) % g.cards.length).filter((i) => !g.matched.has(i));
+      const down = [...all.filter((i) => !g.board.seen.has(i)), ...all.filter((i) => g.board.seen.has(i))];
+      const a = down[0];
+      return [a, down.find((i) => i !== a && g.cards[i].word !== g.cards[a].word)!];
     };
-    for (let m = 1; m <= 2; m++) {
-      const [a, b] = missPair();
-      expect(g.turn(a)).toBe(IGNORED);
-      expect(g.glow).toBeUndefined();
-      expect(g.turn(b)).toBe(IGNORED);
+    // Twelve cards: help is due at 21 misses (before t-118 the partner glowed from the third).
+    expect(g.board.helpAt).toBe(21);
+    for (let m = 1; m <= 20; m++) {
+      const [a, b] = missPair(m);
+      expect(g.press(a)).toMatchObject({ kind: 'first', help: null, out: IGNORED });
+      expect(g.press(b)).toMatchObject({ kind: 'miss', help: null, out: IGNORED });
       expect(g.missShowing).toBe(true);
-      // While the miss shows, other taps do nothing.
-      expect(g.turn(g.partner(a))).toBe(IGNORED);
+      // While the miss shows, a tap on one of the two does nothing.
+      expect(g.press(a).out).toBe(IGNORED);
       expect(g.open).toEqual([a, b]);
       g.hideMiss();
       expect(g.open).toEqual([]);
-      expect(g.misses).toBe(m);
+      expect(g.board.misses).toBe(m);
     }
-    expect(g.hints.wrong()).toBe('say'); // The ladder was never climbed.
+    expect(g.hints.tries).toBe(0); // The ladder was never climbed.
+    expect(g.hints.wrong()).toBe('say');
+    // The 21st: the look-help, every card she has turned.
+    const [a, b] = missPair(21);
+    g.press(a);
+    expect(g.press(b)).toMatchObject({ kind: 'miss', help: 'look' });
+    for (let i = 0; i < g.cards.length; i++) expect(g.faceUp(i)).toBe(true);
+    g.hideMiss();
     const first = g.cards.findIndex((_, i) => !g.matched.has(i));
-    g.turn(first);
-    expect(g.glow).toBe(g.partner(first));
-    expect(g.turn(g.partner(first))).toMatchObject({ verdict: 'right', done: false });
-    expect(g.misses).toBe(0);
-    expect(g.glow).toBeUndefined();
+    expect(g.press(first)).toMatchObject({ kind: 'first', help: null });
+    expect(g.press(g.partner(first)).out).toMatchObject({ verdict: 'right', done: false });
+    expect(g.board.misses).toBe(0);
   });
 
   it('finding every pair gives the star; turning a card twice does nothing', () => {
     for (const seed of SEEDS) {
       const g = new SightMemory('easy', seededRng(seed), 1);
-      expect(g.turn(0)).toBe(IGNORED);
-      expect(g.turn(0)).toBe(IGNORED);
+      expect(g.press(0).out).toBe(IGNORED);
+      expect(g.press(0).out).toBe(IGNORED);
       expect(g.open).toEqual([0]);
-      g.open = [];
-      let out = IGNORED;
+      let out = g.press(g.partner(0)).out;
       for (let i = 0; i < g.cards.length; i++) {
         if (g.matched.has(i)) continue;
-        g.turn(i);
-        out = g.turn(g.partner(i));
+        g.press(i);
+        out = g.press(g.partner(i)).out;
       }
       expect(out.done).toBe(true);
       expect(g.done).toBe(true);
