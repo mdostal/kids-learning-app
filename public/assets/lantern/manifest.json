@@ -329,7 +329,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.; mended 2026-12-30 (ow-09) at the west edge, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-1r-2.webp": {
@@ -369,7 +369,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at. 2026-12-29: stored at quality 94 with a one-level grain in place of lossless (build.py), 961 KB to 156 KB; compared side by side.",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at. 2026-12-29: stored at quality 94 with a one-level grain in place of lossless (build.py), 961 KB to 156 KB; compared side by side.; mended 2026-12-30 (ow-09) at the west edge, the bench and the red book, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-1r1.webp": {
@@ -377,7 +377,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; mended 2026-12-30 (ow-09) at the west edge, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-1r2.webp": {
@@ -385,7 +385,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py); mended 2026-12-30 (ow-09) at the west edge, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-1r3.webp": {
@@ -425,7 +425,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; repainted 2026-12-30 (ow-09): new paint whole, from 2 x 2 windows at 4K (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-2r-2.webp": {
@@ -465,7 +465,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; repainted 2026-12-30 (ow-09): new paint whole, from 2 x 2 windows at 4K (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-2r1.webp": {
@@ -473,7 +473,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; repainted 2026-12-30 (ow-09): new paint whole, from 2 x 2 windows at 4K (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-2r2.webp": {
@@ -481,7 +481,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; repainted 2026-12-30 (ow-09): new paint whole, from 2 x 2 windows at 4K (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles/c-2r3.webp": {
@@ -522,7 +522,7 @@
       "made": "2026-12-05",
       "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "approved_by": null,
-      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; repainted 2026-12-30 (ow-09) where old mist met the new meadow, .pHive/epics/open-world/docs/west-paint-record.md"
     },
     "worlds/tiles/c-3r-2.webp": {
       "provider": "gemini",
@@ -562,7 +562,7 @@
       "made": "2026-12-05",
       "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "approved_by": null,
-      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; repainted 2026-12-30 (ow-09) where old mist met the new meadow, .pHive/epics/open-world/docs/west-paint-record.md"
     },
     "worlds/tiles/c-3r1.webp": {
       "provider": "gemini",
@@ -570,7 +570,7 @@
       "made": "2026-12-05",
       "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "approved_by": null,
-      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; mended 2026-12-30 (ow-09) at the east edge: trees and path (cross.py), .pHive/epics/open-world/docs/west-paint-record.md"
     },
     "worlds/tiles/c-3r2.webp": {
       "provider": "gemini",
@@ -578,7 +578,7 @@
       "made": "2026-12-05",
       "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "approved_by": null,
-      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; mended 2026-12-30 (ow-09) at the east edge: trees and path (cross.py), .pHive/epics/open-world/docs/west-paint-record.md"
     },
     "worlds/tiles/c-3r3.webp": {
       "provider": "gemini",
@@ -1715,7 +1715,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-12",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless; mended 2026-12-30 (ow-09) at the west edge, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles2x/c-1r0.webp": {
@@ -1723,7 +1723,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-12",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless; mended 2026-12-30 (ow-09) at the west edge, the bench and the red book, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles2x/c-1r1.webp": {
@@ -1731,7 +1731,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-12",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the join between rows 1 and 2 cut out and painted again, with two new stone paths and the school path joined to the shop's (extend_row.py, two 2 x 2 windows at 4K, picked by eye); everything else kept; mended 2026-12-30 (ow-09) at the west edge, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles2x/c0r-1.webp": {
@@ -3167,7 +3167,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-29",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_row.py; WebP at the lowest quality that passes check C2, never lossless; 2026-12-29: the colour step along the upright join between c-1r2 and c0r2 blended out (blend_join.py); mended 2026-12-30 (ow-09) at the west edge, every other pixel of the painting kept, the file stored anew (extend_col.py), .pHive/epics/open-world/docs/west-paint-record.md",
       "approved_by": null
     },
     "worlds/tiles2x/c0r2.webp": {

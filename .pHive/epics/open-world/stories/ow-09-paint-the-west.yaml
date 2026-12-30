@@ -1,7 +1,7 @@
 id: ow-09-paint-the-west
 epic: open-world
 title: Joins, paths and signs for the west
-status: pending
+status: complete
 complexity: high
 methodology: tdd
 depends_on:

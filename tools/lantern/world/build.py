@@ -6,6 +6,7 @@ The working dir holds one PNG per cell named <col>_<row>.png. 0_0 is the home pa
 The large tiles dir holds the same cells at twice the size (restore_block.py writes restored2x/); each goes to
 <worlds>/tiles2x/c<col>r<row>.webp, the home tile included. The game shows them where the screen needs them.
 ONLY="-1,1 0,2" writes just those cells, small and large; the backdrop is always made from every tile.
+MIN_Q=96 leaves out the qualities below 96: use it, with ONLY, for a tile whose flat snow makes a join measure over the limit.
 Tiles go to <worlds>/tiles/c<col>r<row>.webp; the backdrop is every tile at one sixteenth size, softly blurred.
 Each tile, small or large, takes the lowest WebP quality that passes check C2 (c2.py) with a margin, and lossless when none does:
 one fixed quality left flat water and snow in 8 x 8 blocks (quality 80, playtest 2026-12-05).
@@ -15,7 +16,7 @@ from PIL import Image, ImageFilter
 import numpy as np
 import c2
 TW, TH = 1376, 768
-QUALITIES = (90, 94, 96, 98, 100)
+QUALITIES = tuple(q for q in (90, 94, 96, 98, 100) if q >= int(os.environ.get('MIN_Q', 0)))
 
 
 def encode(tile: Image.Image, kind: str = 'WEBP', qualities: tuple[int, ...] = QUALITIES, lossless: bool = True, name: str = '') -> tuple[bytes, str]:
