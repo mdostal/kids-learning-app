@@ -1,3 +1,4 @@
+import { pagePoint, pageRect } from './stayWide';
 import { lineGroup } from '../content';
 import {
   SKY_H, SKY_W, Stargazer, creatures, nebulas, phases, starCount,
@@ -228,8 +229,9 @@ export function openStargazer({ progress, lines, sound }: Services, resume: () =
   let stroke: { id: number; last: Star; started: boolean } | undefined;
   let dragged = false;
   function skyPoint(e: MouseEvent): Star {
-    const r = sky.getBoundingClientRect();
-    return { x: (e.clientX - r.left) * SKY_W / r.width, y: (e.clientY - r.top) * SKY_H / r.height };
+    const r = pageRect(sky);
+    const point = pagePoint(e, sky);
+    return { x: (point.x - r.left) * SKY_W / r.width, y: (point.y - r.top) * SKY_H / r.height };
   }
   function dab({ x, y }: Star) {
     if (tool !== 'star') return game.paint(x, y, tool);
