@@ -10,7 +10,10 @@ function memStore(init: Record<string, string> = {}) {
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
 }
 
-const studio = /^clinic\./;
+const studios = [
+  { name: 'clinic', limit: 18 },
+  { name: 'dollhouse', limit: 48 },
+];
 
 describe('recorded voice', () => {
   it('hashes words the same way as tools/voice/pack.py', () => {
@@ -61,7 +64,7 @@ describe('recorded voice', () => {
     expect(voiced.size).toBe(catalog.size);
   });
 
-  it('the Leda pack has a file for every clip it lists and nothing else, and retains coverage outside the clinic', () => {
+  it('the Leda pack has a file for every clip it lists and nothing else, and retains coverage outside the studios', () => {
     const dir = 'public/audio/voice/leda';
     const files = new Set(readdirSync(dir));
     for (const h of LEDA.hashes) expect(files.has(`${h}.ogg`), h).toBe(true);
@@ -82,7 +85,7 @@ describe('recorded voice', () => {
     // 0.66 after Kite Workshop (PANT-2846), and 0.65 after Charm Jeweler (PANT-2840) and Stargazer (PANT-2849) added unrecorded lines. Restore 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     // Bare-sound lines (the sound hints, "/h/") are only ever a person's: no made voice reads them.
-    const plain = [...LINES.values()].filter((l) => !studio.test(l.id) && !l.text.includes('{') && !l.audio && !isBareSoundText(l.text));
+    const plain = [...LINES.values()].filter((l) => !studios.some(({ name }) => l.id.startsWith(name + '.')) && !l.text.includes('{') && !l.audio && !isBareSoundText(l.text));
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
     expect(covered / plain.length).toBeGreaterThan(0.65);
   });
@@ -95,17 +98,18 @@ describe('recorded voice', () => {
     expect(existsSync(`public/audio/voice/leda/${textHash(said.text)}.ogg`)).toBe(true);
   });
 
-  it('hands every unrecorded clinic cue to device speech until the next Leda run', () => {
+  it.each(studios)('hands every unrecorded $name cue to device speech until the next Leda run', ({ name, limit }) => {
+    const prefix = name + '.';
     const spoken: string[] = [];
     const voice = new ClipVoice({
       speak(line, end) { spoken.push(line.text); end(); },
       cancel() {},
     }, () => { throw new Error('Unexpected clip request'); });
     const catalog = withVoicePack(LINES, LEDA, 'x/');
-    const cues = [...catalog.values()].filter(l => studio.test(l.id) && !l.audio);
-    expect([...catalog.keys()].filter(id => studio.test(id)).length).toBeGreaterThanOrEqual(18);
-    // Track the clinic backlog separately so new cues cannot dilute the base coverage check.
-    expect(cues.filter(l => !l.text.includes('{')).length).toBeLessThanOrEqual(18);
+    const cues = [...catalog.values()].filter(l => l.id.startsWith(prefix) && !l.audio);
+    expect([...catalog.keys()].filter(id => id.startsWith(prefix)).length).toBeGreaterThanOrEqual(limit);
+    // Track each studio backlog separately so new cues cannot dilute the base coverage check.
+    expect(cues.filter(l => !l.text.includes('{')).length).toBeLessThanOrEqual(limit);
     for (const cue of cues) {
       expect(cue.text.trim()).not.toBe('');
       voice.speak(cue, () => {});
