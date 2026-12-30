@@ -1,7 +1,7 @@
 id: ow-06-the-big-door-goes-outside
 epic: open-world
 title: The big door goes outside, in every painted room
-status: pending
+status: in_progress
 complexity: medium
 methodology: tdd
 depends_on:
