@@ -5,9 +5,11 @@ usage: python3 tools/lantern/south/ways_out.py [--review <file.png>]        (nee
 
 Nothing is generated; everything is cut from paintings the game has. Writes to public/assets/lantern/places/:
 
-- arch-<room>.webp: what stands in the arch that leads to that room. The most telling thing in its painting (ROOMS
-  below), upright, with that thing in the middle: the game fills an opening with it and cuts off what does not fit
-  (src/scenes/lantern/archPicture.ts), a tall slit for a door that is painted narrow, a wider piece for the small arch.
+- arch-rooms.webp: what stands in the arch that leads to each room, all on one sheet, so that a first visit asks for one
+  file and not for one per room. For each room the most telling thing in its painting (ROOMS below), upright, with that
+  thing in the middle: the game fills an opening with it and cuts off what does not fit (src/scenes/lantern/archPicture.ts),
+  a tall slit for a door that is painted narrow, a wider piece for the small arch. Where each one is on the sheet goes to
+  src/core/lantern/archCells.ts.
 - arch-frame.webp: the wooden frame of the small arch that stands on the floor of a room, empty. It is the frame
   round Paper Porch's own door, made shorter.
 - way-out-<sign>.webp: the painted land by that sign with the sign in it, for a way outside that does not look like one.
@@ -61,6 +63,7 @@ ROOMS = {
     'harvest-yard': (730, 435, 210, 420, 'the corn'),
 }
 ROOM_WIDTH = 200
+SHEET_COLUMNS = 10
 QUALITY = 70
 
 
@@ -126,11 +129,31 @@ def room(name):
     return ImageEnhance.Brightness(im).enhance(1.08)
 
 
+def sheet_of_rooms():
+    """Every room's piece on one sheet, the tallest first and each in the shortest column; and where each one is."""
+    pieces = sorted(((name, room(name)) for name in ROOMS), key=lambda p: (-p[1].height, p[0]))
+    foot = [0] * SHEET_COLUMNS
+    cells = {}
+    for name, im in pieces:
+        col = foot.index(min(foot))
+        cells[name] = [col * ROOM_WIDTH, foot[col], im.width, im.height]
+        foot[col] += im.height
+    out = Image.new('RGB', (SHEET_COLUMNS * ROOM_WIDTH, max(foot)))
+    for name, im in pieces:
+        out.paste(im, tuple(cells[name][:2]))
+    return out, dict(sorted(cells.items()))
+
+
 def main():
     made = {f'way-out-{sign}': (way_out(sign), f'What shows through an open archway that leads outside but does not look like it (Number Pier): the painted map by the {sign} sign with that sign (ow-06).', ['public/assets/lantern/worlds/tiles2x/c0r2.webp', f'public/assets/lantern/signs/{sign}.webp']) for sign in VIEWS}
     made['arch-frame'] = (frame(), 'The frame of the small arch to another room, empty: the wooden door frame of Paper Porch, shorter (ow-06).', ['public/assets/lantern/places/paper-porch.jpg'])
-    for name, (*_, thing) in ROOMS.items():
-        made[f'arch-{name}'] = (room(name), f'What the arch that leads to {name} shows: {thing} (ow-06).', [f'public/assets/lantern/places/{name}.jpg'])
+    rooms, cells = sheet_of_rooms()
+    things = '; '.join(f'{name}: {thing}' for name, (*_, thing) in ROOMS.items())
+    made['arch-rooms'] = (rooms, f'What the arch that leads to each room shows, on one sheet (ow-06). {things}.', [f'public/assets/lantern/places/{name}.jpg' for name in ROOMS])
+    lines = ',\n'.join(f'  \'{name}\': {json.dumps(cell)}' for name, cell in cells.items())
+    (ROOT / 'src/core/lantern/archCells.ts').write_text(
+        '/** Where each room\'s picture is on places/arch-rooms.webp: left, top, width, height. Written by tools/lantern/south/ways_out.py. */\n'
+        'export const ARCH_CELLS: Readonly<Record<string, readonly number[]>> = {\n' + lines + ',\n};\n')
     path = ART / 'manifest.json'
     manifest = json.loads(path.read_text())
     assets = manifest['files']
@@ -159,10 +182,10 @@ def main():
     print(len(made), 'files,', total, 'bytes')
     if '--review' in sys.argv:
         images = [im for im, *_ in made.values()]
-        cols, high = 9, max(i.height for i in images) + 12
-        sheet = Image.new('RGB', (cols * 262, -(-len(images) // cols) * high), (120, 80, 60))
+        cols, high, wide = 2, max(i.height for i in images) + 12, max(i.width for i in images) + 10
+        sheet = Image.new('RGB', (cols * wide, -(-len(images) // cols) * high), (120, 80, 60))
         for i, im in enumerate(images):
-            sheet.paste(im, (i % cols * 262, i // cols * high), im if im.mode == 'RGBA' else None)
+            sheet.paste(im, (i % cols * wide, i // cols * high), im if im.mode == 'RGBA' else None)
         sheet.save(sys.argv[sys.argv.index('--review') + 1])
 
 

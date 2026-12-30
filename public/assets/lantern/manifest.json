@@ -3264,315 +3264,39 @@
         "public/assets/lantern/places/paper-porch.jpg"
       ]
     },
-    "places/arch-big-letters-cabin.webp": {
+    "places/arch-rooms.webp": {
       "kind": "prop",
       "provider": "derived (the paintings it is cut from; nothing new generated)",
       "model": "gemini-3-pro-image",
       "approved_by": null,
       "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x473",
+      "size": "2000x1317",
       "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to big-letters-cabin shows: the sun and the ladybug (ow-06).",
+      "notes": "What the arch that leads to each room shows, on one sheet (ow-06). big-letters-cabin: the sun and the ladybug; little-letters-garden-room: the snail on its pot; loop-lane-attic: the crown on its cushion; paper-porch: the red mailbox; reading-cabin: the bee at the window; sprout-patch-shed: the flower with a face; block-bridge-playroom: the colour wheel; picture-pond-clearing: the frog by the pond; word-tree-library: the little tree before the books; tide-pools-hut: the red crab; hop-dock: the parrot on its post; number-pier: the striped buoy; shape-shop: the striped awning; leafy-trail: the tree of four seasons; firefly-glen: the jar of fireflies; cloud-meadow-sky: the pinwheel on its cloud; music-pond: the xylophone; christmas-living-room: the lit tree; gingerbread-lane: the gingerbread house; snow-yard: the snowman; hanukkah-dining-room: the menorah in the window; window-street: the big dreidel; kwanzaa-family-room: the kinara; harvest-yard: the corn.",
       "sources": [
-        "public/assets/lantern/places/big-letters-cabin.jpg"
-      ]
-    },
-    "places/arch-little-letters-garden-room.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x480",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to little-letters-garden-room shows: the snail on its pot (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/little-letters-garden-room.jpg"
-      ]
-    },
-    "places/arch-loop-lane-attic.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x421",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to loop-lane-attic shows: the crown on its cushion (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/loop-lane-attic.jpg"
-      ]
-    },
-    "places/arch-paper-porch.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x444",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to paper-porch shows: the red mailbox (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/paper-porch.jpg"
-      ]
-    },
-    "places/arch-reading-cabin.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x444",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to reading-cabin shows: the bee at the window (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/reading-cabin.jpg"
-      ]
-    },
-    "places/arch-sprout-patch-shed.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x500",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to sprout-patch-shed shows: the flower with a face (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/sprout-patch-shed.jpg"
-      ]
-    },
-    "places/arch-block-bridge-playroom.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x494",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to block-bridge-playroom shows: the colour wheel (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/block-bridge-playroom.jpg"
-      ]
-    },
-    "places/arch-picture-pond-clearing.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x461",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to picture-pond-clearing shows: the frog by the pond (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/picture-pond-clearing.jpg"
-      ]
-    },
-    "places/arch-word-tree-library.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x411",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to word-tree-library shows: the little tree before the books (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/word-tree-library.jpg"
-      ]
-    },
-    "places/arch-tide-pools-hut.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x380",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to tide-pools-hut shows: the red crab (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/tide-pools-hut.jpg"
-      ]
-    },
-    "places/arch-hop-dock.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x893",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to hop-dock shows: the parrot on its post (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/hop-dock.jpg"
-      ]
-    },
-    "places/arch-number-pier.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x429",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to number-pier shows: the striped buoy (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/number-pier.jpg"
-      ]
-    },
-    "places/arch-shape-shop.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x416",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to shape-shop shows: the striped awning (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/shape-shop.jpg"
-      ]
-    },
-    "places/arch-leafy-trail.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x420",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to leafy-trail shows: the tree of four seasons (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/leafy-trail.jpg"
-      ]
-    },
-    "places/arch-firefly-glen.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x462",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to firefly-glen shows: the jar of fireflies (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/firefly-glen.jpg"
-      ]
-    },
-    "places/arch-cloud-meadow-sky.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x447",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to cloud-meadow-sky shows: the pinwheel on its cloud (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/cloud-meadow-sky.jpg"
-      ]
-    },
-    "places/arch-music-pond.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x409",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to music-pond shows: the xylophone (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/music-pond.jpg"
-      ]
-    },
-    "places/arch-christmas-living-room.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x475",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to christmas-living-room shows: the lit tree (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/christmas-living-room.jpg"
-      ]
-    },
-    "places/arch-gingerbread-lane.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x478",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to gingerbread-lane shows: the gingerbread house (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/gingerbread-lane.jpg"
-      ]
-    },
-    "places/arch-snow-yard.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x436",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to snow-yard shows: the snowman (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/snow-yard.jpg"
-      ]
-    },
-    "places/arch-hanukkah-dining-room.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x444",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to hanukkah-dining-room shows: the menorah in the window (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/hanukkah-dining-room.jpg"
-      ]
-    },
-    "places/arch-window-street.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x709",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to window-street shows: the big dreidel (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/window-street.jpg"
-      ]
-    },
-    "places/arch-kwanzaa-family-room.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x422",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to kwanzaa-family-room shows: the kinara (ow-06).",
-      "sources": [
-        "public/assets/lantern/places/kwanzaa-family-room.jpg"
-      ]
-    },
-    "places/arch-harvest-yard.webp": {
-      "kind": "prop",
-      "provider": "derived (the paintings it is cut from; nothing new generated)",
-      "model": "gemini-3-pro-image",
-      "approved_by": null,
-      "created_at": "2026-12-29T19:00:00Z",
-      "size": "200x400",
-      "prompt": "none of its own: put together from paintings the game has by tools/lantern/south/ways_out.py",
-      "notes": "What the arch that leads to harvest-yard shows: the corn (ow-06).",
-      "sources": [
+        "public/assets/lantern/places/big-letters-cabin.jpg",
+        "public/assets/lantern/places/little-letters-garden-room.jpg",
+        "public/assets/lantern/places/loop-lane-attic.jpg",
+        "public/assets/lantern/places/paper-porch.jpg",
+        "public/assets/lantern/places/reading-cabin.jpg",
+        "public/assets/lantern/places/sprout-patch-shed.jpg",
+        "public/assets/lantern/places/block-bridge-playroom.jpg",
+        "public/assets/lantern/places/picture-pond-clearing.jpg",
+        "public/assets/lantern/places/word-tree-library.jpg",
+        "public/assets/lantern/places/tide-pools-hut.jpg",
+        "public/assets/lantern/places/hop-dock.jpg",
+        "public/assets/lantern/places/number-pier.jpg",
+        "public/assets/lantern/places/shape-shop.jpg",
+        "public/assets/lantern/places/leafy-trail.jpg",
+        "public/assets/lantern/places/firefly-glen.jpg",
+        "public/assets/lantern/places/cloud-meadow-sky.jpg",
+        "public/assets/lantern/places/music-pond.jpg",
+        "public/assets/lantern/places/christmas-living-room.jpg",
+        "public/assets/lantern/places/gingerbread-lane.jpg",
+        "public/assets/lantern/places/snow-yard.jpg",
+        "public/assets/lantern/places/hanukkah-dining-room.jpg",
+        "public/assets/lantern/places/window-street.jpg",
+        "public/assets/lantern/places/kwanzaa-family-room.jpg",
         "public/assets/lantern/places/harvest-yard.jpg"
       ]
     }

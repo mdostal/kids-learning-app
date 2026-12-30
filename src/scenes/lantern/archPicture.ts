@@ -15,13 +15,13 @@ const K = 2;
  * texture's key, which holds the picture's own, and whether the picture is `shown`. When it did not load the small
  * arch stands there all the same, dark inside; a painted opening stays as it is painted (null).
  */
-export function archTexture(scene: Phaser.Scene, at: ArchBox & { texture: string }): { key: string; shown: boolean } | null {
+export function archTexture(scene: Phaser.Scene, at: ArchBox & { texture: string; of?: string; cell?: readonly number[] }): { key: string; shown: boolean } | null {
   const { textures } = scene;
   const shown = textures.exists(at.texture);
   if (!shown && !at.framed) return null;
   const frame = at.framed && textures.exists(ARCH_FRAME.texture);
   // Named by what is in it, so an arch drawn without its picture is drawn again once the picture is there.
-  const key = `${at.texture}.${Math.round(at.width)}x${Math.round(at.height)}${at.framed ? '.framed' : ''}${at.framed && !frame ? '.plain' : ''}${shown ? '' : '.empty'}`;
+  const key = `${at.texture}${at.of ? `.${at.of}` : ''}.${Math.round(at.width)}x${Math.round(at.height)}${at.framed ? '.framed' : ''}${at.framed && !frame ? '.plain' : ''}${shown ? '' : '.empty'}`;
   if (textures.exists(key)) return { key, shown };
   const w = Math.round(at.width * K);
   const h = Math.round(at.height * K);
@@ -45,8 +45,9 @@ export function archTexture(scene: Phaser.Scene, at: ArchBox & { texture: string
   if (shown) {
     // Fill the opening and keep the picture's middle, where the room's thing is.
     const src = textures.get(at.texture).getSourceImage() as HTMLImageElement;
-    const s = Math.max(wide / src.width, high / src.height);
-    c.drawImage(src, left + (wide - src.width * s) / 2, top + (high - src.height * s) / 2, src.width * s, src.height * s);
+    const [x, y, sw, sh] = at.cell ?? [0, 0, src.width, src.height];
+    const s = Math.max(wide / sw, high / sh);
+    c.drawImage(src, x, y, sw, sh, left + (wide - sw * s) / 2, top + (high - sh * s) / 2, sw * s, sh * s);
   } else {
     c.fillStyle = '#4a2c1a';
     c.fillRect(left, top, wide, high);

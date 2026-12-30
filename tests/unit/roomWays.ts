@@ -16,6 +16,8 @@ export interface ArchPicture extends Pt {
   texture: string;
   /** Under public/assets/lantern/: cut from that room's painting, or the painting itself when the game cuts it. Its name holds that id. */
   file: string;
+  /** Where on that sheet it is: left, top, width, height. */
+  cell: readonly number[];
 }
 
 /** One way out of a painted room. */

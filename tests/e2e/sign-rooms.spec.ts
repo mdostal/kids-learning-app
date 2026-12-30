@@ -364,7 +364,7 @@ test('the small arch shows the next room and leads there, and the one in that ro
 
 test('an arch whose picture does not load still stands there, is not said to show the room, and leads to it', async ({ page }) => {
   await page.addInitScript(() => ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
-  await page.route(/arch-number-pier\.webp/, (route) => route.abort());
+  await page.route(/arch-rooms\.webp/, (route) => route.abort());
   await page.goto('./');
   await expectScene(page, 'home');
   await goIn(page, 'shapes', 'shape-shop');

@@ -159,7 +159,9 @@ export class LanternWorldScene extends WorldScene {
   /** What stands in this room's ways out: pictures of the rooms next door only. */
   private wayFiles(): { key: string; file: string }[] {
     const drawn = this.waysHere().flatMap((w) => w.picture ?? w.view ?? []);
-    return [...drawn, ...(drawn.some((d) => d.framed) ? [ARCH_FRAME] : [])].map(({ texture, file }) => ({ key: texture, file }));
+    // Two rooms next door have their pictures on one sheet: asked for once.
+    const files = new Map([...drawn, ...(drawn.some((d) => d.framed) ? [ARCH_FRAME] : [])].map(({ texture, file }) => [texture, file]));
+    return [...files].map(([key, file]) => ({ key, file }));
   }
 
   protected override get walkArea(): Rect {

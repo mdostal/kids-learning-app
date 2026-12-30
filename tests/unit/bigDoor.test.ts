@@ -4,6 +4,7 @@ import type { AreaLock } from '../../src/core/areaLock';
 import { HOME_HOUSES } from '../../src/core/lantern/homeMap';
 import { enterPlaceAt, guideTouchBox, HUD_BOXES, PAINTED_PLACES, standingSpots, type PaintedPlace, type Pt } from '../../src/core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET, WALKER_SWITCH } from '../../src/core/layout';
+import { ARCH_CELLS } from '../../src/core/lantern/archCells';
 import { archway, wayBackTo } from '../../src/core/navigation';
 import { clampToArea, covers, type Rect } from '../../src/core/walk';
 import { findWorld, zonesOf } from '../../src/core/worlds';
@@ -101,15 +102,21 @@ describe('another room is a small arch with its picture (AC2)', () => {
       arches(q, lock).flatMap(({ way, picture }) => {
         if (way.to.to !== 'room') return [`${leads(q, way)} has a picture`];
         const id = placeOf(q.worldId, way.to.zone).id;
-        const file = picture.file.split('/').at(-1)!;
         return [
           ...(picture.of === id ? [] : [`the arch to ${id} shows ${picture.of}`]),
-          ...(file.includes(id) && !/way-out|sign/.test(picture.file) ? [] : [`the arch to ${id} draws ${picture.file}`]),
+          ...(picture.cell === ARCH_CELLS[id] ? [] : [`the arch to ${id} draws ${picture.file} at ${picture.cell}`]),
           ...(existsSync(`public/assets/lantern/${picture.file}`) ? [] : [`${picture.file} is not there`]),
         ];
       }),
     );
     expect(wrong).toEqual([]);
+  });
+
+  it('every picture has a piece of the sheet to itself', () => {
+    const boxes = Object.entries(ARCH_CELLS).map(([id, [x, y, width, height]]) => ({ id, x, y, width, height }));
+    // Every room but the Dress-up House, which is next to none.
+    expect(boxes.map((b) => b.id).sort()).toEqual(PAINTED_PLACES.filter((q) => q.worldId !== 'house').map((q) => q.id).sort());
+    expect(boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => shared(a, b) > 0).map((b) => `${a.id} and ${b.id}`))).toEqual([]);
   });
 
   it('it is smaller than the big door, both ways, and its picture is where a tap on it counts', () => {

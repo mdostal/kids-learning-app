@@ -52,6 +52,8 @@ export interface ArchPicture extends ArchBox {
   texture: string;
   /** Under public/assets/lantern/. */
   file: string;
+  /** Where on that sheet it is: left, top, width, height. */
+  cell: readonly number[];
 }
 
 /** One way out of a painted room. */
@@ -91,7 +93,8 @@ export function roomWays(worldId: string, zone: number, lock: AreaLock | null): 
   });
   const toRoom = (way: WaySpot, at: Hotspot, show: ArchBox, to: Extract<Archway, { to: 'room' }>): RoomWay => {
     const of = paintedPlace(worldId, zones[to.zone].id);
-    return { to, way, at, ...(of ? { picture: { ...show, of: of.id, ...archPictureOf(of) } } : {}) };
+    const shown = of && archPictureOf(of);
+    return { to, way, at, ...(shown ? { picture: { ...show, of: of.id, ...shown } } : {}) };
   };
   const openings = (['wayBack', 'wayOn'] as const).flatMap((way) => (place[way] ? [{ way, side: way === 'wayBack' ? 'back' : 'next', at: place[way] }] : []));
   if (lock) {

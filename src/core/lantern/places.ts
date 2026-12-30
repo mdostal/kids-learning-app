@@ -10,6 +10,7 @@
 
 import { GAME_WIDTH, hudBox, hudChipBox, PUPPET_TOUCH } from '../layout';
 import { clampToArea, type Rect } from '../walk';
+import { ARCH_CELLS } from './archCells';
 
 export interface Pt {
   x: number;
@@ -142,8 +143,13 @@ const ARCH = { width: 126, height: 172 } as const;
 const framed = (x: number, y: number): ArchBox => ({ x, y, ...ARCH, framed: true });
 const arch = (x: number, y: number, standX: number, standY: number): Hotspot => ({ x, y, ...ARCH, standAt: { x: standX, y: standY } });
 
-/** The picture in the arch that leads to a room, cut from that room's painting (tools/lantern/south/ways_out.py). */
-export const archPictureOf = (place: PaintedPlace): { texture: string; file: string } => ({ texture: `lantern.place.arch-${place.id}`, file: `places/arch-${place.id}.webp` });
+/** The pictures in the arches that lead to the rooms, each cut from its room's painting, on one sheet (tools/lantern/south/ways_out.py). */
+export const ARCH_ROOMS = { texture: 'lantern.place.arch-rooms', file: 'places/arch-rooms.webp' } as const;
+/** The picture in the arch that leads to a room: the sheet and where on it (left, top, width, height), or null for a room that is next to none. */
+export const archPictureOf = (place: PaintedPlace): { texture: string; file: string; cell: readonly number[] } | null => {
+  const cell = ARCH_CELLS[place.id];
+  return cell ? { ...ARCH_ROOMS, cell } : null;
+};
 /** The frame of the small arch, empty. */
 export const ARCH_FRAME = { texture: 'lantern.place.arch-frame', file: 'places/arch-frame.webp' } as const;
 
