@@ -2,9 +2,9 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { AreaLock } from '../../src/core/areaLock';
 import { HOME_HOUSES } from '../../src/core/lantern/homeMap';
-import { guideTouchBox, HUD_BOXES, PAINTED_PLACES, standingSpots, type PaintedPlace, type Pt } from '../../src/core/lantern/places';
+import { enterPlaceAt, guideTouchBox, HUD_BOXES, PAINTED_PLACES, standingSpots, type PaintedPlace, type Pt } from '../../src/core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET, WALKER_SWITCH } from '../../src/core/layout';
-import { archway } from '../../src/core/navigation';
+import { archway, wayBackTo } from '../../src/core/navigation';
 import { clampToArea, covers, type Rect } from '../../src/core/walk';
 import { findWorld, zonesOf } from '../../src/core/worlds';
 import { openings, ROOM_DOORS, signOf } from './roomDoors';
@@ -129,17 +129,17 @@ describe('no way out is in the way (AC5)', () => {
   const { x: sx, y: sy, size } = WALKER_SWITCH.main;
   const buttons: Rect[] = [rect({ x: sx, y: sy, width: size, height: size }), ...HUD_BOXES.map((b) => ({ x: b.left, y: b.top, width: b.right - b.left, height: b.bottom - b.top }))];
 
-  it('covers no game, seat, prop, medallion or other way, not the guide where it starts, not the critter, not a round button', () => {
+  it('covers no game, seat, prop, medallion, thing of a story or other way by even a pixel, not the guide where it starts, not the critter, not a round button', () => {
     const wrong = eitherChild((q, lock) => {
       const ways = waysIn(q, lock);
-      const things = { ...q.spots, ...q.seats, ...q.props, ...q.tufts, ...(q.medallion ? { medallion: q.medallion } : {}) };
+      const things = { ...q.spots, ...q.seats, ...q.props, ...q.tufts, ...(q.medallion ? { medallion: q.medallion } : {}), ...Object.fromEntries(Object.entries(q.storySpots ?? {}).map(([id, t]) => [`the story's ${id}`, t])) };
       // An arch as drawn is measured too: it stands in front of what is painted.
       const boxes = ways.flatMap((w): { name: string; box: Rect; drawn: boolean; way: RoomWay }[] => [
         { name: leads(q, w), box: rect(w.at), drawn: false, way: w },
         ...(w.picture ? [{ name: `the picture of ${w.picture.of}`, box: rect(w.picture), drawn: true, way: w }] : []),
       ]);
       return boxes.flatMap(({ name, box, drawn, way }) => {
-        const over = (b: Rect): boolean => shared(box, b) / Math.min(box.width * box.height, b.width * b.height) >= 0.05; // the rooms' own rule: more than a sliver
+        const over = (b: Rect): boolean => shared(box, b) > 0;
         return [
           ...Object.entries(things).filter(([, t]) => over(rect(t))).map(([id]) => id),
           ...ways.filter((o) => o !== way && over(rect(o.at))).map((o) => `the way to ${leads(q, o)}`),
@@ -171,7 +171,8 @@ describe('no way out is in the way (AC5)', () => {
     const wrong = eitherChild((q, lock) => {
       const ways = waysIn(q, lock);
       const own = (w: RoomWay): Pt => clampToArea(w.at.standAt, q.floor);
-      const spots = [...standingSpots(q), ...ways.map((w) => ({ name: leads(q, w), at: own(w) }))];
+      const comingIn = ways.flatMap((w) => (w.to.to === 'room' ? [{ name: `coming in from ${leads(q, w)}`, at: clampToArea(enterPlaceAt(q, wayBackTo(q.worldId, zoneIndex(q), w.to.zone, lock)), q.floor) }] : []));
+      const spots = [...standingSpots(q), ...comingIn, ...ways.map((w) => ({ name: leads(q, w), at: own(w) }))];
       return ways.flatMap((w) =>
         spots
           // From the spot of the way itself it goes through.
@@ -181,6 +182,28 @@ describe('no way out is in the way (AC5)', () => {
       );
     });
     expect(wrong).toEqual([]);
+  });
+});
+
+describe('coming in from the room next door', () => {
+  it('the guide stands beside the way that leads back there, nearer to it than to any other', () => {
+    let seen = 0;
+    const wrong = eitherChild((q, lock) => {
+      const here = zoneIndex(q);
+      const ways = waysIn(q, lock);
+      return ways.flatMap((back) => {
+        if (back.to.to !== 'room') return [];
+        seen++;
+        const spot = clampToArea(enterPlaceAt(q, wayBackTo(q.worldId, here, back.to.zone, lock)), q.floor);
+        /** How far to the side of a way he stands. */
+        const beside = (w: RoomWay): number => Math.max(0, Math.abs(spot.x - w.at.x) - w.at.width / 2);
+        const nearer = ways.filter((w) => w !== back && beside(w) <= beside(back)).map((w) => `nearer to ${leads(q, w)}`);
+        // In Sprout Patch the reading medallion stands between them.
+        return [...nearer, ...(beside(back) <= (q.medallion ? 210 : 130) ? [] : [`${beside(back)} px away`])].map((what) => `from ${leads(q, back)}: ${what}`);
+      });
+    });
+    expect(wrong).toEqual([]);
+    expect(seen).toBeGreaterThan(30);
   });
 });
 
@@ -212,11 +235,35 @@ describe('a child a grown-up has locked in (AC6)', () => {
 
 describe('the farm shop and the schoolhouse are tapped like their signs (AC8, t-142)', () => {
   // Read off tiles c0r2 and c-1r2 (painting px). A house in HOME_HOUSES does what its sign does. The school's bell keeps its own ring.
-  it.each([
-    ['shapes', 'the farm shop', { door: [555, 1890], 'left window': [467, 1895], 'right window': [637, 1818], awning: [560, 1800], 'side wall': [260, 1800], roof: [350, 1720] }],
-    ['words', 'the schoolhouse', { door: [-1031, 1990], 'window left of the door': [-1103, 1928], 'window right of the door': [-955, 2010], 'round window': [-1028, 1836], 'first side window': [-850, 2010], 'middle side window': [-780, 1965], 'last side window': [-714, 1920], roof: [-850, 1800] }],
-  ] as [string, string, Record<string, [number, number]>][])('%s: %s, its door, windows, walls and roof', (sign, _, points) => {
-    const missed = Object.entries(points).filter(([, [x, y]]) => !HOME_HOUSES.some((h) => h.id === sign && covers(rect(h), { x, y })));
-    expect(missed.map(([name]) => name)).toEqual([]);
+  // Doors and windows by the corners of their painted frames (the buildings stand at a slant), a door down to its step.
+  const corners = {
+    shapes: {
+      door: [[510, 1835], [575, 1830], [598, 1935], [533, 1965]],
+      'left window': [[430, 1865], [490, 1860], [505, 1920], [453, 1948]],
+      'right window': [[610, 1812], [655, 1790], [670, 1828], [616, 1858]],
+      'walls and roof': [[560, 1800], [260, 1800], [350, 1720]],
+    },
+    words: {
+      door: [[-1068, 1915], [-1000, 1950], [-1000, 2075], [-1062, 2045]],
+      'step of the door': [[-1090, 2060], [-1030, 2112]],
+      'window left of the door': [[-1130, 1890], [-1080, 1925], [-1080, 1995], [-1130, 1960]],
+      'window right of the door': [[-985, 1970], [-928, 2000], [-928, 2078], [-985, 2050]],
+      'round window': [[-1056, 1806], [-1005, 1830], [-1005, 1875], [-1030, 1874]],
+      'first side window': [[-872, 2000], [-823, 1968], [-823, 2032], [-872, 2065]],
+      'middle side window': [[-803, 1955], [-753, 1926], [-753, 1995], [-803, 2024]],
+      'last side window': [[-738, 1912], [-690, 1884], [-690, 1955], [-738, 1984]],
+      roof: [[-850, 1800]],
+    },
+  } satisfies Record<string, Record<string, [number, number][]>>;
+  it.each(['shapes', 'words'] as const)('%s: its whole door down to the ground, every window to its corners, walls and roof', (sign) => {
+    const missed = Object.entries(corners[sign]).flatMap(([name, points]) =>
+      points.filter(([x, y]) => !HOME_HOUSES.some((h) => h.id === sign && covers(rect(h), { x, y }))).map(([x, y]) => `${name} at ${x},${y}`),
+    );
+    expect(missed).toEqual([]);
+  });
+
+  it('the lamplight of the holiday cabins is not laid over them: their doors do not face us', () => {
+    // The light lies under the middle of the box and round the door of the sign: right for the cabins alone.
+    expect(HOME_HOUSES.filter((h) => h.doorstep !== false).map((h) => h.id)).toEqual(['christmas', 'hanukkah', 'kwanzaa', 'house']);
   });
 });

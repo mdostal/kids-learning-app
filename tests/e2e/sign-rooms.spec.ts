@@ -344,6 +344,13 @@ async function tapArch(page: Page, to: string): Promise<void> {
   await tapDesign(page, x!, y!);
 }
 
+/** Whether each thing of this name in the room is seen. (Needs `__klaTapSweep`: the game on window.) */
+const drawnNamed = (page: Page, name: string): Promise<boolean[]> =>
+  page.evaluate((wanted) => {
+    const { __klaGame: g } = window as unknown as { __klaGame: { scene: { getScenes(active: boolean): { children: { list: { name: string; visible: boolean }[] } }[] } } };
+    return g.scene.getScenes(true).flatMap((s) => s.children.list).filter((o) => o.name === wanted).map((o) => o.visible);
+  }, name);
+
 test('the small arch shows the next room and leads there, and the one in that room leads back', async ({ page }) => {
   await page.addInitScript(() => ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true)); // the game on window, to see what is drawn
   await page.goto('./');
@@ -355,7 +362,24 @@ test('the small arch shows the next room and leads there, and the one in that ro
   await inRoom(page, 'shape-shop');
 });
 
-test('a child locked to Paper Porch sees no way outside, and the big door answers a tap and stays shut', async ({ page }) => {
+test('an arch whose picture does not load still stands there, is not said to show the room, and leads to it', async ({ page }) => {
+  await page.addInitScript(() => ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+  await page.route(/arch-number-pier\.webp/, (route) => route.abort());
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await goIn(page, 'shapes', 'shape-shop');
+  const { x, y } = paintedPlace('numbers', 'shape-shop')!.arch!;
+  await expect(page.locator('#game')).toHaveAttribute('data-arches', `empty@${x},${y}`);
+  expect(await drawnNamed(page, 'arch-picture')).toEqual([true]);
+  await tapDesign(page, x, y);
+  await inRoom(page, 'number-pier');
+});
+
+test('a child locked to Paper Porch, in Calm, sees no way outside, and the big door lights up at a tap and stays shut', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true;
+    if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], calm: true }] }));
+  });
   await page.goto('./');
   await expectScene(page, 'home');
   const game = page.locator('#game');
@@ -371,10 +395,25 @@ test('a child locked to Paper Porch sees no way outside, and the big door answer
 
   const before = await game.getAttribute('data-tap-nudge');
   const { door } = ROOM_DOORS['paper-porch']!;
+  expect(await drawnNamed(page, 'shut-door-lit')).toEqual([false]);
+  // The light is on for less than a second, so every frame is watched for it.
+  await page.evaluate(() => {
+    type Named = { visible: boolean };
+    const w = window as unknown as { __shutLit: boolean; __klaGame: { scene: { getScenes(active: boolean): { children: { getByName(name: string): Named | null } }[] } } };
+    w.__shutLit = false;
+    const look = (): void => {
+      if (w.__klaGame.scene.getScenes(true).some((s) => s.children.getByName('shut-door-lit')?.visible)) w.__shutLit = true;
+      else requestAnimationFrame(look);
+    };
+    look();
+  });
   await tapDesign(page, door.x, door.y);
   // The answer every tap with nowhere to go gives (src/scenes/tapNudge.ts): a sound, and what answered.
   await expect.poll(async () => game.getAttribute('data-tap-nudge'), { timeout: waitFor(10_000) }).not.toBe(before);
   await expect(game).toHaveAttribute('data-tap-nudge', /door/);
+  // Seen as well as heard: the door is lit, still, for a moment, and then as before.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __shutLit: boolean }).__shutLit)).toBe(true);
+  await expect.poll(() => drawnNamed(page, 'shut-door-lit'), { timeout: waitFor(10_000) }).toEqual([false]);
   await page.waitForTimeout(1500); // long enough to have walked over and gone through
   await expect(game).toHaveAttribute('data-scene', 'world:writing:paper-porch');
 });
@@ -398,10 +437,22 @@ test('a tap on the farm shop walks the guide over and opens its card; a tap on t
   await expect(game).toHaveAttribute('data-card', 'shapes', { timeout: waitFor(30_000) });
   await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES.shapes));
   await answerCard(page, 'stay');
+  // He stands there already: the foot of the door, beside him, still opens the card.
+  await tapLand(535, 1950);
+  await expect(game).toHaveAttribute('data-card', 'shapes', { timeout: waitFor(30_000) });
+  await answerCard(page, 'stay');
+  // Nor is a tap on the ground there silent: he comes to the path, and once he is on it he waves.
+  await expect(async () => {
+    await tapLand(480, 2075);
+    expect(await game.getAttribute('data-tap-nudge')).toMatch(/^guide:/);
+  }).toPass({ timeout: waitFor(30_000) });
 
   await openMap(page);
   await tapMapPlace(page, 'words');
   await expect(game).toHaveAttribute('data-card', 'words', { timeout: waitFor(60_000) });
+  await answerCard(page, 'stay');
+  await tapLand(-780, 2015); // the foot of the middle side window (the door is off the screen from the sign)
+  await expect(game).toHaveAttribute('data-card', 'words', { timeout: waitFor(30_000) });
   await answerCard(page, 'stay');
   await tapLand(-714, 1920); // the window nearest the sign
   await expect(game).toHaveAttribute('data-card', 'words', { timeout: waitFor(30_000) });
