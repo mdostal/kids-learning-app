@@ -23,7 +23,7 @@ import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } fr
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
 import { DPR } from '../hiDpi';
-import { findTile, HOME_TILE_ID, largeTile, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { blockTiles, findTile, HOME_TILE_ID, largeTile, MAP_OPENS, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
@@ -62,7 +62,7 @@ import {
   type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
 import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
-import { insideOutline, PAINTED_BLOCKERS } from '../../core/lantern/paintedGround';
+import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../core/lantern/paintedGround';
 import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, SLED_RUN_MS, sledRun, sledRunEase, sledRunPose, type SledSeat } from '../../core/lantern/sledRig';
 import { SledProp, sledTextures } from './sledProp';
 import { bobDuck, measure, ringBell, type ThingMoved } from './southThings';
@@ -153,6 +153,8 @@ const LABEL_NEAR = 460;
 const LABEL_EDGE = 10;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
 const STRAIGHT_WALK = 320;
+/** How much of something painted a straight walk may brush past (painting px) before the guide takes the trail round it. */
+const BRUSH_PAST = 12;
 /** How long the guide waits by the sled for its rider to walk over before riding alone (ms). */
 const SLED_RIDER_WAIT_MS = 12_000;
 
@@ -252,6 +254,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
   /** World tiles currently queued in the scene loader, keyed by tile id. */
   private readonly loadingTiles = new Set<string>();
+  /** The tiles in view, the one that shows most first, when `syncLarge` last looked. */
+  private largeNear: string[] = [];
   /** Whether this screen gets the large tiles; which are shown, loading, or failed (not asked for again). */
   private largeOn = false;
   private readonly largeShown = new Set<string>();
@@ -604,6 +608,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.largeLoading.clear();
     this.largeFailed.clear();
     this.largeLater.clear();
+    this.largeNear = [];
     this.largeCheckedAt = -Infinity;
     for (const large of LARGE_OF.values()) if (this.textures.exists(large.texture)) this.textures.remove(large.texture);
     const params = new URLSearchParams(location.search);
@@ -712,8 +717,12 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkOwner.release();
     };
     this.events.on(Phaser.Scenes.Events.PAUSE, endWalk);
+    // The picture map is about to load the whole open land, while this scene stands still: room is made first.
+    const mapOpens = (): void => this.trimLarge(sharpLimit(Math.max(this.smallHeld(), blockTiles(OPEN_BLOCK).length)));
+    this.events.on(MAP_OPENS, mapOpens);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.PAUSE, endWalk);
+      this.events.off(MAP_OPENS, mapOpens);
       endWalk();
     });
 
@@ -1082,7 +1091,9 @@ export class LanternHomeScene extends Phaser.Scene {
     const img = this.tileImages.get(tile.id);
     this.largeLoading.delete(tile.id);
     if (!large || !this.textures.exists(large.texture)) return;
-    if (!img || !this.largeOn || !this.sys.settings.active) {
+    // One that was on its way when the picture map opened may be one too many now.
+    const room = this.largeShown.size + this.largeLoading.size < sharpLimit(this.smallHeld());
+    if (!img || !this.largeOn || !this.sys.settings.active || !room) {
       this.textures.remove(large.texture);
       return;
     }
@@ -1134,7 +1145,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const { packs } = this.svc;
     let queued = false;
     // Tiles on their way count: they are in memory before they are drawn.
-    const limit = sharpLimit(this.tileImages.size + this.loadingTiles.size);
+    const limit = sharpLimit(this.smallHeld());
+    this.largeNear = [...near];
     const free = (): boolean => this.largeShown.size + this.largeLoading.size < limit;
     const letGoOutOfView = (): void => {
       const id = [...this.largeShown].find((shown) => !near.has(shown));
@@ -1158,12 +1170,21 @@ export class LanternHomeScene extends Phaser.Scene {
       this.load.image(large.texture, LANTERN_ASSET_ROOT + file);
       queued = true;
     }
-    // More small tiles are held than when these were asked for: the ones out of view go first, then the one that shows least.
-    for (const id of [...[...this.largeShown].filter((shown) => !near.has(shown)), ...[...near].reverse()]) {
+    this.trimLarge(limit);
+    if (queued) this.load.start();
+  }
+
+  /** How many small tiles are in memory or on their way, those the picture map loaded among them: it draws the whole open land. */
+  private smallHeld(): number {
+    return WORLD_TILES.filter((t) => this.loadingTiles.has(t.id) || this.textures.exists(t.texture)).length;
+  }
+
+  /** More small tiles are held than when the large ones were asked for: the ones out of view go first, then the one that shows least. */
+  private trimLarge(limit: number): void {
+    for (const id of [...[...this.largeShown].filter((shown) => !this.largeNear.includes(shown)), ...[...this.largeNear].reverse()]) {
       if (this.largeShown.size + this.largeLoading.size <= limit) break;
       if (this.largeShown.has(id)) this.dropLarge(id);
     }
-    if (queued) this.load.start();
   }
 
   /** Every large picture is let go (the scene is closing). */
@@ -2298,7 +2319,13 @@ export class LanternHomeScene extends Phaser.Scene {
    * the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
    */
   private addTopBand(): void {
-    this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
+    const band = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
+    // A signpost that shows between the buttons still answers there. The buttons are in the HUD's own scene and come first.
+    if (band.input) band.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => {
+      if (!box.contains(x, y)) return false;
+      const w = this.cameras.main.getWorldPoint(x, y);
+      return !this.signPosts.some(({ img }) => Math.abs(w.x - img.x) <= img.displayWidth / 2 && w.y <= img.y && w.y >= img.y - SIGN_HEIGHT);
+    };
   }
 
   /** Walk the trail to a sign (or to its games, for a place played on the map), then ask or greet there, in full view beside its signpost. */
@@ -2677,14 +2704,16 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('gameCard', 'none');
   }
 
-  /** Walk to a spot among a place's games: straight there from close by, otherwise along the trail to the place first. */
+  /** Walk to a spot among a place's games: straight there from close by with nothing in the way, otherwise along the trail to the place first. */
   private walkBeside(node: TrailNode, spot: Pt, done: () => void): void {
     const to = toScreen(spot);
     const last = (): void => {
       const token = this.walkToken;
       this.hero.walkTo(to.x, to.y, () => token === this.walkToken && done());
     };
-    if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
+    const from = { x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale };
+    const throughSomething = PAINTED_BLOCKERS.some((b) => shareInside(from, spot, b.outline) * Phaser.Math.Distance.BetweenPoints(from, spot) > BRUSH_PAST);
+    if (!throughSomething && Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
       this.walkToken++;
       last();
     } else this.walkAlong(node, last);

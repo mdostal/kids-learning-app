@@ -17,7 +17,7 @@ import { guideMarkerAt, mapToPainting, paintingToMap, SIGN_PINS } from '../core/
 import { signCaption, signDoors, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
-import { blockTiles, findTile, tileAt, OPEN_BLOCK, PAINTED_BOUNDS, WORLD_BACKDROP, type WorldTile } from '../core/lantern/worldMap';
+import { blockTiles, findTile, MAP_OPENS, tileAt, OPEN_BLOCK, PAINTED_BOUNDS, WORLD_BACKDROP, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import { tapNudge } from './tapNudge';
@@ -193,6 +193,7 @@ export class MapScene extends Phaser.Scene {
     sheet.add(this.add.zone((S.left + S.right) / 2, (S.top + S.bottom) / 2, S.right - S.left, S.bottom - S.top).setInteractive());
 
     const painted = this.textures.exists(HOME_MAP.texture);
+    this.scene.get(SceneKey.Hub)?.events.emit(MAP_OPENS); // it lets a large tile go before the whole land is loaded
     this.drawWorld(painted);
 
     // Tap open painted ground to hop right there (on the home map).

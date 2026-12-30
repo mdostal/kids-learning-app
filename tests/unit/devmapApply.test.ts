@@ -139,4 +139,18 @@ describe('devmap:apply', () => {
     expect(lines.join('\n')).toMatch(/critters: 1 moved/);
     expect(r.changedFiles).toEqual(expect.arrayContaining(['src/core/lantern/homeMap.ts', 'src/core/lantern/devMapBaked.json']));
   }, 60_000);
+
+  it('would write a moved game sign of the orchard (HOME_DOORS), not skip it', async () => {
+    const file = join(dir, 'door.json');
+    const exp = JSON.parse(readFileSync('content/devmap/exports/2026-12-30-west.json', 'utf8')) as Record<string, unknown>;
+    writeFileSync(
+      file,
+      JSON.stringify({ ...exp, updatedAt: '2026-12-31T11:00:00.000Z', label: 'door', trees: {}, signs: {}, critters: {}, friends: {}, props: {}, trailNodes: {}, addedEdges: [], removedEdges: [], removedNodes: [], comments: [], strokes: [], snaps: [], games: { 'calm/coloring': { x: -2270, y: 1296 } } }),
+    );
+    const lines: string[] = [];
+    const r = await apply(file, { dry: true, log: (l) => lines.push(l) });
+    expect(lines.join('\n')).toMatch(/games: 1 moved/);
+    expect(lines.join('\n')).not.toMatch(/not on the map/);
+    expect(r.changedFiles).toContain('src/core/lantern/homeMap.ts');
+  }, 60_000);
 });

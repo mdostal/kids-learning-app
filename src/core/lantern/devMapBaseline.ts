@@ -9,7 +9,7 @@ import BAKED from './devMapBaked.json' with { type: 'json' };
 import { DEFAULT_VILLAGE_TREES, type DevPropEdit } from './devMapEditor';
 import type { DevMapBaseline } from './devMapOps';
 import { friendsAtHome } from './friends';
-import { HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
+import { HOME_DOORS, HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
 import { findWorld, zonesOf } from '../worlds';
 
 interface BakedLayout {
@@ -44,6 +44,7 @@ export function critterSpotIds(): Record<string, Pt> {
 export function devMapBaseline(): DevMapBaseline {
   const games: Record<string, Pt> = {};
   for (const play of HOME_PLAYS) for (const g of play.games) games[`${play.placeId}/${g.activityId}`] = g.at;
+  for (const g of HOME_DOORS) games[`${g.placeId}/${g.activityId}`] = g.at;
   return {
     trees: DEFAULT_VILLAGE_TREES,
     signs: Object.fromEntries(HOME_SPOTS.map((s) => [s.id, s.sign])),

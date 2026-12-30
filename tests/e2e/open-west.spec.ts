@@ -1,6 +1,7 @@
 import { boxMiddle, placeCardLayout } from '../../src/core/layout';
 import * as homeMap from '../../src/core/lantern/homeMap';
 import { restNode, toScreen, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
+import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../src/core/lantern/paintedGround';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS, type WorldThing } from '../../src/core/lantern/worldThings';
 import { answerGameCard, expectScene, holdDesign, mapSpot, openMap, playToEnd, recordSpeech, spoken, tapDesign, tapMapPlace, welcomed } from './helpers';
@@ -37,6 +38,8 @@ async function saved(page: Page, own: { homeAt?: string; done?: string[]; calm?:
     if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', json);
   }, JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], ...own }] }));
 }
+
+const far = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 const doorOf = (id: string) => {
   expect(homeMap.HOME_DOORS, 'HOME_DOORS').toBeDefined();
@@ -87,6 +90,21 @@ test.describe('the Painting sign (AC2)', () => {
     await expect.poll(async () => (await child(page)).homeAt, { timeout: waitFor(10_000) }).toBe('painting');
   });
 
+  // Where he greets, most of the board shows between the top bar's buttons: a press there used to do nothing at all.
+  test('a press high on its board answers too, from where the guide greets', async ({ page }) => {
+    await recordSpeech(page);
+    await saved(page, { homeAt: PAINTING });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await byTheSign(page);
+    const foot = await onScreen(page, homeMap.findSpot('painting')!.sign);
+    const board = { x: foot.x, y: foot.y - 100 };
+    expect(board.y, 'this part of the board is beside the buttons of the top bar').toBeLessThan(118);
+    const before = (await spoken(page)).length;
+    await holdDesign(page, board.x, board.y);
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(40_000) }).toContain(GREETING);
+  });
+
   test('from the village, by its pin: the guide is at the sign and greets, with no card', async ({ page }) => {
     await recordSpeech(page);
     await page.goto('./');
@@ -102,6 +120,36 @@ test.describe('the Painting sign (AC2)', () => {
 });
 
 test.describe('the second doors (AC3)', () => {
+  test('from the path to the lake the guide goes round the paint table, not through it', async ({ page }) => {
+    const door = doorOf('coloring');
+    const table = PAINTED_BLOCKERS.find((b) => b.id === 'paint-table')!;
+    // The nearest point of the path from which the straight way leads through the table.
+    const start = (Object.keys(TRAIL_NODES) as TrailNode[])
+      .filter((id) => shareInside(TRAIL_NODES[id], door.stand, table.outline) > 0.1)
+      .sort((a, b) => far(TRAIL_NODES[a], door.stand) - far(TRAIL_NODES[b], door.stand))[0]!;
+    await saved(page, { homeAt: start });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    await page.evaluate(() => {
+      const game = document.querySelector<HTMLElement>('#game')!;
+      const w = window as unknown as { __way: string[] };
+      w.__way = [];
+      new MutationObserver(() => w.__way.push(game.dataset.guideAt ?? '')).observe(game, { attributes: true, attributeFilter: ['data-guide-at'] });
+    });
+    const at = await gameOnScreen(page, 'calm/coloring');
+    expect(at, 'the coloring sign is on screen from the path').not.toBeNull();
+    await holdDesign(page, at!.x, at!.y);
+    await expect(page.locator('#game')).toHaveAttribute('data-game-card', 'calm/coloring', { timeout: waitFor(40_000) });
+    const way = await page.evaluate(() => (window as unknown as { __way: string[] }).__way);
+    const inTable = way.filter((p) => {
+      const [x, y] = p.split(',').map(Number) as [number, number];
+      return insideOutline({ x: x / homeMap.HOME_MAP.scale, y: y / homeMap.HOME_MAP.scale }, table.outline);
+    });
+    expect(way.length, 'he walked').toBeGreaterThan(3);
+    expect(inTable, 'steps inside the table').toEqual([]);
+  });
+
   for (const { id, kind } of DOORS) {
     const key = `calm/${id}`;
 

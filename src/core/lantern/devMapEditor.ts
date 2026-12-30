@@ -503,7 +503,7 @@ export function generateTypeScriptPatch(patch: DevMapPatch): string {
 
   const gameEntries = Object.entries(patch.games);
   if (gameEntries.length > 0) {
-    lines.push('// ── Game Medallions (src/core/lantern/homeMap.ts -> HOME_PLAYS) ──');
+    lines.push('// ── Game Medallions (src/core/lantern/homeMap.ts -> HOME_PLAYS, HOME_DOORS) ──');
     for (const [id, pt] of gameEntries) {
       lines.push(`// ${id}: at: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)} }, stand: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y - 60)} }`);
     }

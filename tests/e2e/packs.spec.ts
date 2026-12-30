@@ -1,7 +1,7 @@
 import { PACKS } from '../../src/core/packList';
 import { HOME_SPOTS } from '../../src/core/lantern/homeMap';
 import { blockCells, OPEN_BLOCK, tileId } from '../../src/core/lantern/worldMap';
-import { expectScene, passGate, SPOTS, tapSpot, type SignId } from './helpers';
+import { expectScene, openMap, passGate, SPOTS, tapSpot, type SignId } from './helpers';
 import { mapSettled, openHomeGame } from './lantern-helpers';
 import { hopTo, installed, packArrives, SHARP_TILES, sharpSaved, sharpShown, watchSharp } from './pack-helpers';
 import { expect, test, waitFor, type Page } from './test';
@@ -78,6 +78,26 @@ test('a tile in view does not change when its sharp picture arrives; it is sharp
   await expect.poll(() => sharpShown(page), { timeout: waitFor(30_000) }).toContain('c0r2');
   await hopTo(page, 'christmas');
   await expect.poll(() => sharpShown(page), { timeout: waitFor(30_000) }).toContain('home');
+});
+
+test('the picture map loads the whole open land, so one sharp tile of four is let go first, and stays away after it closes (ow-10)', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'plazaE' }] }));
+  });
+  await page.clock.install();
+  await page.goto(MAP);
+  await expectScene(page, 'home');
+  await packArrives(page);
+  await page.goto(MAP);
+  await expectScene(page, 'home');
+  await expect.poll(async () => (await sharpShown(page)).length, { timeout: waitFor(40_000), message: 'four tiles are in view here, all sharp' }).toBe(4);
+  await openMap(page);
+  expect((await sharpShown(page)).length, 'sharp tiles under the open map').toBeLessThanOrEqual(3);
+  await page.clock.runFor(2_000); // the tiles of the picture map arrive
+  await tapSpot(page, SPOTS.map);
+  await expect(page.locator('#game')).toHaveAttribute('data-map', '0');
+  await page.clock.runFor(3_000);
+  expect((await sharpShown(page)).length, 'sharp tiles after it closed').toBe(3);
 });
 
 test('"Keep the download small": nothing sharp is asked for, the words say so, and switched off the tiles arrive (AC6)', async ({ page, context }) => {
