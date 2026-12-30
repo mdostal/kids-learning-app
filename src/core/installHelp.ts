@@ -104,6 +104,26 @@ export const OFFLINE_WORDS: Record<OfflineState, string> = {
   unavailable: "This browser can't save it for offline play",
 };
 
+/** How the sharp map tiles stand on this device (src/core/packs.ts). */
+export interface SharpFacts {
+  readonly saved: number;
+  readonly total: number;
+  /** All of them together. */
+  readonly bytes: number;
+  /** "Keep the download small" is on. */
+  readonly small: boolean;
+  /** Too little free space for them. */
+  readonly noRoom: boolean;
+}
+
+/** The line about the sharp map tiles. They arrive by themselves, or not, and the game is whole without them. */
+export function sharpWords(f: SharpFacts): string {
+  if (f.saved === f.total) return `Sharper pictures: saved on this tablet (${Math.round(f.bytes / 1048576)} MB).`;
+  if (f.small) return f.saved > 0 ? `Sharper pictures: ${f.saved} of ${f.total} saved, no more are downloaded.` : 'Sharper pictures: not downloaded.';
+  if (f.noRoom) return 'Sharper pictures: this tablet has too little free space.';
+  return `Sharper pictures: ${f.saved} of ${f.total} saved. The rest arrive while the game is open.`;
+}
+
 /** The small drawn pictures next to a step (inline SVG in the parent area; no image files). */
 export type StepIcon = 'share' | 'add' | 'menu' | 'install' | 'dock' | 'home';
 

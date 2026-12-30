@@ -184,6 +184,18 @@ let sessionArrivalPlayed = false;
 /** `?exitFrom=` is used by the first home map only. */
 let exitFromOnce = false;
 
+/** Whether this device draws the large map tiles: its screen, memory and renderer, and the quality tier unless `?tiles=` decides. */
+export function drawsLargeTiles(game: Phaser.Game, tier: QualityTier = currentQualityTier()): boolean {
+  const { renderer } = game;
+  const want = wantLargeTiles({
+    pxPerPaintingPx: HOME_MAP.scale * DPR,
+    deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+    maxTexture: 'getMaxTextureSize' in renderer ? renderer.getMaxTextureSize() : undefined,
+    search: location.search,
+  });
+  return want && (new URLSearchParams(location.search).has('tiles') || qualityProfile(tier).largeTiles);
+}
+
 export class LanternHomeScene extends Phaser.Scene {
   private svc!: Services;
   private hero!: PuppetView;
@@ -242,6 +254,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly largeShown = new Set<string>();
   private readonly largeLoading = new Set<string>();
   private readonly largeFailed = new Map<string, number>();
+  /** Tiles in view that stay small until they come into view again: their large picture was not on the device (src/core/packs.ts). */
+  private readonly largeLater = new Set<string>();
   private largeCheckedAt = -Infinity;
   private markedLarge = '';
   private tileCol = Number.NaN;
@@ -572,11 +586,12 @@ export class LanternHomeScene extends Phaser.Scene {
       const tile = TILE_BY_TEXTURE.get(file.key);
       // Leave the backdrop in place; the tile will be requested again the next time the plan wants it.
       if (tile) this.loadingTiles.delete(tile.id);
-      // A large picture that will not load: the small one stays, and it is not asked for again.
+      // A large picture that will not load: the small one stays, and it is not asked for again for a while.
       const sharp = TILE_BY_LARGE_TEXTURE.get(file.key);
       if (sharp) {
         this.largeLoading.delete(sharp.id);
-        this.largeFailed.set(sharp.id, this.time.now);
+        if (this.svc.packs.saved) this.largeLater.add(sharp.id);
+        else this.largeFailed.set(sharp.id, this.time.now);
       }
     };
     this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
@@ -584,10 +599,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.largeShown.clear();
     this.largeLoading.clear();
     this.largeFailed.clear();
+    this.largeLater.clear();
     this.largeCheckedAt = -Infinity;
     for (const large of LARGE_OF.values()) if (this.textures.exists(large.texture)) this.textures.remove(large.texture);
     const params = new URLSearchParams(location.search);
-    this.largeOn = this.computeLargeOn(params.has('tiles'));
+    this.largeOn = this.computeLargeOn();
     markState('tiles', this.largeOn ? 'large' : 'small');
     markState('tilesLarge', (this.markedLarge = ''));
     this.syncTiles();
@@ -821,16 +837,8 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /** Decide whether 2x large tiles should be active given device facts, ?tiles override, and adaptive quality tier. */
-  private computeLargeOn(explicitTilesQuery: boolean): boolean {
-    const renderer = this.game.renderer;
-    const want = wantLargeTiles({
-      pxPerPaintingPx: HOME_MAP.scale * DPR,
-      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-      maxTexture: 'getMaxTextureSize' in renderer ? renderer.getMaxTextureSize() : undefined,
-      search: location.search,
-    });
-    if (explicitTilesQuery) return want;
-    return want && qualityProfile(this.qualityTier).largeTiles;
+  private computeLargeOn(): boolean {
+    return drawsLargeTiles(this.game, this.qualityTier);
   }
 
   /** Apply `Rich` or `Lite` quality profile immediately in place (zero scene reload). */
@@ -850,8 +858,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.previewBar?.setTier(tier);
     markState('quality', tier);
     if (resyncTiles) {
-      const explicitTiles = new URLSearchParams(location.search).has('tiles');
-      this.largeOn = this.computeLargeOn(explicitTiles);
+      this.largeOn = this.computeLargeOn();
       markState('tiles', this.largeOn ? 'large' : 'small');
       if (!this.largeOn) {
         for (const id of [...this.largeShown]) this.dropLarge(id);
@@ -1097,6 +1104,8 @@ export class LanternHomeScene extends Phaser.Scene {
   /**
    * Large pictures for the tiles in view, a few times a second: asked for when a tile is near the
    * view, let go when it leaves it. Never more than LARGE_MAX are held, so memory stays small.
+   * On the website only those already on the device are asked for; one that arrives while its tile is
+   * in view is used the next time the tile comes into view, so nothing changes under a child's eyes.
    */
   private syncLarge(): void {
     if (!this.largeOn || this.time.now - this.largeCheckedAt < 250) return;
@@ -1109,15 +1118,23 @@ export class LanternHomeScene extends Phaser.Scene {
     const near = new Set(tilesTouching(view, 0).map((t) => t.id));
     const keep = new Set(tilesTouching(view, LARGE_FAR).map((t) => t.id));
     for (const id of [...this.largeShown]) if (!keep.has(id)) this.dropLarge(id);
+    for (const id of this.largeLater) if (!near.has(id)) this.largeLater.delete(id);
+    const { packs } = this.svc;
     let queued = false;
     for (const id of near) {
       const large = LARGE_OF.get(id);
       const failedAt = this.largeFailed.get(id);
-      if (!large || !this.tileImages.has(id) || this.largeShown.has(id) || this.largeLoading.has(id)) continue;
+      if (!large || !this.tileImages.has(id) || this.largeShown.has(id) || this.largeLoading.has(id) || this.largeLater.has(id)) continue;
       if (failedAt !== undefined && this.time.now - failedAt < LARGE_RETRY_MS) continue;
+      const file = packs.ask(large.file);
+      if (file === null) {
+        // Until the service worker has said what is there, "not here" is not an answer yet.
+        if (packs.known) this.largeLater.add(id);
+        continue;
+      }
       this.largeFailed.delete(id);
       this.largeLoading.add(id);
-      this.load.image(large.texture, LANTERN_ASSET_ROOT + large.file);
+      this.load.image(large.texture, LANTERN_ASSET_ROOT + file);
       queued = true;
     }
     // Never more than LARGE_MAX: the ones out of view go first.

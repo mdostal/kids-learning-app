@@ -21,6 +21,7 @@ import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures
 import { BUILD } from '../core/update';
 import { shopBuys } from '../core/economy/catalog';
 import { tokensExplained } from '../core/economy/earn';
+import type { PackSetting } from '../core/packs';
 import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
 import { CREDITS, creditsFor } from './credits';
 import { applyCopy, checkCopy, copyFileName, copyText, holdsWords, makeCopy, REFUSAL_WORDS, savedWords, summarize, undoCopy, type CopyStore, type CopySummary, type ProgressCopy, type Replaced } from '../core/progressCopy';
@@ -186,6 +187,11 @@ export interface ParentAreaDeps {
    * not, and how to install it on this device. Hidden when omitted.
    */
   install?: InstallSource;
+  /**
+   * In "On this tablet": the sharper map pictures that arrive in the background, a line about them and the
+   * switch "Keep the download small" (src/core/packs.ts). Neither is shown while `setting` gives null.
+   */
+  packs?: { setting(): PackSetting | null };
   /**
    * The Voice setting, per child (src/core/voicePack.ts voiceChoices): the usual voice and every
    * confirmed voice set this device can play. Hidden while there is only the usual voice, so a child
@@ -1610,6 +1616,8 @@ export class ParentArea {
       });
     };
     look(true);
+    const sharp = this.deps.packs?.setting();
+    if (sharp) section.append(...this.sharpPictures(sharp));
 
     const help = el('div', { className: 'p-install-help' });
     const drawHelp = () => {
@@ -1651,6 +1659,27 @@ export class ParentArea {
     });
     section.append(help, el('p', { className: 'p-help p-install-kept', textContent: KEPT_WORDS[this.deps.appPlatform && this.deps.appPlatform !== 'web' ? 'app' : 'browser'] }));
     return section;
+  }
+
+  /** The sharper map pictures (src/core/packs.ts): how many are here, counted on while the page is open, and the switch. */
+  private sharpPictures(setting: PackSetting): HTMLElement[] {
+    const line = el('p', { className: 'p-install-state', hidden: true });
+    line.dataset.packs = '';
+    line.setAttribute('aria-live', 'polite');
+    const look = () =>
+      void setting.line().then((words) => {
+        if ((words ?? '') !== line.textContent) line.textContent = words ?? '';
+        line.hidden = words === null;
+        window.setTimeout(() => {
+          if (line.isConnected) look();
+        }, OFFLINE_RECHECK_MS);
+      });
+    look();
+    return [
+      line,
+      el('h3', { textContent: 'Keep the download small' }),
+      this.toggles('smallDownload', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), setting.small ? 'on' : 'off', (v) => setting.setSmall(v === 'on')),
+    ];
   }
 
   /** Undo lasts only while the grown-ups' area is open: leaving it forgets what a bring-back replaced. */

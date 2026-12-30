@@ -40,7 +40,7 @@ async function updating(active: Worker) {
   });
   const container = Object.assign(new EventTarget(), { controller: active, ready: Promise.resolve(reg), register: async () => reg, getRegistration: async () => reg });
   Object.defineProperty(navigator, 'serviceWorker', { value: container, configurable: true });
-  const { registerServiceWorker } = await import('../../src/pwa');
+  const { registerServiceWorker, updateUnderWay } = await import('../../src/pwa');
   registerServiceWorker();
   await vi.advanceTimersByTimeAsync(0);
   tries.length = 0;
@@ -49,7 +49,7 @@ async function updating(active: Worker) {
     reg.dispatchEvent(new Event('updatefound'));
     return reg.installing;
   };
-  return { tries, comes };
+  return { tries, comes, updateUnderWay };
 }
 
 /** Lets time pass a second at a time, with real turns for the messages between page and worker. */
@@ -67,6 +67,18 @@ describe('an update that could not be saved (AC9)', () => {
     await seconds(65);
     expect(tries.length).toBeGreaterThan(0);
     expect(tries[0]).toEqual(['kla-v2-precache-v2', 'kla-v2-voice-leda-later']);
+  });
+
+  it('no pack is fetched from the moment an update is found: while it comes in, after it failed, and while it waits for its tap', async () => {
+    const { comes, updateUnderWay } = await updating(startWorker(caches, new Site({})));
+    expect(updateUnderWay()).toBe(false);
+    const first = comes();
+    expect(updateUnderWay()).toBe(true);
+    first.becomes('redundant');
+    await seconds(10);
+    expect(updateUnderWay()).toBe(true);
+    comes().becomes('installed');
+    expect(updateUnderWay()).toBe(true);
   });
 
   it('an update that is saved leaves the packs alone', async () => {

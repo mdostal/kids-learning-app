@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blockCells, largeTile, OPEN_BLOCK } from '../../src/core/lantern/worldMap';
 import { PACKS } from '../../src/core/packList';
-import { Packs, type Pack, type PackHost } from '../../src/core/packs';
+import { fetchLaterClips } from '../../src/core/voiceDownload';
+import { askWorker, PACK_MESSAGE, packStart, Packs, type Pack, type PackDevice, type PackHost } from '../../src/core/packs';
 import { ART, fileName, hashOf, Link, MB, packOf, picture, SCOPE, Site, startWorker, still, Tablet, until, type Worker } from './packTablet';
 
 /*
@@ -26,6 +27,7 @@ import { ART, fileName, hashOf, Link, MB, packOf, picture, SCOPE, Site, startWor
  *       saveData?: boolean           the browser's data saver
  *       free?(): Promise<number | null>    bytes free on the tablet; null when the browser does not say
  *       after?: Promise<unknown>     the voice's later clips: packs wait for it, however it ends
+ *       updating?(): boolean         an app update is on its way, waits for its tap, or failed and will be tried again: no file is fetched
  *       packs?: readonly Pack[]      PACKS when left out
  *     }
  *     class Packs {
@@ -373,6 +375,20 @@ describe('"Keep the download small" (AC6)', () => {
     await allSaved(tablet);
   });
 
+  it('switched on with all of them saved: they stay, and the line says they are saved', async () => {
+    const { site, tablet, open } = setUp({}, pictures(TILES, 1_000_000));
+    const packs = open();
+    await onTheMap(packs);
+    await allSaved(tablet);
+    packs.setting()!.setSmall(true);
+    packs.mapHidden();
+    await onTheMap(packs);
+    await still(tablet);
+    expect(tablet.heldTiles().sort()).toEqual([...TILES].sort());
+    expect(site.asked).toHaveLength(TILES.length);
+    expect(await line(packs)).toBe('Sharper pictures: saved on this tablet (5 MB).');
+  });
+
   it('the browser\'s data saver sets where the switch starts; a grown-up\'s choice wins from then on', () => {
     const { open } = setUp();
     expect(open().setting()!.small).toBe(false);
@@ -505,5 +521,105 @@ describe('room on the tablet (AC9)', () => {
     await onTheMap(open());
     await allSaved(tablet, TILES.slice(0, 2));
     expect(site.asked).toHaveLength(2);
+  });
+});
+
+describe('an app update goes first', () => {
+  it('while one is on its way, or failed and will be tried again, no file is fetched; the pack goes on once it is in', async () => {
+    let updating = true;
+    const { site, tablet, open } = setUp({ updating: () => updating });
+    const packs = open();
+    await onTheMap(packs);
+    await still(tablet);
+    expect(site.asked).toEqual([]);
+
+    // The update is in: its page opens.
+    updating = false;
+    await onTheMap(open());
+    await allSaved(tablet);
+  });
+
+  it('one that is found during a download stops it at the file it is on', async () => {
+    let updating = false;
+    const { site, tablet, open } = setUp({ updating: () => updating });
+    site.before = () => {
+      if (site.asked.length === 2) updating = true;
+    };
+    await onTheMap(open());
+    await allSaved(tablet, TILES.slice(0, 2));
+    expect(site.asked).toHaveLength(2);
+  });
+
+  it('a file on its way when the packs give up their room is not kept', async () => {
+    const { site, tablet, open } = setUp();
+    let release = () => undefined as void;
+    const held = new Promise<void>((r) => (release = r));
+    site.before = (t) => (t === TILES[1] ? held : undefined);
+    await onTheMap(open());
+    await until(() => site.tiles().length === 2, 'the second file is on its way');
+    await askWorker(tablet.worker, { type: PACK_MESSAGE.drop }, NO_ANSWER);
+    release();
+    await still(tablet);
+    expect(tablet.held()).toEqual([]);
+    expect(site.asked).toHaveLength(2);
+  });
+});
+
+/* What main.ts hands over: the device's facts in, whether packs are fetched and what they wait for out. */
+describe('packStart: whether and when', () => {
+  const worker = new Link(null);
+  const voice = Promise.resolve();
+  const device = (over: Partial<PackDevice> = {}): PackDevice => ({ web: true, worker, store: null, draws: () => true, saveData: undefined, estimate: undefined, voice, updating: () => false, ...over });
+
+  it('the website: with its worker, after the voice\'s later clips, and never beside an update', () => {
+    const updating = () => true;
+    const host = packStart(device({ saveData: true, updating }));
+    expect(host.link).toBe(worker);
+    expect(host.after).toBe(voice);
+    expect(host.updating).toBe(updating);
+    expect(host.saveData).toBe(true);
+    expect(host.draws()).toBe(true);
+    expect(packStart(device({ draws: () => false })).draws()).toBe(false);
+  });
+
+  it('the tablet apps and a dev server: no pack, the plain pictures', () => {
+    const packs = new Packs(packStart(device({ web: false })));
+    expect(packs.ask(fileName('c0r0'))).toBe(fileName('c0r0'));
+    expect(packs.setting()).toBeNull();
+  });
+
+  it('a browser with no service worker: no pack, no switch, and the server is not asked for a sharp tile', () => {
+    const packs = new Packs(packStart(device({ worker: undefined })));
+    expect(packs.ask(fileName('c0r0'))).toBeNull();
+    expect(packs.known).toBe(true);
+    expect(packs.setting()).toBeNull();
+  });
+
+  it('the free room is what the browser allows less what is used; null when it does not say', async () => {
+    expect(await packStart(device({ estimate: async () => ({ quota: 500, usage: 200 }) })).free!()).toBe(300);
+    expect(await packStart(device({ estimate: async () => ({}) })).free!()).toBeNull();
+    expect(await packStart(device()).free!()).toBeNull();
+  });
+});
+
+describe('the voice\'s later clips say when they are over', () => {
+  /** A worker that says these things back at once. */
+  const says = (...messages: object[]) => ({ ready: Promise.resolve({ active: { postMessage: (_: unknown, [port]: Transferable[]) => messages.forEach((m) => (port as MessagePort).postMessage(m)) } }) });
+
+  it.each([[true], [false]])('done, ok %s', async (ok) => {
+    let over = 0;
+    await fetchLaterClips(says({ type: 'progress', done: 1, total: 2 }, { type: 'done', ok }), 'leda', () => void over++);
+    await until(() => over === 1, 'over');
+  });
+
+  it('a worker that falls silent, and no worker at all', async () => {
+    let over = 0;
+    await fetchLaterClips(says(), 'leda', () => void over++);
+    await vi.advanceTimersByTimeAsync(119_000);
+    expect(over).toBe(0);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(over).toBe(1);
+    await fetchLaterClips(null, 'leda', () => void over++);
+    expect(over).toBe(2);
   });
 });

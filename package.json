@@ -9,10 +9,11 @@
   },
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc --noEmit -p tsconfig.build.json && node scripts/pack-voice.mjs && node scripts/arrival-check.mjs && vite build && node scripts/budget.mjs",
+    "build": "tsc --noEmit -p tsconfig.build.json && node scripts/pack-voice.mjs && node scripts/arrival-check.mjs && node scripts/packs.mjs && vite build && node scripts/budget.mjs",
     "budget": "node scripts/budget.mjs",
     "arrival-check": "node scripts/arrival-check.mjs",
     "pack-voice": "node scripts/pack-voice.mjs",
+    "packs": "node scripts/packs.mjs",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

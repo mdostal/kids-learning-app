@@ -24,13 +24,13 @@ Triage t-145. Written 2026-12-30 by the orchestrator. It takes the smallest usef
 3. **First pack: `sharp`**, the 12 sharp tiles: the install loses 8.20 MB and 12 files.
 4. **Each file counts alone.** With 5 of 12 saved, those 5 show. (V1)
 5. **The page leads, one file at a time.** It asks the worker "which of these do you have?", then for the next missing one, and waits for the answer. The switch therefore stops a download at the file it is on. The worker joins two requests for one file, so two tabs share it. No answer in 30 s (a worker of 1.1.6, or one that was stopped): try again at the next map entry. (H3, H5, H8)
-6. **When.** Once the map has been on screen for 10 s and the worker is in charge; after the voice's later clips. (H8)
+6. **When.** Once the map has been on screen for 10 s and the worker is in charge; after the voice's later clips. (H8) Whether and when is one pure function, `packStart` in `src/core/packs.ts`, that `main.ts` hands the device's facts. (added at implementation)
 7. **Only a device that will draw them** (`wantLargeTiles`, the rich tier) fetches the pack. (H9)
 8. **On the web the map asks for a sharp tile only when the worker has it**, so no sharp tile ever comes straight from the server and the switch really saves data. In the tablet apps and on a dev server it asks as today. (H1)
 9. **No swap in view because of a pack:** a tile that arrives is used the next time that tile comes into view or the map is entered. (H7)
-10. **Room.** No pack while the browser reports less than 150 MB free (room for a whole update twice over). An update that fails to save asks the worker to drop the packs before the next try. (H6)
+10. **Room.** No pack while the browser reports less than 150 MB free (room for a whole update twice over). An update that fails to save asks the worker to drop the packs before the next try. (H6) From the moment an update is found until it is in (coming, failed and waiting to be tried again, or waiting for its tap) no pack file is fetched; the pack goes on after it. (added at implementation)
 11. **Clean-up.** All packs are in one cache, `kla-v2-packs`. When this build's files are all there, or the switch is on, addresses this build does not name are deleted. (H11)
-12. **The grown-ups' area,** "On this tablet", has one switch and one line. The browser's data saver sets the switch's first position; a grown-up can change it. (U3, C2)
+12. **The grown-ups' area,** "On this tablet", has one switch and one line. The browser's data saver sets the switch's first position; a grown-up can change it. (U3, C2) With all 12 saved and the switch on, the line is that of "all saved": turning the switch on never deletes a saved file of this build, it only stops new ones. (added at implementation)
 
     | State | Words |
     |---|---|
@@ -41,7 +41,7 @@ Triage t-145. Written 2026-12-30 by the orchestrator. It takes the smallest usef
     | no worker yet, no answer, install still saving | no line |
     | a device that does not draw them, tablet apps | no line, no switch |
 
-13. **Limits.** The first visit's 55 MB and 550 files stay. The build prints each pack, and fails when a file under a pack's folder is in both the install and a pack, or in neither. (C1)
+13. **Limits.** The first visit's 55 MB and 550 files stay. The build prints each pack, and fails when a file under a pack's folder is in both the install and a pack, or in neither. (C1) A sharp tile of land that is not open is in neither, so it fails the build: a tile joins the repo when its land opens. (added at implementation)
 14. **Kid rules.** Only from our own site; the only thing in the address is the picture's own hash; nothing is sent; play never waits.
 
 ## The west does not need a gate
