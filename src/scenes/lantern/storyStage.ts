@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../content';
 import { sewingOpen, GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY, beatDone, heldProp, nextBeat, storyOpen, type Story } from '../../core/lantern/stories';
+import { STORY_PROP_FRAME, STORY_PROPS_KEY } from '../../core/lantern/assets';
 import { HOME_HOUSES, HOME_MAP, toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { dayOf } from '../../core/progress';
 import { Tones } from '../../core/sound';
@@ -9,6 +10,7 @@ import { markState, services } from '../../services';
 import type { DevEditableObject } from './devMapOverlay';
 import { heartBurst } from './heartBurst';
 import { storyPicture } from './storyPictures';
+import { thereAndBack } from '../steady';
 
 const DEPTH = 31000;
 type Actor = PuppetView | Phaser.GameObjects.Image;
@@ -236,8 +238,19 @@ export class StoryStage {
     }, target === 'barrel' || target === 'mounds');
   }
 
+  /** The stirring ladle, its bowl at (0, 0) and the handle up to the right: painted, else drawn. */
+  private ladle(): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
+    if (this.scene.textures.exists(STORY_PROPS_KEY)) {
+      return this.scene.add.image(0, 0, STORY_PROPS_KEY, STORY_PROP_FRAME.ladle).setDisplaySize(68, 68).setOrigin(0.3, 0.8);
+    }
+    const ladle = this.scene.add.graphics();
+    ladle.lineStyle(8, 0x803e26).lineBetween(0,0,26,-52);
+    ladle.fillStyle(0xb67039).fillEllipse(0,0,38,22).fillStyle(0xffce57).fillEllipse(0,-3,29,11);
+    return ladle;
+  }
+
   private wiggle(actor: Actor) {
-    this.scene.tweens.add({ targets: actor, angle: this.progress.child.calm ? 4 : 12, yoyo: true, repeat: 1, duration: 110 });
+    thereAndBack(this.scene, actor, { angle: this.progress.child.calm ? 4 : 12 }, { repeat: 1, duration: 110 });
   }
 
   arrive(node: TrailNode) {
@@ -284,9 +297,7 @@ export class StoryStage {
       const source = target === 'mounds' ? toScreen(MOUNDS[step]) : at;
       this.scatter(source, target === 'barrel' ? 0xb5faff : target === 'turnips' ? 0x985a38 : 0xffe5a0);
       if (target === 'pot' && step) {
-        const ladle = this.scene.add.graphics().setDepth(DEPTH+2).setPosition(at.x, at.y-8);
-        ladle.lineStyle(8, 0x803e26).lineBetween(0,0,26,-52);
-        ladle.fillStyle(0xb67039).fillEllipse(0,0,38,22).fillStyle(0xffce57).fillEllipse(0,-3,29,11);
+        const ladle = this.ladle().setDepth(DEPTH+2).setPosition(at.x, at.y-8);
         this.scene.tweens.chain({ targets: ladle, tweens: [
           { x: at.x-24, angle: -35, duration: 180 },
           { x: at.x+22, angle: 25, duration: 270 },
@@ -297,7 +308,7 @@ export class StoryStage {
       if (target === 'barrel' || target === 'turnips' || target === 'pot') {
         const key = target === 'barrel' ? 'clean' : target === 'turnips' ? 'muddy' : done ? 'bowl' : 'clean';
         const item = storyPicture(this.scene, key, 60).setPosition(at.x, at.y).setDepth(DEPTH+1);
-        this.scene.tweens.add({ targets: item, y: at.y-75, angle: 25, duration: 360, yoyo: true, ease: 'Quad.easeOut', onComplete: () => item.destroy() });
+        thereAndBack(this.scene, item, { y: at.y-75, angle: 25 }, { duration: 360, ease: 'Quad.easeOut', onComplete: () => item.destroy() });
       }
     }
     return true;
@@ -327,9 +338,10 @@ export class StoryStage {
       this.scene.tweens.add({targets: gift, x: this.scene.cameras.main.scrollX+72, y: this.scene.cameras.main.scrollY+70,
         scale: .1, alpha: .3, duration: 600, ease: 'Sine.easeIn', onComplete: () => gift.destroy()});
     }});
-    this.scene.tweens.add({targets: this.hero, angle: dir*(calm ? 4 : 10), delay: 320, duration: 300, hold: 400, yoyo: true});
+    thereAndBack(this.scene, this.hero, { angle: dir*(calm ? 4 : 10) }, { delay: 320, duration: 300, hold: 400 });
     this.scene.tweens.chain({ targets: actor, tweens: [
       { x, y, duration: 350, ease: 'Sine.easeOut' },
+      // steady-ok: a step of the payoff's tweens.chain (its onStart work, then `angle: 0`); `finishing` keeps a second payoff from starting
       { angle: -dir*(calm ? 4 : 15), y: y-(soup ? 0 : 25), duration: soup ? 320 : 130, yoyo: true, repeat: soup ? 0 : 2,
         onStart: () => {
           if (!soup) {

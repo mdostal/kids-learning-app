@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same rule for Android 11 and older (android:fullBackupContent): back up only the app's
+     small settings file, where the game mirrors the progress. See data_extraction_rules.xml. -->
+<full-backup-content>
+    <include domain="sharedpref" path="CapacitorStorage.xml" />
+</full-backup-content>

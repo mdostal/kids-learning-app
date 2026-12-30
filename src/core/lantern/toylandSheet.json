@@ -1,0 +1,159 @@
+{
+ "file": "props/toyland.webp",
+ "cell": 256,
+ "cols": 6,
+ "frames": {
+  "dog-1": {
+   "index": 0,
+   "x": 534.0,
+   "y": 1147.0,
+   "width": 72,
+   "height": 62,
+   "res": 2.0
+  },
+  "dog-1.patch": {
+   "index": 1,
+   "x": 534.0,
+   "y": 1147.0,
+   "width": 72,
+   "height": 62,
+   "res": 2.0
+  },
+  "dog-2": {
+   "index": 2,
+   "x": 606.0,
+   "y": 1263.0,
+   "width": 52,
+   "height": 70,
+   "res": 2.0
+  },
+  "dog-2.patch": {
+   "index": 3,
+   "x": 606.0,
+   "y": 1263.0,
+   "width": 52,
+   "height": 70,
+   "res": 2.0
+  },
+  "dog-3": {
+   "index": 4,
+   "x": 902.0,
+   "y": 1238.0,
+   "width": 60,
+   "height": 72,
+   "res": 2.0
+  },
+  "dog-3.patch": {
+   "index": 5,
+   "x": 902.0,
+   "y": 1238.0,
+   "width": 60,
+   "height": 72,
+   "res": 2.0
+  },
+  "dog-4": {
+   "index": 6,
+   "x": 1033.0,
+   "y": 1075.0,
+   "width": 70,
+   "height": 58,
+   "res": 2.0
+  },
+  "dog-4.patch": {
+   "index": 7,
+   "x": 1033.0,
+   "y": 1075.0,
+   "width": 70,
+   "height": 58,
+   "res": 2.0
+  },
+  "dog-5": {
+   "index": 8,
+   "x": 824.0,
+   "y": 1005.0,
+   "width": 40,
+   "height": 42,
+   "res": 2.0
+  },
+  "dog-5.patch": {
+   "index": 9,
+   "x": 824.0,
+   "y": 1005.0,
+   "width": 40,
+   "height": 42,
+   "res": 2.0
+  },
+  "peg-top": {
+   "index": 10,
+   "x": -709.5,
+   "y": 635.0,
+   "width": 51,
+   "height": 98,
+   "res": 2.0
+  },
+  "peg-top.patch": {
+   "index": 11,
+   "x": -709.5,
+   "y": 635.0,
+   "width": 51,
+   "height": 98,
+   "res": 2.0
+  },
+  "music-box": {
+   "index": 12,
+   "x": -1283.5,
+   "y": 847.0,
+   "width": 173,
+   "height": 142,
+   "res": 1.4335
+  },
+  "music-box.patch": {
+   "index": 13,
+   "x": -1283.5,
+   "y": 847.0,
+   "width": 173,
+   "height": 142,
+   "res": 1.4335
+  },
+  "block-yellow": {
+   "index": 14,
+   "x": -340.0,
+   "y": 1135.0,
+   "width": 204,
+   "height": 234,
+   "res": 1.0588
+  },
+  "awning-red": {
+   "index": 15,
+   "x": 592.0,
+   "y": 885.0,
+   "width": 184,
+   "height": 134,
+   "res": 1.3478
+  },
+  "awning-blue": {
+   "index": 16,
+   "x": 418.0,
+   "y": 997.0,
+   "width": 176,
+   "height": 158,
+   "res": 1.4091
+  },
+  "awning-yellow": {
+   "index": 17,
+   "x": 383.0,
+   "y": 1154.0,
+   "width": 170,
+   "height": 148,
+   "res": 1.4588
+  },
+  "awning-green": {
+   "index": 18,
+   "x": 783.0,
+   "y": 850.0,
+   "width": 166,
+   "height": 96,
+   "res": 1.494
+  }
+ }
+}

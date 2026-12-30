@@ -1,0 +1,28 @@
+/*
+ * Two small motions for the page's own buttons (src/ui/motion.ts): a squeeze under the finger (.mt-press) and
+ * one pill that slides to the picked tab (.mt-pill in a .mt-pill-list). Still under reduced motion and Calm.
+ */
+:root { --mt-duration-base: 220ms; --mt-duration-press: 90ms; --mt-easing-out: cubic-bezier(0.2, 0.8, 0.2, 1); }
+:root[data-motion='reduce'] { --mt-duration-base: 0ms; --mt-duration-press: 0ms; }
+@media (prefers-reduced-motion: reduce) { :root { --mt-duration-base: 0ms; --mt-duration-press: 0ms; } }
+
+/* `scale`, not `transform`: a button may sink or be placed with its own transform at the same time. */
+.mt-press:active { scale: 0.96; transition: scale var(--mt-duration-press) var(--mt-easing-out); }
+:root[data-motion='reduce'] .mt-press:active { scale: none; }
+@media (prefers-reduced-motion: reduce) { .mt-press:active { scale: none; } }
+
+.mt-pill-list { position: relative; }
+.mt-pill-list > :not(.mt-pill) { position: relative; z-index: 1; }
+.mt-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--mt-pill-w, 0);
+  height: var(--mt-pill-h, 0);
+  transform: translate(var(--mt-pill-x, 0), var(--mt-pill-y, 0));
+  border-radius: var(--mt-pill-radius, 999px);
+  background: var(--mt-pill-bg, currentColor);
+  pointer-events: none;
+}
+/* The first time it is simply there; after that it slides. */
+.mt-pill[data-ready] { transition: transform var(--mt-duration-base) var(--mt-easing-out), width var(--mt-duration-base) var(--mt-easing-out); }

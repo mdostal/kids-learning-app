@@ -30,7 +30,7 @@ test('Cobbler Nook matches boots, demonstrates, splashes and redisplays a custom
   const button = (name: string) => dialog.getByRole('button', { name, exact: true });
   async function open() {
     await expect(async () => {
-      if (!await dialog.isVisible()) await tapDesign(page, 648, 203);
+      if (!await dialog.isVisible()) await tapDesign(page, 830, 203);
       await expect(dialog).toBeVisible({ timeout: 2500 });
     }).toPass({ timeout: 30000 });
   }

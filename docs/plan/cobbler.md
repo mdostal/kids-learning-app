@@ -7,4 +7,4 @@ Use a shelf in the Dress-up House. Preserve its story boot tray, wardrobe and sh
 - Use a reusable tap/drag rack with forgiving drops and 88 CSS pixel or larger controls on tablet. Draw flat silhouettes with distinct patterned swatches, soles and fastenings. Splash either design.
 - Verify goal transitions, malformed saves, child isolation, the route, touch gestures, demonstration, splash and reopening. Run repository checks and measure the production precache.
 
-Risk review: avoid overlay tap-through by pausing the room and using a modal. Avoid losing a design on a guided retry by keeping a separate practice pair. The first two studio tickets are still pending, so isolate rack gestures for later sharing.
+Risk review: avoid overlay tap-through by pausing the room and using a modal. Avoid losing a design on a guided retry by keeping a separate practice pair. Use the shared studio rack gestures, including tablet coordinate conversion. The shelf sits separately from the salon sign added to the same room.

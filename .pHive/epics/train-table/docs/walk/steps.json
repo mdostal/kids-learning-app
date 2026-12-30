@@ -1,0 +1,329 @@
+{
+  "title": "Meadow Overlook train table: walk-through",
+  "steps": [
+    {
+      "n": 1,
+      "id": "meadow",
+      "did": "Went to Cloud Meadow from the map. The train table opens from a sign at the top left of this picture.",
+      "heard": [
+        "Hello! Tap a sign, and we'll walk there together!",
+        "Where shall we go? Tap a place!",
+        "Clouds! A quiet place to rest. Shall we go?",
+        "Clouds! A quiet place to rest. Shall we go?",
+        "Here we go!",
+        "Up in the clouds! Welcome to Cloud Meadow. Tap a cloud to bounce, or tap a picture to play."
+      ],
+      "shot": "01-meadow.jpg"
+    },
+    {
+      "n": 2,
+      "id": "open",
+      "did": "Tapped the sign: the train table opens on its first lesson (close a loop with four gaps).",
+      "heard": [
+        "Welcome to the Meadow Overlook train table! Our loop has a gap. Slide a straight piece into it."
+      ],
+      "shot": "02-open.jpg"
+    },
+    {
+      "n": 3,
+      "id": "wrong-piece",
+      "did": "Lesson 1. Tapped the curve piece, then the gap that needs a straight piece.",
+      "heard": [
+        "Welcome to the Meadow Overlook train table! Our loop has a gap. Slide a straight piece into it."
+      ],
+      "shot": "03-wrong-piece.jpg"
+    },
+    {
+      "n": 4,
+      "id": "straight",
+      "did": "Tapped the straight piece, then the gap.",
+      "heard": [
+        "Here the track turns right. A curve piece bends the track. Put a curve in the corner."
+      ],
+      "shot": "04-straight.jpg"
+    },
+    {
+      "n": 5,
+      "id": "help",
+      "did": "Tapped the \"?\" (Help) button. Picture taken half a second later.",
+      "heard": [
+        "Tap the glowing piece, then tap the glowing square. Tap a piece on the table again to turn it."
+      ],
+      "shot": "05-help.jpg"
+    },
+    {
+      "n": 6,
+      "id": "curve-drag",
+      "did": "Dragged the curve piece from the rack onto its gap.",
+      "heard": [
+        "Oh! A river is in the way. Lay the bridge so the train goes over the water."
+      ],
+      "shot": "06-curve-drag.jpg"
+    },
+    {
+      "n": 7,
+      "id": "bridge",
+      "did": "Laid the bridge over the river.",
+      "heard": [
+        "A big hill! Lay the tunnel so the train goes through the hill."
+      ],
+      "shot": "07-bridge.jpg"
+    },
+    {
+      "n": 8,
+      "id": "tunnel",
+      "did": "Laid the tunnel: the loop closes. Picture taken 1.5 s later, as the train starts.",
+      "heard": [
+        "The loop is closed! All the way round, over the bridge and through the tunnel. Toot toot!"
+      ],
+      "shot": "08-tunnel.jpg"
+    },
+    {
+      "n": 9,
+      "id": "loop-ride",
+      "did": "Three seconds on: the train on its way round the loop.",
+      "heard": [],
+      "shot": "09-loop-ride.jpg"
+    },
+    {
+      "n": 10,
+      "id": "route-start",
+      "did": "Lesson 2 begins by itself: lay track from the Bakery to the Reading Cabin.",
+      "heard": [
+        "Now the train goes to work. Lay straight track from the Bakery to the Reading Cabin."
+      ],
+      "shot": "10-route-start.jpg"
+    },
+    {
+      "n": 11,
+      "id": "route-straights",
+      "did": "Laid two straight pieces.",
+      "heard": [
+        "Now the train goes to work. Lay straight track from the Bakery to the Reading Cabin.",
+        "Uh oh, straight on is a dead end. Tap the switch so the track turns left."
+      ],
+      "shot": "11-route-straights.jpg"
+    },
+    {
+      "n": 12,
+      "id": "switch",
+      "did": "Tapped the switch on the table, as asked.",
+      "heard": [
+        "Now lay a curve so the track turns to Shell Shore."
+      ],
+      "shot": "12-switch.jpg"
+    },
+    {
+      "n": 13,
+      "id": "route-done",
+      "did": "Laid the last curve: the route is done. Picture 1.5 s later.",
+      "heard": [
+        "Bakery, Reading Cabin, Shell Shore! Every stop, and no dead ends. You are a real track builder!"
+      ],
+      "shot": "13-route-done.jpg"
+    },
+    {
+      "n": 14,
+      "id": "route-ride",
+      "did": "Three seconds on.",
+      "heard": [],
+      "shot": "14-route-ride.jpg"
+    },
+    {
+      "n": 15,
+      "id": "free-start",
+      "did": "Free play opens by itself: an empty 8 by 5 table, the rack of pieces below, seven buttons above.",
+      "heard": [
+        "Build your own railway! Tap a piece, then tap the table. Blow the whistle to send the train."
+      ],
+      "shot": "15-free-start.jpg",
+      "note": "Buttons along the top, left to right: Back (shows \"\u21a9\ufe0f\"), Repeat (shows \"\ud83c\udf08\"), Guided play (shows \"\ud83d\udccb\"), Help (shows \"\u2753\"), Whistle (shows \"\ud83d\ude82\"), Passenger (shows \"\ud83e\uddf8\"), Clear (shows \"\ud83e\uddf9\"). Rack: straight, curve, bridge, tunnel, chime, switch, cottage, rubber (shows \"\ud83e\uddfd\")."
+    },
+    {
+      "n": 16,
+      "id": "free-one",
+      "did": "Tapped the straight piece, then one square in the middle of the table.",
+      "heard": [],
+      "shot": "16-free-one.jpg"
+    },
+    {
+      "n": 17,
+      "id": "free-turn",
+      "did": "With the straight piece still chosen, tapped that same piece on the table again.",
+      "heard": [],
+      "shot": "17-free-turn.jpg",
+      "note": "Tapping a placed piece again with the same piece chosen turns it a quarter turn. Nothing on screen says so."
+    },
+    {
+      "n": 18,
+      "id": "free-other-tool",
+      "did": "Chose the curve, then tapped the straight piece on the table.",
+      "heard": [],
+      "shot": "18-free-other-tool.jpg",
+      "note": "Squares now: curve 3 3."
+    },
+    {
+      "n": 19,
+      "id": "free-row",
+      "did": "As a small child does: chose the straight piece and tapped every square of two rows, one after another.",
+      "heard": [],
+      "shot": "19-free-row.jpg",
+      "note": "16 straight pieces on the table."
+    },
+    {
+      "n": 20,
+      "id": "free-cover",
+      "did": "Then covered the rest of the table: curves on rows 1 and 5, straights on what was left of row 3.",
+      "heard": [],
+      "shot": "20-free-cover.jpg",
+      "note": "Rows 1 and 3 were covered. Row 5 could not be: the rack of pieces lies over the bottom row of the table (columns 2 to 7), so a tap there lands on the rack. The straight pieces laid in step 19 were turned by the game as their neighbours arrived."
+    },
+    {
+      "n": 21,
+      "id": "free-whistle-full",
+      "did": "Tapped the engine button (Whistle) with the table covered. Picture 2 s later.",
+      "heard": [
+        "Toot toot! Here comes the train!",
+        "The train stopped where the track ends. Add more track to keep it going."
+      ],
+      "shot": "21-free-whistle-full.jpg"
+    },
+    {
+      "n": 22,
+      "id": "free-whistle-after",
+      "did": "Six seconds on.",
+      "heard": [],
+      "shot": "22-free-whistle-after.jpg"
+    },
+    {
+      "n": 23,
+      "id": "rubber-three",
+      "did": "Chose the sponge (the rubber) and tapped three laid pieces, one after another.",
+      "heard": [
+        "Lifted off the table.",
+        "Lifted off the table.",
+        "Lifted off the table."
+      ],
+      "shot": "23-rubber-three.jpg"
+    },
+    {
+      "n": 24,
+      "id": "rubber-empty",
+      "did": "With the rubber, tapped a square that is already empty.",
+      "heard": [],
+      "shot": "24-rubber-empty.jpg"
+    },
+    {
+      "n": 25,
+      "id": "rubber-row",
+      "did": "With the rubber, cleared the whole of row 2, eight taps.",
+      "heard": [
+        "Lifted off the table.",
+        "Lifted off the table.",
+        "Lifted off the table.",
+        "Lifted off the table.",
+        "Lifted off the table.",
+        "Lifted off the table.",
+        "Lifted off the table.",
+        "Lifted off the table."
+      ],
+      "shot": "25-rubber-row.jpg"
+    },
+    {
+      "n": 26,
+      "id": "passenger",
+      "did": "Tapped the teddy button (Passenger) twice.",
+      "heard": [
+        "All aboard! A friend is riding the train.",
+        "All aboard! A friend is riding the train."
+      ],
+      "shot": "26-passenger.jpg"
+    },
+    {
+      "n": 27,
+      "id": "whistle-again",
+      "did": "Tapped the engine button again. Picture 2 s later.",
+      "heard": [
+        "Toot toot! Here comes the train!",
+        "The train stopped where the track ends. Add more track to keep it going."
+      ],
+      "shot": "27-whistle-again.jpg"
+    },
+    {
+      "n": 28,
+      "id": "whistle-again-after",
+      "did": "Six seconds on.",
+      "heard": [],
+      "shot": "28-whistle-again-after.jpg"
+    },
+    {
+      "n": 29,
+      "id": "pieces-special",
+      "did": "Laid one each of bridge, tunnel, chime, switch and cottage on empty squares of row 2.",
+      "heard": [],
+      "shot": "29-pieces-special.jpg"
+    },
+    {
+      "n": 30,
+      "id": "switch-tap",
+      "did": "Chose the straight piece, then tapped the switch on the table.",
+      "heard": [
+        "Click clack! The switch changed the way."
+      ],
+      "shot": "30-switch-tap.jpg"
+    },
+    {
+      "n": 31,
+      "id": "repeat",
+      "did": "Tapped the second button along the top (it shows a rainbow in free play; its name for a screen reader is \"Repeat\").",
+      "heard": [
+        "Build your own railway! Tap a piece, then tap the table. Blow the whistle to send the train."
+      ],
+      "shot": "31-repeat.jpg"
+    },
+    {
+      "n": 32,
+      "id": "clear",
+      "did": "Tapped the broom button (Clear).",
+      "heard": [
+        "A clean table for a new railway."
+      ],
+      "shot": "32-clear.jpg"
+    },
+    {
+      "n": 33,
+      "id": "whistle-empty",
+      "did": "Tapped the engine button with nothing on the table.",
+      "heard": [
+        "Toot toot! Here comes the train!",
+        "Lay some track first, then blow the whistle."
+      ],
+      "shot": "33-whistle-empty.jpg"
+    },
+    {
+      "n": 34,
+      "id": "guided-again",
+      "did": "Tapped the third button along the top (a clipboard in free play; its name is \"Guided play\").",
+      "heard": [
+        "Welcome to the Meadow Overlook train table! Our loop has a gap. Slide a straight piece into it."
+      ],
+      "shot": "34-guided-again.jpg"
+    },
+    {
+      "n": 35,
+      "id": "free-again",
+      "did": "Tapped the same button again (now it shows a rainbow; its name is \"Free play\").",
+      "heard": [
+        "Build your own railway! Tap a piece, then tap the table. Blow the whistle to send the train."
+      ],
+      "shot": "35-free-again.jpg"
+    },
+    {
+      "n": 36,
+      "id": "back",
+      "did": "Tapped the arrow (Back): the table closes.",
+      "heard": [],
+      "shot": "36-back.jpg"
+    }
+  ]
+}

@@ -6,13 +6,15 @@
  * until a pair is found. L3: 6 pairs where a word can pair with its picture
  * (a color patch for "red", three dots for "three") or with the same word.
  *
- * Unlike memory match (CA-09), two cards that do not match are not a wrong
- * answer: they flip back with no hint sound and no hint ladder. After two
- * misses in a row the partner of the next first card glows, silently.
+ * Two cards that do not match are not a wrong answer: they flip back with no
+ * hint sound and no hint ladder, and a press on a third card flips them back
+ * at once. Help comes late and by the size of the board, as in every pair game
+ * (../pairs.ts, backlog t-118): 14 misses on 8 cards, 21 on 12.
  * The star comes for finding every pair.
  */
 
 import type { Mode } from '../../progress';
+import { PairBoard, type Press } from '../pairs';
 import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
 import { SIGHT_PICTURES, sightWords, soundsAlike, type SightList } from './sight';
 import { levelFor } from './words';
@@ -29,11 +31,8 @@ export const PICTURE_PAIRS = 3;
 export class SightMemory extends Activity {
   readonly config: ReturnType<typeof levelFor<'sight-memory'>>;
   readonly cards: SightCard[];
-  readonly matched = new Set<number>();
-  /** Cards face up this turn (one or two). */
-  open: number[] = [];
-  /** Misses in a row (reset by a match). */
-  misses = 0;
+  /** Which cards are up, matched and seen, and when help is due: the rules all pair games share. */
+  readonly board: PairBoard;
 
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
@@ -53,6 +52,16 @@ export class SightMemory extends Activity {
         { word, face: pictured.includes(word) ? ('picture' as const) : ('word' as const) },
       ]),
     );
+    this.board = new PairBoard(this.cards.length, (i) => this.partner(i));
+  }
+
+  get matched(): Set<number> {
+    return this.board.matched;
+  }
+
+  /** Cards face up this turn (one, or the two of a miss). */
+  get open(): number[] {
+    return this.board.open;
   }
 
   get pairs(): number {
@@ -61,11 +70,11 @@ export class SightMemory extends Activity {
 
   /** Two cards that do not match are showing (they flip back next). */
   get missShowing(): boolean {
-    return this.open.length === 2;
+    return this.board.missShowing;
   }
 
   faceUp(i: number): boolean {
-    return this.matched.has(i) || this.open.includes(i);
+    return this.board.faceUp(i);
   }
 
   /** The other card with the same word as card i. */
@@ -73,33 +82,18 @@ export class SightMemory extends Activity {
     return this.cards.findIndex((c, j) => j !== i && c.word === this.cards[i].word);
   }
 
-  /** After two misses in a row: the card to glow (the open card's partner), silently. */
-  get glow(): number | undefined {
-    if (this.misses < 2 || this.open.length !== 1) return undefined;
-    return this.partner(this.open[0]);
+  /** A finger went down on card i: what it did on the board, and the answer when it found a pair. */
+  press(i: number): Press & { out: Outcome } {
+    const press = this.done ? this.board.press(-1) : this.board.press(i);
+    return { ...press, out: press.kind === 'match' ? this.right(true, this.board.done) : IGNORED };
   }
 
-  turn(i: number): Outcome {
-    if (this.done || this.missShowing || i < 0 || i >= this.cards.length || this.faceUp(i)) return IGNORED;
-    if (this.open.length === 0) {
-      this.open = [i];
-      return IGNORED;
-    }
-    const first = this.open[0];
-    if (this.cards[first].word !== this.cards[i].word) {
-      // Not a wrong answer: no hint ladder, the cards just flip back.
-      this.open = [first, i];
-      this.misses++;
-      return IGNORED;
-    }
-    this.open = [];
-    this.misses = 0;
-    this.matched.add(first).add(i);
-    return this.right(true, this.matched.size === this.cards.length);
-  }
-
-  /** Flip the two cards that did not match back over. */
+  /**
+   * The look is over: flip the two cards that did not match back over (and whatever the look-help
+   * showed). No view calls this (PairLooks ends the look on the board itself); the guess sweep's
+   * made-up children do, who play on the rules with no view (tools/guess/games/letters.ts), and the tests.
+   */
   hideMiss(): void {
-    if (this.missShowing) this.open = [];
+    this.board.endLook();
   }
 }

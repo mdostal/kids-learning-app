@@ -1,0 +1,15 @@
+{
+  "file": "sheet-3-20261218T230416Z.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "A sheet of 9 separate handmade plush stickers for a toddler storybook app, in the same soft plush look as the attached references: wool felt, fleece and knit textures, visible soft stitching, chunky rounded friendly shapes, gentle cheerful colours, warm upper-left key light, a soft contact shadow under each. A flat, even, pale warm-grey background (#E9E6E1). Arranged in a 3 column by 3 row grid, evenly spaced, each object whole, centred in its own cell and filling about two thirds of it, with clear empty space all round; nothing touches or crosses a cell edge, and nothing overlaps another object. Original designs only: no characters from films, shows, games or brands, no logos. No text, no words, no numbers and no letters anywhere (except a letter that an item below asks for), no outlines, no grid lines, no borders, no frames, no white sticker edges.\nTop row, left to right: (1) a jumping blue-grey felt dolphin, smiling; (2) a little black-and-white felt puffin with an orange striped beak; (3) a white-and-cream felt pelican with a big yellow beak pouch.\nMiddle row, left to right: (4) a pink felt piggy bank with a coin slot on its back; (5) a striped beach ball in red, yellow, blue and white felt panels; (6) a round yellow felt pufferfish with soft little spikes.\nBottom row, left to right: (7) a small wooden counting frame with three rods of round colourful wooden beads; (8) two soft plush toy dice, one red and one blue, with white dot faces; (9) two cream felt dominoes leaning together, with dark dots.\n",
+  "references": [
+    "art/characters/pip/model-sheet/pip_plush_sheet.png",
+    "public/assets/lantern/signs/games/shell-sort.png",
+    "public/assets/lantern/sticker/star-kite.webp"
+  ],
+  "aspect": "1:1",
+  "size": "2K",
+  "created": "2026-12-18T23:04:37+00:00",
+  "approved_by": null
+}

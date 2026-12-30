@@ -8,7 +8,9 @@
  * keeps the flat view.
  */
 
-import { GAME_WIDTH, hudBox } from '../layout';
+import { GAME_WIDTH, hudBox, hudChipBox, PUPPET_TOUCH } from '../layout';
+import { clampToArea, type Rect } from '../walk';
+import { ARCH_CELLS } from './archCells';
 
 export interface Pt {
   x: number;
@@ -26,6 +28,22 @@ export interface Hotspot extends Pt {
   plaque?: Pt;
   /** A medallion hung on a kite tail sways as well as bobbing (Rich only, never in calm). */
   sway?: true;
+}
+
+/** Where a picture stands in a room: its middle and size as drawn. */
+export interface ArchBox extends Pt {
+  width: number;
+  height: number;
+  /** A small wooden arch of its own round the picture; without it the picture fills an opening that is painted. */
+  framed?: true;
+}
+
+/** A painted opening: a door, a gate, an archway. Where it leads is `roomWays` (src/core/navigation.ts). */
+export interface Opening extends Hotspot {
+  /** Where the picture of a room stands when this opening leads to one. */
+  show?: ArchBox;
+  /** What is seen through it when it is the way outside, for an opening that does not look like one (tools/lantern/south/ways_out.py). */
+  outside?: ArchBox & { texture: string; file: string };
 }
 
 /** One layer of a layered place, drawn on the Rich tier only (Lite draws the place's own flat picture). */
@@ -58,10 +76,17 @@ export interface PaintedPlace {
   guideScale: readonly [number, number];
   /** Where the guide stands when the place opens. */
   start: Pt;
-  /** The way out: home (a world's first zone) or the zone before. */
-  wayBack: Hotspot;
-  /** The way on to the next zone, when there is one. */
-  wayOn?: Hotspot;
+  /** Where it stands on coming in through the opening on the left or the right, when the usual spot (`enterPlaceAt`) is not clear. */
+  enterLeft?: Pt;
+  enterRight?: Pt;
+  /** The painted opening on the left: a door, nearly always. */
+  wayBack: Opening;
+  /** The painted opening on the right, in every room but the last of its world. */
+  wayOn?: Opening;
+  /** Which of the two looks most like a door out: that one leads outside (ow-06). The left one when not said. */
+  door?: 'wayOn';
+  /** Where a small arch stands on the floor for a room next door that has no painted opening left for it. */
+  arch?: Hotspot;
   /** Where the zone's reading medallion stands (ZoneDef.medallion), when it has one (PANT-2636). */
   medallion?: Hotspot;
   /** One thing per game, by the game's spot id. */
@@ -110,6 +135,24 @@ export function plaqueAt(h: Hotspot): Pt {
   return h.plaque ?? { x: h.x - h.width / 2 + PLAQUE.inset, y: h.y - h.height / 2 + PLAQUE.inset };
 }
 
+/** A painted opening by its left, right, top and bottom edge. */
+const gap = (left: number, right: number, top: number, bottom: number): ArchBox => ({ x: (left + right) / 2, y: (top + bottom) / 2, width: right - left, height: bottom - top });
+
+/** The small arch, as large as it is everywhere. */
+const ARCH = { width: 126, height: 172 } as const;
+const framed = (x: number, y: number): ArchBox => ({ x, y, ...ARCH, framed: true });
+const arch = (x: number, y: number, standX: number, standY: number): Hotspot => ({ x, y, ...ARCH, standAt: { x: standX, y: standY } });
+
+/** The pictures in the arches that lead to the rooms, each cut from its room's painting, on one sheet (tools/lantern/south/ways_out.py). */
+export const ARCH_ROOMS = { texture: 'lantern.place.arch-rooms', file: 'places/arch-rooms.webp' } as const;
+/** The picture in the arch that leads to a room: the sheet and where on it (left, top, width, height), or null for a room that is next to none. */
+export const archPictureOf = (place: PaintedPlace): { texture: string; file: string; cell: readonly number[] } | null => {
+  const cell = ARCH_CELLS[place.id];
+  return cell ? { ...ARCH_ROOMS, cell } : null;
+};
+/** The frame of the small arch, empty. */
+export const ARCH_FRAME = { texture: 'lantern.place.arch-frame', file: 'places/arch-frame.webp' } as const;
+
 const SKY = 'places/cloud-meadow/';
 
 /**
@@ -142,7 +185,7 @@ export const CLOUD_MEADOW_SKY: PaintedPlace = {
   // The wicker balloon basket moored to a cloud post, far left.
   wayBack: { x: 135, y: 455, width: 190, height: 180, standAt: { x: 170, y: 660 } },
   // The rainbow kite tether arching off to the right, on to Music Pond.
-  wayOn: { x: 1085, y: 330, width: 160, height: 210, standAt: { x: 1010, y: 660 } },
+  wayOn: { x: 1085, y: 330, width: 160, height: 210, standAt: { x: 1010, y: 660 }, show: framed(1095, 318) },
   spots: {
     // On the low felt kite's ribbon tail.
     coloring: { x: 355, y: 390, width: 124, height: 124, standAt: { x: 355, y: 745 }, sway: true },
@@ -168,7 +211,8 @@ export const CLOUD_MEADOW_SKY: PaintedPlace = {
     puff: { x: 740, y: 470, width: 112, height: 112, standAt: { x: 740, y: 745 } },
     'tuft-right': { x: 850, y: 680, width: 180, height: 112, standAt: { x: 850, y: 640 } },
     'star-drop': { x: 715, y: 710, width: 112, height: 112, standAt: { x: 715, y: 710 } },
-    'rainbow-kite': { x: 1085, y: 330, width: 160, height: 210, standAt: { x: 1010, y: 660 } },
+    // The rainbow where it comes down below the arch to Music Pond, clear of the arch and the jigsaw.
+    'rainbow-kite': { x: 1124, y: 500, width: 112, height: 124, standAt: { x: 1010, y: 660 } },
   },
   critter: { x: 960, y: 800 },
 };
@@ -186,7 +230,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 680 },
     wayBack: { x: 124, y: 372, width: 212, height: 350, standAt: { x: 170, y: 600 } },
-    wayOn: { x: 1062, y: 372, width: 188, height: 350, standAt: { x: 1050, y: 600 } },
+    wayOn: { x: 1062, y: 372, width: 188, height: 350, standAt: { x: 1050, y: 600 }, show: gap(1021, 1131, 228, 508) },
     spots: {
       // The ladybug on the left sill.
       'warm-up-lines': { x: 400, y: 408, width: 146, height: 92, standAt: { x: 330, y: 705 }, pin: { x: 344, y: 356 }, plaque: { x: 453, y: 382 } },
@@ -204,7 +248,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 255, y: 792 },
   },
   {
-    // Little Letters: a glass garden room behind the cabin. The door goes back to the cabin, the steps go up to the attic.
+    // Little Letters: a glass garden room behind the cabin.
     id: 'little-letters-garden-room',
     worldId: 'writing',
     zoneId: 'little-letters',
@@ -213,8 +257,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 680 },
-    wayBack: { x: 125, y: 420, width: 190, height: 340, standAt: { x: 170, y: 620 } },
-    wayOn: { x: 1075, y: 425, width: 180, height: 330, standAt: { x: 1050, y: 620 } },
+    wayBack: { x: 125, y: 420, width: 190, height: 340, standAt: { x: 170, y: 620 }, show: gap(48, 192, 268, 585) },
+    wayOn: { x: 1075, y: 425, width: 180, height: 330, standAt: { x: 1050, y: 620 }, show: gap(1020, 1136, 265, 575) },
     spots: {
       // The snail on its flowerpot (the snail only, so the guide can stand in front of the pot).
       'print-lower-c': { x: 355, y: 415, width: 180, height: 130, standAt: { x: 340, y: 720 } },
@@ -230,7 +274,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 255, y: 792 },
   },
   {
-    // Loop Lane: an attic study under the roof. The stairs go back down, the little door goes out to the porch.
+    // Loop Lane: an attic study under the roof. The stairs go down to the porch.
     id: 'loop-lane-attic',
     worldId: 'writing',
     zoneId: 'loop-lane',
@@ -239,8 +283,10 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 190 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 700 },
-    wayBack: { x: 125, y: 560, width: 200, height: 160, standAt: { x: 200, y: 680 } },
-    wayOn: { x: 1085, y: 490, width: 150, height: 300, standAt: { x: 1060, y: 680 } },
+    enterLeft: { x: 300, y: 690 },
+    wayBack: { x: 125, y: 572, width: 200, height: 190, standAt: { x: 200, y: 680 }, show: framed(110, 579) },
+    wayOn: { x: 1085, y: 490, width: 150, height: 300, standAt: { x: 1060, y: 680 }, show: framed(1085, 550) },
+    door: 'wayOn',
     spots: {
       // The ribbon in three loops on its hook.
       'cursive-warm-up': { x: 215, y: 397, width: 70, height: 155, standAt: { x: 250, y: 700 }, plaque: { x: 215, y: 450 } },
@@ -256,7 +302,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 792 },
   },
   {
-    // Paper Porch: the cabin's covered front porch, the end of the path (no way on). The front door goes back inside.
+    // Paper Porch: the cabin's covered front porch, the end of the path (no way on).
     id: 'paper-porch',
     worldId: 'writing',
     zoneId: 'paper-porch',
@@ -265,10 +311,11 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 680 },
-    wayBack: { x: 125, y: 380, width: 210, height: 340, standAt: { x: 170, y: 620 } },
+    wayBack: { x: 125, y: 380, width: 210, height: 340, standAt: { x: 155, y: 620 }, show: gap(48, 196, 244, 545) },
+    arch: arch(290, 636, 430, 730),
     spots: {
-      // The pencil in its cup.
-      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 320, y: 700 }, plaque: { x: 318, y: 440 } },
+      // The pencil in its cup. The guide stands to its right, clear of the arch (so in Word Tree and Shape Shop).
+      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 428, y: 700 }, plaque: { x: 318, y: 440 } },
       // The open notebook on the desk.
       'write-words': { x: 472, y: 416, width: 176, height: 80, standAt: { x: 480, y: 700 } },
       // The blank name sign on the middle post.
@@ -280,7 +327,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Reading Cabin (Letter Garden's first zone, PANT-2636 / PANT-3000): cozy storybook phonics cabin.
-    // The front door goes back to the home village, the warm archway goes on to Sprout Patch.
     id: 'reading-cabin',
     worldId: 'letters',
     zoneId: 'main',
@@ -290,7 +336,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 690 },
     wayBack: { x: 120, y: 380, width: 200, height: 340, standAt: { x: 170, y: 620 } },
-    wayOn: { x: 1065, y: 385, width: 190, height: 330, standAt: { x: 1030, y: 620 } },
+    wayOn: { x: 1065, y: 385, width: 190, height: 330, standAt: { x: 1030, y: 620 }, show: gap(1032, 1146, 238, 535) },
     spots: {
       // The felt honeybee beside the potted daisy on the left windowsill.
       'sound-bee': { x: 390, y: 400, width: 140, height: 110, standAt: { x: 375, y: 710 } },
@@ -305,7 +351,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Sprout Patch (Letter Garden's second zone since PANT-2636): a potting shed opening onto the garden.
-    // The door goes back to the Reading Cabin (so does the medallion on the floor), the archway goes on to Block Bridge.
     id: 'sprout-patch-shed',
     worldId: 'letters',
     zoneId: 'sprout-patch',
@@ -314,12 +359,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 680 },
-    wayBack: { x: 115, y: 375, width: 200, height: 340, standAt: { x: 170, y: 620 } },
-    wayOn: { x: 1070, y: 375, width: 190, height: 340, standAt: { x: 1040, y: 620 } },
+    wayBack: { x: 115, y: 375, width: 200, height: 340, standAt: { x: 170, y: 620 }, show: gap(50, 194, 240, 528) },
+    wayOn: { x: 1070, y: 375, width: 190, height: 340, standAt: { x: 1040, y: 620 }, show: gap(1022, 1135, 238, 535) },
+    enterLeft: { x: 420, y: 700 },
     medallion: { x: 330, y: 600, width: 112, height: 112, standAt: { x: 420, y: 680 } },
     spots: {
-      // The big felt flower in its pot.
-      'find-letter': { x: 296, y: 382, width: 112, height: 166, standAt: { x: 296, y: 710 } },
+      // The big felt flower in its pot. The guide stands to its left, clear of the medallion's middle.
+      'find-letter': { x: 296, y: 382, width: 112, height: 166, standAt: { x: 240, y: 725 } },
       // The terracotta seed pot with sprouts.
       'letter-pairs': { x: 426, y: 416, width: 100, height: 96, standAt: { x: 426, y: 710 } },
       // The plush toy bee beside its beehive.
@@ -335,7 +381,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Block Bridge (Letter Garden's second zone): a playroom with a toy-block bridge across it.
-    // The door goes back to Sprout Patch, the archway goes on to Picture Pond.
     id: 'block-bridge-playroom',
     worldId: 'letters',
     zoneId: 'block-bridge',
@@ -344,8 +389,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 680 },
-    wayBack: { x: 110, y: 380, width: 200, height: 340, standAt: { x: 170, y: 630 } },
-    wayOn: { x: 1072, y: 380, width: 190, height: 340, standAt: { x: 1035, y: 630 } },
+    wayBack: { x: 110, y: 380, width: 200, height: 340, standAt: { x: 170, y: 630 }, show: gap(48, 192, 240, 532) },
+    wayOn: { x: 1072, y: 380, width: 190, height: 340, standAt: { x: 1035, y: 630 }, show: gap(1028, 1138, 240, 540) },
     spots: {
       // The blank wooden letter block on a low stool.
       'spin-blocks': { x: 303, y: 430, width: 104, height: 90, standAt: { x: 303, y: 720 } },
@@ -364,7 +409,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Picture Pond (Letter Garden's third zone): a garden pond clearing.
-    // The left door goes back to Block Bridge, the upper-right archway goes on to Word Tree.
     id: 'picture-pond-clearing',
     worldId: 'letters',
     zoneId: 'picture-pond',
@@ -373,8 +417,9 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 620, width: GAME_WIDTH - 140, height: 180 },
     guideScale: [0.5, 0.6],
     start: { x: 590, y: 740 },
-    wayBack: { x: 125, y: 482, width: 210, height: 265, standAt: { x: 185, y: 730 } },
-    wayOn: { x: 1035, y: 248, width: 190, height: 265, standAt: { x: 960, y: 730 } },
+    wayBack: { x: 125, y: 482, width: 210, height: 265, standAt: { x: 185, y: 730 }, show: gap(98, 203, 395, 585) },
+    wayOn: { x: 1035, y: 252, width: 190, height: 256, standAt: { x: 960, y: 730 }, show: gap(985, 1092, 146, 345) },
+    enterRight: { x: 968, y: 730 },
     spots: {
       // The plush toy frog on its mossy stone.
       'picture-word': { x: 358, y: 465, width: 126, height: 160, standAt: { x: 358, y: 775 } },
@@ -393,7 +438,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Word Tree (Letter Garden's fourth and final zone): a cosy library inside a hollow tree (no way on).
-    // The door goes back to Picture Pond.
     id: 'word-tree-library',
     worldId: 'letters',
     zoneId: 'word-tree',
@@ -402,10 +446,11 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 700 },
-    wayBack: { x: 115, y: 405, width: 200, height: 340, standAt: { x: 170, y: 650 } },
+    wayBack: { x: 109, y: 405, width: 188, height: 340, standAt: { x: 138, y: 650 }, show: gap(50, 196, 262, 565) },
+    arch: arch(268, 624, 406, 725),
     spots: {
       // The small potted tree on a low wooden stool.
-      'word-family': { x: 308, y: 408, width: 130, height: 205, standAt: { x: 308, y: 745 } },
+      'word-family': { x: 308, y: 408, width: 130, height: 205, standAt: { x: 408, y: 745 } },
       // The colourful bubble wand in a wooden cup with floating bubbles.
       'sight-pop': { x: 460, y: 425, width: 110, height: 175, standAt: { x: 460, y: 745 } },
       // The neat row of blank colourful cards on a low wooden table.
@@ -421,7 +466,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Tide Pools (Counting Cove's first zone): a cosy beach hut by the water.
-    // The porthole door goes back to the map, the archway goes on to Hop Dock.
     id: 'tide-pools-hut',
     worldId: 'numbers',
     zoneId: 'main',
@@ -430,8 +474,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 580, width: GAME_WIDTH - 140, height: 220 },
     guideScale: [0.62, 0.8],
     start: { x: 590, y: 690 },
-    wayBack: { x: 80, y: 400, width: 140, height: 380, standAt: { x: 155, y: 650 } },
-    wayOn: { x: 1100, y: 400, width: 140, height: 380, standAt: { x: 1025, y: 650 } },
+    wayBack: { x: 80, y: 420, width: 140, height: 440, standAt: { x: 155, y: 650 } },
+    wayOn: { x: 1100, y: 408, width: 140, height: 440, standAt: { x: 1025, y: 650 }, show: gap(1042, 1136, 188, 622) },
     spots: {
       // The stitched red felt plush toy crab on a wooden crate.
       'count-tap': { x: 262, y: 448, width: 170, height: 130, standAt: { x: 262, y: 750 } },
@@ -448,7 +492,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Hop Dock (Counting Cove's second zone): a wooden dock over calm winter water.
-    // The left gate goes back to Tide Pools, the right archway goes on to Number Pier.
     id: 'hop-dock',
     worldId: 'numbers',
     zoneId: 'hop-dock',
@@ -457,8 +500,9 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 515, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.58, 0.72],
     start: { x: 590, y: 640 },
-    wayBack: { x: 160, y: 325, width: 195, height: 240, standAt: { x: 185, y: 585 } },
-    wayOn: { x: 1048, y: 270, width: 210, height: 310, standAt: { x: 1015, y: 585 } },
+    wayBack: { x: 160, y: 325, width: 195, height: 240, standAt: { x: 185, y: 585 }, show: gap(86, 214, 215, 355) },
+    wayOn: { x: 1048, y: 275, width: 210, height: 300, standAt: { x: 1015, y: 585 }, show: gap(975, 1108, 165, 402) },
+    enterRight: { x: 1050, y: 590 },
     spots: {
       // The mossy wooden log with the stitched green plush toy frog.
       'hop-in': { x: 398, y: 375, width: 190, height: 175, standAt: { x: 398, y: 690 } },
@@ -473,7 +517,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Number Pier (Counting Cove's third zone): the end of the pier over calm winter water.
-    // The left archway goes back to Hop Dock, the right archway goes on to Shape Shop.
     id: 'number-pier',
     worldId: 'numbers',
     zoneId: 'number-pier',
@@ -482,8 +525,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.58, 0.72],
     start: { x: 590, y: 710 },
-    wayBack: { x: 135, y: 260, width: 200, height: 340, standAt: { x: 165, y: 685 } },
-    wayOn: { x: 1040, y: 270, width: 220, height: 340, standAt: { x: 1015, y: 685 } },
+    wayBack: { x: 135, y: 285, width: 200, height: 290, standAt: { x: 165, y: 685 }, show: gap(84, 200, 142, 376), outside: { ...gap(84, 200, 116, 376), texture: 'lantern.place.way-out-shapes', file: 'places/way-out-shapes.webp' } },
+    wayOn: { x: 1040, y: 282, width: 220, height: 312, standAt: { x: 1015, y: 685 }, show: gap(965, 1092, 135, 378) },
     spots: {
       // The sturdy blank wooden pier post wrapped with thick rope.
       'number-line': { x: 358, y: 292, width: 110, height: 205, standAt: { x: 358, y: 720 } },
@@ -500,7 +543,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Shape Shop (Counting Cove's fourth and last zone): a cosy little seaside corner shop.
-    // The left door goes back to Number Pier; there is no next zone.
     id: 'shape-shop',
     worldId: 'numbers',
     zoneId: 'shape-shop',
@@ -509,12 +551,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
-    wayBack: { x: 100, y: 385, width: 165, height: 320, standAt: { x: 130, y: 760 } },
+    wayBack: { x: 100, y: 385, width: 165, height: 320, standAt: { x: 97, y: 760 }, show: gap(48, 186, 250, 545) },
+    arch: arch(226, 643, 356, 745),
     spots: {
       // The red-and-cream striped fabric awning over the seaside display shelf.
       'shape-hunt': { x: 435, y: 285, width: 230, height: 120, standAt: { x: 435, y: 690 } },
       // The chunky wooden shape-sorter box with cutout shapes and felt blocks on a stool.
-      'shape-sort': { x: 265, y: 488, width: 155, height: 148, standAt: { x: 265, y: 785 } },
+      'shape-sort': { x: 265, y: 485, width: 155, height: 142, standAt: { x: 358, y: 785 } },
       // The colourful string of beads on a wooden peg stand on a crate.
       patterns: { x: 578, y: 485, width: 135, height: 150, standAt: { x: 578, y: 785 } },
       // The stitched felt coin purse with brass clasp and blank golden coins on a table.
@@ -528,7 +571,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Harvest Yard (Kwanzaa's second and last zone): a cosy outdoor harvest yard at twilight.
-    // The left garden gate goes back to the Family Room; there is no next zone.
     id: 'harvest-yard',
     worldId: 'kwanzaa',
     zoneId: 'harvest-yard',
@@ -537,7 +579,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
-    wayBack: { x: 170, y: 395, width: 200, height: 250, standAt: { x: 175, y: 760 } },
+    wayBack: { x: 170, y: 395, width: 200, height: 250, standAt: { x: 175, y: 760 }, show: gap(88, 262, 290, 498) },
+    arch: arch(310, 622, 442, 760),
     spots: {
       // Woven harvest basket brimming with colourful felt mazao produce on a wooden bench.
       'harvest-walk': { x: 478, y: 440, width: 220, height: 190, standAt: { x: 478, y: 785 } },
@@ -550,7 +593,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Window Street (Hanukkah's second and last zone): a quiet night street of lit house windows.
-    // The left door goes back to the Family Dining Room; there is no next zone.
     id: 'window-street',
     worldId: 'hanukkah',
     zoneId: 'window-street',
@@ -559,7 +601,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
-    wayBack: { x: 120, y: 422, width: 200, height: 330, standAt: { x: 140, y: 750 } },
+    wayBack: { x: 120, y: 422, width: 200, height: 330, standAt: { x: 140, y: 750 }, show: gap(48, 196, 285, 575) },
+    arch: arch(300, 617, 430, 750),
     spots: {
       // The stitched royal-blue felt gelt pouch with blank golden coins on a low wooden porch step.
       'gelt-hunt': { x: 450, y: 425, width: 225, height: 210, standAt: { x: 450, y: 750 } },
@@ -572,7 +615,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Leafy Trail (Whisper Woods's first zone): a cosy woodland forest clearing.
-    // The left gate goes back to the home map; the right archway leads on to Firefly Glen.
     id: 'leafy-trail',
     worldId: 'woods',
     zoneId: 'main',
@@ -582,7 +624,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
     wayBack: { x: 112, y: 408, width: 175, height: 290, standAt: { x: 130, y: 760 } },
-    wayOn: { x: 1068, y: 408, width: 175, height: 290, standAt: { x: 1050, y: 760 } },
+    wayOn: { x: 1068, y: 408, width: 175, height: 290, standAt: { x: 1050, y: 760 }, show: gap(1018, 1124, 290, 530) },
     spots: {
       // The woven wicker basket overflowing with colourful stitched felt leaves on a mossy log.
       'leaf-sort': { x: 315, y: 455, width: 165, height: 175, standAt: { x: 315, y: 780 } },
@@ -599,7 +641,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Firefly Glen (Whisper Woods' second and last zone): the woods at night.
-    // The left trail archway goes back to Leafy Trail; there is no next zone.
     id: 'firefly-glen',
     worldId: 'woods',
     zoneId: 'firefly-glen',
@@ -608,10 +649,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 655, width: GAME_WIDTH - 140, height: 155 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 745 },
-    wayBack: { x: 180, y: 440, width: 220, height: 380, standAt: { x: 185, y: 760 } },
+    wayBack: { x: 165, y: 425, width: 152, height: 300, standAt: { x: 147, y: 760 }, show: gap(104, 240, 285, 574) },
+    // Locked in, with no arch there: beside the door that leads to the room before.
+    enterLeft: { x: 320, y: 745 },
+    arch: arch(304, 638, 456, 780),
     spots: {
       // The chunky glass mason jar glowing with firefly light specks on a mossy stump.
-      'firefly-numbers': { x: 430, y: 460, width: 160, height: 195, standAt: { x: 430, y: 780 } },
+      'firefly-numbers': { x: 430, y: 457, width: 160, height: 189, standAt: { x: 456, y: 780 } },
       // The chunky wooden clipboard with blank cream felt paper and pencil on a mossy stump.
       'scavenger-list': { x: 805, y: 415, width: 220, height: 265, standAt: { x: 805, y: 780 } },
     },
@@ -620,7 +664,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   CLOUD_MEADOW_SKY,
   {
     // Music Pond (Cloud Meadow's second zone): a quiet pond clearing at dusk.
-    // The left gate goes back to Crayon Hill; there is no next zone.
     id: 'music-pond',
     worldId: 'calm',
     zoneId: 'music-pond',
@@ -629,10 +672,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 110, y: 595, width: GAME_WIDTH - 220, height: 205 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 715 },
-    wayBack: { x: 158, y: 478, width: 235, height: 235, standAt: { x: 180, y: 650 } },
+    wayBack: { x: 154, y: 459, width: 224, height: 196, standAt: { x: 158, y: 650 }, show: gap(72, 232, 395, 575) },
+    // Locked in, with no arch there: beside the door that leads to the room before.
+    enterLeft: { x: 345, y: 745 },
+    arch: arch(284, 643, 440, 780),
     spots: {
       // The colourful wooden toy xylophone with two mallets on a low mossy stone.
-      xylophone: { x: 392, y: 500, width: 205, height: 96, standAt: { x: 392, y: 780 } },
+      xylophone: { x: 392, y: 500, width: 205, height: 96, standAt: { x: 440, y: 780 } },
       // The big cream-and-peach spiral seashell on a woven cushion on a wooden stump.
       'sound-match': { x: 605, y: 472, width: 180, height: 150, standAt: { x: 605, y: 780 }, plaque: { x: 605, y: 472 } },
       // The stitched green felt plush frog-shaped toy drum on a wooden log.
@@ -644,7 +690,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Christmas Living Room (christmas/main): a cosy wooden living room with a fir tree.
-    // The left door goes back to the Lantern home map; the right archway goes on to Gingerbread Lane.
     id: 'christmas-living-room',
     worldId: 'christmas',
     zoneId: 'main',
@@ -654,7 +699,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 700 },
     wayBack: { x: 115, y: 380, width: 170, height: 320, standAt: { x: 135, y: 720 } },
-    wayOn: { x: 1068, y: 380, width: 170, height: 320, standAt: { x: 1045, y: 720 } },
+    wayOn: { x: 1068, y: 380, width: 170, height: 320, standAt: { x: 1045, y: 720 }, show: gap(1022, 1135, 235, 520) },
     spots: {
       // The plush green fir tree with warm golden fairy lights in a round wooden stand.
       tree: { x: 390, y: 350, width: 190, height: 350, standAt: { x: 390, y: 750 } },
@@ -671,7 +716,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Gingerbread Lane (Christmas's second zone): a warm cosy wooden kitchen.
-    // The left archway goes back to Living Room; the right door goes on to Snow Yard.
     id: 'gingerbread-lane',
     worldId: 'christmas',
     zoneId: 'gingerbread-lane',
@@ -680,13 +724,17 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 575, width: GAME_WIDTH - 140, height: 215 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
-    wayBack: { x: 108, y: 392, width: 175, height: 320, standAt: { x: 130, y: 740 } },
-    wayOn: { x: 1070, y: 392, width: 175, height: 320, standAt: { x: 1040, y: 740 } },
+    wayBack: { x: 108, y: 392, width: 175, height: 320, standAt: { x: 130, y: 740 }, show: gap(48, 162, 258, 522) },
+    wayOn: { x: 1070, y: 392, width: 175, height: 320, standAt: { x: 1040, y: 740 }, show: gap(1000, 1132, 250, 535) },
+    door: 'wayOn',
+    // Beside the archway back to the living room, not past the arch to the Snow Yard.
+    enterLeft: { x: 235, y: 715 },
+    arch: arch(462, 520, 596, 740),
     spots: {
       // The woven wicker basket filled with colourful glossy round Christmas ornaments on a low stool.
       'ornament-hunt': { x: 300, y: 460, width: 130, height: 170, standAt: { x: 300, y: 760 } },
       // The lush evergreen holiday wreath with a bright red felt bow hanging on the pantry door.
-      'wreath-walk': { x: 450, y: 348, width: 145, height: 170, standAt: { x: 450, y: 740 } },
+      'wreath-walk': { x: 450, y: 348, width: 145, height: 170, standAt: { x: 450, y: 788 } },
       // The big lush evergreen Christmas tree with a golden star on top in a wooden tub.
       'trim-the-tree': { x: 662, y: 372, width: 185, height: 340, standAt: { x: 662, y: 760 } },
       // The frosted gingerbread house with icing trim and gumdrops on a low wooden table.
@@ -696,7 +744,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Snow Yard (Christmas's third and last zone): a cosy snowy back yard behind a winter cottage.
-    // The left cottage door goes back to Gingerbread Lane; there is no next zone.
     id: 'snow-yard',
     worldId: 'christmas',
     zoneId: 'snow-yard',
@@ -705,10 +752,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
-    wayBack: { x: 165, y: 345, width: 210, height: 400, standAt: { x: 185, y: 760 } },
+    wayBack: { x: 165, y: 345, width: 210, height: 400, standAt: { x: 185, y: 760 }, show: gap(118, 232, 150, 545) },
+    // Locked in, with no arch there: beside the door that leads to the room before.
+    enterLeft: { x: 320, y: 745 },
+    arch: arch(320, 643, 454, 785),
     spots: {
       // The plump stitched white felt plush snow friend with a knitted green beanie and striped scarf.
-      'snow-friend': { x: 460, y: 410, width: 200, height: 320, standAt: { x: 460, y: 785 } },
+      'snow-friend': { x: 460, y: 403, width: 200, height: 306, standAt: { x: 460, y: 785 } },
       // The empty wooden picture frame on a chunky wooden easel.
       'sticker-scene': { x: 800, y: 365, width: 320, height: 410, standAt: { x: 800, y: 785 } },
     },
@@ -716,7 +766,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Hanukkah Family Dining Room (Hanukkah's first zone): an evening family dining room.
-    // The left door goes back to the home map; the right archway leads to Window Street.
     id: 'hanukkah-dining-room',
     worldId: 'hanukkah',
     zoneId: 'main',
@@ -725,8 +774,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     floor: { x: 70, y: 660, width: GAME_WIDTH - 140, height: 145 },
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 745 },
-    wayBack: { x: 115, y: 430, width: 170, height: 340, standAt: { x: 150, y: 760 } },
-    wayOn: { x: 1055, y: 430, width: 170, height: 340, standAt: { x: 1030, y: 760 } },
+    wayBack: { x: 115, y: 440, width: 170, height: 400, standAt: { x: 150, y: 760 } },
+    wayOn: { x: 1055, y: 442, width: 170, height: 404, standAt: { x: 1030, y: 760 }, show: gap(990, 1097, 246, 640) },
     spots: {
       // The glowing golden Hanukkah menorah on the evening window sill.
       menorah: { x: 590, y: 370, width: 165, height: 150, standAt: { x: 590, y: 735 } },
@@ -741,7 +790,6 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
   {
     // Kwanzaa Family Room (kwanzaa/main): a warm timber family room with woven banners.
-    // The left door goes back to the map; the right doorway leads out to the Harvest Yard.
     id: 'kwanzaa-family-room',
     worldId: 'kwanzaa',
     zoneId: 'main',
@@ -751,10 +799,12 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     guideScale: [0.56, 0.7],
     start: { x: 590, y: 710 },
     wayBack: { x: 115, y: 390, width: 190, height: 340, standAt: { x: 130, y: 760 } },
-    wayOn: { x: 1070, y: 390, width: 180, height: 340, standAt: { x: 1050, y: 760 } },
+    wayOn: { x: 1070, y: 390, width: 180, height: 340, standAt: { x: 1050, y: 760 }, show: gap(1040, 1135, 255, 545) },
+    door: 'wayOn',
+    arch: arch(300, 638, 435, 770),
     spots: {
       // The chunky wooden kinara with seven lit candles (three red, one black, three green).
-      kinara: { x: 368, y: 420, width: 175, height: 155, standAt: { x: 368, y: 770 } },
+      kinara: { x: 368, y: 420, width: 175, height: 155, standAt: { x: 435, y: 770 } },
       // The woven harvest basket of crops (mazao) on a low wooden stool.
       harvest: { x: 538, y: 445, width: 130, height: 125, standAt: { x: 538, y: 770 } },
       // The woven straw mkeka mat with crimson, black and green stripes on a low bench.
@@ -786,10 +836,12 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     props: {
       'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
+      // The Plushie Salon sign (PANT-2832): on the empty wall between the lantern and the window.
+      salon: { x: 650, y: 215, width: 140, height: 130, standAt: { x: 650, y: 760 } },
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
       // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
-      cobbler: { x: 648, y: 203, width: 152, height: 128, standAt: { x: 648, y: 760 } },
+      cobbler: { x: 830, y: 203, width: 152, height: 128, standAt: { x: 830, y: 760 } },
     },
     storySpots: {
       mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },
@@ -823,6 +875,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
   return [
     { name: 'way back', at: p.wayBack },
     ...(p.wayOn ? [{ name: 'way on', at: p.wayOn }] : []),
+    ...(p.arch ? [{ name: 'arch', at: p.arch }] : []),
     ...(p.medallion ? [{ name: 'medallion', at: p.medallion }] : []),
     ...Object.entries(p.spots).map(([id, at]) => ({ name: id, at })),
     ...Object.entries(p.seats ?? {}).map(([id, at]) => ({ name: id, at })),
@@ -832,7 +885,8 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
 }
 
 /** The top bar's buttons, as boxes no star pin should sit under. */
-export const HUD_BOXES = (['book', 'stars', 'map', 'hearts', 'grownUp', 'mute'] as const).map((k) => ({ ...hudBox(k), top: 0 }));
+/** The top bar's buttons and jar chips (at their widest: 999 stars, 99 hearts), as boxes no star pin should sit under. */
+export const HUD_BOXES = [...(['book', 'map', 'grownUp', 'mute'] as const).map((k) => hudBox(k)), hudChipBox('stars', 3), hudChipBox('hearts', 2)].map((b) => ({ ...b, top: 0 }));
 
 /** The guide's height (antennae included) at full size, and how big it is standing at `y` on a place's floor. */
 export const GUIDE_HEIGHT = 300;
@@ -840,4 +894,38 @@ export const GUIDE_HEIGHT = 300;
 export function guideScaleAt(p: PaintedPlace, y: number): number {
   const t = Math.min(Math.max((y - p.floor.y) / p.floor.height, 0), 1);
   return p.guideScale[0] + (p.guideScale[1] - p.guideScale[0]) * t;
+}
+
+/** Everything the painted guide answers a tap on, standing at `at` in a place. */
+export function guideTouchBox(p: PaintedPlace, at: Pt): Rect {
+  const s = guideScaleAt(p, at.y);
+  const { width, height, below } = PUPPET_TOUCH;
+  return { x: at.x - (width * s) / 2, y: at.y + (below - height) * s, width: width * s, height: height * s };
+}
+
+/** Which way of a room: the painted opening on the left or on the right, or the arch on the floor. */
+export type WaySpot = 'wayBack' | 'wayOn' | 'arch';
+
+/** Where the guide stands on coming in by a way: beside it, clear of the picture in it. */
+export function enterPlaceAt(p: PaintedPlace, way: WaySpot): Pt {
+  if (way === 'arch' && p.arch) return p.arch.standAt;
+  return way === 'wayOn' ? (p.enterRight ?? { x: 905, y: 690 }) : (p.enterLeft ?? { x: 275, y: 690 });
+}
+
+/** Every spot the guide comes to rest on by itself in a place: at the start, on coming in from either side, and at each thing. */
+export function standingSpots(p: PaintedPlace): { name: string; at: Pt }[] {
+  const left = enterPlaceAt(p, 'wayBack');
+  return [
+    { name: 'start', at: p.start },
+    // An arch that stands on that spot is the way he comes in by, and he stands beside it.
+    { name: 'in on the left', at: p.arch && left.x > p.arch.x - p.arch.width ? p.arch.standAt : left },
+    { name: 'in on the right', at: enterPlaceAt(p, 'wayOn') },
+    ...hotspotsOf(p).map(({ name, at }) => ({ name, at: at.standAt })),
+    ...Object.entries(p.storySpots ?? {}).map(([name, at]) => ({ name, at: at.standAt })),
+  ].map(({ name, at }) => ({ name, at: clampToArea(at, p.floor) }));
+}
+
+/** The ways out of a place: its painted openings, its arch and its medallion. */
+export function waysOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
+  return hotspotsOf(p).filter(({ at }) => at === p.wayBack || at === p.wayOn || at === p.arch || at === p.medallion);
 }

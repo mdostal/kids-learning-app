@@ -1,0 +1,106 @@
+name: open-world
+title: Open the rest of the painted map, land by land; the south, then the west, with no more than two rooms side by side
+target_codebase: /pantheon/code/worktrees/kids-learning-app/open-world
+methodology: tdd
+version_bump: minor
+sidecar_retention: committed
+git_flow:
+  base_branch: dev
+  branch_strategy: per-story
+  note: each story ships alone to dev
+planning_team:
+  matched_tags:
+  - architecture
+  - ui
+  - performance
+  roster:
+  - orchestrator (research, writing)
+  - tpm (independent grill, one round)
+  per_tag_reasoning:
+    architecture: what a sign, a room and the open block mean in the code
+    ui: doors, archways, the picture map
+    performance: first download and tiles held
+  confidence: matched
+  gate_decisions:
+    lite: true
+    skip_sign_off: the founder said go on 2026-12-28; he sees the doors on the review page before a public release
+    not_run: separate researcher, writer, architect and ui-designer personas; concept illustration (image tool not connected); tracker publishing
+source:
+  triage: t-127
+  related:
+  - t-094
+  - t-111
+  - t-007
+  - t-119
+  - t-120
+  - t-044
+  - t-145
+  founder: '2026-12-28: "Let''s try to start getting the rest of the map blown out."'
+stories:
+- id: ow-01-smaller-pictures
+  title: Signs, critters, outfits and treasures as WebP
+  complexity: low
+  depends_on: []
+- id: ow-02-signs-name-rooms
+  title: A sign names its rooms, and an archway at a cut leads outside
+  complexity: high
+  depends_on:
+  - ow-01-smaller-pictures
+- id: ow-03-paint-the-south
+  title: Paths and joins for the south, and its large tiles
+  complexity: medium
+  depends_on:
+  - ow-01-smaller-pictures
+- id: ow-04-open-the-south
+  title: 'The south opens: school, farm shop, duck pond'
+  complexity: high
+  depends_on:
+  - ow-02-signs-name-rooms
+  - ow-03-paint-the-south
+- id: ow-06-the-big-door-goes-outside
+  title: The big door goes outside, in every painted room
+  complexity: medium
+  depends_on:
+  - ow-04-open-the-south
+- id: ow-05-the-whole-walk
+  title: The south walked as a child would, and the review page
+  complexity: medium
+  depends_on:
+  - ow-06-the-big-door-goes-outside
+- id: ow-07-the-sharp-pack
+  title: The sharp map tiles arrive in the background
+  complexity: high
+  depends_on:
+  - ow-06-the-big-door-goes-outside
+- id: ow-08-tools-for-a-column
+  title: 'Painting tools: open a column, and measure joins on shipped tiles'
+  complexity: medium
+  depends_on:
+  - ow-07-the-sharp-pack
+- id: ow-09-paint-the-west
+  title: Joins, paths and signs for the west
+  complexity: high
+  depends_on:
+  - ow-08-tools-for-a-column
+- id: ow-10-open-the-west
+  title: 'The west opens: the painting orchard and the frozen lake'
+  complexity: high
+  depends_on:
+  - ow-09-paint-the-west
+- id: ow-11-my-picture-on-the-easel
+  title: The child's last drawing hangs on the easel
+  complexity: medium
+  depends_on:
+  - ow-10-open-the-west
+- id: ow-12-more-to-touch-in-the-west
+  title: Apples, baskets, the mill and an animal answer
+  complexity: medium
+  depends_on:
+  - ow-10-open-the-west
+- id: ow-13-the-west-walked
+  title: The west walked as a child would, and the review page
+  complexity: medium
+  depends_on:
+  - ow-11-my-picture-on-the-easel
+  - ow-12-more-to-touch-in-the-west
+release_gate: The west (ow-10 on) goes from dev to main only with ow-11 in it and after the founder has chosen where drawing lives (west-design.md section 9).

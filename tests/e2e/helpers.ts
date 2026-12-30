@@ -1,5 +1,6 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
+import { BOOK, HUD, PATH_LANTERN } from '../../src/core/layout';
 
 export const DESIGN = { width: 1180, height: 820 };
 
@@ -8,6 +9,39 @@ export async function tapDesign(page: Page, x: number, y: number): Promise<void>
   const box = await page.locator('#game canvas').boundingBox();
   if (!box) throw new Error('canvas not found');
   await page.touchscreen.tap(box.x + (x / DESIGN.width) * box.width, box.y + (y / DESIGN.height) * box.height);
+}
+
+/**
+ * Press a point and lift after `holdMs`, as a finger does: the press and the lift reach the page
+ * as two events with time between them. `tapDesign` sends both at once, usually inside one frame,
+ * so it cannot show what a lift does to something the press opened. Given a step in place of a
+ * time, the finger stays down until the step is done (a finger resting while a wait ends).
+ */
+export async function holdDesign(page: Page, x: number, y: number, holdMs: number | (() => Promise<void>) = 150): Promise<void> {
+  const box = await page.locator('#game canvas').boundingBox();
+  if (!box) throw new Error('canvas not found');
+  const at = { x: box.x + (x / DESIGN.width) * box.width, y: box.y + (y / DESIGN.height) * box.height };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+  try {
+    if (typeof holdMs === 'number') await page.waitForTimeout(holdMs);
+    else await holdMs();
+  } finally {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
+}
+
+/**
+ * The sticker book opens on its play pages (sticker-playscape); this taps the column's "my stickers"
+ * tab, which leads to the place pages and the finds basket. Does nothing when they already show.
+ */
+export async function toMyStickers(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  if ((await game.getAttribute('data-book-page')) !== 'play') return;
+  await expect(game).toHaveAttribute('data-play-ready', 'yes', { timeout: waitFor(10_000) });
+  await tapDesign(page, BOOK.mineTab.x, BOOK.mineTab.y);
+  await expect(game).toHaveAttribute('data-book-page', 'stickers', { timeout: waitFor(5_000) });
 }
 
 /** Counts AudioContext constructions so tests can prove there is no sound before the first tap. */
@@ -42,12 +76,12 @@ const LETTER_ZONES = ['world:letters', 'world:letters:sprout-patch', 'world:lett
 const SPROUT_PATCH_KINDS = new Set(['find-letter', 'letter-pairs', 'letter-sounds', 'abc-train', 'look-find', 'hush-song']);
 
 /**
- * Follow the next arrow sign one zone along, to `scene` (or to whichever zone is next when
+ * Follow the next arrow sign (or a painted exit) one zone along, to `scene` (or to whichever zone is next when
  * `scene` is null). The sign is tapped again only while the old zone is still showing and
  * Nubbin hasn't reached the sign: a retap that landed once the new zone was up would walk
  * straight on to the zone after it.
  */
-export async function walkToZone(page: Page, scene: string | null): Promise<void> {
+export async function walkToZone(page: Page, scene: string | null, exit = SIGN_NEXT): Promise<void> {
   const game = page.locator('#game');
   const from = await game.getAttribute('data-scene');
   if (from === scene) return;
@@ -61,7 +95,7 @@ export async function walkToZone(page: Page, scene: string | null): Promise<void
   }
   await expect(async () => {
     const now = await game.getAttribute('data-scene');
-    if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, exit.x, exit.y);
     if (scene) await expect(game).toHaveAttribute('data-scene', scene, { timeout: 3_000 });
     else await expect(game).not.toHaveAttribute('data-scene', from ?? '', { timeout: 3_000 });
   }).toPass({ timeout: waitFor(20_000) });
@@ -111,25 +145,46 @@ export async function spoken(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
 }
 
-/** Design-pixel spots used by several tests (see src/core/layout.ts HUD and src/core/worlds.ts). */
+/** Design-pixel spots used by several tests. The top bar's come from src/core/layout.ts HUD, so a layout change moves the taps with it. */
 export const SPOTS = {
   homeDoor: { x: 140, y: 540 },
   /** The Letter Garden's find-the-letter flower and letter pairs, in the Sprout Patch (openSign walks there): quick activities that earn a star. */
   star1: { x: 190, y: 690 },
   star2: { x: 560, y: 520 },
-  book: { x: 72, y: 70 },
-  bookClose: { x: 1070, y: 188 },
-  map: { x: 356, y: 70 },
-  mapClose: { x: 1066, y: 188 },
-  grownUp: { x: 1010, y: 64 },
-  mute: { x: 1116, y: 64 },
+  book: HUD.book,
+  /** The book's "put it away" chevron, on a right-handed child's side (the default). */
+  bookClose: BOOK.close.right,
+  map: HUD.map,
+  /** The map's "put it away" chevron: the book's spot, on a right-handed child's side (ui-redo slice 3). */
+  mapClose: BOOK.close.right,
+  /** Today's path's lantern, bottom right of the home map. */
+  pathLantern: PATH_LANTERN,
+  grownUp: HUD.grownUp,
+  mute: HUD.mute,
 } as const;
+
+/**
+ * Turn on the grown-ups' "Words on signs" (off by default, triage t-008) for the child playing, before
+ * every load of the page, for a test about the home map's word labels.
+ */
+export async function signWordsOn(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      const child = saved.children.find((c: { id: string }) => c.id === saved.current) ?? saved.children[0];
+      child.signWords = true;
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    } catch {
+      // No storage: the words stay off and the test says so.
+    }
+  });
+}
 
 export async function tapSpot(page: Page, spot: { x: number; y: number }): Promise<void> {
   await tapDesign(page, spot.x, spot.y);
 }
 
-/** Pass the grown-up gate like a parent would: hold the button 3 seconds, then answer the sum. */
+/** Pass the grown-up gate like a parent would: hold the button 3 seconds, then type the sum's answer. */
 export async function passGate(page: Page): Promise<void> {
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('data-parent', 'gate');
@@ -140,8 +195,10 @@ export async function passGate(page: Page): Promise<void> {
   await expect(page.locator('#parent .p-sum')).toBeVisible({ timeout: waitFor(6_000) });
   await page.mouse.up();
   const text = (await page.locator('#parent .p-sum').textContent())!;
-  const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(text)!;
-  await page.locator('#parent .p-choice', { hasText: new RegExp(`^${Number(a) + Number(b)}$`) }).click();
+  const [, a, b, c] = /What is (\d+) \+ (\d+) \+ (\d+)\?/.exec(text)!;
+  for (const d of String(Number(a) + Number(b) + Number(c))) {
+    await page.locator('#parent .p-num-key', { hasText: new RegExp(`^${d}$`) }).click();
+  }
   await expect(game).toHaveAttribute('data-parent', 'settings');
 }
 
@@ -240,41 +297,34 @@ export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPO
   await playToEnd(page, kind);
 }
 
-/**
- * Each place's spot on the picture map (src/core/places.ts MAP and mapSpot, copied: places.ts
- * pulls in modules that read JSON Playwright can't import). Winter Lane on the top row, Learning Lane below.
- */
 export type PlaceId = 'kwanzaa' | 'christmas' | 'hanukkah' | 'letters' | 'writing' | 'numbers' | 'woods' | 'shore' | 'maker' | 'calm';
-const MAP_COORDS: Record<PlaceId, { x: number; y: number }> = {
-  woods: { x: 585, y: 195 },
-  hanukkah: { x: 590, y: 330 },
-  christmas: { x: 450, y: 405 },
-  kwanzaa: { x: 730, y: 405 },
-  calm: { x: 235, y: 240 },
-  writing: { x: 290, y: 425 },
-  letters: { x: 240, y: 585 },
-  numbers: { x: 535, y: 575 },
-  maker: { x: 725, y: 570 },
-  shore: { x: 955, y: 385 },
-};
-export function mapSpot(id: PlaceId): { x: number; y: number } {
-  return { ...MAP_COORDS[id] };
+/** A sign on the painted map: one per place, and one each for the Reading Cabin (`sounds`) and Paper Porch (`mail`). */
+export type SignId = PlaceId | 'sounds' | 'mail' | 'words' | 'shapes';
+/** A pin on the picture map, which must be open. The map says where its pins are (`data-map-pins`): the painted map has one per sign, the first look one per place. */
+export async function mapSpot(page: Page, id: SignId | 'house'): Promise<{ x: number; y: number }> {
+  const pins = (await page.locator('#game').getAttribute('data-map-pins')) ?? '';
+  const [x, y] = (pins.split(' ').find((p) => p.startsWith(`${id}:`))?.split(':')[1] ?? '').split(',').map(Number);
+  if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw new Error(`no "${id}" pin on the picture map (${pins})`);
+  return { x, y };
 }
 
 /** Open the picture map from the top bar. */
 export async function openMap(page: Page): Promise<void> {
   await tapSpot(page, SPOTS.map);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '1');
+  // The sheet slides up; its pins are where they say once it has settled.
+  await expect(page.locator('#game')).toHaveAttribute('data-map-sheet', 'open', { timeout: waitFor(10_000) });
 }
 
 /**
- * Tap a place pin on the picture map to open its Mini Interior Peek, then tap
- * its Visit / Walk Here CTA (`data-map-peek-visit`) to close the map and head there.
+ * Tap a place pin on the picture map to raise its place card, then tap the
+ * card's green go button (`data-map-peek-visit`) to close the map and head there.
  */
-export async function tapMapPlace(page: Page, id: PlaceId): Promise<void> {
+export async function tapMapPlace(page: Page, id: SignId): Promise<void> {
   const game = page.locator('#game');
-  await tapSpot(page, mapSpot(id));
+  await tapSpot(page, await mapSpot(page, id));
   await expect(game).toHaveAttribute('data-map-rooms', new RegExp(`^${id}:`));
+  await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) }); // the card has risen
   const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';
   const [vx, vy] = visit.split(',').map(Number);
   if (vx === undefined || vy === undefined || Number.isNaN(vx) || Number.isNaN(vy)) {

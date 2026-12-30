@@ -3,11 +3,13 @@ import { line, lineGroup } from '../../../content';
 import { SentenceBuilder, sentenceLineId as sentenceId, type Motion, type Sentence } from '../../../core/activities/letters/sentence-builder';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
+import { thereAndBack } from '../../steady';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawWord, wordWidth } from './draw';
 import { addPicture, Points, roundBox, sayThenRun } from './kit';
 import { SENTENCE_PICTURE, SENTENCE_PICTURE_BOX, SENTENCE_TILE_H, sentenceSlotAt, sentenceTileAt, sentenceTileW } from './layout';
 import { pointerTravel } from '../../hiDpi';
+import { notAnAnswer } from '../cueMarks';
 
 // Every sentence is spoken (the lines test reads this prefix).
 const SENTENCE_LINES = new Set(lineGroup('letters.sentence.'));
@@ -70,7 +72,7 @@ export class SentenceBuilderView implements ActivityView {
     const frame = this.s.add.graphics();
     roundBox(frame, SENTENCE_PICTURE.x, SENTENCE_PICTURE.y, SENTENCE_PICTURE_BOX.width, SENTENCE_PICTURE_BOX.height, Palette.white, Palette.snowShade, 30);
     const pic = addPicture(this.s, r.sentence.picture, SENTENCE_PICTURE.x, SENTENCE_PICTURE.y, SENTENCE_PICTURE_BOX.width - 40, SENTENCE_PICTURE_BOX.height - 30);
-    pic.setName('sentence-picture').setInteractive({ useHandCursor: true });
+    notAnAnswer(pic).setName('sentence-picture').setInteractive({ useHandCursor: true });
     pic.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       if (this.s.locked) return;
       this.s.pop(pic);
@@ -159,6 +161,8 @@ export class SentenceBuilderView implements ActivityView {
     const slot = r.placed;
     const out = this.game.place(tile.i);
     this.s.feedback(out, {
+      // Every tile goes to the next place in the row: the answer is the tile.
+      answer: tile.i,
       say: [line('letters.sentences.again'), ...this.sentence()],
       show: () => {
         const due = this.game.dueTile;
@@ -200,7 +204,7 @@ export class SentenceBuilderView implements ActivityView {
       this.s.time.delayedCall(700, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.sayChain(this.sentence());
+        this.s.hear(this.sentence());
       });
     });
   }
@@ -208,22 +212,21 @@ export class SentenceBuilderView implements ActivityView {
   /** The picture acts out the sentence. */
   private move(pic: Phaser.GameObjects.Image, motion: Motion): void {
     const t = this.s.tweens;
-    const k = pic.scale;
     switch (motion) {
       case 'hop':
-        return void t.add({ targets: pic, y: pic.y - 40, duration: 220, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
+        return void thereAndBack(this.s, pic, { y: (rest) => rest - 40 }, { duration: 220, repeat: 2, ease: 'Quad.easeOut' });
       case 'run':
-        return void t.add({ targets: pic, x: pic.x + 60, duration: 300, yoyo: true, repeat: 1 });
+        return void thereAndBack(this.s, pic, { x: (rest) => rest + 60 }, { duration: 300, repeat: 1 });
       case 'spin':
         return void t.add({ targets: pic, angle: 360, duration: 900 });
       case 'wiggle':
-        return void t.add({ targets: pic, angle: 10, duration: 120, yoyo: true, repeat: 4 });
+        return void thereAndBack(this.s, pic, { angle: 10 }, { duration: 120, repeat: 4 });
       case 'grow':
-        return void t.add({ targets: pic, scale: k * 1.25, duration: 400, yoyo: true });
+        return void thereAndBack(this.s, pic, { scale: (rest) => rest * 1.25 }, { duration: 400 });
       case 'float':
-        return void t.add({ targets: pic, y: pic.y - 20, duration: 500, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+        return void thereAndBack(this.s, pic, { y: (rest) => rest - 20 }, { duration: 500, repeat: 1, ease: 'Sine.easeInOut' });
       case 'nap':
-        return void t.add({ targets: pic, scaleY: k * 0.9, duration: 700, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+        return void thereAndBack(this.s, pic, { scaleY: (rest) => rest * 0.9 }, { duration: 700, repeat: 1, ease: 'Sine.easeInOut' });
     }
   }
 }

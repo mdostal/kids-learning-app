@@ -3,7 +3,7 @@ import { Cobbler, rack, type Shoe, type Side, type Tray } from '../core/cobbler'
 import { Tones } from '../core/sound';
 import type { Services } from '../services';
 import { shoeArt } from './shoeArt';
-import { rackGesture } from './studioRack';
+import { rackItem } from './studioRack';
 import './cobbler.css';
 
 const cues = new Set(lineGroup('cobbler.'));
@@ -92,13 +92,15 @@ export function openCobbler(svc: Services, done: () => void): () => void {
       const sample = { ...game.pair[side], [tray]: part };
       const option = button(choices, part, picture(sample, side === 'left'));
       if (part === (goal?.answer ?? game.pair[side][tray])) hint = option;
-      rackGesture(option, targets, (foot = side) => {
+      const apply = (foot: Side = side) => {
         if (!game.choose(foot, tray, part)) return demonstrate();
         svc.sound.play(goal ? Tones.sparkle : Tones.tap);
         svc.progress.setCobbler(game.design);
         side = foot;
         render(goal ? undefined : tray);
-      });
+      };
+      const feet = [...targets.keys()];
+      rackItem(option, [...targets.values()], () => apply(), i => apply(feet[i]));
     }
     function demonstrate() {
       say(goal?.cue ?? 'help');

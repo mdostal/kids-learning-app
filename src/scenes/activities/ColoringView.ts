@@ -7,6 +7,7 @@ import type { ActivityScene, ActivityView } from './ActivityScene';
 import { COLOR, drawCrayon } from './shapes';
 import { tapZone } from './common';
 import { screenAt } from '../hiDpi';
+import { ACTIVITY_AREA } from '../../core/layout';
 
 const crayonAt = (i: number) => ({ x: i < 4 ? 120 : 220, y: 310 + (i % 4) * 125 });
 type PageWorld = keyof typeof COLORING_PAGES;
@@ -24,8 +25,19 @@ const LINES: Record<PageWorld, { intro: string; hint: string; done: string }> = 
     done: line('kwanzaa.coloring.done'),
   },
 };
-// Ends left of the close button (x 1031+) so its whole tap area stays free.
-const PICTURE = { x: 440, y: 190, w: 580, h: 560 };
+// The picture is drawn in page coordinates (src/core/activities/coloring.ts) on a 580 x 560 sheet at 440, 190,
+// with shapes up to its edges (the star's tip is its top).
+const SHEET = { x: 440, y: 190, w: 580, h: 560 };
+// On screen the paper starts below the button bar (ACTIVITY_AREA.top) so it never covers the Play mode button, and ends
+// left of the close button (x 1031+); the sheet is scaled down to fit inside it with a margin (layout sweep, t-016).
+const PAPER_TOP = ACTIVITY_AREA.top + 10;
+const PAPER_BOTTOM = SHEET.y + SHEET.h;
+const MARGIN = 14;
+const FIT = (PAPER_BOTTOM - PAPER_TOP - 2 * MARGIN) / SHEET.h;
+const PICTURE = { x: SHEET.x + (SHEET.w * (1 - FIT)) / 2 - MARGIN, y: PAPER_TOP, w: SHEET.w * FIT + 2 * MARGIN, h: PAPER_BOTTOM - PAPER_TOP };
+/** A page point on the screen, and a screen point back on the page. */
+const toScreen = (x: number, y: number) => ({ x: PICTURE.x + MARGIN + (x - SHEET.x) * FIT, y: PICTURE.y + MARGIN + (y - SHEET.y) * FIT });
+const toPage = (x: number, y: number) => ({ x: SHEET.x + (x - PICTURE.x - MARGIN) / FIT, y: SHEET.y + (y - PICTURE.y - MARGIN) / FIT });
 
 /** The coloring page: pick a crayon, tap a part of the picture to fill it. */
 export class ColoringView implements ActivityView {
@@ -43,7 +55,8 @@ export class ColoringView implements ActivityView {
     const paper = s.add.graphics();
     paper.fillStyle(Palette.white, 1).fillRoundedRect(PICTURE.x, PICTURE.y, PICTURE.w, PICTURE.h, 20);
     paper.lineStyle(4, Palette.snowShade, 1).strokeRoundedRect(PICTURE.x, PICTURE.y, PICTURE.w, PICTURE.h, 20);
-    this.picture = s.add.graphics();
+    const at = toScreen(0, 0);
+    this.picture = s.add.graphics({ x: at.x, y: at.y }).setScale(FIT);
     this.game.crayons.forEach((c, i) => {
       const at = this.crayonAt[i];
       const g = s.add.graphics({ x: at.x, y: at.y });
@@ -53,7 +66,8 @@ export class ColoringView implements ActivityView {
     });
     tapZone(s, PICTURE.x + PICTURE.w / 2, PICTURE.y + PICTURE.h / 2, PICTURE.w, PICTURE.h, (p) => {
       const pt = screenAt(p);
-      this.tap(pt.x, pt.y);
+      const page = toPage(pt.x, pt.y);
+      this.tap(page.x, page.y);
     }).setName('picture');
     this.drawPicture();
     this.markTarget();
@@ -97,7 +111,8 @@ export class ColoringView implements ActivityView {
     }
     const blank = this.game.nextBlank;
     if (blank) {
-      const p = regionPoint(blank);
+      const pt = regionPoint(blank);
+      const p = toScreen(pt.x, pt.y);
       this.s.setTarget(p.x, p.y);
     }
   }

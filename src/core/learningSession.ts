@@ -22,6 +22,7 @@ import {
   findLearningNode,
   findPreset,
   learningCatalog,
+  type LearningNode,
   type LearningPresetId,
   type LearningSubject,
 } from './learningGraph';
@@ -36,6 +37,7 @@ import {
 import { activityKey, type Child, type RoundResult } from './progress';
 import { SKILLS } from './skills';
 import type { KeyValueStore } from './sound';
+import { dayKey, pinnedStops, planTodaysStops } from './todaysPath';
 import type { ActivityKind } from './worlds';
 
 export const ADAPTIVE_STORAGE_KEY = 'kla.adaptive.v1';
@@ -52,6 +54,12 @@ export interface ActivityClosed {
   readonly hintCount: number;
   readonly glowCount: number;
   readonly fromTrail?: boolean;
+  /**
+   * False when the sitting was not recorded (a question that is only a sound, put with the sound
+   * off: src/core/listen.ts). Its rounds were guesses, so they teach the model nothing: no skill
+   * moves and nothing is read as a struggle. Missing means recorded.
+   */
+  readonly recorded?: boolean;
 }
 
 export type TrailSessionMinutes = 0 | 5 | 10 | 15;
@@ -76,8 +84,43 @@ export interface ChildAdaptiveState {
   recoveryActive: boolean;
   turnIndex: number;
   stonesDone: number;
+  /** The games that lit this chapter's stones, in order, so a done stone keeps its picture. */
+  stoneGames: TrailStoneGame[];
   totalTrailWins: number;
+  /** Today's path: the stops planned for this chapter (src/core/todaysPath.ts), or null until it is first looked at. */
+  path: TrailPlan | null;
   config: AdaptiveConfig;
+}
+
+/** Today's path as planned: its stops in order, which are done, and what it was planned for. */
+export interface TrailPlan {
+  /** The device's date it was planned on (dayKey). */
+  readonly day: string;
+  readonly presetId: LearningPresetId;
+  readonly goal: number;
+  /** The stops' activity keys, in the lantern's order. */
+  keys: string[];
+  /** The keys of the stops a star was won on. */
+  done: string[];
+  /** The child has opened the path since it was planned (the lantern stops glowing). */
+  seen: boolean;
+}
+
+/** Today's path for the sheet: its stops, which are done, and the one the lantern points to. */
+export interface TodaysPath {
+  readonly stops: readonly LearningNode[];
+  readonly done: ReadonlySet<string>;
+  /** The first stop not done yet (the lantern's pick), or null when every stop has its star. */
+  readonly next: LearningNode | null;
+  readonly goal: number;
+  /** The child hasn't opened this path yet. */
+  readonly fresh: boolean;
+}
+
+/** A game that lit a stone on today's path: enough to find its sticker picture. */
+export interface TrailStoneGame {
+  readonly worldId: string;
+  readonly kind: ActivityKind;
 }
 
 export interface SkillSummaryRow {
@@ -100,6 +143,8 @@ export interface ParentAdaptiveSummary {
 }
 
 const MAX_RECENT = 8;
+/** The most stones a chapter has (a 15-minute path). */
+const MAX_STONES = 5;
 
 export function defaultAdaptiveConfig(): AdaptiveConfig {
   return {
@@ -124,7 +169,9 @@ export function freshChildAdaptive(): ChildAdaptiveState {
     recoveryActive: false,
     turnIndex: 0,
     stonesDone: 0,
+    stoneGames: [],
     totalTrailWins: 0,
+    path: null,
     config: defaultAdaptiveConfig(),
   };
 }
@@ -134,6 +181,15 @@ export function stonesPerChapter(minutes: TrailSessionMinutes): number {
   if (minutes === 5) return 3;
   if (minutes === 15) return 5;
   return 4;
+}
+
+/** A saved plan, or null when it is missing or not the shape this build writes (it is planned again). */
+function validPlan(v: unknown): TrailPlan | null {
+  if (!v || typeof v !== 'object') return null;
+  const p = v as Partial<TrailPlan>;
+  const strings = (a: unknown): a is string[] => Array.isArray(a) && a.every((k) => typeof k === 'string');
+  if (typeof p.day !== 'string' || typeof p.presetId !== 'string' || typeof p.goal !== 'number' || !strings(p.keys) || !strings(p.done)) return null;
+  return { day: p.day, presetId: findPreset(p.presetId).id, goal: p.goal, keys: [...p.keys], done: p.done.filter((k) => p.keys!.includes(k)), seen: p.seen === true };
 }
 
 export class LearningSessionStore {
@@ -182,13 +238,113 @@ export class LearningSessionStore {
     const st = this.data[childId];
     if (!st) return;
     st.stonesDone = 0;
+    st.stoneGames = [];
     st.turnIndex = 0;
     st.sessionSubjectCounts = {};
     st.subjectRun = 0;
     st.lastSubject = null;
     st.struggleStreak = 0;
     st.recoveryActive = false;
+    st.path = null;
     this.save();
+  }
+
+  /**
+   * Today's path for a child: the plan kept for this chapter, or a new one when
+   * there is none yet, when the grown-ups changed the mix or its length, or when
+   * it is a new day and no stop on it is done yet. Planning never starts a game.
+   */
+  todaysPath(child: Child, ladder: LadderRecord | undefined, opts: { nowMs?: number; presetOverride?: LearningPresetId } = {}): TodaysPath {
+    const nowMs = opts.nowMs ?? Date.now();
+    const st = this.ensureChild(child, ladder, nowMs);
+    const presetId = opts.presetOverride ?? st.config.presetId;
+    const goal = stonesPerChapter(st.config.sessionMinutes);
+    if (this.planIsStale(st, presetId, goal, nowMs)) {
+      st.path = this.makePlan(child, st, ladder, presetId, goal, nowMs);
+      this.save();
+    }
+    const plan = st.path!;
+    const stops = plan.keys.map((k) => findLearningNode(k)!);
+    const done = new Set(plan.done);
+    return { stops, done, next: stops.find((n) => !done.has(n.key)) ?? null, goal, fresh: !plan.seen };
+  }
+
+  /** The child opened today's path: the lantern on the map stops glowing until the next new path. */
+  markPathSeen(childId: string): void {
+    const plan = this.data[childId]?.path;
+    if (!plan || plan.seen) return;
+    plan.seen = true;
+    this.save();
+  }
+
+  /** Whether opening today's path would show the child something new (a path they haven't seen): the lantern's glow. */
+  pathIsNew(childId: string, nowMs = Date.now()): boolean {
+    const st = this.data[childId];
+    if (!st) return true;
+    return this.planIsStale(st, st.config.presetId, stonesPerChapter(st.config.sessionMinutes), nowMs) || !st.path!.seen;
+  }
+
+  private planIsStale(st: ChildAdaptiveState, presetId: LearningPresetId, goal: number, nowMs: number): boolean {
+    const plan = st.path;
+    if (!plan) return true;
+    if (plan.presetId !== presetId || plan.goal !== goal || plan.keys.length !== goal) return true;
+    if (plan.keys.some((k) => !findLearningNode(k))) return true;
+    return plan.day !== dayKey(nowMs) && plan.done.length === 0;
+  }
+
+  private makePlan(child: Child, st: ChildAdaptiveState, ladder: LadderRecord | undefined, presetId: LearningPresetId, goal: number, nowMs: number): TrailPlan {
+    // Stones lit before this plan (an older save, or a new mix mid-path) stay lit, as the path's first stops.
+    const lit = Math.min(goal, st.stonesDone);
+    const catalog = learningCatalog();
+    const first = st.stoneGames
+      .slice(-lit)
+      .map((g) => catalog.find((n) => n.worldId === g.worldId && n.kind === g.kind))
+      .filter((n): n is LearningNode => n !== undefined)
+      .filter((n, i, all) => all.findIndex((m) => m.key === n.key) === i);
+    // Reading Only: the reading path's bench is the next stop after the lit ones (P4). Only when every lit
+    // stone has its own stop: the first `lit` stops are marked done below, and the bench must not be one of them.
+    const front = first.length >= lit ? pinnedStops({ presetId, child }, goal, first) : first;
+    const stops = planTodaysStops(
+      {
+        child,
+        skills: st.skills,
+        presetId,
+        nowMs,
+        ladder,
+        recentKeys: st.recentKeys,
+        recentKinds: st.recentKinds,
+        sessionSubjectCounts: st.sessionSubjectCounts,
+        lastSubject: st.lastSubject,
+        subjectRun: st.subjectRun,
+        lastRungBySubject: st.lastRungBySubject,
+        lastFirstTryRate: st.lastFirstTryRate,
+        calmBreaks: st.config.calmBreaks,
+        pace: st.config.pace,
+        turnIndex: st.turnIndex,
+      },
+      goal,
+      front,
+    );
+    const keys = stops.map((n) => n.key);
+    return { day: dayKey(nowMs), presetId, goal, keys, done: keys.slice(0, lit), seen: false };
+  }
+
+  /**
+   * A star won on today's path: its stop is done. A game that isn't on the plan
+   * (a path locked by a grown-up, an older save) takes the first stop not done.
+   * Returns false when the stop was already done, so a replay lights no new stone.
+   */
+  private markStop(st: ChildAdaptiveState, key: string): boolean {
+    const plan = st.path;
+    if (!plan) return true;
+    if (plan.done.includes(key)) return false;
+    if (!plan.keys.includes(key)) {
+      const free = plan.keys.findIndex((k) => !plan.done.includes(k));
+      if (free < 0) return true;
+      plan.keys[free] = key;
+    }
+    plan.done.push(key);
+    return true;
   }
 
   /** Record the outcome of any played activity (win or early close) into BKT + session telemetry. */
@@ -218,12 +374,16 @@ export class LearningSessionStore {
       }
     }
 
+    // A sitting that was not recorded was played (the lists above) but judged nothing: the star and
+    // the trail's stone are hers, and her skills, first-try rate and struggle count stay as they were.
+    const judged = closed.recorded !== false;
+
     // Update BKT mastery for non-breather games
     const totalRounds = closed.rounds.length;
     const firstTryRate = totalRounds > 0 ? closed.firstCount / totalRounds : closed.earned ? 1 : 0.4;
     const glowRate = totalRounds > 0 ? closed.glowCount / totalRounds : 0;
 
-    if (node && node.tier !== 'breather') {
+    if (judged && node && node.tier !== 'breather') {
       const outcomes: readonly RoundResult[] =
         totalRounds > 0 ? closed.rounds : closed.earned ? ['first'] : closed.durationMs >= 10_000 ? ['glow'] : [];
       for (const skillId of node.skills) {
@@ -239,6 +399,7 @@ export class LearningSessionStore {
     // Frustration & recovery detection
     const earlyAbandon = !closed.earned && closed.durationMs >= 10_000;
     const struggled =
+      judged &&
       node?.tier !== 'breather' &&
       (earlyAbandon || (totalRounds > 0 && (glowRate >= 0.4 || firstTryRate < 0.5)));
 
@@ -249,7 +410,7 @@ export class LearningSessionStore {
     } else if (struggled) {
       st.struggleStreak += 1;
       if (st.struggleStreak >= 2 || earlyAbandon) st.recoveryActive = true;
-    } else if (closed.earned) {
+    } else if (judged && closed.earned) {
       st.struggleStreak = 0;
       st.recoveryActive = false;
     }
@@ -258,11 +419,14 @@ export class LearningSessionStore {
 
     let chapterCompleted = false;
     if (inTrail && closed.earned) {
-      st.stonesDone += 1;
       st.totalTrailWins += 1;
-      const goal = stonesPerChapter(st.config.sessionMinutes);
-      if (st.stonesDone >= goal) {
-        chapterCompleted = true;
+      if (this.markStop(st, key)) {
+        st.stonesDone += 1;
+        st.stoneGames = [...st.stoneGames, { worldId: closed.worldId, kind: closed.kind }].slice(-MAX_STONES);
+        const goal = stonesPerChapter(st.config.sessionMinutes);
+        if (st.stonesDone >= goal) {
+          chapterCompleted = true;
+        }
       }
     }
 
@@ -358,13 +522,17 @@ export class LearningSessionStore {
   }
 
   /** Return current stepping-stone progress for a child. */
-  chapterProgress(childId: string): { done: number; goal: number; totalWins: number } {
+  chapterProgress(childId: string): { done: number; goal: number; totalWins: number; games: readonly TrailStoneGame[] } {
     const st = this.data[childId];
     const goal = stonesPerChapter(st?.config.sessionMinutes ?? 10);
+    const done = Math.min(goal, st?.stonesDone ?? 0);
     return {
-      done: Math.min(goal, st?.stonesDone ?? 0),
+      done,
       goal,
       totalWins: st?.totalTrailWins ?? 0,
+      // The last `done` games; older saves have a count but fewer games, and those
+      // early stones show the plain star (the list lines up with the latest stones).
+      games: done > 0 ? (st?.stoneGames ?? []).slice(-done) : [],
     };
   }
 
@@ -374,6 +542,11 @@ export class LearningSessionStore {
       delete this.data[childId];
       this.save();
     }
+  }
+
+  /** The saved state was replaced from outside play (a grown-up brought back a copy): read it again. */
+  reload(): void {
+    this.data = this.load();
   }
 
   /** Format a top-3 candidate list for plain-text diagnostics. */
@@ -401,6 +574,10 @@ export class LearningSessionStore {
           recentKinds: Array.isArray(v.recentKinds) ? v.recentKinds.slice(-MAX_RECENT) : [],
           sessionSubjectCounts: v.sessionSubjectCounts && typeof v.sessionSubjectCounts === 'object' ? v.sessionSubjectCounts : {},
           lastRungBySubject: v.lastRungBySubject && typeof v.lastRungBySubject === 'object' ? v.lastRungBySubject : {},
+          stoneGames: Array.isArray(v.stoneGames)
+            ? v.stoneGames.filter((g): g is TrailStoneGame => Boolean(g && typeof g.worldId === 'string' && typeof g.kind === 'string')).slice(-MAX_STONES)
+            : [],
+          path: validPlan(v.path),
         };
       }
       return out;

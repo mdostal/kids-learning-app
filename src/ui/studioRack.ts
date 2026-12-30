@@ -1,41 +1,128 @@
-/** A short tap applies to the selected piece. Longer gestures snap to the
- * nearest destination within a finger's width. Pointer capture keeps a drag
- * alive across the gaps between cards. */
-export function rackGesture<T extends string>(
-  card: HTMLButtonElement, targets: Map<T, HTMLElement>, apply: (target?: T) => void,
-): void {
-  card.onpointerdown = start => {
-    if (!start.isPrimary || start.button !== 0) return;
-    card.setPointerCapture(start.pointerId);
-    let dragging = false;
-    card.onpointermove = event => {
-      if (event.pointerId !== start.pointerId) return;
-      const dx = event.clientX - start.clientX;
-      const dy = event.clientY - start.clientY;
-      if (Math.hypot(dx, dy) > 12) dragging = true;
-      if (dragging) {
-        card.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-        card.style.zIndex = '2';
-      }
-    };
-    card.onlostpointercapture = () => {
-      card.style.transform = card.style.zIndex = '';
-      card.onpointermove = card.onpointerup = null;
-    };
-    card.onpointerup = event => {
-      if (event.pointerId !== start.pointerId) return;
-      if (!dragging) return apply();
-      let nearest: T | undefined;
-      let distance = Infinity;
-      for (const [id, element] of targets) {
-        const r = element.getBoundingClientRect();
-        const { clientX: x, clientY: y } = event;
-        if (x < r.left - 36 || x > r.right + 36 || y < r.top - 36 || y > r.bottom + 36) continue;
-        const d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);
-        if (d < distance) { distance = d; nearest = id; }
-      }
-      if (nearest) apply(nearest);
-    };
+import { lineGroup } from '../content';
+import type { LinePlayer } from '../core/lines';
+import { pagePoint, pageRect } from './stayWide';
+
+/** Make an element with a class and append it. */
+export function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
+  const el = document.createElement(tag);
+  el.className = css;
+  parent.append(el);
+  return el;
+}
+
+/**
+ * For the browser tests and the table check only (navigator.webdriver): a studio writes what it is
+ * doing on its dialog, squares and buttons as data attributes, so a tool reads the state and not
+ * the picture (docs/dev.md "The table check"). Nothing a player sees depends on them. A value is
+ * written only when it changed; undefined takes the attribute away.
+ */
+export function markStudio(el: HTMLElement, state: Record<string, string | number | undefined>): void {
+  if (!navigator.webdriver) return;
+  let was = marked.get(el);
+  if (!was) marked.set(el, (was = {}));
+  for (const [key, value] of Object.entries(state)) {
+    const now = value === undefined ? undefined : String(value);
+    if (was[key] === now) continue;
+    was[key] = now;
+    if (now === undefined) delete el.dataset[key];
+    else el.dataset[key] = now;
+  }
+}
+/** What markStudio last wrote on each element, so an unchanged value costs the page nothing. */
+const marked = new WeakMap<HTMLElement, Record<string, string | undefined>>();
+
+/** A large button with a spoken name and a picture. */
+export function control(parent: HTMLElement, name: string, picture = '', css = '') {
+  const el = add('button', parent, css);
+  el.ariaLabel = name;
+  el.innerHTML = picture;
+  return el;
+}
+
+/**
+ * Keep a touch on `el` from becoming a click. `el` acts on the finger itself (its press and its
+ * lift), and its lift can put something else under the finger: the click a browser sends after a
+ * touch would land on that. The touch is refused where it lands, so no click follows it.
+ *
+ * Never refuse the lift alone. The game under a dialog hears every touch on the page that is not
+ * refused, and a finger it heard land and never heard lift it counts as down for good; it counts
+ * three, and then answers none (src/core/lostFingers.ts, docs/dev.md "Dialogs and the game's fingers").
+ */
+export function noClickAfterTouch(el: HTMLElement): void {
+  el.addEventListener('touchstart', (e) => {
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+}
+
+/**
+ * A studio's voice: `say` speaks one of its `prefix` lines with slots filled, then runs `next`
+ * once the line ends (straight away when nothing is spoken). With `always`, `next` also runs
+ * when the line does not exist. `hush` drops the pending `next` and stops listening.
+ */
+export function studioVoice(lines: LinePlayer, prefix: string, always = false) {
+  let then: { id: string; next: () => void } | undefined;
+  const cues = lineGroup(prefix);
+  const offSpeak = lines.onSpeak((line, speaking) => {
+    if (speaking || then?.id !== line.id) return;
+    const { next } = then;
+    then = undefined;
+    next();
+  });
+  function say(key: string, slots: Record<string, string> = {}, next?: () => void) {
+    then = undefined;
+    const id = prefix + key;
+    if (!cues.includes(id)) return always ? next?.() : undefined;
+    for (const [k, v] of Object.entries(slots)) lines.setSlot(k, v);
+    const spoken = lines.say(id);
+    for (const k of Object.keys(slots)) lines.setSlot(k, '');
+    if (next) {
+      if (spoken) then = { id, next };
+      else next();
+    }
+  }
+  return {
+    say,
+    hush() {
+      then = undefined;
+      offSpeak();
+    },
   };
-  card.onclick = event => { if (event.detail === 0) apply(); };
+}
+
+/** Tap to pick up or slide onto a large seat. Resolve overlapping margins by distance. */
+export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick: () => void, drop: (i: number) => void) {
+  // Where the finger landed, in the page's own px: a turn of the tablet in mid-carry does not move it.
+  let start: { id: number; x: number; y: number } | undefined;
+  button.onpointerdown = e => {
+    if (!e.isPrimary) return;
+    start = { id: e.pointerId, ...pagePoint(e) };
+    button.setPointerCapture(e.pointerId);
+  };
+  button.onpointermove = e => {
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    button.style.translate = (at.x - start.x) + 'px ' + (at.y - start.y) + 'px';
+    button.style.zIndex = '5';
+  };
+  button.onlostpointercapture = () => {
+    start = undefined;
+    button.style.translate = button.style.zIndex = '';
+  };
+  button.onpointerup = e => {
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    if (Math.hypot(at.x - start.x, at.y - start.y) < 32) return pick();
+    let best = -1, nearest = Infinity;
+    targets.forEach((target, i) => {
+      const r = pageRect(target);
+      const dx = Math.abs(at.x - r.x - r.width / 2);
+      const dy = Math.abs(at.y - r.y - r.height / 2);
+      if (dx <= r.width / 2 + 36 && dy <= r.height / 2 + 36 && dx < nearest) {
+        nearest = dx;
+        best = i;
+      }
+    });
+    if (best >= 0) drop(best);
+  };
+  button.onclick = e => { if (!e.detail) pick(); };
 }

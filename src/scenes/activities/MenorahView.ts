@@ -106,7 +106,7 @@ export class MenorahView implements ActivityView {
         : first
           ? line('hanukkah.menorah.start-easy')
           : HINT['shamash-first'];
-    this.host.sayThen(NIGHT[r.night], () => this.host.instruct(todo));
+    this.host.sayThenAsk(NIGHT[r.night], () => this.host.instruct(todo));
   }
 
   private tapShamash(): void {
@@ -128,7 +128,7 @@ export class MenorahView implements ActivityView {
       const count = COUNT[this.rules.placed.size - 1];
       // All of tonight's candles are in: now the shamash.
       if (this.rules.phase === 'shamash') {
-        this.host.sayThen(count, () => this.host.instruct(HINT['shamash-first']));
+        this.host.sayThenAsk(count, () => this.host.instruct(HINT['shamash-first']));
       } else this.host.say(count);
       return;
     }
@@ -137,8 +137,9 @@ export class MenorahView implements ActivityView {
       this.host.sayThen(count, () => this.host.finish(line('hanukkah.menorah.done')));
     } else if (this.rules.nightComplete) {
       // Tonight is lit: enjoy it for a moment, then the next night.
-      this.host.sayThen(count, () =>
-        this.host.sayThen(line('hanukkah.menorah.night-done'), () => {
+      // The next night's question is on its way: taps wait from here to the end of it.
+      this.host.sayThenAsk(count, () =>
+        this.host.sayThenAsk(line('hanukkah.menorah.night-done'), () => {
           this.rules.nextNight();
           this.refresh();
           this.startNight(false);

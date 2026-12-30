@@ -1,0 +1,23 @@
+id: reading-path-6
+epic: reading-path
+title: Today's path aims at the reading stone
+status: done-pending-merge
+complexity: medium
+methodology: tdd
+depends_on: [reading-path-2]
+description: |
+  learningEngine gives sound-bench +bonus with the reason 'next stone on the reading path' when the glowing stone is below two stars and the bench was not played today; P4 in the Reading Only preset.
+  Design: .pHive/epics/reading-path/docs/design-discussion.md. Kid rules and the install budget as in epic.yaml.
+acceptance_criteria:
+  - Unit tests for the new rules and a Playwright spec in both renderers.
+  - Every new line is in content/lines with a caption; nothing is fetched during play; nothing leaves the device.
+delivered: |
+  Slice 2 (feat/reading-path-2). Reading Only: pinnedStops in src/core/todaysPath.ts puts the Sound Bench first
+  on a new path, after any lit stops (P4). Other mixes: scoreReview in src/core/learningEngine.ts adds
+  READING_PATH_BONUS (+6, reason "plays the next stone on the reading path") while the glowing stone is open
+  and below two stars and the bench is not among the recent games (the engine's view of "played today"). The
+  day-by-day subject turns from PR #253 are kept, so the default path still opens on a different subject each day.
+  Tests: tests/unit/todaysPath.test.ts, tests/unit/learningEngine.test.ts, tests/e2e/reading-path.spec.ts.
+metric:
+  applies: false
+  justification: The app has no analytics by rule; this story is checked by its tests and the founder's play-test.

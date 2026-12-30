@@ -68,10 +68,11 @@ describe('SP-14 Sentence builder', () => {
     expect(new SentenceBuilder('easy', seededRng(7), 2).rounds).toEqual(new SentenceBuilder('easy', seededRng(7), 2).rounds);
   });
 
-  it('a tile out of order is a hint, then a glow; the right tile scores; the star comes once at the end', () => {
+  it('a tile out of order is a hint twice, then a glow on the third; the right tile scores; the star comes once at the end', () => {
     const a = new SentenceBuilder('hard', seededRng(3));
     const r = a.current!;
     const wrongTile = r.tiles.findIndex((t) => t !== a.due);
+    expect(a.place(wrongTile)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(a.place(wrongTile)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(a.place(wrongTile)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(a.points).toBe(0);
@@ -119,11 +120,13 @@ describe('SP-18 Spelling bee', () => {
     expect(subsetRow(seededRng(1), 'pot', 2)).toHaveLength(5);
   });
 
-  it('a wrong key is a hint, then a glow; right keys spell the word; the star comes once', () => {
+  it('a wrong key is a hint twice, then a glow on the third; right keys spell the word; the star comes once', () => {
     const a = new SpellingBee('easy', seededRng(5), 2);
     const wrong = ALPHABET.find((l) => l !== a.due)!;
     expect(a.tap(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(a.tap(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(a.tap(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(a.typedSoFar).toBe('');
     expect(a.tap('?').verdict).toBe('ignored');
     const word = a.current!.word;
     expect(a.tap(word[0])).toMatchObject({ verdict: 'right', roundDone: false });

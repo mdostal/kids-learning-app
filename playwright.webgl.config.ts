@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import base from './playwright.config';
+import base, { FAKE_MIC } from './playwright.config';
 
 /**
  * The same browser tests on WebGL, the renderer every tablet uses (`npm run test:webgl`).
@@ -23,6 +23,6 @@ const args = given.length > 0 ? given : software ? SOFTWARE_ARGS : GPU_ARGS;
 
 export default defineConfig({
   ...base,
-  use: { ...base.use, launchOptions: { args: [...args, '--mute-audio'] } },
+  use: { ...base.use, launchOptions: { args: [...args, '--mute-audio', ...FAKE_MIC] } },
   metadata: { renderer: 'webgl', software },
 });

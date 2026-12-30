@@ -1,0 +1,13 @@
+updated_at: "2026-12-28T21:30:00-05:00"
+briefs:
+  - topic: "loading-screen"
+    surface_kind: "screen"
+    brief_path: ".pHive/design/loading-screen/brief.md"
+    wireframe_path: ".pHive/design/loading-screen/brief.md"  # Frame0 is not installed: text specs, then working pages
+    export_paths:
+      - ".pHive/design/loading-screen/round-1.jpg"
+      - ".pHive/design/loading-screen/v3.jpg"
+    selected_rendition: 3
+    source: "standalone"
+    story_id: "t-126"
+    created_at: "2026-12-28T21:10:00-05:00"

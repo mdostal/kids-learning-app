@@ -1,0 +1,234 @@
+id: gdd-16-family-numbers-add-order-shop
+epic: games-deep-dive
+title: 'Numbers: adding, order and the shop'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gdd-15-family-numbers-compare-count
+description: |
+  Founder, 2026-12-25: "for the post-New Year's release, I would really like us to have deep dived basically every game ... to try to figure out what we can better do on each and every one."
+
+  Each game below is its own unit of work: grilled against the shared rules as built and against docs/decisions.md, changed, and verified by itself. The changes listed per game are the audit's proposals (.pHive/epics/games-deep-dive/docs/audit/numbers.md has the reasoning with file and line). They were written before the shared rules existed, so many will already be done; the grill step marks each one already done, still needed, or declined with a reason.
+
+  Own work beyond the shared rules: each adding and ordering game's own list. New first rows were added in story 10b. Declined from the audit: make-ten "let the child add and take back apples and tap the balance to check", which goes against docs/decisions.md line 100 (make-ten L1 and L2 are doing levels); coins "a small supply of ones" and "let the child say paid", which go against line 105.
+
+  Faults owned by other stories are skipped here: off-by-one levels and piece-as-round scoring (03), the sound-bench sitting and the wrong-way hint lines (04), answers and pairs per level (09), the bar (10), first rows for games marked too hard (10b), the drawing judge (11, 12).
+acceptance_criteria:
+- id: AC1
+  text: 'A checklist file (.pHive/epics/games-deep-dive/docs/verify/numbers-add-order-shop-checklist.md) marks every audit change of every game below: already done by a shared rule or an earlier story, done here, or declined. A change may be declined only for a written decision (with its line number), for a missing picture (with a backlog entry), or because it would take away a help a child sees today (then it is listed for the founder). No change that goes against docs/decisions.md is made unless section 0 of the design discussion names it.'
+- id: AC2
+  text: make-ten L3 (numerals) passes every sweep check; L1 and L2 stay doing levels and end the moment the balance is level (unit test). The checklist marks as declined, with the line number, each audit change that goes against docs/decisions.md lines 100 and 105.
+- id: AC3
+  text: Each game's lines are gone from tools/guess/known-failures.json and tools/scribble/known-failures.json, or the line that stays has its reason and a backlog entry.
+- id: AC4
+  text: Every game below has been played on the Vercel preview at its first and its top level, with the listening wait on; what was tapped, seen and heard is one block per game in the verify file.
+- id: AC5
+  text: A changed first level changes its how-to sample and still passes the eight points of the design discussion, section 5 (its block in first-levels.md is filled in again). Lines a first level can need are in the first download and the rest in the later download; the pull request states clips, bytes and the room left.
+- id: AC6
+  text: Anything that needs a painted picture the game does not have is listed in the story report and left for the art backlog; nothing is drawn as a placeholder.
+- id: AC7
+  text: A change to a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice) is followed by a replay of one game of each family that uses it, noted in the verify file.
+- id: AC8
+  text: The motion sweep, the guess sweep and the scribble sweep are clean for these games.
+steps:
+- id: grill
+  agent: tpm
+  description: 'Read every change listed under games in this story against the shared rules as they are now built (stories 05 to 12) and against docs/decisions.md. Mark each change: already done by a shared rule or an earlier story, still needed, or declined with a reason. A change that goes against a written decision is declined unless section 0 of the design discussion names it. Write the result to .pHive/epics/games-deep-dive/docs/verify/numbers-add-order-shop-checklist.md, one block per game; the count of changes still needed is this story''s metric baseline. Changes that need a painted picture the game does not have are listed and left for the art backlog.'
+- id: research
+  agent: researcher
+  description: Read the files named under context.key_files and the audit entries named in this story. Confirm each fact the story states still holds on this branch; report any that does not before work starts.
+  depends_on:
+  - grill
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria. Tests state what the child meets, not how the code is laid out.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass. Change a test only where this story makes it untrue, and name each such test in the pull request.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review of the diff against the acceptance criteria and the standing rules.
+- id: verify
+  agent: tester
+  depends_on:
+  - review
+  description: 'One block per game in .pHive/epics/games-deep-dive/docs/verify/numbers-add-order-shop.md: the game''s lines are gone from both known-failures lists, or the line that stays has its reason; each change still needed is done; the game was played on the Vercel preview at its first and its top level with the listening wait on (what was tapped, what was seen and heard).'
+- id: integrate
+  agent: developer
+  depends_on:
+  - verify
+  description: Pull request into dev, checks green, a look at the preview, merge. Update docs/decisions.md and docs/dev.md where the story changes a rule.
+context:
+  codebase: mdostal/kids-learning-app, branch feat/games-deep-dive (base dev); pull requests go into dev
+  tech_stack: Phaser 3.90, TypeScript, Vite PWA, Capacitor 8; Vitest for rules, Playwright for the browser
+  how_to_run: Every command with TMPDIR=/pantheon/scratch/tmp npm_config_cache=/pantheon/scratch/npm-cache PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright E2E_WORKERS=2. Playwright builds into dist, so never run two browser suites or a build in one worktree at once. Scratch goes under /pantheon/scratch/kids-learning-app/.
+  standing_rules:
+  - Nothing a child draws or taps leaves the device. No accounts, links, ads or analytics in child screens.
+  - New spoken lines use the recorded voice (the voice tools in tools/voice); never device speech. Letter sounds are the founder's own voice.
+  - A line a first level can need is in the first download. A line only heard above a first level goes in the later download (content/voice-later.json).
+  - The 55 MB first-download limit stays. The opening fly-in and its files are not touched. Map pictures are not saved again.
+  - A wrong try takes nothing away. No failure screens. Making and colouring games have no wrong answer.
+  - A change that goes against an entry in docs/decisions.md is not made unless section 0 of the design discussion names it.
+  - A story that changes a shared view (SpinBlocksView, CollectView, LetterSoundsView, SlideVoice, DecorateEngine) replays one game of each family that uses it.
+  - 'A help a child sees today (a glow shown from the start, a button, an open stone) is not taken away by a story on its own: it is listed for the founder and the game keeps it until he answers. No game is closed to a child.'
+  - Line numbers in a story are from commit b474678a; the research step finds the place again before anything is changed.
+  - A bounce or wiggle goes through src/scenes/steady.ts (a unit test fails on hand-made there-and-back tweens).
+  - The child's name never goes in files; write "his daughter".
+  key_files:
+  - path: .pHive/epics/games-deep-dive/docs/audit/numbers.md
+    purpose: 'the audit: what was read and measured for each game'
+  - path: .pHive/epics/games-deep-dive/docs/audit/numbers.json
+    purpose: the same as data
+  - path: .pHive/epics/games-deep-dive/docs/audit/RUBRIC.md
+    purpose: what each verdict means
+  - path: docs/decisions.md
+    purpose: earlier decisions per game
+  - path: tools/guess/cards.json
+    purpose: which card each game has
+  - path: src/core/tutorials.ts
+    purpose: how-to samples
+  - path: src/scenes/activities/ActivityScene.ts
+    purpose: 'lines 181 to 232: which view serves which game'
+  - path: src/main.ts
+    purpose: __klaOpenGame(world, activity) opens a game in a test browser
+files_to_modify:
+- file: the rules and view files named per game below
+  change: the game's own list
+- file: content/**/levels.json, content/lines, the voice packs
+  change: levels and lines
+- file: .pHive/epics/games-deep-dive/docs/verify/
+  change: checklist and evidence
+games:
+- id: coins
+  verdict: rework
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/CoinsView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] The round ends by itself at the exact price: let the child say ''paid'' (a bell to tap), wrong when under or over'
+  - '[S] One-coins never run out, so every price at every level is paid with ones and no wrong try: give a small supply of ones on L2 and L3'
+  - '[S] A round where no wrong move was possible must not count as ''right first time'' for moving up'
+- id: fly-away
+  verdict: good
+  rules: src/core/activities/numbers/hop.ts
+  view: src/scenes/activities/numbers/HopView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The count-along comes only with the glow on the third wrong try and is silent: count the birds aloud on the first wrong try'
+  - '[S] Hold taps while ''How many birds are left?'' is said'
+- id: hop-in
+  verdict: good
+  rules: src/core/activities/numbers/hop.ts
+  view: src/scenes/activities/numbers/HopView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The count-along comes only with the glow on the third wrong try and is silent: count the frogs aloud on the first wrong try'
+  - '[S] Hold taps while ''How many frogs are on the log now?'' is said'
+- id: make-ten
+  verdict: rework
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/MakeTenView.ts
+  too_hard_at_3: false
+  changes:
+  - '[M] L1 and L2 end the round the moment the balance is level, so no apple is ever wrong: let the child add and take back apples and tap the balance to check'
+  - '[S] Tapping apples moves a child up to L3 (numerals only) in 4 plays: rounds with no possible wrong move must not count as ''right first time'''
+  - '[M] Add a level between apples and bare numerals: apples shown, answer by number button'
+- id: missing-number
+  verdict: easier
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/MissingNumberView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] Everything is a bare numeral up to 10 on L1: add a first level 1 to 5 with dots under each numeral'
+  - '[S] A tap on a buoy is already the answer: let the first tap say the buoy''s number and the second send it'
+  - '[S] The count-along names the planks but nothing moves: light each plank as its number is said'
+- id: number-line
+  verdict: good
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/NumberLineView.ts
+  too_hard_at_3: false
+  changes:
+  - '[S] The count-along is said but nothing moves: light each plank (or hop the frog there and back) as its number is said'
+  - '[S] Hold taps while each jump is said; the 2.2 s wait after a wrong try is shorter than the count-along, so the next tap cuts it'
+  - '[S] L1 asks jumps of up to five: start with one to three'
+- id: order-numbers
+  verdict: easier
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/OrderNumbersView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L1 is three bare numerals from 1 to 10: add a first level 1 to 5 with dots on each ball'
+  - '[S] A tap on a ball is already the answer: let the first tap say its number and the second send it'
+  - '[M] L3 ''biggest first'' is only said, once, as the game opens: show on screen which end of the row comes first, and say it each round'
+- id: shop-change
+  verdict: easier
+  rules: src/core/activities/numbers/shop.ts
+  view: src/scenes/activities/numbers/ShopChangeView.ts
+  too_hard_at_3: true
+  changes:
+  - '[M] L1 is adding two numerals: show each price as that many coins beside the numeral, so a small child can count them all'
+  - '[M] The hint is ''use your fingers'' and then the answer lit: count on aloud across the coins on the second wrong try'
+  - '[S] Hold taps while each round''s two prices and question are said'
+- id: skip-count
+  verdict: easier
+  rules: src/core/activities/numbers/sense.ts
+  view: src/scenes/activities/numbers/SkipCountView.ts
+  too_hard_at_3: true
+  changes:
+  - '[S] L1 is counting by tens to 100, ten stones a round, two rounds: add a first level that counts by ones to 5, then by twos to 10'
+  - '[S] Later rounds say nothing: say the first stones again at each new river'
+  - '[S] With no stone crossed the hint has nothing to count on from: name the first stone'
+design_decisions:
+- decision: One game at a time inside one story
+  rationale: The founder asked for the loop per game. Per-game checklists and evidence give that without 118 pull requests.
+- decision: Family stories run one after another
+  rationale: They share views and single files (tutorials.ts, the voice lists, the known-failures lists).
+risks:
+- severity: medium
+  description: The audit read code; some proposals are wrong once the shared rules exist, and five went against written decisions.
+  mitigation: The grill step at the start of the story reads decisions.md; declined changes carry a reason.
+- severity: medium
+  description: A change to one game breaks another that shares its view or rules file.
+  mitigation: The full unit suite and the family's browser specs on every commit; the shared-view replay.
+metric:
+  applies: true
+  name: numbers_add_order_shop_audit_changes_still_needed
+  direction: down
+  unit: changes
+  baseline: set by this story's grill step (the audit lists 25, many owned by earlier stories)
+  baseline_source: the grill step
+  target: 0
+  window: this story
+  source:
+    kind: manual
+    ref: .pHive/epics/games-deep-dive/docs/verify/numbers-add-order-shop-checklist.md
+  verify_at: verify
+  owner: tester
+checks:
+- npx tsc --noEmit
+- npx eslint .
+- npx vitest run
+- npm run build (first-download budget)
+- npx playwright test (the specs named in the story, then the full suite on the pull request)
+- npm run motion:sweep
+- npm run guess:sweep and npm run scribble:sweep once stories 01 and 02 exist (the browser part for the story's own games; all of it for stories 05 and 06)
+- an independent review of the diff
+- a look at the Vercel preview before merge
+references:
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 5 What each family needs
+  relevant_excerpt: 'Each family story opens by reading them against the shared rules as built and against docs/decisions.md: a change that goes against a written decision is declined unless section 0 names it.'
+- path: .pHive/epics/games-deep-dive/docs/design-discussion.md
+  section: 8 How it is checked, game by game
+  relevant_excerpt: 'A game is done when: its lines are gone from both known-failures lists, or the line that stays has a reason; each audit change is done or declined with a reason; it was played on the preview at its first and top level'
+- path: .pHive/epics/games-deep-dive/docs/research-brief.md
+  relevant_excerpt: 'Verdicts: good 24, slow 17, choices 27, judge 33, easier 10, rework 7; 286 proposed changes (221 small, 58 medium, 7 large).'
+- path: .pHive/epics/games-deep-dive/docs/grill-record-3.md
+  relevant_excerpt: 'Round 3: 22 findings; none of round 2 left unanswered; each is answered in section 11 of the design discussion.'
