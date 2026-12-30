@@ -22,7 +22,7 @@ import { mittenReplayDue, sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
-import { DPR } from '../hiDpi';
+import { DPR, pointerTravel } from '../hiDpi';
 import { findTile, HOME_TILE_ID, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
@@ -2229,7 +2229,8 @@ export class LanternHomeScene extends Phaser.Scene {
     };
     paint();
     const sign = this.add.image(at.x, at.y, key).setDisplaySize(112, 112).setDepth(at.y + 80);
-    sign.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_UP, () => {
+    sign.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+      if (pointerTravel(pointer) >= 12) return;
       if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
       const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
       const enabled = hud?.enabled ?? false;

@@ -2,6 +2,7 @@ import { lineGroup } from '../content';
 import { Bakery, type Item } from '../core/lantern/bakery';
 import type { Services } from '../services';
 import { rackItem } from './studioRack';
+import { pageRect } from './stayWide';
 import { icon, pastry } from './bakeryArt';
 import './bakery.css';
 
@@ -51,7 +52,7 @@ export function openBakery({ progress, lines }: Services, resume: () => void) {
     example.classList.add('hint');
     speak(game.free ? 'free' : game.served ? game.goal : game.cue);
     if (calm) return;
-    const a = example.getBoundingClientRect(), b = plate.getBoundingClientRect();
+    const a = pageRect(example), b = pageRect(plate);
     const x = b.left + b.width / 2 - a.left - a.width / 2;
     const y = b.top + b.height / 2 - a.top - a.height / 2;
     demo = example.animate([{ transform: 'none' }, { transform: 'translate(' + x + 'px,' + y + 'px)' },
@@ -97,7 +98,7 @@ export function openBakery({ progress, lines }: Services, resume: () => void) {
     }
     plate.replaceChildren(food);
     if (!calm && action === 'serve') {
-      const distance = guest.getBoundingClientRect().left - plate.getBoundingClientRect().left;
+      const distance = pageRect(guest).left - pageRect(plate).left;
       food.animate([{ transform: 'none' }, { transform: 'translateX(' + distance + 'px) scale(.42)' },
         { transform: 'translateX(' + distance + 'px) scale(.42)' }, { transform: 'none' }], { duration: 1300 });
     } else if (!calm && action === 'whisk') {
