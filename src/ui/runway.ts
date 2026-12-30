@@ -7,6 +7,7 @@ import { supplies } from '../core/studioSupplies';
 import type { CastSkin } from '../lantern/rig';
 import type { Services } from '../services';
 import { colors, cutout, dress, swatch, symbols } from './runwayArt';
+import { pageRect } from './stayWide';
 import { rackItem } from './studioRack';
 import './runway.css';
 
@@ -84,7 +85,7 @@ export function openRunway(scene: Phaser.Scene, { progress, lines }: Services, f
       say(goal?.cue ?? 'free');
       hint?.classList.add('hint');
       if (!calm && hint) {
-        const from = hint.getBoundingClientRect(), to = mirror.getBoundingClientRect();
+        const from = pageRect(hint), to = pageRect(mirror);
         const hand = document.createElement('span');
         hand.textContent = '👆';
         hand.style.cssText = 'position:fixed;pointer-events:none;z-index:8;font-size:58px';
