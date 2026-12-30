@@ -12,7 +12,7 @@ acceptance_criteria:
 - 'AC2 (unit): composing a take changes a kept tile only inside its mask; every pixel outside is byte for byte the same. A tile marked "new paint" is taken whole, and its normal and sharp files come from the same master.'
 - 'AC3 (unit): before a take is composed its colours are matched against the picture without the pink.'
 - 'AC4 (unit): the tool counts pictures and refuses the one that would pass the money limit it was given.'
-- 'AC5 (unit): the join meter gives one number for each join between shipped tiles, with the formula of seams.py; on a made-up pair with a step it is high, on an unbroken pair about 1. On today''s tiles it gives 12.8 for -2,1|-1,1 and 5.2 for -2,0|-1,0, within 0.3.'
+- 'AC5 (unit): the join meter gives one number for each join between shipped tiles, with the formula of seams.py but averaged over the 14 steps beside the join, not six (the exact formula gives 12.4 and 4.7; the plan's numbers use 14); on a made-up pair with a step it is high, on an unbroken pair about 1. On today''s tiles it gives 12.8 for -2,1|-1,1 and 5.2 for -2,0|-1,0, within 0.3.'
 - 'AC6: both have a section in tools/lantern/world/README.md, and c3.py and picture.mjs read the open block from one place or a test holds their copy level with tileBlocks.ts.'
 metric:
   applies: false
