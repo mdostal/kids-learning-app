@@ -1,0 +1,18 @@
+{
+  "file": "sheet-e-20261219T191928Z-01.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "A sheet of 9 separate game props for a toddler storybook game, in exactly the same look as the attached reference props: soft 3D rendered handmade toy world, chunky rounded friendly shapes, wool felt, fleece and knit textures with visible soft stitching, warm carved wood, gentle cheerful colours, warm golden upper-left key light, soft rounded shading. Each prop is seen from slightly above, the way things sit on a game map.\nArranged in a 3 column by 3 row grid, evenly spaced, each prop whole, centred in its own cell and filling about two thirds of it, with clear empty space all round; nothing touches or crosses a cell edge and nothing overlaps another prop. Only a very faint soft contact shadow directly under each prop.\nOriginal designs only: no characters from films, shows, games or brands, no logos. No text, no words, no numbers and no letters anywhere, no outlines, no grid lines, no borders, no frames, no sticker edges, no snow on the ground.\nA flat, even, deep twilight-navy background (#1F2F66), so white steam, snow and cream things stand out.\nMatch the attached critter references exactly in look, light and detail (the plush mouse and owlet): these are small woodland toy friends on a snowy game map.\nAll nine cells: a small round plush felt hedgehog toy, sitting on the ground facing three-quarters toward the viewer, soft rounded body, a coat of short soft rounded brown felt spines (no sharp points), a cream felt face and tummy, a small dark round nose, two small shiny black friendly eyes, tiny felt paws, a gentle happy expression. Nine takes of the same hedgehog with small natural differences in pose (looking up, looking ahead, one paw raised to wave, curled a little), the same size in every cell.\n",
+  "references": [
+    "public/assets/lantern/props/home-props.webp",
+    "public/assets/lantern/story/star.webp",
+    "art/characters/pip/model-sheet/pip_plush_sheet.png",
+    "public/assets/lantern/critters/mouse.png",
+    "public/assets/lantern/critters/owlet.png",
+    "art/story/sheet-c-20261219T184136Z-01.jpg"
+  ],
+  "aspect": "1:1",
+  "size": "2K",
+  "created": "2026-12-19T19:19:59+00:00",
+  "approved_by": null
+}

@@ -97,14 +97,14 @@ export class GingerbreadView implements ActivityView {
         const at = shapeAt(b.tray.indexOf(want));
         this.s.glow(at.x, at.y, 60);
       },
-    });
+    }, true); // the house is built, not the game: decorating comes next
     if (out.verdict === 'wrong') return this.s.shake(view);
     if (out.verdict !== 'right') return;
     this.drawHouse();
     view.setAlpha(0.3);
     if (!b.built) {
       this.aim();
-      this.s.say(ASK[b.want as Step]);
+      this.s.hear([ASK[b.want as Step]]);
       return;
     }
     for (const o of this.buttons) o.destroy();
@@ -112,7 +112,8 @@ export class GingerbreadView implements ActivityView {
     this.decorate();
     const next = this.card.length ? line('maker.house.card') : undefined;
     this.s.setInstruction(next ?? line('maker.house.built'));
-    this.s.sayThen(line('maker.house.built'), next ?? (() => undefined));
+    if (next) this.s.sayThenAsk(line('maker.house.built'), () => this.s.hear([next]));
+    else this.s.hear([line('maker.house.built')]);
   }
 
   private decorate(): void {

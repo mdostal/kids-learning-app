@@ -1,0 +1,15 @@
+{
+  "file": "sheet-b-20261219T184127Z-02.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "A sheet of 9 separate game props for a toddler storybook game, in exactly the same look as the attached reference props: soft 3D rendered handmade toy world, chunky rounded friendly shapes, wool felt, fleece and knit textures with visible soft stitching, warm carved wood, gentle cheerful colours, warm golden upper-left key light, soft rounded shading. Each prop is seen from slightly above, the way things sit on a game map.\nArranged in a 3 column by 3 row grid, evenly spaced, each prop whole, centred in its own cell and filling about two thirds of it, with clear empty space all round; nothing touches or crosses a cell edge and nothing overlaps another prop. Only a very faint soft contact shadow directly under each prop.\nOriginal designs only: no characters from films, shows, games or brands, no logos. No text, no words, no numbers and no letters anywhere, no outlines, no grid lines, no borders, no frames, no sticker edges, no snow on the ground.\nA flat, even, deep twilight-navy background (#1F2F66), so white steam, snow and cream things stand out.\nTop row, left to right: (1) the same plump dark slate-blue cast iron cooking pot on a short iron trivet over a small cosy wood fire with friendly orange-gold felt flames, but with its lid off: full of creamy golden turnip soup with little cream and purple turnip chunks, a wooden ladle leaning in it, three soft white curls of steam rising; (2) a round teal felt soup bowl full of warm golden turnip soup with little turnip chunks, three soft white curls of steam rising; (3) a clean, freshly washed turnip: shiny round purple-and-cream root, three leafy green tops, a thin root tail, a tiny white sparkle beside it.\nMiddle row, left to right: (4) a small round mound of soft golden beach sand with a few tiny pebbles, like a little sandcastle hill with no castle; (5) a pair of small red felt winter boots with cream fleece cuffs standing on a little wooden boot tray, the boots and tray dusted with fluffy white snow; (6) the same pair of small red felt winter boots with cream fleece cuffs standing on the same little wooden boot tray, clean and dry, no snow.\nBottom row, left to right: (7) a small oval standing mirror with a warm carved wooden frame on a little stand, light blue glass with a soft shine streak, no reflection of anyone; (8) a small round red felt crab tucked snugly inside a big peach-and-coral spiral seashell, only its happy face with eyes on short stalks and its two round claws peeking out of the shell opening; (9) a round woven sewing basket with an open lid, holding coral and cream fabric, a pincushion and little spools of thread.\n",
+  "references": [
+    "public/assets/lantern/props/home-props.webp",
+    "public/assets/lantern/story/star.webp",
+    "art/characters/pip/model-sheet/pip_plush_sheet.png"
+  ],
+  "aspect": "1:1",
+  "size": "2K",
+  "created": "2026-12-19T18:42:19+00:00",
+  "approved_by": null
+}

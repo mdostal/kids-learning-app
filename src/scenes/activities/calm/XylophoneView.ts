@@ -1,3 +1,4 @@
+import { TUNE_WRONG_MS } from '../../../core/listen';
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Xylophone } from '../../../core/activities/calm/xylophone';
@@ -8,8 +9,10 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { Points, roundBox } from '../letters/kit';
 import { drawDots, isCalm } from '../numbers/kit';
+import { thereAndBack } from '../../steady';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, XYLO, XYLO_LISTEN, barAt, barHeight } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /** Bar colors, low to high (a rainbow). Each bar also has its number, that many dots and its own length, so color is never the only cue. */
 const BAR_COLORS = [Palette.berry, Palette.coral, Palette.sun, Palette.leaf, Palette.guide, Palette.portal, Palette.blue, Palette.lilac] as const;
@@ -26,6 +29,8 @@ export class XylophoneView implements ActivityView {
   private readonly bars: Phaser.GameObjects.Container[] = [];
   /** True while the view plays the tune to copy: taps wait. */
   private playing = false;
+  /** Taps are judged again from this time (ms on the scene clock). */
+  private judgeFrom = 0;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new Xylophone(s.mode, s.rng, s.level + 1);
@@ -47,7 +52,7 @@ export class XylophoneView implements ActivityView {
       const g = s.add.graphics();
       roundBox(g, XYLO_LISTEN.x, XYLO_LISTEN.y, BUTTON, BUTTON, Palette.skyHigh, Palette.ink, 48);
       drawSpeaker(g, XYLO_LISTEN.x, XYLO_LISTEN.y, 56);
-      tapZone(s, XYLO_LISTEN.x, XYLO_LISTEN.y, BUTTON, BUTTON, () => this.playTune()).setName('listen');
+      notAnAnswer(tapZone(s, XYLO_LISTEN.x, XYLO_LISTEN.y, BUTTON, BUTTON, () => this.playTune()).setName('listen'));
     }
     markState('bars', String(BARS));
     this.markTarget();
@@ -85,7 +90,7 @@ export class XylophoneView implements ActivityView {
   private dip(i: number): void {
     const bar = this.bars[i];
     if (isCalm(this.s)) return;
-    this.s.tweens.add({ targets: bar, y: barAt(i).y + 10, duration: 90, yoyo: true });
+    thereAndBack(this.s, bar, { y: barAt(i).y + 10 }, { duration: 90 });
   }
 
   private markTarget(): void {
@@ -100,10 +105,14 @@ export class XylophoneView implements ActivityView {
     this.s.svc.sound.play(barNote(i));
     this.dip(i);
     if (this.playing) return;
+    // After a miss the bars still sound, but nothing counts while "listen again" is said: fast misses
+    // must not climb to the glow one after another (src/core/listen.ts).
+    if (this.s.time.now < this.judgeFrom) return;
     const out = this.game.tap(i);
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'wrong') {
-      // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the second miss, the glow).
+      this.judgeFrom = this.s.time.now + TUNE_WRONG_MS;
+      // The note already sounded: no "oops" tone over the music, only the gentle hint line (and from the third miss, the glow).
       this.s.noteRound(out.hint === 'show' ? 'glow' : 'hint');
       markState('hint', out.hint);
       this.s.say(line('calm.music.again'));
@@ -120,7 +129,8 @@ export class XylophoneView implements ActivityView {
     if (out.roundDone) this.s.endRound();
     if (out.done) {
       this.s.clearTarget();
-      this.s.time.delayedCall(500, () => this.s.finish(line('calm.music.done')));
+      // The last note sounds first; then the "all done" cue and its own sound.
+      this.s.time.delayedCall(250, () => this.s.finish(line('calm.music.done')));
       return;
     }
     if (out.roundDone && !this.game.free) {

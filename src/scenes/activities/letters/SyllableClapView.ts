@@ -9,6 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, beatsLine, Points, sayThenRun, wordLine } from './kit';
 import { beatDotAt, CLAP_PICTURE, DRUM, DRUM_SIZE } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /**
  * Syllable clap (SP-15): a picture word; tap the drum once for each beat.
@@ -44,11 +45,11 @@ export class SyllableClapView implements ActivityView {
     markState('word', w.word);
     markState('beats', w.beats.length);
     const pic = addPicture(this.s, w.picture, CLAP_PICTURE.x, CLAP_PICTURE.y, 240, 180);
-    const z = tapZone(this.s, CLAP_PICTURE.x, CLAP_PICTURE.y, 260, 200, () => {
+    const z = notAnAnswer(tapZone(this.s, CLAP_PICTURE.x, CLAP_PICTURE.y, 260, 200, () => {
       if (this.s.locked) return;
       this.s.pop(pic);
       this.s.say(wordLine(w.word));
-    }).setName('clap-picture');
+    }).setName('clap-picture'));
     this.roundObjects.push(pic, z);
     this.dots = Array.from({ length: MAX_TAPS }, (_, i) => {
       const at = beatDotAt(i, MAX_TAPS);
@@ -84,9 +85,12 @@ export class SyllableClapView implements ActivityView {
     this.settleTimer = null;
     const w = this.game.current;
     if (!w) return;
+    const claps = this.game.taps;
     const out = this.game.settle();
     markState('taps', 0);
     this.s.feedback(out, {
+      // Every try is taps on the drum: the answer is how many.
+      answer: `claps:${claps}`,
       say: [line('letters.clap.again'), beatsLine(w.word)],
       show: () => this.s.glow(DRUM.x, DRUM.y, DRUM_SIZE / 2 + 10),
     });
@@ -110,7 +114,7 @@ export class SyllableClapView implements ActivityView {
         this.s.locked = false;
         this.showRound();
         const next = this.game.current;
-        if (next) this.s.say(wordLine(next.word));
+        if (next) this.s.hear([wordLine(next.word)]);
       });
     });
   }

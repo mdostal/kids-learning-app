@@ -1,0 +1,115 @@
+{
+  "lines": {
+    "grow-seed": {
+      "text": "Welcome to the sunny greenhouse! Drop the seed into the pot."
+    },
+    "grow-sprout": {
+      "text": "A seed needs water to wake up. Give it three drops."
+    },
+    "grow-stem": {
+      "text": "Look, a sprout! Give it two sunbeams to grow a stem."
+    },
+    "grow-bud": {
+      "text": "A tall green stem. Two more drops of water, please."
+    },
+    "grow-bloom": {
+      "text": "A bud! Four sunbeams, and it will bloom."
+    },
+    "count": {
+      "text": "{count}!"
+    },
+    "bloom": {
+      "text": "It bloomed! Seed, sprout, stem, bud, and bloom."
+    },
+    "name-sprout": {
+      "text": "Find the sprout. It is a tiny new plant."
+    },
+    "name-bud": {
+      "text": "Find the bud. It is a flower still closed up tight."
+    },
+    "name-seed": {
+      "text": "Find the seed. Every plant starts as one."
+    },
+    "yes": {
+      "text": "Yes! That is the {stage}."
+    },
+    "light": {
+      "text": "You grew a flower! Now the garden is yours. Tap the clipboard for more."
+    },
+    "needs-sunflower-light": {
+      "text": "The bumblebee loves sunflowers. Sunflowers like lots of sun. Sun, or shade?"
+    },
+    "needs-sunflower-soil": {
+      "text": "Sunflowers like dry soil. Wet, or dry?"
+    },
+    "needs-bluebell-light": {
+      "text": "The blue butterfly loves bluebells. Bluebells like cool shade. Sun, or shade?"
+    },
+    "needs-bluebell-soil": {
+      "text": "Bluebells like wet soil. Wet, or dry?"
+    },
+    "needs-lily-light": {
+      "text": "The orange butterfly loves lilies. Lilies like lots of sun. Sun, or shade?"
+    },
+    "needs-lily-soil": {
+      "text": "Lilies like wet soil. Wet, or dry?"
+    },
+    "bloom-sunflower": {
+      "text": "Sun and dry soil. The sunflower blooms!"
+    },
+    "bloom-bluebell": {
+      "text": "Shade and wet soil. The bluebell blooms!"
+    },
+    "bloom-lily": {
+      "text": "Sun and wet soil. The lily blooms!"
+    },
+    "visit-bumblebee": {
+      "text": "Bzzz! A fuzzy bumblebee came to visit."
+    },
+    "visit-blue-butterfly": {
+      "text": "Flutter, flutter! A blue butterfly came to visit."
+    },
+    "visit-orange-butterfly": {
+      "text": "Flutter, flutter! An orange butterfly came to visit."
+    },
+    "visit-moth": {
+      "text": "The moonflower glows, and a soft little moth came to visit."
+    },
+    "all": {
+      "text": "Every friend found its flower. Your garden is buzzing!"
+    },
+    "free": {
+      "text": "Your garden! Pick a seed, then tap a pot. Water and sunshine help it grow."
+    },
+    "pick": {
+      "text": "{thing}! Now tap a pot."
+    },
+    "first": {
+      "text": "Pick a seed, the watering can, or the sun first."
+    },
+    "planted": {
+      "text": "Into the soil it goes!"
+    },
+    "grew": {
+      "text": "It grew!"
+    },
+    "full": {
+      "text": "It is all grown. Plant a new seed!"
+    },
+    "empty": {
+      "text": "This pot needs a seed first."
+    },
+    "paint": {
+      "text": "A fresh coat of paint!"
+    },
+    "pattern": {
+      "text": "A new pattern on the pot!"
+    },
+    "clear": {
+      "text": "Fresh soil in every pot."
+    },
+    "help": {
+      "text": "Slide the glowing picture to the pot. Or just tap it."
+    }
+  }
+}

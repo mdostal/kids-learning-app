@@ -9,8 +9,10 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, Points, roundBox } from '../letters/kit';
 import { isCalm } from '../numbers/kit';
+import { thereAndBack } from '../../steady';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, DRUM_AT, DRUM_R, FROG_AT, RHYTHM_LISTEN, beatDotAt } from './layout';
+import { notAnAnswer } from '../cueMarks';
 
 /**
  * Rhythm drums (CA-07): tap the big drum. L1 taps along with a frog that
@@ -55,7 +57,7 @@ export class RhythmView implements ActivityView {
       const b = s.add.graphics();
       roundBox(b, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, BUTTON, BUTTON, Palette.skyHigh, Palette.ink, 48);
       drawSpeaker(b, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, 56);
-      tapZone(s, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, BUTTON, BUTTON, () => this.playPattern()).setName('listen');
+      notAnAnswer(tapZone(s, RHYTHM_LISTEN.x, RHYTHM_LISTEN.y, BUTTON, BUTTON, () => this.playPattern()).setName('listen'));
       this.drawDots(-1);
     }
     markState('tempo', String(this.game.beatMs));
@@ -90,7 +92,7 @@ export class RhythmView implements ActivityView {
 
   private bounce(): void {
     if (isCalm(this.s)) return;
-    this.s.tweens.add({ targets: this.frog, y: FROG_AT.y - 40, duration: 140, yoyo: true, ease: 'Sine.easeOut' });
+    thereAndBack(this.s, this.frog, { y: FROG_AT.y - 40 }, { duration: 140, ease: 'Sine.easeOut' });
   }
 
   /** The beat dots of the rhythm; dot `lit` is the one sounding now (-1: none). */
@@ -137,7 +139,7 @@ export class RhythmView implements ActivityView {
   /** The drum skin dips a little on a hit. */
   private hit(): void {
     if (isCalm(this.s)) return;
-    this.s.tweens.add({ targets: this.drum, scaleY: 0.94, duration: 70, yoyo: true });
+    thereAndBack(this.s, this.drum, { scaleY: 0.94 }, { duration: 70 });
   }
 
   private markTarget(): void {
@@ -166,7 +168,8 @@ export class RhythmView implements ActivityView {
     if (out.roundDone) this.s.endRound();
     if (out.done) {
       this.s.clearTarget();
-      this.s.time.delayedCall(400, () => this.s.finish(line('calm.rhythm.done')));
+      // The last drum beat sounds first; then the "all done" cue and its own sound.
+      this.s.time.delayedCall(250, () => this.s.finish(line('calm.rhythm.done')));
       return;
     }
     if (out.roundDone && !this.game.free) {

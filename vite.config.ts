@@ -1,10 +1,11 @@
 import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
-import { readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { cpus, loadavg } from 'node:os';
-import { inBlock, LAUNCH_BLOCK } from './src/core/lantern/tileBlocks';
+import { OPEN_BLOCK, tilesOutside } from './src/core/lantern/tileBlocks';
+import { installs, LATER_SUFFIX, readVoiceSets } from './scripts/voice-sets.mjs';
 
 /**
  * Dev-server-only HMR listener (`ramble:save-dev-map`) so local `npm run dev`
@@ -28,17 +29,22 @@ function devMapSavePlugin() {
 }
 
 /**
- * World tiles outside the launch block stay out of the install download (they are
- * only shown with ?world=all while the map is being built), so the first download stays small.
+ * World tiles outside the open block stay out of the install download (they are only shown with
+ * ?world=all while the map is being built), so the first download stays small.
  */
-const TILE_RE = /^c(-?\d+)r(-?\d+)\.webp$/;
-const outerTiles = readdirSync(fileURLToPath(new URL('./public/assets/lantern/worlds/tiles', import.meta.url)))
-  .filter((f) => {
-    const m = TILE_RE.exec(f);
-    if (!m) return false;
-    return !inBlock(LAUNCH_BLOCK, Number(m[1]), Number(m[2]));
-  })
+const outerTiles = tilesOutside(OPEN_BLOCK, readdirSync(fileURLToPath(new URL('./public/assets/lantern/worlds/tiles', import.meta.url))))
   .map((f) => `assets/lantern/worlds/tiles/${f}`);
+
+/**
+ * Voice sets outside the first-visit install (scripts/voice-sets.mjs): their packs stay on the server.
+ * Only the default voice is installed; a set a grown-up picks instead is saved for offline when picked
+ * (src/core/voiceDownload.ts, behind a switch), so a second voice never grows the first download.
+ */
+const voiceRoot = fileURLToPath(new URL('./public/audio/voice', import.meta.url));
+const voiceSets = readVoiceSets(fileURLToPath(new URL('.', import.meta.url)));
+const outerVoices = (existsSync(voiceRoot) ? readdirSync(voiceRoot) : [])
+  .filter((v) => !v.includes('.') && !installs(v, voiceSets))
+  .map((v) => `audio/voice/${v}.packs/**`);
 
 /**
  * This build's name: the commit it was made from. Shown on the grown-ups page and set on the game
@@ -55,6 +61,28 @@ function buildName(): string {
 }
 const BUILD = buildName();
 
+/**
+ * The page's stylesheet link goes from the head to just after the loading screen. A stylesheet in the head
+ * holds back the first paint until it has arrived, and the loading screen has to paint at once (index.html
+ * `#boot` carries its own styles).
+ */
+function paintBootFirst(): Plugin {
+  return {
+    name: 'ramble-paint-boot-first',
+    apply: 'build',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => {
+        const link = /\s*<link rel="stylesheet"[^>]*>/.exec(html)?.[0];
+        const mark = '<!-- /boot:html -->';
+        if (!link || !html.includes(mark)) throw new Error('index.html: no stylesheet link or no boot:html mark');
+        return html.replace(link, '').replace(mark, `${mark}${link}`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify(BUILD) },
@@ -67,6 +95,7 @@ export default defineConfig({
   },
   plugins: [
     devMapSavePlugin(),
+    paintBootFirst(),
     VitePWA({
       // The worker this builds WAITS once fetched, until a page sends it SKIP_WAITING (src/pwa.ts does, on the
       // bar's tap). `public/sw-update.js` is the part of it that moves on pages saved from builds with no bar.
@@ -74,12 +103,10 @@ export default defineConfig({
       injectRegister: false, // registered in src/pwa.ts
       includeAssets: [
         'favicon.ico',
-        'icons/icon.svg',
         'icons/favicon-16.png',
         'icons/favicon-32.png',
         'icons/apple-touch-icon.png',
         'icons/icon-maskable-512.png',
-        'icons/og-share.jpg',
       ],
       manifest: {
         id: './',
@@ -107,7 +134,14 @@ export default defineConfig({
         // public/sw-update.js cuts each clip out of its pack. The arrival clip (mp4) is precached on every
         // device too, and sw-update.js serves it in byte ranges for iOS.
         globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
-        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', ...outerTiles],
+        // The large map tiles are a background pack (scripts/packs.mjs): they arrive once the game is saved.
+        // The Voice Studio's chunks (dev/preview only, src/ui/voiceStudio/) stay out of a child's install.
+        // A voice's later clips (content/voice-later.json) are in packs of their own, fetched after the install.
+        // The link-preview card (icons/og-share.jpg, 85 KB) is for crawlers fetching index.html, never for play.
+        // The painted art's provenance record (assets/lantern/manifest.json, ~0.3 MB) is read by tests and tools,
+        // never by the app, so it ships with the site but stays out of the install budget.
+        // The arrival's landing frame (landing.webp, 0.09 MB) is what the build checks the clip's last frame against; the app never shows it.
+        globIgnores: ['**/node_modules/**', 'icons/og-share.jpg', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/lantern/manifest.json', 'assets/lantern/arrival/landing.webp', 'assets/lantern/worlds/tiles2x/**', ...outerTiles, ...outerVoices],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.
@@ -121,7 +155,7 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'jsdom',
-    // Dragon is shared and often runs at several times its cores, so the 5 s default stretches with the load (as in playwright.config.ts).
-    testTimeout: 5_000 * (loadavg()[0] / cpus().length > 1.5 ? 3 : 1),
+    // Dragon is shared and its load can rise in the middle of a run, so the 5 s default is a constant 20 s here (t-121).
+    testTimeout: 20_000,
   },
 });

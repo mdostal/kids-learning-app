@@ -211,9 +211,10 @@ describe('ParentArea feedback integration', () => {
     holdBtn.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     clock.t += HOLD_MS;
     holdBtn.dispatchEvent(new Event('pointerup', { bubbles: true }));
-    const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(document.querySelector('#parent .p-sum')!.textContent!)!;
-    const right = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-choice')].find((x) => Number(x.textContent) === Number(a) + Number(b))!;
-    right.click();
+    const [, a, b, c] = /What is (\d+) \+ (\d+) \+ (\d+)\?/.exec(document.querySelector('#parent .p-sum')!.textContent!)!;
+    for (const d of String(Number(a) + Number(b) + Number(c))) {
+      [...document.querySelectorAll<HTMLButtonElement>('#parent .p-num-key')].find((x) => x.textContent === d)!.click();
+    }
 
     document.querySelector<HTMLButtonElement>('#parent [data-tab="device"]')!.click();
     await Promise.resolve();

@@ -2,10 +2,12 @@ import { expect, test, waitFor } from './test';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { textHash } from '../../src/core/voicePack';
+import { BUDGET, mb } from '../../scripts/budget.mjs';
 import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
 const worldLines = JSON.parse(readFileSync('content/lines/worlds.json', 'utf8')).lines;
+const lanternLines = JSON.parse(readFileSync('content/lines/lantern.json', 'utf8')).lines;
 
 test.describe('smoke', () => {
   test('loads the hub with no errors and no sound before a tap', async ({ page }) => {
@@ -61,8 +63,11 @@ test.describe('smoke', () => {
     await endSpeech(page);
     await expect(page.locator('#game')).toHaveAttribute('data-speaking', '0');
 
+    // The map's place card says where the pin goes before the go button is tapped (ui-redo slice 3).
     await enterPlace(page, 'letters');
-    await expect.poll(() => spoken(page)).toEqual([guideLines.welcome.text, guideLines['map.open'].text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
+    await expect
+      .poll(() => spoken(page))
+      .toEqual([guideLines.welcome.text, guideLines['map.open'].text, lanternLines['ask.letters'].text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
 
     await tapDesign(page, 1116, 64); // mute
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
@@ -74,7 +79,7 @@ test.describe('smoke', () => {
 
   test('installable manifest: Ramble Hollow branding, favicon.ico, Apple touch, standard + maskable icons, and OG share card', async ({ page, request }) => {
     await page.goto('./');
-    await expect(page).toHaveTitle('Ramble Hollow');
+    await expect(page).toHaveTitle('Ramble Hollow: free learning games for ages 3 to 7');
 
     // 1. Multi-resolution favicon.ico (ICO header magic: 00 00 01 00)
     const fav = await request.get('favicon.ico');
@@ -115,10 +120,12 @@ test.describe('smoke', () => {
     expect(icons.some((i) => i.purpose?.includes('maskable'))).toBe(true);
 
     // 4. Open Graph social share card (iMessage / WhatsApp / X link preview)
+    // The tag names the picture's full public address (a link preview needs that); the picture
+    // itself is fetched from this build, not from the live site.
     const ogImg = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(ogImg).toBeTruthy();
-    const ogRes = await request.get(ogImg!);
-    expect(ogRes.ok(), ogImg!).toBe(true);
+    expect(ogImg).toBe('https://ramblehollow.app/icons/og-share.jpg');
+    const ogRes = await request.get('icons/og-share.jpg');
+    expect(ogRes.ok(), 'icons/og-share.jpg').toBe(true);
     const ogBuf = await ogRes.body();
     expect(ogBuf.subarray(0, 2).toString('hex')).toBe('ffd8'); // JPEG
   });
@@ -153,22 +160,26 @@ test.describe('smoke', () => {
  * The install list is every file a new device fetches once; this is the one place its limits are set.
  */
 // Current launch copy (2026-12-14): 500 files / ~48.5 MB (voice packs + 24 painted interiors + 9 launch 1x/2x tiles).
-const INSTALL_BUDGET = { files: 550, megabytes: 55 };
+// The byte limit is scripts/budget.mjs's (55 MiB, 57,671,680 bytes), so the build check and this test can't disagree.
+const INSTALL_BUDGET = { files: 550, bytes: BUDGET.maxBytes };
 
 test.describe('the install copy stays small in requests', () => {
   test('the install list is within the budget, and holds the voice as packs, not one file per line', async ({ request }) => {
     const sw = await (await request.get('sw.js')).text();
     const urls = [...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(50);
-    expect(urls.length, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
+    // The icons and the web manifest are listed twice with one revision; a device fetches each once (scripts/budget.mjs counts so too).
+    expect(new Set(urls).size, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
     expect(urls.filter((u) => /audio\/voice\/[^/]+\/[0-9a-f]{8}\.ogg$/.test(u))).toEqual([]);
     const packs = urls.filter((u) => u.endsWith('.pack'));
     expect(packs.length).toBeGreaterThan(0);
-    expect(packs.length).toBeLessThanOrEqual(16);
+    // At most 16 packs per recorded voice (Leda, and the founder's once imported: tools/voice/import-takes.mjs).
+    const voices = new Set(packs.map((u) => /audio\/voice\/([^/]+)\.packs\//.exec(u)?.[1]));
+    expect(packs.length).toBeLessThanOrEqual(16 * voices.size);
     expect(urls).toContain('audio/voice/leda.packs/index.json');
     // The size on disk of the build the test server is serving (playwright.config.ts builds `dist`).
     const bytes = [...new Set(urls)].reduce((n, u) => n + statSync(join('dist', u)).size, 0);
-    expect(bytes / 1e6, 'megabytes in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.megabytes);
+    expect(bytes, `bytes in the install list (${mb(bytes)} of ${mb(INSTALL_BUDGET.bytes)})`).toBeLessThanOrEqual(INSTALL_BUDGET.bytes);
   });
 
   test('offline, a spoken line plays from its pack: the same bytes as the clip on the server, whole and in part', async ({ page, context, request }) => {
@@ -258,6 +269,79 @@ test.describe('recorded voice', () => {
     await page.goto('./');
     await expectScene(page, 'hub');
     expect(await page.evaluate(() => localStorage.getItem('kla.voice.v1'))).toBe('device');
+  });
+});
+
+/**
+ * Later clips (content/voice-later.json): the Leda clips made after the install reached its size limit.
+ * They are not in the install list; the saved game fetches their packs by itself, and then they play offline.
+ */
+test.describe('later voice clips', () => {
+  test.use({ pinVoice: null });
+
+  const later = (JSON.parse(readFileSync('content/voice-later.json', 'utf8')) as { leda: string[] }).leda;
+  const linesOf = (file: string) => JSON.parse(readFileSync(`content/lines/${file}.json`, 'utf8')).lines as Record<string, { text: string }>;
+  /** Two lines from each studio, two sticker names and two home map lines: [line id, words]. */
+  const picks = ['shop', 'greenhouse', 'salon', 'craft', 'band', 'clay', 'clinic', 'train', 'stickers', 'lantern'].flatMap((file) => {
+    const mine = Object.entries(linesOf(file)).filter(([, l]) => !l.text.includes('{') && later.includes(textHash(l.text.trim())));
+    return [mine[0], mine.at(-1)!].map(([key, l]) => [`${file}.${key}`, l.text.trim()] as const);
+  });
+
+  test('are outside the install list, arrive by themselves once the game is saved, and then each line plays its clip offline, not device speech', async ({ page, context, request }) => {
+    test.slow();
+    expect(picks).toHaveLength(20);
+    const sw = await (await request.get('sw.js')).text();
+    expect(sw).not.toContain('leda-later');
+    const install = (await (await request.get('audio/voice/leda.packs/index.json')).json()) as { clips: Record<string, unknown> };
+    const packed = (await (await request.get('audio/voice/leda-later.packs/index.json')).json()) as { clips: Record<string, unknown> };
+    expect(Object.keys(packed.clips).sort()).toEqual([...later].sort());
+    expect(later.filter((h) => h in install.clips)).toEqual([]);
+
+    await recordSpeech(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __clipLog: string[]; Audio: typeof Audio };
+      w.__clipLog = [];
+      const Real = w.Audio;
+      w.Audio = class extends Real {
+        constructor(src?: string) {
+          super(src);
+          if (!src?.includes('audio/voice/')) return;
+          for (const what of ['playing', 'ended', 'error']) this.addEventListener(what, () => w.__clipLog.push(`${what} ${src}`));
+        }
+      };
+    });
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    // Nobody taps anything: the saved game asks its service worker, which fetches the later packs (index last).
+    const arrived = () => page.evaluate(async () => !!(await caches.match(new URL('audio/voice/leda-later.packs/index.json', document.baseURI).href)));
+    await expect.poll(arrived, { timeout: waitFor(60_000) }).toBe(true);
+    expect(await page.evaluate(async () => (await caches.keys()).filter((k) => k.includes('voice')))).toEqual(['kla-v2-voice-leda-later']);
+
+    await page.reload();
+    await expectScene(page, 'hub');
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await context.setOffline(true);
+    await page.waitForTimeout(500);
+    await tapDesign(page, 400, 700); // the first tap lets sound play
+    const log = () => page.evaluate(() => (window as unknown as { __clipLog: string[] }).__clipLog);
+    for (const [id, text] of picks) {
+      const clip = `audio/voice/leda/${textHash(text)}.ogg`;
+      expect(await page.evaluate((line) => (window as unknown as { __klaSay: (id: string) => boolean }).__klaSay(line), id), id).toBe(true);
+      await expect.poll(log, { timeout: waitFor(20_000), message: `${id} plays ${clip} to its end` }).toContain(`ended ${clip}`);
+      expect(await log(), id).not.toContain(`error ${clip}`);
+      // What played is the clip in the repo, byte for byte (the one whose words were checked), cut out of its later pack.
+      const served = await page.evaluate(async (url) => [...new Uint8Array(await (await fetch(url)).arrayBuffer())].map((b) => b.toString(16).padStart(2, '0')).join(''), clip);
+      expect(served === readFileSync(join('public', clip)).toString('hex'), `${id}: the bytes of ${clip}`).toBe(true);
+    }
+    const said = await spoken(page);
+    for (const [id, text] of picks) expect(said, `${id} is not spoken by the device`).not.toContain(text);
+
+    // Had the later packs not arrived (here they are taken away), the offline device speaks the line itself.
+    expect(await page.evaluate(() => caches.delete('kla-v2-voice-leda-later'))).toBe(true);
+    const [lostId, lostText] = picks[0];
+    await page.evaluate((line) => (window as unknown as { __klaSay: (id: string) => boolean }).__klaSay(line), lostId);
+    await expect.poll(() => spoken(page), { timeout: waitFor(10_000), message: `${lostId} falls back to device speech` }).toContain(lostText);
+    await context.setOffline(false);
   });
 });
 

@@ -13,8 +13,11 @@ import {
   PLUSH_CELL,
   PLUSH_SKINS,
   PLUSH_FRAME,
-  PLUSH_HAT_SINK,
+  PLUSH_OVER_HAT_ASSET,
+  overHatFrame,
   plushHatAnchor,
+  plushHatPlacement,
+  plushLookOfKey,
   plushSpecFor,
   plushTextureKey,
   plushVariantForWorn,
@@ -22,6 +25,7 @@ import {
   smoothWalkFrame,
   type PlushVariantName,
 } from '../../core/lantern/plushSprites'
+import { PUPPET_TOUCH } from '../../core/layout'
 import { currentQualityTier } from '../../core/lantern/quality'
 import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
@@ -40,8 +44,8 @@ export interface WalkBounds {
 
 const GRAVITY = 2600
 const FOLLOW = 1 / 16
-const HIT_W = 190
-const HIT_H = 260
+const HIT_W = PUPPET_TOUCH.width
+const HIT_H = PUPPET_TOUCH.height
 /** How far round the body stays turned while standing (1 is the full walking turn): it half looks at the child. */
 const YAW_STANDING = 0.5
 /** How fast the body turns (1/s): a full turn about takes a third of a second. */
@@ -52,6 +56,8 @@ const DEFAULT_WALK_RATE = WALK_SPEED / (2 * 46)
 const DEFAULT_BOUNDS: WalkBounds = { minX: 110, maxX: 1170, minY: 520, maxY: 725, scaleRange: [0.92, 1.04] }
 const TEX_SOFT_SHADOW = 'puppet.shadow.soft'
 const TEX_SOFT_GLOW = 'puppet.glow.soft'
+/** A rider's soft contact shadow on the sled deck, under its seat (local px, before the puppet's scale). */
+const SEAT_CONTACT_SHADOW = { w: 132, h: 20, alpha: 0.34 } as const
 
 function ensureSoftRadialTex(scene: Phaser.Scene, key: string, stops: readonly [number, string][]): void {
   if (scene.textures.exists(key)) return
@@ -90,9 +96,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
   readonly beat = { sx: 1, sy: 1 }
   /** Optional full-body wearable model variant (e.g. Nubbin wearing real knitted mittens, Bramble wearing snow boots). */
   private plushVariant: PlushVariantName | null = null
-  /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
+  /** A child's knitted scarf layered over the plush model's original scarf. */
   private plushScarf: Phaser.GameObjects.Image | null = null
+  /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
   private plushHat: Phaser.GameObjects.Image | null = null
+  /** The antennae, ears or horns of this frame that poke out over the hat (cut from plush/over-hat.webp). */
+  private plushOverHat: Phaser.GameObjects.Image | null = null
   private readonly showShadow: boolean
   /** Depth set by a sled rig while riding (PANT-2632 §5); null on foot. */
   private rideDepth: number | null = null
@@ -522,6 +531,15 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.setScale(s * this.beat.sx, s * this.beat.sy)
   }
 
+  /**
+   * The hit zone lives in the scene, not in this container, so it goes with the view: a view drawn once into a
+   * picture (the guide's portrait, the walker badge) left a stray tap target at the scene's top-left corner.
+   */
+  override destroy(fromScene?: boolean): void {
+    this.zone?.destroy()
+    super.destroy(fromScene)
+  }
+
   private syncHitZone(): void {
     const s = this.scaleX || 1
     this.zone.setSize(HIT_W * s, HIT_H * s)
@@ -644,8 +662,15 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (this.rideDepth !== null) this.groundY = this.y
     const lift = Math.max(0, (this.groundY - this.y) / s)
     const shadowScale = Phaser.Math.Clamp(1 - lift / 360, 0.35, 1)
-    if (this.showShadow) {
+    if (this.showShadow && this.rideDepth !== null) {
+      // On a sled the sled's own shadow is the one on the snow: the rider keeps only a small soft
+      // contact shadow on the deck under its seat, and no cast shadow or lantern pool of its own.
+      this.castShadow.setVisible(false)
+      this.lanternGlow.setVisible(false)
+      this.shadow.setPosition(0, -2).setDisplaySize(SEAT_CONTACT_SHADOW.w, SEAT_CONTACT_SHADOW.h).setAlpha(SEAT_CONTACT_SHADOW.alpha)
+    } else if (this.showShadow) {
       this.castShadow
+        .setVisible(true)
         .setPosition(20 + lift * 0.14, 10 + lift)
         .setDisplaySize(176 * shadowScale, 48 * shadowScale)
         .setAlpha(0.46 * shadowScale)
@@ -705,6 +730,34 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.plushSprite?.setVisible(false)
     this.plushHat?.setVisible(false)
     this.plushScarf?.setVisible(false)
+    this.plushOverHat?.setVisible(false)
+  }
+
+  /** The appendage pixels of this cell, over the hat, with the plush sprite's own transform (same foot origin). */
+  private drawOverHat(
+    piece: { readonly ax: number; readonly ay: number; readonly w: number; readonly h: number; readonly x: number; readonly y: number } | null,
+    pose: { offsetY: number; rotRad: number; scaleX: number; scaleY: number; flipX: number },
+  ): void {
+    const textures = this.scene.textures
+    if (!piece || !textures.exists(PLUSH_OVER_HAT_ASSET.key)) {
+      this.plushOverHat?.setVisible(false)
+      return
+    }
+    const name = overHatFrame(piece)
+    const tex = textures.get(PLUSH_OVER_HAT_ASSET.key)
+    if (!tex.has(name)) tex.add(name, 0, piece.ax, piece.ay, piece.w, piece.h)
+    if (!this.plushOverHat) {
+      // Made after the hat, so it is drawn over it in the rig layer.
+      this.plushOverHat = this.scene.add.image(0, 0, PLUSH_OVER_HAT_ASSET.key, name)
+      this.rigLayer.add(this.plushOverHat)
+    }
+    this.plushOverHat
+      .setFrame(name)
+      .setVisible(true)
+      .setOrigin(-piece.x / piece.w, -piece.y / piece.h)
+      .setPosition(0, pose.offsetY)
+      .setRotation(pose.rotRad)
+      .setScale(PLUSH_CELL.artScale * pose.scaleX * pose.flipX, PLUSH_CELL.artScale * pose.scaleY)
   }
 
   private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>, baseKey: string): void {
@@ -728,6 +781,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
           lean: this.lean,
           bounceV: this.bounceV,
           bounceStretch: this.bounceStretch,
+          look: plushLookOfKey(spec, baseKey),
+          seatArt: spec.seat !== undefined && this.scene.textures.exists(spec.seat.key),
         })
 
     // In rich quality mode, swap to the 4-frame smooth walk strip during standard horizontal walks
@@ -740,7 +795,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
       baseKey === spec.key &&
       spec.walkStrip !== undefined &&
       this.scene.textures.exists(spec.walkStrip.key)
-    const texKey = useWalkStrip ? spec.walkStrip!.key : baseKey
+    const onSeat = pose.texture === 'seat' && spec.seat !== undefined
+    const texKey = useWalkStrip ? spec.walkStrip!.key : onSeat ? spec.seat!.key : baseKey
     const drawFrame = useWalkStrip
       ? smoothWalkFrame(stridePhase ?? this.puppet.time * spec.walkRate * Math.PI * 2, spec.walkStrip!.frames)
       : pose.frame
@@ -767,29 +823,48 @@ export class PuppetView extends Phaser.GameObjects.Container {
       this.plushSprite.setCrop()
     }
 
-    // Dress-up hat on a model without one knitted on: sits on this frame's measured head crown
+    // Dress-up hat on a model without one knitted on: fitted to this frame's head (tools/lantern/plush/hat_fit.py),
+    // cuff as wide as the head and just above the eyes, with the antennae, ears and horns drawn back over it.
     const hat = this.puppet.coverOf('hat')
-    const anchor = plushHatAnchor(spec, useWalkStrip ? PLUSH_FRAME.walkA : pose.frame)
+    const anchor = onSeat
+      ? spec.seatHatAnchor?.[pose.frame]
+      : useWalkStrip
+        ? (spec.walkHatAnchor?.[drawFrame] ?? plushHatAnchor(spec, PLUSH_FRAME.walkA))
+        : plushHatAnchor(spec, pose.frame)
     const hatKnittedOn = baseKey === spec.variants?.winter?.key
     if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {
+      const fit = plushHatPlacement(anchor)
+      // Studio patterns have their own canvas origin and scale, not the winter hat cuff.
+      const knitHat = hat.texture.startsWith('knit.hat.')
       if (!this.plushHat) {
-        this.plushHat = this.scene.add.image(0, 0, hat.texture).setOrigin(hat.ox, hat.oy)
+        this.plushHat = this.scene.add.image(0, 0, hat.texture)
         this.rigLayer.add(this.plushHat)
       } else if (this.plushHat.texture.key !== hat.texture) {
-        this.plushHat.setTexture(hat.texture).setOrigin(hat.ox, hat.oy)
+        this.plushHat.setTexture(hat.texture)
       }
       // The anchor rides the sprite's scale, flip and tilt around the foot origin.
-      const lx = anchor.x * PLUSH_CELL.artScale * pose.scaleX * pose.flipX
-      const ly = (anchor.y + PLUSH_HAT_SINK) * PLUSH_CELL.artScale * pose.scaleY
+      const sx = PLUSH_CELL.artScale * pose.scaleX * pose.flipX
+      const sy = PLUSH_CELL.artScale * pose.scaleY
+      const lx = anchor.x * sx
+      const ly = anchor.y * sy
       const cos = Math.cos(pose.rotRad)
       const sin = Math.sin(pose.rotRad)
       this.plushHat
         .setVisible(true)
+        .setOrigin(knitHat ? hat.ox : fit.originX, knitHat ? hat.oy : fit.originY)
         .setPosition(lx * cos - ly * sin, pose.offsetY + lx * sin + ly * cos)
         .setRotation(pose.rotRad + anchor.rot * (Math.PI / 180) * pose.flipX)
-        .setScale(hat.sx * pose.scaleX * pose.flipX, hat.sy * pose.scaleY)
-    } else if (this.plushHat) {
-      this.plushHat.setVisible(false)
+        .setScale(
+          knitHat ? hat.sx * pose.scaleX * pose.flipX : fit.scaleX * sx,
+          knitHat ? hat.sy * pose.scaleY : fit.scaleY * sy,
+        )
+      // Only the winter picture contains an inside cuff to crop; clear it when switching to a studio pattern.
+      if (knitHat) this.plushHat.setCrop()
+      else this.plushHat.setCrop(0, 0, this.plushHat.width, fit.cropY)
+      this.drawOverHat(anchor.over, pose)
+    } else {
+      this.plushHat?.setVisible(false)
+      this.plushOverHat?.setVisible(false)
     }
 
     // A plush's original scarf is baked into its atlas. Wrap the new knit over it.
@@ -813,7 +888,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
       this.plushScarf?.setVisible(false)
     }
 
-    if (this.showShadow) {
+    if (this.showShadow && this.rideDepth === null) {
       if (spec.hasLanternGlow && this.warmGlowEnabled) {
         this.lanternGlow.setVisible(true).setAlpha(0.28)
       } else {

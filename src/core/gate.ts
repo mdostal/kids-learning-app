@@ -1,9 +1,13 @@
 /**
- * The grown-up gate in front of the parent area (README kids-safety):
- * hold a button for 3 seconds, then answer a sum by tapping one of four
- * numbers — or, when a grown-up has set a PIN (PANT-2149), type the PIN
- * on a keypad instead of the sum. Pure logic with an injected clock and
- * random source, so it is tested without a browser.
+ * The grown-up gate in front of the parent area (README kids-safety, ui-redo
+ * slice 4). Two steps a pre-reader can't pass by chance and a grown-up passes
+ * in a few seconds: hold a button for 3 seconds, then type the answer to a
+ * two-step sum (like 17 + 8 + 6) on a number pad, or, when a grown-up has
+ * set a PIN (PANT-2149), type the PIN instead. Holding alone never opens it.
+ * Three wrong answers send it back to the hold, which then rests for half a
+ * minute, so tapping at random gets nowhere (.pHive/epics/ui-redo/design-discussion.md).
+ * Pure logic with an injected clock and random source, so it is tested
+ * without a browser.
  */
 
 import type { PinStore } from './pin';
@@ -11,13 +15,14 @@ import type { PinStore } from './pin';
 export const HOLD_MS = 3000;
 /** Wrong answers in a row before the gate starts over at the hold step. */
 export const MAX_WRONG = 3;
+/** After MAX_WRONG wrong answers, the hold doesn't start again for this long. */
+export const REST_MS = 30_000;
 
 export interface Sum {
   a: number;
   b: number;
+  c: number;
   answer: number;
-  /** Four different numbers to tap, the answer among them. */
-  choices: number[];
 }
 
 export type GateState = 'idle' | 'holding' | 'question' | 'pin' | 'open';
@@ -28,30 +33,28 @@ function int(rng: Rng, min: number, max: number): number {
   return min + Math.floor(rng() * (max - min + 1));
 }
 
-/** A sum a grown-up does at a glance and a pre-reader can't: two numbers from 4 to 9. */
+/**
+ * A two-step sum a grown-up does in their head and a young child can't:
+ * a number from 12 to 19, then two from 6 to 9. The answer is always two
+ * digits (24 to 37), typed on a number pad, so a random tap has a 1 in 100 chance.
+ */
 export function makeSum(rng: Rng = Math.random): Sum {
-  const a = int(rng, 4, 9);
-  const b = int(rng, 4, 9);
-  const answer = a + b;
-  const choices = new Set<number>([answer]);
-  for (let tries = 0; choices.size < 4 && tries < 40; tries++) {
-    const off = int(rng, 1, 4) * (rng() < 0.5 ? -1 : 1);
-    choices.add(answer + off);
-  }
-  for (let off = 1; choices.size < 4; off++) choices.add(answer + off); // a stuck random source can't hang the gate
-  const list = [...choices];
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = int(rng, 0, i);
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return { a, b, answer, choices: list };
+  const a = int(rng, 12, 19);
+  const b = int(rng, 6, 9);
+  const c = int(rng, 6, 9);
+  return { a, b, c, answer: a + b + c };
 }
+
+/** How many digits the answer to every sum has (the pad checks once that many are typed). */
+export const ANSWER_DIGITS = 2;
 
 export class GrownUpGate {
   private _state: GateState = 'idle';
   private pressedAt = 0;
   private _sum: Sum | null = null;
   private wrong = 0;
+  /** The hold works again from this time on (after too many wrong answers). Kept across close(), so closing doesn't skip the rest. */
+  private restUntil = 0;
 
   constructor(
     private readonly rng: Rng = Math.random,
@@ -70,9 +73,14 @@ export class GrownUpGate {
     return this._state === 'open';
   }
 
-  /** Finger down on the hold button. */
+  /** How long until the hold works again, in ms (0: it works now). */
+  restLeft(now: number): number {
+    return Math.max(0, this.restUntil - now);
+  }
+
+  /** Finger down on the hold button. Ignored while the gate rests. */
   press(now: number): void {
-    if (this._state !== 'idle') return;
+    if (this._state !== 'idle' || this.restLeft(now) > 0) return;
     this._state = 'holding';
     this.pressedAt = now;
   }
@@ -96,8 +104,8 @@ export class GrownUpGate {
     return this._state === 'idle' ? 0 : 1;
   }
 
-  /** Tap a number. Right opens the gate; wrong gives a new sum, and too many wrong starts over. */
-  answer(n: number): boolean {
+  /** Type an answer. Right opens the gate; wrong gives a new sum, and too many wrong starts over at the hold, which rests. */
+  answer(n: number, now = 0): boolean {
     if (this._state !== 'question' || !this._sum) return false;
     if (n === this._sum.answer) {
       this._state = 'open';
@@ -105,17 +113,17 @@ export class GrownUpGate {
       return true;
     }
     this.wrong++;
-    if (this.wrong >= MAX_WRONG) this.close();
+    if (this.wrong >= MAX_WRONG) this.rest(now);
     else this._sum = makeSum(this.rng);
     return false;
   }
 
   /**
-   * Type a PIN digit. Returns true when the PIN is complete and correct (gate opens).
-   * Returns false for a wrong digit or a wrong complete PIN. Too many wrong PINs
-   * starts over at the hold, same as wrong sums.
+   * Type a PIN. Returns true when the PIN is complete and correct (gate opens).
+   * Returns false for a wrong PIN. Too many wrong PINs start over at the
+   * hold, which rests, same as wrong sums.
    */
-  async answerPin(pin: string): Promise<boolean> {
+  async answerPin(pin: string, now = 0): Promise<boolean> {
     if (this._state !== 'pin' || !this.pinStore) return false;
     const ok = await this.pinStore.check(pin);
     if (ok) {
@@ -123,15 +131,20 @@ export class GrownUpGate {
       return true;
     }
     this.wrong++;
-    if (this.wrong >= MAX_WRONG) this.close();
+    if (this.wrong >= MAX_WRONG) this.rest(now);
     return false;
   }
 
-  /** Back to the start (parent area closed or gate cancelled). */
+  /** Back to the start (parent area closed or gate cancelled). A rest still running keeps running. */
   close(): void {
     this._state = 'idle';
     this._sum = null;
     this.wrong = 0;
+  }
+
+  private rest(now: number): void {
+    this.close();
+    this.restUntil = now + REST_MS;
   }
 
   private ask(): void {

@@ -36,7 +36,7 @@ export class TenFrameView implements ActivityView {
   constructor(private readonly s: ActivityScene) {
     this.game = new TenFrame(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
-    s.setInstruction(this.askNow());
+    s.setAsk([this.askNow()], true);
     this.showRound();
   }
 
@@ -136,8 +136,11 @@ export class TenFrameView implements ActivityView {
       this.s.say(this.askNow());
       return;
     }
+    const seated = this.game.seated;
     const out = this.game.go();
     this.s.feedback(out, {
+      // Every try is a tap on the sail: the answer is how many sit in the boat.
+      answer: `go:${seated}`,
       say: line('cove.ten-frame.again'),
       show: () => {
         const p = seatPos(r.answer - 1);
@@ -190,7 +193,9 @@ export class TenFrameView implements ActivityView {
       this.s.time.delayedCall(1100, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.instruct(this.askNow());
+        // "Put five friends in the boat.": heard before a friend takes a tap.
+        this.s.setAsk([this.askNow()], true);
+        this.s.hear([this.askNow()]);
       });
     });
   }

@@ -9,8 +9,8 @@ export const waitFor = (ms: number): number => ms * SCALE;
 
 /** What the browser prints when the GPU refuses something (a texture, a shader, a draw call). */
 const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
-/** Benign driver performance notes (e.g. ReadPixels stall during screenshots), matching scripts/deploy-check.mjs. */
-const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,/i;
+/** Benign driver performance notes (e.g. ReadPixels stall during screenshots), matching scripts/deploy-check.mjs; and Firefox's two (playwright.firefox.config.ts). */
+const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,|WebGL warning: generateMipmap: .* lazy initialization|WebGL warning: texImage: Alpha-premult and y-flip are deprecated/i;
 
 /**
  * Every browser test goes through this `test`. Two things are checked on each one, whatever it is
@@ -21,7 +21,46 @@ const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,/i;
  * - the game drew with the renderer the run claims (`metadata.renderer`, Canvas when unset), so a
  *   run of a few specs cannot quietly fall back to the other renderer.
  */
-export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinVoice: 'device' | null; voicePin: void; rendererWatch: void }>({
+export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinVoice: 'device' | null; voicePin: void; pinTutorials: 'off' | null; tutorialPin: void; pinListen: 'off' | null; listenPin: void; gpuFaultsOk: RegExp | null; rendererWatch: void }>({
+  /**
+   * A game's first-time "how to play" card. The app shows it on a game's first open, over the game,
+   * and it takes every tap until it is closed. Almost every spec is about a game, not its card, and
+   * taps straight into the game, so the card is off unless a spec says otherwise
+   * (`test.use({ pinTutorials: null })`: tutorials.spec.ts, the card's layout checks). The "?" button
+   * opens the card either way. The pin is a page global only the specs set
+   * (TEST_TUTORIALS_GLOBAL in src/core/tutorials.ts), gone with the page.
+   */
+  pinTutorials: ['off', { option: true }],
+  tutorialPin: [
+    async ({ page, pinTutorials }, use) => {
+      if (pinTutorials) {
+        await page.addInitScript((pin) => {
+          (window as unknown as Record<string, unknown>).__klaTestTutorials = pin;
+        }, pinTutorials);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
+  /**
+   * Listening first (src/core/listen.ts): the app holds a game's taps while the guide explains it,
+   * while a sound to find is said, and after a wrong tap. Almost every spec taps straight into a game
+   * the moment it opens and is about something else, so the wait is off unless a spec says otherwise
+   * (`test.use({ pinListen: null })`: listen.spec.ts). The pin is a page global only the specs set
+   * (TEST_LISTEN_GLOBAL), gone with the page.
+   */
+  pinListen: ['off', { option: true }],
+  listenPin: [
+    async ({ page, pinListen }, use) => {
+      if (pinListen) {
+        await page.addInitScript((pin) => {
+          (window as unknown as Record<string, unknown>).__klaTestListen = pin;
+        }, pinListen);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   /**
    * The voice a fresh device speaks with in this test. The app speaks with recorded clips, but the
    * tests hear what is said through the device speech stub (helpers.ts recordSpeech) and time lines
@@ -61,11 +100,17 @@ export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinV
     },
     { auto: true },
   ],
+  /**
+   * What the browser says about the GPU that a test brings on itself and expects: a test that takes
+   * the GPU context away on purpose is told the context was lost (`test.use({ gpuFaultsOk: /.../ })`:
+   * jigsaw.spec.ts). Nothing by default, and anything else the GPU refuses still fails the test.
+   */
+  gpuFaultsOk: [null, { option: true }],
   rendererWatch: [
-    async ({ page }, use, info) => {
+    async ({ page, gpuFaultsOk }, use, info) => {
       const faults: string[] = [];
       page.on('console', (m) => {
-        if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text()) && !GPU_NOTE.test(m.text())) faults.push(m.text());
+        if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text()) && !GPU_NOTE.test(m.text()) && !gpuFaultsOk?.test(m.text())) faults.push(m.text());
       });
       await use();
       const want = (info.config.metadata as { renderer?: string }).renderer ?? 'canvas';

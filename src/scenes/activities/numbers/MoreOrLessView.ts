@@ -8,6 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox } from '../letters/kit';
 import { moreAskCard } from './askCard';
+import { moreAgainLine } from './hintLines';
 import { isCalm } from './kit';
 import { fishAt, NET, NETS, pairAt, SAME, type Pt } from './layout';
 
@@ -18,7 +19,7 @@ const SIDES = ['left', 'right'] as const;
  * More or less (MA-10): two nets of fish. Tap the net with more (L1 very
  * different amounts, L2 close ones), or with fewer on L3, where "the same"
  * is a third button. The hint lines the fish up one to one so the leftover
- * fish show which net has more.
+ * fish show which net has more; its spoken line fits the word asked (hintLines.ts).
  */
 export class MoreOrLessView implements ActivityView {
   private readonly game: MoreOrLess;
@@ -31,9 +32,8 @@ export class MoreOrLessView implements ActivityView {
   constructor(private readonly s: ActivityScene) {
     this.game = new MoreOrLess(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
-    s.setInstruction(this.asks()[0]);
-    // The guide says the whole question again, not only its first line.
-    s.setAsk(this.asks().slice(1));
+    // The guide says the whole question again, and only the question.
+    s.setAsk(this.asks(), true);
     // Nothing is being asked once the game closes.
     s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('askCard', 'none'));
     this.showRound();
@@ -109,7 +109,7 @@ export class MoreOrLessView implements ActivityView {
     if (!r) return;
     const out = this.game.answer(choice);
     this.s.feedback(out, {
-      say: line('cove.more-or-less.again'),
+      say: moreAgainLine(r.ask),
       show: () => {
         this.lineUp();
         const at = this.spot(r.answer);
@@ -126,17 +126,17 @@ export class MoreOrLessView implements ActivityView {
     const at = this.spot(choice);
     checkMark(this.s, at.x, at.y);
     if (out.done) {
-      this.s.time.delayedCall(700, () => this.s.finish(line('cove.more-or-less.done')));
+      this.s.time.delayedCall(350, () => this.s.finish(line('cove.more-or-less.done')));
       return;
     }
     this.s.praise();
     this.s.time.delayedCall(1600, () => {
       this.s.locked = false;
       this.showRound();
+      // Each round's question is heard before a net takes a tap (more or fewer changes from round to round).
       const asks = this.asks();
-      this.s.setInstruction(asks[0]);
-      this.s.setAsk(asks.slice(1));
-      this.s.sayChain(asks);
+      this.s.setAsk(asks, true);
+      this.s.hear(asks);
     });
   }
 

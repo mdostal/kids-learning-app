@@ -1,0 +1,56 @@
+name: ui-redo
+title: Interface redo (HUD, sticker book, map, place card, today's path, grown-ups gate)
+methodology: classic
+owner: hive loop (implementation agent), founder approves the look
+source:
+  mockup: /pantheon/scratch/kids-learning-app/ariadne/proto/index.html (?screen=home|map|place|book|path)
+  findings: /pantheon/scratch/kids-learning-app/ariadne/proto/findings.html
+  persona_review: /pantheon/scratch/kids-learning-app/ariadne/persona-judge.md
+  founder: >-
+    2026-12-18, on the mockup: "I'm loving what is coming from Ariadne for cleaning up these pieces.
+    That's absolutely beautiful and nice animations getting added. Very, very well done."
+scope: >-
+  The interfaces drawn over the painted world only: the top bar (UiScene), the sticker book, the map
+  and its place card, the learning trail ("today's path"), the grown-ups gate, the guide switcher, and
+  the accessible page mirrors of canvas controls. The painted world, world objects and the home layout
+  are out of scope (the founder is placing things in Dev Mode on 2026-12-19/20).
+design: .pHive/epics/ui-redo/design-discussion.md
+rules:
+  - CONTRIBUTING.md kid rules hold for every slice: no reading needed, every instruction spoken,
+    touch targets of at least 64 px (kid top-bar buttons 112 px), no failure screens, grown-up
+    things behind the gate, no outside links or data.
+  - Keep the mockup's motion; every animation has a reduced-motion path (prefers-reduced-motion or
+    the grown-ups' Calm setting) that is still or a short fade.
+  - Screen coordinates live in src/core/layout.ts (or next to the component as an exported
+    constant); tests read them from there instead of repeating numbers.
+stories:
+  - id: ui-redo-1
+    title: Top bar (HUD)
+    file: stories/ui-redo-1-hud.yaml
+    depends_on: []
+  - id: ui-redo-2
+    title: Sticker book
+    file: stories/ui-redo-2-book.yaml
+    depends_on: [ui-redo-1]
+  - id: ui-redo-3
+    title: Map and place card
+    file: stories/ui-redo-3-map-place.yaml
+    depends_on: [ui-redo-1]
+  - id: ui-redo-4
+    title: Today's path and the grown-ups gate
+    file: stories/ui-redo-4-path-gate.yaml
+    depends_on: [ui-redo-1]
+  - id: ui-redo-5
+    title: Accessible page mirrors, captions and reduced motion
+    file: stories/ui-redo-5-a11y-motion.yaml
+    depends_on: [ui-redo-1, ui-redo-2, ui-redo-3, ui-redo-4]
+delivery:
+  - slice: 1
+    branch: feat/ui-redo-hud
+    base: dev
+  - slice: 2
+    branch: feat/ui-redo-book
+    base: feat/ui-redo-hud
+    why: >-
+      The book's sheet starts under the new top bar and its close button and tests read the
+      shared layout constants that slice 1 adds; merge slice 1 first.

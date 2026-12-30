@@ -26,7 +26,7 @@ describe('Play mode, one rule per engine family', () => {
 
   it('the families match the proposed defaults', () => {
     const by = (family: PlayFamily) => playRule(Object.entries(KIND_PLAY).find(([, f]) => f === family)![0] as (typeof GAME_KINDS)[number]);
-    expect(by('choice')).toMatchObject({ hintsAlways: true, glowAfterFirstWrong: true, neverFail: true });
+    expect(by('choice')).toMatchObject({ hintsAlways: true, glowAfterFirstWrong: false, neverFail: true });
     expect(by('trace')).toMatchObject({ modelAlwaysVisible: true, noStrokeScore: true, neverFail: true });
     expect(by('hunt')).toMatchObject({ glowFindables: true, checklistOptional: true, neverFail: true });
     expect(by('make')).toMatchObject({ hideGoals: true, neverFail: true });
@@ -52,11 +52,22 @@ describe('Play mode, one rule per engine family', () => {
     expect(p.isDone('letters', 'find-letter')).toBe(true);
   });
 
-  it('choice: a wrong tap glows at once, does not end the round, and right answers still finish', () => {
+  // Play climbs the same ladder as Easy and Hard (WRONGS_BEFORE_SHOW): it no longer glows on the first wrong tap.
+  it('choice: a wrong tap hints twice and glows on the third (as in Easy and Hard), does not end the round, and right answers still finish', () => {
     const g = new CountGame('play', seededRng(3));
-    const wrong = g.current!.choices.find((k) => k !== g.current!.n)!;
+    const round = g.current!;
+    const wrong = round.choices.find((k) => k !== round.n)!;
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false, roundDone: false });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false, roundDone: false });
     expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show', done: false, roundDone: false });
+    expect(g.current).toBe(round);
     expect(g.points).toBe(0);
+    // Easy and Hard give the same three steps.
+    for (const mode of ['easy', 'hard'] as const) {
+      const other = new CountGame(mode, seededRng(3));
+      const miss = other.current!.choices.find((k) => k !== other.current!.n)!;
+      expect([other.answer(miss).hint, other.answer(miss).hint, other.answer(miss).hint]).toEqual(['say', 'say', 'show']);
+    }
     let out;
     while (g.current) out = g.answer(g.current.n);
     expect(out!.done).toBe(true);

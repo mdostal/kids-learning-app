@@ -1,0 +1,14 @@
+run_id: plan-reading-path-2026-12-19T15:54:01Z
+skill: plan
+timestamp: "2026-12-19T15:54:01Z"
+gate_lift_fired: true
+methodology: tdd
+methodology_source: auto-detect
+story_specs_produced: 10
+nonsensical_defaults: []
+warnings_emitted: 1
+notes: >-
+  hive python helpers (git_flow, kg_why, scope_drift, html_sidecar_gen) are not vendored in this repo: base branch taken
+  from hive.config.yaml git_flow.default_pr_base (dev); no KG prior decisions (docs/plan/phonics-core.md used instead);
+  openai-image MCP failed to connect, so no concept illustration. Tracker publish skipped: the orchestrator links
+  stories to triage t-030 (single writer of the queue).

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { dressPuppet, wornTextures, type WornLayers } from '../../core/lantern/outfits';
+import { wornOn } from '../../core/lantern/plushSprites';
 import { recolorWool, woolKey } from '../../core/lantern/wool';
 import type { Puppet } from '../../puppet/puppet';
 import { knitLayers } from './knitArt';
@@ -27,11 +28,12 @@ export function paintWool(scene: Phaser.Scene, worn: WornLayers): void {
   for (const t of wornTextures(worn)) woolTexture(scene, t.base, t.color);
 }
 
-/** Dress a puppet, its bought wool colours included. */
+/** Dress a puppet, its bought wool colours included (no mittens on a plush that has no mitten art: wornOn). */
 export function dressWorn(scene: Phaser.Scene, puppet: Puppet, worn: WornLayers): void {
-  paintWool(scene, worn);
-  dressPuppet(puppet, worn, (key) => scene.textures.exists(key));
-  const k = worn.knit;
+  const shown = wornOn(puppet.skin, worn);
+  paintWool(scene, shown);
+  dressPuppet(puppet, shown, (key) => scene.textures.exists(key));
+  const k = shown.knit;
   if (!k) return;
   const { top, neck } = knitLayers(scene, puppet.skin, k);
   for (const slot of ['hat', 'scarf']) {

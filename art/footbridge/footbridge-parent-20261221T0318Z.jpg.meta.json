@@ -1,0 +1,16 @@
+{
+  "file": "footbridge-parent-20261221T0318Z.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "One game prop, painted in exactly the same look as the first reference image (a soft 3D rendered winter storybook map: warm carved honey-brown wood, soft fresh snow, warm golden upper-left key light, soft rounded shading, gentle cheerful colours). The second reference shows the toy props of the same game.\n\nThe prop: a short, sturdy, solid wooden footbridge, seen from high above at the same camera angle as the cabin and its porch steps in the first reference (looking down at about 50 degrees, no perspective distortion). The bridge runs straight left to right across the picture, its long sides exactly parallel to the bottom edge of the picture (seen square-on from the front and above, not turned at an angle), about two and a half times as long as it is deep. The third reference shows exactly the right camera, layout and look; copy it closely, but it has eight planks and this bridge has only SIX: six wide planks, each one sixth of the bridge's length, so the deck is shorter and the planks are wider.\n- The deck is ONE continuous flat floor made of exactly six (6) wide wooden planks, count them: six laid side by side, each plank running from the back edge to the front edge of the bridge (across the bridge, front to back), all lying perfectly flat and level, tight against each other with no gaps, no slant, no steps and no height differences. It must read clearly as one solid flat walking floor, like a dock or a porch floor, never like a fence, a ladder or a staircase.\n- Along the back edge and along the front edge runs one single long round log rail each, unbroken from end to end, lying on the deck edge, with cut log ends showing at both ends. The two rails are straight, parallel and at the same height.\n- The front side of the deck shows its thick wooden edge (a beam), so the bridge looks like it stands a little above the snow.\n- A soft even dusting of snow on top of the rails and a light dusting on the deck, with the wood grain still clearly visible. No icicles, no posts, no arches, no handrail posts, no railings standing up.\n\nA flat, even, deep twilight-navy background (#1F2F66) behind it, with nothing else in the picture: no snow ground, no stream, no trail, no shadow beyond a very faint contact shadow. The whole bridge is in the picture, centred, filling about four fifths of the width, with clear empty space all round.\nOriginal design only. No text, no words, no letters, no numbers, no outlines, no borders, no frames.\n",
+  "references": [
+    "public/assets/lantern/worlds/tiles2x/c0r0.webp, cropped 1000x640 at (500,500): the cabin, its porch steps and the trail (magick c0r0.webp -crop 1000x640+500+500 +repage)",
+    "public/assets/lantern/props/home-props.webp",
+    "an earlier take of this prompt with eight planks (not kept: the model drew eight planks again)"
+  ],
+  "aspect": "16:9",
+  "size": "2K",
+  "created": "2026-12-21T03:30:55+00:00",
+  "approved_by": null,
+  "prompt_file": "art/footbridge/parent.prompt.txt"
+}

@@ -23,8 +23,13 @@ export class BootScene extends Phaser.Scene {
       svc.nav.enterLocked(svc.areaLock.lock);
       return;
     }
+    // More than one child on this tablet: "who is playing?" first (drawn over the hub and the top bar). Only once
+    // the home map is made: making it swaps the guide's picture (paintGuide), and a picker already showing the
+    // old one stopped the game on its next frame. The boot screen still covers both.
+    if (svc.progress.children.length > 1) {
+      const hub = this.scene.get(SceneKey.Hub);
+      hub.events.once(Phaser.Scenes.Events.CREATE, () => hub.scene.launch(SceneKey.Who));
+    }
     this.scene.start(SceneKey.Hub);
-    // More than one child on this tablet: "who is playing?" first (drawn over the hub and the top bar).
-    if (svc.progress.children.length > 1) this.scene.launch(SceneKey.Who);
   }
 }

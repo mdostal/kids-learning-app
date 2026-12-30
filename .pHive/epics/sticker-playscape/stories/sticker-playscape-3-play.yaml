@@ -1,0 +1,24 @@
+id: sticker-playscape-3
+title: Play pages, tray and drag-and-drop
+branch: feat/sticker-playscape
+acceptance:
+  - id: AC1
+    text: The book opens on the play pages and says so. Three painted pages (snowy meadow, seashore, night sky) are picked by picture tabs of at least 64 px; a star tab opens My stickers.
+  - id: AC2
+    text: A tray along the bottom holds every sticker the child owns (starters plus earned), grouped by place with place-sign tabs, and scrolls sideways by swipe or by tab.
+  - id: AC3
+    text: Pulling a sticker up out of the tray peels off a copy (unlimited); dropped on the page it settles with a small tilt and a soft pop, and its name is spoken. Tapping a sticker wiggles it and says its name.
+  - id: AC4
+    text: Dragging a placed sticker moves it (it comes to the top); dragging it onto the tray takes it off. No scores, no wrong moves.
+  - id: AC5
+    text: At 40 on a page the book says the page is full and the tray gives a small shake; nothing is lost.
+  - id: AC6
+    text: Mouse and touch drag the same way; a slanted pull that starts like a swipe still peels the sticker once it leaves the tray; a second finger can't move or drop a held sticker; the tray stays clear of the close chevron for either hand.
+  - id: AC7
+    text: Reduced motion and Calm skip the settle, wiggle and shake (the sticker just appears where dropped).
+  - id: AC8
+    text: data-play-* attributes on #game (ready, page, count, placed, full, owned, tray, last) let tests follow it.
+checks:
+  - npx tsc --noEmit; npm run lint; npx vitest run
+  - Playwright (canvas and WebGL): tests/e2e/sticker-play.spec.ts
+  - Vercel preview at 1180x820 dpr 2 touch and 1440x900

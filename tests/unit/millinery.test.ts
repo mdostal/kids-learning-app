@@ -3,6 +3,7 @@ import { wearItem } from '../../src/core/economy/shop';
 import { itemsIn } from '../../src/core/economy/catalog';
 import { emptyKnit, FORMULA, KnittingLesson, readKnit, stitch, TRIMS } from '../../src/core/lantern/millinery';
 import { seasonalDefault, swapLayers } from '../../src/core/lantern/outfits';
+import { wornOn } from '../../src/core/lantern/plushSprites';
 import { Progress } from '../../src/core/progress';
 
 it('opens free play after two matches and resumes through the full repeat and ear fit', () => {
@@ -56,4 +57,12 @@ it('allows the brush immediately and keeps the other layer when wearing shop woo
   expect(wearItem(worn, itemsIn('scarf')[0]).knit).toEqual({ hat: 'wizard', trims: [], stripes: [] });
   lesson.toggle();
   expect(lesson.goal).toBe('sun');
+});
+
+it('preserves custom knitting when unsupported mitten layers are removed', () => {
+  const knit = stitch(stitch(emptyKnit(), 'wizard'), 'red');
+  const worn = { hat: true, scarf: true, mittens: true, knit };
+  expect(wornOn('lantern', worn)).toEqual({ ...worn, mittens: false });
+  expect(wornOn('nubbin', worn)).toEqual(worn);
+  expect(worn.mittens).toBe(true);
 });

@@ -12,7 +12,9 @@
  */
 
 import type { ToyFoley } from './foleyToys';
+import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
+import SOUTH from './southThings.json' with { type: 'json' };
 
 /**
  * What a tap does:
@@ -25,11 +27,13 @@ import { type Pt, type TrailNode } from './homeMap';
  * - `spin`: the guide does a spinning pirouette on the ice with sparkles (ice pond).
  * - `note`: the part plays its pentatonic note (a plank, an icicle or a log) and bounces (PANT-2651).
  *   It is never busy: the voice budget in foleyToys.ts keeps fast taps from piling up.
+ * - `ring`: the school bell swings in its tower and rings (ow-04).
+ * - `quack`: the duck bobs on the pond and quacks (ow-04).
  * - `dusk`: the sun-and-moon bell rings and the home map drifts into dusk, or back to day (PANT-2651).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'dusk';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'dusk';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'dusk'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'dusk'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
 export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
@@ -39,6 +43,8 @@ export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
   peek: 2400,
   ride: 2600,
   spin: 2200,
+  ring: 2400,
+  quack: 1400,
   dusk: 1200,
 };
 
@@ -59,6 +65,12 @@ export interface ThingPart {
   note?: number;
   /** The surface sounds under a musical part's note. */
   foley?: readonly ToyFoley[];
+  /**
+   * It hangs from its thing and keeps its own shape (an icicle under the footbridge's beam). When the thing
+   * is turned on the ground it is not turned and squashed with it: it hangs straight down from where the
+   * turn put its `at`, and a tap reaches it there (`pickPlaced`).
+   */
+  hangs?: boolean;
 }
 
 export interface WorldThing {
@@ -140,7 +152,8 @@ export const FIRS_SOUTH: WorldThing = {
 export const FIRS_EAST: WorldThing = {
   id: 'firs-east',
   tap: 'shake',
-  node: 'shore',
+  // The bend of the shore path the founder drew (2026-12-19), right below the firs.
+  node: 's10p5',
   area: { x: 1440, y: 500, width: 76, height: 110 },
   parts: [{ id: 'fir-1', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } }],
 };
@@ -185,7 +198,8 @@ export const FIRS_NE: WorldThing = {
 export const FIRS_SW: WorldThing = {
   id: 'firs-sw',
   tap: 'shake',
-  node: 'swMeadow',
+  // The end of the painted path south-west of the Letters crossing (drawn 2026-12-19).
+  node: 's4p7',
   area: { x: -640, y: 1265, width: 110, height: 110 },
   parts: [{ id: 'pine-sw', at: { x: -640, y: 1265 }, r: 38, cut: { x: -640, y: 1265, width: 110, height: 110 } }],
 };
@@ -240,61 +254,83 @@ export const DOORS: readonly WorldThing[] = [
   },
 ];
 
-/** The sled's path down Sled Hill (painting pixels): crest, mid-slope groove, and snowy landing. */
+/**
+ * The sled's path down Sled Hill (painting pixels): the crest where it rests, then the whole slope, right and
+ * down, over the open snow where the chime bridge used to lie and on to the edge of the walking trail south
+ * of it (the trail from s1p18 up to the plaza). The bridge is on the cabin lawn to the north since the 12-22
+ * bake, well clear of the run. The founder drew the run on a 50 px grid (12-22): "the footbridge is not in the way",
+ * "all the way down the hill, a little ridiculous", and from the old bottom at (372, 644) "down one more
+ * block, right two blocks", so the sled "ends up just at the edge of the walking path".
+ */
 export const SLED_RIDE: readonly Pt[] = [
-  { x: 98, y: 452 },
-  { x: 245, y: 548 },
-  { x: 375, y: 638 },
+  { x: 100, y: 481 },
+  { x: 236, y: 562 },
+  { x: 372, y: 644 },
+  { x: 422, y: 669 },
+  { x: 472, y: 694 },
 ];
 
-/** The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). */
+/**
+ * The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). It is a prop of
+ * its own (src/core/lantern/sledRig.ts, src/scenes/lantern/sledProp.ts) that rests where the small
+ * sled was painted on the map (that one is painted out), in the wedge between the two trails that
+ * meet at Sled Hill: the trail from s33p9 passes behind its backrest and the west gate trail in front
+ * of its runners. The area is the resting sled's box (SLED_REST_BOX).
+ */
 export const SLED: WorldThing = {
   id: 'sled',
   tap: 'ride',
   node: 'sledHill',
-  area: { x: 98, y: 452, width: 100, height: 76 },
-  parts: [{ id: 'sled', at: { x: 98, y: 452 }, r: 36, cut: { x: 98, y: 452, width: 100, height: 76 } }],
+  area: { x: 100, y: 481, width: 176, height: 144 },
+  parts: [{ id: 'sled', at: { x: 100, y: 481 }, r: 76 }],
 };
 
 /** The frozen pond in the middle of the village plaza: a tap makes the guide pirouette on the ice. */
 export const ICE_POND: WorldThing = {
   id: 'ice-pond',
   tap: 'spin',
-  node: 'plazaN',
-  // Set clear of the guide's resting spot at plaza (765, 500) so it never swallows a drag on the guide.
+  node: 'plaza',
+  // Set clear of the guide's starting spot (`plaza`, the ring's north point) so it never swallows a drag on the guide.
   area: { x: 675, y: 536, width: 128, height: 74 },
   parts: [{ id: 'ice', at: { x: 675, y: 536 }, r: 36 }],
 };
 
 /**
- * The Frosted Chime Footbridge on the Sled Hill trail, just east of the snowy fir on the
- * west tile seam (PANT-2651). It is drawn in code over the snow. Six planks rise
- * C D E G A C from west to east, so walking east plays up the scale and walking west
- * down it; four icicles hang under the south rail.
+ * The Frosted Chime Footbridge (PANT-2651): one painted picture, a flat deck of six planks laid along the
+ * trail the guide walks across (`footbridge.ts`). Since 12-22 that is the trail from Sled Hill to the west
+ * of the plaza ring, across the Christmas cabin's lawn (until then, the trail to the ring's south-west);
+ * the baked pose puts it there, turned on the ground. The planks rise C D E G A C from west to east, so
+ * walking east (towards the plaza) plays up the scale and walking west down it; four icicles hang under
+ * the front beam. The parts sit where the picture's planks and beam are, in the bridge as drawn.
  */
 export const CHIME_BRIDGE: WorldThing = {
   id: 'chime-bridge',
   tap: 'note',
   node: 'sledHill',
-  area: { x: 135, y: 540, width: 130, height: 80 },
+  // The whole picture as drawn (its deck at `DECK.angle`) and the icicles under it. The baked pose moves, sizes
+  // and turns it with the bridge (`inPlacedArea`).
+  area: { x: 133, y: 560, width: 176, height: 122 },
   parts: [
-    ...[0, 1, 2, 3, 4, 5].map((deg): ThingPart => ({ id: `plank-${deg}`, at: { x: 82 + deg * 21, y: 535 }, r: 9, note: deg, foley: ['wood', 'snow'] })),
-    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: { x: 98 + i * 26, y: 568 }, r: 7, note: deg, foley: ['ice'] })),
+    ...PLANK_SPOTS.map((at, deg): ThingPart => ({ id: `plank-${deg}`, at, r: 9, note: deg, foley: ['wood', 'snow'] })),
+    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: ICICLE_SPOTS[i]!, r: 7, note: deg, foley: ['ice'], hangs: true })),
   ],
 };
 
-/** A plank's footprint across the bridge (painting px): half its width along the trail, half its length across it. */
-export const PLANK_HALF = { x: 10.5, y: 30 } as const;
+/** A plank's footprint on the deck (painting px): half its width along the deck, half its length across it. */
+export const PLANK_HALF = { x: PLANK_PITCH / 2, y: 30 } as const;
 
-/** The plank under a point on the bridge (the guide's feet), if any. */
+/** The plank under a point on the bridge (the guide's feet), if any: measured along and across the deck, which follows its trail. */
 export function plankAt(p: Pt, offset?: Pt): ThingPart | undefined {
-  const px = offset ? p.x - offset.x : p.x;
-  const py = offset ? p.y - offset.y : p.y;
-  return CHIME_BRIDGE.parts.find((q) => q.id.startsWith('plank-') && Math.abs(px - q.at.x) <= PLANK_HALF.x && Math.abs(py - q.at.y) <= PLANK_HALF.y);
+  const at = deckLocal(offset ? { x: p.x - offset.x, y: p.y - offset.y } : p);
+  return CHIME_BRIDGE.parts.find((q) => {
+    if (!q.id.startsWith('plank-')) return false;
+    const plank = deckLocal(q.at);
+    return Math.abs(at.along - plank.along) <= PLANK_HALF.x && Math.abs(at.across - plank.across) <= PLANK_HALF.y;
+  });
 }
 
-/** Where the beaver pops up on the east bank of the bridge to clap. */
-export const BEAVER_AT: Pt = { x: 190, y: 596 };
+/** Where the beaver pops up on the east bank of the bridge to clap (in the bridge as drawn: it moves and turns with it). */
+export const BEAVER_AT: Pt = { x: 232, y: 598 };
 
 /**
  * The Acorn Xylophone in the Whisper Woods clearing, below the hollow log (PANT-2651).
@@ -327,6 +363,34 @@ export const DIAL_BELL: WorldThing = {
   parts: [{ id: 'bell', at: { x: 900, y: 450 }, r: 20 }],
 };
 
+/** Where a picture cut out of the painted south (tools/lantern/south/build.py) belongs in the painting. */
+const southCut = (frame: keyof typeof SOUTH.frames): Pt & { width: number; height: number } => {
+  const f = SOUTH.frames[frame];
+  return { ...f.at, width: f.width / SOUTH.pxPerPainting, height: f.height / SOUTH.pxPerPainting };
+};
+
+/** The bell in the schoolhouse's tower (ow-04), seen and tapped from the trail that comes down past it. */
+export const SCHOOL_BELL: WorldThing = {
+  id: 'school-bell',
+  tap: 'ring',
+  node: 'bellStop',
+  area: { x: -945, y: 1651, width: 100, height: 116 },
+  parts: [{ id: 'bell', at: { x: -955, y: 1651 }, r: 38, cut: southCut('bell') }],
+};
+
+/** The three wooden ducks on the pond (ow-04): each answers for itself, a tap between them reaches the nearest. */
+export const POND_DUCKS: WorldThing = {
+  id: 'pond-ducks',
+  tap: 'quack',
+  node: 'duckStop',
+  area: { x: 1385, y: 1873, width: 214, height: 124 },
+  parts: [
+    { id: 'duck-brown', at: southCut('duck-brown'), r: 34, cut: southCut('duck-brown') },
+    { id: 'duck-big', at: southCut('duck-big'), r: 40, cut: southCut('duck-big') },
+    { id: 'duckling', at: southCut('duckling'), r: 28, cut: southCut('duckling') },
+  ],
+};
+
 /** Every interactive thing on the home map. */
 export const WORLD_THINGS: readonly WorldThing[] = [
   GARDEN,
@@ -346,6 +410,8 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   CHIME_BRIDGE,
   ACORN_XYLOPHONE,
   DIAL_BELL,
+  SCHOOL_BELL,
+  POND_DUCKS,
 ];
 
 /** How long a picked part takes to grow back (ms). */
@@ -367,6 +433,53 @@ export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, of
   for (const part of thing.parts) {
     if (picked.has(part.id)) continue;
     const far = Math.hypot(part.at.x - px, part.at.y - py) - part.r;
+    if (far < bestFar) {
+      best = part;
+      bestFar = far;
+    }
+  }
+  return bestFar <= PICK_REACH ? best : undefined;
+}
+
+/**
+ * How a thing stands on the map once the baked layout or Dev Mode has placed it (moved, turned, sized):
+ * `place` takes a point of the thing as drawn to the map, `unplace` takes a point of the map back.
+ */
+export interface ThingPlacing {
+  place(p: Pt): Pt;
+  unplace(p: Pt): Pt;
+  pose: { readonly scale: number; readonly ground?: number };
+}
+
+/** Whether a point of the map is in a placed thing's touch area: its box as drawn, moved, turned and sized with the thing. */
+export function inPlacedArea(thing: WorldThing, p: Pt, placing?: ThingPlacing): boolean {
+  const at = placing ? placing.unplace(p) : p;
+  return Math.abs(at.x - thing.area.x) <= thing.area.width / 2 && Math.abs(at.y - thing.area.y) <= thing.area.height / 2;
+}
+
+/**
+ * The part a tap at `p` (on the map) reaches on a placed thing: `pickAt`, read in the thing as drawn.
+ *
+ * A thing turned on the ground is drawn turned and squashed, and so are its flat parts (a plank of the
+ * footbridge), so for them the tap is read in the thing as drawn, where they are the shape they always
+ * were. A part that `hangs` keeps its shape and hangs from where the turn put it, so it is measured on
+ * the map from there: read as drawn, a tap on the lower end of an icicle landed on the next icicle along.
+ */
+export function pickPlaced(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, placing?: ThingPlacing): ThingPart | undefined {
+  if (!placing) return pickAt(thing, p, picked);
+  const drawn = placing.unplace(p);
+  if (!placing.pose.ground) return pickAt(thing, drawn, picked);
+  let best: ThingPart | undefined;
+  let bestFar = Infinity;
+  for (const part of thing.parts) {
+    if (picked.has(part.id)) continue;
+    let far: number;
+    if (part.hangs) {
+      const at = placing.place(part.at);
+      far = Math.hypot(at.x - p.x, at.y - p.y) / placing.pose.scale - part.r;
+    } else {
+      far = Math.hypot(part.at.x - drawn.x, part.at.y - drawn.y) - part.r;
+    }
     if (far < bestFar) {
       best = part;
       bestFar = far;

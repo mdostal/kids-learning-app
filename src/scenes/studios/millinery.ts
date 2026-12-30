@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { earSpan, emptyKnit, FORMULA, HATS, isHat, isTrim, isYarn, KnittingLesson, TRIMS, YARNS, type Piece } from '../../core/lantern/millinery';
 import type { WornLayers } from '../../core/lantern/outfits';
-import { PLUSH_CELL, PLUSH_HAT_SINK, plushSpecFor } from '../../core/lantern/plushSprites';
+import { PLUSH_CELL, plushSpecFor } from '../../core/lantern/plushSprites';
 import { Palette, PaletteHex } from '../../core/palette';
 import { markState, services } from '../../services';
 import { knitLayers, patternIcon } from '../lantern/knitArt';
@@ -103,7 +103,7 @@ export function openMillinery(scene: Phaser.Scene, skin: string, wear: () => voi
 
     const feet = 672;
     const zoom = 1.07;
-    const brim = feet + (anchor.y + PLUSH_HAT_SINK) * zoom;
+    const brim = feet + anchor.y * zoom;
     panel.add(scene.add.image(180, feet, spec.key, 0).setOrigin(0.5, PLUSH_CELL.originY).setScale(zoom));
     const { top, neck } = knitLayers(scene, skin, k);
     if (worn.hat && k.hat && !fit) image(180 + anchor.x * zoom, brim, top, 240 * zoom).setOrigin(0.5, 150 / 240);
