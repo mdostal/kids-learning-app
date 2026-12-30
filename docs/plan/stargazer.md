@@ -15,7 +15,7 @@ at least 18 units apart (tested), so they never crowd at the smallest studio siz
 * **Guided Deeper:** trace letter and shape constellations (the letter M, a triangle, the
   letter Z, a square), then the moon lesson: the moon grows night by night, crescent, half,
   full; the child picks each moon in turn. The clipboard button resumes these from free play.
-* **Free play:** tap a star, then another, to join them; tap the dark sky to place a new
+* **Free play:** drag to draw connected stars or paint a trail of clouds. Tap a star, then another, to join them; tap the dark sky to place a new
   star (a held star joins it); pick a cloud paint and tap the sky to paint a nebula; pick a
   creature picture (bear, fish, dragon, bunny, owl) to name the sky creature, which
   shimmers in the sky. The sky is kept for next time.

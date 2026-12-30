@@ -224,13 +224,69 @@ export function openStargazer({ progress, lines, sound }: Services, resume: () =
     if (!calm) creatureShow.animate([{ opacity: 0.2, scale: '0.6' }, { opacity: 1, scale: '1.15' }, { opacity: 1, scale: '1' }], 900);
     say('named', { creature: c });
   }
+  // Wait for movement before capturing so a tap still reaches the star button.
+  let stroke: { id: number; last: Star; started: boolean } | undefined;
+  let dragged = false;
+  function skyPoint(e: MouseEvent): Star {
+    const r = sky.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * SKY_W / r.width, y: (e.clientY - r.top) * SKY_H / r.height };
+  }
+  function dab({ x, y }: Star) {
+    if (tool !== 'star') return game.paint(x, y, tool);
+    // Snap to a nearby star so a loop can close without piling up touch targets.
+    let i = game.stars.findIndex(s => Math.hypot(s.x - x, s.y - y) < 10);
+    if (i === -1) {
+      if (!game.place(x, y)) return false;
+      i = game.stars.length - 1;
+    } else if (game.held !== undefined && game.held !== i && !game.tapStar(i)) return false;
+    if (game.held === undefined) game.tapStar(i);
+    return true;
+  }
+  sky.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    dragged = false;
+    if (game.free) stroke = { id: e.pointerId, last: skyPoint(e), started: false };
+  };
+  sky.onpointermove = e => {
+    if (!stroke || stroke.id !== e.pointerId || !game.free || !e.buttons) return;
+    const at = skyPoint(e);
+    const { x, y } = stroke.last;
+    if (at.x < 0 || at.x > SKY_W || at.y < 0 || at.y > SKY_H) return;
+    if (Math.hypot(at.x - x, at.y - y) < (tool === 'star' ? 15 : 8)) return;
+    if (!stroke.started) {
+      sky.setPointerCapture(e.pointerId);
+      stroke.started = dragged = true;
+      game.held = undefined;
+      if (!dab(stroke.last)) return say('full');
+    }
+    stroke.last = at;
+    if (!dab(at)) return say('full');
+    draw();
+  };
+  function finishStroke(e: PointerEvent) {
+    if (stroke?.id !== e.pointerId) return;
+    if (stroke.started) {
+      game.held = undefined;
+      persist();
+      draw();
+      sound.play(Tones.sparkle);
+    }
+    stroke = undefined;
+  }
+  sky.onpointerup = sky.onpointercancel = finishStroke;
+  // A touched star loses its implicit capture when the sky takes over the drag.
+  sky.onlostpointercapture = e => {
+    if (e.target === sky) finishStroke(e);
+  };
+  sky.addEventListener('click', e => {
+    if (dragged && e.detail) e.stopImmediatePropagation();
+    dragged = false;
+  }, true);
+
   /** A tap on the dark sky (free play): a new star, or a nebula cloud. */
   sky.onclick = e => {
     if (!game.free) return prompt();
-    const r = sky.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const x = ((e.clientX - r.left) / r.width) * SKY_W;
-    const y = ((e.clientY - r.top) / r.height) * SKY_H;
+    const { x, y } = skyPoint(e);
     const done = tool === 'star' ? game.place(x, y) : game.paint(x, y, tool);
     if (!done) return say('full');
     sound.play(Tones.sparkle);

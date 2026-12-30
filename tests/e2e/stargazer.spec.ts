@@ -38,6 +38,26 @@ test.describe('Star Hill (PANT-2849)', () => {
     for (const n of [1, 2, 3, 4, 1]) await dialog.getByRole('button', { name: `star ${n}`, exact: true }).click();
     await expect(dialog).toHaveAttribute('data-lesson', 'crown');
 
+    await dialog.getByRole('button', { name: 'Free play' }).click();
+    const sky = dialog.locator('.sky');
+    const box = (await sky.boundingBox())!;
+    const touch = await page.context().newCDPSession(page);
+    async function stroke(y: number) {
+      for (let i = 0; i <= 6; i++) {
+        await touch.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x: box.x + box.width * (0.1 + i * 0.115), y: box.y + box.height * y }],
+        });
+      }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    await stroke(0.45);
+    await expect(sky.locator('.joins line')).toHaveCount(6);
+    await expect(sky.locator('.star[aria-pressed=true]')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'violet cloud' }).click();
+    await stroke(0.7);
+    await expect(sky.locator('ellipse')).toHaveCount(7);
+
     await dialog.getByRole('button', { name: 'Back' }).click();
     await expect(dialog).toBeHidden();
     await expect(game).toHaveAttribute('data-studio', 'none');
