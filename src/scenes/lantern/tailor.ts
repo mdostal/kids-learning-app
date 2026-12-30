@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { rack, starter, stitch, orders, missing, type Pattern, type Part } from '../../core/lantern/tailor';
 import { services } from '../../services';
+import { pageRect } from '../../ui/stayWide';
 import { rackTile } from '../../ui/studioRack';
 import { paintFriend, swatches, token } from './tailorArt';
 import './tailor.css';
@@ -117,8 +118,8 @@ export function openTailor(scene: Phaser.Scene, calm: boolean, finish: () => voi
     const part = missing(p, lesson)[0];
     const order: Partial<Pattern> = orders[lesson];
     const tile = free ? tiles.get('flower')! : part ? tiles.get(order[part]!)! : sew;
-    const from = tile.getBoundingClientRect();
-    const to = picture.getBoundingClientRect();
+    const from = pageRect(tile);
+    const to = pageRect(picture);
     const finger = document.createElement('span');
     hand = finger;
     finger.dataset.guide = '';
