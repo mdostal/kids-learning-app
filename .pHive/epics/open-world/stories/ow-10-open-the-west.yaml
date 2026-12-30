@@ -1,7 +1,7 @@
 id: ow-10-open-the-west
 epic: open-world
 title: 'The west opens: the painting orchard and the frozen lake'
-status: pending
+status: complete
 complexity: high
 methodology: tdd
 depends_on:
