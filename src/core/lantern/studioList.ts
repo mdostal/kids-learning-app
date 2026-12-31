@@ -53,6 +53,7 @@ export const STUDIOS: readonly StudioDef[] = [
   { id: 'journal', name: 'Field Journal', words: ['nature rubbing', 'leaf press', 'leaves', 'crayons', 'pine woods'], placeId: 'leafy-trail', sign: 'field-journal' },
   { id: 'toymaker', name: 'Toymaker Bench', words: ['wooden toys', 'sled', 'carpenter shed', 'carving'], placeId: 'leafy-trail', sign: 'toymaker' },
   { id: 'lantern-craft', name: 'Lantern Workshop', words: ['paper lantern', 'lantern craft', 'scissors', 'cutting'], placeId: 'firefly-glen', sign: 'lantern-craft' },
+  { id: 'bouquet', name: 'Bouquet Bar', words: ['flower crown', 'flowers', 'botanical', 'conservatory', 'blooms'], placeId: 'little-letters-garden-room', sign: 'bouquet-bar' },
 ];
 
 export function findStudio(id: string): StudioDef | undefined {

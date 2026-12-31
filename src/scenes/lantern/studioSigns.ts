@@ -1,5 +1,6 @@
 import { JOURNAL_SIGN } from '../../core/lantern/fieldJournal';
 import { STAR_SIGN } from '../../core/lantern/places';
+import { openBouquet } from '../../ui/bouquet';
 import { openFieldJournal } from '../../ui/fieldJournal';
 import { openStargazer } from '../../ui/stargazer';
 import { openBandJam } from '../../ui/bandJam';
@@ -363,5 +364,28 @@ export const STUDIO_SIGNS: Readonly<Record<string, StudioSign>> = {
     standX: 1050,
     standY: 780,
     open: openLanternCraft,
+  },
+  /**
+   * The Bouquet Bar (PANT-2843): it hangs in the Little Letters glass garden room's upper left
+   * window, between the wall lantern and the framed hills, clear of the snail's game, and opens
+   * the Flower Crown & Botanical Bouquet Bar over the room.
+   */
+  bouquet: {
+    key: 'lantern.bouquet-sign',
+    h: 104,
+    draw: (g, w) => {
+      g.strokeStyle = '#8a6a3a';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(40, 8);
+      g.lineTo(w / 2, 0);
+      g.lineTo(w - 40, 8);
+      g.stroke();
+      board(g, w, 8, 92, '#f4fbe8', '#d0548a');
+      emoji(g, '👑💐', 58, w / 2, 56);
+    },
+    at: { x: 390, y: 175 },
+    standY: 690,
+    open: openBouquet,
   },
 };

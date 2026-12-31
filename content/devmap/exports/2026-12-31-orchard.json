@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "label": "orchard",
+  "updatedAt": "2026-12-31T09:00:00.000Z",
+  "about": "Builder export for the orchard (ow-12, epic open-world), no founder strokes: one stop under the apple trees west of the table, and the way to it over the open grass between the table's back and the trunks, so a child can walk to the fallen apples and the fruit baskets and see them all.",
+  "trees": {},
+  "signs": {},
+  "games": {},
+  "critters": {},
+  "friends": {},
+  "props": {},
+  "trailNodes": {
+    "orchardApples": {
+      "x": -2240,
+      "y": 2108
+    }
+  },
+  "removedNodes": [],
+  "addedEdges": [],
+  "removedEdges": [],
+  "comments": [],
+  "strokes": [
+    {
+      "id": "stroke-orchard-apples",
+      "color": "#ff5a5f",
+      "width": 6,
+      "points": [
+        {
+          "x": -1888,
+          "y": 2106
+        },
+        {
+          "x": -1920,
+          "y": 2105
+        },
+        {
+          "x": -1952,
+          "y": 2104
+        },
+        {
+          "x": -1984,
+          "y": 2103
+        },
+        {
+          "x": -2016,
+          "y": 2102
+        },
+        {
+          "x": -2048,
+          "y": 2101
+        },
+        {
+          "x": -2080,
+          "y": 2101
+        },
+        {
+          "x": -2112,
+          "y": 2102
+        },
+        {
+          "x": -2144,
+          "y": 2103
+        },
+        {
+          "x": -2176,
+          "y": 2104
+        },
+        {
+          "x": -2208,
+          "y": 2105
+        },
+        {
+          "x": -2240,
+          "y": 2108
+        }
+      ]
+    }
+  ],
+  "snaps": []
+}

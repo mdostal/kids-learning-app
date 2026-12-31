@@ -1,0 +1,16 @@
+step_id: review
+status: completed
+timestamp: '2026-12-30T21:48:25-06:00'
+verdict: needs_optimization, then mended by the orchestrator; not looked at again by a second reviewer
+notes: >-
+  1 a tap on a sunny apple held the game up for 267 to 337 ms with the processor slowed 4 times: now 51 to 133 ms, as the garden's
+  tomato (58 to 103 ms), measured on the built game; the old and the new patches differ by 0.6 of 255 in the mean and look the same.
+  2 a tap where one of a pair is growing back played the sound of a mistake: it is an ordinary tap now, in the garden too (test fails on the old code).
+  3 a Dev Mode handle moved where these things are tapped and not what is painted: they have none (test fails on the old code).
+  A browser test took its picture of the hole too late on a busy machine: it uses the last frame of its film now.
+  Left as it is: the first tap on the sharp pictures reads one large picture (80 to 112 ms, slowed); firs, chimney and doors follow Calm but not the device's reduced motion (older than this story).
+not_checked: a real tablet, a child, the sound of the water by ear
+artifacts:
+- tests/unit/westThings.test.ts
+- tests/e2e/west-things.spec.ts
+- .pHive/test-scenarios/ow-12-more-to-touch-in-the-west-manual.yaml

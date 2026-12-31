@@ -1,0 +1,18 @@
+step_id: research
+status: completed
+timestamp: '2026-12-30T19:05:00-06:00'
+notes: >-
+  Points are tile px of the 1376 x 768 paintings; world = tile px + (-2752, 768) on c-2r1 and + (-2752, 1536) on c-2r2.
+  Fallen apples on the grass: c-2r1 (255,250) r15, (186,310) r16; c-2r2 (588,467) r12, (100,470) r12, (178,568) r12, (133,615) r12, (304,618) r11.
+  Apples on the trees are left alone. Baskets, c-2r2: (313,678) r34, (488,655) r30. The third, at the bottom edge near (318,745), touches row 3, which is closed: left out.
+  A picked thing leaves a mark of its own: soil in the garden; grass copied from beside it for an apple; for a basket the fruit comes out and the basket stays.
+  pick today: HomeScene.pick and partTexture take GARDEN_TILE by name, lay FX_SOIL always, and ask only `calm`, not `motionStill`; the bare-ground ring too.
+  A cut can lie over a sharp (2x) or a normal tile: cutTexture already handles both and joins.
+  Mill wheel: the trial (trial3.py, wheel2-sheet.png in the scratch folder open-world/ow-12) looks right, so the wheel turns.
+  Rim, drum and hub stay as painted. Inside the inner oval: a dark plate, eight copies of one clean painted spoke 45 degrees apart, light falling off to the lower right.
+  The painted face itself cannot be turned: its hub is off centre and a second one goes round.
+  Oval in the crop (origin 1700,1160 of the two tiles stacked at 2x): centre (353,425), hub centre (371,429) about 39 x 44.
+  Oval centre in the world: about (-1725.5, 792.5).
+  Animal: AMBIENT_CREATURES already gives idle, hop, sparkle and chirp; one row of data on open grass of the orchard, clear of trails, signs, trees and parts.
+artifacts:
+- .pHive/epics/open-world/docs/west-design.md
