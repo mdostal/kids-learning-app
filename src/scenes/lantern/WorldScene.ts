@@ -52,7 +52,7 @@ import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
 import { isCovered } from '../../core/domCover';
 import { studiosIn } from '../../core/lantern/studioList';
-import { addStudioSign } from './studioSign';
+import { addStudioSign, restHud } from './studioSign';
 import { STUDIO_SIGNS } from './studioSigns';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
@@ -201,7 +201,7 @@ export class LanternWorldScene extends WorldScene {
     super.buildPlace();
     if (this.place?.id === 'cloud-meadow-sky' && this.svc.areaLock.allowsZoneChange('calm', 'main')) {
       const sign = miniature(this, 'glasshouse-door', [{ piece: 'pine', x: 0, y: 0 }], 600, 206).setDepth(2);
-      this.addSpot(sign, { x: 600, y: 635 }, () => openGlasshouse(this, this.calm));
+      this.addSpot(sign, { x: 600, y: 635 }, () => openGlasshouse(this, this.calm, restHud(this)));
     }
     const place = this.place;
     if (!place) return;
@@ -211,9 +211,11 @@ export class LanternWorldScene extends WorldScene {
       this.add.text(kit.x, kit.y, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
       kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (this.leaving || document.querySelector('.clinic')) return;
+        const wakeHud = restHud(this);
         this.scene.pause();
         const dismiss = openClinic(this.svc, () => {
           this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+          wakeHud();
           if (this.scene.isPaused()) this.scene.resume();
         });
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
@@ -714,9 +716,11 @@ export class LanternWorldScene extends WorldScene {
     this.events.once(shutdown, () => this.textures.remove(key));
     this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => {
       if (this.leaving) return;
+      const wakeHud = restHud(this);
       this.scene.pause();
       const dispose = openCobbler(this.svc, () => {
         this.events.off(shutdown, dispose);
+        wakeHud();
         paint();
         this.scene.resume();
       });
@@ -766,14 +770,12 @@ export class LanternWorldScene extends WorldScene {
   private salon(): void {
     if (!this.hero || this.leaving) return;
     this.svc.sound.play(Tones.tap);
-    const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
-    const enabled = hud?.enabled ?? false;
-    if (hud) hud.enabled = false;
+    const wakeHud = restHud(this);
     this.scene.pause();
     const shutdown = Phaser.Scenes.Events.SHUTDOWN;
     const dismiss = openSalon(this.svc, () => {
       this.events.off(shutdown, dismiss);
-      if (hud) hud.enabled = enabled;
+      wakeHud();
       if (this.scene.isPaused()) this.scene.resume();
     });
     this.events.once(shutdown, dismiss);
