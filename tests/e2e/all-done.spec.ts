@@ -130,15 +130,14 @@ test.describe('the end of a game', () => {
     const { events, times } = await playOut(page, FREE_DRAW);
     expectEnding(FREE_DRAW, events, times);
     expect(times.star!, 'the star is prompt').toBeLessThan(PROMPT_MS);
-    const told = (from: TimelineEvent[], since: number, until: number): string[] =>
-      from.filter((e) => e.type === 'tts' && e.t > since && e.t < until).map((e) => e.what ?? '');
-    expect(told(events, times.tap, times.tap + times.closed!), 'all that is said before the panel closes').toEqual([ALL_DONE, said('maker.saved')]);
+    // Two sentences, then the map's own word: nothing else holds her back from seeing it.
+    expect(spokenFrom(events, times.tap).slice(0, 3), 'the first drawing').toEqual([ALL_DONE, said('maker.saved'), said('worlds.calm.star')]);
 
     await openSign(page, FREE_DRAW.at, FREE_DRAW.kind);
     await playToEnd(page, FREE_DRAW.kind, 200);
     const second = (await timeline(page)).filter((e) => e.t > times.tap + times.closed!);
     const again = endTimes(second, FREE_DRAW.kind);
-    expect(told(second, again.tap, again.tap + again.closed!), 'the second drawing').toEqual([ALL_DONE, said('calm.free-draw.done')]);
+    expect(spokenFrom(second, again.tap).slice(0, 3), 'the second drawing').toEqual([ALL_DONE, said('calm.free-draw.done'), said('worlds.calm.again')]);
   });
 
   test('tap to color: the star comes with the last part of the page', async ({ page }) => {
