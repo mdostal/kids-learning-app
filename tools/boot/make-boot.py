@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The loading screen (docs/dev.md "The loading screen"): cuts its pictures out of the game's own art and
-writes them, with its styles and markup, between the boot marks of index.html.
+writes them, with its styles, script and markup, between the boot marks of index.html.
 
     python3 tools/boot/make-boot.py            # needs Pillow and ffmpeg
 
@@ -44,7 +44,10 @@ css = re.sub(r'\s*\n\s*', '', css)
 html = re.sub(r'\n\s*', '', (ROOT / 'tools/boot/boot.html').read_text())
 
 page = (ROOT / 'index.html').read_text()
-for mark, block in (('css', f'<style>{css}</style>'), ('html', html)):
+js = re.sub(r'/\*.*?\*/|^\s*//[^\n]*', '', (ROOT / 'tools/boot/boot.js').read_text(), flags=re.S | re.M)
+js = re.sub(r'\s*\n\s*', ' ', js).strip()
+
+for mark, block in (('css', f'<style>{css}</style>'), ('js', f'<script>{js}</script>'), ('html', html)):
     page, n = re.subn(rf'(<!-- boot:{mark}[^>]*-->\n).*?(\n\s*<!-- /boot:{mark} -->)', lambda m: m[1] + '    ' + block + m[2], page, flags=re.S)
     assert n == 1, f'no boot:{mark} marks in index.html'
     print(f'{mark}: {len(block)} bytes')

@@ -87,6 +87,7 @@ test.describe('boot screen (C6)', () => {
   test('panes clear and lanterns light in step with the loading, in the rectangle the game uses, and the stylesheet never holds the first paint', async ({ page }) => {
     // Every script and the stylesheet held back: the first paint and its motion come from the page alone.
     await page.route(/\.(js|css)$/, (route) => route.abort());
+    await page.addInitScript(() => sessionStorage.setItem('kla.boot-again', '1')); // or the page loads itself again (failed-load.spec.ts)
     for (const [width, height] of [[1180, 820], [844, 390], [390, 844]] as const) {
       await page.setViewportSize({ width, height });
       await page.goto('./');

@@ -1,0 +1,22 @@
+id: ls-01-try-again
+epic: loading-screen
+title: A load that fails says so without words and offers one big button
+status: complete
+complexity: medium
+methodology: tdd
+depends_on: []
+description: |
+  Reproduced on the built game, 2026-12-31: with no script the screen stays at 0 for ever; with pictures that stop
+  coming it stays half way; when the network drops midway the game stops with an error at 0.95; when the map's
+  pictures fail the game opens on a bright green world with empty boxes. A child of 3 to 7 cannot read an error.
+acceptance_criteria:
+- 'AC1: the game''s script or stylesheet fails: the loading screen shows the try-again button within 2 s.'
+- 'AC2: nothing has moved for 45 s before the script, or 20 s after it: the button shows. If the load goes on, the button goes, and the game opens as ever.'
+- 'AC3: a picture the game opens with fails (after the loader''s own retries): the map never opens with holes; the button shows.'
+- 'AC4: a press with no network keeps the screen and can be pressed again; it never lands on the browser''s own error page. With the network back, a press or the network itself loads the game.'
+- 'AC5: it loads again by itself at most once a visit, so a file that is gone for good never makes a loop. If only small pictures are missing after that, the game opens without them.'
+- 'AC6: no words, at least 120 px across at 1024 x 768, icon to face at least 4.5:1, still with reduced motion, an accessible name.'
+- 'AC7: an ordinary load looks and lasts as before.'
+metric:
+  applies: false
+  justification: The game sends nothing home, so how often a first load fails cannot be measured; the browser tests make each failure happen.

@@ -752,12 +752,19 @@ Every step runs even when an earlier one fails, and the summary lists PASS, FAIL
 
 What a child sees from the first paint until the first place shows: the guide by a frosty window whose four panes clear, and four lanterns that light, as the game loads. Look and rules: `.pHive/epics/ui-redo/docs/loading-screen-design.md`, `.pHive/brand/brand-system.yaml`.
 
-- **Where it is.** Inline in `index.html`, between the `boot:css` and `boot:html` marks. Never edit it there: change `tools/boot/boot.css` or `boot.html` and run `python3 tools/boot/make-boot.py` (Pillow and ffmpeg). The tool cuts the four pictures from the game's own art, so run it again when the opening clip, `plush/lantern.webp`, `props/home-props.webp` or `places/dress-up-house.jpg` changes. `tests/unit/bootPage.test.ts` holds the size (under 40 KB), that nothing is fetched, that only transform and opacity move, and that the page matches the source.
+- **Where it is.** Inline in `index.html`, between the `boot:css`, `boot:js` and `boot:html` marks. Never edit it there: change `tools/boot/boot.css`, `boot.js` or `boot.html` and run `python3 tools/boot/make-boot.py` (Pillow and ffmpeg). The tool cuts the four pictures from the game's own art, so run it again when the opening clip, `plush/lantern.webp`, `props/home-props.webp` or `places/dress-up-house.jpg` changes. `tests/unit/bootPage.test.ts` holds the size (under 40 KB), that nothing is fetched, that only transform and opacity move, and that the page matches the source.
 - **Progress.** `src/core/boot.ts` counts real loading, 0 to 1, never back; `src/ui/bootScreen.ts` puts it in `--boot-progress` and `data-boot-progress`. The CSS does the rest: a pane clears over .235 of it, and its lantern lights when it is clear (.235, .47, .705, .94; every file is in at .95).
 - **First paint.** A stylesheet in the head holds back the first paint, so the build moves that link to just after the loading screen (`paintBootFirst` in `vite.config.ts`).
 - **Size.** 1em is 1% of the rectangle the game will use (1180:820, fitted and centred in `#boot`), by container units, with window units for iOS 15.
 - **Leaving.** `boot-done`: the window grows into the game's rectangle (0.3 s). `boot-gone`: it fades (0.14 s) and is removed. When the opening arrival plays, `holdBoot()` keeps the grown view up until the arrival's first picture shows, at most 1.5 s, so the map does not blink between them.
 - **Test hooks.** `.boot-lantern` is the guide (his name is Lantern): his transform changes from the first frame. `.boot-bar` is the board of lanterns.
+- **When the load fails (t-130).** The room goes dark and one big gold button lights up in the window: "try again", with no words. Design: `.pHive/design/loading-try-again/`. `tools/boot/boot.js` runs it, inline, because the game's own script may be what is missing.
+  - It shows at once when the script, the stylesheet or a picture the game opens with has failed; and when nothing has moved for 45 s before the script, or 20 s after it. If a slow load goes on, the button goes.
+  - A press asks the site for the page first (5 s at most) and loads again only if it answers, so a child never lands on the browser's own error page. No answer: the arrow finishes its turn and the button comes up again.
+  - Parts of files count as movement, so a slow line is not a standstill; time out of sight does not count.
+  - It also loads again by itself, once a visit (`sessionStorage` `kla.boot-again`), as soon as the site answers.
+  - `src/scenes/firstLoad.ts` keeps the map shut when its pictures are missing. A picture that came in damaged counts as missing. After one reload or press, up to three small pictures may be missing and the game opens (`mayOpenWithout` in `src/core/boot.ts`); the ground, the guide and the top bar may not.
+  - Classes on `#boot`: `boot-wait` (the button shows), `boot-try` as well (it is asking). Tests: `tests/e2e/failed-load.spec.ts`, `tests/unit/bootScript.test.ts`.
 - **Reduced motion.** No glide, hop, snow or growing window; panes and lanterns fade, the light breathes slowly.
 
 Other waiting and system screens that still have the older look (2026-12-28), left as they are:
@@ -769,7 +776,6 @@ Other waiting and system screens that still have the older look (2026-12-28), le
 | Update bar (`#update-bar`) | cream pill with a green button; quiet, for grown-ups | fits well enough; take the sheet's rim and the felt colours when it is next touched |
 | Going into a place | 0.25 s fade through white, no wait screen | fine; navy or warm cream would be softer than white |
 | A game or studio opening | no wait screen (everything is in the first download) | nothing to do |
-| Load fails (no network on a first visit, a file missing) | the loading screen stays, guide still bobbing, no way on | its own item: after a real failure, a big picture button that tries again |
 | `?look=classic` | the old flat screens, for one launch only | not shown to children |
 | Without scripts | plain text page | for search engines; leave |
 

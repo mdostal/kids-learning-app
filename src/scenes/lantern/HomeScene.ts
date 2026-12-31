@@ -27,6 +27,7 @@ import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } fr
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { mendPatch, type PickMend } from '../../core/lantern/mendPatch';
 import { storyPropArt } from '../storyArt';
+import { watchFirstLoad } from '../firstLoad';
 import { DPR, pointerTravel } from '../hiDpi';
 import { blockTiles, findTile, HOME_TILE_ID, largeTile, MAP_OPENS, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
@@ -345,6 +346,9 @@ export class LanternHomeScene extends Phaser.Scene {
   private secrets!: HomeSecrets;
   private previewBar: PreviewBarHandle | null = null;
   private flyIn: FlyInHandle | null = null;
+  /** Pictures of the first load are missing: the map must not open (firstLoad.ts). */
+  private stuck: () => boolean = () => false;
+  private made = false;
   /** Dev/preview-only Interactive Map Editor state (strictly disabled on production domains). */
   private devAllowed = false;
   private devEditing = false;
@@ -379,6 +383,9 @@ export class LanternHomeScene extends Phaser.Scene {
   preload(): void {
     // The first time only: the boot screen's bar follows the world loading (ignored once it is gone).
     if (!boot.done) this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => boot.step('world', v));
+    // The ground, and the sheets the map cuts its people and things from: without one of those there is no map.
+    const small = new Set(LANTERN_ASSETS.filter((a) => !a.frame && !a.file.startsWith('worlds/')).map((a) => a.key));
+    this.stuck = watchFirstLoad(this, (key) => !small.has(key));
     for (const asset of LANTERN_ASSETS) {
       if (!this.textures.exists(asset.key)) loadPaintedFile(this.load, asset);
     }
@@ -401,6 +408,8 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.made = !this.stuck();
+    if (!this.made) return;
     this.svc = services(this);
     paintGuide(this, true);
     this.leaving = false;
@@ -983,6 +992,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
+    if (!this.made) return;
     // Leaving happens in the middle of a frame (the fade ends, the navigator stops this scene and
     // everything in it is destroyed), and Phaser still calls update once more for that frame.
     if (!this.sys.isActive()) return;

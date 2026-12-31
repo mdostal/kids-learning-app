@@ -54,3 +54,36 @@ body { margin: 0; }
   #boot.boot-done .boot-window, #boot.boot-done .boot-window * { transform: none; }
   #boot.boot-done .boot-wall, #boot.boot-done .boot-frame, #boot.boot-done .boot-bar, #boot.boot-done .boot-guide { opacity: 1; }
 }
+
+/* The try-again button (t-130), design R1 in .pHive/design/loading-try-again. tools/boot/boot.js sets the classes. */
+/* Waiting for a press: .boot-wait on #boot. Checking: .boot-try as well. */
+#boot-again { display: none; position: absolute; left: 39em; top: 17.5em; width: 22em; height: 22em; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1em; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: boot-dusk .5s reverse; }
+#boot.boot-wait #boot-again { display: block; }
+#boot-again::after { content: ""; position: absolute; inset: -3em; border-radius: 50%; }
+#boot-again i { inset: 0; border-radius: 50%; }
+#boot-again .boot-halo { inset: -11em; background: radial-gradient(closest-side, #ffca6a 45%, #ffb52e66 65%, #ffb52e00); animation: boot-breathe 1.6s ease-in-out infinite alternate; }
+#boot-again .boot-ring { border: .9em solid #ffe9a8; animation: boot-ring 3.2s ease-out infinite; }
+#boot-again .boot-base { background: #a3621a; box-shadow: 0 0 0 1em #1b2239; }
+#boot-again .boot-face { background: radial-gradient(circle at 42% 30%, #fff0b0, #ffd34d 60%, #ffc83a); box-shadow: 0 0 0 1em #1b2239; transform: translateY(-2.4em); transition: transform .09s ease-out; animation: boot-tap 3.2s ease-in-out infinite; }
+#boot-again svg { position: absolute; inset: 22%; overflow: visible; fill: none; stroke: #1b2239; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+#boot-again:active .boot-face, #boot.boot-try .boot-face { transform: none; animation: none; }
+#boot-again:focus-visible { outline: .7em solid #fff; outline-offset: 1.6em; }
+#boot .boot-dark, #boot .boot-flake { transition: opacity .6s; }
+#boot.boot-wait .boot-dark { opacity: .68; }
+#boot.boot-wait.boot-try .boot-dark { opacity: .25; }
+#boot.boot-wait:not(.boot-try) .boot-flake { opacity: 0; }
+#boot.boot-wait:not(.boot-try) .boot-lantern { animation: boot-nod 3.2s ease-in-out infinite; }
+#boot.boot-try .boot-ring { opacity: 0; animation: none; }
+#boot.boot-try svg { animation: boot-turn 1.2s linear infinite; }
+#boot.boot-wait.boot-done .boot-dark, #boot.boot-done #boot-again { opacity: 0; transition: opacity .2s; pointer-events: none; }
+@keyframes boot-tap { 0%, 20%, 100% { transform: translateY(-2.4em); } 9% { transform: translateY(-.2em); } }
+@keyframes boot-ring { 0%, 9% { transform: none; opacity: 0; } 12% { opacity: 1; } 60%, 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes boot-nod { 0%, 45%, 100% { transform: rotate(-3deg) scale(1.03, .97); } 12%, 28% { transform: rotate(-11deg); } }
+@keyframes boot-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #boot-again .boot-face, #boot.boot-wait .boot-lantern { animation: none !important; }
+  #boot-again .boot-ring { display: none; }
+  #boot-again .boot-halo { animation-duration: 3s; }
+  #boot.boot-try svg { animation: none; }
+  #boot.boot-try .boot-halo { animation-duration: 1s; }
+}

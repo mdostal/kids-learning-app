@@ -53,3 +53,15 @@ export class BootProgress {
     this.show(rounded, false);
   }
 }
+
+/** More small pictures than this missing at once is a network that is gone, not a file that is. */
+const FEW = 3;
+
+/**
+ * Whether the game may open although these files did not come (t-130). Never without one a child cannot do without,
+ * and never while many are missing. A few small ones: only when loading the page again has not helped.
+ */
+export function mayOpenWithout(missing: readonly string[], needed: (key: string) => boolean, triedAgain: boolean): boolean {
+  if (missing.length === 0) return true;
+  return triedAgain && missing.length <= FEW && !missing.some(needed);
+}

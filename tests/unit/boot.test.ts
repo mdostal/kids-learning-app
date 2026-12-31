@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOOT_STEPS, BootProgress } from '../../src/core/boot';
+import { BOOT_STEPS, BootProgress, mayOpenWithout } from '../../src/core/boot';
 
 function record(): { seen: [number, boolean][]; boot: BootProgress } {
   const seen: [number, boolean][] = [];
@@ -56,5 +56,16 @@ describe('boot progress (C6)', () => {
       if (i > 0) expect(from).toBe(spans[i - 1][1]);
     });
     expect(spans[spans.length - 1][1]).toBeLessThan(1);
+  });
+});
+
+describe('mayOpenWithout (t-130)', () => {
+  const needed = (key: string): boolean => key === 'ground';
+  it('opens when nothing is missing', () => expect(mayOpenWithout([], needed, false)).toBe(true));
+  it('first loads again, whatever is missing', () => expect(mayOpenWithout(['star'], needed, false)).toBe(false));
+  it('then opens without a few small pictures', () => expect(mayOpenWithout(['star', 'kite', 'post'], needed, true)).toBe(true));
+  it('never opens without the ground, or with many missing', () => {
+    expect(mayOpenWithout(['ground'], needed, true)).toBe(false);
+    expect(mayOpenWithout(['a', 'b', 'c', 'd'], needed, true)).toBe(false);
   });
 });

@@ -1,22 +1,27 @@
 import Phaser from 'phaser';
 import { SceneKey } from '../core/worlds';
 import { services } from '../services';
-import { loadHudArt } from './hudArt';
+import { watchFirstLoad } from './firstLoad';
+import { HUD_ART, loadHudArt } from './hudArt';
 import { loadArt } from './textures';
 import { boot } from '../ui/bootScreen';
 
 export class BootScene extends Phaser.Scene {
+  private stuck: () => boolean = () => false;
+
   constructor() {
     super(SceneKey.Boot);
   }
 
   preload(): void {
+    this.stuck = watchFirstLoad(this, (key) => key in HUD_ART);
     this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => boot.step('art', v));
     loadArt(this);
     loadHudArt(this);
   }
 
   create(): void {
+    if (this.stuck()) return;
     const svc = services(this);
     this.scene.launch(SceneKey.Ui);
     if (svc.areaLock.lock) {
