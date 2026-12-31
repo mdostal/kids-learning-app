@@ -49,6 +49,7 @@ export const STUDIOS: readonly StudioDef[] = [
   { id: 'mailroom', name: 'Post Office', words: ['postcard', 'mail', 'wax seal', 'stamps', 'mailroom'], placeId: 'paper-porch', sign: 'post-office' },
   { id: 'origami', name: 'Folding Bench', words: ['origami', 'paper boat', 'paper folding', 'brookside pavilion'], placeId: 'hop-dock', sign: 'origami-bench' },
   { id: 'jeweler', name: 'Charm Jeweler', words: ['beads', 'bracelet', 'necklace', 'bead shop'], placeId: 'tide-pools-hut', sign: 'jeweler' },
+  { id: 'sandcastle', name: 'Sand Beach', words: ['sandcastle', 'sand castle', 'driftwood', 'shells', 'moat'], placeId: 'tide-pools-hut', sign: 'sandcastle' },
   { id: 'journal', name: 'Field Journal', words: ['nature rubbing', 'leaf press', 'leaves', 'crayons', 'pine woods'], placeId: 'leafy-trail', sign: 'field-journal' },
   { id: 'toymaker', name: 'Toymaker Bench', words: ['wooden toys', 'sled', 'carpenter shed', 'carving'], placeId: 'leafy-trail', sign: 'toymaker' },
   { id: 'lantern-craft', name: 'Lantern Workshop', words: ['paper lantern', 'lantern craft', 'scissors', 'cutting'], placeId: 'firefly-glen', sign: 'lantern-craft' },
