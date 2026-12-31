@@ -1,0 +1,19 @@
+step_id: review
+status: completed
+timestamp: "2026-12-30T15:52:22-06:00"
+verdict: needs_revision, then mended by the orchestrator, each fix with a test that fails on the old code; not looked at again by a second reviewer
+notes: >-
+  1 opening the picture map kept 16 small and 4 sharp tiles in memory: the map's tiles count now and a sharp one is let go first.
+  2 the Painting board did not answer under the top bar: every signpost does now.
+  3 Dev Mode moves of the three game signs were lost: baked now.
+  4 frame time was not measured: measured, see below; the manual scenario is written, not yet walked.
+  5 the guide cut through the paint table: he takes the trail.
+frame_time: >-
+  Real GPU, slow setting (Lite, processor slowed 4 times), the same walks on dev and here, five complete runs each on the final code:
+  work per frame 3 to 9 % lower for the mean of the best three, 6 to 10 % lower for the middle run. The machine was busy (load 55 to 87),
+  so read it as no measurable difference. Not measured on a tablet, and not on the new land itself, which dev does not have.
+artifacts:
+- tests/e2e/open-west.spec.ts
+- tests/e2e/packs.spec.ts
+- tests/unit/devmapApply.test.ts
+- .pHive/test-scenarios/ow-10-open-the-west-manual.yaml
