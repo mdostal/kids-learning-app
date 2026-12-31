@@ -16,6 +16,23 @@ import { COLOR } from '../shapes';
  * or pen), and saving to My pictures (on this device only).
  */
 
+/**
+ * What drawing a mark needs: the game's own Graphics has it, and so does the pen that paints a drawing onto a
+ * canvas for the easel (src/scenes/lantern/easelPicture.ts), so a drawing looks the same in both places.
+ */
+export interface Pen {
+  fillStyle(color: number, alpha?: number): Pen;
+  lineStyle(width: number, color: number, alpha?: number): Pen;
+  lineBetween(x1: number, y1: number, x2: number, y2: number): Pen;
+  fillCircle(x: number, y: number, r: number): Pen;
+  strokeCircle(x: number, y: number, r: number): Pen;
+  fillEllipse(x: number, y: number, w: number, h: number): Pen;
+  strokeEllipse(x: number, y: number, w: number, h: number): Pen;
+  fillRect(x: number, y: number, w: number, h: number): Pen;
+  fillPoints(points: Phaser.Math.Vector2[], close?: boolean): Pen;
+  strokePoints(points: Phaser.Math.Vector2[], close?: boolean): Pen;
+}
+
 /** Cloud Meadow's ten crayons on screen (pink is the only one the holiday crayons lack). */
 export const PAINT_HEX: Record<PaintColor, number> = { ...COLOR, pink: Palette.cheek };
 
@@ -42,7 +59,7 @@ export function drawShape(g: Phaser.GameObjects.Graphics, s: Shape, fill: number
 }
 
 /** A polygon from a flat x, y list; filled (with the current fill) and outlined. */
-export function drawPoly(g: Phaser.GameObjects.Graphics, flat: readonly number[], fill: boolean, dx = 0, dy = 0): void {
+export function drawPoly(g: Pen, flat: readonly number[], fill: boolean, dx = 0, dy = 0): void {
   const pts: Phaser.Math.Vector2[] = [];
   for (let i = 0; i < flat.length; i += 2) pts.push(new Phaser.Math.Vector2(flat[i] + dx, flat[i + 1] + dy));
   if (fill) g.fillPoints(pts, true);
@@ -50,7 +67,7 @@ export function drawPoly(g: Phaser.GameObjects.Graphics, flat: readonly number[]
 }
 
 /** One piece of a stroke, from point i-1 to point i (or a dot when i is 0). */
-export function drawSegment(g: Phaser.GameObjects.Graphics, m: PaintMark, i: number): void {
+export function drawSegment(g: Pen, m: PaintMark, i: number): void {
   const p = m.points;
   const x = p[i * 2];
   const y = p[i * 2 + 1];
@@ -74,7 +91,7 @@ export function drawSegment(g: Phaser.GameObjects.Graphics, m: PaintMark, i: num
 }
 
 /** A stamp centred on (x, y), `size` across, in a crayon color. */
-export function drawStamp(g: Phaser.GameObjects.Graphics, tool: string, x: number, y: number, size: number, color: number): void {
+export function drawStamp(g: Pen, tool: string, x: number, y: number, size: number, color: number): void {
   const r = size / 2;
   g.fillStyle(color, 1);
   g.lineStyle(Math.max(2, size / 24), Palette.ink, 1);
@@ -131,7 +148,7 @@ export function drawStamp(g: Phaser.GameObjects.Graphics, tool: string, x: numbe
 }
 
 /** A whole mark (a stroke or a stamp). */
-export function drawMark(g: Phaser.GameObjects.Graphics, m: PaintMark): void {
+export function drawMark(g: Pen, m: PaintMark): void {
   if (m.kind === 'stamp') {
     drawStamp(g, m.tool, m.points[0], m.points[1], m.widths[0], paintHex(m.color));
     return;
@@ -151,13 +168,14 @@ export function pointerInfo(p: Phaser.Input.Pointer): { kind: PointerKind; press
 /**
  * Keep a picture in My pictures (on this device only), say whether it was
  * saved, then run `then`. A full shelf saves nothing and says a grown-up can
- * make room; the activity still goes on.
+ * make room; the activity still goes on. A free drawing also hangs on the
+ * easel of the child who is playing (Pictures.save).
  */
 export async function savePicture(s: ActivityScene, scene: Record<string, string | number>, paint: Painting, then: () => void): Promise<void> {
   const { worldId, activityId } = s.launch;
   let ok: boolean;
   try {
-    ok = (await s.svc.pictures.save(`${worldId}/${activityId}`, scene, [], paint)).ok;
+    ok = (await s.svc.pictures.save(`${worldId}/${activityId}`, scene, [], paint, s.svc.progress.childId)).ok;
   } catch {
     // The device would not store it (private browsing, say): nothing to tell the child; play goes on.
     if (s.scene.isActive()) then();

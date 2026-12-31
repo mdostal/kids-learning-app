@@ -14,10 +14,10 @@ import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { findSpot, HOME_MAP, HOME_SPOTS, playedAtHome, spotFor, type HomeSpot, type Pt } from '../core/lantern/homeMap';
 import { guideMarkerAt, mapToPainting, paintingToMap, SIGN_PINS } from '../core/lantern/mapPins';
-import { signCaption, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
+import { signCaption, signDoors, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
-import { blockTiles, findTile, OPEN_BLOCK, PAINTED_BOUNDS, WORLD_BACKDROP, type WorldTile } from '../core/lantern/worldMap';
+import { blockTiles, findTile, MAP_OPENS, tileAt, OPEN_BLOCK, PAINTED_BOUNDS, WORLD_BACKDROP, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import { tapNudge } from './tapNudge';
@@ -57,6 +57,7 @@ const FONT = '"Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif';
 interface MapPin {
   /** The sign's id, or the place's. */
   id: string;
+  /** The place behind it (an open-air sign has none: its own id again, which is no world). */
   worldId: string;
   at: Pt;
   caption: string;
@@ -65,10 +66,22 @@ interface MapPin {
   zones: ZoneDef[];
   room: string;
   spot?: HomeSpot;
+  /** An open-air sign's games (ow-10): each belongs to another place and is played on the home map, by this sign. */
+  doors?: MapGame[];
 }
+
+/** A game on a pin's card, with the place it belongs to: its star and its name are that place's. */
+interface MapGame {
+  world: WorldDef;
+  game: ActivitySpot;
+}
+
+/** What `data-map-rooms` calls the one card of an open-air sign, which has no rooms. */
+const OUTDOORS = 'outdoors';
 
 function signPin(spot: HomeSpot): MapPin {
   const worldId = spot.placeId ?? spot.id;
+  if (spot.doors) return { id: spot.id, worldId, at: SIGN_PINS[spot.id]!, caption: signCaption(spot), skill: signSkill(spot), zones: [], room: OUTDOORS, spot, doors: signDoors(spot) };
   const zones = spot.placeId ? signRooms(spot) : zonesOf(findWorld(worldId)!);
   return { id: spot.id, worldId, at: SIGN_PINS[spot.id]!, caption: signCaption(spot), skill: spot.room ? 'Dressing up' : signSkill(spot), zones, room: spot.zoneId ?? 'main', spot };
 }
@@ -180,6 +193,7 @@ export class MapScene extends Phaser.Scene {
     sheet.add(this.add.zone((S.left + S.right) / 2, (S.top + S.bottom) / 2, S.right - S.left, S.bottom - S.top).setInteractive());
 
     const painted = this.textures.exists(HOME_MAP.texture);
+    this.scene.get(SceneKey.Hub)?.events.emit(MAP_OPENS); // it lets a large tile go before the whole land is loaded
     this.drawWorld(painted);
 
     // Tap open painted ground to hop right there (on the home map).
@@ -195,8 +209,8 @@ export class MapScene extends Phaser.Scene {
         if (this.card) return;
         if (this.downPt && Phaser.Math.Distance.Between(this.downPt.x, this.downPt.y, pointer.x, pointer.y) > 28) return;
         sound.play(Tones.tap);
-        // A tap on the pale land at the sides goes as far as the open land does.
-        this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(pointer.x, W.x + 1, W.x + W.width - 1), y: pointer.y }));
+        // A tap on the pale land beyond goes as far as the open land does.
+        this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(pointer.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(pointer.y, W.y + 1, W.y + W.height - 1) }));
       });
     }
 
@@ -275,7 +289,7 @@ export class MapScene extends Phaser.Scene {
     return shape.createGeometryMask();
   }
 
-  /** The painted open land, whole, with the land beyond it pale at the sides (or an illustrated storybook backdrop in the classic look). */
+  /** The painted open land, whole, with the land beyond it pale round it (or an illustrated storybook backdrop in the classic look). */
   private drawWorld(painted: boolean): void {
     const P = MAP_SHEET.paper;
     const W = MAP_SHEET.world;
@@ -338,7 +352,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  /** The paper beside the open land: the soft backdrop of the painted world where it goes on, pale, for "more land, not yet". */
+  /** The paper round the open land: the soft backdrop of the painted world where it goes on, pale, for "more land, not yet". */
   private drawLandBeyond(group: Phaser.GameObjects.Container): void {
     const P = MAP_SHEET.paper;
     const W = MAP_SHEET.world;
@@ -370,10 +384,10 @@ export class MapScene extends Phaser.Scene {
     return [];
   }
 
-  /** How many stars have been earned behind a pin: in its sign's rooms, or in the whole place (the Dress-Up House: its own world's). */
+  /** How many stars have been earned behind a pin: in its sign's rooms, or in the whole place (the Dress-Up House: its own world's). An open-air sign's are none: its games show their own. */
   private earned(pin: MapPin): number {
     const { progress } = services(this);
-    if (pin.spot?.placeId) return signStars(pin.spot, progress);
+    if (pin.spot && !pin.spot.room) return signStars(pin.spot, progress);
     const place = findPlace(pin.worldId);
     return Math.min(progress.starsIn(pin.worldId), place ? starTotal(place) : Number.POSITIVE_INFINITY);
   }
@@ -484,6 +498,9 @@ export class MapScene extends Phaser.Scene {
     // Beside a pin rather than on its picture: the picture is how a child knows the place.
     const { x: mx, y: my } = guideMarkerAt(pt);
     const medal = this.hereMedallion(mx, my).setName('map-guide-here');
+    // Under the pins: where the signs stand close together a name lies over its edge, never it over a name.
+    const first = this.pins[0] && (this.sheet!.getByName(`map-${this.pins[0].id}`) as Phaser.GameObjects.GameObject | null);
+    if (first) this.sheet!.moveBelow(medal, first);
     this.marks.push({ id: 'guide', objs: [medal], bottom: my + MAP_SHEET.here.size / 2 + 8 });
     markState('mapHere', `${Math.round(mx)},${Math.round(my)}`);
   }
@@ -542,23 +559,24 @@ export class MapScene extends Phaser.Scene {
   private openCard(pinId: string, zoneId?: string): void {
     const { lines } = services(this);
     const pin = this.pins.find((p) => p.id === pinId);
-    const world: WorldDef | undefined = pin && findWorld(pin.worldId);
-    if (!pin || !world) return;
-    const isHouse = world.id === 'house';
-    const { zones } = pin;
-    const zone = zones.find((z) => z.id === (zoneId ?? pin.room)) ?? zones[0]!;
+    if (!pin) return;
+    const { zones, doors } = pin;
+    const world: WorldDef | undefined = findWorld(pin.worldId);
+    const zone = zones.find((z) => z.id === (zoneId ?? pin.room)) ?? zones[0];
+    if (!doors && (!world || !zone)) return;
+    const isHouse = pin.worldId === 'house';
+    const room = zone?.id ?? pin.room;
     const fresh = !this.card;
     this.closeCard(true);
 
-    const acts: readonly ActivitySpot[] = isHouse ? [] : zone.activities;
+    const games: readonly MapGame[] = doors ?? (isHouse || !world || !zone ? [] : zone.activities.map((game) => ({ world, game })));
     // The room's studios, from the one list of them: only where their signs stand (the painted look's places).
-    const studios = (this.scene.get(SceneKey.World) as MapWorld | undefined)?.opensStudios ? studiosOf(world.id, zone.id).slice(0, PLACE_CARD.studio.max) : [];
-    const L = placeCardLayout(this.hand(), isHouse ? 1 : zones.length, isHouse ? 1 : acts.length, studios.length);
+    const studios = (this.scene.get(SceneKey.World) as MapWorld | undefined)?.opensStudios ? studiosOf(pin.worldId, room).slice(0, PLACE_CARD.studio.max) : [];
+    const L = placeCardLayout(this.hand(), isHouse ? 1 : Math.max(1, zones.length), isHouse ? 1 : games.length, studios.length);
     const card = (this.card = this.add.container(0, 0).setName('map-card').setDepth(100));
     this.showMarksAbove(L.card.top);
     this.sheet!.addAt(card, this.sheet!.list.length - 1); // under the chevron
-    const place = findPlace(world.id);
-    const accent = place?.color ?? Palette.wood;
+    const accent = findPlace(pin.worldId)?.color ?? Palette.wood;
     const radius = MAP_SHEET.sheet.radius - MAP_SHEET.sheet.rim;
 
     // The map above the card: a tap there puts the card away.
@@ -578,11 +596,11 @@ export class MapScene extends Phaser.Scene {
     card.add(bg);
     card.add(this.add.zone(boxMiddle(L.card).x, boxMiddle(L.card).y, L.card.right - L.card.left, L.card.bottom - L.card.top).setInteractive());
 
-    this.addCardPanel(card, pin, world, zone.id, accent, L);
+    this.addCardPanel(card, pin, room, accent, L);
     studios.forEach((studio, i) => this.addStudioTile(card, studio, L.studios[i]!));
-    if (!isHouse && zones.length > 1) zones.forEach((z, i) => this.addRoomTab(card, pin, world, z.id, z.activities, z.id === zone.id, L.rooms[i]!, accent));
+    if (!isHouse && world && zones.length > 1) zones.forEach((z, i) => this.addRoomTab(card, pin, world, z.id, z.activities, z.id === room, L.rooms[i]!, accent));
     if (isHouse) this.addHouseTile(card, L.tiles[0]!.tile);
-    else acts.forEach((spot, i) => this.addTile(card, world, spot, L.tiles[i]!));
+    else games.forEach((g, i) => this.addTile(card, g, L.tiles[i]!, doors !== undefined));
 
     // Rise from the bottom (the first time), or just show under reduced motion or when switching rooms.
     if (fresh && !this.still()) {
@@ -605,40 +623,47 @@ export class MapScene extends Phaser.Scene {
       );
     } else markState('mapCardSheet', 'open');
     if (fresh) {
-      const ask = `lantern.ask.${pin.id}`;
-      if (lines.has(ask)) lines.say(ask);
+      const said = this.cardLine(pin);
+      if (lines.has(said)) lines.say(said);
     }
-    markState('mapRooms', `${pin.id}:${zone.id}`);
+    markState('mapRooms', `${pin.id}:${room}`);
     markState('mapCard', pin.id);
-    markState('mapRoomCount', isHouse ? 1 : zones.length);
-    markState('mapTiles', isHouse ? 'house' : acts.map((a) => a.id).join(' '));
+    markState('mapRoomCount', isHouse ? 1 : Math.max(1, zones.length));
+    markState('mapTiles', isHouse ? 'house' : games.map((g) => g.game.id).join(' '));
     // Where each studio's tile is (its middle), for the tests: a press there goes to the studio.
     markState('mapStudios', studios.map((s, i) => `${s.id}@${Math.round(boxMiddle(L.studios[i]!).x)},${Math.round(boxMiddle(L.studios[i]!).y)}`).join(' ') || 'none');
   }
 
+  /** What the guide says with a pin's card: "go in?" for a place, and for an open-air sign what there is to play there. */
+  private cardLine(pin: MapPin): string {
+    return pin.doors ? `lantern.here.${pin.id}` : `lantern.ask.${pin.id}`;
+  }
+
   /** The card's left panel: the room's picture, the place's sign, name and skill, and the green go button. */
-  private addCardPanel(card: Phaser.GameObjects.Container, pin: MapPin, world: WorldDef, zoneId: string, accent: number, L: ReturnType<typeof placeCardLayout>): void {
+  private addCardPanel(card: Phaser.GameObjects.Container, pin: MapPin, zoneId: string, accent: number, L: ReturnType<typeof placeCardLayout>): void {
     const { nav, sound, lines } = services(this);
     const B = L.panel;
     const w = B.right - B.left;
     const h = B.bottom - B.top;
-    const art = this.add.container(0, 0).setName(`map-card-picture-${world.id}-${zoneId}`);
+    const art = this.add.container(0, 0).setName(`map-card-picture-${pin.worldId}-${zoneId}`);
     art.setMask(this.mask((g) => g.fillRoundedRect(B.left, B.top, w, h, 22), true));
     const fallback = this.add.graphics();
     this.drawCozyFallbackInterior(fallback, B.left, B.top, w, h, accent);
     art.add(fallback);
     card.add(art);
 
-    // The room's own painting (one picture, loaded when first asked for; the map's world tile for an outdoor place).
-    const painted = paintedPlace(world.id, zoneId);
+    // The room's own painting (one picture, loaded when first asked for; the map's world tile for an outdoor place or sign).
+    const painted = paintedPlace(pin.worldId, zoneId);
+    const doors = pin.spot?.doors && signDoors(pin.spot);
+    const outdoors = pin.spot && doors ? tileAt(pin.spot.sign) : undefined;
+    const cell = outdoors ? ([outdoors.col, outdoors.row] as const) : OUTDOOR_PREVIEW_TILE[pin.worldId];
     let key: string | null = null;
     let file: string | null = null;
     if (painted) {
       key = painted.texture;
       file = painted.file;
-    } else if (OUTDOOR_PREVIEW_TILE[world.id]) {
-      const [col, row] = OUTDOOR_PREVIEW_TILE[world.id]!;
-      const tile = findTile(col, row);
+    } else if (cell) {
+      const tile = findTile(cell[0], cell[1]);
       if (tile) {
         key = tile.texture;
         file = tile.file;
@@ -648,6 +673,12 @@ export class MapScene extends Phaser.Scene {
       if (!art.scene || !this.textures.exists(k)) return;
       const img = this.add.image(B.left + w / 2, B.top + h / 2, k);
       img.setScale(Math.max(w / Math.max(1, img.width), h / Math.max(1, img.height)));
+      // An open-air sign shows the part of its tile where its games stand.
+      if (doors && outdoors) {
+        const mid = doors.reduce((sum, d) => sum + d.door.thing.x, 0) / doors.length / HOME_MAP.image.width - outdoors.col;
+        const spare = Math.max(0, (img.displayWidth - w) / 2);
+        img.x += Phaser.Math.Clamp((0.5 - mid) * img.displayWidth, -spare, spare);
+      }
       art.add(img);
       if (fadeIn && !this.still()) {
         img.setAlpha(0);
@@ -692,8 +723,8 @@ export class MapScene extends Phaser.Scene {
     this.onTap(signHit, () => {
       const pic = sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image);
       tapNudge(this, pic ?? signHit, signHit.name);
-      const ask = `lantern.ask.${pin.id}`;
-      if (lines.has(ask)) lines.say(ask);
+      const said = this.cardLine(pin);
+      if (lines.has(said)) lines.say(said);
     });
     card.add(signHit);
     const textX = B.left + 18 + S;
@@ -720,8 +751,8 @@ export class MapScene extends Phaser.Scene {
     const hit = this.add.zone(m.x, m.y, size, size).setName(`map-card-go-${pin.id}`).setInteractive({ useHandCursor: true });
     this.onTap(hit, () => {
       sound.play(Tones.tap);
-      if (inHub && zoneId === pin.room && world.id !== 'house') this.go(pin.id);
-      else this.goZone(world.id, zoneId);
+      if (pin.doors || (inHub && zoneId === pin.room && pin.worldId !== 'house')) this.go(pin.id);
+      else this.goZone(pin.worldId, zoneId);
     });
     card.add(hit);
     mirror(this, hit, { label: `Go to ${pin.caption}`, order: FOCUS.sheet + 5 });
@@ -812,8 +843,9 @@ export class MapScene extends Phaser.Scene {
    * star seal once earned, never a rating), a small green play mark, and its
    * name. The tile plays the game. Its hear-the-name button (a speech bubble
    * with sound waves, never the speaker) is a separate target beside it.
+   * `door`: the game is played on the home map, by the sign this card is of, not in the room of its place.
    */
-  private addTile(card: Phaser.GameObjects.Container, world: WorldDef, spot: ActivitySpot, L: ReturnType<typeof placeCardLayout>['tiles'][number]): void {
+  private addTile(card: Phaser.GameObjects.Container, { world, game: spot }: MapGame, L: ReturnType<typeof placeCardLayout>['tiles'][number], door: boolean): void {
     const { progress, sound } = services(this);
     const T = PLACE_CARD.tile;
     const { tile, play, hear } = L;
@@ -865,7 +897,7 @@ export class MapScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     this.onTap(hit, () => {
       sound.play(Tones.tap);
-      this.goActivity(world.id, spot.id);
+      this.goActivity(world.id, spot.id, door || playedAtHome(world.id));
     });
     card.add(hit);
     mirror(this, hit, { label: earned ? `${label}, won` : label, order: FOCUS.sheetBody });
@@ -1074,11 +1106,11 @@ export class MapScene extends Phaser.Scene {
     this.close(!moved, true);
   }
 
-  /** Close the map and open one game inside its room (or over the home map). */
-  private goActivity(worldId: string, activityId: string): void {
+  /** Close the map and open one game inside its room, or (`onMap`) over the home map where it stands. */
+  private goActivity(worldId: string, activityId: string, onMap: boolean): void {
     const { nav } = services(this);
     const inHub = nav.place.scene === SceneKey.Hub;
-    if (playedAtHome(worldId)) {
+    if (onMap) {
       if (inHub) {
         const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
         if (hub?.openHomeActivity) {

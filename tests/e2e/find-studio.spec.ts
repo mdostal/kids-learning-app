@@ -135,7 +135,7 @@ test("a child finds the train on Cloud Meadow's card on the map: a held press go
     await expect(game).not.toHaveAttribute('data-map-rooms', open);
   }
   await expect(game).toHaveAttribute('data-map-rooms', 'calm:music-pond');
-  await expect(game).toHaveAttribute('data-map-studios', /^band@\d+,\d+$/);
+  await expect(game).toHaveAttribute('data-map-studios', /^band@\d+,\d+ stargazer@\d+,\d+$/);
   const band = await studioTile(page, 'band');
   await holdDesign(page, band.x, band.y, 500);
   await expectScene(page, 'world:calm:music-pond');

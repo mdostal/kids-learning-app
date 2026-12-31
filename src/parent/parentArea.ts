@@ -228,7 +228,7 @@ export interface ParentCopyDeps {
 /** The words of "Keep the progress", for a parent: plain and short. */
 export const COPY_WORDS = {
   title: 'Keep the progress',
-  what: 'A copy is a small file with every child’s stars, stickers, levels and settings, and their first name if you typed one. It goes only where you put it: the game sends nothing anywhere. The grown-up PIN and the saved pictures are not in it.',
+  what: 'A copy is a small file with every child’s stars, stickers, levels and settings, and their first name if you typed one. It goes only where you put it: the game sends nothing anywhere. The grown-up PIN and the saved pictures are not in it. Bringing a copy back takes the children’s drawings off the easel on the map; My pictures stays as it is. A drawing that is only on the easel is lost.',
   save: 'Save a copy',
   bring: 'Bring back a copy',
   saved: (name: string) => `The copy is named ${name}. Look for it in this device’s downloads.`,
@@ -244,7 +244,7 @@ export const COPY_WORDS = {
   done: 'The copy is on this device now. You can undo this until you leave the grown-ups’ area.',
   refused: 'This device could not take the copy. Nothing was changed.',
   undo: 'Undo',
-  undone: 'What was on this device before is back.',
+  undone: 'What was on this device before is back, except the drawings on the easel. My pictures still has them, unless it was full.',
   move: 'To move to the tablet app: save a copy here, then open this page in the app and choose Bring back a copy.',
   backup: 'This tablet’s own backup also keeps the progress, if backup is turned on in the tablet’s settings. The game needs no account for that and sends nothing itself.',
   noSave: 'This app can’t save a copy as a file on this tablet. To bring progress here from the browser version, save a copy there and bring it back here.',
@@ -993,6 +993,7 @@ export class ParentArea {
         progress.removeChild(me.id);
         this.deps.phonics?.forget(me.id);
         this.deps.learning?.store.forget(me.id);
+        void this.deps.pictures?.forget(me.id).catch(() => undefined);
         this.removeUntil = 0;
       } else {
         this.removeUntil = this.now() + CONFIRM_MS;
@@ -1022,13 +1023,14 @@ export class ParentArea {
     const reset = el('button', {
       type: 'button',
       className: `p-reset${confirming ? ' p-confirm' : ''}`,
-      textContent: confirming ? `Tap again to erase ${childName(me)}'s stars, hearts, stickers, finds and shop things` : 'Reset progress',
+      textContent: confirming ? `Tap again to erase ${childName(me)}'s stars, hearts, stickers, finds and shop things, and take the drawing off the easel` : 'Reset progress',
     });
     reset.addEventListener('click', () => {
       if (this.now() < this.confirmUntil) {
         progress.reset();
         this.deps.phonics?.forget(me.id);
         this.deps.learning?.store.forget(me.id);
+        void this.deps.pictures?.forget(me.id).catch(() => undefined);
         this.didReset = true;
         this.confirmUntil = 0;
       } else {
@@ -1728,6 +1730,8 @@ export class ParentArea {
           return;
         }
         this.didReset = true;
+        // The copy's children have the same ids as the ones they replace: no drawing may hang for another child.
+        this.clearEasel();
         dep.replaced();
         say(COPY_WORDS.done);
       });
@@ -2137,31 +2141,60 @@ export class ParentArea {
     );
   }
 
+  /** Take every child's drawing off the easel on the map; My pictures keeps what it has. */
+  private clearEasel(): void {
+    void this.deps.pictures?.forgetAll().catch(() => undefined);
+  }
+
   /** My pictures: how many are saved, and a remove button for each (filled in when the list loads). */
   private picturesSection(): HTMLElement {
     const list = el('ul', { className: 'p-pictures' });
     const help = el('p', { className: 'p-help p-picture-count', textContent: 'Loading…' });
-    const section = el('section', {}, el('h2', { textContent: 'My pictures' }), help, list);
+    // A drawing on the easel that found the list full is not in it: it has its own line and its own Remove.
+    const easel = el('div', { className: 'p-easel', hidden: true });
+    const section = el('section', {}, el('h2', { textContent: 'My pictures' }), help, list, easel);
     const pictures = this.deps.pictures;
     if (!pictures) {
       section.hidden = true;
       return section;
     }
+    const removeButton = (id: string) => {
+      const remove = el('button', { type: 'button', className: 'p-remove', textContent: 'Remove' });
+      remove.dataset.picture = id;
+      remove.addEventListener('click', () => {
+        remove.disabled = true;
+        void pictures.remove(id).catch(() => undefined).then(load);
+      });
+      return remove;
+    };
+    const nameOf = (id: string) => this.deps.progress.children.find((c) => c.id === id);
+    const fillEasel = (hanging: { child: string; id: string }[]) => {
+      easel.hidden = hanging.length === 0;
+      easel.replaceChildren(
+        el('p', { className: 'p-help', textContent: 'On the easel in the orchard, but not in the list above, because the list was full:' }),
+        el(
+          'ul',
+          { className: 'p-pictures' },
+          ...hanging.map(({ child, id }) => {
+            const who = nameOf(child);
+            return el('li', {}, el('span', { textContent: who ? `Drawing by ${childName(who)}` : 'Drawing' }), removeButton(id));
+          }),
+        ),
+      );
+    };
     const fill = (all: SavedPicture[]) => {
       help.textContent = `${all.length} of ${MAX_PICTURES} saved. ${all.length >= MAX_PICTURES ? 'Full: remove some to make room for new ones.' : 'Saved on this device only.'}`;
       list.replaceChildren(
         ...all.map((p, i) => {
-          const remove = el('button', { type: 'button', className: 'p-remove', textContent: 'Remove' });
-          remove.dataset.picture = p.id;
-          remove.addEventListener('click', () => {
-            remove.disabled = true;
-            void pictures.remove(p.id).then(() => pictures.list().then(fill));
-          });
-          return el('li', {}, el('span', { textContent: `${i + 1}. ${pictureName(p)}` }), ...this.cardButtons(p), remove);
+          return el('li', {}, el('span', { textContent: `${i + 1}. ${pictureName(p)}` }), ...this.cardButtons(p), removeButton(p.id));
         }),
       );
     };
-    void pictures.list().then(fill);
+    const load = async (): Promise<void> => {
+      fill(await pictures.list());
+      fillEasel(await pictures.offShelf());
+    };
+    void load();
     return section;
   }
 

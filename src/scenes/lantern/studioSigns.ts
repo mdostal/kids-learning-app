@@ -1,4 +1,8 @@
+import { JOURNAL_SIGN } from '../../core/lantern/fieldJournal';
+import { STAR_SIGN } from '../../core/lantern/places';
 import { openBouquet } from '../../ui/bouquet';
+import { openFieldJournal } from '../../ui/fieldJournal';
+import { openStargazer } from '../../ui/stargazer';
 import { openBandJam } from '../../ui/bandJam';
 import { openClayHut } from '../../ui/clay';
 import { openGreenhouse } from '../../ui/greenhouse';
@@ -23,6 +27,23 @@ import { board, emoji, postBoard, type StudioSign } from './studioSign';
  * Each sign stands clear of every game's box in its place; the notes say where.
  */
 export const STUDIO_SIGNS: Readonly<Record<string, StudioSign>> = {
+  /** The leaf-pressed notebook hanging on the left pine at the trailhead (PANT-2850). */
+  journal: {
+    key: 'lantern.journal-sign',
+    w: 140,
+    h: 120,
+    draw: (g, w, h) => {
+      g.fillStyle = '#5a3a22';
+      g.fillRect(66, 0, 8, 14);
+      board(g, w, 12, h - 18, '#7a4a2a', '#4b2e1a', 14);
+      g.fillStyle = '#fbf3df';
+      g.fillRect(24, 22, w - 44, h - 38);
+      emoji(g, '🍂', 50, w / 2, h / 2 + 4);
+    },
+    at: JOURNAL_SIGN,
+    standY: 720,
+    open: openFieldJournal,
+  },
   /** The Meadow Overlook train table (PANT-2831): a painted sign at the top left of Cloud Meadow opens it over the meadow. */
   train: {
     key: 'lantern.train-sign',
@@ -75,6 +96,31 @@ export const STUDIO_SIGNS: Readonly<Record<string, StudioSign>> = {
     at: { x: 600, y: 300 },
     standY: 700,
     open: openBandJam,
+  },
+  // Twilight Observatory Hill in Music Pond's dusk sky, above and right of the band.
+  stargazer: {
+    key: 'lantern.star-sign',
+    draw: (g, w, h) => {
+      board(g, w, 5, h - 10, '#2d2a6e', '#ffd166');
+      // A little kite of stars, joined.
+      const stars: [number, number][] = [[85, 24], [120, 62], [85, 104], [50, 62]];
+      g.strokeStyle = '#fff6c2';
+      g.lineWidth = 3;
+      g.beginPath();
+      stars.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.stroke();
+      g.fillStyle = '#ffe58a';
+      for (const [x, y] of stars) {
+        g.beginPath();
+        g.arc(x, y, 7, 0, Math.PI * 2);
+        g.fill();
+      }
+      emoji(g, '🌙', 30, 140, 28);
+    },
+    at: STAR_SIGN,
+    standY: 715,
+    open: openStargazer,
   },
   /**
    * The Sunny South Greenhouse (PANT-2834): it hangs on the potting shed's plank wall, above the

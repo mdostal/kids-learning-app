@@ -39,19 +39,20 @@ describe('picture map (ui-redo slice 3)', () => {
     expect(MAP_SHEET.sheet).toEqual(BOOK.sheet);
     const W = MAP_SHEET.world;
     const P = MAP_SHEET.paper;
-    // Three tiles wide and four high (ow-04), as painted, with paper left at both sides.
-    expect(W.width / W.height).toBeCloseTo((HOME_MAP.image.width * 3) / (HOME_MAP.image.height * 4), 2);
-    expect(W.x).toBeGreaterThan(P.left);
-    expect(W.x + W.width).toBeLessThan(P.right);
+    // Four tiles wide and four high (ow-10), as painted: as wide as the paper, whole, and in its middle.
+    expect(W.width / W.height).toBeCloseTo((HOME_MAP.image.width * 4) / (HOME_MAP.image.height * 4), 2);
+    expect(W.width).toBe(P.right - P.left);
+    expect(W.x).toBe(P.left);
+    expect(W.y).toBeGreaterThanOrEqual(P.top);
+    expect(W.y + W.height).toBeLessThanOrEqual(P.bottom);
+    expect(Math.abs(W.y - P.top - (P.bottom - W.y - W.height))).toBeLessThanOrEqual(1);
     // The first look's drawn land is as it was: at a tile's shape, its sides cropped by the paper's edge.
     const C = MAP_SHEET.classicWorld;
     expect(C.width / C.height).toBeCloseTo(HOME_MAP.image.width / HOME_MAP.image.height, 2);
     expect(C.x).toBeLessThanOrEqual(P.left);
     expect(C.x + C.width).toBeGreaterThanOrEqual(P.right);
-    for (const w of [W, C]) {
-      expect(w.y).toBe(P.top);
-      expect(w.y + w.height).toBe(P.bottom);
-    }
+    expect(C.y).toBe(P.top);
+    expect(C.y + C.height).toBe(P.bottom);
     expect(MAP.world).toBe(W);
   });
 

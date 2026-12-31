@@ -135,14 +135,14 @@ export default defineConfig({
         // device too, and sw-update.js serves it in byte ranges for iOS.
         globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
         // The large map tiles are a background pack (scripts/packs.mjs): they arrive once the game is saved.
-        // The Voice Studio's and the Sound Audit's chunks (dev/preview only, src/ui/voiceStudio/ and
+        // The Voice Studio and Sound Audit chunks (dev/preview only, src/ui/voiceStudio/ and
         // src/ui/soundAuditStudio.ts, ?soundAudit=1) stay out of a child's install.
         // A voice's later clips (content/voice-later.json) are in packs of their own, fetched after the install.
         // The link-preview card (icons/og-share.jpg, 85 KB) is for crawlers fetching index.html, never for play.
         // The painted art's provenance record (assets/lantern/manifest.json, ~0.3 MB) is read by tests and tools,
         // never by the app, so it ships with the site but stays out of the install budget.
         // The arrival's landing frame (landing.webp, 0.09 MB) is what the build checks the clip's last frame against; the app never shows it.
-        globIgnores: ['**/node_modules/**', 'icons/og-share.jpg', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/soundAuditStudio*.js', 'assets/lantern/manifest.json', 'assets/lantern/arrival/landing.webp', 'assets/lantern/worlds/tiles2x/**', ...outerTiles, ...outerVoices],
+        globIgnores: ['**/node_modules/**', 'icons/og-share.jpg', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/soundAuditStudio-*.js', 'assets/lantern/manifest.json', 'assets/lantern/arrival/landing.webp', 'assets/lantern/worlds/tiles2x/**', ...outerTiles, ...outerVoices],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.

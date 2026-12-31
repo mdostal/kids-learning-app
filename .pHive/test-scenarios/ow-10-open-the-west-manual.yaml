@@ -1,0 +1,31 @@
+id: ow-10-open-the-west-manual
+title: "The west opens: would a child who cannot read find the way and know what to do there?"
+description: "What only an eye can judge. That every sign, thing and pin works is in the automatic tests."
+mode: spec-walk
+story: ow-10-open-the-west
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1024 x 768, in the painted look, with sound on and the recorded voice"
+  - "The story's unit tests and the named browser tests pass on the same build"
+steps:
+  - action: "Walk from the village over the stone bridge, by tapping the ground only"
+    expected: "The painted path leads the eye there. The guide stays on it: not on the wall of the bridge, not in the river"
+    actor: tester
+  - action: "Look at the orchard for three seconds, then point at what can be played"
+    expected: "Three round signs, each plainly beside its easel, table or desk. None covers the easel's sheet, and the Painting sign does not look like a fourth game"
+    actor: tester
+  - action: "Tap the sheet, the paint table and the desk instead of the round signs"
+    expected: "The same card opens as from the round sign"
+    actor: tester
+  - action: "Walk from the bridge north to the lake, tap the ice and the lantern; again with Calm on"
+    expected: "With motion on the spin and the swing look natural, with no square or seam in the picture. With Calm there is a still answer that is noticed"
+    actor: tester
+  - action: "Open the picture map from the plaza and from the orchard and read every name aloud"
+    expected: "No pin or marker hides a name, and the Painting pin's card is understood without words"
+    actor: tester
+  - action: "Open the game in the first look (?look=classic)"
+    expected: "Nothing has changed"
+    actor: tester
+postconditions:
+  - "Pictures of the orchard, bridge, lake and picture map are kept for the review page"
+  - "What was not walked by an eye is written in the pull request"
