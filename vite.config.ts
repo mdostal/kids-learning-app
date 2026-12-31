@@ -135,7 +135,8 @@ export default defineConfig({
         // device too, and sw-update.js serves it in byte ranges for iOS.
         globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
         // The large map tiles are a background pack (scripts/packs.mjs): they arrive once the game is saved.
-        // The Voice Studio and Sound Audit chunks (dev/preview only, src/ui/voiceStudio/) stay out of a child's install.
+        // The Voice Studio and Sound Audit chunks (dev/preview only, src/ui/voiceStudio/ and
+        // src/ui/soundAuditStudio.ts, ?soundAudit=1) stay out of a child's install.
         // A voice's later clips (content/voice-later.json) are in packs of their own, fetched after the install.
         // The link-preview card (icons/og-share.jpg, 85 KB) is for crawlers fetching index.html, never for play.
         // The painted art's provenance record (assets/lantern/manifest.json, ~0.3 MB) is read by tests and tools,

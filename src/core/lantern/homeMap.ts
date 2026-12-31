@@ -205,7 +205,10 @@ export const TRAIL_NODES = {
   bridgeRoad: { x: -1455, y: 1031 }, lakeRoad: { x: -1440, y: -224 }, painting: { x: -2165, y: 1290 }, bridgeFoot: { x: -2070, y: 1228 },
   orchardTable: { x: -1888, y: 2106 }, lakeDeck: { x: -1555, y: -413 }, lakeShore: { x: -1690, y: -440 },
 
-  // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
+  // Stops from Dev Mode export content/devmap/exports/2026-12-31-orchard.json (npm run devmap:apply).
+  orchardApples: { x: -2240, y: 2108 },
+
+  // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
   s1p9: { x: 22, y: 1021 }, s1p11: { x: 113, y: 976 }, s1p13: { x: 200, y: 922 }, s1p14: { x: 293, y: 880 },
   s1p16: { x: 387, y: 840 }, s1p17: { x: 440, y: 800 }, s1p18: { x: 445, y: 728 }, s3p2: { x: -816, y: 843 },
@@ -257,8 +260,8 @@ export const TRAIL_NODES = {
   s46p13: { x: -2118, y: 90 }, s46p15: { x: -2173, y: 175 }, s46p17: { x: -2206, y: 270 }, s46p19: { x: -2234, y: 366 },
   s46p21: { x: -2223, y: 464 }, s46p24: { x: -2156, y: 598 }, s46p27: { x: -2219, y: 734 }, s46p30: { x: -2310, y: 853 },
   s46p32: { x: -2326, y: 948 }, s46p34: { x: -2272, y: 1033 }, s46p37: { x: -2161, y: 1131 }, s46p39: { x: -2117, y: 1218 },
-  x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 }, x4n8: { x: -748, y: 183 }, x9n0: { x: -345, y: 1830 },
-  x9n1: { x: 1035, y: 2060 },
+  s47p1: { x: -1989, y: 2103 }, s47p3: { x: -2089, y: 2101 }, s47p4: { x: -2139, y: 2104 }, x1n0: { x: -469, y: 901 },
+  x4n1: { x: 762, y: 1133 }, x4n8: { x: -748, y: 183 }, x9n0: { x: -345, y: 1830 }, x9n1: { x: 1035, y: 2060 },
 } as const satisfies Record<string, Pt>;
 
 export type TrailNode = keyof typeof TRAIL_NODES;
@@ -313,7 +316,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['plazaW', 'sledHill'],
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-30-west.json (npm run devmap:apply).
   ['bridgeFoot', 'painting'], ['lakeDeck', 'lakeShore'],
-  // Trails along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json), npm run devmap:apply; each export says who drew it).
+  // Trails along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json), npm run devmap:apply; each export says who drew it).
   ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 'mail'],
   ['s1p8', 's1p9'], ['s1p8', 'mail'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'],
   ['s1p14', 's1p16'], ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'],
@@ -363,7 +366,8 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['s46p0', 'lakeShore'], ['s46p2', 's46p5'], ['s46p5', 's46p7'], ['s46p7', 's46p10'], ['s46p10', 's46p12'],
   ['s46p12', 's46p13'], ['s46p13', 's46p15'], ['s46p15', 's46p17'], ['s46p17', 's46p19'], ['s46p19', 's46p21'],
   ['s46p21', 's46p24'], ['s46p24', 's46p27'], ['s46p27', 's46p30'], ['s46p30', 's46p32'], ['s46p32', 's46p34'],
-  ['s46p34', 's46p37'], ['s46p37', 's46p39'], ['s46p39', 'bridgeFoot'], ['x9n0', 'words'],
+  ['s46p34', 's46p37'], ['s46p37', 's46p39'], ['s46p39', 'bridgeFoot'], ['s47p1', 's47p3'], ['s47p1', 'orchardTable'],
+  ['s47p3', 's47p4'], ['s47p4', 'orchardApples'], ['x9n0', 'words'],
 ];
 
 export interface HomeSpot {

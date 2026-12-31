@@ -1,7 +1,7 @@
 id: ow-12-more-to-touch-in-the-west
 epic: open-world
 title: Apples, baskets, the mill and an animal answer
-status: pending
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

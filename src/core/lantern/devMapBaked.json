@@ -49,6 +49,11 @@
       "date": "2026-12-30",
       "export": "content/devmap/exports/2026-12-30-west.json",
       "exportedAt": "2026-12-30T20:00:00.000Z"
+    },
+    {
+      "date": "2026-12-31",
+      "export": "content/devmap/exports/2026-12-31-orchard.json",
+      "exportedAt": "2026-12-31T09:00:00.000Z"
     }
   ],
   "props": {
@@ -256,7 +261,8 @@
     "stroke-west-bridge",
     "stroke-west-bank",
     "stroke-west-lake",
-    "stroke-west-snow"
+    "stroke-west-snow",
+    "stroke-orchard-apples"
   ],
   "commentIds": [
     "pin-1797541978654-qwpo"
@@ -1265,6 +1271,12 @@
       {
         "x": -1690,
         "y": -440
+      }
+    ],
+    "trailNodes/orchardApples": [
+      {
+        "x": -2240,
+        "y": 2108
       }
     ]
   }
