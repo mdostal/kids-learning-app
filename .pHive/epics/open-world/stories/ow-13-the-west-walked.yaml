@@ -1,7 +1,7 @@
 id: ow-13-the-west-walked
 epic: open-world
 title: The west walked as a child would, and the review page
-status: in_review
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

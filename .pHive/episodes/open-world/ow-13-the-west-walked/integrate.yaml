@@ -1,0 +1,9 @@
+step: integrate
+story: ow-13-the-west-walked
+status: complete
+date: "2026-12-31"
+pull_request: https://github.com/mdostal/kids-learning-app/pull/411
+merge_commit: 15912abd99323faddf343d6ca264ba518534cda0
+checks: 15 of 15 on f769cd7c, 4902 tests passed
+dev_site: 14 of 14 checks on the merge commit
+dev_run: cancelled by the next merge (PR 301, 493d5b6a), whose own run covers it

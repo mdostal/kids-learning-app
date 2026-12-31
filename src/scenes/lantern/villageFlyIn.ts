@@ -41,6 +41,8 @@ export interface FlyInHandle {
 
 /** Above the map and its signs, below nothing that matters during the arrival. */
 const LAYER_DEPTH = 9000;
+/** Above everything on the map that takes a tap. */
+const COVER_DEPTH = 1_000_000;
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,6 +93,10 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
   cam.stopFollow();
   cam.centerOn(landing.x, landing.y);
+
+  // Signs and painted things lie under this until the arrival is over: a tap speeds it up (onSceneTap) and sends nobody walking (t-161).
+  const cover = scene.add.zone(cam.width / 2, cam.height / 2, cam.width * 2, cam.height * 2).setScrollFactor(0).setDepth(COVER_DEPTH).setInteractive().setName('arrival-cover');
+  later(() => cover.destroy());
 
   /** From the landing frame to the guide's spot, then land. */
   const pan = (cut: boolean): void => {

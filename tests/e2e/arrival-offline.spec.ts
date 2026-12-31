@@ -132,6 +132,42 @@ test.describe('the arrival in airplane mode', () => {
     await context.setOffline(false);
   });
 
+  // t-161: the ground did not answer during the arrival, but the signs and painted things on it did.
+  test('a tap on a sign during the arrival speeds it up and sends the guide nowhere', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __tapped?: string };
+      new MutationObserver(() => {
+        const game = document.getElementById('game');
+        if (game?.dataset.flyIn !== 'lite' || w.__tapped) return;
+        w.__tapped = 'soon';
+        setTimeout(() => {
+          const canvas = game.querySelector('canvas')!;
+          const box = canvas.getBoundingClientRect();
+          const cam = { x: Number(game.dataset.camX), y: Number(game.dataset.camY) };
+          const signs = (game.dataset.signs ?? '').split(' ').map((one) => {
+            const [id, at] = one.split(':') as [string, string];
+            const [x, y] = at.split(',').map(Number) as [number, number];
+            return { id, x: x - cam.x, y: y - cam.y };
+          });
+          const sign = signs.find((one) => one.x > 60 && one.x < 1120 && one.y > 200 && one.y < 640);
+          if (!sign) return;
+          w.__tapped = `${sign.id} while ${game.dataset.flyIn}`;
+          const at = { clientX: box.left + (sign.x / 1180) * box.width, clientY: box.top + (sign.y / 820) * box.height, bubbles: true, cancelable: true };
+          canvas.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
+          setTimeout(() => canvas.dispatchEvent(new MouseEvent('mouseup', at)), 60);
+        }, 250);
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-fly-in'] });
+    });
+    await page.goto('./?look=lantern&quality=lite&swoop=1');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-fly-in', 'done', { timeout: waitFor(15_000) });
+    expect(await page.evaluate(() => (window as unknown as { __tapped?: string }).__tapped)).toMatch(/^\S+ while lite$/);
+    const at = await game.getAttribute('data-guide-at');
+    await page.waitForTimeout(waitFor(1_500));
+    expect(await game.getAttribute('data-guide-at'), 'the guide stays where he is').toBe(at);
+    await expect(game).toHaveAttribute('data-card', 'none');
+  });
+
   test('offline, the precached clip is served whole and in byte ranges (skipped until the clip is rendered)', async ({ page, context, request }) => {
     test.slow();
     const sw = await (await request.get('sw.js')).text();
