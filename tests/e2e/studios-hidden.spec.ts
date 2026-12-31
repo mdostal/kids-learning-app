@@ -8,13 +8,14 @@ import { TEST_GAME_GLOBAL } from '../../src/core/look';
  * Eight studios are closed until their hands-on revamp (src/core/lantern/studios.ts, triage t-084):
  * their signs do not stand in the world, and a tap where a sign stood opens nothing. The four rooms
  * here are the ones the map leads straight into; the Garden Kitchen and the Post Office take the same
- * switch in WorldScene. When a studio opens again its row goes from this file and its own spec runs.
+ * switch in WorldScene. Where the weather studio's sign stood is the Glasshouse now, so only its name is
+ * looked for. When a studio opens again its row goes from this file and its own spec runs.
  */
 test.use({ viewport: { width: 1024, height: 768 } });
 
-/** [sign on the map, the world behind it, room, a sign that still stands there (or null), [studio, sign's name, where it stood]]. */
-const ROOMS: [SignId, string, string, string | null, [string, string, { x: number; y: number }][]][] = [
-  ['calm', 'calm', 'cloud-meadow-sky', 'train-table', [['kites', 'kite-workshop', { x: 900, y: 175 }], ['weather', 'weather-conductor', { x: 600, y: 195 }]]],
+/** [sign on the map, the world behind it, room, a sign that still stands there (or null), [studio, sign's name, where it stood (or null: something else stands there)]]. */
+const ROOMS: [SignId, string, string, string | null, [string, string, { x: number; y: number } | null][]][] = [
+  ['calm', 'calm', 'cloud-meadow-sky', 'train-table', [['kites', 'kite-workshop', { x: 900, y: 175 }], ['weather', 'weather-conductor', null]]],
   ['numbers', 'numbers', 'tide-pools-hut', null, [['jeweler', 'jeweler', { x: 590, y: 230 }]]],
   ['sounds', 'letters', 'reading-cabin', null, [['quilt', 'quilt-studio', { x: 775, y: 190 }], ['theater', 'theater', { x: 420, y: 165 }]]],
   ['woods', 'woods', 'leafy-trail', null, [['toymaker', 'toymaker', { x: 600, y: 165 }]]],
@@ -57,6 +58,7 @@ for (const [sign, world, room, stands, signs] of ROOMS) {
     for (const [studio, name, at] of signs) {
       expect(studioOpen(studio)).toBe(false);
       expect(names).not.toContain(name);
+      if (!at) continue;
       await tapDesign(page, at.x, at.y);
       await page.waitForTimeout(1500);
       await expect(page.getByRole('dialog')).toHaveCount(0);

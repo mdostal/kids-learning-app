@@ -1,3 +1,5 @@
+import { freshGlobe, parseGlobe, type Globe } from './activities/calm/globe';
+import { readDesign, type Design } from './cobbler';
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
@@ -47,6 +49,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { readKnit } from './lantern/millinery';
 import { copyHouse, validHouse, type House } from './lantern/dollhouse';
 import { ROW_FIX_KINDS } from './activities/calm/levels';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
@@ -239,6 +242,8 @@ export interface Child {
   tailor?: TailorSave;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
+  globe?: Globe;
+  cobbler?: Design;
   /** The dollhouse this child decorated in free play (PANT-2823); the dollhouse in the Dress-up House shows it. */
   dollhouse?: House;
   /**
@@ -545,6 +550,10 @@ function parseChild(v: unknown): Child | null {
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
   if (errands) child.errands = errands;
+  const globe = parseGlobe(o.globe);
+  if (globe) child.globe = globe;
+  const design = readDesign(o.cobbler);
+  if (design) child.cobbler = design;
   const placed = parsePlacements(o.playPages);
   if (placed.length) child.playPages = placed;
   if (Array.isArray(o.room)) {
@@ -647,6 +656,8 @@ function parseOutfits(v: unknown, owned: readonly string[]): Record<string, Worn
 /** Worn layers as booleans, with a hat or scarf color kept only when it is an owned shop item's. */
 function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): WornLayers {
   const out: WornLayers = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
+  const knit = readKnit(worn.knit);
+  if (knit) out.knit = knit;
   const t = obj(worn.color);
   const hat = ownedColor('hat', t?.hat, owned);
   const scarf = ownedColor('scarf', t?.scarf, owned);
@@ -665,6 +676,8 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.tailor) copy.tailor = { ...c.tailor, pattern: { ...c.tailor.pattern } };
+  if (c.globe) copy.globe = parseGlobe(c.globe);
+  if (c.cobbler) copy.cobbler = readDesign(c.cobbler);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
   if (c.clay) copy.clay = parseClay(c.clay);
@@ -694,7 +707,7 @@ function cloneChild(c: Child): Child {
   }
   if (c.outfits) {
     copy.outfits = {};
-    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.color ? { color: { ...worn.color } } : {}) };
+    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.knit && { knit: readKnit(worn.knit) }), ...(worn.color ? { color: { ...worn.color } } : {}) };
   }
   if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
   if (c.heardGames) copy.heardGames = [...c.heardGames];
@@ -870,6 +883,11 @@ export class Progress {
     return true;
   }
 
+  setCobbler(design: Design): void {
+    this.me.cobbler = readDesign(design);
+    this.changed();
+  }
+
   /** The current child's room (BD-07), or none yet. One room per child: saving again replaces it. */
   get room(): Piece[] {
     return (this.me.room ?? []).map((p) => ({ ...p }));
@@ -879,6 +897,17 @@ export class Progress {
     const room = validRoom(pieces).map((p) => ({ ...p }));
     if (room.length) this.me.room = room;
     else delete this.me.room;
+    this.changed();
+  }
+
+  get globe(): Globe {
+    return parseGlobe(this.me.globe) ?? freshGlobe();
+  }
+
+  setGlobe(globe: Globe): void {
+    const valid = parseGlobe(globe);
+    if (!valid) return;
+    this.me.globe = valid;
     this.changed();
   }
 
@@ -907,7 +936,7 @@ export class Progress {
   /** Layers this child has on `skin`. No saved choice means the seasonal default (winter, all three on). */
   outfitOf(skin: string): WornLayers {
     const saved = isCastSkin(skin) ? this.me.outfits?.[skin] : undefined;
-    return saved ? { ...saved } : seasonalDefault();
+    return saved ? { ...saved, ...(saved.knit && { knit: readKnit(saved.knit) }) } : seasonalDefault();
   }
 
   /** Remember which outfit layers this child put on `skin`. Unknown skins are ignored. */
@@ -1741,6 +1770,8 @@ export class Progress {
       !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
+      !me.globe &&
+      !me.cobbler &&
       !me.dollhouse &&
       !me.homeAt &&
       !me.walker &&
@@ -1782,6 +1813,8 @@ export class Progress {
     delete me.clinicPatch;
     me.skills = {};
     delete me.room;
+    delete me.globe;
+    delete me.cobbler;
     delete me.dollhouse;
     delete me.homeAt;
     delete me.walker;
