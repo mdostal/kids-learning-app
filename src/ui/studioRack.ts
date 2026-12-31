@@ -126,3 +126,53 @@ export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick
   };
   button.onclick = e => { if (!e.detail) pick(); };
 }
+/** Big picture buttons support a tap anywhere on the tile or a forgiving drop on the board. */
+export function studioRack<T extends string>(
+  rack: HTMLElement,
+  board: HTMLElement,
+  choices: readonly T[],
+  paint: (ctx: CanvasRenderingContext2D, choice: T) => void,
+  choose: (choice: T, point?: { x: number; y: number }) => void,
+): void {
+  for (const choice of choices) {
+    const tile = document.createElement('button');
+    tile.ariaLabel = choice;
+    const picture = document.createElement('canvas');
+    picture.width = picture.height = 100;
+    paint(picture.getContext('2d')!, choice);
+    tile.append(picture);
+    rack.append(tile);
+    let start: { pointerId: number; x: number; y: number } | undefined;
+    tile.onpointerdown = (e) => {
+      if (!e.isPrimary) return;
+      start = { pointerId: e.pointerId, ...pagePoint(e) };
+      tile.setPointerCapture(e.pointerId);
+      tile.style.zIndex = '1';
+    };
+    tile.onpointermove = (e) => {
+      if (start?.pointerId !== e.pointerId) return;
+      const at = pagePoint(e);
+      picture.style.translate = at.x - start.x + 'px ' + (at.y - start.y) + 'px';
+    };
+    tile.onlostpointercapture = () => {
+      start = undefined;
+      picture.style.translate = '';
+      tile.style.zIndex = '';
+    };
+    tile.onpointerup = (e) => {
+      if (start?.pointerId !== e.pointerId) return;
+      const at = pagePoint(e);
+      if (Math.hypot(at.x - start.x, at.y - start.y) < 24) return choose(choice);
+      const box = pageRect(board);
+      const norm = (v: number) => Math.max(-1, Math.min(1, v));
+      if (at.x >= box.x - 48 && at.x <= (box.x + box.width) + 48 && at.y >= box.y - 48 && at.y <= (box.y + box.height) + 48)
+        choose(choice, {
+          x: norm((4 * (at.x - box.x)) / box.width - 2),
+          y: norm((4 * (at.y - box.y)) / box.height - 2),
+        });
+    };
+    tile.onclick = (e) => {
+      if (e.detail === 0) choose(choice);
+    };
+  }
+}

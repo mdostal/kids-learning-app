@@ -1,3 +1,4 @@
+import { freshGlobe, parseGlobe, type Globe } from './activities/calm/globe';
 import { readDesign, type Design } from './cobbler';
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
@@ -239,6 +240,7 @@ export interface Child {
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
+  globe?: Globe;
   cobbler?: Design;
   /** The dollhouse this child decorated in free play (PANT-2823); the dollhouse in the Dress-up House shows it. */
   dollhouse?: House;
@@ -544,6 +546,8 @@ function parseChild(v: unknown): Child | null {
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
   if (errands) child.errands = errands;
+  const globe = parseGlobe(o.globe);
+  if (globe) child.globe = globe;
   const design = readDesign(o.cobbler);
   if (design) child.cobbler = design;
   const placed = parsePlacements(o.playPages);
@@ -667,6 +671,7 @@ function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
+  if (c.globe) copy.globe = parseGlobe(c.globe);
   if (c.cobbler) copy.cobbler = readDesign(c.cobbler);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
@@ -887,6 +892,17 @@ export class Progress {
     const room = validRoom(pieces).map((p) => ({ ...p }));
     if (room.length) this.me.room = room;
     else delete this.me.room;
+    this.changed();
+  }
+
+  get globe(): Globe {
+    return parseGlobe(this.me.globe) ?? freshGlobe();
+  }
+
+  setGlobe(globe: Globe): void {
+    const valid = parseGlobe(globe);
+    if (!valid) return;
+    this.me.globe = valid;
     this.changed();
   }
 
@@ -1740,6 +1756,7 @@ export class Progress {
       !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
+      !me.globe &&
       !me.cobbler &&
       !me.dollhouse &&
       !me.homeAt &&
@@ -1781,6 +1798,7 @@ export class Progress {
     delete me.clinicPatch;
     me.skills = {};
     delete me.room;
+    delete me.globe;
     delete me.cobbler;
     delete me.dollhouse;
     delete me.homeAt;
