@@ -47,6 +47,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { readKnit } from './lantern/millinery';
 import { copyHouse, validHouse, type House } from './lantern/dollhouse';
 import { ROW_FIX_KINDS } from './activities/calm/levels';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
@@ -647,6 +648,8 @@ function parseOutfits(v: unknown, owned: readonly string[]): Record<string, Worn
 /** Worn layers as booleans, with a hat or scarf color kept only when it is an owned shop item's. */
 function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): WornLayers {
   const out: WornLayers = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
+  const knit = readKnit(worn.knit);
+  if (knit) out.knit = knit;
   const t = obj(worn.color);
   const hat = ownedColor('hat', t?.hat, owned);
   const scarf = ownedColor('scarf', t?.scarf, owned);
@@ -694,7 +697,7 @@ function cloneChild(c: Child): Child {
   }
   if (c.outfits) {
     copy.outfits = {};
-    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.color ? { color: { ...worn.color } } : {}) };
+    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.knit && { knit: readKnit(worn.knit) }), ...(worn.color ? { color: { ...worn.color } } : {}) };
   }
   if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
   if (c.heardGames) copy.heardGames = [...c.heardGames];
@@ -912,7 +915,7 @@ export class Progress {
   /** Layers this child has on `skin`. No saved choice means the seasonal default (winter, all three on). */
   outfitOf(skin: string): WornLayers {
     const saved = isCastSkin(skin) ? this.me.outfits?.[skin] : undefined;
-    return saved ? { ...saved } : seasonalDefault();
+    return saved ? { ...saved, ...(saved.knit && { knit: readKnit(saved.knit) }) } : seasonalDefault();
   }
 
   /** Remember which outfit layers this child put on `skin`. Unknown skins are ignored. */
