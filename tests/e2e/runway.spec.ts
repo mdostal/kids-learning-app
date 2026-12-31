@@ -1,7 +1,10 @@
 import { expect, test, type Page } from './test';
 import { expectScene, tapDesign, recordSpeech, spoken } from './helpers';
 import { answerCard, tapSign } from './lantern-helpers';
+import { PAINTED_PLACES } from '../../src/core/lantern/places';
 test.use({ pinLook: null });
+/** Where the atelier's sign hangs in the house, read from the room itself: it has been moved before. */
+const SIGN = PAINTED_PLACES.find((p) => p.id === 'dress-up-house')!.props!.runway!;
 const KEY = 'kla.progress';
 /** A fresh device with `hearts` in the jar, saved in the Dress-up House, then into the house. */
 async function intoHouse(page: Page, hearts: number): Promise<void> {
@@ -32,7 +35,7 @@ test('style Puff in the Runway Atelier and wear the outfit home', async ({page},
   const dialog = page.getByRole('dialog',{ name:'Runway Atelier' });
   const b = (name:string) => dialog.getByRole('button',{name,exact:true});
   await expect(async () => {
-    if (!await dialog.isVisible()) await tapDesign(page,790,300);
+    if (!await dialog.isVisible()) await tapDesign(page,SIGN.x,SIGN.y);
     await expect(dialog).toBeVisible({timeout:4000});
   }).toPass({timeout:45000});
   await b('help').tap();
