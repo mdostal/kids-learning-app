@@ -6,7 +6,7 @@
 
 ### A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7
 
-**Free Fall OSS · Drop #1 · 10 Worlds · 118 Learning Activities · 12 Named 3D Plushie Friends (9 Species) · 3,000+ Spoken Lines · Offline PWA**
+**Free Fall OSS · Drop #1 · 10 Worlds · 118 Learning Activities · 12 Named 3D Plushie Friends (9 Species) · 3,300+ Spoken Lines · Offline PWA**
 
 [![Play Now](https://img.shields.io/badge/Play%20Free-ramblehollow.app-2F7D57?style=for-the-badge)](https://ramblehollow.app)
 [![Website](https://img.shields.io/badge/Website-ramblehollow.com-F2C14E?style=for-the-badge&logoColor=13262F)](https://ramblehollow.com/)

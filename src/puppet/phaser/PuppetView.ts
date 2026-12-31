@@ -226,8 +226,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
    */
   private effectivePlushVariant(spec: NonNullable<ReturnType<typeof plushSpecFor>>): PlushVariantName | null {
     if (this.plushVariant) return this.plushVariant
+    // The winter model has its own baked hat. Keep the removable print or knit hat visible.
     const hat = this.puppet.coverOf('hat')
-    const worn = { hat: !!hat && !hat.texture.startsWith('knit.hat.'), mittens: this.puppet.coverOf('mittenR') !== null }
+    const worn = {
+      hat: !!hat && !hat.texture.startsWith('loom.hat.') && !hat.texture.startsWith('knit.hat.'),
+      mittens: this.puppet.coverOf('mittenR') !== null,
+    }
     return plushVariantForWorn(spec, worn)
   }
 
@@ -712,6 +716,14 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  private coat?: string
+
+  /** The studio provides a single pose. Keep the walk, bounce and facing transforms. */
+  useTailoredCoat(key: string): void {
+    this.coat = key
+    this.redraw()
+  }
+
   private redraw(): void {
     if (!this.scene || !this.active) return
     const spec = plushSpecFor(this.puppet.skin)
@@ -796,10 +808,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
       spec.walkStrip !== undefined &&
       this.scene.textures.exists(spec.walkStrip.key)
     const onSeat = pose.texture === 'seat' && spec.seat !== undefined
-    const texKey = useWalkStrip ? spec.walkStrip!.key : onSeat ? spec.seat!.key : baseKey
-    const drawFrame = useWalkStrip
+    const texKey = this.coat ?? (useWalkStrip ? spec.walkStrip!.key : onSeat ? spec.seat!.key : baseKey)
+    const animatedFrame = useWalkStrip
       ? smoothWalkFrame(stridePhase ?? this.puppet.time * spec.walkRate * Math.PI * 2, spec.walkStrip!.frames)
       : pose.frame
+    const drawFrame = this.coat ? '__BASE' : animatedFrame
 
     if (!this.plushSprite) {
       this.plushSprite = this.scene.add
@@ -829,7 +842,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     const anchor = onSeat
       ? spec.seatHatAnchor?.[pose.frame]
       : useWalkStrip
-        ? (spec.walkHatAnchor?.[drawFrame] ?? plushHatAnchor(spec, PLUSH_FRAME.walkA))
+        ? (spec.walkHatAnchor?.[animatedFrame] ?? plushHatAnchor(spec, PLUSH_FRAME.walkA))
         : plushHatAnchor(spec, pose.frame)
     const hatKnittedOn = baseKey === spec.variants?.winter?.key
     if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {

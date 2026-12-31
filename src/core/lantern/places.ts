@@ -841,7 +841,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'beside-toy-box': { x: 960, y: 450, width: 80, height: 80, standAt: { x: 960, y: 760 } },
     },
     props: {
-      'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
+      'toy-box': { x: 1080, y: 468, width: 104, height: 104, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
       // The Plushie Salon sign (PANT-2832): on the empty wall between the lantern and the window.
       salon: { x: 650, y: 215, width: 140, height: 130, standAt: { x: 650, y: 760 } },

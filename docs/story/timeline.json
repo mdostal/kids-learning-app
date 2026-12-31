@@ -2,7 +2,7 @@
   "version": 1,
   "project": "Ramble Hollow",
   "repo": "mdostal/kids-learning-app",
-  "updated": "2026-12-25",
+  "updated": "2026-12-31",
   "eras": [
     {
       "id": "flat-2d",
@@ -1791,6 +1791,111 @@
       ],
       "pictures": [],
       "note": "In testing as version 1.1.2 on 2026-12-25, on a branch that was not yet on dev or main. Not released. Both store listings were still in review."
+    },
+    {
+      "id": "capture-2026-12-30-tailor-stay-wide",
+      "date": "2026-12-30",
+      "era": "stores",
+      "kind": "capture",
+      "title": "Screenshots: tailor-stay-wide",
+      "what": "Production baseline while the tailor rotation fix awaits review.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/01-first-load.jpg",
+          "caption": "First load (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/02-home.jpg",
+          "caption": "Home, with the top bar (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/03-map.jpg",
+          "caption": "The map (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/04-sticker-book.jpg",
+          "caption": "The sticker book (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/05-place.jpg",
+          "caption": "A place (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/06-game.jpg",
+          "caption": "A game (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/07-place-card.jpg",
+          "caption": "A place's card on the map (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/08-todays-path.jpg",
+          "caption": "Today's path (tailor-stay-wide)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-tailor-stay-wide/09-grown-ups-gate.jpg",
+          "caption": "The grown-ups' gate (tailor-stay-wide)",
+          "source": "capture"
+        }
+      ],
+      "target": "production",
+      "build": "a31bd1cd9a3c"
+    },
+    {
+      "id": "capture-2026-12-31-bakery-sign-before",
+      "date": "2026-12-31",
+      "era": "stores",
+      "kind": "capture",
+      "title": "Screenshots: bakery-sign-before",
+      "what": "Before: bakery sign beside the Hanukkah sign.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-31-bakery-sign-before/01-first-load.jpg",
+          "caption": "First load (bakery-sign-before)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-31-bakery-sign-before/02-home.jpg",
+          "caption": "Home, with the top bar (bakery-sign-before)",
+          "source": "capture"
+        }
+      ],
+      "target": "local"
+    },
+    {
+      "id": "capture-2026-12-31-bakery-sign-clearance",
+      "date": "2026-12-31",
+      "era": "stores",
+      "kind": "capture",
+      "title": "Screenshots: bakery-sign-clearance",
+      "what": "After: bakery sign clear of the Hanukkah sign and doorway.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-31-bakery-sign-clearance/01-first-load.jpg",
+          "caption": "First load (bakery-sign-clearance)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-31-bakery-sign-clearance/02-home.jpg",
+          "caption": "Home, with the top bar (bakery-sign-clearance)",
+          "source": "capture"
+        }
+      ],
+      "target": "local"
     }
   ]
 }
