@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Store see-through pictures (signs, critters, outfits, treasures) as WebP, the size and edges unchanged.
+"""Store see-through pictures (signs, critters, outfits, treasures) and whole rooms as WebP, the size and edges unchanged.
 
   python3 tools/lantern/to_webp.py public/assets/lantern/signs/new.png [...]   convert these; the PNG is removed
   python3 tools/lantern/to_webp.py --sheet out.png <a.png> [...]               old and new side by side at 2x, nothing written
+  python3 tools/lantern/to_webp.py --room public/assets/lantern/places/new.jpg [...]   a full-screen room: always quality 90
 
-Each picture is stored at the lowest of these qualities that moves its colours by at most 3 of 255 on average where
+Rooms: at 84 a sky breaks into blocks and felt loses its grain, at 90 neither shows (t-136, looked at with four times the contrast).
+
+Each other picture is stored at the lowest of these qualities that moves its colours by at most 3 of 255 on average where
 it is solid; its edge is kept exactly. The WebP file is then the picture of record: change a picture from its source art, not from here.
 """
 import io
@@ -17,6 +20,7 @@ from PIL import Image
 QUALITIES = (90, 94, 97, 100)
 MAX_COLOUR = 3.0
 GROUNDS = [(238, 243, 250), (126, 160, 74), (26, 47, 78)]  # snow, meadow, night
+ROOM_QUALITY = 90
 
 
 def encode(im: Image.Image, quality: int) -> bytes:
@@ -33,14 +37,15 @@ def moved(a: Image.Image, b: Image.Image):
 
 def main(argv):
     sheet = argv.pop(1 + argv[1:].index('--sheet') + 1) if '--sheet' in argv else None
-    files = [f for f in argv[1:] if f != '--sheet']
+    files = [f for f in argv[1:] if not f.startswith('--')]
+    qualities = (ROOM_QUALITY,) if '--room' in argv else QUALITIES
     if not files:
         sys.exit(__doc__)
     before = after = 0
     rows = []
     for f in files:
         im = Image.open(f).convert('RGBA')
-        for quality in QUALITIES:
+        for quality in qualities:
             data = encode(im, quality)
             new = Image.open(io.BytesIO(data)).convert('RGBA')
             colour, edge = moved(im, new)

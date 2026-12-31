@@ -7,7 +7,7 @@ writes them, with its styles, script and markup, between the boot marks of index
 Run it again when the opening clip, the guide's sprite, home-props.webp or this file changes. No new art:
   view   first frame of arrival/lantern-hollow.mp4, so the window's view IS where the opening clip starts
   guide  plush/lantern.webp, pose 0 (facing the child, like the native start picture)
-  wood   places/dress-up-house.jpg, a bare stretch of its cabin wall
+  wood   places/dress-up-house.webp, a bare stretch of its cabin wall
   light  props/home-props.webp, the lantern of the lit lamp post
 """
 import base64
@@ -35,7 +35,7 @@ GUIDE = data(Image.open(ART / 'plush/lantern.webp').convert('RGBA').crop((14, 8,
 props = Image.open(ART / 'props/home-props.webp').convert('RGBA')
 LIGHT = data(props.crop((4 * 192 + 88, 2 * 192 + 58, 4 * 192 + 144, 2 * 192 + 138)), 62, 'light')
 
-wall = Image.open(ART / 'places/dress-up-house.jpg').convert('RGB')
+wall = Image.open(ART / 'places/dress-up-house.webp').convert('RGB')
 WOOD = data(wall.crop((round(wall.width * 0.53), round(wall.height * 0.115), round(wall.width * 0.6), round(wall.height * 0.52))).resize((180, 260), Image.LANCZOS), 40, 'wood')
 
 css = (ROOT / 'tools/boot/boot.css').read_text().replace('VIEW', VIEW).replace('GUIDE', GUIDE).replace('LIGHT', LIGHT).replace('WOOD', WOOD)

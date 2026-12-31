@@ -10,6 +10,10 @@ const overlap = (a: Hotspot, b: Hotspot): number => {
 };
 
 describe('painted places (lantern look, PANT-1834)', () => {
+  it('its picture is WebP: JPEG rooms took 3 MB more of the first download (t-136, tools/lantern/to_webp.py --room)', () => {
+    for (const p of [...PAINTED_PLACES, ...PREVIEW_PLACES]) expect(p.file, p.id).toMatch(/\.webp$/);
+  });
+
   it('every Doodle Path zone is one, and an unpainted zone is not', () => {
     expect(paintedPlace('writing', 'main')?.id).toBe('big-letters-cabin');
     expect(paintedPlace('writing', 'little-letters')?.id).toBe('little-letters-garden-room');

@@ -93,7 +93,7 @@ The things are listed left to right in the order the prompt places them. The gam
 
 ### Prompt template
 
-The cabin's prompt is in `public/assets/lantern/manifest.json` (`places/big-letters-cabin.jpg`). Keep everything in it except the room and the numbered list:
+The cabin's prompt is in `public/assets/lantern/manifest.json` (`places/big-letters-cabin.webp`). Keep everything in it except the room and the numbered list:
 
 > A game background for a young children's learning game: **{place}**, seen straight on like a stage set, slightly from above. Same look as the reference image: soft 3D rendered plush-toy world, rounded chunky shapes, felt and wool textures, warm golden lantern light, gentle shadows{, snowy winter evening seen through the windows}.
 >
@@ -113,7 +113,7 @@ Reference: `worlds/winter-isometric-map.jpg`, and the cabin itself so the places
 `tools/lantern/places/` holds the three scripts used for the Doodle Path places (Python 3, with Pillow for `fit.py` and `check.py`; the key comes from `GEMINI_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY`):
 
 1. `gen.py <prompt-file> <out.png> 1K|2K <ref>...` makes one picture with `gemini-3-pro-image` at 3:2. Make two 1K candidates with the map and the cabin as references, then redraw the chosen one at 2K with the candidate as the reference.
-2. `fit.py <in.png> <out.jpg>` fits the 2K picture to 2360x1640 (the ceiling's edge fills the few rows the 3:2 picture is short) and writes a 1180x820 `-design.png` for measuring hotspots in design pixels.
+2. `fit.py <in.png> <out.webp>` fits the 2K picture to 2360x1640, WebP at quality 90 (the ceiling's edge fills the few rows the 3:2 picture is short) and writes a 1180x820 `-design.png` for measuring hotspots in design pixels.
 3. `check.py <image>...` is the originality check: a vision model is asked whether the picture resembles a known character, brand or game, and whether it has writing, numbers, people or live animals in it. Anything it flags is fixed (painted out or redrawn) and checked again before the picture goes in.
 
 Then measure each thing's box and where the guide stands, add the entry to `places.ts`, and run `tests/unit/lantern-places.test.ts`: it checks touch size, overlap, that the guide doesn't cover the thing it came for, star pins, the picture plaques (set `plaque` on a thing whose top left corner is crowded), and the critter.

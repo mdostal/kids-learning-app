@@ -94,7 +94,7 @@ def frame():
     x0, y0, x1 = OUT['left'] - pad, OUT['top'] - pad, OUT['right'] + pad
     s = SIZE[0] / (x1 - x0)
     size = (SIZE[0], round((FOOT - y0) * s))
-    room = Image.open(ART / 'places/paper-porch.jpg').convert('RGB')
+    room = Image.open(ART / 'places/paper-porch.webp').convert('RGB')
     out = room.crop([v * K for v in (x0, y0, x1, FOOT)]).resize(size, Image.LANCZOS)
     # The door's knob stands in front of the right side: that side is the left one mirrored.
     out.paste(ImageOps.mirror(out.crop((0, 0, size[0] // 2, size[1]))), (size[0] - size[0] // 2, 0))
@@ -146,7 +146,7 @@ def sheet_of_rooms():
 
 def main():
     made = {f'way-out-{sign}': (way_out(sign), f'What shows through an open archway that leads outside but does not look like it (Number Pier): the painted map by the {sign} sign with that sign (ow-06).', ['public/assets/lantern/worlds/tiles2x/c0r2.webp', f'public/assets/lantern/signs/{sign}.webp']) for sign in VIEWS}
-    made['arch-frame'] = (frame(), 'The frame of the small arch to another room, empty: the wooden door frame of Paper Porch, shorter (ow-06).', ['public/assets/lantern/places/paper-porch.jpg'])
+    made['arch-frame'] = (frame(), 'The frame of the small arch to another room, empty: the wooden door frame of Paper Porch, shorter (ow-06).', ['public/assets/lantern/places/paper-porch.webp'])
     rooms, cells = sheet_of_rooms()
     things = '; '.join(f'{name}: {thing}' for name, (*_, thing) in ROOMS.items())
     made['arch-rooms'] = (rooms, f'What the arch that leads to each room shows, on one sheet (ow-06). {things}.', [f'public/assets/lantern/places/{name}.jpg' for name in ROOMS])
