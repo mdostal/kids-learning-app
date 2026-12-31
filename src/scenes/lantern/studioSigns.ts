@@ -1,5 +1,7 @@
 import { JOURNAL_SIGN } from '../../core/lantern/fieldJournal';
+import { STAR_SIGN } from '../../core/lantern/places';
 import { openFieldJournal } from '../../ui/fieldJournal';
+import { openStargazer } from '../../ui/stargazer';
 import { openBandJam } from '../../ui/bandJam';
 import { openClayHut } from '../../ui/clay';
 import { openGreenhouse } from '../../ui/greenhouse';
@@ -93,6 +95,31 @@ export const STUDIO_SIGNS: Readonly<Record<string, StudioSign>> = {
     at: { x: 600, y: 300 },
     standY: 700,
     open: openBandJam,
+  },
+  // Twilight Observatory Hill in Music Pond's dusk sky, above and right of the band.
+  stargazer: {
+    key: 'lantern.star-sign',
+    draw: (g, w, h) => {
+      board(g, w, 5, h - 10, '#2d2a6e', '#ffd166');
+      // A little kite of stars, joined.
+      const stars: [number, number][] = [[85, 24], [120, 62], [85, 104], [50, 62]];
+      g.strokeStyle = '#fff6c2';
+      g.lineWidth = 3;
+      g.beginPath();
+      stars.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.stroke();
+      g.fillStyle = '#ffe58a';
+      for (const [x, y] of stars) {
+        g.beginPath();
+        g.arc(x, y, 7, 0, Math.PI * 2);
+        g.fill();
+      }
+      emoji(g, '🌙', 30, 140, 28);
+    },
+    at: STAR_SIGN,
+    standY: 715,
+    open: openStargazer,
   },
   /**
    * The Sunny South Greenhouse (PANT-2834): it hangs on the potting shed's plank wall, above the

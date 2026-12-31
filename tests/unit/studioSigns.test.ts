@@ -23,6 +23,7 @@ const { opened, opener } = vi.hoisted(() => {
   });
   return { opened, opener };
 });
+vi.mock('../../src/ui/stargazer', () => ({ openStargazer: opener('stargazer') }));
 vi.mock('../../src/ui/bandJam', () => ({ openBandJam: opener('band') }));
 vi.mock('../../src/ui/clay', () => ({ openClayHut: opener('clay') }));
 vi.mock('../../src/ui/greenhouse', () => ({ openGreenhouse: opener('greenhouse') }));
@@ -41,6 +42,7 @@ vi.mock('../../src/ui/weather', () => ({ openWeatherConductor: opener('weather')
 
 /** [the sign's name, its studio, where it hangs, where the walker stands, its picture's size]: as each was before the one table. */
 const signs: [string, string, { x: number; y: number }, { x: number; y: number }, [number, number]][] = [
+  ['stargazer', 'stargazer', { x: 720, y: 110 }, { x: 720, y: 715 }, [170, 130]],
   ['band-jam', 'band', { x: 600, y: 300 }, { x: 600, y: 700 }, [170, 130]],
   ['greenhouse', 'greenhouse', { x: 560, y: 170 }, { x: 560, y: 700 }, [170, 130]],
   ['garden-kitchen', 'kitchen', { x: 770, y: 170 }, { x: 770, y: 720 }, [170, 130]],

@@ -11,6 +11,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readStargazerSave, type StargazerSave } from './lantern/stargazer';
 import { readJournalSave, type JournalSave } from './lantern/fieldJournal';
 import { parseOrigami, type OrigamiSave } from './lantern/origami';
 import { readKiteSave, type KiteSave } from './lantern/kites';
@@ -171,6 +172,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
+  stargazer?: StargazerSave;
   /** The Nature Rubbing Field Journal's next lesson, journal pages and open page (PANT-2850). */
   journal?: JournalSave;
   /** The Origami Folding Bench's finished lessons and the fleet on the brook (PANT-2847). */
@@ -497,6 +500,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const stargazer = readStargazerSave(o.stargazer);
+  if (stargazer) child.stargazer = stargazer;
   const journal = readJournalSave(o.journal);
   if (journal) child.journal = journal;
   const origami = parseOrigami(o.origami);
@@ -668,6 +673,7 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
   if (c.journal) copy.journal = readJournalSave(c.journal);
   if (c.origami) copy.origami = parseOrigami(c.origami);
   if (c.kites) copy.kites = readKiteSave(c.kites);
@@ -1194,6 +1200,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Stargazer studio's lesson and free-play sky for this child (PANT-2849). */
+  setStargazer(save: StargazerSave): void {
+    const stargazer = readStargazerSave(save);
+    if (stargazer) this.me.stargazer = stargazer;
+    else delete this.me.stargazer;
+    this.changed();
+  }
+
   /** Keep the Nature Rubbing Field Journal's lesson, pages and open page for this child (PANT-2850). */
   setJournal(save: JournalSave): void {
     const journal = readJournalSave(save);
@@ -1701,6 +1715,7 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.stargazer &&
       !me.journal &&
       !me.origami &&
       !me.kites &&
@@ -1740,6 +1755,7 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.stargazer;
     delete me.journal;
     delete me.origami;
     delete me.kites;

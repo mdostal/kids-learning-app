@@ -40,6 +40,7 @@ export const STUDIOS: readonly StudioDef[] = [
   { id: 'weather', name: 'Weather Conductor', words: ['sky deck', 'rain', 'snow', 'rainbow', 'clouds'], placeId: 'cloud-meadow-sky', sign: 'weather-conductor' },
   { id: 'kites', name: 'Kite Workshop', words: ['kite', 'wind spinner', 'pinwheel', 'breeze ridge'], placeId: 'cloud-meadow-sky', sign: 'kite-workshop' },
   { id: 'band', name: 'Band Jam', words: ['music box', 'forest band', 'instruments', 'chime bridge pavilion', 'bells'], placeId: 'music-pond', sign: 'band-jam' },
+  { id: 'stargazer', name: 'Star Hill', words: ['stargazer', 'twilight observatory hill', 'stars', 'constellations', 'sky quilt', 'moon', 'nebula'], placeId: 'music-pond', sign: 'stargazer' },
   { id: 'greenhouse', name: 'Garden Greenhouse', words: ['plants', 'flowers', 'seeds', 'butterflies', 'pollinator patch'], placeId: 'sprout-patch-shed', sign: 'greenhouse' },
   { id: 'kitchen', name: 'Garden Kitchen', words: ['soup', 'lunchbox', 'bento', 'cooking'], placeId: 'sprout-patch-shed', sign: 'garden-kitchen' },
   { id: 'theater', name: 'Puppet Theater', words: ['shadow puppets', 'storybook', 'stage', 'theatre'], placeId: 'reading-cabin', sign: 'theater' },
