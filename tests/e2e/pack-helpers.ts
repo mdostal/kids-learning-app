@@ -1,12 +1,16 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { answerCard } from './lantern-helpers';
 import { openMap, tapMapPlace, type SignId } from './helpers';
+import { blockCells, OPEN_BLOCK } from '../../src/core/lantern/worldMap';
 import { waitFor } from './test';
 
 /*
  * The sharp map tiles that arrive in the background (ow-07). Open the page with `?tiles=large`: the test browser draws
  * without a GPU, and such a device draws no sharp tiles (and fetches none) unless the address asks for them.
  */
+
+/** How many sharp tiles there are: one for each tile of the open block. */
+export const SHARP_TILES = blockCells(OPEN_BLOCK).length;
 
 /** The sharp tiles on this device, by name: in every cache, or in the one named. The cache is not made by looking. */
 export function sharpSaved(page: Page, only?: string): Promise<string[]> {
@@ -46,7 +50,7 @@ export async function installed(page: Page): Promise<void> {
 export async function packArrives(page: Page): Promise<void> {
   await installed(page);
   await page.clock.fastForward(10_000);
-  await expect.poll(async () => (await sharpSaved(page, 'kla-v2-packs')).length, { timeout: waitFor(40_000), message: 'sharp tiles saved with no tap' }).toBe(12);
+  await expect.poll(async () => (await sharpSaved(page, 'kla-v2-packs')).length, { timeout: waitFor(40_000), message: 'sharp tiles saved with no tap' }).toBe(SHARP_TILES);
 }
 
 /** Over the picture map to a sign, and stay outside. */

@@ -78,9 +78,19 @@ describe('home base map', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('every sign on the map leads to an open place or a room (no coming-soon paths, PANT-2163)', () => {
+  it('every sign on the map leads to an open place, a room, or games that stand beside it (no coming-soon paths, PANT-2163)', () => {
     for (const spot of HOME_SPOTS) {
       if (spot.room) continue;
+      if (spot.doors) {
+        // An open-air sign (ow-10): its games are of open places, and it says where they are.
+        expect(spot.doors, spot.id).not.toEqual([]);
+        for (const key of spot.doors) {
+          const place = findPlace(key.split('/')[0]!);
+          expect(place && isOpen(place), `${key} at ${spot.id} is not open`).toBe(true);
+        }
+        expect(LINES.has(`lantern.here.${spot.id}`), `lantern.here.${spot.id}`).toBe(true);
+        continue;
+      }
       expect(spot.placeId, `${spot.id} has no place behind it`).toBeDefined();
       const place = findPlace(spot.placeId!);
       expect(place && isOpen(place), `${spot.id} is not open`).toBe(true);
@@ -371,7 +381,7 @@ describe('painted art (docs/lantern/README.md)', () => {
   });
 
   it('the build leaves out every small tile outside the open block, and nothing else of them; no large tile is in the install (ow-07)', () => {
-    expect(tilesOutside(OPEN_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c0r3.webp', 'c-2r0.webp', 'readme.txt'])).toEqual(['c0r3.webp', 'c-2r0.webp']);
+    expect(tilesOutside(OPEN_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c-2r0.webp', 'c0r3.webp', 'c-3r0.webp', 'readme.txt'])).toEqual(['c0r3.webp', 'c-3r0.webp']);
     const config = readFileSync('vite.config.ts', 'utf8');
     expect(config).toMatch(/tilesOutside\(\s*OPEN_BLOCK\b/);
     // That none is really in the built list is checked in tests/e2e/open-south.spec.ts and by scripts/budget.mjs.

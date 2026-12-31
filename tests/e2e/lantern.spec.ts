@@ -1,5 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, toMyStickers } from './helpers';
+import * as homeMap from '../../src/core/lantern/homeMap';
 import { gameNode, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, expectGuideAtOrBeside, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign, walkTrail } from './lantern-helpers';
 import { packArrives, sharpShown, watchSharp } from './pack-helpers';
@@ -157,15 +158,16 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute(
       'data-place-labels',
       'christmas=Colors and counting|hanukkah=Counting and letters|kwanzaa=Sorting and patterns|letters=Letters|sounds=Sounds and reading|words=Words and spelling|writing=Learning to write|' +
-        'mail=Joined writing and cards|numbers=Counting and numbers|shapes=Shapes and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music',
+        'mail=Joined writing and cards|numbers=Counting and numbers|shapes=Shapes and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music|painting=Drawing and painting',
     );
-    expect(ids(await game.getAttribute('data-place-labels'))).toEqual(HOME_SPOTS.flatMap((s) => (s.placeId ? [s.id] : [])));
+    expect(ids(await game.getAttribute('data-place-labels'))).toEqual(HOME_SPOTS.flatMap((s) => (s.placeId || s.doors ? [s.id] : [])));
     await expect(game).toHaveAttribute(
       'data-game-labels',
       'maker/build-house=Shapes|maker/my-room=Making|maker/pattern-quilt=Patterns|shore/shell-sort=Big and small|shore/color-hunt=Colors|' +
-        'shore/rhyme-basket=Rhyming|shore/tide-pool-count=Counting|shore/treasure-map=Maps and directions',
+        'shore/rhyme-basket=Rhyming|shore/tide-pool-count=Counting|shore/treasure-map=Maps and directions|' +
+        'calm/free-draw=Making|calm/coloring=Making|calm/dot-to-dot=Putting in order',
     );
-    expect(ids(await game.getAttribute('data-game-labels'))).toEqual(HOME_PLAYS.flatMap((p) => p.games.map((g) => `${p.placeId}/${g.activityId}`)));
+    expect(ids(await game.getAttribute('data-game-labels'))).toEqual([...HOME_PLAYS.flatMap((p) => p.games.map((g) => `${p.placeId}/${g.activityId}`)), ...homeMap.HOME_DOORS.map((d) => `${d.placeId}/${d.activityId}`)]);
     // No label sits on another (playtest 2026-12-11).
     await expect(game).toHaveAttribute('data-label-overlaps', '0');
 
@@ -925,7 +927,9 @@ test.describe('the lantern look', () => {
           expect(entry, `${key} is listed`).toBeDefined();
           const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
           const p = { x: x! - camX, y: y! - camY };
-          expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `${key} on screen at ${p.x},${p.y}`).toBe(true);
+          // The lantern on the deck hangs at the top edge of the land: it shows, and is touched, between the top bar's buttons (ow-10).
+          const top = thing.id === 'deck-lantern' ? 40 : 130;
+          expect(p.x > 40 && p.x < 1140 && p.y > top && p.y < 790, `${key} on screen at ${p.x},${p.y}`).toBe(true);
           const guide = await game.getAttribute('data-guide-at');
 
           await tapDesign(page, p.x, p.y);
