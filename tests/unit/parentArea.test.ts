@@ -809,8 +809,8 @@ describe('ParentArea: studios in the Jump list (triage t-110)', () => {
       expect(b.parentElement!.querySelector('.p-jump-act')).not.toBeNull();
     }
     const calm = q<HTMLElement>('details.p-jump-world[data-place="calm"]')!;
-    expect([...calm.querySelectorAll<HTMLElement>('.p-jump-studio')].map((b) => b.textContent)).toEqual(['Train Table', 'Band Jam']);
-    expect(calm.querySelector('.p-jump-count')!.textContent).toMatch(/^\d+ games, 2 studios$/);
+    expect([...calm.querySelectorAll<HTMLElement>('.p-jump-studio')].map((b) => b.textContent)).toEqual(['Train Table', 'Band Jam', 'Star Hill']);
+    expect(calm.querySelector('.p-jump-count')!.textContent).toMatch(/^\d+ games, 3 studios$/);
     // A place with no studio says only its games.
     expect(q('details.p-jump-world[data-place="shore"] .p-jump-count')!.textContent).toMatch(/^\d+ games?$/);
   });
