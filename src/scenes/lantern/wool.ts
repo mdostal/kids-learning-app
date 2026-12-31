@@ -3,6 +3,7 @@ import { dressPuppet, wornTextures, type WornLayers } from '../../core/lantern/o
 import { wornOn } from '../../core/lantern/plushSprites';
 import { recolorWool, woolKey } from '../../core/lantern/wool';
 import type { Puppet } from '../../puppet/puppet';
+import { knitLayers } from './knitArt';
 import { createCanvasTexture } from '../canvasTexture';
 
 /** The texture key of `base` knitted in `color`, painted from the loaded picture on first use (`base` when it is not loaded). */
@@ -32,4 +33,14 @@ export function dressWorn(scene: Phaser.Scene, puppet: Puppet, worn: WornLayers)
   const shown = wornOn(puppet.skin, worn);
   paintWool(scene, shown);
   dressPuppet(puppet, shown, (key) => scene.textures.exists(key));
+  const k = shown.knit;
+  if (!k) return;
+  const { top, neck } = knitLayers(scene, puppet.skin, k);
+  for (const slot of ['hat', 'scarf']) {
+    const base = puppet.coverOf(slot);
+    const texture = slot === 'hat' ? top : neck;
+    if (base && (slot === 'hat' ? k.hat : k.stripes.length) && scene.textures.exists(texture)) {
+      puppet.setCover(slot, { ...base, texture, ox: 0.5, oy: 150 / 240 });
+    }
+  }
 }

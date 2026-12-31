@@ -1,0 +1,24 @@
+{
+  "lines": {
+    "left": {"text":"Let's make a pair. Tap the tall rain boot for the left foot."},
+    "right": {"text":"Match it! Find the same rain boot for the right foot."},
+    "sneaker": {"text":"Find a sneaker for running. Put it on the left."},
+    "laces": {"text":"Rainbow laces tie a sneaker snug. Find the laces."},
+    "buckle": {"text":"Find the square buckle for the right boot."},
+    "hill": {"text":"A snowy hill! Find a fluffy lined snow boot to keep toes warm."},
+    "grip": {"text":"The sole goes underneath. Find big bumpy teeth to grip the snow."},
+    "garden": {"text":"A muddy garden! Find a rubber rain boot to keep water out."},
+    "groove": {"text":"Choose the sole with zigzag grooves to let mud out."},
+    "floor": {"text":"A cozy floor! Find the soft ballet slipper with a bow."},
+    "soft": {"text":"Pick a soft wavy sole for quiet steps."},
+    "shore": {"text":"A sandy shore! Find the open sandal to let air in."},
+    "flat": {"text":"Pick a wide flat sole to walk on sand."},
+    "free": {"text":"Make any pair! Tap a shoe, then pick a piece. Tap the drops to splash, or the target to learn."},
+    "help": {"text":"Tap a shoe. Tap a tray for shoes, soles, decorations or colors. Drag a piece onto either shoe."},
+    "shape": {"text":"Choose a rain boot, snow boot, ballet slipper, sneaker, cowboy boot or sandal."},
+    "sole": {"text":"Choose a sole for the bottom of your shoe."},
+    "trim": {"text":"Choose a buckle, rainbow laces, fuzzy cuff, sparkles or a plain shoe."},
+    "dye": {"text":"Choose yellow diamonds, blue waves, pink hearts or green leaves."},
+    "splash": {"text":"Splish splash! Look at those puddles!"}
+  }
+}

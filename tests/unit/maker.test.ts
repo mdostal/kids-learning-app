@@ -349,10 +349,10 @@ describe('My pictures', () => {
   it('skips broken records and other children, and survives a failing store', async () => {
     const good = { id: 'a', child: 'child-1', activity: 'x/y', scene: {}, pieces, createdAt: 1 };
     const rows: unknown[] = [good, { ...good, id: 'b', pieces: [{ kind: 1 }] }, { ...good, id: 'c', child: 'child-2' }, null, 'junk'];
-    const backend: PictureBackend = { all: async () => rows, put: async () => {}, delete: async () => {} };
+    const backend: PictureBackend = { all: async () => rows, get: async () => undefined, put: async () => {}, delete: async () => {} };
     expect((await new Pictures(backend).list()).map((p) => p.id)).toEqual(['a']);
     expect(validPicture({ ...good, scene: { bad: {} } })).toBe(false);
-    const broken: PictureBackend = { all: async () => Promise.reject(new Error('no')), put: async () => {}, delete: async () => {} };
+    const broken: PictureBackend = { all: async () => Promise.reject(new Error('no')), get: async () => undefined, put: async () => {}, delete: async () => {} };
     expect(await new Pictures(broken).list()).toEqual([]);
   });
 });
