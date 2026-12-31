@@ -127,6 +127,18 @@ test.describe('canopy peek-a-boo (plan §4, §6.3)', () => {
     await snap(page, info, 'west-meadow-behind-spruce');
   });
 
+  for (const still of [false, true]) {
+    test(`a tree the guide brushes past ${still ? 'stands still on a device that asks for less motion (t-149)' : 'sways'}`, async ({ page }) => {
+      if (still) await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openAt(page, 'westMeadow', 'rich');
+      const game = page.locator('#game');
+      await expect(game).toHaveAttribute('data-tree-swayed', /^tree-west-spruce-2:/, { timeout: waitFor(10_000) });
+      const degrees = Number.parseFloat((await game.getAttribute('data-tree-swayed'))!.split(':')[1]!);
+      if (still) expect(degrees).toBe(0);
+      else expect(degrees).toBeGreaterThan(1);
+    });
+  }
+
   test('Rich: walking past tree-north-fir and tree-se-fir fades each canopy once and clears it once (no edge flicker)', async ({ page }, info) => {
     const game = page.locator('#game');
     // North: from the pine gate down past tree-north-fir to the Christmas cabin (the cabin covers the

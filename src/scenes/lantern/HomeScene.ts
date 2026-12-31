@@ -1762,7 +1762,13 @@ export class LanternHomeScene extends Phaser.Scene {
     tree.lastRustleAt = now;
     // On a device that asks for less motion the boughs stay still and only the brush of the needles is heard.
     const still = this.motionStill;
-    if (!still) this.tweens.add({ targets: tree.img, angle: { from: -2.2, to: 0 }, duration: 320, ease: 'Sine.easeOut' });
+    // Data for the tests: how far the boughs really swayed.
+    const swayed = (degrees: number): void => markState('treeSwayed', `${tree.id}:${degrees.toFixed(1)}deg`);
+    if (still) swayed(0);
+    else {
+      const { most, note } = measure(tree.img, 0);
+      this.tweens.add({ targets: tree.img, angle: { from: -2.2, to: 0 }, duration: 320, ease: 'Sine.easeOut', onUpdate: note, onComplete: () => swayed(most.angle) });
+    }
     if (!still && this.qualityTier === 'rich') {
       // One small snow puff shaken from the top third of the boughs.
       const size = tree.w * 0.18;
@@ -3549,15 +3555,16 @@ export class LanternHomeScene extends Phaser.Scene {
     const puffs = this.motionStill ? 2 : 4;
     for (let i = 0; i < puffs; i++) {
       const smoke = this.add.image(at.x, at.y, FX_SMOKE).setDisplaySize(part.r * s * 1.2, part.r * s * 1.2).setAlpha(0).setDepth(at.y + 1);
+      const { most, note } = measure(smoke, puffs);
       this.tweens.chain({
         targets: smoke,
         tweens: [
           { alpha: 0.95, duration: 120, delay: i * 220 },
-          { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: 0, duration: 1000, ease: 'Sine.easeOut' },
+          { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: 0, duration: 1000, ease: 'Sine.easeOut', onUpdate: note },
         ],
         onComplete: () => {
           smoke.destroy();
-          if (i === puffs - 1) moved({ angle: 0, lift: part.r * s * (4.5 + i), lines: puffs });
+          if (i === puffs - 1) moved(most);
         },
       });
     }
