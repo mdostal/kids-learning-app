@@ -1793,6 +1793,65 @@
       "note": "In testing as version 1.1.2 on 2026-12-25, on a branch that was not yet on dev or main. Not released. Both store listings were still in review."
     },
     {
+      "id": "capture-2026-12-30-runway-atelier-integration",
+      "date": "2026-12-30",
+      "era": "stores",
+      "kind": "capture",
+      "title": "Screenshots: runway-atelier-integration",
+      "what": "Production baseline while the Runway Atelier PR awaits review; this capture does not show the unmerged Atelier.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/01-first-load.jpg",
+          "caption": "First load (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/02-home.jpg",
+          "caption": "Home, with the top bar (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/03-map.jpg",
+          "caption": "The map (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/04-sticker-book.jpg",
+          "caption": "The sticker book (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/05-place.jpg",
+          "caption": "A place (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/06-game.jpg",
+          "caption": "A game (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/07-place-card.jpg",
+          "caption": "A place's card on the map (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/08-todays-path.jpg",
+          "caption": "Today's path (runway-atelier-integration)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-30-runway-atelier-integration/09-grown-ups-gate.jpg",
+          "caption": "The grown-ups' gate (runway-atelier-integration)",
+          "source": "capture"
+        }
+      ],
+      "target": "production",
+      "build": "a31bd1cd9a3c"
+    },
+    {
       "id": "capture-2026-12-30-tailor-stay-wide",
       "date": "2026-12-30",
       "era": "stores",

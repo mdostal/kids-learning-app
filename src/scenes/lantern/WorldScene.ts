@@ -1,3 +1,5 @@
+import { openRunway } from '../../ui/runway';
+import { cutout } from '../../ui/runwayArt';
 import { openTailor } from './tailor';
 import { fitPattern } from './tailorArt';
 import { loomDoor } from '../../ui/loom';
@@ -229,6 +231,27 @@ export class LanternWorldScene extends WorldScene {
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
       const house = place.id === 'dress-up-house';
+      if (house && id === 'runway') {
+        const key = 'runway-sign';
+        const sign = createCanvasTexture(this, key, 120, 120);
+        if (sign) {
+          const c = sign.context;
+          c.fillStyle = '#fff0cb';
+          c.beginPath();
+          c.arc(60,60,57,0,Math.PI*2);
+          c.fill();
+          c.strokeStyle = '#974365';
+          c.lineWidth = 5;
+          c.stroke();
+          c.translate(10,10);
+          cutout(c,{piece:'dress',dye:'rose',print:'dots'});
+          sign.refresh();
+          this.add.image(at.x,at.y,key).setDisplaySize(100,100).setDepth(.5);
+          this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.textures.remove(key));
+        }
+        this.addSpot(this.halo(at,HALO_WAY), at.standAt, () => this.runway());
+        continue;
+      }
       if (house && id === 'cobbler') {
         this.addCobbler(at);
         continue;
@@ -748,6 +771,24 @@ export class LanternWorldScene extends WorldScene {
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */
+  private runway(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    this.scene.pause();
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    const dispose = openRunway(this, this.svc, skin => {
+      this.events.off(shutdown, dispose);
+      const p = this.svc.progress;
+      if (p.child.runway?.looks[skin]?.length) {
+        p.meetFriend(skin);
+        if (p.setWalker(skin,p.metFriends)) hero.setSkin(skin);
+      }
+      this.applyOutfit();
+      this.scene.resume();
+    });
+    this.events.once(shutdown,dispose);
+  }
+
   private dressUp(): void {
     const hero = this.hero;
     if (!hero || this.leaving) return;
@@ -850,6 +891,7 @@ export class LanternWorldScene extends WorldScene {
     if (!hero) return;
     const worn = this.svc.progress.outfitOf(hero.puppet.skin);
     dressWorn(this, hero.puppet, worn);
+    hero.wearRunway(this.svc.progress.child.runway?.looks[this.svc.progress.walker]);
     markState('outfit', wornLabel(wornOn(hero.puppet.skin, worn)));
   }
 

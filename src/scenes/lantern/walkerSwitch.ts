@@ -98,6 +98,7 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?
       markState('outfit', wornLabel(wornOn(id, worn)));
       onSwitch?.(id);
     }
+    hero.wearRunway(progress.child.runway?.looks[id]);
     markState('walker', id);
     paintGuide(scene);
     main.portrait.setTexture(paintWalkerBadge(scene, id)).setDisplaySize(W.main.size - 14, W.main.size - 14);

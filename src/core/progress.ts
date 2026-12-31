@@ -1,3 +1,4 @@
+import { readWardrobe, type Wardrobe } from './runway';
 import { freshGlobe, parseGlobe, type Globe } from './activities/calm/globe';
 import { readDesign, type Design } from './cobbler';
 import type { Patch } from './lantern/clinic';
@@ -265,6 +266,7 @@ export interface Child {
   walker?: CastSkin;
   /** Outfit layers worn by each cast skin (PANT-2145). Missing means the seasonal default (winter). */
   outfits?: Record<string, WornLayers>;
+  runway?: Wardrobe;
   /** Activity kinds whose first-time animated tutorial this child has already seen. */
   seenTutorials?: string[];
   /**
@@ -556,6 +558,8 @@ function parseChild(v: unknown): Child | null {
   if (delivery) child.delivery = delivery;
   const outfits = parseOutfits(o.outfits, wallet?.owned ?? []);
   if (outfits) child.outfits = outfits;
+  const wardrobe = readWardrobe(o.runway);
+  if (wardrobe) child.runway = wardrobe;
   if (Array.isArray(o.seenTutorials)) {
     const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
     if (seen.length) child.seenTutorials = seen;
@@ -726,6 +730,7 @@ function cloneChild(c: Child): Child {
     copy.errands = {};
     for (const [id, ep] of Object.entries(c.errands)) copy.errands[id] = { ...ep };
   }
+  if (c.runway) copy.runway = readWardrobe(c.runway);
   if (c.outfits) {
     copy.outfits = {};
     for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.knit && { knit: readKnit(worn.knit) }), ...(worn.color ? { color: { ...worn.color } } : {}) };
@@ -967,6 +972,11 @@ export class Progress {
     const prev = this.me.outfits?.[skin];
     if (prev && JSON.stringify(prev) === JSON.stringify(next)) return;
     this.me.outfits = { ...this.me.outfits, [skin]: next };
+    this.save();
+  }
+
+  setRunway(book: Wardrobe): void {
+    this.me.runway = readWardrobe(book);
     this.save();
   }
 
@@ -1826,6 +1836,7 @@ export class Progress {
       !me.homeAt &&
       !me.walker &&
       !me.outfits &&
+      !me.runway &&
       !me.seenTutorials &&
       !me.heardGames?.length &&
       !me.wallet &&
@@ -1873,6 +1884,7 @@ export class Progress {
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;
+    delete me.runway;
     delete me.seenTutorials;
     me.heardGames = [];
     delete me.wallet;
