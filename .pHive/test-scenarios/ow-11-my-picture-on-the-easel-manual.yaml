@@ -1,0 +1,31 @@
+id: ow-11-my-picture-on-the-easel-manual
+title: "Her picture is on the easel: would a child see at once that it is hers?"
+description: "What only an eye or an ear can judge. That it hangs, fits, stays and goes is in the automatic tests."
+mode: spec-walk
+story: ow-11-my-picture-on-the-easel
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1024 x 768, in the painted look, with sound on and the recorded voice"
+  - "The story's unit tests and the named browser tests pass on the same build"
+steps:
+  - action: "Draw a house and a sun with thick crayon in the orchard, finish, and look at the easel without going closer"
+    expected: "The drawing is recognised at a glance as the one just made, and lies in the painted sheet instead of floating on it"
+    actor: tester
+  - action: "Listen as the guide speaks about it"
+    expected: "He says it after his greeting, not over it, and he sounds pleased"
+    actor: tester
+  - action: "Walk the guide in front of the easel and behind it"
+    expected: "He passes in front of the drawing, never under it"
+    actor: tester
+  - action: "Make a drawing of one small dot, then one that covers the whole paper in dark marker"
+    expected: "The dot is still seen. The dark one looks like a painted sheet, not a hole in the picture"
+    actor: tester
+  - action: "With Calm on, and with the sound off, draw again"
+    expected: "The drawing hangs all the same, and the words show when nothing is said"
+    actor: tester
+  - action: "Bring back a progress copy in the grown-ups' area, reading every word first"
+    expected: "A parent knows before the yes that the easel drawings go, and which ones are lost"
+    actor: tester
+postconditions:
+  - "Pictures of each drawing on the easel are kept for the review page"
+  - "What was not walked by an eye is written in the pull request"

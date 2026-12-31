@@ -156,6 +156,13 @@ export const ARCH_FRAME = { texture: 'lantern.place.arch-frame', file: 'places/a
 const SKY = 'places/cloud-meadow/';
 
 /**
+ * Twilight Observatory Hill (PANT-2849): the Stargazer's star-chart sign in Music Pond's
+ * open dusk sky, up and right of the band jam sign, left of the far shore's trees, high
+ * above the shell and drum games. Kept here, free of Phaser, so e2e specs can import it.
+ */
+export const STAR_SIGN = { x: 720, y: 110 } as const;
+
+/**
  * Cloud Meadow's first zone as an open sky archipelago (PANT-2656, plan
  * docs/plan/cloud-meadow-sky-archipelago.md): quilted-cotton cloud decks, each
  * game a felt medallion on a kite tail, pinwheel, buoy or hammock, and three
@@ -841,6 +848,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
       // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
+      cobbler: { x: 480, y: 310, width: 144, height: 88, standAt: { x: 480, y: 760 } },
       // The Dollhouse Decorator (PANT-2823): a little dollhouse between the salon and the shop, 24 px clear of every other box.
       dollhouse: { x: 820, y: 240, width: 100, height: 150, standAt: { x: 820, y: 760 } },
     },

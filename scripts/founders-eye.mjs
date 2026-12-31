@@ -103,8 +103,8 @@ async function run(view) {
           await openMap(io, WAIT);
           await goFromMap(io, place, WAIT);
           entry.how = 'picture map';
-          // Either a card asks (a place with an inside) or the games are right there on the map.
-          await page.waitForFunction((id) => document.getElementById('game')?.dataset.card === id || (document.getElementById('game')?.dataset.homeGames ?? '').includes(`${id}/`), place, { timeout: WAIT }).catch(() => undefined);
+          // Either a card asks (a place with an inside, which may have games out on the map as well) or the games are right there on the map.
+          await page.waitForFunction((id) => document.getElementById('game')?.dataset.card === id || (['maker', 'shore'].includes(id) && (document.getElementById('game')?.dataset.homeGames ?? '').includes(`${id}/`)), place, { timeout: WAIT }).catch(() => undefined);
           await settled();
           if ((await attr('data-card')) === place) {
             await page.waitForTimeout(400);

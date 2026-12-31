@@ -1,0 +1,13 @@
+step_id: implement
+status: completed
+timestamp: '2026-12-30T18:33:20-06:00'
+notes: >-
+  A reset of one child's progress empties only that child's slot (the orchestrator changed this: it first emptied every child's).
+  Bringing back a progress copy empties every slot, because the children in the copy have the same ids.
+artifacts:
+- src/core/pictures.ts
+- src/core/lantern/easel.ts
+- src/scenes/lantern/easelPicture.ts
+- src/scenes/lantern/HomeScene.ts
+- src/scenes/activities/calm/kit.ts
+- src/parent/parentArea.ts

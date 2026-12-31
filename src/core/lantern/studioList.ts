@@ -40,6 +40,7 @@ export const STUDIOS: readonly StudioDef[] = [
   { id: 'weather', name: 'Weather Conductor', words: ['sky deck', 'rain', 'snow', 'rainbow', 'clouds'], placeId: 'cloud-meadow-sky', sign: 'weather-conductor' },
   { id: 'kites', name: 'Kite Workshop', words: ['kite', 'wind spinner', 'pinwheel', 'breeze ridge'], placeId: 'cloud-meadow-sky', sign: 'kite-workshop' },
   { id: 'band', name: 'Band Jam', words: ['music box', 'forest band', 'instruments', 'chime bridge pavilion', 'bells'], placeId: 'music-pond', sign: 'band-jam' },
+  { id: 'stargazer', name: 'Star Hill', words: ['stargazer', 'twilight observatory hill', 'stars', 'constellations', 'sky quilt', 'moon', 'nebula'], placeId: 'music-pond', sign: 'stargazer' },
   { id: 'greenhouse', name: 'Garden Greenhouse', words: ['plants', 'flowers', 'seeds', 'butterflies', 'pollinator patch'], placeId: 'sprout-patch-shed', sign: 'greenhouse' },
   { id: 'kitchen', name: 'Garden Kitchen', words: ['soup', 'lunchbox', 'bento', 'cooking'], placeId: 'sprout-patch-shed', sign: 'garden-kitchen' },
   { id: 'theater', name: 'Puppet Theater', words: ['shadow puppets', 'storybook', 'stage', 'theatre'], placeId: 'reading-cabin', sign: 'theater' },
@@ -49,6 +50,7 @@ export const STUDIOS: readonly StudioDef[] = [
   { id: 'origami', name: 'Folding Bench', words: ['origami', 'paper boat', 'paper folding', 'brookside pavilion'], placeId: 'hop-dock', sign: 'origami-bench' },
   { id: 'jeweler', name: 'Charm Jeweler', words: ['beads', 'bracelet', 'necklace', 'bead shop'], placeId: 'tide-pools-hut', sign: 'jeweler' },
   { id: 'sandcastle', name: 'Sand Beach', words: ['sandcastle', 'sand castle', 'driftwood', 'shells', 'moat'], placeId: 'tide-pools-hut', sign: 'sandcastle' },
+  { id: 'journal', name: 'Field Journal', words: ['nature rubbing', 'leaf press', 'leaves', 'crayons', 'pine woods'], placeId: 'leafy-trail', sign: 'field-journal' },
   { id: 'toymaker', name: 'Toymaker Bench', words: ['wooden toys', 'sled', 'carpenter shed', 'carving'], placeId: 'leafy-trail', sign: 'toymaker' },
   { id: 'lantern-craft', name: 'Lantern Workshop', words: ['paper lantern', 'lantern craft', 'scissors', 'cutting'], placeId: 'firefly-glen', sign: 'lantern-craft' },
 ];
