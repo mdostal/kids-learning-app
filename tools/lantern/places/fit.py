@@ -1,6 +1,8 @@
 """Fit a painting to 2360x1640: resize to 2360 wide, fill the top from the ceiling's edge. usage: fit.py in out.webp"""
 import sys
 from PIL import Image, ImageFilter
+if len(sys.argv) != 3 or not sys.argv[2].endswith('.webp'):
+    sys.exit(__doc__)
 im = Image.open(sys.argv[1]).convert('RGB')
 W, H = 2360, 1640
 h = round(im.height * W / im.width)

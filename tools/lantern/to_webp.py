@@ -41,6 +41,8 @@ def main(argv):
     qualities = (ROOM_QUALITY,) if '--room' in argv else QUALITIES
     if not files:
         sys.exit(__doc__)
+    if any(f.endswith('.webp') for f in files):
+        sys.exit('already WebP: convert from the source art')
     before = after = 0
     rows = []
     for f in files:

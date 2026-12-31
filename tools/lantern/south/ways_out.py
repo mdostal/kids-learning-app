@@ -122,7 +122,7 @@ def way_out(sign):
 
 def room(name):
     cx, cy, w, h, _ = ROOMS[name]
-    im = Image.open(ART / f'places/{name}.jpg').convert('RGB')
+    im = Image.open(ART / f'places/{name}.webp').convert('RGB')
     box = [v * K for v in (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)]
     assert box[0] >= 0 and box[1] >= 0 and box[2] <= im.width and box[3] <= im.height, name
     im = im.crop([round(v) for v in box]).resize((ROOM_WIDTH, round(ROOM_WIDTH * h / w)), Image.LANCZOS)
@@ -149,7 +149,7 @@ def main():
     made['arch-frame'] = (frame(), 'The frame of the small arch to another room, empty: the wooden door frame of Paper Porch, shorter (ow-06).', ['public/assets/lantern/places/paper-porch.webp'])
     rooms, cells = sheet_of_rooms()
     things = '; '.join(f'{name}: {thing}' for name, (*_, thing) in ROOMS.items())
-    made['arch-rooms'] = (rooms, f'What the arch that leads to each room shows, on one sheet (ow-06). {things}.', [f'public/assets/lantern/places/{name}.jpg' for name in ROOMS])
+    made['arch-rooms'] = (rooms, f'What the arch that leads to each room shows, on one sheet (ow-06). {things}.', [f'public/assets/lantern/places/{name}.webp' for name in ROOMS])
     lines = ',\n'.join(f'  \'{name}\': {json.dumps(cell)}' for name, cell in cells.items())
     (ROOT / 'src/core/lantern/archCells.ts').write_text(
         '/** Where each room\'s picture is on places/arch-rooms.webp: left, top, width, height. Written by tools/lantern/south/ways_out.py. */\n'
