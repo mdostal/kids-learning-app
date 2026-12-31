@@ -1,0 +1,10 @@
+step: review
+skill_invoked: skills/review/SKILL.md
+pull_request: https://github.com/mdostal/kids-learning-app/pull/414
+rounds:
+  - commit: 1b5f1565
+    verdict: needs_optimization
+    found: no test for the door or the brushed tree; the smoke's height was planned, not measured; wording in the decisions
+all_taken_up: "all but a test for the door, which differs only in its bounce; the sled ride and the falling snow are backlog t-164"
+last_changes_checked_by: the named browser tests, all unit tests, types and lint; no second read by the reviewer
+not_run: the researcher's analysis step; scope-drift score

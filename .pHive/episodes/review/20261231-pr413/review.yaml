@@ -1,0 +1,12 @@
+step: review
+skill_invoked: skills/review/SKILL.md
+pull_request: https://github.com/mdostal/kids-learning-app/pull/413
+rounds:
+  - commit: ad5d2bea
+    verdict: needs_optimization
+    found: no browser test tapped the two new fruits; old counts in the manual scenario
+  - commit: fca29d7a
+    verdict: passed
+    found: the red check looks at the middle of the apple only, so a faint red edge would get by
+all_taken_up: "all but the note of the second round, and a touch area that leaves out the basket's left rim"
+not_run: the researcher's analysis step; scope-drift score

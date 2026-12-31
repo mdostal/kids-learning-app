@@ -141,9 +141,14 @@ const mill = (): { thing: WorldThing; part: ThingPart } => {
 
 /** The clay basket, by the foot of its wall (measured on the painting). */
 const CLAY_BASKET: Pt = { x: -2439, y: 2234 };
+/** The basket of pears, on its back rim: its front lies below the open land. */
+const PEAR_RIM: Pt = { x: -2424, y: 2255 };
+
+/** One thing to pick, by its name. */
+const pickable = (id: string): { thing: WorldThing; part: ThingPart } => picksOf(WORLD_THINGS.find((t) => t.id === id)?.leaves, (t) => t.id === id);
 
 /** Tap a thing to pick and film it until it has gone, then until it is back. */
-async function pickIt(page: Page, { thing, part }: { thing: WorldThing; part: ThingPart }, foot?: Pt) {
+async function pickIt(page: Page, { thing, part }: { thing: WorldThing; part: ThingPart }, foot?: Pt, beside: Pt = { x: part.r * 2.2, y: part.r * 0.6 }) {
   const game = page.locator('#game');
   const key = `${thing.id}/${part.id}`;
   const { r } = part;
@@ -151,7 +156,7 @@ async function pickIt(page: Page, { thing, part }: { thing: WorldThing; part: Th
     itself: await boxAt(page, part.at, r * 1.2, r * 1.2),
     // Where a picked thing flies to: more than its own height above where it lay.
     above: await boxAt(page, part.at, r * 3, r * 3.5, 0, -r * 4),
-    beside: await boxAt(page, part.at, r, r, r * 2.2, r * 0.6),
+    beside: await boxAt(page, part.at, r, r, beside.x, beside.y),
     foot: await boxAt(page, foot ?? part.at, 36, 14),
   };
   const before = await look(page, boxes);
@@ -170,14 +175,15 @@ async function pickIt(page: Page, { thing, part }: { thing: WorldThing; part: Th
   return { before, gone, move, flew: Math.max(...frames.above.map(red)) - red(before.above) };
 }
 
-test('an apple pops out of the grass and leaves grass, on both tiles; the garden still leaves soil (AC1)', async ({ page }) => {
+test('an apple pops out of the grass and leaves grass, on both tiles and in the shade (t-154); the garden still leaves soil (AC1)', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const north = picksOf('grass', (t) => tileAt(t.area).row === 1);
   const south = picksOf('grass', (t) => tileAt(t.area).row === 2);
-  for (const apple of [north, south]) {
+  const dark = pickable('apple-dark');
+  for (const apple of [north, south, dark]) {
     await wakeAt(page, apple.thing.node);
-    const { before, gone, move, flew } = await pickIt(page, apple);
+    const { before, gone, move, flew } = await pickIt(page, apple, undefined, apple === dark ? { x: -6, y: 30 } : undefined); // a tree stands right of the dark one
     const name = `${apple.thing.id}/${apple.part.id}`;
     expect(red(before.itself), `${name} is red`).toBeGreaterThan(CELLS);
     expect(red(gone.itself), `${name}: nothing red is left`).toBe(0);
@@ -197,12 +203,15 @@ test('an apple pops out of the grass and leaves grass, on both tiles; the garden
 });
 
 test('the fruit comes out of a basket, the basket stays, and the fruit grows back (AC1)', async ({ page }) => {
-  const basket = picksOf('basket', (t) => Math.hypot(t.parts[0]!.at.x - CLAY_BASKET.x, t.parts[0]!.at.y - CLAY_BASKET.y) < 60);
-  await wakeAt(page, basket.thing.node);
-  const { before, gone, move } = await pickIt(page, basket, CLAY_BASKET);
-  expect(differ(gone.itself, before.itself), 'the fruit is gone').toBeGreaterThan(8);
-  expect(differ(gone.foot, before.foot), 'the basket is still there').toBeLessThan(6);
-  expect(move.lift, 'px').toBeGreaterThan(30);
+  const clay = picksOf('basket', (t) => Math.hypot(t.parts[0]!.at.x - CLAY_BASKET.x, t.parts[0]!.at.y - CLAY_BASKET.y) < 60);
+  for (const [basket, foot] of [[clay, CLAY_BASKET], [pickable('pear-basket'), PEAR_RIM]] as const) {
+    const name = basket.thing.id;
+    await wakeAt(page, basket.thing.node);
+    const { before, gone, move } = await pickIt(page, basket, foot);
+    expect(differ(gone.itself, before.itself), `${name}: the fruit is gone`).toBeGreaterThan(8);
+    expect(differ(gone.foot, before.foot), `${name}: the basket is still there`).toBeLessThan(6);
+    expect(move.lift, `${name}: px`).toBeGreaterThan(30);
+  }
 });
 
 /** The mill's boxes: the spokes above the hub, the top of the rim over them, and the water at the wheel's foot. */
