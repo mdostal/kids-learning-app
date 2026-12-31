@@ -363,6 +363,27 @@ test.describe('the picture on the easel (AC3, AC4)', () => {
   });
 });
 
+test('it is let go with the tile of the easel, and comes back with it, without a word', async ({ page }) => {
+  await inOrchard(page);
+  await drawAtTheEasel(page, WIDE);
+  const before = await hung(page);
+  await expectSaid(page, 1);
+  const game = page.locator('#game');
+  const { col, row } = tileAt(DOOR.thing);
+  const tiles = async () => (await game.getAttribute('data-world-tiles'))!.split(' ');
+  await openMap(page);
+  await tapMapPlace(page, 'shore'); // the other end of the open land
+  await expect.poll(tiles, { timeout: waitFor(40_000) }).not.toContain(`c${col}r${row}`);
+  await blank(page, 'its tile was let go');
+  await openMap(page);
+  await tapMapPlace(page, 'painting');
+  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[PAINTING]), waitFor(40_000));
+  expect(await hung(page)).toEqual(before);
+  await expectInk(page, before, [[0.07, 0.5], [0.5, 0.5]], [[0.5, 0.75]]);
+  await quiet(page);
+  expect(await timesSaid(page), 'not announced again').toBe(1);
+});
+
 test('two children on one tablet: each sees only her own drawing (AC1)', async ({ page }) => {
   const game = page.locator('#game');
   /** Start the app and press a badge: the two sit 240 px apart round the middle. */

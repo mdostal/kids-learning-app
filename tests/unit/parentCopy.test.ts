@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
 import { PIN_KEY } from '../../src/core/pin';
+import { memoryBackend, Pictures } from '../../src/core/pictures';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { checkCopy, COPY_MAX_BYTES, copyText, makeCopy, REFUSAL_WORDS } from '../../src/core/progressCopy';
 import type { CopySaver, SaveOutcome } from '../../src/parent/copyFile';
@@ -16,7 +17,7 @@ const settle = async () => {
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
 };
 
-function setup(opts: { saver?: CopySaver | null; nativeApp?: boolean; outcome?: SaveOutcome; withCopy?: boolean } = {}) {
+function setup(opts: { saver?: CopySaver | null; nativeApp?: boolean; outcome?: SaveOutcome; withCopy?: boolean; pictures?: Pictures } = {}) {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const store = memoryStore();
@@ -35,6 +36,7 @@ function setup(opts: { saver?: CopySaver | null; nativeApp?: boolean; outcome?: 
     now: () => clock.t,
     rng: () => 0.3,
     onClose,
+    pictures: opts.pictures,
     copy: opts.withCopy === false ? undefined : { store, saver, nativeApp: opts.nativeApp ?? false, replaced, today: () => TODAY },
   });
   return { host, store, progress, clock, onClose, saved, replaced, area };
@@ -204,6 +206,25 @@ describe('Grown-ups: keep the progress', () => {
       if (had) proto.scrollIntoView = had;
       else delete proto.scrollIntoView;
     }
+  });
+
+  it("a yes takes every child's drawing off the easel, for the copy's children have the same ids; My pictures stays; a no takes none (ow-11)", async () => {
+    let t = 1;
+    const pictures = new Pictures(memoryBackend(), () => t++);
+    const marks = [{ kind: 'stroke' as const, tool: 'crayon', color: 'red', widths: [8], points: [1, 2] }];
+    for (const child of ['c1', 'c2']) await pictures.save('calm/free-draw', {}, [], { marks }, child);
+    const s = setup({ pictures });
+    toDevice(s);
+    expect(COPY_WORDS.what).toContain('off the easel');
+    await pick(new File([otherDevice()], 'copy.json'));
+    q('.p-copy-cancel')!.click();
+    await settle();
+    expect(await pictures.last('c1')).not.toBeNull();
+    await pick(new File([otherDevice()], 'copy.json'));
+    q('.p-copy-replace')!.click();
+    expect(await pictures.last('c1')).toBeNull();
+    expect(await pictures.last('c2')).toBeNull();
+    expect(await pictures.count()).toBe(2);
   });
 
   it('Cancel leaves the device as it was', async () => {

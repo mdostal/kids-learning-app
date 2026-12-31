@@ -237,36 +237,37 @@ describe('a device that refuses', () => {
   });
 });
 
+/** The area open past its gate, for two children; c2 is playing. */
+function openArea(pictures: Pictures) {
+  const q = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(`#parent ${sel}`);
+  document.body.innerHTML = '<div id="game"></div>';
+  const data = new Map<string, string>();
+  const progress = new Progress({ getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) });
+  expect(progress.addChild('owl')).toBe('c2');
+  progress.selectChild('c2');
+  const sound = { muted: false, locked: false, setMuted: vi.fn(), setLocked: vi.fn() };
+  let t = 0;
+  const area = new ParentArea(document.getElementById('game')!, { progress, sound, now: () => t, rng: () => 0.3, onClose: vi.fn(), pictures });
+  area.open();
+  const hold = q('.p-hold')!;
+  hold.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  t += HOLD_MS;
+  hold.dispatchEvent(new Event('pointerup', { bubbles: true }));
+  const sum = q('.p-sum')!.textContent!.match(/\d+/g)!.map(Number).reduce((a, b) => a + b, 0);
+  for (const d of String(sum)) [...document.querySelectorAll<HTMLButtonElement>('#parent .p-num-key')].find((k) => k.textContent === d)!.click();
+  expect(area.unlocked).toBe(true);
+  return { progress };
+}
+
 describe("the grown-ups' area (AC2)", () => {
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(`#parent ${sel}`);
-
-  /** The area open past its gate, for two children; c2 is playing. */
-  function open(pictures: Pictures) {
-    document.body.innerHTML = '<div id="game"></div>';
-    const data = new Map<string, string>();
-    const progress = new Progress({ getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) });
-    expect(progress.addChild('owl')).toBe('c2');
-    progress.selectChild('c2');
-    const sound = { muted: false, locked: false, setMuted: vi.fn(), setLocked: vi.fn() };
-    let t = 0;
-    const area = new ParentArea(document.getElementById('game')!, { progress, sound, now: () => t, rng: () => 0.3, onClose: vi.fn(), pictures });
-    area.open();
-    const hold = q('.p-hold')!;
-    hold.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    t += HOLD_MS;
-    hold.dispatchEvent(new Event('pointerup', { bubbles: true }));
-    const sum = q('.p-sum')!.textContent!.match(/\d+/g)!.map(Number).reduce((a, b) => a + b, 0);
-    for (const d of String(sum)) [...document.querySelectorAll<HTMLButtonElement>('#parent .p-num-key')].find((k) => k.textContent === d)!.click();
-    expect(area.unlocked).toBe(true);
-    return { progress };
-  }
 
   it('Remove beside that picture takes it off the easel', async () => {
     const pictures = shelf();
     slot(pictures);
     await pictures.save(DRAW, {}, [], drawing(100), 'c2');
     const [p] = await pictures.list();
-    open(pictures);
+    openArea(pictures);
     q('[data-tab="device"]')!.click();
     await vi.waitFor(() => expect(q(`[data-picture="${p!.id}"]`)).not.toBeNull());
     expect(await pictures.last('c2'), 'before').not.toBeNull();
@@ -279,7 +280,7 @@ describe("the grown-ups' area (AC2)", () => {
     slot(pictures);
     await pictures.save(DRAW, {}, [], drawing(100), 'c1');
     await pictures.save(DRAW, {}, [], drawing(300), 'c2');
-    const { progress } = open(pictures);
+    const { progress } = openArea(pictures);
     q('.p-remove-child')!.click(); // asks first
     expect((await pictures.last('c2'))?.marks, 'one tap removes nothing').toEqual(drawing(300).marks);
     q('.p-remove-child')!.click();
@@ -288,6 +289,90 @@ describe("the grown-ups' area (AC2)", () => {
     expect((await pictures.last('c1'))?.marks).toEqual(drawing(100).marks);
     expect(progress.addChild('owl')).toBe('c2');
     expect(await pictures.last('c2')).toBeNull();
+  });
+});
+
+describe("the grown-ups' area: reset, and a drawing the shelf had no room for", () => {
+  const q = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(`#parent ${sel}`);
+
+  it("resetting a child's progress empties that child's slot only, after the second tap, and My pictures keeps what it has", async () => {
+    const pictures = shelf();
+    await pictures.save(DRAW, {}, [], drawing(100), 'c1');
+    await pictures.save(DRAW, {}, [], drawing(300), 'c2');
+    openArea(pictures);
+    const reset = () => q('.p-reset:not(.p-remove-child)')!;
+    reset().click();
+    expect(reset().textContent).toContain('off the easel');
+    expect(await pictures.last('c2')).not.toBeNull();
+    reset().click();
+    await vi.waitFor(async () => expect(await pictures.last('c2')).toBeNull());
+    expect((await pictures.last('c1'))?.marks, "the other child's drawing stays").toEqual(drawing(100).marks);
+    expect(await pictures.count()).toBe(2);
+  });
+
+  it('a drawing that is on the easel only has its own line and its own Remove', async () => {
+    const pictures = shelf();
+    await fill(pictures);
+    await pictures.save(DRAW, {}, [], drawing(100), 'c2');
+    const { id } = (await pictures.last('c2'))!;
+    openArea(pictures);
+    q('[data-tab="device"]')!.click();
+    await vi.waitFor(() => expect(q('.p-easel li')).not.toBeNull());
+    expect(q('.p-easel')!.hidden).toBe(false);
+    expect(q('.p-easel p')!.textContent).toBe('On the easel in the orchard, but not in the list above, because the list was full:');
+    expect(q('.p-easel li span')!.textContent).toBe('Drawing by Owl');
+    expect(q('.p-picture-count')!.textContent, 'not counted').toContain('30 of 30');
+    q(`.p-easel [data-picture="${id}"]`)!.click();
+    await vi.waitFor(() => expect(q('.p-easel')!.hidden).toBe(true));
+    expect(await pictures.last('c2')).toBeNull();
+    expect(await pictures.count()).toBe(MAX_PICTURES);
+  });
+
+  it('a drawing that is on the shelf as well is listed once', async () => {
+    const pictures = shelf();
+    await pictures.save(DRAW, {}, [], drawing(100), 'c2');
+    openArea(pictures);
+    q('[data-tab="device"]')!.click();
+    await vi.waitFor(() => expect(document.querySelectorAll('#parent [data-picture]')).toHaveLength(1));
+    expect(await pictures.offShelf()).toEqual([]);
+    expect(q('.p-easel')!.hidden).toBe(true);
+  });
+});
+
+describe('the guide speaks once for a picture (AC4)', () => {
+  it('is kept with the picture, and the next one is new again', async () => {
+    const backend = memoryBackend();
+    await shelf(backend).save(DRAW, {}, [], drawing(100), 'c1');
+    const first = (await shelf(backend).last('c1'))!;
+    expect(first.told).toBe(false);
+    await shelf(backend).told('c1', first.id);
+    const pictures = new Pictures(backend, () => 5000); // the app started again
+    expect(await pictures.last('c1')).toEqual({ ...first, told: true });
+    await pictures.save(DRAW, {}, [], drawing(300), 'c1');
+    await pictures.told('c1', first.id);
+    expect((await pictures.last('c1'))?.told, 'said about the one before').toBe(false);
+  });
+
+  it('never brings back a drawing that is removed at that moment', async () => {
+    const pictures = shelf();
+    await pictures.save(DRAW, {}, [], drawing(100), 'c1');
+    const { id } = (await pictures.last('c1'))!;
+    await Promise.all([pictures.told('c1', id), pictures.forget('c1'), pictures.told('c1', id)]);
+    expect(await pictures.last('c1')).toBeNull();
+  });
+
+  it('those who show the easel hear of every change to a slot', async () => {
+    const pictures = shelf();
+    const heard = vi.fn();
+    const off = pictures.onSlotChange(heard);
+    await pictures.save('calm/coloring', {}, [], {}, 'c1');
+    expect(heard).not.toHaveBeenCalled();
+    await pictures.save(DRAW, {}, [], drawing(100), 'c1');
+    await pictures.forget('c1');
+    expect(heard).toHaveBeenCalledTimes(2);
+    off();
+    await pictures.save(DRAW, {}, [], drawing(100), 'c1');
+    expect(heard).toHaveBeenCalledTimes(2);
   });
 });
 
