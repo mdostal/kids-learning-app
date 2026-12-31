@@ -1,8 +1,10 @@
+import { readWardrobe, type Wardrobe } from './runway';
 import { freshGlobe, parseGlobe, type Globe } from './activities/calm/globe';
 import { readDesign, type Design } from './cobbler';
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
+import { parseCart, type CartSave } from './lantern/floatCart';
 import { parseKitchen, type KitchenSave } from './lantern/kitchen';
 import { parseMailroom, type MailroomSave } from './lantern/mailroom';
 import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
@@ -162,6 +164,8 @@ export interface Child {
   picnicCloth?: Motif;
   /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
   clay?: ClaySave;
+  /** The Shape Shop's Float Cart (PANT-2842): guided goals finished and the served treats on the counter. */
+  cart?: CartSave;
   /** The Garden Kitchen (PANT-2838): guided lessons finished and the served dishes on the lunch table. */
   kitchen?: KitchenSave;
   /** The Village Post Office mailroom (PANT-2848): guided lessons finished and the cards in the cubbies. */
@@ -265,6 +269,7 @@ export interface Child {
   walker?: CastSkin;
   /** Outfit layers worn by each cast skin (PANT-2145). Missing means the seasonal default (winter). */
   outfits?: Record<string, WornLayers>;
+  runway?: Wardrobe;
   /** Activity kinds whose first-time animated tutorial this child has already seen. */
   seenTutorials?: string[];
   /**
@@ -500,6 +505,8 @@ function parseChild(v: unknown): Child | null {
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const clay = parseClay(o.clay);
   if (clay) child.clay = clay;
+  const cart = parseCart(o.cart);
+  if (cart) child.cart = cart;
   const kitchen = parseKitchen(o.kitchen);
   if (kitchen) child.kitchen = kitchen;
   const mailroom = parseMailroom(o.mailroom);
@@ -556,6 +563,8 @@ function parseChild(v: unknown): Child | null {
   if (delivery) child.delivery = delivery;
   const outfits = parseOutfits(o.outfits, wallet?.owned ?? []);
   if (outfits) child.outfits = outfits;
+  const wardrobe = readWardrobe(o.runway);
+  if (wardrobe) child.runway = wardrobe;
   if (Array.isArray(o.seenTutorials)) {
     const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
     if (seen.length) child.seenTutorials = seen;
@@ -700,6 +709,7 @@ function cloneChild(c: Child): Child {
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
   if (c.clay) copy.clay = parseClay(c.clay);
+  if (c.cart) copy.cart = parseCart(c.cart);
   if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
   if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
   if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
@@ -726,6 +736,7 @@ function cloneChild(c: Child): Child {
     copy.errands = {};
     for (const [id, ep] of Object.entries(c.errands)) copy.errands[id] = { ...ep };
   }
+  if (c.runway) copy.runway = readWardrobe(c.runway);
   if (c.outfits) {
     copy.outfits = {};
     for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.knit && { knit: readKnit(worn.knit) }), ...(worn.color ? { color: { ...worn.color } } : {}) };
@@ -970,6 +981,11 @@ export class Progress {
     this.save();
   }
 
+  setRunway(book: Wardrobe): void {
+    this.me.runway = readWardrobe(book);
+    this.save();
+  }
+
   setHomeAt(id: string): void {
     if (!HOME_AT_RE.test(id) || this.me.homeAt === id) return;
     this.me.homeAt = id;
@@ -1164,6 +1180,18 @@ export class Progress {
     const valid = parseClay(save);
     if (valid) this.me.clay = valid;
     else delete this.me.clay;
+    this.changed();
+  }
+
+  /** The current child's float cart, if they have played at it. */
+  get cart(): CartSave | undefined {
+    return parseCart(this.me.cart);
+  }
+
+  setCart(save: CartSave): void {
+    const valid = parseCart(save);
+    if (valid) this.me.cart = valid;
+    else delete this.me.cart;
     this.changed();
   }
 
@@ -1795,6 +1823,7 @@ export class Progress {
       !me.stories &&
       !me.picnicCloth &&
       !me.clay &&
+      !me.cart &&
       !me.kitchen &&
       !me.mailroom &&
       !me.toymaker &&
@@ -1826,6 +1855,7 @@ export class Progress {
       !me.homeAt &&
       !me.walker &&
       !me.outfits &&
+      !me.runway &&
       !me.seenTutorials &&
       !me.heardGames?.length &&
       !me.wallet &&
@@ -1842,6 +1872,7 @@ export class Progress {
     delete me.stories;
     delete me.picnicCloth;
     delete me.clay;
+    delete me.cart;
     delete me.kitchen;
     delete me.mailroom;
     delete me.toymaker;
@@ -1873,6 +1904,7 @@ export class Progress {
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;
+    delete me.runway;
     delete me.seenTutorials;
     me.heardGames = [];
     delete me.wallet;
