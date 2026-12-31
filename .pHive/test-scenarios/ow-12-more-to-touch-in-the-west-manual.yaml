@@ -1,0 +1,31 @@
+id: ow-12-more-to-touch-in-the-west-manual
+title: "Apples, baskets, the mill and the caterpillar: do they feel alive, and does the painting stay whole?"
+description: "What only an eye, an ear or a finger can judge. That each answers, grows back and keeps still with Calm is in the automatic tests."
+mode: spec-walk
+story: ow-12-more-to-touch-in-the-west
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1024 x 768, in the painted look, with sound on"
+  - "The story's unit tests and the named browser tests pass on the same build"
+steps:
+  - action: "Pick each of the seven apples and look at the grass where it lay"
+    expected: "Grass, with no edge, smear or left-over shadow; the apple in the air is the one that was tapped"
+    actor: tester
+  - action: "Take the fruit out of both baskets"
+    expected: "The basket stays, dark and empty inside, and the fruit comes back in its place"
+    actor: tester
+  - action: "Tap the mill wheel, and listen"
+    expected: "It turns inside its own rim, slows and rests as painted; the sound is water, not noise"
+    actor: tester
+  - action: "Tap the caterpillar"
+    expected: "It is found without being told, hops and calls, and is pleasant to look at"
+    actor: tester
+  - action: "Do all of this on a real older tablet"
+    expected: "No tap feels late"
+    actor: tester
+  - action: "Turn Calm on and do it again"
+    expected: "Nothing flies or turns, and each still clearly answers"
+    actor: tester
+postconditions:
+  - "Pictures and a clip of the wheel are kept for the review page"
+  - "What was not walked by an eye is written in the pull request"

@@ -23,6 +23,7 @@ const { opened, opener } = vi.hoisted(() => {
   });
   return { opened, opener };
 });
+vi.mock('../../src/ui/bouquet', () => ({ openBouquet: opener('bouquet') }));
 vi.mock('../../src/ui/stargazer', () => ({ openStargazer: opener('stargazer') }));
 vi.mock('../../src/ui/bandJam', () => ({ openBandJam: opener('band') }));
 vi.mock('../../src/ui/clay', () => ({ openClayHut: opener('clay') }));
@@ -58,6 +59,7 @@ const signs: [string, string, { x: number; y: number }, { x: number; y: number }
   ['lantern-craft', 'lantern-craft', { x: 1060, y: 250 }, { x: 1050, y: 780 }, [150, 170]],
   ['jeweler', 'jeweler', { x: 590, y: 230 }, { x: 590, y: 700 }, [170, 130]],
   ['origami-bench', 'origami', { x: 720, y: 170 }, { x: 720, y: 690 }, [150, 120]],
+  ['bouquet-bar', 'bouquet', { x: 390, y: 175 }, { x: 390, y: 690 }, [170, 104]],
 ];
 
 type Add = (scene: Phaser.Scene, svc: Services, addSpot: AddSpot) => () => void;

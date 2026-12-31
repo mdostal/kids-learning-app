@@ -843,8 +843,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     props: {
       'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
-      // Under the window seat, 24 px clear of the cobbler, dollhouse, clinic, and every other house box.
-      runway: { x: 780, y: 494, width: 104, height: 88, standAt: { x: 780, y: 780 } },
+      // Under the window seat, 24 px clear of the sewing basket and every other house box.
+      runway: { x: 780, y: 484, width: 104, height: 88, standAt: { x: 780, y: 780 } },
       // The Plushie Salon sign (PANT-2832): on the empty wall between the lantern and the window.
       salon: { x: 650, y: 215, width: 140, height: 130, standAt: { x: 650, y: 760 } },
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
