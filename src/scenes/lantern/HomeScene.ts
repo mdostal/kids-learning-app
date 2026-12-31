@@ -1760,8 +1760,16 @@ export class LanternHomeScene extends Phaser.Scene {
   private rustleTree(tree: (typeof this.villageTrees)[number], byHero: boolean, now: number): void {
     if (this.calm || now - tree.lastRustleAt < RUSTLE_COOLDOWN_S * 1000) return;
     tree.lastRustleAt = now;
-    this.tweens.add({ targets: tree.img, angle: { from: -2.2, to: 0 }, duration: 320, ease: 'Sine.easeOut' });
-    if (this.qualityTier === 'rich') {
+    // On a device that asks for less motion the boughs stay still and only the brush of the needles is heard.
+    const still = this.motionStill;
+    // Data for the tests: how far the boughs really swayed.
+    const swayed = (degrees: number): void => markState('treeSwayed', `${tree.id}:${degrees.toFixed(1)}deg`);
+    if (still) swayed(0);
+    else {
+      const { most, note } = measure(tree.img, 0);
+      this.tweens.add({ targets: tree.img, angle: { from: -2.2, to: 0 }, duration: 320, ease: 'Sine.easeOut', onUpdate: note, onComplete: () => swayed(most.angle) });
+    }
+    if (!still && this.qualityTier === 'rich') {
       // One small snow puff shaken from the top third of the boughs.
       const size = tree.w * 0.18;
       const puff = this.add
@@ -3350,9 +3358,9 @@ export class LanternHomeScene extends Phaser.Scene {
     if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
     else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
     const tex = part.cut && !southThing && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
-    if (thing.tap === 'shake') this.shake(part, tex);
+    if (thing.tap === 'shake') this.shake(part, tex, moved);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
-    else if (thing.tap === 'puff') this.puff(part);
+    else if (thing.tap === 'puff') this.puff(part, moved);
     else if (thing.tap === 'ride') {
       const waiting = nextBeat(MITTEN_STORY, this.svc.progress.storyProgress(MITTEN_STORY.id));
       const storyRider = waiting?.moment === 'seat' && waiting.thing === thing.id ? this.storyFriendView(MITTEN_STORY.friend) : null;
@@ -3452,27 +3460,31 @@ export class LanternHomeScene extends Phaser.Scene {
     view.walkPath(walkToSpot({ x: view.x / s, y: view.y / s }, { x: home.x / s, y: home.y / s }, this.openEdges()).map(toScreen));
   }
 
-  /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. */
-  private shake(part: ThingPart, tex: string | null): void {
+  /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. With motion still it only stirs, and little snow falls. */
+  private shake(part: ThingPart, tex: string | null, moved: (most: ThingMoved) => void): void {
     const s = HOME_MAP.scale;
     const box = part.cut ?? { ...part.at, width: part.r * 2, height: part.r * 3 };
     const foot = toScreen({ x: box.x, y: box.y + box.height / 2 });
+    const puffs = this.motionStill ? 4 : 9;
     if (tex) {
       const tree = this.add.image(foot.x, foot.y, tex).setOrigin(0.5, 1).setScale(s).setDepth(foot.y + 1);
-      const a = this.calm ? 1.5 : 4;
+      const a = this.motionStill ? 1.5 : 4;
+      const { most, note } = measure(tree, puffs);
       this.tweens.chain({
         targets: tree,
         tweens: [
-          { angle: a, duration: 90, ease: 'Sine.easeOut' },
-          { angle: -a * 0.8, duration: 150, ease: 'Sine.easeInOut' },
-          { angle: a * 0.5, duration: 150, ease: 'Sine.easeInOut' },
-          { angle: -a * 0.25, duration: 150, ease: 'Sine.easeInOut' },
-          { angle: 0, duration: 130, ease: 'Sine.easeIn' },
+          { angle: a, duration: 90, ease: 'Sine.easeOut', onUpdate: note },
+          { angle: -a * 0.8, duration: 150, ease: 'Sine.easeInOut', onUpdate: note },
+          { angle: a * 0.5, duration: 150, ease: 'Sine.easeInOut', onUpdate: note },
+          { angle: -a * 0.25, duration: 150, ease: 'Sine.easeInOut', onUpdate: note },
+          { angle: 0, duration: 130, ease: 'Sine.easeIn', onUpdate: note },
         ],
-        onComplete: () => tree.destroy(),
+        onComplete: () => {
+          moved(most);
+          tree.destroy();
+        },
       });
     }
-    const puffs = this.calm ? 4 : 9;
     for (let i = 0; i < puffs; i++) {
       const at = toScreen({ x: box.x + (Math.random() - 0.5) * box.width * 0.7, y: box.y - box.height / 2 + Math.random() * box.height * 0.6 });
       const size = (10 + Math.random() * 12) * s;
@@ -3536,20 +3548,24 @@ export class LanternHomeScene extends Phaser.Scene {
     });
   }
 
-  /** The chimney puffs a few soft rings of smoke that drift up and away with the breeze. */
-  private puff(part: ThingPart): void {
+  /** The chimney puffs a few soft rings of smoke that drift up and away with the breeze; fewer with motion still. */
+  private puff(part: ThingPart, moved: (most: ThingMoved) => void): void {
     const s = HOME_MAP.scale;
     const at = toScreen(part.at);
-    const puffs = this.calm ? 2 : 4;
+    const puffs = this.motionStill ? 2 : 4;
     for (let i = 0; i < puffs; i++) {
       const smoke = this.add.image(at.x, at.y, FX_SMOKE).setDisplaySize(part.r * s * 1.2, part.r * s * 1.2).setAlpha(0).setDepth(at.y + 1);
+      const { most, note } = measure(smoke, puffs);
       this.tweens.chain({
         targets: smoke,
         tweens: [
           { alpha: 0.95, duration: 120, delay: i * 220 },
-          { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: 0, duration: 1000, ease: 'Sine.easeOut' },
+          { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: 0, duration: 1000, ease: 'Sine.easeOut', onUpdate: note },
         ],
-        onComplete: () => smoke.destroy(),
+        onComplete: () => {
+          smoke.destroy();
+          if (i === puffs - 1) moved(most);
+        },
       });
     }
   }
@@ -3578,7 +3594,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const open = 380;
     const hold = 1400;
     this.tweens.add({ targets: [room, light], alpha: 1, duration: 120 });
-    if (leaf) this.tweens.add({ targets: leaf, scaleX: s * 0.18, duration: open, ease: this.calm ? 'Sine.easeOut' : 'Back.easeOut' });
+    if (leaf) this.tweens.add({ targets: leaf, scaleX: s * 0.18, duration: open, ease: this.motionStill ? 'Sine.easeOut' : 'Back.easeOut' });
     this.tweens.add({ targets: eyes, alpha: 1, duration: 200, delay: open });
     thereAndBack(this, eyes, { scaleY: 0.1 }, { duration: 90, delay: open + 600 });
     this.tweens.add({ targets: eyes, alpha: 0, duration: 150, delay: open + hold - 150 });
