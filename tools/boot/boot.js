@@ -5,8 +5,8 @@
    without that question a child with no network would land on the browser's own error page. */
 (function () {
   /** The game's script is one large file: on a slow line it is long at 0. Pictures come one by one. In ms. */
-  var STILL_SCRIPT = 45000, STILL_PICTURES = 20000, ANSWER = 5000, LOOK = 5000, TURN = 1200, ONCE = 'kla.boot-again';
-  var failed = false, trying = false, asked = false, last = '', since = Date.now();
+  var STILL_SCRIPT = 45000, STILL_PICTURES = 20000, ANSWER = 5000, LOOK = 5000, TURN = 1200, ONCE = 'kla.boot-again', PRESSED = 'kla.boot-pressed';
+  var failed = false, trying = false, asked = false, still = false, last = '', since = Date.now();
   function part(id) { return document.getElementById(id); }
   function up() { var b = part('boot'); return b && !b.classList.contains('boot-done') ? b : null; }
   function show(name, on) { var b = part('boot'); if (b) b.classList.toggle(name, on); }
@@ -20,7 +20,8 @@
     guide.addEventListener('animationiteration', now, { once: true });
     setTimeout(now, 1500);
   }
-  function go() { asked = false; show('boot-wait', false); }
+  function go() { asked = still = false; show('boot-wait', false); }
+  function progress() { var g = part('game'); return (g && g.getAttribute('data-boot-progress')) || ''; }
   /** Asks the site for this page. With a saved copy of the game there is no need to ask: it opens without a network. */
   function answers() {
     if (navigator.serviceWorker && navigator.serviceWorker.controller) return Promise.resolve(true);
@@ -31,6 +32,7 @@
     if (trying || !up()) return;
     var began = Date.now(), button = part('boot-again');
     trying = true;
+    try { sessionStorage.setItem(PRESSED, '1'); } catch { /* it only means small missing pictures keep the game shut */ }
     show('boot-try', true);
     button.setAttribute('aria-busy', 'true');
     answers().then(function (ok) {
@@ -45,30 +47,36 @@
   }
   /** By itself only once a visit: a file that is gone for good must not make the page load for ever. */
   function byItself() {
-    try { if (sessionStorage.getItem(ONCE)) return; } catch (e) { return; }
+    try { if (sessionStorage.getItem(ONCE)) return; } catch { return; }
     if (trying || !failed || !up()) return;
     answers().then(function (ok) {
       if (!ok || trying || !up()) return;
-      try { sessionStorage.setItem(ONCE, '1'); } catch (e) { return; }
+      try { sessionStorage.setItem(ONCE, '1'); } catch { return; }
       location.reload();
     });
   }
-  function fail() { if (!up()) return; failed = true; wait(); }
+  /** Noted even before the screen itself is parsed: this script stands above it. The tick shows the button then. */
+  function fail() { failed = true; wait(); }
   window.__bootFail = fail;
+  /** Part of a file came in: a slow line is not a standstill. (Not a way out of an error: only the next step is.) */
+  window.__bootAlive = function () { since = Date.now(); if (still && !failed && !trying) go(); };
   addEventListener('error', function (e) {
     var t = e.target;
     // A file of the page itself (not a picture or a sound the game asks for), or the game's script stopped before the game was there.
     if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) fail();
-    // An error that did not matter: the load goes on, and the button goes with the next step.
-    else if (t === window) wait();
+    // An error that did not matter: the load goes on, and the button goes with the next step after it.
+    else if (t === window) { last = progress(); wait(); }
   }, true);
   addEventListener('online', byItself);
+  // Out of sight a load may rest: that time does not count.
+  document.addEventListener('visibilitychange', function () { since = Date.now(); });
   var tick = setInterval(function () {
-    if (!up() && document.readyState !== 'loading') return clearInterval(tick);
-    var g = part('game'), now = g ? g.getAttribute('data-boot-progress') : '';
-    if (now !== last) { last = now; since = Date.now(); if (!failed && !trying) go(); }
-    else if (Date.now() - since > (Number(now) > 0 ? STILL_PICTURES : STILL_SCRIPT)) wait();
+    if (!up() && document.readyState !== 'loading') { clearInterval(look); return clearInterval(tick); }
+    var now = progress();
+    if (failed) wait();
+    else if (now !== last) { last = now; since = Date.now(); if (!trying) go(); }
+    else if (!document.hidden && !asked && Date.now() - since > (Number(now) > 0 ? STILL_PICTURES : STILL_SCRIPT)) { still = true; wait(); }
   }, 1000);
-  setInterval(byItself, LOOK);
+  var look = setInterval(byItself, LOOK);
   addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#boot-again')) again(); });
 })();

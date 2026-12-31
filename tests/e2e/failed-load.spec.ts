@@ -67,6 +67,38 @@ for (const [name, what] of [['the ground', /\/worlds\//], ['every picture', /\.(
   });
 }
 
+test('ground that comes in damaged counts as missing (AC3)', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('kla.boot-again', '1'));
+  await page.route(/\/worlds\/.*\.(webp|jpg|png)$/, (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' }));
+  await page.goto('./');
+  await expect(again(page)).toBeVisible({ timeout: waitFor(20_000) });
+  await expect(page.locator('#game')).toHaveAttribute('data-scene', 'loading');
+});
+
+test('without its stylesheet it shows the button at once, and the game opens all the same (AC1, AC5)', async ({ page }) => {
+  const opened = await visits(page);
+  await cut(page, /\/assets\/index-[^/]*\.css$/);
+  await page.goto('./');
+  await expect(again(page)).toBeVisible({ timeout: waitFor(2_000) });
+  await expectScene(page, 'home');
+  expect(opened(), 'at most one more try').toBeLessThanOrEqual(2);
+});
+
+test('the button is large, named, reached by the keyboard, and rests with reduced motion (AC6)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.addInitScript(() => sessionStorage.setItem('kla.boot-again', '1'));
+  await cut(page, SCRIPT);
+  await page.goto('./');
+  const button = page.getByRole('button', { name: 'Try again' });
+  await expect(button).toBeVisible();
+  const box = (await button.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(120);
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  await expect.poll(() => page.evaluate(() => [...new Set(document.getAnimations().filter((a) => a instanceof CSSAnimation).map((a) => (a as CSSAnimation).animationName))])).toEqual(['boot-breathe']);
+});
+
 test('one small picture that is gone for good keeps nobody out (AC5)', async ({ page }) => {
   const opened = await visits(page);
   await cut(page, /\/story\/star\.webp$/);

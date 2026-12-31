@@ -75,7 +75,7 @@ body { margin: 0; }
 #boot.boot-wait:not(.boot-try) .boot-lantern { animation: boot-nod 3.2s ease-in-out infinite; }
 #boot.boot-try .boot-ring { opacity: 0; animation: none; }
 #boot.boot-try svg { animation: boot-turn 1.2s linear infinite; }
-#boot.boot-done .boot-dark, #boot.boot-done #boot-again { opacity: 0; transition: opacity .2s; pointer-events: none; }
+#boot.boot-wait.boot-done .boot-dark, #boot.boot-done #boot-again { opacity: 0; transition: opacity .2s; pointer-events: none; }
 @keyframes boot-tap { 0%, 20%, 100% { transform: translateY(-2.4em); } 9% { transform: translateY(-.2em); } }
 @keyframes boot-ring { 0%, 9% { transform: none; opacity: 0; } 12% { opacity: 1; } 60%, 100% { transform: scale(1.6); opacity: 0; } }
 @keyframes boot-nod { 0%, 45%, 100% { transform: rotate(-3deg) scale(1.03, .97); } 12%, 28% { transform: rotate(-11deg); } }

@@ -39,6 +39,11 @@ export function bootFailed(): void {
   (window as unknown as { __bootFail?: () => void }).__bootFail?.();
 }
 
+/** Part of a file came in: the load is slow, not at a standstill (tools/boot/boot.js). */
+export function bootAlive(): void {
+  (window as unknown as { __bootAlive?: () => void }).__bootAlive?.();
+}
+
 /**
  * The boot screen in index.html, driven by the game's loading. The value is also on the game
  * element as data-boot-progress (0 to 1), which the browser tests and scripts/deploy-check.mjs read.

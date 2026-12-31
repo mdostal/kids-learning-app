@@ -761,9 +761,10 @@ What a child sees from the first paint until the first place shows: the guide by
 - **When the load fails (t-130).** The room goes dark and one big gold button lights up in the window: "try again", with no words. Design: `.pHive/design/loading-try-again/`. `tools/boot/boot.js` runs it, inline, because the game's own script may be what is missing.
   - It shows at once when the script, the stylesheet or a picture the game opens with has failed; and when nothing has moved for 45 s before the script, or 20 s after it. If a slow load goes on, the button goes.
   - A press asks the site for the page first (5 s at most) and loads again only if it answers, so a child never lands on the browser's own error page. No answer: the arrow finishes its turn and the button comes up again.
+  - Parts of files count as movement, so a slow line is not a standstill; time out of sight does not count.
   - It also loads again by itself, once a visit (`sessionStorage` `kla.boot-again`), as soon as the site answers.
-  - `src/scenes/firstLoad.ts` keeps the map shut when its pictures are missing. After that one reload, up to three small pictures may be missing and the game opens (`mayOpenWithout` in `src/core/boot.ts`); the ground, the guide and the top bar may not.
-  - Classes on `#boot`: `boot-wait` (the button shows), `boot-try` as well (it is asking). Tests: `tests/e2e/failed-load.spec.ts`.
+  - `src/scenes/firstLoad.ts` keeps the map shut when its pictures are missing. A picture that came in damaged counts as missing. After one reload or press, up to three small pictures may be missing and the game opens (`mayOpenWithout` in `src/core/boot.ts`); the ground, the guide and the top bar may not.
+  - Classes on `#boot`: `boot-wait` (the button shows), `boot-try` as well (it is asking). Tests: `tests/e2e/failed-load.spec.ts`, `tests/unit/bootScript.test.ts`.
 - **Reduced motion.** No glide, hop, snow or growing window; panes and lanterns fade, the light breathes slowly.
 
 Other waiting and system screens that still have the older look (2026-12-28), left as they are:
