@@ -13,6 +13,7 @@ import { openLanternCraft } from '../../ui/lanternCraft';
 import { openMailroom } from '../../ui/mailroom';
 import { openOrigami } from '../../ui/origami';
 import { openQuiltStudio } from '../../ui/quilt';
+import { openSandcastle } from '../../ui/sandcastle';
 import { openPuppetTheater } from '../../ui/theater';
 import { openToymaker } from '../../ui/toymaker';
 import { openTrainTable } from '../../ui/train';
@@ -314,6 +315,14 @@ export const STUDIO_SIGNS: Readonly<Record<string, StudioSign>> = {
     at: { x: 590, y: 230 },
     standY: 700,
     open: openJeweler,
+  },
+  /** The Tide Pools hut's right window, clear of the net and turtle below (PANT-2845). */
+  sandcastle: {
+    key: 'lantern.sandcastle-sign',
+    draw: postBoard('#a89580', '#f7dfa8', '#3e9cc4', '🏰🐚'),
+    at: { x: 830, y: 240 },
+    standY: 700,
+    open: openSandcastle,
   },
   /**
    * The Pine Woods Carpenter Shed (PANT-2839): it hangs in the sky gap between the pines on Leafy

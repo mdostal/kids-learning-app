@@ -16,7 +16,7 @@ test.use({ viewport: { width: 1024, height: 768 } });
 /** [sign on the map, the world behind it, room, a sign that still stands there (or null), [studio, sign's name, where it stood (or null: something else stands there)]]. */
 const ROOMS: [SignId, string, string, string | null, [string, string, { x: number; y: number } | null][]][] = [
   ['calm', 'calm', 'cloud-meadow-sky', 'train-table', [['kites', 'kite-workshop', { x: 900, y: 175 }], ['weather', 'weather-conductor', null]]],
-  ['numbers', 'numbers', 'tide-pools-hut', null, [['jeweler', 'jeweler', { x: 590, y: 230 }]]],
+  ['numbers', 'numbers', 'tide-pools-hut', 'sandcastle', [['jeweler', 'jeweler', { x: 590, y: 230 }]]],
   ['sounds', 'letters', 'reading-cabin', null, [['quilt', 'quilt-studio', { x: 775, y: 190 }], ['theater', 'theater', { x: 420, y: 165 }]]],
   ['woods', 'woods', 'leafy-trail', null, [['toymaker', 'toymaker', { x: 600, y: 165 }]]],
 ];
