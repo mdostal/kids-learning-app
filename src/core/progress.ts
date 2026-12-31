@@ -11,6 +11,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readJournalSave, type JournalSave } from './lantern/fieldJournal';
 import { parseOrigami, type OrigamiSave } from './lantern/origami';
 import { readKiteSave, type KiteSave } from './lantern/kites';
 import { readSalon, type SalonSave } from './lantern/salon';
@@ -170,6 +171,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Nature Rubbing Field Journal's next lesson, journal pages and open page (PANT-2850). */
+  journal?: JournalSave;
   /** The Origami Folding Bench's finished lessons and the fleet on the brook (PANT-2847). */
   origami?: OrigamiSave;
   /** The Kite & Wind-Spinner Workshop's next lesson, free-play kite and bell round (PANT-2846). */
@@ -494,6 +497,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const journal = readJournalSave(o.journal);
+  if (journal) child.journal = journal;
   const origami = parseOrigami(o.origami);
   if (origami) child.origami = origami;
   const kites = readKiteSave(o.kites);
@@ -663,6 +668,7 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.journal) copy.journal = readJournalSave(c.journal);
   if (c.origami) copy.origami = parseOrigami(c.origami);
   if (c.kites) copy.kites = readKiteSave(c.kites);
   if (c.weather) copy.weather = readWeatherSave(c.weather);
@@ -1188,6 +1194,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Nature Rubbing Field Journal's lesson, pages and open page for this child (PANT-2850). */
+  setJournal(save: JournalSave): void {
+    const journal = readJournalSave(save);
+    if (journal) this.me.journal = journal;
+    else delete this.me.journal;
+    this.changed();
+  }
+
   /** Keep the Kite Workshop's lesson, free-play kite and bell round for this child (PANT-2846). */
   setKites(save: KiteSave): void {
     const kites = readKiteSave(save);
@@ -1687,6 +1701,7 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.journal &&
       !me.origami &&
       !me.kites &&
       !me.weather &&
@@ -1725,6 +1740,7 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.journal;
     delete me.origami;
     delete me.kites;
     delete me.weather;

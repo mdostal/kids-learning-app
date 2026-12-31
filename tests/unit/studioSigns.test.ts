@@ -34,6 +34,7 @@ vi.mock('../../src/ui/mailroom', () => ({ openMailroom: opener('mailroom') }));
 vi.mock('../../src/ui/origami', () => ({ openOrigami: opener('origami') }));
 vi.mock('../../src/ui/quilt', () => ({ openQuiltStudio: opener('quilt') }));
 vi.mock('../../src/ui/theater', () => ({ openPuppetTheater: opener('theater') }));
+vi.mock('../../src/ui/fieldJournal', () => ({ openFieldJournal: opener('journal') }));
 vi.mock('../../src/ui/toymaker', () => ({ openToymaker: opener('toymaker') }));
 vi.mock('../../src/ui/train', () => ({ openTrainTable: opener('train') }));
 vi.mock('../../src/ui/weather', () => ({ openWeatherConductor: opener('weather') }));
@@ -46,6 +47,7 @@ const signs: [string, string, { x: number; y: number }, { x: number; y: number }
   ['kite-workshop', 'kites', { x: 900, y: 175 }, { x: 900, y: 745 }, [170, 130]],
   ['post-office', 'mailroom', { x: 780, y: 130 }, { x: 800, y: 700 }, [170, 130]],
   ['theater', 'theater', { x: 420, y: 165 }, { x: 420, y: 700 }, [150, 124]],
+  ['field-journal', 'journal', { x: 330, y: 215 }, { x: 330, y: 720 }, [140, 120]],
   ['toymaker', 'toymaker', { x: 600, y: 165 }, { x: 600, y: 700 }, [170, 130]],
   ['weather-conductor', 'weather', { x: 600, y: 195 }, { x: 600, y: 745 }, [170, 104]],
   ['train-table', 'train', { x: 200, y: 230 }, { x: 200, y: 660 }, [170, 130]],

@@ -1,3 +1,5 @@
+import { JOURNAL_SIGN } from '../../core/lantern/fieldJournal';
+import { openFieldJournal } from '../../ui/fieldJournal';
 import { openBandJam } from '../../ui/bandJam';
 import { openClayHut } from '../../ui/clay';
 import { openGreenhouse } from '../../ui/greenhouse';
@@ -22,6 +24,23 @@ import { board, emoji, postBoard, type StudioSign } from './studioSign';
  * Each sign stands clear of every game's box in its place; the notes say where.
  */
 export const STUDIO_SIGNS: Readonly<Record<string, StudioSign>> = {
+  /** The leaf-pressed notebook hanging on the left pine at the trailhead (PANT-2850). */
+  journal: {
+    key: 'lantern.journal-sign',
+    w: 140,
+    h: 120,
+    draw: (g, w, h) => {
+      g.fillStyle = '#5a3a22';
+      g.fillRect(66, 0, 8, 14);
+      board(g, w, 12, h - 18, '#7a4a2a', '#4b2e1a', 14);
+      g.fillStyle = '#fbf3df';
+      g.fillRect(24, 22, w - 44, h - 38);
+      emoji(g, '🍂', 50, w / 2, h / 2 + 4);
+    },
+    at: JOURNAL_SIGN,
+    standY: 720,
+    open: openFieldJournal,
+  },
   /** The Meadow Overlook train table (PANT-2831): a painted sign at the top left of Cloud Meadow opens it over the meadow. */
   train: {
     key: 'lantern.train-sign',
