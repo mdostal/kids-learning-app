@@ -25,7 +25,7 @@ import { ParentArea } from '../../src/parent/parentArea';
  *         Every drawing has an id of its own, also one the shelf had no room for (no space or colon in it).
  *     forget(child: string): Promise<void>     empties the slot (as phonics.forget and learning.store.forget do)
  *     remove(id)                               as today, and empties the slot that holds this very picture
- *   PictureBackend stays all / put / delete: the slot is one more row of the same store ('kla-pictures', version 1,
+ *   PictureBackend is all / get / put / delete: get reads one row by its id. The slot is one more row of the same store ('kla-pictures', version 1,
  *     which an older build can still open), its strokes under the key `marks` as PaintMark[], at any depth.
  *     It is never listed or counted as a picture of the shelf.
  *   #game data-easel      'none' (a blank sheet), or '<id>:x,y x,y x,y x,y': the drawing that hangs there and where the
@@ -212,7 +212,7 @@ describe('a damaged slot counts as empty (AC2)', () => {
 describe('a device that refuses', () => {
   it('to read: the slot is empty, and nothing throws', async () => {
     const refuse = () => Promise.reject(new Error('refused'));
-    const pictures = shelf({ all: refuse, put: refuse, delete: refuse });
+    const pictures = shelf({ all: refuse, get: refuse, put: refuse, delete: refuse });
     expect(await slot(pictures).last('c1')).toBeNull();
   });
 
@@ -359,6 +359,34 @@ describe('the guide speaks once for a picture (AC4)', () => {
     const { id } = (await pictures.last('c1'))!;
     await Promise.all([pictures.told('c1', id), pictures.forget('c1'), pictures.told('c1', id)]);
     expect(await pictures.last('c1')).toBeNull();
+  });
+
+  it('is not said again in this visit when the device would not keep that it was said', async () => {
+    const backend = memoryBackend();
+    let full = false;
+    const pictures = shelf({ ...backend, put: (p) => (full ? Promise.reject(new Error('no room')) : backend.put(p)) });
+    await pictures.save(DRAW, {}, [], drawing(100), 'c1');
+    const { id } = (await pictures.last('c1'))!;
+    full = true;
+    await pictures.told('c1', id).catch(() => undefined);
+    expect((await pictures.last('c1'))?.told, 'the tile went and came back').toBe(true);
+    full = false;
+    await pictures.save(DRAW, {}, [], drawing(300), 'c1');
+    expect((await pictures.last('c1'))?.told, 'the next picture is new').toBe(false);
+  });
+
+  it('showing one drawing, or saying so, never reads the whole shelf (30 large ones would stop the walk)', async () => {
+    const backend = memoryBackend();
+    const all = vi.fn(backend.all);
+    const pictures = shelf({ ...backend, all });
+    await pictures.save(DRAW, {}, [], drawing(100), 'c1');
+    all.mockClear();
+    const last = await pictures.last('c1');
+    expect(last?.marks).toEqual(drawing(100).marks);
+    await pictures.told('c1', last!.id);
+    expect((await pictures.last('c1'))?.told).toBe(true);
+    expect(await pictures.last('c2')).toBeNull();
+    expect(all).not.toHaveBeenCalled();
   });
 
   it('those who show the easel hear of every change to a slot', async () => {

@@ -228,7 +228,7 @@ export interface ParentCopyDeps {
 /** The words of "Keep the progress", for a parent: plain and short. */
 export const COPY_WORDS = {
   title: 'Keep the progress',
-  what: 'A copy is a small file with every child’s stars, stickers, levels and settings, and their first name if you typed one. It goes only where you put it: the game sends nothing anywhere. The grown-up PIN and the saved pictures are not in it. Bringing a copy back takes the children’s drawings off the easel on the map; My pictures stays as it is.',
+  what: 'A copy is a small file with every child’s stars, stickers, levels and settings, and their first name if you typed one. It goes only where you put it: the game sends nothing anywhere. The grown-up PIN and the saved pictures are not in it. Bringing a copy back takes the children’s drawings off the easel on the map; My pictures stays as it is. A drawing that is only on the easel is lost.',
   save: 'Save a copy',
   bring: 'Bring back a copy',
   saved: (name: string) => `The copy is named ${name}. Look for it in this device’s downloads.`,

@@ -216,6 +216,7 @@ describe('Grown-ups: keep the progress', () => {
     const s = setup({ pictures });
     toDevice(s);
     expect(COPY_WORDS.what).toContain('off the easel');
+    expect(COPY_WORDS.what, 'told before the yes').toContain('A drawing that is only on the easel is lost.');
     await pick(new File([otherDevice()], 'copy.json'));
     q('.p-copy-cancel')!.click();
     await settle();

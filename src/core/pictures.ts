@@ -78,6 +78,8 @@ export type SaveResult = { ok: true; picture: SavedPicture } | { ok: false; reas
 /** Where pictures are kept. IndexedDB in the app, memory in tests (and when IndexedDB is missing). */
 export interface PictureBackend {
   all(): Promise<unknown[]>;
+  /** One row by its id, or undefined. `all` copies every drawing on the shelf, which can take seconds on a slow tablet. */
+  get(id: string): Promise<unknown>;
   put(row: { id: string }): Promise<void>;
   delete(id: string): Promise<void>;
 }
@@ -145,6 +147,8 @@ export class Pictures {
   private readonly slotListeners = new Set<() => void>();
   /** Slot changes run one after another, so none writes back what another just emptied. */
   private slotTurn: Promise<unknown> = Promise.resolve();
+  /** Drawings the guide has spoken about in this visit, for a device that would not keep it. */
+  private readonly spokenOf = new Set<string>();
 
   constructor(
     private readonly backend: PictureBackend,
@@ -213,14 +217,15 @@ export class Pictures {
   /** The child's last free drawing, or null: none yet, damaged, or a device that will not read. */
   async last(child: string): Promise<LastDrawing | null> {
     await this.slotTurn;
-    const slot = (await this.slots()).find((s) => s.id === SLOT + child);
-    return slot ? { id: slot.picture, marks: slot.marks, told: slot.told === true } : null;
+    const slot = await this.slot(child);
+    return slot && { id: slot.picture, marks: slot.marks, told: slot.told === true || this.spokenOf.has(slot.picture) };
   }
 
   /** The guide has spoken about this drawing: he does not again, also after a restart. */
   async told(child: string, id: string): Promise<void> {
+    this.spokenOf.add(id);
     await this.inTurn(async () => {
-      const slot = (await this.slots()).find((s) => s.id === SLOT + child);
+      const slot = await this.slot(child);
       if (slot?.picture === id && !slot.told) await this.backend.put({ ...slot, told: true } as SlotRow);
     });
   }
@@ -250,6 +255,16 @@ export class Pictures {
     return () => this.slotListeners.delete(fn);
   }
 
+  /** One child's slot, read without the shelf beside it. */
+  private async slot(child: string): Promise<SlotRow | null> {
+    try {
+      const row = await this.backend.get(SLOT + child);
+      return validSlot(row) ? row : null;
+    } catch {
+      return null;
+    }
+  }
+
   private async slots(): Promise<SlotRow[]> {
     try {
       return (await this.backend.all()).filter(validSlot);
@@ -277,6 +292,7 @@ export function memoryBackend(): PictureBackend {
   const rows = new Map<string, { id: string }>();
   return {
     all: async () => [...rows.values()].map((p) => structuredClone(p)),
+    get: async (id) => structuredClone(rows.get(id)),
     put: async (p) => {
       rows.set(p.id, structuredClone(p));
     },
@@ -314,6 +330,7 @@ export function indexedDbBackend(factory: IDBFactory | undefined = globalThis.in
   const store = async (mode: IDBTransactionMode) => (await db()).transaction(STORE, mode).objectStore(STORE);
   return {
     all: async () => request((await store('readonly')).getAll()),
+    get: async (id) => request<unknown>((await store('readonly')).get(id)),
     put: async (p) => {
       await request((await store('readwrite')).put(p));
     },
