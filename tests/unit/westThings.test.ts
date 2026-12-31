@@ -44,9 +44,9 @@ const far = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
 /** Measured on the painting (research.yaml), as world points. */
 const APPLES: Pt[] = [
   { x: -2497, y: 1018 }, { x: -2566, y: 1078 }, { x: -2164, y: 2003 }, { x: -2652, y: 2006 },
-  { x: -2574, y: 2104 }, { x: -2619, y: 2151 }, { x: -2448, y: 2154 },
+  { x: -2574, y: 2104 }, { x: -2619, y: 2151 }, { x: -2448, y: 2154 }, { x: -2657, y: 1833 },
 ];
-const BASKETS: (Pt & { r: number })[] = [{ x: -2439, y: 2214, r: 34 }, { x: -2264, y: 2191, r: 30 }];
+const BASKETS: (Pt & { r: number })[] = [{ x: -2439, y: 2214, r: 34 }, { x: -2264, y: 2191, r: 30 }, { x: -2424, y: 2285, r: 30 }];
 const WHEEL: Pt = { x: -1725.5, y: 792.5 };
 
 const mill = (): WorldThing => {
@@ -63,7 +63,7 @@ const fruits = (): WorldThing[] => {
   expect(all, 'things that leave grass or a basket').not.toEqual([]);
   return all;
 };
-/** The new things: at least one apple thing, the two baskets and the mill. */
+/** The new things: at least one apple thing, the three baskets and the mill. */
 const added = (): WorldThing[] => {
   const all = [...fruits(), mill()];
   expect(all.length).toBeGreaterThanOrEqual(4);
@@ -80,7 +80,7 @@ const TOP_BAR = 118;
 const underLantern = (p: Pt): boolean => Math.abs(p.x - PATH_LANTERN.x) < PATH_LANTERN.width / 2 && Math.abs(p.y - PATH_LANTERN.y) < PATH_LANTERN.height / 2;
 
 describe('apples and baskets (AC1)', () => {
-  it('the seven fallen apples and the fruit of two baskets, each where it is painted', () => {
+  it('the eight fallen apples and the fruit of three baskets, each where it is painted', () => {
     const apples = picks('grass').flatMap((t) => t.parts);
     expect(apples).toHaveLength(APPLES.length);
     for (const at of APPLES) expect(apples.filter((p) => far(p.at, at) <= 12), `the apple at ${at.x},${at.y}`).toHaveLength(1);
