@@ -1,6 +1,7 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
 import { BOOK, HUD, PATH_LANTERN } from '../../src/core/layout';
+import { whoRow } from '../../src/core/whoLayout';
 
 export const DESIGN = { width: 1180, height: 820 };
 
@@ -9,6 +10,12 @@ export async function tapDesign(page: Page, x: number, y: number): Promise<void>
   const box = await page.locator('#game canvas').boundingBox();
   if (!box) throw new Error('canvas not found');
   await page.touchscreen.tap(box.x + (x / DESIGN.width) * box.width, box.y + (y / DESIGN.height) * box.height);
+}
+
+/** On "Who is playing?" with this many children: tap the badge of child `i` (0 is the first). */
+export async function tapWho(page: Page, children: number, i: number): Promise<void> {
+  const { x, y } = whoRow(children).at[i];
+  await tapDesign(page, x, y);
 }
 
 /**

@@ -51,7 +51,8 @@ import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
-import { boot, BOOT_GROW_MS, holdBoot, releaseBoot } from '../../ui/bootScreen';
+import { boot, BOOT_GROW_MS, bootCovers, holdBoot, releaseBoot } from '../../ui/bootScreen';
+import { opening } from '../opening';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
 import { currentQualityTier, detectDeviceFacts, qualityProfile, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
@@ -199,6 +200,8 @@ interface Flake {
 const GAME_CARD = 'game-card';
 /** True once the initial session arrival fly-in has played (never replays on building exit). */
 let sessionArrivalPlayed = false;
+/** The opening flight fades in this fast over "Who is playing?". */
+const FLIGHT_FADE_MS = 220;
 /** `?exitFrom=` is used by the first home map only. */
 let exitFromOnce = false;
 
@@ -833,14 +836,21 @@ export class LanternHomeScene extends Phaser.Scene {
         autoDevEdit,
         arrivedFrom: arrivedFrom !== undefined,
         sessionArrivalPlayed,
+        asking: opening.asking,
         swoop: params.get('swoop'),
         webdriver: navigator.webdriver,
       });
     if (autoArrive) {
       sessionArrivalPlayed = true;
-      // Once the boot screen's window has grown to the clip's own first frame (tools/boot/boot.css).
-      holdBoot();
-      this.time.delayedCall(BOOT_GROW_MS, () => this.triggerFlyIn());
+      opening.flightComes();
+      if (bootCovers()) {
+        // Once the boot screen's window has grown to the clip's own first frame (tools/boot/boot.css).
+        holdBoot();
+        this.time.delayedCall(BOOT_GROW_MS, () => this.triggerFlyIn());
+      } else {
+        // After "Who is playing?", which stays on top until the clip is there and then fades into it.
+        this.time.delayedCall(0, () => this.triggerFlyIn(FLIGHT_FADE_MS));
+      }
     }
     if (LANDING_CAPTURE) this.holdLanding();
   }
@@ -968,7 +978,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /** Run the startup (or preview-bar replay) arrival: the clip, the Lite layers or a fade, then a pan to the guide. */
-  private triggerFlyIn(): void {
+  private triggerFlyIn(fadeInMs = 0): void {
     if (this.card || this.leaving || this.playing || this.flyIn || this.devEditing) return;
     this.svc.sound.play(Tones.sparkle);
     this.flyIn = startVillageFlyIn(this, {
@@ -982,7 +992,11 @@ export class LanternHomeScene extends Phaser.Scene {
           if (f.visible) f.puppet.play('wave');
         }
       },
-      onShown: releaseBoot,
+      fadeInMs,
+      onShown: () => {
+        releaseBoot();
+        opening.flightShown();
+      },
       onDone: () => {
         this.flyIn = null;
         markState('flyIn', 'done');

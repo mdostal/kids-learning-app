@@ -12,12 +12,32 @@ const BOOT_HOLD_MAX_MS = 1500;
 
 let grown = false;
 let held = false;
+let onLeave: (() => void)[] = [];
 
 function leave(): void {
   const screen = document.getElementById('boot');
   if (!screen || !grown || held || screen.classList.contains('boot-gone')) return;
   screen.classList.add('boot-gone');
   setTimeout(() => screen.remove(), BOOT_FADE_MS);
+  for (const fn of onLeave.splice(0)) fn();
+}
+
+/** The boot screen is still over the game (its last fade counts as gone). */
+export function bootCovers(): boolean {
+  const screen = document.getElementById('boot');
+  return !!screen && !screen.classList.contains('boot-gone');
+}
+
+/** Runs `fn` when the boot screen starts its last fade, or at once when it is gone. Returns how to call it off. */
+export function whenBootLeaves(fn: () => void): () => void {
+  if (!bootCovers()) {
+    fn();
+    return () => {};
+  }
+  onLeave.push(fn);
+  return () => {
+    onLeave = onLeave.filter((f) => f !== fn);
+  };
 }
 
 /** The arrival is about to play: the grown view stays up until its first picture is there, so the map does not blink between the two. */

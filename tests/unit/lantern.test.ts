@@ -1,4 +1,5 @@
 import { Progress } from '../../src/core/progress';
+import { WHO_RING, WHO_ROOM } from '../../src/core/whoLayout';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -364,7 +365,8 @@ describe('painted art (docs/lantern/README.md)', () => {
 
   it('the app loads every painted file, and nothing else is in the folder', () => {
     // The sticker book's play pages load their stickers and pages when the book opens (sticker-playscape).
-    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS, ...STICKER_PLAY_ASSETS];
+    // "Who is playing?" loads its room and ring only when there is more than one child (src/scenes/WhoScene.ts).
+    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS, ...STICKER_PLAY_ASSETS, WHO_ROOM, WHO_RING];
     // World tiles outside the launch block are painted and kept, but only loaded with ?world=all.
     const loaded = new Set(all.map((a) => a.file));
     const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));

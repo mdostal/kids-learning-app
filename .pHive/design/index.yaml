@@ -1,4 +1,4 @@
-updated_at: "2026-12-31T03:40:00-06:00"
+updated_at: "2026-12-31T04:50:00-06:00"
 briefs:
   - topic: "loading-screen"
     surface_kind: "screen"
@@ -23,3 +23,15 @@ briefs:
     source: "standalone"
     linked_story: "ls-01-try-again"
     created_at: "2026-12-31T03:00:00-06:00"
+  - topic: "who-is-playing"
+    surface_kind: "screen"
+    brief_path: ".pHive/design/who-is-playing/brief.md"
+    wireframe_path: ".pHive/design/who-is-playing/brief.md"  # Frame0 is not installed: working pages
+    export_paths:
+      - ".pHive/design/who-is-playing/v1.jpg"
+      - ".pHive/design/who-is-playing/v2.jpg"
+      - ".pHive/design/who-is-playing/built.jpg"
+    selected_rendition: 1  # picked while the founder was away: a proposal until he has seen it
+    source: "standalone"
+    story_id: "t-129"
+    created_at: "2026-12-31T04:50:00-06:00"

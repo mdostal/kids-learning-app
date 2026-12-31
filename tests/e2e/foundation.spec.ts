@@ -1,6 +1,6 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
-import { expectScene, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
+import { expectScene, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, tapWho } from './helpers';
 
 /** Seed kla.progress (v2) before the page loads; only on the first load, so reloads keep what the game saved. */
 async function seed(page: Page, data: unknown): Promise<void> {
@@ -136,8 +136,7 @@ test.describe('who is playing', () => {
     await page.goto('./');
     await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: waitFor(10_000) });
     await expect(game(page)).toHaveAttribute('data-stars', '0');
-    // Badges sit in one row, 240 px apart, centred: the owl (second child) is right of centre.
-    await tapDesign(page, 590 + 120, 550);
+    await tapWho(page, 2, 1); // the owl, the second child
     await expect(game(page)).toHaveAttribute('data-who', '0');
     await expectScene(page, 'hub');
     await expect(game(page)).toHaveAttribute('data-stars', '1');
@@ -166,7 +165,7 @@ test.describe('grown-ups: children and the Progress page', () => {
     });
     await page.goto('./');
     await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: waitFor(10_000) });
-    await tapDesign(page, 590 - 120, 550); // Ada's bear
+    await tapWho(page, 2, 0); // Ada's bear
     await expect(game(page)).toHaveAttribute('data-who', '0');
 
     await tapSpot(page, SPOTS.grownUp);

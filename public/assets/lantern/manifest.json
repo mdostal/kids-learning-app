@@ -3367,6 +3367,24 @@
       "reference": "a wooden sign of the game (which one was not written down)",
       "steps": "generated on flat blue, keyed out with the edge colour taken from inside the sign, trimmed, resized to 256 px high (Lanczos), stored with tools/lantern/to_webp.py",
       "approved_by": null
+    },
+    "who/room.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-31",
+      "prompt": "Repaint the first reference picture as a finished game background for a young children's learning game, keeping its layout exactly: the same camera (seen straight on like a stage set, slightly from above), the same wall and floor line, and every thing in the same place and at the same size. Paint it in the look of the second and third reference pictures: soft 3D rendered plush-toy world, rounded chunky shapes, warm timber, felt, wool and knit textures, warm golden lantern light, gentle shadows, cosy storybook colours.\n\nA warm wooden dress-up room in a cosy cottage. Left to right, exactly where the first reference picture has them:\n1. Far left: a tall rounded wooden front door with a small round glowing window (the way back).\n2. A low padded wooden bench with a soft brown felt cushion.\n3. A small wooden chair with a round red felt cushion.\n4. A window seat with a soft pale-blue cushion, under a wooden-framed window showing a snowy winter afternoon with a soft blue sky.\n5. A little round wooden stool with a green felt top.\n6. Far right: a red wooden toy box with a golden stripe, closed.\n7. High on the wall above the bench and chair: one small warm glowing wall lantern on a wooden bracket.\nKeep the wall above the bench on the left, and the upper right wall, plain and empty (things are added there later): no shelves, no pictures, no mirrors, no hooks there.\n\nThe bottom third of the picture is an empty wooden plank floor with one big round coral felt rug in the middle, completely free of furniture, toys or clutter, where a character can walk from left to right.\n\nNo characters, no people, no animals, no faces on any objects. No letters, no numbers, no words, no writing anywhere. No borders or frames. Original design.",
+      "reference": "places/dress-up-house.webp",
+      "steps": "The whole dress-up house room, made smaller (1652x1148) and saved as WebP at quality 70 for the dim cabin behind \"Who is playing?\" (t-129). Nothing repainted.",
+      "approved_by": null
+    },
+    "who/ring.webp": {
+      "kind": "place-prop",
+      "size": "256x256",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-31T04:31:00Z",
+      "notes": "The braided peach rim and bow of places/sky-medallion.webp with its felt disc cut out: the ring round each badge on \"Who is playing?\" (t-129)",
+      "prompt": "Cloud Meadow cream felt medallion with braided peach border"
     }
   }
 }

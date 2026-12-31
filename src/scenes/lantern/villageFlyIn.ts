@@ -27,6 +27,8 @@ export interface FlyInOptions {
   readonly mapScale: number;
   /** Defaults to the `prefers-reduced-motion` media query. */
   readonly reducedMotion?: boolean;
+  /** The clip fades in this long over what is on screen (the boot screen's view is its first frame: 0). */
+  readonly fadeInMs?: number;
   /** Called at the end of the pan, once the camera rests on the guide, so characters can cheer. */
   readonly onLand?: () => void;
   /** Called once the arrival's own first picture is on screen (or it turns out there is none), so whatever covered the map can go. */
@@ -247,6 +249,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     // Unseen until the clip has a frame to show. Until then the boot screen's grown window, which is a picture
     // of that same first frame, is still up (src/ui/bootScreen.ts).
     const show = (): void => {
+      if (opts.fadeInMs) wrapper.style.transition = `opacity ${opts.fadeInMs}ms linear`;
       wrapper.style.opacity = '1';
       opts.onShown?.();
     };
@@ -266,7 +269,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
       clip?.tap();
     });
 
-    clip = playClip(video, {
+    const callbacks = {
       onCut: () => {
         wrapper.style.transition = `opacity ${ARRIVAL.cutMs}ms linear`;
         wrapper.style.opacity = '0';
@@ -278,7 +281,8 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
       },
       // Whatever is up (the clip's last frame, or the boot screen's view) stays until the Lite layers are drawn, so the switch does not show.
       onStuck: () => runLite('lite-fallback', unmount),
-    });
+    };
+    clip = playClip(video, callbacks, undefined, opts.fadeInMs ? ARRIVAL.coveredStallMs : ARRIVAL.stallMs);
   }
 
   return {

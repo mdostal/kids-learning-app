@@ -3,7 +3,7 @@ import { findDoor, HOME_MAP, toScreen, TRAIL_NODES, type Pt, type TrailNode } fr
 import { tileAt, tileRect } from '../../src/core/lantern/worldMap';
 import CALM_LEVELS from '../../content/calm/levels.json' with { type: 'json' };
 import { MAX_PICTURES } from '../../src/core/pictures';
-import { answerGameCard, DESIGN, expectScene, holdDesign, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
+import { answerGameCard, DESIGN, expectScene, holdDesign, openMap, passGate, recordSpeech, spoken, SPOTS, tapMapPlace, tapSpot, tapWho } from './helpers';
 import { expectGuideAtOrBeside, mapSettled } from './lantern-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
@@ -388,12 +388,12 @@ test('it is let go with the tile of the easel, and comes back with it, without a
 
 test('two children on one tablet: each sees only her own drawing (AC1)', async ({ page }) => {
   const game = page.locator('#game');
-  /** Start the app and press a badge: the two sit 240 px apart round the middle. */
+  /** Start the app and press a badge. */
   const play = async (who: 'c1' | 'c2'): Promise<void> => {
     await start(page);
     await expect(game).toHaveAttribute('data-who', '1', { timeout: waitFor(10_000) });
     await page.waitForTimeout(500);
-    await tapDesign(page, DESIGN.width / 2 + (who === 'c1' ? -120 : 120), 550);
+    await tapWho(page, 2, who === 'c1' ? 0 : 1);
     await expect(game).toHaveAttribute('data-who', '0');
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress')!).current)).toBe(who);
     await expectScene(page, 'home');
