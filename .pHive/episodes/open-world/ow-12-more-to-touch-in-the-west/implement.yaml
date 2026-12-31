@@ -1,0 +1,14 @@
+step_id: implement
+status: completed
+timestamp: '2026-12-30T21:48:25-06:00'
+notes: >-
+  Seven apples and two baskets in eight things to pick, the mill wheel, and a caterpillar in the orchard. The painted wheel
+  face could not turn as it is (a second hub went round), so one clean spoke is repeated eight times inside its own oval.
+  A picked apple's grass is clean paint from right beside it, its colours moved to those round the hole.
+artifacts:
+- src/core/lantern/worldThings.ts
+- src/core/lantern/mendPatch.ts
+- src/scenes/lantern/millWheel.ts
+- src/scenes/lantern/HomeScene.ts
+- src/core/lantern/ambientCreatures.ts
+- src/core/sound.ts

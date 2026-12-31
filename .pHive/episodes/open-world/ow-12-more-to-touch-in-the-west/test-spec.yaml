@@ -1,0 +1,11 @@
+step_id: test-spec
+status: completed
+timestamp: '2026-12-30T19:01:14-06:00'
+notes: >-
+  Failing tests only (11 unit, 6 browser); the contract is at the top of tests/unit/westThings.test.ts. Proven to be satisfiable on a rough copy, since deleted.
+  Decided by the orchestrator: a junction under the apple trees near (-2230, 2108), joined to orchardTable over open grass, so that every apple and basket can be seen.
+  Found: Calm is not still today for picked vegetables and for tapped animals anywhere on the map; mended in this story for all of them.
+artifacts:
+- tests/unit/westThings.test.ts
+- tests/e2e/west-things.spec.ts
+- tests/unit/ambientCreatures.test.ts
