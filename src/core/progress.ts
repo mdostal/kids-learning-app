@@ -52,6 +52,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { validFabric } from './lantern/loom';
 import { readKnit } from './lantern/millinery';
 import { copyHouse, validHouse, type House } from './lantern/dollhouse';
 import { ROW_FIX_KINDS } from './activities/calm/levels';
@@ -675,7 +676,8 @@ function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): Wor
   const knit = readKnit(worn.knit);
   if (knit) out.knit = knit;
   const t = obj(worn.color);
-  const hat = ownedColor('hat', t?.hat, owned);
+  if (validFabric(worn.fabric)) out.fabric = worn.fabric;
+  const hat = out.fabric ? undefined : ownedColor('hat', t?.hat, owned);
   const scarf = ownedColor('scarf', t?.scarf, owned);
   if (hat || scarf) out.color = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };
   return out;
