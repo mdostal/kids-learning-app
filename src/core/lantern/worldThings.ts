@@ -480,6 +480,27 @@ export const APPLE_SHADY: WorldThing = {
   parts: [{ id: 'apple', at: orchard(2, 98, 470), r: 12, mend: { fruit: [oval(1.7, 0.3, 11.5, 10.5)], outline: oval(0, 0, 17, 16), clean: { x: -34, y: -6 } } }],
 };
 
+/** The dark apple in the shade between two trees, further up. */
+export const APPLE_DARK: WorldThing = {
+  id: 'apple-dark',
+  tap: 'pick',
+  leaves: 'grass',
+  node: 'orchardApples',
+  area: { x: -2657, y: 1833, width: 76, height: 76 },
+  parts: [
+    {
+      id: 'apple',
+      at: orchard(2, 94.5, 296.5),
+      r: 14,
+      mend: {
+        fruit: [outlineOf([-14, 0.5], [-13, -4.5], [-8.5, -9], [-2.5, -12], [4.5, -12.5], [11, -11], [14.5, -7.5], [14.5, -2.5], [12, 3.5], [7.5, 8.5], [2.5, 12], [-2.5, 12.8], [-7.5, 10.8], [-12, 6.5])],
+        outline: outlineOf([-17, 0.6], [-15.8, -5.5], [-10.6, -11.2], [-3.1, -14.9], [5.5, -15.3], [13.1, -13.1], [17.2, -8.9], [17.5, -3], [14.9, 4.3], [9.5, 10.7], [3.1, 14.9], [-3.1, 15.7], [-9.2, 13.3], [-14.6, 7.9]),
+        clean: { x: -13, y: 28 },
+      },
+    },
+  ],
+};
+
 /** Two apples close together at the west side of the orchard: a tap reaches the nearer one. */
 export const APPLES_WEST: WorldThing = {
   id: 'apples-west',
@@ -513,7 +534,7 @@ export const APPLE_BASKET: WorldThing = {
   parts: [{ id: 'apple', at: orchard(2, 302, 617), r: 12, mend: { fruit: [oval(2.1, 1.2, 11.4, 11)], outline: oval(0, 0, 17, 16), clean: { x: 0, y: -34 } } }],
 };
 
-/** The clay basket with two green fruits. They come out and its dark inside is left. (The third basket, further down, is on land that is not open.) */
+/** The clay basket with two green fruits. They come out and its dark inside is left. */
 export const CLAY_BASKET: WorldThing = {
   id: 'clay-basket',
   tap: 'pick',
@@ -561,6 +582,30 @@ export const WOODEN_BASKET: WorldThing = {
   ],
 };
 
+/** The basket of pears at the lower edge of the open land. The two fruits on top come out. */
+export const PEAR_BASKET: WorldThing = {
+  id: 'pear-basket',
+  tap: 'pick',
+  leaves: 'basket',
+  node: 'orchardApples',
+  area: { x: -2425, y: 2280, width: 80, height: 48 },
+  parts: [
+    {
+      id: 'fruit',
+      at: orchard(2, 328, 749),
+      r: 17,
+      mend: {
+        fruit: [
+          outlineOf([-18, 1], [-16, -4], [-12, -7], [-7, -9], [-2, -8.5], [-1, -6], [-4, -1], [-8, 4], [-10, 7.5], [-15, 6]),
+          outlineOf([4, -11], [9, -8], [13, -3], [18, 3], [20, 8], [19, 13], [14, 17], [7, 17.5], [1, 15], [-2, 10], [-4.5, 5], [-2, 0], [0, -6]),
+        ],
+        outline: outlineOf([-20, 1], [-18, -5], [-13, -9], [-7, -11], [-1, -10.5], [4, -13], [10, -10], [15, -4], [20, 2], [22, 8], [21, 14], [15, 18], [6, 18.5], [-1, 16], [-4, 10], [-10, 9.5], [-16, 8]),
+        clean: { x: 19.5, y: -4, width: 7, height: 12 },
+      },
+    },
+  ],
+};
+
 /**
  * The water mill's wheel (ow-12, src/scenes/lantern/millWheel.ts). It lies over the join of two tiles. The touch area
  * is the wheel with its rim: only mill and river, so a tap on the bridge or the bank still walks the guide.
@@ -600,10 +645,12 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   APPLE_EASEL,
   APPLE_SUNNY,
   APPLE_SHADY,
+  APPLE_DARK,
   APPLES_WEST,
   APPLE_BASKET,
   CLAY_BASKET,
   WOODEN_BASKET,
+  PEAR_BASKET,
   MILL_WHEEL,
 ];
 
