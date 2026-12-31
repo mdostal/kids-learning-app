@@ -31,13 +31,14 @@ import SOUTH from './southThings.json' with { type: 'json' };
  *   It is never busy: the voice budget in foleyToys.ts keeps fast taps from piling up.
  * - `ring`: the school bell swings in its tower and rings (ow-04).
  * - `quack`: the duck bobs on the pond and quacks (ow-04).
+ * - `turn`: the river pushes the mill wheel round: its spokes go round inside the rim, with small splashes (ow-12).
  * - `dusk`: the sun-and-moon bell rings and the home map drifts into dusk, or back to day (PANT-2651).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'dusk';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'turn' | 'dusk';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'dusk'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'turn', 'dusk'];
 
-/** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. A ride and a spin begin with a walk: they last until they are done. */
+/** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. A ride and a spin begin with a walk: they last until they are done, and so does a turn. */
 export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
   shake: 1100,
   swing: 2000,
@@ -47,6 +48,7 @@ export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
   spin: 2200,
   ring: 2400,
   quack: 1400,
+  turn: 2800,
   dusk: 1200,
 };
 
@@ -60,7 +62,7 @@ export interface ThingPart {
   /**
    * The picture cut out of the painting that moves (centre and size): a whole tree for `shake`,
    * the lantern and its hook for `swing`, the door leaf for `peek`. It turns about its foot,
-   * its top and its left edge.
+   * its top and its left edge. For `turn`: the oval inside the wheel's rim.
    */
   cut?: Pt & { width: number; height: number };
   /** A musical part's scale degree (0..7 of `PENTA`); a `note` part without one is not an instrument (the acorn basket). */
@@ -559,6 +561,18 @@ export const WOODEN_BASKET: WorldThing = {
   ],
 };
 
+/**
+ * The water mill's wheel (ow-12, src/scenes/lantern/millWheel.ts). It lies over the join of two tiles. The touch area
+ * is the wheel with its rim: only mill and river, so a tap on the bridge or the bank still walks the guide.
+ */
+export const MILL_WHEEL: WorldThing = {
+  id: 'mill-wheel',
+  tap: 'turn',
+  node: 's43p4',
+  area: { x: -1725, y: 794, width: 130, height: 144 },
+  parts: [{ id: 'wheel', at: { x: -1725.5, y: 792.5 }, r: 60, cut: { x: -1725.5, y: 792.5, width: 114, height: 142 } }],
+};
+
 /** Every interactive thing on the home map. */
 export const WORLD_THINGS: readonly WorldThing[] = [
   GARDEN,
@@ -590,6 +604,7 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   APPLE_BASKET,
   CLAY_BASKET,
   WOODEN_BASKET,
+  MILL_WHEEL,
 ];
 
 /** How long a picked part takes to grow back (ms). */

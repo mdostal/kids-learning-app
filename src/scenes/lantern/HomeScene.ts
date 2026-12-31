@@ -18,7 +18,7 @@ import { playEntranceMoment, type EntranceMomentHandle } from './entranceMoment'
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
 import { ensureFootprintTextures } from './footprintTextures';
-import { inPlacedArea, pickPlaced, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { inPlacedArea, MILL_WHEEL, pickPlaced, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { StoryStage } from "./storyStage";
 import { mittenReplayDue, sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
@@ -68,6 +68,7 @@ import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '.
 import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../core/lantern/paintedGround';
 import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, SLED_RUN_MS, sledRun, sledRunEase, sledRunPose, type SledSeat } from '../../core/lantern/sledRig';
 import { SledProp, sledTextures } from './sledProp';
+import { MillWheel } from './millWheel';
 import { bobDuck, measure, ringBell, type ThingMoved } from './southThings';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
@@ -301,6 +302,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly picked = new Set<string>();
   /** Parts of world things still shaking, swinging, puffing or peeking (`thing/part`). */
   private readonly moving = new Set<string>();
+  /** The mill wheel, while it turns. */
+  private wheel: MillWheel | null = null;
   /** Every part of a world thing tapped since the map opened (`thing/part`), for the tests. */
   private readonly tapped = new Set<string>();
   /** Adaptive quality tier (`rich` | `lite`), tracked rich overlays, preview bar, and active 3D fly-in. */
@@ -766,6 +769,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.cocoa = null;
       this.easel?.destroy();
       this.easel = null;
+      this.wheel?.stop();
       this.flyIn?.cancel();
       this.flyIn = null;
       this.devOverlay?.destroy();
@@ -1249,6 +1253,7 @@ export class LanternHomeScene extends Phaser.Scene {
     let dropped = false;
     for (const id of plan.drop) {
       if (this.largeShown.has(id)) this.dropLarge(id);
+      if (this.wheel?.liesOn(id)) this.wheel.stop();
       const img = this.tileImages.get(id);
       if (img) {
         this.tweens.killTweensOf(img);
@@ -3183,7 +3188,8 @@ export class LanternHomeScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true })
         .setName(`thing-${thing.id}`);
       // At the top edge of the land the map cannot scroll further, and a thing there always shows between the top bar's buttons: it lies over the strip that takes the taps. The buttons, in the HUD's own scene, still come first.
-      if (toScreen({ x: 0, y: thing.area.y - thing.area.height / 2 }).y - WORLD_SCREEN.y < TOP_BAND) zone.setDepth(TOP_BAND_DEPTH + 1);
+      // The mill wheel does too: from the bridge its upper half shows there.
+      if (thing.tap === 'turn' || toScreen({ x: 0, y: thing.area.y - thing.area.height / 2 }).y - WORLD_SCREEN.y < TOP_BAND) zone.setDepth(TOP_BAND_DEPTH + 1);
       // The zone's box, and within it the thing's own touch area where that is not the whole box (`onThing`).
       if (zone.input) zone.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => box.contains(x, y) && this.onThing(thing, zone, x, y);
       this.thingZones.set(thing.id, zone);
@@ -3206,7 +3212,10 @@ export class LanternHomeScene extends Phaser.Scene {
           }
           // Where the only apple just was there is nothing to miss: it is growing back.
           this.svc.sound.play(ready ? Tones.oops : Tones.tap);
-        } else if (!part) this.svc.sound.play(Tones.tap);
+        } else if (!part) {
+          this.svc.sound.play(Tones.tap);
+          if (thing.tap === 'turn') this.wheel?.tapAgain();
+        }
         else if (thing.tap === 'pick') this.pick(thing, this.shiftedPart(thing.id, part));
         else if (thing.tap === 'note' || thing.tap === 'dusk') this.playToy(thing, part);
         else this.react(thing, this.shiftedPart(thing.id, part));
@@ -3259,7 +3268,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
   }
 
-  /** Shake, swing, puff, peek or spin: the part plays its reaction once and can be tapped again when it is over. */
+  /** Shake, swing, puff, peek, spin or turn: the part plays its reaction once and can be tapped again when it is over. */
   private react(thing: WorldThing, part: ThingPart): void {
     if (thing.tap === 'pick' || thing.tap === 'note' || thing.tap === 'dusk') return;
     const key = `${thing.id}/${part.id}`;
@@ -3272,7 +3281,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const moved = (most: ThingMoved): void => this.markMoved(key, most);
     if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
     else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
-    const tex = part.cut && !southThing ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
+    const tex = part.cut && !southThing && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
     if (thing.tap === 'shake') this.shake(part, tex);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
     else if (thing.tap === 'puff') this.puff(part);
@@ -3294,8 +3303,16 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     }
     else if (thing.tap === 'peek') this.peek(part, tex);
+    else if (thing.tap === 'turn') {
+      // Free again when the wheel rests, however slowly the frames come.
+      this.turnWheel((most) => {
+        moved(most);
+        this.moving.delete(key);
+        this.markThings();
+      });
+    }
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
-    if (thing.tap === 'ride' || thing.tap === 'spin') return;
+    if (thing.tap === 'ride' || thing.tap === 'spin' || thing.tap === 'turn') return;
     this.time.delayedCall(TAP_MS[thing.tap], () => {
       this.moving.delete(key);
       this.markThings();
@@ -3421,6 +3438,32 @@ export class LanternHomeScene extends Phaser.Scene {
       onComplete: () => {
         moved(most);
         lantern.destroy();
+      },
+    });
+  }
+
+  /** The mill wheel turns once (millWheel.ts), its spokes cut from the large pictures when those are on show. */
+  private turnWheel(done: (most: ThingMoved) => void): void {
+    const oval = MILL_WHEEL.parts[0]!.cut!;
+    const tiles = this.tilesUnder(oval.x - oval.width / 2, oval.y - oval.height / 2, oval.width, oval.height);
+    this.wheel = new MillWheel(this, {
+      paint: tiles?.every((t) => this.tileImages.has(t.id)) ? {
+        tiles: tiles.map((t) => t.id),
+        px: tiles.some((t) => this.largeShown.has(t.id)) ? 2 : 1,
+        draw: (ctx) => this.drawTiles(ctx, tiles, oval.x, oval.y, 1, 1, true),
+        // Whole px, as the camera's rounding stands them (`showTile`).
+        drawShown: (ctx) => {
+          for (const tile of tiles) {
+            const img = this.tileImages.get(tile.id);
+            if (img) ctx.drawImage(img.texture.getSourceImage() as CanvasImageSource, Math.floor(img.x), Math.floor(img.y), img.displayWidth, img.displayHeight);
+          }
+        },
+      } : null,
+      depth: TILE_DEPTH + 0.5,
+      still: this.motionStill,
+      done: (most) => {
+        this.wheel = null;
+        done(most);
       },
     });
   }
