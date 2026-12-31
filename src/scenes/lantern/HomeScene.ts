@@ -235,6 +235,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private exitMoment: ExitMomentView | null = null;
   private entranceMoment: EntranceMomentHandle | null = null;
   private walkToken = 0;
+  private topBand: Phaser.GameObjects.Zone | null = null;
   private leaving = false;
   private card: Phaser.GameObjects.Container | null = null;
   private flakes: Flake[] = [];
@@ -707,7 +708,10 @@ export class LanternHomeScene extends Phaser.Scene {
       // A tap never waits for an exit moment: it stops at once and the tap does what it always does.
       this.exitMoment?.cancel();
       // A tap during the arrival speeds it up (villageFlyIn.ts); it never starts a walk.
-      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      // Land shows between the top bar's buttons too: nobody walks there, but the tap is heard.
+      if (over[0] && over[0] === this.topBand) this.waveAtTap();
+      if (over.length > 0) return;
       // Another finger already walks the guide: this one's tap on open snow is ignored.
       if (!this.walkOwner.down(p.id)) return;
       this.dragging = true;
@@ -716,8 +720,7 @@ export class LanternHomeScene extends Phaser.Scene {
       // He stands there already, so nobody walks: he waves instead, so that no tap is silent.
       const at = this.dragNode && toScreen(TRAIL_NODES[this.dragNode as TrailNode]);
       if (at && Phaser.Math.Distance.BetweenPoints(this.hero, at) < 4) {
-        tapNudge(this, this.hero, 'guide', { bounce: false });
-        this.hero.puppet.play('wave');
+        this.waveAtTap();
       }
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
@@ -2337,13 +2340,20 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /** The answer to a tap that sends nobody anywhere: the soft sound, and the guide waves, unless he is on his way, spinning or away with the sled. */
+  private waveAtTap(): void {
+    tapNudge(this, this.hero, 'guide', { bounce: false });
+    if (!this.hero.walkingTo && !this.spinning && !this.sledRiding) this.hero.puppet.play('wave');
+  }
+
   /**
    * An invisible strip under the top bar's buttons that swallows taps, so a tap on a button never
    * also walks to a sign under it. Nothing is painted there: a white band behind the bar washed out
    * the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
    */
   private addTopBand(): void {
-    const band = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
+    // No handler of its own: the tap and layout sweeps know it by that. The scene's own touch handler answers.
+    const band = this.topBand = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
     // A signpost that shows between the buttons still answers there. The buttons are in the HUD's own scene and come first.
     if (band.input) band.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => {
       if (!box.contains(x, y)) return false;

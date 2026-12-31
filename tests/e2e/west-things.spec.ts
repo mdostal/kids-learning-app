@@ -113,6 +113,8 @@ const cellDiff = (a: Rgb, b: Rgb): number => (Math.abs(a[0] - b[0]) + Math.abs(a
 /** How different two looks are: over the whole box, and in the cell that differs most (0 to 255). */
 const differ = (a: Look, b: Look): number => a.reduce((t, c, i) => t + cellDiff(c, b[i]!), 0) / a.length;
 const spot = (a: Look, b: Look): number => Math.max(...a.map((c, i) => cellDiff(c, b[i]!)));
+/** The part of the box, 0 to 1, that is plainly different: what an eye catches, not one bright dot. */
+const share = (a: Look, b: Look): number => a.filter((c, i) => cellDiff(c, b[i]!) > 20).length / a.length;
 const mean = (a: Look): Rgb => [0, 1, 2].map((k) => a.reduce((t, c) => t + c[k]!, 0) / a.length) as Rgb;
 /** Cells as red as an apple. */
 const red = (a: Look): number => a.filter(([r, g]) => r > 110 && r - g > 60).length;
@@ -328,6 +330,8 @@ for (const [how, calm] of [['with Calm', true], ['on a device that asks for less
       still('the wheel', move);
       expect(Math.max(...frames.spokes.map((f) => differ(f, before.spokes))), 'the spokes stand still').toBeLessThan(1);
       expect(Math.max(...frames.foot.map((f) => spot(f, before.foot))), 'the splash still shows').toBeGreaterThan(15);
+      // Two small drops are not an answer when the sound is off (walk of the west, F3).
+      expect(Math.max(...frames.foot.map((f) => share(f, before.foot))), 'and it is easy to see').toBeGreaterThan(0.3);
     });
     await test.step('the animal', async () => {
       const { animal, boxes, key } = await byTheAnimal(page, calm);
@@ -342,3 +346,18 @@ for (const [how, calm] of [['with Calm', true], ['on a device that asks for less
     });
   });
 }
+
+test('a tap on the land between the top bar\'s buttons is answered, and nobody walks (walk of the west, F4)', async ({ page }) => {
+  await listen(page);
+  await wakeAt(page, 'painting');
+  const game = page.locator('#game');
+  const home = await game.getAttribute('data-guide-at');
+  for (const [x, y] of [[540, 60], [500, 110]] as const) {
+    const [bobs, heard] = [await game.getAttribute('data-tap-nudge'), (await notes(page)).length];
+    await holdDesign(page, x, y);
+    await expect(game).not.toHaveAttribute('data-tap-nudge', bobs ?? '');
+    await expect(game).toHaveAttribute('data-tap-nudge', /^guide:\d+$/);
+    expect((await notes(page)).slice(heard), 'the soft tap').toContain(Tones.tap[0]!.freq);
+  }
+  expect(await game.getAttribute('data-guide-at'), 'he stays where he is').toBe(home);
+});
