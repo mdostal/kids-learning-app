@@ -29,6 +29,7 @@ import { addPlacePicture } from './placePicture';
 import { thereAndBack } from './steady';
 import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
+import { screenAt } from './hiDpi';
 
 /** Scenes the map opens over; they pause while it is open. */
 const WALK_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
@@ -205,12 +206,12 @@ export class MapScene extends Phaser.Scene {
         .setName('map-world-tap')
         .setInteractive({ useHandCursor: true });
       sheet.add(worldZone);
-      this.onTap(worldZone, (pointer) => {
+      this.onTap(worldZone, (at) => {
         if (this.card) return;
-        if (this.downPt && Phaser.Math.Distance.Between(this.downPt.x, this.downPt.y, pointer.x, pointer.y) > 28) return;
+        if (this.downPt && Phaser.Math.Distance.Between(this.downPt.x, this.downPt.y, at.x, at.y) > 28) return;
         sound.play(Tones.tap);
         // A tap on the pale land beyond goes as far as the open land does.
-        this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(pointer.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(pointer.y, W.y + 1, W.y + W.height - 1) }));
+        this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(at.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(at.y, W.y + 1, W.y + W.height - 1) }));
       });
     }
 
@@ -1043,17 +1044,17 @@ export class MapScene extends Phaser.Scene {
   /**
    * A tap is a press and a release on the same thing. Acting on the press alone
    * closed the map while the finger was still down, and the release then landed
-   * on whatever was under it in the place behind.
+   * on whatever was under it in the place behind. `act` is told where, in design px.
    */
-  private onTap(target: Phaser.GameObjects.GameObject, act: (pointer: Phaser.Input.Pointer) => void): void {
+  private onTap(target: Phaser.GameObjects.GameObject, act: (at: { x: number; y: number }) => void): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       this.pressed = target;
-      this.downPt = { x: pointer.x, y: pointer.y };
+      this.downPt = screenAt(pointer);
     });
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
       const tapped = this.pressed === target;
       this.pressed = undefined;
-      if (tapped && !this.closing) act(pointer);
+      if (tapped && !this.closing) act(screenAt(pointer));
       this.downPt = undefined;
     });
   }

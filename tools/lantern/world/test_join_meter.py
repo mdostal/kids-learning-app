@@ -14,7 +14,7 @@ CONTRACT for the developer: a new file, tools/lantern/world/join_meter.py.
   measure(tiles, cols=None, rows=None) -> {((c, r), (c2, r2)): ratio}
       `tiles` as c3.load gives them; one entry for each join, the left or upper tile first. cols and rows narrow it as in c3.check.
 
-  main(argv)    argv[0] is the program, argv[1] the worlds folder. Prints a line for each join: "-2,1|-1,1 12.8". Returns 0:
+  main(argv)    argv[0] is the program, argv[1] the worlds folder. Prints a line for each join: "-2,1|-1,1 12.8 4.1@688". Returns 0:
                 it measures and does not judge.
 
 The two real joins are kept here as 24 px strips cut from the tiles shipped on 2026-12-30 (12 px of each tile), because
@@ -81,6 +81,17 @@ class Meter(unittest.TestCase):
         self.assertEqual(set(jm.measure(self.tiles(), cols=[0])), {((0, 0), (0, 1))})
         self.assertEqual(set(jm.measure(self.tiles(), rows=[1])), {((0, 1), (1, 1))})
 
+    def test_a_line_through_one_house_is_found_and_where(self):
+        whole = grainy(4, 200, 1376)
+        a, b = whole[:100], whole[100:].copy()
+        before = jm.worst_piece(a, b, 'S')[0]
+        b[:, 688:774] += 14
+        far, at = jm.worst_piece(a, b, 'S')
+        self.assertGreater(far, 5)
+        self.assertGreater(far, before + 5)
+        self.assertEqual(at, 688)
+        self.assertEqual(jm.worst_piece(a.transpose(1, 0, 2), b.transpose(1, 0, 2), 'E'), (far, at))
+
     def test_the_command_reads_a_worlds_folder(self):
         tiles = self.tiles()
         with tempfile.TemporaryDirectory() as d:
@@ -93,7 +104,7 @@ class Meter(unittest.TestCase):
             said = io.StringIO()
             with contextlib.redirect_stdout(said):
                 self.assertIn(jm.main(['join_meter.py', d]), (0, None))
-        lines = re.findall(r'^(-?\d+,-?\d+\|-?\d+,-?\d+) (\d+\.\d)$', said.getvalue(), re.M)
+        lines = re.findall(r'^(-?\d+,-?\d+\|-?\d+,-?\d+) (\d+\.\d) (?:-?\d+\.\d@\d+)$', said.getvalue(), re.M)
         self.assertEqual({j for j, _ in lines}, {'0,0|1,0', '0,1|1,1', '0,0|0,1', '1,0|1,1'})
         self.assertAlmostEqual(float(dict(lines)['0,1|1,1']), jm.ratio(tiles[0, 1], tiles[1, 1], 'E'), delta=.06)
 
