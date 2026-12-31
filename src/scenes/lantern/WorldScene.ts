@@ -1,5 +1,8 @@
 import { miniature } from '../glasshouse/art';
 import { openGlasshouse } from '../glasshouse/studio';
+import { openCobbler } from '../../ui/cobbler';
+import { starter } from '../../core/cobbler';
+import { shoeArt } from '../../ui/shoeArt';
 import { openClinic } from '../../ui/clinic';
 import { dayOf } from '../../core/progress';
 import { openSalon } from '../../ui/salon';
@@ -221,6 +224,10 @@ export class LanternWorldScene extends WorldScene {
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
       const house = place.id === 'dress-up-house';
+      if (house && id === 'cobbler') {
+        this.addCobbler(at);
+        continue;
+      }
       if (house && id === 'salon') {
         this.salonSign(at);
         this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.salon());
@@ -674,6 +681,47 @@ export class LanternWorldScene extends WorldScene {
     });
     this.buddyView = buddy;
     showBuddy();
+  }
+
+  private addCobbler(at: Hotspot): void {
+    const key = 'cobbler-shelf';
+    const tex = createCanvasTexture(this, key, 400, 260);
+    if (!tex) return;
+    const paint = () => {
+      const pair = this.svc.progress.child.cobbler ?? starter('rain');
+      const c = tex.context;
+      c.clearRect(0, 0, 400, 260);
+      c.fillStyle = '#fff2cb';
+      c.beginPath();
+      c.roundRect(8, 8, 384, 234, 52);
+      c.fill();
+      c.strokeStyle = '#834c36';
+      c.lineWidth = 12;
+      c.stroke();
+      c.fillStyle = '#955331';
+      c.fillRect(0, 211, 400, 40);
+      c.save();
+      c.translate(10, 40);
+      shoeArt(c, pair.left, true);
+      c.translate(190, 0);
+      shoeArt(c, pair.right);
+      c.restore();
+      tex.refresh();
+    };
+    paint();
+    this.add.image(at.x, at.y, key).setDisplaySize(at.width, at.width * .65).setDepth(.5);
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    this.events.once(shutdown, () => this.textures.remove(key));
+    this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => {
+      if (this.leaving) return;
+      this.scene.pause();
+      const dispose = openCobbler(this.svc, () => {
+        this.events.off(shutdown, dispose);
+        paint();
+        this.scene.resume();
+      });
+      this.events.once(shutdown, dispose);
+    });
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */

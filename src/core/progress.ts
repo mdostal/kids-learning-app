@@ -1,4 +1,5 @@
 import { freshGlobe, parseGlobe, type Globe } from './activities/calm/globe';
+import { readDesign, type Design } from './cobbler';
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
@@ -240,6 +241,7 @@ export interface Child {
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
   globe?: Globe;
+  cobbler?: Design;
   /** The dollhouse this child decorated in free play (PANT-2823); the dollhouse in the Dress-up House shows it. */
   dollhouse?: House;
   /**
@@ -546,6 +548,8 @@ function parseChild(v: unknown): Child | null {
   if (errands) child.errands = errands;
   const globe = parseGlobe(o.globe);
   if (globe) child.globe = globe;
+  const design = readDesign(o.cobbler);
+  if (design) child.cobbler = design;
   const placed = parsePlacements(o.playPages);
   if (placed.length) child.playPages = placed;
   if (Array.isArray(o.room)) {
@@ -668,6 +672,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.globe) copy.globe = parseGlobe(c.globe);
+  if (c.cobbler) copy.cobbler = readDesign(c.cobbler);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
   if (c.clay) copy.clay = parseClay(c.clay);
@@ -871,6 +876,11 @@ export class Progress {
     this.me.finds.push(id);
     this.changed();
     return true;
+  }
+
+  setCobbler(design: Design): void {
+    this.me.cobbler = readDesign(design);
+    this.changed();
   }
 
   /** The current child's room (BD-07), or none yet. One room per child: saving again replaces it. */
@@ -1747,6 +1757,7 @@ export class Progress {
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.globe &&
+      !me.cobbler &&
       !me.dollhouse &&
       !me.homeAt &&
       !me.walker &&
@@ -1788,6 +1799,7 @@ export class Progress {
     me.skills = {};
     delete me.room;
     delete me.globe;
+    delete me.cobbler;
     delete me.dollhouse;
     delete me.homeAt;
     delete me.walker;
