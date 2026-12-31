@@ -15,6 +15,8 @@ export const OUTFIT_LAYERS = ['hat', 'scarf', 'mittens'] as const;
 export type OutfitLayer = (typeof OUTFIT_LAYERS)[number];
 
 export interface WornLayers {
+  /** Print, fiber and up to six swatches from the loom. */
+  fabric?: string;
   knit?: Knit;
   hat: boolean;
   scarf: boolean;
@@ -149,6 +151,7 @@ export function swapLayers(worn: WornLayers, plush = false, mittens = true): Wor
   const now = mittens ? worn : withoutMittens(worn);
   const i = cycle.findIndex((c) => sameWorn(c, now));
   const next = { ...(cycle[(i + 1) % cycle.length] ?? cycle[0]!) };
+  if (worn.fabric) next.fabric = worn.fabric;
   if (worn.knit) next.knit = worn.knit;
   return worn.color ? { ...next, color: { ...worn.color } } : next;
 }
@@ -157,6 +160,8 @@ export function wornLabel(worn: WornLayers): string {
   const on = OUTFIT_LAYERS.filter((layer) => worn[layer]);
   return on.length ? on.join(',') : 'none';
 }
+
+export const fabricKey = (skin: string) => 'loom.hat.' + skin;
 
 function attachment(m: LayerMount, texture = m.texture): Attachment {
   return { texture, x: m.x, y: m.y, ox: m.ox, oy: m.oy, sx: m.flip ? -S : S, sy: S, rot: 0 };
@@ -186,7 +191,8 @@ export function dressPuppet(puppet: Puppet, worn: WornLayers, hasTexture: (key: 
   for (const m of WINTER_MOUNTS) {
     const layer = layerOf(m);
     const color = layer === 'mittens' ? undefined : worn.color?.[layer];
-    const key = color ? woolKey(m.texture, color) : m.texture;
-    puppet.setCover(m.slot, worn[layer] ? attachment(m, color && hasTexture(key) ? key : mountTexture(m, puppet.skin)) : null);
+    const print = layer === 'hat' && worn.fabric ? fabricKey(puppet.skin) : undefined;
+    const key = print ?? (color ? woolKey(m.texture, color) : m.texture);
+    puppet.setCover(m.slot, worn[layer] ? attachment(m, (print || color) && hasTexture(key) ? key : mountTexture(m, puppet.skin)) : null);
   }
 }

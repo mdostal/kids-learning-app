@@ -841,7 +841,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'beside-toy-box': { x: 960, y: 450, width: 80, height: 80, standAt: { x: 960, y: 760 } },
     },
     props: {
-      'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
+      'toy-box': { x: 1080, y: 468, width: 104, height: 104, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
       // Under the window seat, 24 px clear of the sewing basket and every other house box.
       runway: { x: 780, y: 484, width: 104, height: 88, standAt: { x: 780, y: 780 } },

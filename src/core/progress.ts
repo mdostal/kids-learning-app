@@ -15,6 +15,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readSandSave, type SandSave } from './lantern/sandcastle';
 import { readStargazerSave, type StargazerSave } from './lantern/stargazer';
 import { readJournalSave, type JournalSave } from './lantern/fieldJournal';
 import { parseOrigami, type OrigamiSave } from './lantern/origami';
@@ -35,6 +36,8 @@ import { readWeatherSave, type WeatherSave } from './lantern/weather';
  * current child, so scenes do not need to know there can be several.
  */
 
+import { tailorSave, type TailorSave } from './lantern/tailor';
+import { readCake, type Cake } from './lantern/bakery';
 import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
@@ -50,6 +53,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { validFabric } from './lantern/loom';
 import { readKnit } from './lantern/millinery';
 import { copyHouse, validHouse, type House } from './lantern/dollhouse';
 import { ROW_FIX_KINDS } from './activities/calm/levels';
@@ -153,6 +157,8 @@ interface Sale {
 }
 
 export interface Child {
+  bakeryUnlocked?: true;
+  bakeryCake?: Cake;
   clinicPatch?: Patch;
   picnicCloth?: Motif;
   /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
@@ -179,6 +185,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Sandcastle Beach Architect's next lesson, free-play beach and moat (PANT-2845). */
+  sandcastle?: SandSave;
   /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
   stargazer?: StargazerSave;
   /** The Nature Rubbing Field Journal's next lesson, journal pages and open page (PANT-2850). */
@@ -242,6 +250,7 @@ export interface Child {
   errands?: Record<string, ErrandProgress>;
   /** The friend currently walking alongside the guide as a travel buddy (W2c), if any. */
   buddy?: FriendId;
+  tailor?: TailorSave;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
   globe?: Globe;
@@ -487,6 +496,9 @@ function parseChild(v: unknown): Child | null {
     breaths: o.breaths as BreathCount,
   });
   child.done = keys(o.done);
+  if (o.bakeryUnlocked === true) child.bakeryUnlocked = true;
+  const cake = readCake(o.bakeryCake);
+  if (cake) child.bakeryCake = cake;
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const clay = parseClay(o.clay);
   if (clay) child.clay = clay;
@@ -512,6 +524,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const sandcastle = readSandSave(o.sandcastle);
+  if (sandcastle) child.sandcastle = sandcastle;
   const stargazer = readStargazerSave(o.stargazer);
   if (stargazer) child.stargazer = stargazer;
   const journal = readJournalSave(o.journal);
@@ -528,7 +542,9 @@ function parseChild(v: unknown): Child | null {
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
   if (o.clinicPatch === 'heart' || o.clinicPatch === 'star') child.clinicPatch = o.clinicPatch;
-  if (typeof o.buddy === 'string' && isFriendId(o.buddy)) {
+  const tailor = tailorSave.safeParse(o.tailor);
+  if (tailor.success) child.tailor = tailor.data;
+  if (!child.tailor?.following && typeof o.buddy === 'string' && isFriendId(o.buddy)) {
     child.buddy = o.buddy;
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
   }
@@ -664,7 +680,8 @@ function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): Wor
   const knit = readKnit(worn.knit);
   if (knit) out.knit = knit;
   const t = obj(worn.color);
-  const hat = ownedColor('hat', t?.hat, owned);
+  if (validFabric(worn.fabric)) out.fabric = worn.fabric;
+  const hat = out.fabric ? undefined : ownedColor('hat', t?.hat, owned);
   const scarf = ownedColor('scarf', t?.scarf, owned);
   if (hat || scarf) out.color = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };
   return out;
@@ -680,6 +697,8 @@ function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
+  if (c.tailor) copy.tailor = { ...c.tailor, pattern: { ...c.tailor.pattern } };
+  if (c.bakeryCake) copy.bakeryCake = readCake(c.bakeryCake);
   if (c.globe) copy.globe = parseGlobe(c.globe);
   if (c.cobbler) copy.cobbler = readDesign(c.cobbler);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
@@ -696,6 +715,7 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.sandcastle) copy.sandcastle = readSandSave(c.sandcastle);
   if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
   if (c.journal) copy.journal = readJournalSave(c.journal);
   if (c.origami) copy.origami = parseOrigami(c.origami);
@@ -1133,6 +1153,18 @@ export class Progress {
     return true;
   }
 
+  wearPlush(save: TailorSave): void {
+    this.me.tailor = tailorSave.parse(save);
+    delete this.me.buddy;
+    this.changed();
+  }
+
+  saveBakery(cake: Cake, unlocked: boolean): void {
+    this.me.bakeryCake = readCake(cake);
+    if (unlocked) this.me.bakeryUnlocked = true;
+    this.changed();
+  }
+
   /** The current child's clay hut, if they have played in it. */
   get clay(): ClaySave | undefined {
     return parseClay(this.me.clay);
@@ -1257,6 +1289,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Sandcastle Beach Architect's lesson, free-play beach and moat for this child (PANT-2845). */
+  setSandcastle(save: SandSave): void {
+    const sandcastle = readSandSave(save);
+    if (sandcastle) this.me.sandcastle = sandcastle;
+    else delete this.me.sandcastle;
+    this.changed();
+  }
+
   /** Keep the Stargazer studio's lesson and free-play sky for this child (PANT-2849). */
   setStargazer(save: StargazerSave): void {
     const stargazer = readStargazerSave(save);
@@ -1323,13 +1363,15 @@ export class Progress {
    * friend also records them as met. Returns true if the buddy changed.
    */
   setBuddy(id: FriendId | null): boolean {
+    if (id !== null && !isFriendId(id)) return false;
+    const custom = this.me.tailor?.following;
+    if (this.me.tailor) this.me.tailor.following = false;
     if (id === null) {
-      if (!this.me.buddy) return false;
+      if (!this.me.buddy && !custom) return false;
       delete this.me.buddy;
       this.changed();
       return true;
     }
-    if (!isFriendId(id)) return false;
     const metChanged = !this.me.metFriends.includes(id);
     const buddyChanged = this.me.buddy !== id;
     if (!metChanged && !buddyChanged) return false;
@@ -1759,6 +1801,7 @@ export class Progress {
       me.done.length === 0 &&
       me.finds.length === 0 &&
       me.treasures.length === 0 &&
+      !me.bakeryCake && !me.bakeryUnlocked &&
       !me.stories &&
       !me.picnicCloth &&
       !me.clay &&
@@ -1773,6 +1816,7 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.sandcastle &&
       !me.stargazer &&
       !me.journal &&
       !me.origami &&
@@ -1782,6 +1826,7 @@ export class Progress {
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
+      !me.tailor &&
       !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
@@ -1803,6 +1848,8 @@ export class Progress {
     me.done = [];
     me.finds = [];
     me.treasures = [];
+    delete me.bakeryCake;
+    delete me.bakeryUnlocked;
     delete me.stories;
     delete me.picnicCloth;
     delete me.clay;
@@ -1817,6 +1864,7 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.sandcastle;
     delete me.stargazer;
     delete me.journal;
     delete me.origami;
@@ -1826,6 +1874,7 @@ export class Progress {
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
+    delete me.tailor;
     delete me.clinicPatch;
     me.skills = {};
     delete me.room;

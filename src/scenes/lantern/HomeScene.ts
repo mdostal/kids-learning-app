@@ -1,3 +1,4 @@
+import { fitPattern } from './tailorArt';
 import { miniature } from '../glasshouse/art';
 import { DOM_COVER, isCovered } from '../../core/domCover';
 import { reducedMotion } from '../../core/motion';
@@ -13,7 +14,7 @@ import { signDoors, signSkill, signStars } from '../../core/lantern/signRooms';
 import { EASEL_TILE } from '../../core/lantern/easel';
 import { EaselPicture } from './easelPicture';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
-import { paintedPlace } from '../../core/lantern/places';
+import { HUD_BOXES, paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
 import { playEntranceMoment, type EntranceMomentHandle } from './entranceMoment';
 import { snowfallAt } from '../../core/lantern/worldSnow';
@@ -26,7 +27,7 @@ import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } fr
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { mendPatch, type PickMend } from '../../core/lantern/mendPatch';
 import { storyPropArt } from '../storyArt';
-import { DPR } from '../hiDpi';
+import { DPR, pointerTravel } from '../hiDpi';
 import { blockTiles, findTile, HOME_TILE_ID, largeTile, MAP_OPENS, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
@@ -87,6 +88,9 @@ import { HomeErrands } from './homeErrands';
 import { openPicnic } from '../../ui/picnic';
 import { HomeSecrets } from './homeSecrets';
 import { openTrailEdges } from '../../core/lantern/errands';
+import { openBakery } from '../../ui/bakery';
+import { pastry } from '../../ui/bakeryArt';
+import { BAKERY_SIGN, freshCake } from '../../core/lantern/bakery';
 import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 import { settle, thereAndBack } from '../steady';
@@ -152,9 +156,11 @@ const FX_SMOKE = 'lantern.fx.smoke';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.5;
 const GLOW_DIM = 0.24;
-/** Height of the strip under the top bar that swallows taps (design px). */
+/** Height of the top bar's strip (design px): beside its buttons it takes the taps. */
 const TOP_BAND = 118;
 const TOP_BAND_DEPTH = 45_000;
+/** A tap this close to a button of the top bar was meant for it (design px). */
+const HUD_MISS = 24;
 /** Skill labels show within this distance of the guide (design pixels) and fade out past it (PANT-2485, ui-redo slice 1). */
 const LABEL_NEAR = 460;
 /** A showing skill label keeps this far inside the screen's edges and below the top band. */
@@ -213,7 +219,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private friends = new Map<FriendId, PuppetView>();
   private buddyResting = false;
   private buddyView: PuppetView | null = null;
-  private buddyId: FriendId | null = null;
+  private buddyId: FriendId | 'tailored' | null = null;
   /**
    * The walk to the sled before a ride (t-045): the walk's token (a tap elsewhere, a drag or a card
    * changes it and calls the ride off), the rider walking over, where a rider that is not the buddy
@@ -235,6 +241,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private exitMoment: ExitMomentView | null = null;
   private entranceMoment: EntranceMomentHandle | null = null;
   private walkToken = 0;
+  private topBand: Phaser.GameObjects.Zone | null = null;
   private leaving = false;
   private card: Phaser.GameObjects.Container | null = null;
   private flakes: Flake[] = [];
@@ -459,6 +466,7 @@ export class LanternHomeScene extends Phaser.Scene {
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
+    this.addBakery();
     const { garden } = this.svc.progress.globe;
     if (garden.length) {
       const at = toScreen(TRAIL_NODES.calm);
@@ -707,7 +715,10 @@ export class LanternHomeScene extends Phaser.Scene {
       // A tap never waits for an exit moment: it stops at once and the tap does what it always does.
       this.exitMoment?.cancel();
       // A tap during the arrival speeds it up (villageFlyIn.ts); it never starts a walk.
-      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      // Right beside a button of the top bar nobody walks, but the tap is heard.
+      if (over[0] && over[0] === this.topBand) this.waveAtTap();
+      if (over.length > 0) return;
       // Another finger already walks the guide: this one's tap on open snow is ignored.
       if (!this.walkOwner.down(p.id)) return;
       this.dragging = true;
@@ -716,8 +727,7 @@ export class LanternHomeScene extends Phaser.Scene {
       // He stands there already, so nobody walks: he waves instead, so that no tap is silent.
       const at = this.dragNode && toScreen(TRAIL_NODES[this.dragNode as TrailNode]);
       if (at && Phaser.Math.Distance.BetweenPoints(this.hero, at) < 4) {
-        tapNudge(this, this.hero, 'guide', { bounce: false });
-        this.hero.puppet.play('wave');
+        this.waveAtTap();
       }
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
@@ -1573,11 +1583,12 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private syncBuddy(): void {
-    const id = this.svc.progress.buddy ?? null;
+    const tailor = this.svc.progress.child.tailor;
+    const id = tailor?.following ? 'tailored' : this.svc.progress.buddy ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
     this.syncRider();
-    if (id === this.buddyId) return;
+    if (id === this.buddyId && id !== 'tailored') return;
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -1589,16 +1600,17 @@ export class LanternHomeScene extends Phaser.Scene {
       WALK_BOUNDS,
     ) ?? { x: this.hero.x, y: this.hero.y };
     const rig = parseRig(roundCreature);
-    const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
+    const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id === 'tailored' ? 'sprout' : id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
     buddy.warmGlowEnabled = qualityProfile(this.qualityTier).warmLightPools;
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
     buddy.onStep = (x, y, foot, dx, dy) => this.stampFootprint(buddy, x, y, foot, dx, dy, false);
-    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    if (id === 'tailored' && tailor) fitPattern(buddy, tailor.pattern);
+    else dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
-      this.svc.sound.play(FRIEND_GREET_TONES[id]);
+      this.svc.sound.play(FRIEND_GREET_TONES[id === 'tailored' ? 'sprout' : id]);
       buddy.puppet.play('cheer');
       if (id === MITTEN_STORY.friend) this.handleStoryEvent({ trigger: 'tapFriend' });
     });
@@ -2286,6 +2298,48 @@ export class LanternHomeScene extends Phaser.Scene {
     return handle;
   }
 
+  private addBakery(): void {
+    const at = toScreen(BAKERY_SIGN);
+    const key = 'village-bakery';
+    const tex = this.textures.exists(key) ? this.textures.get(key) as Phaser.Textures.CanvasTexture
+      : createCanvasTexture(this, key, 200, 200);
+    if (!tex) return;
+    const paint = () => {
+      const p = tex.context;
+      p.setTransform(2, 0, 0, 2, 0, 0);
+      p.clearRect(0, 0, 100, 100);
+      p.fillStyle = '#fff3cf';
+      p.beginPath();
+      p.arc(50, 50, 47, 0, Math.PI * 2);
+      p.fill();
+      p.strokeStyle = '#7a3634';
+      p.lineWidth = 5;
+      p.stroke();
+      pastry(p, this.svc.progress.child.bakeryCake ?? { ...freshCake(), left: 'rose', right: 'rose' });
+      tex.refresh();
+    };
+    paint();
+    const sign = this.add.image(at.x, at.y, key).setDisplaySize(112, 112).setDepth(at.y + 80);
+    sign.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+      if (pointerTravel(pointer) >= 12) return;
+      if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn || isCovered()) return;
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.playing = true;
+      this.scene.pause();
+      const dismiss = openBakery(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        if (this.scene.isPaused()) {
+          if (hud) hud.enabled = enabled;
+          paint();
+          this.scene.resume();
+        }
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
+  }
+
   /**
    * The painted houses are the biggest, warmest things on the map, so a small child taps
    * them first. A tap on a house does the same as a tap on its sign.
@@ -2337,16 +2391,24 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /** The answer to a tap that sends nobody anywhere: the soft sound, and the guide waves, unless he is on his way, in the air, spinning or away with the sled. */
+  private waveAtTap(): void {
+    tapNudge(this, this.hero, 'guide', { bounce: false });
+    if (!this.hero.walkingTo && !this.hero.airborne && !this.spinning && !this.sledRiding) this.hero.puppet.play('wave');
+  }
+
   /**
-   * An invisible strip under the top bar's buttons that swallows taps, so a tap on a button never
-   * also walks to a sign under it. Nothing is painted there: a white band behind the bar washed out
-   * the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
+   * An invisible strip behind the top bar's buttons and just round them that takes the taps, so a finger that
+   * misses a button does not walk to what lies under it. Between the two groups the land is land like any other: a path that
+   * leads up the screen shows there, and a child taps it (walk of the west, F4). Nothing is painted here: a white band behind
+   * the bar washed out the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
    */
   private addTopBand(): void {
-    const band = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
+    // No handler of its own: the tap and layout sweeps know it by that. The scene's own touch handler answers.
+    const band = this.topBand = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
     // A signpost that shows between the buttons still answers there. The buttons are in the HUD's own scene and come first.
     if (band.input) band.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => {
-      if (!box.contains(x, y)) return false;
+      if (!box.contains(x, y) || !HUD_BOXES.some((b) => x >= b.left - HUD_MISS && x <= b.right + HUD_MISS && y <= b.bottom + HUD_MISS)) return false;
       const w = this.cameras.main.getWorldPoint(x, y);
       return !this.signPosts.some(({ img }) => Math.abs(w.x - img.x) <= img.displayWidth / 2 && w.y <= img.y && w.y >= img.y - SIGN_HEIGHT);
     };

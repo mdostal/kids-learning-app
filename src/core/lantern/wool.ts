@@ -37,7 +37,7 @@ export function isWool(r: number, g: number, b: number): boolean {
 }
 
 /** Repaint the wool pixels of RGBA `data` in `color`, keeping each pixel's light and shade. */
-export function recolorWool(data: Uint8ClampedArray, color: string): void {
+export function recolorWool(data: Uint8ClampedArray, color: string, sample?: (pixel: number) => number[]): void {
   const c = parseInt(color.slice(2), 16);
   const to = [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
   for (let i = 0; i < data.length; i += 4) {
@@ -46,9 +46,10 @@ export function recolorWool(data: Uint8ClampedArray, color: string): void {
     const g = data[i + 1]!;
     const b = data[i + 2]!;
     if (!isWool(r, g, b)) continue;
+    const dye = sample?.(i / 4) ?? to;
     const shade = hueOf(r / 255, g / 255, b / 255).l / WOOL_LIGHT;
-    data[i] = Math.min(255, Math.round(to[0] * shade));
-    data[i + 1] = Math.min(255, Math.round(to[1] * shade));
-    data[i + 2] = Math.min(255, Math.round(to[2] * shade));
+    data[i] = Math.min(255, Math.round(dye[0] * shade));
+    data[i + 1] = Math.min(255, Math.round(dye[1] * shade));
+    data[i + 2] = Math.min(255, Math.round(dye[2] * shade));
   }
 }

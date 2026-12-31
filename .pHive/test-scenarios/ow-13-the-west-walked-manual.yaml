@@ -1,0 +1,43 @@
+id: ow-13-the-west-walked-manual
+title: "The west on a real tablet: does it look whole, sound right and feel quick?"
+description: "What the walk on the dev site could not judge: a real screen, a real finger and an ear. The walk itself is in .pHive/epics/open-world/docs/west-walk.md."
+mode: spec-walk
+story: ow-13-the-west-walked
+epic: open-world
+preconditions:
+  - "The dev site is open on a real tablet, better an older one, with the sound on and a new child"
+  - "The tablet already had the version before the west, for the first step"
+steps:
+  - action: "Open the game on a tablet that has the version before, tap Update, and look at the stars and the badge"
+    expected: "The new version opens by itself, the stars and badge are the same, and the Painting pin is on the picture map"
+    actor: tester
+  - action: "Walk from the village over the bridge with a finger, and stop on the bridge to look at the mill"
+    expected: "The walk is smooth. No straight line runs over the river, the mill's window or the wheel"
+    actor: tester
+  - action: "Tap the mill wheel, and listen; then again with Calm on"
+    expected: "It sounds like water. The wheel turns and rests without a jump in the picture. With Calm on the answer is still noticed"
+    actor: tester
+  - action: "Tap the Painting sign, and while he speaks tap the easel"
+    expected: "One voice at a time, no words on top of each other"
+    actor: tester
+  - action: "Open Free draw for the first time and press the X at once, while the guide speaks"
+    expected: "The game closes on the first press"
+    actor: tester
+  - action: "Draw a picture with a finger, press the check, and wait until the easel shows"
+    expected: "The wait does not feel long, the picture is seen at once, and he sounds pleased when he says it is hers"
+    actor: tester
+  - action: "Color a picture and join the dots to the end, from the orchard"
+    expected: "Each star lands on its own sign in the orchard, and she is back by the same table"
+    actor: tester
+  - action: "Pick the apples and the fruit quickly, one after another"
+    expected: "Every tap is answered at once; no sound crackles or piles up"
+    actor: tester
+  - action: "Walk from the Painting sign to the lake by tapping the stones, then tap the ice and the lantern"
+    expected: "She finds the way without help, though the sign and the top buttons are near the first stones. The spin looks like fun, not like a fall"
+    actor: tester
+  - action: "Let a child who cannot read play there for five minutes, and say nothing"
+    expected: "She finds something to do by herself, and goes back to look at her picture"
+    actor: tester
+postconditions:
+  - "What was seen and heard is written in the verdict of the story, with the tablet's name"
+  - "Each fault is in the triage queue with a picture"

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
-import { dressPuppet, wornTextures, type WornLayers } from '../../core/lantern/outfits';
+import { patternStamp } from '../../core/lantern/loom';
+import { fabricKey, mountsOf, dressPuppet, wornTextures, type WornLayers } from '../../core/lantern/outfits';
 import { wornOn } from '../../core/lantern/plushSprites';
 import { recolorWool, woolKey } from '../../core/lantern/wool';
 import type { Puppet } from '../../puppet/puppet';
@@ -28,10 +29,33 @@ export function paintWool(scene: Phaser.Scene, worn: WornLayers): void {
   for (const t of wornTextures(worn)) woolTexture(scene, t.base, t.color);
 }
 
-/** Dress a puppet, its bought wool colours included (no mittens on a plush that has no mitten art: wornOn). */
+// Repaint one canvas per skin, even across profile switches and long play sessions.
+const painted = new WeakMap<Phaser.Textures.CanvasTexture, string>();
+function printHat(scene: Phaser.Scene, skin: string, recipe: string) {
+  const base = mountsOf('hat')[0].texture;
+  if (!scene.textures.exists(base)) return;
+  const key = fabricKey(skin);
+  const src = scene.textures.get(base).getSourceImage() as HTMLImageElement;
+  const { width, height } = src;
+  const tex = scene.textures.exists(key) ? scene.textures.get(key) as Phaser.Textures.CanvasTexture
+    : createCanvasTexture(scene, key, width, height);
+  if (!tex || painted.get(tex) === recipe) return;
+  const ctx = tex.getContext();
+  ctx.clearRect(0, 0, width, height);
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, width, height);
+  const stamp = patternStamp(recipe);
+  recolorWool(img.data, '0x000000', i => stamp(i % width / width, Math.floor(i / width) / height));
+  ctx.putImageData(img, 0, 0);
+  tex.refresh();
+  painted.set(tex, recipe);
+}
+
+/** Dress a puppet, its bought wool colours included. */
 export function dressWorn(scene: Phaser.Scene, puppet: Puppet, worn: WornLayers): void {
   const shown = wornOn(puppet.skin, worn);
   paintWool(scene, shown);
+  if (shown.hat && shown.fabric) printHat(scene, puppet.skin, shown.fabric);
   dressPuppet(puppet, shown, (key) => scene.textures.exists(key));
   const k = shown.knit;
   if (!k) return;
