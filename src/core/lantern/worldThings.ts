@@ -588,7 +588,7 @@ export const PEAR_BASKET: WorldThing = {
   tap: 'pick',
   leaves: 'basket',
   node: 'orchardApples',
-  area: { x: -2425, y: 2280, width: 80, height: 48 },
+  area: { x: -2425, y: 2282, width: 80, height: 52 },
   parts: [
     {
       id: 'fruit',
