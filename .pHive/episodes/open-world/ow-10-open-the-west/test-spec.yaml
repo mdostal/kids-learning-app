@@ -1,0 +1,21 @@
+step_id: test-spec
+status: completed
+timestamp: '2026-12-30T13:15:36-06:00'
+notes: failing tests only; the names they count on are at the top of tests/unit/openWest.test.ts; AC7 is a measurement and has no test
+artifacts:
+- tests/unit/openWest.test.ts
+- tests/unit/homeMap-before-west.json
+- tests/e2e/open-west.spec.ts
+- tests/unit/openSouth.test.ts
+- tests/unit/worldMap.test.ts
+- tests/unit/lantern.test.ts
+- tests/unit/signRooms.test.ts
+- tests/unit/mapLayout.test.ts
+- tests/unit/budget.test.ts
+- tests/unit/packs.test.ts
+- tests/unit/home-map-spacing.test.ts
+- tests/e2e/helpers.ts
+- tests/e2e/pack-helpers.ts
+- tests/e2e/open-south.spec.ts
+- tests/e2e/packs.spec.ts
+- tests/e2e/lantern.spec.ts

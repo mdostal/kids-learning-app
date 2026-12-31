@@ -11,6 +11,8 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readStargazerSave, type StargazerSave } from './lantern/stargazer';
+import { readJournalSave, type JournalSave } from './lantern/fieldJournal';
 import { parseOrigami, type OrigamiSave } from './lantern/origami';
 import { readKiteSave, type KiteSave } from './lantern/kites';
 import { readSalon, type SalonSave } from './lantern/salon';
@@ -45,6 +47,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { copyHouse, validHouse, type House } from './lantern/dollhouse';
 import { ROW_FIX_KINDS } from './activities/calm/levels';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
 import { onPage, PAGE_CAP, PLAY_PAGES, parsePlacements, pageSpot, pageTilt, findPlaySticker, SAVED_CAP, type Placement } from './stickerPlay';
@@ -170,6 +173,10 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
+  stargazer?: StargazerSave;
+  /** The Nature Rubbing Field Journal's next lesson, journal pages and open page (PANT-2850). */
+  journal?: JournalSave;
   /** The Origami Folding Bench's finished lessons and the fleet on the brook (PANT-2847). */
   origami?: OrigamiSave;
   /** The Kite & Wind-Spinner Workshop's next lesson, free-play kite and bell round (PANT-2846). */
@@ -232,6 +239,8 @@ export interface Child {
   tailor?: TailorSave;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
+  /** The dollhouse this child decorated in free play (PANT-2823); the dollhouse in the Dress-up House shows it. */
+  dollhouse?: House;
   /**
    * Where the guide last stood on the home map (a trail junction's id; the lantern look), so the
    * child starts where they left off. The scene checks it against its own map; unknown means the plaza.
@@ -493,6 +502,10 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const stargazer = readStargazerSave(o.stargazer);
+  if (stargazer) child.stargazer = stargazer;
+  const journal = readJournalSave(o.journal);
+  if (journal) child.journal = journal;
   const origami = parseOrigami(o.origami);
   if (origami) child.origami = origami;
   const kites = readKiteSave(o.kites);
@@ -538,6 +551,8 @@ function parseChild(v: unknown): Child | null {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
   }
+  const dollhouse = validHouse(o.dollhouse);
+  if (dollhouse) child.dollhouse = dollhouse;
   const skills = obj(o.skills) ?? {};
   for (const [k, s] of Object.entries(skills)) {
     const rec = KEY_RE.test(k) ? parseSkill(s) : null;
@@ -651,6 +666,7 @@ function cloneChild(c: Child): Child {
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.tailor) copy.tailor = { ...c.tailor, pattern: { ...c.tailor.pattern } };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
   if (c.clay) copy.clay = parseClay(c.clay);
   if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
   if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
@@ -662,6 +678,8 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
+  if (c.journal) copy.journal = readJournalSave(c.journal);
   if (c.origami) copy.origami = parseOrigami(c.origami);
   if (c.kites) copy.kites = readKiteSave(c.kites);
   if (c.weather) copy.weather = readWeatherSave(c.weather);
@@ -861,6 +879,19 @@ export class Progress {
     const room = validRoom(pieces).map((p) => ({ ...p }));
     if (room.length) this.me.room = room;
     else delete this.me.room;
+    this.changed();
+  }
+
+  /** The current child's decorated dollhouse (PANT-2823), or none yet. */
+  get dollhouse(): House | undefined {
+    return this.me.dollhouse && copyHouse(this.me.dollhouse);
+  }
+
+  /** Keep the dollhouse; an empty one forgets it. */
+  setDollhouse(house: House): void {
+    const kept = validHouse(house);
+    if (kept) this.me.dollhouse = kept;
+    else delete this.me.dollhouse;
     this.changed();
   }
 
@@ -1177,6 +1208,22 @@ export class Progress {
     const quilt = readQuiltSave(save);
     if (quilt) this.me.quilt = quilt;
     else delete this.me.quilt;
+    this.changed();
+  }
+
+  /** Keep the Stargazer studio's lesson and free-play sky for this child (PANT-2849). */
+  setStargazer(save: StargazerSave): void {
+    const stargazer = readStargazerSave(save);
+    if (stargazer) this.me.stargazer = stargazer;
+    else delete this.me.stargazer;
+    this.changed();
+  }
+
+  /** Keep the Nature Rubbing Field Journal's lesson, pages and open page for this child (PANT-2850). */
+  setJournal(save: JournalSave): void {
+    const journal = readJournalSave(save);
+    if (journal) this.me.journal = journal;
+    else delete this.me.journal;
     this.changed();
   }
 
@@ -1661,7 +1708,7 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room, place on the home map, hearts, shop things, delivery and play pages (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room, dollhouse, place on the home map, hearts, shop things, delivery and play pages (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
     if (
@@ -1681,6 +1728,8 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.stargazer &&
+      !me.journal &&
       !me.origami &&
       !me.kites &&
       !me.weather &&
@@ -1692,6 +1741,7 @@ export class Progress {
       !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
+      !me.dollhouse &&
       !me.homeAt &&
       !me.walker &&
       !me.outfits &&
@@ -1719,6 +1769,8 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.stargazer;
+    delete me.journal;
     delete me.origami;
     delete me.kites;
     delete me.weather;
@@ -1730,6 +1782,7 @@ export class Progress {
     delete me.clinicPatch;
     me.skills = {};
     delete me.room;
+    delete me.dollhouse;
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;
