@@ -82,7 +82,7 @@ async function allSaved(tablet: Tablet, names: readonly string[] = TILES): Promi
 const line = async (packs: Packs) => packs.setting()!.line();
 
 describe('the list this build knows', () => {
-  it('is the twelve sharp tiles, each with the size and hash of the picture in the repo', () => {
+  it('is the sixteen sharp tiles, each with the size and hash of the picture in the repo', () => {
     const dir = `public/${ART}worlds/tiles2x`;
     const files = readdirSync(dir).sort();
     expect(PACKS.map((p) => p.id)).toEqual(['sharp']);
@@ -94,7 +94,7 @@ describe('the list this build knows', () => {
     );
     // And they are the tiles of the open block, by the names the map asks for.
     expect(PACKS[0]!.files.map((f) => f.path).sort()).toEqual(blockCells(OPEN_BLOCK).map((c) => largeTile(c)!.file).sort());
-    expect(PACKS[0]!.files).toHaveLength(12);
+    expect(PACKS[0]!.files).toHaveLength(16);
   });
 
   it('is written before the build that puts it in the code', () => {
@@ -314,6 +314,24 @@ describe('after an update (AC5)', () => {
     const want = Object.entries(next).map(([t, b]) => `${t}?h=${hashOf(b)}`).sort();
     await until(() => tablet.held().join() === want.join(), 'only the new build\'s files are left');
     expect(site.tiles().sort()).toEqual(['c0r1', 'c2r0']);
+  });
+
+  it('the west opens (ow-10): a tablet with the twelve tiles before it fetches the four new ones and the repainted one, not all sixteen', async () => {
+    const now = PACKS[0]!.files.map((f) => /([^/]+)\.webp$/.exec(f.path)![1]!);
+    const west = [-1, 0, 1, 2].map((r) => `c-2r${r}`);
+    const old = setUp({}, pictures(now.filter((t) => !west.includes(t))));
+    const oldGame = old.open();
+    await onTheMap(oldGame);
+    await allSaved(old.tablet, now.filter((t) => !west.includes(t)));
+    oldGame.mapHidden();
+    old.site.pictures = { ...pictures(now), 'c-1r0': picture('c-1r0 repainted') };
+    old.site.asked.length = 0;
+    const packs = old.open({}, packOf(old.site.pictures));
+    await onTheMap(packs);
+    await allSaved(old.tablet, now);
+    await until(() => old.site.asked.length >= 5 && old.site.open === 0, 'the new files are in');
+    await still(old.tablet);
+    expect(old.site.tiles().sort()).toEqual([...west, 'c-1r0'].sort());
   });
 
   it('a download that stops half way leaves the old build\'s files alone', async () => {

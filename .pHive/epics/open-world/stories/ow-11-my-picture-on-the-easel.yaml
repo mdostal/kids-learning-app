@@ -1,7 +1,7 @@
 id: ow-11-my-picture-on-the-easel
 epic: open-world
 title: The child's last drawing hangs on the easel
-status: pending
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

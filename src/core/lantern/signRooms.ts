@@ -5,8 +5,8 @@
  */
 
 import { findPlace, placeCaption } from '../places';
-import { allActivities, findWorld, zonesOf, type ActivitySpot, type ZoneDef } from '../worlds';
-import { spotFor, type HomeSpot } from './homeMap';
+import { allActivities, findWorld, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../worlds';
+import { HOME_DOORS, spotFor, type HomeDoor, type HomeSpot } from './homeMap';
 
 /** The rooms behind a sign, in walking order (none for the Dress-up House, which is not a learning place). */
 export function signRooms(spot: HomeSpot): ZoneDef[] {
@@ -17,6 +17,16 @@ export function signRooms(spot: HomeSpot): ZoneDef[] {
 /** Every game behind a sign. */
 export function signActivities(spot: HomeSpot): ActivitySpot[] {
   return signRooms(spot).flatMap((z) => z.activities);
+}
+
+/** The games that stand beside an open-air sign, in the sign's order, each with the place it belongs to (none for any other sign). */
+export function signDoors(spot: HomeSpot): { door: HomeDoor; world: WorldDef; game: ActivitySpot }[] {
+  return (spot.doors ?? []).flatMap((key) => {
+    const door = HOME_DOORS.find((d) => `${d.placeId}/${d.activityId}` === key);
+    const world = door && findWorld(door.placeId);
+    const game = world && allActivities(world).find((a) => a.id === door.activityId);
+    return door && world && game ? [{ door, world, game }] : [];
+  });
 }
 
 /** What this module asks of a child's saved progress (src/core/progress.ts). */
