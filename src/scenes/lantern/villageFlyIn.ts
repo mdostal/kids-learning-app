@@ -25,7 +25,7 @@ export interface FlyInOptions {
   readonly heroMapPt: Pt;
   /** World pixels per painting pixel (`HOME_MAP.scale`). */
   readonly mapScale: number;
-  /** Defaults to the `prefers-reduced-motion` media query. */
+  /** Calm, or the device asks for less motion. Defaults to the `prefers-reduced-motion` media query. */
   readonly reducedMotion?: boolean;
   /** The clip fades in this long over what is on screen (the boot screen's view is its first frame: 0). */
   readonly fadeInMs?: number;
@@ -248,10 +248,12 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     document.body.appendChild(wrapper);
     // Unseen until the clip has a frame to show. Until then the boot screen's grown window, which is a picture
     // of that same first frame, is still up (src/ui/bootScreen.ts).
+    let answers = !opts.fadeInMs;
     const show = (): void => {
       if (opts.fadeInMs) wrapper.style.transition = `opacity ${opts.fadeInMs}ms linear`;
       wrapper.style.opacity = '1';
       opts.onShown?.();
+      window.setTimeout(() => (answers = true), opts.fadeInMs ?? 0);
     };
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show);
     else video.addEventListener('timeupdate', show, { once: true });
@@ -266,7 +268,8 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     wrapper.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      clip?.tap();
+      // Until it is all there, a tap was meant for the badge under it: it must not cost the child the flight.
+      if (answers) clip?.tap();
     });
 
     const callbacks = {

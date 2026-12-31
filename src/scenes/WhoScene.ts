@@ -71,8 +71,7 @@ export class WhoScene extends Phaser.Scene {
   private badges: Badge[] = [];
   /** A badge was tapped and its child is about to be picked (set back when the picker opens again). */
   private picking = false;
-  /** Faded away: only waiting for the last finger to come up, or its lift would fall on the map. */
-  private gone = false;
+  private chosen: Badge | null = null;
   /** The device asks for less motion, or any child here has Calm on: nobody is chosen yet, so the calmest wins. */
   private still = false;
 
@@ -82,7 +81,7 @@ export class WhoScene extends Phaser.Scene {
 
   create(): void {
     this.picking = false;
-    this.gone = false;
+    this.chosen = null;
     const { progress, lines, sound } = services(this);
     const kids = progress.children;
     this.still = reducedMotion(kids.some((c) => c.calm));
@@ -97,6 +96,8 @@ export class WhoScene extends Phaser.Scene {
     this.badges = kids.map((child, i) => {
       const badge = this.makeBadge(child, row, i);
       badge.hit.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        if (this.picking && this.chosen !== badge) return; // the first badge tapped is the one: no other lights up
+        this.chosen = badge;
         sound.play(Tones.tap);
         this.press(badge);
         // The pick follows the first tap by one bounce, whatever the taps after it do: a child who keeps
@@ -113,6 +114,7 @@ export class WhoScene extends Phaser.Scene {
     this.enterFrom();
     const callOff = whenBootLeaves(() => {
       this.enter();
+      if (this.picking) return; // answered already, through the loading screen
       this.guide?.puppet.play('wave');
       lines.say(line('guide.who.pick'));
     });
@@ -130,7 +132,6 @@ export class WhoScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     if (!this.still) this.guide?.tick(Math.min(deltaMs / 1000, 1 / 20));
-    if (this.gone && !this.input.manager.pointers.some((p) => p.isDown)) this.scene.stop();
   }
 
   /** The cabin with the guide in it. It scales round its own window. */
@@ -160,10 +161,10 @@ export class WhoScene extends Phaser.Scene {
   /** The guide itself, so it can wave; its still picture where the painted character is not loaded (the flat look). */
   private makeGuide(x: number, y: number): Phaser.GameObjects.GameObject {
     const { progress } = services(this);
-    const view = new PuppetView(this, x, y, new Puppet(parseRig(roundCreature), progress.walker, { seed: 11 }), {
+    const view = new PuppetView(this, 0, 0, new Puppet(parseRig(roundCreature), progress.walker, { seed: 11 }), {
       interactive: false,
       shadow: false,
-      bounds: { minX: x, maxX: x, minY: y, maxY: y },
+      bounds: { minX: 0, maxX: 0, minY: 0, maxY: 0 },
     });
     dressWorn(this, view.puppet, progress.outfitOf(view.puppet.skin));
     view.freeze(0);
@@ -175,8 +176,9 @@ export class WhoScene extends Phaser.Scene {
       this.guide = null;
       return this.add.image(x, y, Tex.Guide).setOrigin(0.5, 0.98).setScale(guideScale(this) * (WHO_GUIDE.height / 170)).setName('who-guide');
     }
-    const holder = this.add.container(x, y, [view.setPosition(0, 0)]).setScale(WHO_GUIDE.height / box.height);
+    const holder = this.add.container(x, y, [view]).setScale(WHO_GUIDE.height / box.height);
     this.guide = view.setName('who-guide') as PuppetView;
+    if (!this.still) view.thaw();
     return holder;
   }
 
@@ -240,7 +242,8 @@ export class WhoScene extends Phaser.Scene {
 
   /**
    * Redraw the map for this child (their stars on the doors, their calm setting), then give way to it: this screen
-   * stays on top until the map is made and, if the opening flight comes first, until that shows.
+   * stays on top until the map is made and, if the opening flight comes first, until that shows. A finger still down
+   * then lifts on nothing: the map answers only presses it heard land (src/scenes/ownLifts.ts).
    */
   private pick(id: string, chosen: Badge): void {
     for (const b of this.badges) b.hit.disableInteractive();
@@ -256,7 +259,7 @@ export class WhoScene extends Phaser.Scene {
     const others = this.badges.filter((b) => b !== chosen).map((b) => b.view);
     this.tweens.add({ targets: others, alpha: 0, duration: LEAVE * 0.55 });
     this.tweens.add({ targets: this.room, alpha: 0, ...(this.still ? {} : { scale: 1.5 }), duration: LEAVE, ease: 'Quad.easeIn' });
-    this.tweens.add({ targets: chosen.view, alpha: 0, delay: LEAVE / 2, duration: LEAVE / 2, onComplete: () => (this.gone = true) });
+    this.tweens.add({ targets: chosen.view, alpha: 0, delay: LEAVE / 2, duration: LEAVE / 2, onComplete: () => this.scene.stop() });
   }
 
   /** It shows once a visit: its pictures go with it (after the frame, when nothing draws them any more). */

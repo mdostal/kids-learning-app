@@ -317,6 +317,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  /** Let a frozen puppet move again. */
+  thaw(): void {
+    this.frozen = false
+  }
+
   /** The world box round the shown parts in `slots` (every part when empty), or null when none is shown. */
   partBounds(slots: readonly string[] = []): Phaser.Geom.Rectangle | null {
     if (this.plushSprite && this.plushSprite.visible) {

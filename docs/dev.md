@@ -772,7 +772,7 @@ What a child sees from the first paint until the first place shows: the guide by
 - **Order** (`src/scenes/opening.ts`): loading screen, picker, opening flight, map. The map under the picker keeps its flight for the child who is picked; the picker stays on top until the flight's first picture is there. The guide asks, and the room steps back from the window, when the loading screen leaves (`whenBootLeaves`).
 - The flight's video has 1 s to its first frame here (`ARRIVAL.coveredStallMs`) instead of 0.3 s: the map has just been made again, and at 0.3 s it fell back to the simple flight every time.
 - Its pictures (`public/assets/lantern/who/`, the badges drawn big) load only when it will show, and leave memory with it. Without them it is plain wood with the same badges.
-- It stays, unseen, until the last finger is up, so the lift lands on nothing. Calm on any child, or a device that asks for less motion: fades only.
+- A finger still down when it goes lifts on nothing (`src/scenes/ownLifts.ts`), and another finger can play on. Taps on the badge do not hurry the flight until the flight is all there. Calm on any child, or a device that asks for less motion: fades only.
 
 Other waiting and system screens that still have the older look (2026-12-28), left as they are:
 

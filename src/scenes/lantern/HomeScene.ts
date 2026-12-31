@@ -993,6 +993,7 @@ export class LanternHomeScene extends Phaser.Scene {
         }
       },
       fadeInMs,
+      reducedMotion: this.motionStill,
       onShown: () => {
         releaseBoot();
         opening.flightShown();
