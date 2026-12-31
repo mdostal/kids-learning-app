@@ -96,6 +96,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   readonly beat = { sx: 1, sy: 1 }
   /** Optional full-body wearable model variant (e.g. Nubbin wearing real knitted mittens, Bramble wearing snow boots). */
   private plushVariant: PlushVariantName | null = null
+  /** A child's knitted scarf layered over the plush model's original scarf. */
+  private plushScarf: Phaser.GameObjects.Image | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
   private plushHat: Phaser.GameObjects.Image | null = null
   /** The antennae, ears or horns of this frame that poke out over the hat (cut from plush/over-hat.webp). */
@@ -224,9 +226,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
    */
   private effectivePlushVariant(spec: NonNullable<ReturnType<typeof plushSpecFor>>): PlushVariantName | null {
     if (this.plushVariant) return this.plushVariant
-    // The winter model has its own baked hat. Keep the removable print visible.
+    // The winter model has its own baked hat. Keep the removable print or knit hat visible.
     const hat = this.puppet.coverOf('hat')
-    const worn = { hat: !!hat && !hat.texture.startsWith('loom.hat.'), mittens: this.puppet.coverOf('mittenR') !== null }
+    const worn = {
+      hat: !!hat && !hat.texture.startsWith('loom.hat.') && !hat.texture.startsWith('knit.hat.'),
+      mittens: this.puppet.coverOf('mittenR') !== null,
+    }
     return plushVariantForWorn(spec, worn)
   }
 
@@ -728,6 +733,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (standIn) return this.redrawPlush(standIn, standIn.key)
     this.plushSprite?.setVisible(false)
     this.plushHat?.setVisible(false)
+    this.plushScarf?.setVisible(false)
     this.plushOverHat?.setVisible(false)
   }
 
@@ -832,6 +838,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
     const hatKnittedOn = baseKey === spec.variants?.winter?.key
     if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {
       const fit = plushHatPlacement(anchor)
+      // Studio patterns have their own canvas origin and scale, not the winter hat cuff.
+      const knitHat = hat.texture.startsWith('knit.hat.')
       if (!this.plushHat) {
         this.plushHat = this.scene.add.image(0, 0, hat.texture)
         this.rigLayer.add(this.plushHat)
@@ -847,16 +855,41 @@ export class PuppetView extends Phaser.GameObjects.Container {
       const sin = Math.sin(pose.rotRad)
       this.plushHat
         .setVisible(true)
-        .setOrigin(fit.originX, fit.originY)
+        .setOrigin(knitHat ? hat.ox : fit.originX, knitHat ? hat.oy : fit.originY)
         .setPosition(lx * cos - ly * sin, pose.offsetY + lx * sin + ly * cos)
         .setRotation(pose.rotRad + anchor.rot * (Math.PI / 180) * pose.flipX)
-        .setScale(fit.scaleX * sx, fit.scaleY * sy)
-        // Below the cuff's front lip the picture shows the hat's inside; on a head the head fills it.
-        .setCrop(0, 0, this.plushHat.width, fit.cropY)
+        .setScale(
+          knitHat ? hat.sx * pose.scaleX * pose.flipX : fit.scaleX * sx,
+          knitHat ? hat.sy * pose.scaleY : fit.scaleY * sy,
+        )
+      // Only the winter picture contains an inside cuff to crop; clear it when switching to a studio pattern.
+      if (knitHat) this.plushHat.setCrop()
+      else this.plushHat.setCrop(0, 0, this.plushHat.width, fit.cropY)
       this.drawOverHat(anchor.over, pose)
     } else {
       this.plushHat?.setVisible(false)
       this.plushOverHat?.setVisible(false)
+    }
+
+    // A plush's original scarf is baked into its atlas. Wrap the new knit over it.
+    const scarf = this.puppet.coverOf('scarf')
+    if (scarf?.texture.startsWith('knit.scarf.') && anchor) {
+      if (!this.plushScarf) {
+        this.plushScarf = this.scene.add.image(0, 0, scarf.texture).setOrigin(scarf.ox, scarf.oy)
+        this.rigLayer.add(this.plushScarf)
+      } else if (this.plushScarf.texture.key !== scarf.texture) {
+        this.plushScarf.setTexture(scarf.texture)
+      }
+      const x = anchor.x * PLUSH_CELL.artScale * pose.scaleX * pose.flipX
+      const y = (anchor.y * 0.55) * PLUSH_CELL.artScale * pose.scaleY
+      const cos = Math.cos(pose.rotRad)
+      const sin = Math.sin(pose.rotRad)
+      this.plushScarf.setVisible(true)
+        .setPosition(x * cos - y * sin, pose.offsetY + x * sin + y * cos)
+        .setRotation(pose.rotRad)
+        .setScale(scarf.sx * pose.scaleX * pose.flipX, scarf.sy * pose.scaleY)
+    } else {
+      this.plushScarf?.setVisible(false)
     }
 
     if (this.showShadow && this.rideDepth === null) {

@@ -8,6 +8,7 @@
  */
 
 import { ACTIVITY_PANEL } from '../layout';
+import { readKnit } from '../lantern/millinery';
 import type { WornLayers } from '../lantern/outfits';
 import { JARS, type Jars } from './earn';
 import { itemsIn, SHOP_SLOTS, type Pay, type ShopItem, type ShopSlot } from './catalog';
@@ -90,6 +91,11 @@ export function wearItem(worn: WornLayers, item: ShopItem): WornLayers {
   if ((item.slot !== 'hat' && item.slot !== 'scarf') || !item.color) return worn;
   const next = { ...worn, [item.slot]: true, color: { ...worn.color, [item.slot]: item.color } };
   if (item.slot === 'hat') delete next.fabric;
+  if (worn.knit) {
+    const keep = readKnit(item.slot === 'hat' ? { stripes: worn.knit.stripes, trims: [] } : { ...worn.knit, stripes: [] });
+    if (keep) next.knit = keep;
+    else delete next.knit;
+  }
   return next;
 }
 

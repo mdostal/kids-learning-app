@@ -1,3 +1,4 @@
+import { miniature } from '../glasshouse/art';
 import { DOM_COVER, isCovered } from '../../core/domCover';
 import { reducedMotion } from '../../core/motion';
 import { dayOf } from '../../core/progress';
@@ -9,6 +10,8 @@ import { besideFriends, buddyTarget, FRIEND_GREET_TONES, friendsAtHome, nearFrie
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { clearOfSigns, critterStop, doorNode, exitDoor, findDoor, findSpot, gameNode, guideStill, HOME_DOORS, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotFor, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomeDoor, type HomeGame, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { signDoors, signSkill, signStars } from '../../core/lantern/signRooms';
+import { EASEL_TILE } from '../../core/lantern/easel';
+import { EaselPicture } from './easelPicture';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
@@ -108,6 +111,9 @@ const TILE_DEPTH = -1_000_000;
 /** Sled rides above signs and skill labels so the rider never dives behind the wooden signposts, still under HUD and cards. */
 const FX_SNOW_PATCH = 'lantern.fx.snow-patch';
 const BACKDROP_DEPTH = TILE_DEPTH - 10;
+/** The child's drawing on the painted easel: on the ground, under footprints and all that stands on the map. */
+const EASEL_DEPTH = TILE_DEPTH + 0.5;
+const EASEL_TILE_ID = findTile(EASEL_TILE.col, EASEL_TILE.row)?.id ?? '';
 /** Fade a world tile in over this long (ms) when it finishes loading at run time. */
 const TILE_FADE = 250;
 
@@ -320,6 +326,8 @@ export class LanternHomeScene extends Phaser.Scene {
   /** The musical props and the bedtime dusk (PANT-2651). */
   private toys!: HomeToys;
   private toyland: HomeToyland | null = null;
+  /** The child's last free drawing on the painted easel (ow-11). */
+  private easel: EaselPicture | null = null;
   /** The Firefly Lantern Walk and later errands (PANT-2651). */
   private errands!: HomeErrands;
   /** The secret woodland trail discoveries: the tea picnic and the lantern-post shortcut (PANT-2652). */
@@ -447,6 +455,11 @@ export class LanternHomeScene extends Phaser.Scene {
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
+    const { garden } = this.svc.progress.globe;
+    if (garden.length) {
+      const at = toScreen(TRAIL_NODES.calm);
+      miniature(this, 'glasshouse-display', garden, at.x, at.y).setDepth(2);
+    }
     this.addTopBand();
     this.addHero();
     this.addFriend();
@@ -482,6 +495,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.propHandles.push(...this.toys.getDevObjects(BAKED_PROPS));
     this.addTreasures();
     this.addAmbientCreatures();
+    this.addEasel();
     // Toy Land: the painted wooden dogs, the peg top, the music box, the yellow block and the market awnings answer a tap.
     this.toyland = new HomeToyland({
       scene: this,
@@ -754,6 +768,8 @@ export class LanternHomeScene extends Phaser.Scene {
       this.entranceMoment = null;
       this.cocoa?.destroy();
       this.cocoa = null;
+      this.easel?.destroy();
+      this.easel = null;
       this.flyIn?.cancel();
       this.flyIn = null;
       this.devOverlay?.destroy();
@@ -984,6 +1000,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.toys.update(this.time.now, this.hero.airborne ? null : this.hero);
     this.errands.update();
     this.secrets.update();
+    this.easel?.update(dt);
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
@@ -2651,6 +2668,25 @@ export class LanternHomeScene extends Phaser.Scene {
     zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (pressed) press();
       pressed = false;
+    });
+  }
+
+  /** The child's last free drawing hangs on the easel; the guide says so once for each, never over himself or a card. */
+  private addEasel(): void {
+    const { pictures, lines, sound } = this.svc;
+    this.easel = new EaselPicture({
+      scene: this,
+      pictures,
+      lines,
+      child: this.childId,
+      depth: EASEL_DEPTH,
+      painted: () => this.tileImages.get(EASEL_TILE_ID)?.alpha === 1,
+      free: () =>
+        !this.card && !this.leaving && !this.playing && !this.devEditing && !this.flyIn && !this.dragging && !isCovered() &&
+        !this.sledWalk && !this.sledRiding && !this.spinning && !this.exitMoment?.playing &&
+        !this.hero.walkingTo && !this.hero.airborne && !this.hero.riding,
+      unlocked: () => sound.unlocked,
+      onTell: () => this.hero.puppet.play('wave'),
     });
   }
 

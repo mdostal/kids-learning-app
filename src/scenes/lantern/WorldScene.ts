@@ -1,4 +1,9 @@
 import { loomDoor } from '../../ui/loom';
+import { miniature } from '../glasshouse/art';
+import { openGlasshouse } from '../glasshouse/studio';
+import { openCobbler } from '../../ui/cobbler';
+import { starter } from '../../core/cobbler';
+import { shoeArt } from '../../ui/shoeArt';
 import { openClinic } from '../../ui/clinic';
 import { dayOf } from '../../core/progress';
 import { openSalon } from '../../ui/salon';
@@ -48,7 +53,7 @@ import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
 import { isCovered } from '../../core/domCover';
 import { studiosIn } from '../../core/lantern/studioList';
-import { addStudioSign } from './studioSign';
+import { addStudioSign, restHud } from './studioSign';
 import { STUDIO_SIGNS } from './studioSigns';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
@@ -195,6 +200,10 @@ export class LanternWorldScene extends WorldScene {
     // Marks the room's welcome as spoken, so the line catalog keeps it (friends are not here yet).
     if (this.place?.id === 'dress-up-house') line('lantern.house.arrive');
     super.buildPlace();
+    if (this.place?.id === 'cloud-meadow-sky' && this.svc.areaLock.allowsZoneChange('calm', 'main')) {
+      const sign = miniature(this, 'glasshouse-door', [{ piece: 'pine', x: 0, y: 0 }], 600, 206).setDepth(2);
+      this.addSpot(sign, { x: 600, y: 635 }, () => openGlasshouse(this, this.calm, restHud(this)));
+    }
     const place = this.place;
     if (!place) return;
     if (place.id === 'dress-up-house') {
@@ -203,9 +212,11 @@ export class LanternWorldScene extends WorldScene {
       this.add.text(kit.x, kit.y, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
       kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (this.leaving || document.querySelector('.clinic')) return;
+        const wakeHud = restHud(this);
         this.scene.pause();
         const dismiss = openClinic(this.svc, () => {
           this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+          wakeHud();
           if (this.scene.isPaused()) this.scene.resume();
         });
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
@@ -216,6 +227,10 @@ export class LanternWorldScene extends WorldScene {
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
       const house = place.id === 'dress-up-house';
+      if (house && id === 'cobbler') {
+        this.addCobbler(at);
+        continue;
+      }
       if (house && id === 'salon') {
         this.salonSign(at);
         this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.salon());
@@ -684,6 +699,49 @@ export class LanternWorldScene extends WorldScene {
     showBuddy();
   }
 
+  private addCobbler(at: Hotspot): void {
+    const key = 'cobbler-shelf';
+    const tex = createCanvasTexture(this, key, 400, 260);
+    if (!tex) return;
+    const paint = () => {
+      const pair = this.svc.progress.child.cobbler ?? starter('rain');
+      const c = tex.context;
+      c.clearRect(0, 0, 400, 260);
+      c.fillStyle = '#fff2cb';
+      c.beginPath();
+      c.roundRect(8, 8, 384, 234, 52);
+      c.fill();
+      c.strokeStyle = '#834c36';
+      c.lineWidth = 12;
+      c.stroke();
+      c.fillStyle = '#955331';
+      c.fillRect(0, 211, 400, 40);
+      c.save();
+      c.translate(10, 40);
+      shoeArt(c, pair.left, true);
+      c.translate(190, 0);
+      shoeArt(c, pair.right);
+      c.restore();
+      tex.refresh();
+    };
+    paint();
+    this.add.image(at.x, at.y, key).setDisplaySize(at.width, at.width * .65).setDepth(.5);
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    this.events.once(shutdown, () => this.textures.remove(key));
+    this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => {
+      if (this.leaving) return;
+      const wakeHud = restHud(this);
+      this.scene.pause();
+      const dispose = openCobbler(this.svc, () => {
+        this.events.off(shutdown, dispose);
+        wakeHud();
+        paint();
+        this.scene.resume();
+      });
+      this.events.once(shutdown, dispose);
+    });
+  }
+
   /** Swap the walker's outfit layers and keep the choice on this device. */
   private dressUp(): void {
     const hero = this.hero;
@@ -726,14 +784,12 @@ export class LanternWorldScene extends WorldScene {
   private salon(): void {
     if (!this.hero || this.leaving) return;
     this.svc.sound.play(Tones.tap);
-    const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
-    const enabled = hud?.enabled ?? false;
-    if (hud) hud.enabled = false;
+    const wakeHud = restHud(this);
     this.scene.pause();
     const shutdown = Phaser.Scenes.Events.SHUTDOWN;
     const dismiss = openSalon(this.svc, () => {
       this.events.off(shutdown, dismiss);
-      if (hud) hud.enabled = enabled;
+      wakeHud();
       if (this.scene.isPaused()) this.scene.resume();
     });
     this.events.once(shutdown, dismiss);
