@@ -13,7 +13,7 @@ import { signDoors, signSkill, signStars } from '../../core/lantern/signRooms';
 import { EASEL_TILE } from '../../core/lantern/easel';
 import { EaselPicture } from './easelPicture';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
-import { paintedPlace } from '../../core/lantern/places';
+import { HUD_BOXES, paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
 import { playEntranceMoment, type EntranceMomentHandle } from './entranceMoment';
 import { snowfallAt } from '../../core/lantern/worldSnow';
@@ -152,9 +152,11 @@ const FX_SMOKE = 'lantern.fx.smoke';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.5;
 const GLOW_DIM = 0.24;
-/** Height of the strip under the top bar that swallows taps (design px). */
+/** Height of the top bar's strip (design px): beside its buttons it takes the taps. */
 const TOP_BAND = 118;
 const TOP_BAND_DEPTH = 45_000;
+/** A tap this close to a button of the top bar was meant for it (design px). */
+const HUD_MISS = 24;
 /** Skill labels show within this distance of the guide (design pixels) and fade out past it (PANT-2485, ui-redo slice 1). */
 const LABEL_NEAR = 460;
 /** A showing skill label keeps this far inside the screen's edges and below the top band. */
@@ -709,7 +711,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.exitMoment?.cancel();
       // A tap during the arrival speeds it up (villageFlyIn.ts); it never starts a walk.
       if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
-      // Land shows between the top bar's buttons too: nobody walks there, but the tap is heard.
+      // Right beside a button of the top bar nobody walks, but the tap is heard.
       if (over[0] && over[0] === this.topBand) this.waveAtTap();
       if (over.length > 0) return;
       // Another finger already walks the guide: this one's tap on open snow is ignored.
@@ -2340,23 +2342,24 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
-  /** The answer to a tap that sends nobody anywhere: the soft sound, and the guide waves, unless he is on his way, spinning or away with the sled. */
+  /** The answer to a tap that sends nobody anywhere: the soft sound, and the guide waves, unless he is on his way, in the air, spinning or away with the sled. */
   private waveAtTap(): void {
     tapNudge(this, this.hero, 'guide', { bounce: false });
-    if (!this.hero.walkingTo && !this.spinning && !this.sledRiding) this.hero.puppet.play('wave');
+    if (!this.hero.walkingTo && !this.hero.airborne && !this.spinning && !this.sledRiding) this.hero.puppet.play('wave');
   }
 
   /**
-   * An invisible strip under the top bar's buttons that swallows taps, so a tap on a button never
-   * also walks to a sign under it. Nothing is painted there: a white band behind the bar washed out
-   * the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
+   * An invisible strip behind the top bar's buttons and just round them that takes the taps, so a finger that
+   * misses a button does not walk to what lies under it. Between the two groups the land is land like any other: a path that
+   * leads up the screen shows there, and a child taps it (walk of the west, F4). Nothing is painted here: a white band behind
+   * the bar washed out the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
    */
   private addTopBand(): void {
     // No handler of its own: the tap and layout sweeps know it by that. The scene's own touch handler answers.
     const band = this.topBand = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
     // A signpost that shows between the buttons still answers there. The buttons are in the HUD's own scene and come first.
     if (band.input) band.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => {
-      if (!box.contains(x, y)) return false;
+      if (!box.contains(x, y) || !HUD_BOXES.some((b) => x >= b.left - HUD_MISS && x <= b.right + HUD_MISS && y <= b.bottom + HUD_MISS)) return false;
       const w = this.cameras.main.getWorldPoint(x, y);
       return !this.signPosts.some(({ img }) => Math.abs(w.x - img.x) <= img.displayWidth / 2 && w.y <= img.y && w.y >= img.y - SIGN_HEIGHT);
     };

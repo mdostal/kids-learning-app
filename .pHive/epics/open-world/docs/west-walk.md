@@ -24,11 +24,11 @@ Pictures: `/pantheon/scratch/kids-learning-app/open-world/ow-13/` (`sheets/`, `s
 
 ## Mended after the walk (2026-12-31)
 
-- **F1:** the band across the join was painted anew (`tools/lantern/world/mend_join.py`). The worst short piece of any open join (86 px) is now 4.5 levels; the line gave 7.3; limit 5 in `test_west_joins.py`, which failed on the old tiles. Looked at in the built game at rest, turning and at rest again, 1x and 2x: no line. `$S/sheets/mill-mended.png`.
+- **F1:** two stretches of the join were painted anew (`tools/lantern/world/mend_join.py`): the mill, and, found by the review, the shadow of the bench, which was cut off flat at x about -2020. The worst short piece of this join (86 px) is now 1.1 levels, was 7.3; on the large tiles under 1, was 7.5 at the shadow. `test_west_joins.py` holds every open join under 5 on the small and 6 on the large tiles. Looked at in the built game at rest, turning and at rest again, 1x and 2x, and in the files: no line. `$S/sheets/mill-mended.png`, `grass-step.png` (right: the bench; left: a very faint step in the grass south of the village that is older, in the triage queue).
 - **F2:** `TutorialOverlay` and the picture map now read design pixels (PR 410, on dev). The same fault sent the guide to a wrong place from a tap on open ground of the picture map at 2x; that one is in the public 1.1.6 too and goes out with the next release.
 - **F3:** with Calm three splashes, half as large again, come and go in place along the foot. The part of the picture there that plainly changes went from 17% to over 30%.
-- **F4:** a tap on the land between the top bar's buttons gives the soft sound and the guide waves. Nobody walks, as before.
-- F5 to F10 are in the triage queue.
+- **F4:** the land between the two groups of buttons is walked and tapped like any other now, so the stones to the lake lead there. Only a tap within 24 px of a button walks nobody; it gives the soft sound and the guide waves.
+- F5 to F10 are in the triage queue (t-153 to t-159; the queue is not in the repo).
 
 ## What was tapped, what answered
 
