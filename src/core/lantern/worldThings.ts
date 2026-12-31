@@ -14,11 +14,13 @@
 import type { ToyFoley } from './foleyToys';
 import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
+import type { PickMend } from './mendPatch';
 import SOUTH from './southThings.json' with { type: 'json' };
 
 /**
  * What a tap does:
- * - `pick`: the part pops out of the ground and grows back a little later (garden vegetables).
+ * - `pick`: the part pops out of where it lies and grows back a little later (garden vegetables, fallen apples, the
+ *   fruit of a basket). What it leaves behind: `WorldThing.leaves`.
  * - `shake`: the tree shivers from its foot and drops puffs of snow (snowy firs).
  * - `swing`: the lantern swings from its hook and glows brighter.
  * - `puff`: the chimney puffs a few rings of smoke.
@@ -71,6 +73,8 @@ export interface ThingPart {
    * turn put its `at`, and a tap reaches it there (`pickPlaced`).
    */
   hangs?: boolean;
+  /** A picked part that leaves grass or an empty basket: what is mended while it is gone, and with what. */
+  mend?: PickMend;
 }
 
 export interface WorldThing {
@@ -81,6 +85,8 @@ export interface WorldThing {
   /** The touch area in the painting (centre and size). A tap anywhere in it reaches the nearest part. */
   area: Pt & { width: number; height: number };
   parts: readonly ThingPart[];
+  /** What a `pick` leaves behind: the garden's soil, the grass beside an apple, or the basket with its fruit out of it. */
+  leaves?: 'soil' | 'grass' | 'basket';
   /**
    * The painted house this thing is part of (a door, a chimney). A tap on it plays its reaction and
    * then does what a tap on the house does: the guide walks over and asks "go in?".
@@ -102,6 +108,7 @@ const farm = (x: number, y: number): Pt => ({ x: 1376 * GARDEN_TILE.col + x, y: 
 export const GARDEN: WorldThing = {
   id: 'garden',
   tap: 'pick',
+  leaves: 'soil',
   node: 'farm',
   area: { ...farm(855, 245), width: 300, height: 220 },
   parts: [
@@ -413,6 +420,145 @@ export const DECK_LANTERN: WorldThing = {
   parts: [{ id: 'lantern', at: { x: -1374, y: -666 }, r: 20, cut: { x: -1374, y: -689, width: 50, height: 66 } }],
 };
 
+/** A point on the two tiles of the painting orchard (their own pixels, as measured) as a world point. */
+const orchard = (row: 1 | 2, x: number, y: number): Pt => ({ x: -2752 + x, y: 768 * row + y });
+
+const outlineOf = (...points: (readonly [number, number])[]): Pt[] => points.map(([x, y]) => ({ x, y }));
+const oval = (x: number, y: number, rx: number, ry: number): Pt[] =>
+  Array.from({ length: 16 }, (_, i) => ({ x: x + rx * Math.cos((i * Math.PI) / 8), y: y + ry * Math.sin((i * Math.PI) / 8) }));
+
+/** The apple by the trunk of the tree above the easel (ow-12). It lies in the sun, so its shadow goes with it. */
+export const APPLE_TRUNK: WorldThing = {
+  id: 'apple-trunk',
+  tap: 'pick',
+  leaves: 'grass',
+  node: 's46p34',
+  area: { x: -2492, y: 1018, width: 76, height: 76 },
+  parts: [{ id: 'apple', at: orchard(1, 255, 250), r: 16, mend: { fruit: [oval(0, -1, 15.5, 13.5)], outline: oval(-13, 1, 39, 24), clean: { x: -3, y: 45 } } }],
+};
+
+/** The apple above the easel. Its shadow ends at the tree's crown, which stays as it is. */
+export const APPLE_EASEL: WorldThing = {
+  id: 'apple-easel',
+  tap: 'pick',
+  leaves: 'grass',
+  node: 's46p34',
+  area: { x: -2570, y: 1080, width: 76, height: 76 },
+  parts: [
+    {
+      id: 'apple',
+      at: orchard(1, 186, 310),
+      r: 18,
+      mend: {
+        fruit: [oval(1.5, -0.5, 17.5, 15.5)],
+        outline: outlineOf([-51, 6], [-40, 0], [-24, -5], [-20, -15], [-9, -22], [5, -22], [19, -15], [25, -4], [24, 10], [13, 20], [-2, 22], [-20, 25], [-38, 25], [-52, 21], [-57, 14]),
+        clean: { x: -16, y: 43.5 },
+      },
+    },
+  ],
+};
+
+/** The apple in the sun between two trees, up from the stop under the apple trees. */
+export const APPLE_SUNNY: WorldThing = {
+  id: 'apple-sunny',
+  tap: 'pick',
+  leaves: 'grass',
+  node: 'orchardApples',
+  area: { x: -2164, y: 2003, width: 76, height: 76 },
+  parts: [{ id: 'apple', at: orchard(2, 588, 467), r: 12, mend: { fruit: [oval(0.5, -0.5, 11, 11)], outline: oval(-13, 1, 34, 22), clean: { x: -2, y: 38 } } }],
+};
+
+/** The apple in the shade under the tree with the yellow fruit. */
+export const APPLE_SHADY: WorldThing = {
+  id: 'apple-shady',
+  tap: 'pick',
+  leaves: 'grass',
+  node: 'orchardApples',
+  area: { x: -2654, y: 2004, width: 74, height: 76 },
+  parts: [{ id: 'apple', at: orchard(2, 98, 470), r: 12, mend: { fruit: [oval(1.7, 0.3, 11.5, 10.5)], outline: oval(0, 0, 17, 16), clean: { x: -34, y: -6 } } }],
+};
+
+/** Two apples close together at the west side of the orchard: a tap reaches the nearer one. */
+export const APPLES_WEST: WorldThing = {
+  id: 'apples-west',
+  tap: 'pick',
+  leaves: 'grass',
+  node: 'orchardApples',
+  area: { x: -2597, y: 2128, width: 105, height: 107 },
+  parts: [
+    {
+      id: 'apple-1',
+      at: orchard(2, 177, 568),
+      r: 13,
+      // At the end of a patch of sun, with a shadow of its own in it.
+      mend: {
+        fruit: [oval(1, -0.4, 12.3, 11.8)],
+        outline: outlineOf([-41, 12], [-34, 2], [-24, -5], [-16, -9], [-12, -15], [0, -17], [12, -15], [17, -5], [17, 8], [8, 17], [-8, 18], [-26, 19]),
+        clean: { x: 46, y: 15 },
+      },
+    },
+    { id: 'apple-2', at: orchard(2, 132, 615), r: 13, mend: { fruit: [oval(1.5, 0, 12.5, 11)], outline: oval(0, 0, 18, 17), clean: { x: 36, y: 8 } } },
+  ],
+};
+
+/** The apple just above the clay basket: its area ends where the basket's begins. */
+export const APPLE_BASKET: WorldThing = {
+  id: 'apple-basket',
+  tap: 'pick',
+  leaves: 'grass',
+  node: 'orchardApples',
+  area: { x: -2448, y: 2142, width: 80, height: 72 },
+  parts: [{ id: 'apple', at: orchard(2, 302, 617), r: 12, mend: { fruit: [oval(2.1, 1.2, 11.4, 11)], outline: oval(0, 0, 17, 16), clean: { x: 0, y: -34 } } }],
+};
+
+/** The clay basket with two green fruits. They come out and its dark inside is left. (The third basket, further down, is on land that is not open.) */
+export const CLAY_BASKET: WorldThing = {
+  id: 'clay-basket',
+  tap: 'pick',
+  leaves: 'basket',
+  node: 'orchardApples',
+  area: { x: -2440, y: 2217, width: 80, height: 76 },
+  parts: [
+    {
+      id: 'fruit',
+      at: orchard(2, 309, 665),
+      r: 16,
+      mend: {
+        fruit: [
+          outlineOf([-4, -8.5], [-1, -6.5], [2.5, -4], [2, 0], [0, 4], [-3, 7.5], [-8, 9], [-11, 6], [-11.5, 1], [-10, -3], [-7, -7]),
+          outlineOf([7, -4], [10, -3], [12, 1], [11.5, 5], [9, 8], [4, 8.5], [0, 7.5], [1, 3], [3, -1]),
+        ],
+        outline: outlineOf([-2, -11], [-6, -9.5], [-11, -3], [-13, 4], [-12, 8], [-9, 10], [-5, 9], [-1, 8.3], [4, 8.8], [10, 8.4], [13.5, 5], [13.5, -3], [10, -8], [6, -11]),
+        clean: { x: 17.5, y: -3.5, width: 7, height: 11 },
+      },
+    },
+  ],
+};
+
+/** The wooden basket with a yellow and a red fruit. */
+export const WOODEN_BASKET: WorldThing = {
+  id: 'wooden-basket',
+  tap: 'pick',
+  leaves: 'basket',
+  node: 'orchardApples',
+  area: { x: -2264, y: 2184, width: 80, height: 80 },
+  parts: [
+    {
+      id: 'fruit',
+      at: orchard(2, 485, 644),
+      r: 18,
+      mend: {
+        fruit: [
+          outlineOf([-12, -3], [-10.5, -7], [-7, -10], [-2, -11.7], [2, -12], [1.5, -9], [0, -5], [-0.5, -0.5], [-5, -1], [-9, 0.7], [-11.5, 0]),
+          oval(7.3, 1.4, 5.9, 8.6),
+        ],
+        outline: outlineOf([3, -12], [-2, -12], [-7, -11], [-11, -8], [-13, -3], [-12, 1.5], [-6, 4.5], [-1, 7], [4, 9.7], [6, 10.3], [10, 9], [15, 5.5], [19.5, 1.5], [21, -3], [20.5, -7.5], [18, -11], [13, -12]),
+        clean: { x: 18, y: -4, width: 4, height: 12 },
+      },
+    },
+  ],
+};
+
 /** Every interactive thing on the home map. */
 export const WORLD_THINGS: readonly WorldThing[] = [
   GARDEN,
@@ -436,6 +582,14 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   POND_DUCKS,
   FROZEN_LAKE,
   DECK_LANTERN,
+  APPLE_TRUNK,
+  APPLE_EASEL,
+  APPLE_SUNNY,
+  APPLE_SHADY,
+  APPLES_WEST,
+  APPLE_BASKET,
+  CLAY_BASKET,
+  WOODEN_BASKET,
 ];
 
 /** How long a picked part takes to grow back (ms). */
