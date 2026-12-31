@@ -40,7 +40,7 @@ const browserClock: ClipClock = {
   clearTimeout: (id) => window.clearTimeout(id),
 };
 
-export function playClip(video: ClipVideo, cb: ClipCallbacks, clock: ClipClock = browserClock): ClipControl {
+export function playClip(video: ClipVideo, cb: ClipCallbacks, clock: ClipClock = browserClock, stallMs: number = ARRIVAL.stallMs): ClipControl {
   let settled = false;
   let taps = 0;
   const started = clock.now();
@@ -54,12 +54,12 @@ export function playClip(video: ClipVideo, cb: ClipCallbacks, clock: ClipClock =
   const stuck = (p: Parameters<typeof clipStuck>[0]): void => {
     if (clipStuck(p)) settle(cb.onStuck);
   };
-  const probe = () => ({ sinceMs: clock.now() - started, currentTime: video.currentTime });
+  const probe = () => ({ stallMs, sinceMs: clock.now() - started, currentTime: video.currentTime });
 
   video.addEventListener('ended', () => settle(cb.onCut));
   video.addEventListener('error', () => stuck({ ...probe(), errored: true }));
   video.addEventListener('stalled', () => stuck({ ...probe(), stalledEarly: video.currentTime <= 0 }));
-  const check = clock.setTimeout(() => stuck({ ...probe(), sinceMs: Math.max(ARRIVAL.stallMs, clock.now() - started) }), ARRIVAL.stallMs);
+  const check = clock.setTimeout(() => stuck({ ...probe(), sinceMs: Math.max(stallMs, clock.now() - started) }), stallMs);
   // A clip that stops partway (and never ends) still gives way to the map.
   const cap = clock.setTimeout(() => settle(cb.onCut), ARRIVAL.clipMaxMs);
   try {

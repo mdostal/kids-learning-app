@@ -73,6 +73,23 @@ describe('arrival path', () => {
 });
 
 describe('a clip that cannot play falls back to Lite', () => {
+  it('after "Who is playing?" the clip has longer to its first frame, and still falls back if none comes (t-129)', () => {
+    const start = (): { video: ReturnType<typeof fakeVideo>; clock: ReturnType<typeof fakeClock>; seen: string[] } => {
+      const [video, clock, seen] = [fakeVideo(), fakeClock(), [] as string[]];
+      playClip(video, { onCut: () => seen.push('cut'), onStuck: () => seen.push('stuck') }, clock, ARRIVAL.coveredStallMs);
+      return { video, clock, seen };
+    };
+    const slow = start();
+    slow.clock.advance(ARRIVAL.stallMs + 100);
+    expect(slow.seen).toEqual([]);
+    slow.video.currentTime = 0.04;
+    slow.clock.advance(ARRIVAL.coveredStallMs);
+    expect(slow.seen).toEqual([]);
+    const never = start();
+    never.clock.advance(ARRIVAL.coveredStallMs);
+    expect(never.seen).toEqual(['stuck']);
+  });
+
   it('stuck when it has not moved 300 ms after play(), or on any failure signal', () => {
     expect(clipStuck({ sinceMs: 299, currentTime: 0 })).toBe(false);
     expect(clipStuck({ sinceMs: ARRIVAL.stallMs, currentTime: 0 })).toBe(true);

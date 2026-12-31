@@ -767,11 +767,17 @@ What a child sees from the first paint until the first place shows: the guide by
   - Classes on `#boot`: `boot-wait` (the button shows), `boot-try` as well (it is asking). Tests: `tests/e2e/failed-load.spec.ts`, `tests/unit/bootScript.test.ts`.
 - **Reduced motion.** No glide, hop, snow or growing window; panes and lanterns fade, the light breathes slowly.
 
+**"Who is playing?" (t-129).** With two to four children the loading screen gives way to `src/scenes/WhoScene.ts`: a dim cabin, the guide on the little chair, one big badge per child on the rug, no words. Design: `.pHive/design/who-is-playing/`; places and sizes: `src/core/whoLayout.ts` (browser tests tap by it: `tapWho(page, children, i)`).
+
+- **Order** (`src/scenes/opening.ts`): loading screen, picker, opening flight, map. The map under the picker keeps its flight for the child who is picked; the picker stays on top until the flight's first picture is there. The guide asks, and the room steps back from the window, when the loading screen leaves (`whenBootLeaves`).
+- The flight's video has 1 s to its first frame here (`ARRIVAL.coveredStallMs`) instead of 0.3 s: the map has just been made again, and at 0.3 s it fell back to the simple flight every time.
+- Its pictures (`public/assets/lantern/who/`, the badges drawn big) load only when it will show, and leave memory with it. Without them it is plain wood with the same badges.
+- A finger still down when it goes lifts on nothing (`src/scenes/ownLifts.ts`), and another finger can play on. Taps on the badge do not hurry the flight until the flight is all there. Calm on any child, or a device that asks for less motion: fades only.
+
 Other waiting and system screens that still have the older look (2026-12-28), left as they are:
 
 | Screen | What a child sees | Recommendation |
 |---|---|---|
-| "Who is playing?" (`WhoScene`) | flat blue sky and green hill under the painted guide, at every start of a tablet with two or more children | redo next: it follows straight after this screen. The same cabin wall, badges as felt medallions |
 | Tablet lock cover (`#stay-cover`) | cream card, thick navy line, flat yellow button, words for the grown-up | wooden rim and paper from the sheets; keep the words, they are for grown-ups |
 | Update bar (`#update-bar`) | cream pill with a green button; quiet, for grown-ups | fits well enough; take the sheet's rim and the felt colours when it is next touched |
 | Going into a place | 0.25 s fade through white, no wait screen | fine; navy or warm cream would be softer than white |

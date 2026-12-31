@@ -164,6 +164,7 @@ describe('a building exit never replays the arrival', () => {
     autoDevEdit: false,
     arrivedFrom: false,
     sessionArrivalPlayed: false,
+    asking: false,
     swoop: null,
     webdriver: false,
   };
@@ -179,6 +180,7 @@ describe('a building exit never replays the arrival', () => {
 
   it('keeps the other rules: once a session, ?swoop=0, tests and the still guide', () => {
     expect(shouldAutoArrive({ ...start, sessionArrivalPlayed: true })).toBe(false);
+    expect(shouldAutoArrive({ ...start, asking: true, swoop: '1' }), 'kept for the child who is picked').toBe(false);
     expect(shouldAutoArrive({ ...start, swoop: '0' })).toBe(false);
     expect(shouldAutoArrive({ ...start, webdriver: true })).toBe(false);
     expect(shouldAutoArrive({ ...start, webdriver: true, swoop: '1' })).toBe(true);

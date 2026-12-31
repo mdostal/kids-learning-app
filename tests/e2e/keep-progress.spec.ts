@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, waitFor, type Page } from './test';
-import { expectScene, passGate, SPOTS, tapDesign, tapSpot } from './helpers';
+import { expectScene, passGate, SPOTS, tapSpot, tapWho } from './helpers';
 
 /**
  * "Keep the progress" in the grown-ups' area (src/core/progressCopy.ts): a grown-up saves a copy
@@ -25,13 +25,12 @@ const READING_PATH = { v: 1, children: { c1: { sittings: 3, sounds: {}, path: { 
 const stored = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(k), key);
 
 /**
- * With two children the game opens on "who is playing?": tap the first badge (Mia's fox). The
- * badges sit in one row, 240 px apart, centred (tests/e2e/foundation.spec.ts).
+ * With two children the game opens on "who is playing?": tap the first badge (Mia's fox).
  */
 async function pickFirstOfTwo(page: Page): Promise<void> {
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('data-who', '1', { timeout: waitFor(10_000) });
-  await tapDesign(page, 590 - 120, 550);
+  await tapWho(page, 2, 0);
   await expect(game).toHaveAttribute('data-who', '0');
 }
 

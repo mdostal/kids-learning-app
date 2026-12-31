@@ -28,6 +28,8 @@ export const ARRIVAL = {
   clip: `${DIR}lantern-hollow.mp4`,
   /** The clip counts as stuck when it has not moved this long after `play()` (iOS Low Power Mode). */
   stallMs: 300,
+  /** The same after "Who is playing?": the map has just been made again, so the first frame comes later, and the picker covers the wait. */
+  coveredStallMs: 1000,
   /** A clip that starts but never ends (stalls partway) is cut to the map after this long. */
   clipMaxMs: 3500,
   /** Opacity fade of the clip over the live canvas at the match-cut. */
@@ -85,6 +87,8 @@ export function tapAction(tapsSoFar: number): 'speed' | 'cut' {
 export interface ClipProbe {
   /** Milliseconds since `play()` was called. */
   readonly sinceMs: number;
+  /** How long it may take to its first frame (`ARRIVAL.stallMs` when left out). */
+  readonly stallMs?: number;
   /** The video's `currentTime` in seconds. */
   readonly currentTime: number;
   readonly playRejected?: boolean;
@@ -96,7 +100,7 @@ export interface ClipProbe {
 /** True when the clip cannot play and the Lite path should take over (plan §3.4). */
 export function clipStuck(p: ClipProbe): boolean {
   if (p.playRejected || p.errored || p.stalledEarly) return true;
-  return p.sinceMs >= ARRIVAL.stallMs && p.currentTime <= 0;
+  return p.sinceMs >= (p.stallMs ?? ARRIVAL.stallMs) && p.currentTime <= 0;
 }
 
 /**

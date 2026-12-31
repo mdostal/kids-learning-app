@@ -1,0 +1,15 @@
+pr: 417
+backlog: t-129
+skill_invoked: skills/review/SKILL.md
+mode: sequential
+rounds:
+  - commit: 4464b43d
+    verdict: needs_revision
+    findings:
+      - {severity: critical, what: "a resting finger left the faded picker on top: the map was visible but dead", outcome: fixed, test: "two-children: a finger that stays on the badge"}
+      - {severity: critical, what: "a child with Calm on got the full moving flight", outcome: "fixed, for one child too", test: "two-children: Calm on the child who is picked"}
+      - {severity: critical, what: "the guide never waved: it stayed frozen after it was measured", outcome: "fixed, checked on film", test: none}
+      - {severity: improvement, what: "a badge tapped through the loading screen: the guide still asked afterwards", outcome: fixed, test: "two-children: a badge tapped through the loading screen"}
+      - {severity: improvement, what: "taps on the badge hurried or cut the flight before it could be seen", outcome: fixed, test: "two-children: a child who keeps tapping the badge"}
+      - {severity: improvement, what: "the new tests passed with all of these faults", outcome: "fixed: the five tests named here fail on 4464b43d"}
+      - {severity: nit, what: "a second badge tapped within 180 ms lit up though the first was picked", outcome: fixed, test: none}

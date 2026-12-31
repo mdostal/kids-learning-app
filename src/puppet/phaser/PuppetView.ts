@@ -64,7 +64,7 @@ const TEX_SOFT_GLOW = 'puppet.glow.soft'
 /** A rider's soft contact shadow on the sled deck, under its seat (local px, before the puppet's scale). */
 const SEAT_CONTACT_SHADOW = { w: 132, h: 20, alpha: 0.34 } as const
 
-function ensureSoftRadialTex(scene: Phaser.Scene, key: string, stops: readonly [number, string][]): void {
+export function ensureSoftRadialTex(scene: Phaser.Scene, key: string, stops: readonly [number, string][]): void {
   if (scene.textures.exists(key)) return
   const tex = createCanvasTexture(scene, key, 128, 64)
   if (!tex) return
@@ -315,6 +315,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.puppet.yaw = this.puppet.turns ? yaw : 0
     this.rigLayer.scaleX = 1
     this.redraw()
+  }
+
+  /** Let a frozen puppet move again. */
+  thaw(): void {
+    this.frozen = false
   }
 
   /** The world box round the shown parts in `slots` (every part when empty), or null when none is shown. */

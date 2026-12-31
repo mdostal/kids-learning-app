@@ -292,6 +292,8 @@ export interface ArrivalFacts {
   /** The child came back out of a place (a building exit). */
   arrivedFrom: boolean;
   sessionArrivalPlayed: boolean;
+  /** "Who is playing?" is about to cover the map: the arrival waits for the child who is picked (t-129). */
+  asking: boolean;
   /** `?swoop=` (`'1'` forces it under webdriver, `'0'` turns it off). */
   swoop: string | null;
   webdriver: boolean;
@@ -299,7 +301,7 @@ export interface ArrivalFacts {
 
 /** The startup arrival runs once a session and never on a building exit (plan §5). */
 export function shouldAutoArrive(f: ArrivalFacts): boolean {
-  return !f.guideStill && !f.autoDevEdit && !f.arrivedFrom && !f.sessionArrivalPlayed && f.swoop !== '0' && (f.swoop === '1' || !f.webdriver);
+  return !f.guideStill && !f.autoDevEdit && !f.arrivedFrom && !f.asking && !f.sessionArrivalPlayed && f.swoop !== '0' && (f.swoop === '1' || !f.webdriver);
 }
 
 /**
