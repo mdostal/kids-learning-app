@@ -35,6 +35,7 @@ import { readWeatherSave, type WeatherSave } from './lantern/weather';
  * current child, so scenes do not need to know there can be several.
  */
 
+import { readCake, type Cake } from './lantern/bakery';
 import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
@@ -154,6 +155,8 @@ interface Sale {
 }
 
 export interface Child {
+  bakeryUnlocked?: true;
+  bakeryCake?: Cake;
   clinicPatch?: Patch;
   picnicCloth?: Motif;
   /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
@@ -489,6 +492,9 @@ function parseChild(v: unknown): Child | null {
     breaths: o.breaths as BreathCount,
   });
   child.done = keys(o.done);
+  if (o.bakeryUnlocked === true) child.bakeryUnlocked = true;
+  const cake = readCake(o.bakeryCake);
+  if (cake) child.bakeryCake = cake;
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const clay = parseClay(o.clay);
   if (clay) child.clay = clay;
@@ -683,6 +689,7 @@ function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
+  if (c.bakeryCake) copy.bakeryCake = readCake(c.bakeryCake);
   if (c.globe) copy.globe = parseGlobe(c.globe);
   if (c.cobbler) copy.cobbler = readDesign(c.cobbler);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
@@ -1129,6 +1136,12 @@ export class Progress {
     this.addTokens('meet-friend');
     this.changed();
     return true;
+  }
+
+  saveBakery(cake: Cake, unlocked: boolean): void {
+    this.me.bakeryCake = readCake(cake);
+    if (unlocked) this.me.bakeryUnlocked = true;
+    this.changed();
   }
 
   /** The current child's clay hut, if they have played in it. */
@@ -1765,6 +1778,7 @@ export class Progress {
       me.done.length === 0 &&
       me.finds.length === 0 &&
       me.treasures.length === 0 &&
+      !me.bakeryCake && !me.bakeryUnlocked &&
       !me.stories &&
       !me.picnicCloth &&
       !me.clay &&
@@ -1809,6 +1823,8 @@ export class Progress {
     me.done = [];
     me.finds = [];
     me.treasures = [];
+    delete me.bakeryCake;
+    delete me.bakeryUnlocked;
     delete me.stories;
     delete me.picnicCloth;
     delete me.clay;
