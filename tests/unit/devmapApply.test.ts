@@ -22,9 +22,9 @@ describe('devmap:apply', () => {
   }, 60_000);
 
   it('is idempotent: baking the latest export again changes nothing', async () => {
-    // The latest bake: the trails of the south (ow-04).
+    // The latest bake: the stop under the apple trees (ow-12).
     const latest = (JSON.parse(readFileSync('src/core/lantern/devMapBaked.json', 'utf8')) as { bakes: { export: string }[] }).bakes.at(-1)!.export;
-    expect(latest).toBe('content/devmap/exports/2026-12-29-south.json');
+    expect(latest).toBe('content/devmap/exports/2026-12-31-orchard.json');
     const r = await apply(latest, { dry: true, force: true, ...quiet });
     expect(r.changedFiles).toEqual([]);
   }, 60_000);
@@ -138,5 +138,19 @@ describe('devmap:apply', () => {
     const r = await apply(file, { dry: true, log: (l) => lines.push(l) });
     expect(lines.join('\n')).toMatch(/critters: 1 moved/);
     expect(r.changedFiles).toEqual(expect.arrayContaining(['src/core/lantern/homeMap.ts', 'src/core/lantern/devMapBaked.json']));
+  }, 60_000);
+
+  it('would write a moved game sign of the orchard (HOME_DOORS), not skip it', async () => {
+    const file = join(dir, 'door.json');
+    const exp = JSON.parse(readFileSync('content/devmap/exports/2026-12-30-west.json', 'utf8')) as Record<string, unknown>;
+    writeFileSync(
+      file,
+      JSON.stringify({ ...exp, updatedAt: '2026-12-31T11:00:00.000Z', label: 'door', trees: {}, signs: {}, critters: {}, friends: {}, props: {}, trailNodes: {}, addedEdges: [], removedEdges: [], removedNodes: [], comments: [], strokes: [], snaps: [], games: { 'calm/coloring': { x: -2270, y: 1296 } } }),
+    );
+    const lines: string[] = [];
+    const r = await apply(file, { dry: true, log: (l) => lines.push(l) });
+    expect(lines.join('\n')).toMatch(/games: 1 moved/);
+    expect(lines.join('\n')).not.toMatch(/not on the map/);
+    expect(r.changedFiles).toContain('src/core/lantern/homeMap.ts');
   }, 60_000);
 });

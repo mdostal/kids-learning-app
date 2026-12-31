@@ -68,16 +68,16 @@ test.describe('with reduced motion', () => {
 });
 
 test.describe('a fresh install', () => {
-  test('holds the open tiles, small, no other tile and no sharp one, and is at most 46.7 MB and 535 files (ow-07 AC1)', () => {
+  test('holds the open tiles, small, no other tile and no sharp one, and is at most 47.8 MB and 545 files (ow-07 AC1; 46.7 MB and 535 before the west, ow-10)', () => {
     // The build the test server is serving (playwright.config.ts builds `dist`).
     const urls = precacheUrls(readFileSync('dist/sw.js', 'utf8'));
     const tiles = (dir: string) => urls.filter((u) => u.includes(`/worlds/${dir}/`)).map((u) => /([^/]+)\.webp$/.exec(u)?.[1]).sort();
-    const open = [-1, 0, 1, 2].flatMap((row) => [-1, 0, 1].map((col) => `c${col}r${row}`));
+    const open = [-1, 0, 1, 2].flatMap((row) => [-2, -1, 0, 1].map((col) => `c${col}r${row}`));
     expect(tiles('tiles2x')).toEqual([]); // they arrive in the background (packs.spec.ts)
     expect(tiles('tiles')).toEqual(open.filter((id) => id !== 'c0r0').sort()); // the village's small tile is its own picture
     const bytes = urls.reduce((n, u) => n + (existsSync(join('dist', u)) ? statSync(join('dist', u)).size : NaN), 0);
-    expect(bytes, mb(bytes)).toBeLessThanOrEqual(46.7 * 1024 * 1024);
-    expect(urls.length, 'files').toBeLessThanOrEqual(535);
+    expect(bytes, mb(bytes)).toBeLessThanOrEqual(47.8 * 1024 * 1024);
+    expect(urls.length, 'files').toBeLessThanOrEqual(545);
   });
 
   test('works offline on the new land: the guide wakes by the pond with the tiles there, and goes into the farm shop', async ({ page, context }) => {
@@ -107,7 +107,7 @@ test.describe('a fresh install', () => {
     await tapMapPlace(page, shop);
     await expect(game).toHaveAttribute('data-card', shop, { timeout: waitFor(40_000) });
     const held = ((await game.getAttribute('data-world-tiles')) ?? '').split(' ');
-    expect(held.length, held.join(' ')).toBeLessThanOrEqual(12);
+    expect(held.length, held.join(' ')).toBeLessThanOrEqual(16);
     await answerCard(page, 'go');
     await expect(game).toHaveAttribute('data-place', 'shape-shop', { timeout: waitFor(30_000) });
     await welcomed(page);

@@ -126,6 +126,18 @@ export const Tones = {
     { freq: 0, ms: 40 },
     { freq: 1175, to: 1568, ms: 80, wave: 'triangle', vol: 0.45 },
   ],
+  /** The mill wheel turns in the river: soft gurgles of water, each a small slide up, dying away (ow-12). */
+  turn: [
+    { freq: 340, to: 520, ms: 110, wave: 'triangle', vol: 0.4 },
+    { freq: 0, ms: 90 },
+    { freq: 430, to: 650, ms: 90, wave: 'triangle', vol: 0.32 },
+    { freq: 0, ms: 130 },
+    { freq: 310, to: 480, ms: 120, wave: 'triangle', vol: 0.36 },
+    { freq: 0, ms: 110 },
+    { freq: 470, to: 710, ms: 90, wave: 'triangle', vol: 0.26 },
+    { freq: 0, ms: 180 },
+    { freq: 350, to: 540, ms: 130, wave: 'triangle', vol: 0.2 },
+  ],
   /** A sled rides down the snowy hill: a joyful rising whoosh and a bright chime (PANT-2047). */
   ride: [
     { freq: 392, to: 659, ms: 180, wave: 'triangle', vol: 0.65 },
@@ -153,6 +165,12 @@ export const Tones = {
   stitch: [
     { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
     { freq: 840, to: 680, ms: 45, wave: 'triangle', vol: 0.35 },
+  ],
+  /** A beeswax crayon rubbed over parchment: a soft scratchy back-and-forth (PANT-2850). */
+  rub: [
+    { freq: 520, to: 600, ms: 70, wave: 'triangle', vol: 0.3 },
+    { freq: 600, to: 500, ms: 70, wave: 'triangle', vol: 0.28 },
+    { freq: 540, to: 620, ms: 60, wave: 'triangle', vol: 0.22 },
   ],
   /** A kite catches the wind: a soft rising whoosh (PANT-2846). */
   whoosh: [

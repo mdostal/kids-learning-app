@@ -12,7 +12,7 @@
 import type { Critter } from '../activities/finds/everywhere';
 import { FOOTBRIDGE_ART } from './footbridge';
 import SLED_ART from './sledArt.json' with { type: 'json' };
-import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
+import { HOME_DOORS, HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { ARCH_FRAME, ARCH_ROOMS, PAINTED_PLACES, type PaintedPlace } from './places';
 import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_OVER_HAT_ASSET, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import SOUTH_THINGS from './southThings.json' with { type: 'json' };
@@ -174,6 +174,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.webp', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.webp` })),
   ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.webp` }))),
+  ...HOME_DOORS.map((d) => ({ key: gameSignKey(d.activityId), file: `signs/games/${d.activityId}.webp` })),
   ...TREASURE_KINDS.map((kind) => ({ key: treasureKey(kind), file: `treasures/${kind}.webp` })),
   ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.webp` })),
 ];

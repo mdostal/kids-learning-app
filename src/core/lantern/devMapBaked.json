@@ -44,6 +44,16 @@
       "date": "2026-12-29",
       "export": "content/devmap/exports/2026-12-29-south.json",
       "exportedAt": "2026-12-29T20:00:00.000Z"
+    },
+    {
+      "date": "2026-12-30",
+      "export": "content/devmap/exports/2026-12-30-west.json",
+      "exportedAt": "2026-12-30T20:00:00.000Z"
+    },
+    {
+      "date": "2026-12-31",
+      "export": "content/devmap/exports/2026-12-31-orchard.json",
+      "exportedAt": "2026-12-31T09:00:00.000Z"
     }
   ],
   "props": {
@@ -247,7 +257,12 @@
     "stroke-south-school-sign",
     "stroke-south-shop",
     "stroke-south-shop-door",
-    "stroke-south-pond"
+    "stroke-south-pond",
+    "stroke-west-bridge",
+    "stroke-west-bank",
+    "stroke-west-lake",
+    "stroke-west-snow",
+    "stroke-orchard-apples"
   ],
   "commentIds": [
     "pin-1797541978654-qwpo"
@@ -1214,6 +1229,54 @@
       {
         "x": -215,
         "y": 1790
+      }
+    ],
+    "trailNodes/bridgeRoad": [
+      {
+        "x": -1455,
+        "y": 1031
+      }
+    ],
+    "trailNodes/lakeRoad": [
+      {
+        "x": -1440,
+        "y": -224
+      }
+    ],
+    "trailNodes/painting": [
+      {
+        "x": -2165,
+        "y": 1290
+      }
+    ],
+    "trailNodes/bridgeFoot": [
+      {
+        "x": -2070,
+        "y": 1228
+      }
+    ],
+    "trailNodes/orchardTable": [
+      {
+        "x": -1888,
+        "y": 2106
+      }
+    ],
+    "trailNodes/lakeDeck": [
+      {
+        "x": -1555,
+        "y": -413
+      }
+    ],
+    "trailNodes/lakeShore": [
+      {
+        "x": -1690,
+        "y": -440
+      }
+    ],
+    "trailNodes/orchardApples": [
+      {
+        "x": -2240,
+        "y": 2108
       }
     ]
   }

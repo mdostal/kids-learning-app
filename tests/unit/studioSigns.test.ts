@@ -23,6 +23,8 @@ const { opened, opener } = vi.hoisted(() => {
   });
   return { opened, opener };
 });
+vi.mock('../../src/ui/bouquet', () => ({ openBouquet: opener('bouquet') }));
+vi.mock('../../src/ui/stargazer', () => ({ openStargazer: opener('stargazer') }));
 vi.mock('../../src/ui/bandJam', () => ({ openBandJam: opener('band') }));
 vi.mock('../../src/ui/clay', () => ({ openClayHut: opener('clay') }));
 vi.mock('../../src/ui/greenhouse', () => ({ openGreenhouse: opener('greenhouse') }));
@@ -34,18 +36,21 @@ vi.mock('../../src/ui/mailroom', () => ({ openMailroom: opener('mailroom') }));
 vi.mock('../../src/ui/origami', () => ({ openOrigami: opener('origami') }));
 vi.mock('../../src/ui/quilt', () => ({ openQuiltStudio: opener('quilt') }));
 vi.mock('../../src/ui/theater', () => ({ openPuppetTheater: opener('theater') }));
+vi.mock('../../src/ui/fieldJournal', () => ({ openFieldJournal: opener('journal') }));
 vi.mock('../../src/ui/toymaker', () => ({ openToymaker: opener('toymaker') }));
 vi.mock('../../src/ui/train', () => ({ openTrainTable: opener('train') }));
 vi.mock('../../src/ui/weather', () => ({ openWeatherConductor: opener('weather') }));
 
 /** [the sign's name, its studio, where it hangs, where the walker stands, its picture's size]: as each was before the one table. */
 const signs: [string, string, { x: number; y: number }, { x: number; y: number }, [number, number]][] = [
+  ['stargazer', 'stargazer', { x: 720, y: 110 }, { x: 720, y: 715 }, [170, 130]],
   ['band-jam', 'band', { x: 600, y: 300 }, { x: 600, y: 700 }, [170, 130]],
   ['greenhouse', 'greenhouse', { x: 560, y: 170 }, { x: 560, y: 700 }, [170, 130]],
   ['garden-kitchen', 'kitchen', { x: 770, y: 170 }, { x: 770, y: 720 }, [170, 130]],
   ['kite-workshop', 'kites', { x: 900, y: 175 }, { x: 900, y: 745 }, [170, 130]],
   ['post-office', 'mailroom', { x: 780, y: 130 }, { x: 800, y: 700 }, [170, 130]],
   ['theater', 'theater', { x: 420, y: 165 }, { x: 420, y: 700 }, [150, 124]],
+  ['field-journal', 'journal', { x: 330, y: 215 }, { x: 330, y: 720 }, [140, 120]],
   ['toymaker', 'toymaker', { x: 600, y: 165 }, { x: 600, y: 700 }, [170, 130]],
   ['weather-conductor', 'weather', { x: 600, y: 195 }, { x: 600, y: 745 }, [170, 104]],
   ['train-table', 'train', { x: 200, y: 230 }, { x: 200, y: 660 }, [170, 130]],
@@ -54,6 +59,7 @@ const signs: [string, string, { x: number; y: number }, { x: number; y: number }
   ['lantern-craft', 'lantern-craft', { x: 1060, y: 250 }, { x: 1050, y: 780 }, [150, 170]],
   ['jeweler', 'jeweler', { x: 590, y: 230 }, { x: 590, y: 700 }, [170, 130]],
   ['origami-bench', 'origami', { x: 720, y: 170 }, { x: 720, y: 690 }, [150, 120]],
+  ['bouquet-bar', 'bouquet', { x: 390, y: 175 }, { x: 390, y: 690 }, [170, 104]],
 ];
 
 type Add = (scene: Phaser.Scene, svc: Services, addSpot: AddSpot) => () => void;

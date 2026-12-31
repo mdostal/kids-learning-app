@@ -7,8 +7,8 @@
  *                              [--crop x,y,w,h] [--scale 0.5] [--ground]
  *
  * `--crop` is in painting px (the home painting's own pixels; tile c0r0 covers 0..1376 x 0..768).
- * The open block (3 x 4 tiles, c-1r-1 to c1r2) is stitched from public/assets/lantern/worlds.
- * Edges are cyan, junctions white dots, signs orange squares, games blue rings, friends purple,
+ * The open block (4 x 4 tiles, c-2r-1 to c1r2) is stitched from public/assets/lantern/worlds.
+ * Edges are cyan, junctions white dots, signs orange squares, games blue rings (second doors with their thing, dashed), friends purple,
  * drawn strokes red and comment pins orange circles. `--ground` outlines, dashed yellow, the painted
  * ground no trail may cross (src/core/lantern/paintedGround.ts: buildings, the pine stand, logs, rocks, water).
  */
@@ -20,9 +20,9 @@ import { loadLayout, ROOT } from './load.mjs';
 const sharp = createRequire(join(ROOT, 'package.json'))('sharp');
 const TILE = { w: 1376, h: 768 };
 /** Tiles across and down: OPEN_BLOCK in src/core/lantern/tileBlocks.ts. */
-const COLS = 3;
+const COLS = 4;
 const ROWS = 4;
-const ORIGIN = { x: -TILE.w, y: -TILE.h };
+const ORIGIN = { x: -2 * TILE.w, y: -TILE.h };
 
 function args(argv) {
   const out = {};
@@ -37,9 +37,9 @@ async function world() {
   const dir = join(ROOT, 'public/assets/lantern/worlds');
   const comps = [];
   for (let r = -1; r < ROWS - 1; r++) {
-    for (let c = -1; c < COLS - 1; c++) {
+    for (let c = -2; c < COLS - 2; c++) {
       const file = c === 0 && r === 0 ? join(dir, 'winter-isometric-map.jpg') : join(dir, `tiles/c${c}r${r}.webp`);
-      comps.push({ input: await sharp(file).resize(TILE.w, TILE.h, { fit: 'fill' }).toBuffer(), left: (c + 1) * TILE.w, top: (r + 1) * TILE.h });
+      comps.push({ input: await sharp(file).resize(TILE.w, TILE.h, { fit: 'fill' }).toBuffer(), left: (c + 2) * TILE.w, top: (r + 1) * TILE.h });
     }
   }
   return sharp({ create: { width: TILE.w * COLS, height: TILE.h * ROWS, channels: 3, background: '#8894a8' } }).composite(comps).png().toBuffer();
@@ -90,6 +90,11 @@ export function overlaySvg(layout, exp, opts = {}) {
       parts.push(`<circle cx="${X(g.at)}" cy="${Y(g.at)}" r="20" fill="none" stroke="#3d8bff" stroke-width="6"/>`);
       parts.push(`<line x1="${X(g.at)}" y1="${Y(g.at)}" x2="${X(g.stand)}" y2="${Y(g.stand)}" stroke="#3d8bff" stroke-width="3" stroke-dasharray="6 4"/>`);
     }
+  }
+  for (const d of layout.doors ?? []) {
+    parts.push(`<rect x="${(d.thing.x - ORIGIN.x - d.thing.width / 2).toFixed(1)}" y="${(d.thing.y - ORIGIN.y - d.thing.height / 2).toFixed(1)}" width="${d.thing.width}" height="${d.thing.height}" fill="none" stroke="#3d8bff" stroke-width="3" stroke-dasharray="6 4"/>`);
+    parts.push(`<circle cx="${X(d.at)}" cy="${Y(d.at)}" r="40" fill="none" stroke="#3d8bff" stroke-width="6"/>`);
+    parts.push(`<line x1="${X(d.at)}" y1="${Y(d.at)}" x2="${X(d.stand)}" y2="${Y(d.stand)}" stroke="#3d8bff" stroke-width="3" stroke-dasharray="6 4"/>`);
   }
   for (const f of layout.friends ?? []) parts.push(`<circle cx="${X(f.at)}" cy="${Y(f.at)}" r="13" fill="#b26bff" stroke="#22073f" stroke-width="3"/>`);
   for (const c of exp?.comments ?? []) {

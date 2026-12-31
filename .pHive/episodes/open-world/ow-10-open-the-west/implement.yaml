@@ -1,0 +1,9 @@
+step_id: implement
+status: completed
+timestamp: "2026-12-30T15:52:22-06:00"
+notes: done in two pieces by two agents, the land first and then how it behaves
+artifacts:
+- content/devmap/exports/2026-12-30-west.json
+- src/core/lantern/homeMap.ts
+- src/scenes/lantern/HomeScene.ts
+- src/scenes/MapScene.ts

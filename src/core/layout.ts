@@ -395,20 +395,20 @@ export function bookCell(count: number): number {
 export const MAP_SHEET = (() => {
   const sheet = BOOK.sheet;
   const paper = BOOK.paper;
-  /** The open land is 3x4 tiles of 1376x768 (src/core/lantern/homeMap.ts HOME_MAP.image), as tall as the paper. */
   const height = paper.bottom - paper.top;
-  const across = (aspect: number) => {
-    const width = Math.round(height * aspect);
-    return { x: Math.round((paper.left + paper.right - width) / 2), y: paper.top, width, height };
-  };
-  const world = across((1376 * 3) / (768 * 4));
+  /** A tile's shape (1376x768, src/core/lantern/homeMap.ts HOME_MAP.image). The open land is 4x4 of them, so it has that shape too. */
+  const aspect = 1376 / 768;
+  const landWidth = paper.right - paper.left;
+  const landHeight = Math.round(landWidth / aspect);
+  const world = { x: paper.left, y: Math.round((paper.top + paper.bottom - landHeight) / 2), width: landWidth, height: landHeight };
+  const classicWidth = Math.round(height * aspect);
   return {
     sheet,
     paper,
-    /** The painting, whole: as tall as the paper and in its middle; the paper left at the sides shows the land beyond, pale. */
+    /** The painting, whole: as wide as the paper and in its middle; the narrow strips above and below show the land beyond, pale. */
     world,
     /** The first look's drawn land: as tall as the paper, a little wider, so its sides are cropped by the paper's edge. */
-    classicWorld: across(1376 / 768),
+    classicWorld: { x: Math.round((paper.left + paper.right - classicWidth) / 2), y: paper.top, width: classicWidth, height },
     /** A pin's radius (96 px across, at least the 64 px touch target). */
     pin: 48,
     /** The white disc the signpost picture sits on is this much smaller than the pin. */
