@@ -1,0 +1,13 @@
+step: review
+skill_invoked: skills/review/SKILL.md
+pull_request: https://github.com/mdostal/kids-learning-app/pull/412
+rounds:
+  - commit: d8cdac8b
+    verdict: needs_optimization
+    found: a lift after the arrival still sent the guide off; three gaps in the tests; a slow save could end the next game
+  - commit: 71a8758b
+    verdict: needs_revision
+    found: the two new lift handlers were not in tools/hold/lifts.json; two resting fingers; a pause while a finger rests
+all_taken_up: true
+last_changes_checked_by: all unit tests and the arrival browser tests; no third read by the reviewer
+not_run: the researcher's analysis step; scope-drift score
