@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { expect, SCALE, test, type Page, waitFor } from './test';
-import { endTimes, FINISH_TONES, recordTimeline, spokenFrom, SPOKEN_PACE, timeline, type SpeechPace, type TimelineEvent } from './endTimeline';
+import { endTimes, isFinishSound, recordTimeline, spokenFrom, SPOKEN_PACE, timeline, type SpeechPace, type TimelineEvent } from './endTimeline';
 import { enterPlace, expectScene, openSign, playToEnd, tapDesign, walkToZone, type PlaceId } from './helpers';
 
 /*
@@ -38,6 +38,8 @@ const SCAVENGER: Game = { place: 'woods', kind: 'scavenger-list', at: { x: 330, 
 const TREASURE: Game = { place: 'shore', kind: 'treasure-map', at: { x: 880, y: 650 }, zones: ['world:shore:tide-rocks'], done: 'shore.treasure-map.done' };
 const TIDE_POOLS: Game = { place: 'shore', kind: 'tide-pool-count', at: { x: 600, y: 600 }, zones: ['world:shore:tide-rocks'], done: 'shore.tide-pool-count.done' };
 const BUILD_HOUSE: Game = { place: 'maker', kind: 'build-house', at: { x: 560, y: 520 }, done: 'maker.block-house.done' };
+const FREE_DRAW: Game = { place: 'calm', kind: 'free-draw', at: { x: 520, y: 520 }, done: 'maker.saved' };
+const COLORING: Game = { place: 'calm', kind: 'calm-coloring', at: { x: 190, y: 690 }, done: 'maker.saved' };
 
 async function open(page: Page, g: Game, speech: SpeechPace): Promise<void> {
   await recordTimeline(page, { speech });
@@ -66,7 +68,7 @@ function expectEnding(g: Game, events: TimelineEvent[], times: ReturnType<typeof
   expect(Math.abs(times.sound! - times.cue!), 'the finish sound comes with the cue').toBeLessThan(120);
   expect(times.cue!, 'the cue is never later than the star').toBeLessThanOrEqual(times.star!);
   // The finish sound is the game's own: it is not heard for a right answer along the way.
-  expect(events.filter((e) => e.type === 'tone' && e.what === FINISH_TONES)).toHaveLength(1);
+  expect(events.filter(isFinishSound)).toHaveLength(1);
   // From the star on: "Good job! All done!", a cheer for going up a level if there is one, the game's closing line. Nothing else cuts in.
   const closing = spokenFrom(events, times.starAt).filter((t) => t !== LEVEL_UP);
   expect(closing.slice(0, 2), 'the closing words').toEqual([ALL_DONE, said(g.done)]);
@@ -120,6 +122,30 @@ test.describe('the end of a game', () => {
     const { events, times } = await playOut(page, COUNT_TAP);
     expectEnding(COUNT_TAP, events, times);
     expect(spokenFrom(events, times.cueAt), 'nothing is asked after the end').not.toContain(said('cove.count-tap.ask'));
+  });
+
+  // t-158: her drawing hangs on the easel, and she waited through three sentences to see it.
+  test('free draw: the star comes with the check; two sentences, where the picture went the first time and praise after that', async ({ page }) => {
+    await open(page, FREE_DRAW, QUICK);
+    const { events, times } = await playOut(page, FREE_DRAW);
+    expectEnding(FREE_DRAW, events, times);
+    expect(times.star!, 'the star is prompt').toBeLessThan(PROMPT_MS);
+    const told = (from: TimelineEvent[], since: number, until: number): string[] =>
+      from.filter((e) => e.type === 'tts' && e.t > since && e.t < until).map((e) => e.what ?? '');
+    expect(told(events, times.tap, times.tap + times.closed!), 'all that is said before the panel closes').toEqual([ALL_DONE, said('maker.saved')]);
+
+    await openSign(page, FREE_DRAW.at, FREE_DRAW.kind);
+    await playToEnd(page, FREE_DRAW.kind, 200);
+    const second = (await timeline(page)).filter((e) => e.t > times.tap + times.closed!);
+    const again = endTimes(second, FREE_DRAW.kind);
+    expect(told(second, again.tap, again.tap + again.closed!), 'the second drawing').toEqual([ALL_DONE, said('calm.free-draw.done')]);
+  });
+
+  test('tap to color: the star comes with the last part of the page', async ({ page }) => {
+    await open(page, COLORING, QUICK);
+    const { events, times } = await playOut(page, COLORING);
+    expectEnding(COLORING, events, times);
+    expect(times.star!, 'the star is prompt').toBeLessThan(PROMPT_MS);
   });
 
   test('build a house: the build step being done is not the end; the cue waits for the green done button', async ({ page }) => {

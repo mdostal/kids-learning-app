@@ -73,7 +73,7 @@ test.describe('Cloud Meadow', () => {
       await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
     }
     const heard = await spoken(page);
-    for (const id of ['worlds.calm.arrive', 'calm.coloring.done', 'calm.free-draw.done', 'calm.mazes.done', 'calm.dot-to-dot.done', 'calm.memory.done', 'maker.saved', 'numbers.1'])
+    for (const id of ['worlds.calm.arrive', 'calm.mazes.done', 'calm.dot-to-dot.done', 'calm.memory.done', 'maker.saved', 'numbers.1'])
       expect(heard, id).toContain(said(id));
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
     expect(saved.children[0].done).toHaveLength(5);

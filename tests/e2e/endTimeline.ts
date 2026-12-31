@@ -115,8 +115,10 @@ export interface EndTimes {
   closed: number | null;
 }
 
-/** The tones of the finish sound, as the stopwatch logs them (src/core/sound.ts Tones.allDone). */
-export const FINISH_TONES = '784 1047 1319 1568';
+/** The tones of the finish sound (src/core/sound.ts Tones.allDone). */
+const FINISH_TONES = '784 1047 1319 1568';
+/** The finish sound begins here; a button's own click in the same moment is logged with it, in front. */
+export const isFinishSound = (e: TimelineEvent): boolean => e.type === 'tone' && Boolean(e.what?.endsWith(FINISH_TONES));
 
 /**
  * Read the end of one game from the stopwatch. The last right answer is the last tap on the marked
@@ -136,7 +138,7 @@ export function endTimes(events: readonly TimelineEvent[], kind: string): EndTim
     cueAt: cue?.t ?? NaN,
     starAt: star?.t ?? NaN,
     cue: since(cue),
-    sound: since(at((e) => e.type === 'tone' && e.what === FINISH_TONES, tap)),
+    sound: since(at(isFinishSound, tap)),
     star: since(star),
     line: since(at((e) => e.type === 'clip-playing' || e.type === 'tts', over)),
     closed: since(at((e) => e.type === 'mark' && e.key === 'activity' && e.value === 'none', over)),
