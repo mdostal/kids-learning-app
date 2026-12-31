@@ -335,6 +335,127 @@ export const PAINTED_BLOCKERS: readonly PaintedBlocker[] = [
     about: 'The flowering bushes on the slope east of the pond.',
     outline: [{ x: 2230, y: 1610 }, { x: 2370, y: 1510 }, { x: 2740, y: 1510 }, { x: 2740, y: 1870 }, { x: 2620, y: 1890 }, { x: 2600, y: 1730 }, { x: 2440, y: 1780 }, { x: 2420, y: 1690 }, { x: 2260, y: 1720 }],
   },
+  // The west (ow-10), traced from the sharp tiles of column -2.
+  {
+    id: 'west-lake',
+    kind: 'water',
+    about: 'The frozen lake north of the orchard; he goes on the ice only to spin.',
+    outline: [{ x: -2100, y: -582 }, { x: -2050, y: -635 }, { x: -1950, y: -700 }, { x: -1850, y: -728 }, { x: -1740, y: -764 }, { x: -1375, y: -764 }, { x: -1322, y: -720 }, { x: -1322, y: -680 }, { x: -1350, y: -632 }, { x: -1420, y: -604 }, { x: -1530, y: -562 }, { x: -1600, y: -522 }, { x: -1665, y: -490 }, { x: -1715, y: -478 }, { x: -1740, y: -462 }, { x: -1800, y: -456 }, { x: -1950, y: -464 }, { x: -2010, y: -480 }, { x: -2040, y: -512 }],
+  },
+  {
+    id: 'west-deck',
+    kind: 'building',
+    about: 'The deck by the frozen lake, with its rails, cushions and crates.',
+    outline: [{ x: -1424, y: -725 }, { x: -1396, y: -725 }, { x: -1385, y: -610 }, { x: -1190, y: -690 }, { x: -1155, y: -690 }, { x: -1155, y: -764 }, { x: -1140, y: -764 }, { x: -1135, y: -720 }, { x: -985, y: -655 }, { x: -975, y: -610 }, { x: -955, y: -600 }, { x: -955, y: -580 }, { x: -968, y: -530 }, { x: -988, y: -530 }, { x: -994, y: -560 }, { x: -1210, y: -458 }, { x: -1212, y: -420 }, { x: -1232, y: -420 }, { x: -1240, y: -458 }, { x: -1350, y: -515 }, { x: -1355, y: -478 }, { x: -1395, y: -476 }, { x: -1405, y: -505 }, { x: -1435, y: -505 }, { x: -1448, y: -540 }, { x: -1418, y: -560 }],
+  },
+  {
+    id: 'west-spruces',
+    kind: 'pines',
+    about: 'The three snowy spruces west of the frozen lake.',
+    outline: [{ x: -2585, y: -470 }, { x: -2590, y: -570 }, { x: -2560, y: -680 }, { x: -2500, y: -764 }, { x: -2425, y: -764 }, { x: -2390, y: -690 }, { x: -2320, y: -590 }, { x: -2295, y: -520 }, { x: -2325, y: -480 }, { x: -2440, y: -480 }, { x: -2470, y: -445 }, { x: -2540, y: -440 }],
+  },
+  {
+    id: 'orchard-stream',
+    kind: 'water',
+    about: 'The river above the orchard, west of the two big stones he crosses on.',
+    outline: [{ x: -2748, y: 478 }, { x: -2748, y: 415 }, { x: -2640, y: 385 }, { x: -2540, y: 355 }, { x: -2450, y: 345 }, { x: -2300, y: 340 }, { x: -2300, y: 412 }, { x: -2480, y: 418 }, { x: -2600, y: 445 }],
+  },
+  {
+    id: 'mill-river',
+    kind: 'water',
+    about: 'The river round the mill, from the two big stones down to the north side of the stone bridge.',
+    outline: [{ x: -2160, y: 345 }, { x: -2050, y: 362 }, { x: -1950, y: 398 }, { x: -1870, y: 440 }, { x: -1810, y: 505 }, { x: -1700, y: 640 }, { x: -1620, y: 728 }, { x: -1560, y: 752 }, { x: -1550, y: 800 }, { x: -1580, y: 865 }, { x: -1650, y: 930 }, { x: -1690, y: 968 }, { x: -1770, y: 985 }, { x: -1860, y: 1002 }, { x: -1950, y: 1048 }, { x: -2040, y: 1102 }, { x: -2110, y: 1072 }, { x: -2190, y: 1015 }, { x: -2222, y: 960 }, { x: -2225, y: 880 }, { x: -2195, y: 825 }, { x: -2130, y: 775 }, { x: -2060, y: 735 }, { x: -2015, y: 670 }, { x: -1998, y: 600 }, { x: -2008, y: 530 }, { x: -2050, y: 475 }, { x: -2110, y: 440 }, { x: -2170, y: 420 }],
+  },
+  {
+    id: 'mill',
+    kind: 'building',
+    about: 'The water mill and its wheel.',
+    outline: [{ x: -2030, y: 668 }, { x: -1995, y: 615 }, { x: -1765, y: 475 }, { x: -1748, y: 490 }, { x: -1688, y: 615 }, { x: -1628, y: 675 }, { x: -1632, y: 740 }, { x: -1662, y: 810 }, { x: -1712, y: 870 }, { x: -1765, y: 895 }, { x: -1862, y: 910 }, { x: -1990, y: 835 }, { x: -2018, y: 770 }, { x: -2000, y: 690 }],
+  },
+  {
+    id: 'mill-boulder',
+    kind: 'rocks',
+    about: 'The boulder beside the mill.',
+    outline: [{ x: -1690, y: 605 }, { x: -1665, y: 583 }, { x: -1620, y: 585 }, { x: -1608, y: 610 }, { x: -1640, y: 642 }, { x: -1680, y: 632 }],
+  },
+  {
+    id: 'meadow-boulder',
+    kind: 'rocks',
+    about: 'The boulder on the meadow north of the mill.',
+    outline: [{ x: -1858, y: 398 }, { x: -1830, y: 377 }, { x: -1800, y: 392 }, { x: -1800, y: 408 }, { x: -1835, y: 424 }],
+  },
+  {
+    id: 'river-south',
+    kind: 'water',
+    about: 'The river below the stone bridge, down to the second bridge.',
+    outline: [{ x: -1850, y: 1215 }, { x: -1770, y: 1165 }, { x: -1715, y: 1160 }, { x: -1650, y: 1235 }, { x: -1580, y: 1320 }, { x: -1535, y: 1400 }, { x: -1520, y: 1470 }, { x: -1540, y: 1560 }, { x: -1532, y: 1645 }, { x: -1470, y: 1705 }, { x: -1420, y: 1790 }, { x: -1425, y: 1840 }, { x: -1470, y: 1920 }, { x: -1540, y: 1985 }, { x: -1590, y: 2070 }, { x: -1602, y: 2140 }, { x: -1700, y: 2190 }, { x: -1812, y: 2240 }, { x: -1822, y: 2190 }, { x: -1822, y: 2110 }, { x: -1790, y: 2030 }, { x: -1720, y: 1955 }, { x: -1650, y: 1890 }, { x: -1628, y: 1820 }, { x: -1650, y: 1755 }, { x: -1720, y: 1700 }, { x: -1762, y: 1640 }, { x: -1756, y: 1560 }, { x: -1748, y: 1500 }, { x: -1790, y: 1410 }, { x: -1850, y: 1330 }, { x: -1895, y: 1265 }],
+  },
+  {
+    id: 'second-bridge',
+    kind: 'rocks',
+    about: 'The second stone bridge, which leads to land that is not open.',
+    outline: [{ x: -1885, y: 2300 }, { x: -1810, y: 2240 }, { x: -1700, y: 2165 }, { x: -1560, y: 2135 }, { x: -1460, y: 2130 }, { x: -1448, y: 2170 }, { x: -1365, y: 2205 }, { x: -1370, y: 2230 }, { x: -1460, y: 2250 }, { x: -1500, y: 2300 }],
+  },
+  {
+    id: 'bridge-boulders',
+    kind: 'rocks',
+    about: 'The three boulders east of the stone bridge.',
+    outline: [{ x: -1655, y: 1140 }, { x: -1620, y: 1112 }, { x: -1570, y: 1115 }, { x: -1520, y: 1130 }, { x: -1505, y: 1155 }, { x: -1512, y: 1195 }, { x: -1545, y: 1212 }, { x: -1620, y: 1198 }, { x: -1652, y: 1175 }],
+  },
+  {
+    id: 'second-bridge-boulders',
+    kind: 'rocks',
+    about: 'The boulders by the second bridge.',
+    outline: [{ x: -1560, y: 2070 }, { x: -1540, y: 2010 }, { x: -1490, y: 2000 }, { x: -1460, y: 2030 }, { x: -1490, y: 2090 }, { x: -1520, y: 2100 }],
+  },
+  {
+    id: 'easel',
+    kind: 'building',
+    about: 'The easel with its big sheet.',
+    outline: [{ x: -2654, y: 1275 }, { x: -2610, y: 1240 }, { x: -2600, y: 1212 }, { x: -2540, y: 1184 }, { x: -2462, y: 1180 }, { x: -2420, y: 1293 }, { x: -2450, y: 1312 }, { x: -2435, y: 1386 }, { x: -2452, y: 1390 }, { x: -2475, y: 1360 }, { x: -2545, y: 1410 }, { x: -2545, y: 1445 }, { x: -2560, y: 1445 }, { x: -2575, y: 1372 }, { x: -2608, y: 1390 }],
+  },
+  {
+    id: 'paint-case',
+    kind: 'building',
+    about: 'The open case of paints beside the easel.',
+    outline: [{ x: -2420, y: 1322 }, { x: -2345, y: 1294 }, { x: -2335, y: 1340 }, { x: -2315, y: 1368 }, { x: -2380, y: 1396 }, { x: -2408, y: 1370 }],
+  },
+  {
+    id: 'paint-table',
+    kind: 'building',
+    about: 'The table with the paint bottles.',
+    outline: [{ x: -2392, y: 1150 }, { x: -2335, y: 1110 }, { x: -2240, y: 1098 }, { x: -2222, y: 1185 }, { x: -2224, y: 1220 }, { x: -2240, y: 1218 }, { x: -2246, y: 1190 }, { x: -2362, y: 1210 }, { x: -2360, y: 1248 }, { x: -2372, y: 1248 }, { x: -2390, y: 1200 }],
+  },
+  {
+    id: 'desk',
+    kind: 'building',
+    about: 'The writing desk with the book and the paper, and its stool.',
+    outline: [{ x: -2212, y: 1408 }, { x: -2095, y: 1312 }, { x: -2070, y: 1305 }, { x: -2018, y: 1348 }, { x: -2025, y: 1395 }, { x: -1995, y: 1405 }, { x: -1992, y: 1465 }, { x: -2035, y: 1470 }, { x: -2060, y: 1430 }, { x: -2142, y: 1450 }, { x: -2148, y: 1488 }, { x: -2160, y: 1484 }, { x: -2195, y: 1445 }],
+  },
+  {
+    id: 'orchard-bench',
+    kind: 'building',
+    about: 'The bench beside the stone path.',
+    outline: [{ x: -2340, y: 730 }, { x: -2255, y: 652 }, { x: -2240, y: 690 }, { x: -2320, y: 752 }],
+  },
+  {
+    id: 'orchard-table',
+    kind: 'building',
+    about: 'The table under the apple trees, with fruit on it.',
+    outline: [{ x: -2108, y: 2160 }, { x: -2085, y: 2140 }, { x: -1995, y: 2145 }, { x: -1990, y: 2122 }, { x: -1976, y: 2122 }, { x: -1962, y: 2145 }, { x: -1958, y: 2235 }, { x: -1970, y: 2235 }, { x: -1980, y: 2205 }, { x: -2085, y: 2215 }, { x: -2085, y: 2255 }, { x: -2098, y: 2250 }],
+  },
+  {
+    id: 'orchard-north',
+    kind: 'pines',
+    about: 'The apple trees above the easel, crowns and trunks.',
+    outline: [{ x: -2748, y: 380 }, { x: -2690, y: 285 }, { x: -2600, y: 290 }, { x: -2565, y: 350 }, { x: -2500, y: 340 }, { x: -2460, y: 275 }, { x: -2360, y: 270 }, { x: -2305, y: 350 }, { x: -2315, y: 410 }, { x: -2380, y: 450 }, { x: -2350, y: 505 }, { x: -2370, y: 540 }, { x: -2360, y: 590 }, { x: -2385, y: 650 }, { x: -2410, y: 720 }, { x: -2440, y: 720 }, { x: -2490, y: 760 }, { x: -2485, y: 850 }, { x: -2540, y: 920 }, { x: -2530, y: 990 }, { x: -2565, y: 995 }, { x: -2595, y: 960 }, { x: -2595, y: 1040 }, { x: -2650, y: 1120 }, { x: -2645, y: 1170 }, { x: -2680, y: 1175 }, { x: -2748, y: 1110 }],
+  },
+  {
+    id: 'orchard-rows',
+    kind: 'pines',
+    about: 'The rows of apple trees below the desk, crowns and trunks.',
+    outline: [{ x: -2700, y: 1515 }, { x: -2630, y: 1510 }, { x: -2580, y: 1600 }, { x: -2520, y: 1650 }, { x: -2430, y: 1640 }, { x: -2445, y: 1560 }, { x: -2400, y: 1490 }, { x: -2330, y: 1485 }, { x: -2280, y: 1560 }, { x: -2215, y: 1590 }, { x: -2170, y: 1545 }, { x: -2090, y: 1545 }, { x: -2045, y: 1620 }, { x: -1995, y: 1610 }, { x: -1960, y: 1575 }, { x: -1880, y: 1575 }, { x: -1832, y: 1640 }, { x: -1835, y: 1700 }, { x: -1880, y: 1755 }, { x: -1872, y: 1825 }, { x: -1905, y: 1828 }, { x: -1950, y: 1840 }, { x: -1955, y: 1950 }, { x: -2000, y: 2010 }, { x: -1998, y: 2080 }, { x: -2035, y: 2082 }, { x: -2050, y: 2015 }, { x: -2140, y: 1970 }, { x: -2190, y: 1980 }, { x: -2280, y: 1980 }, { x: -2270, y: 2040 }, { x: -2330, y: 2095 }, { x: -2320, y: 2155 }, { x: -2355, y: 2155 }, { x: -2370, y: 2085 }, { x: -2500, y: 2060 }, { x: -2660, y: 2060 }, { x: -2660, y: 2110 }, { x: -2710, y: 2190 }, { x: -2710, y: 2280 }, { x: -2748, y: 2280 }, { x: -2748, y: 1560 }],
+  },
 ];
 
 /** True when `p` is inside `outline` (even-odd rule). */

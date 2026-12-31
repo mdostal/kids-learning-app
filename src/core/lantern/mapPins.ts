@@ -20,8 +20,11 @@ const BUTTON_GAP = 8;
 const EDGE = 6;
 /** A pin keeps this far on its own sign's side of the line halfway to any other sign. */
 const OWN_SIDE = 2;
-/** How much further from the middle of the land than its sign a pin starts. */
-const SPREAD = 1.05;
+/**
+ * How much further from the middle of the land than its sign a pin starts: a little out to the sides, where there is
+ * room, and a little in from the top and bottom. In the middle of the values that settle well for the 4 x 4 land.
+ */
+const SPREAD = { x: 1.05, y: 0.93 };
 /** A sign's board is about this far above its foot (painting px). */
 const BOARD = 67;
 
@@ -76,13 +79,14 @@ function backToOwn(at: Pt, own: Pt, other: Pt): Pt | null {
 
 /**
  * Settle the pins: again and again, every two that touch move apart by half each, off the buttons and the edges,
- * and back when one has gone past another sign. They start a little spread from the middle: the paper has room
- * at the sides of the land and the signs crowd in its middle.
+ * and back when one has gone past another sign. They start a little spread from the middle (SPREAD): the signs
+ * crowd there.
  */
 function settle(spots: readonly HomeSpot[]): Record<string, Pt> {
   const P = MAP_SHEET.paper;
-  const mid = MAP_SHEET.world.x + MAP_SHEET.world.width / 2;
-  const spread = (at: Pt): Pt => ({ x: mid + (at.x - mid) * SPREAD, y: at.y });
+  const W = MAP_SHEET.world;
+  const mid = { x: W.x + W.width / 2, y: W.y + W.height / 2 };
+  const spread = (at: Pt): Pt => ({ x: mid.x + (at.x - mid.x) * SPREAD.x, y: mid.y + (at.y - mid.y) * SPREAD.y });
   const pins = spots.map((spot) => ({ id: spot.id, name: signCaption(spot), sign: signOnMap(spot), at: spread(signOnMap(spot)) }));
   const buttons = [
     square(MAP_SHEET.close.left, MAP_SHEET.close.size / 2),
@@ -132,6 +136,8 @@ export const SIGN_PINS: Readonly<Record<string, Pt>> = settle(HOME_SPOTS);
 /** The guide's marker, its gold ring's light included, and how far it bobs up. */
 const MARKER = MAP_SHEET.here.size / 2 + 4;
 const MARKER_BOB = 7;
+/** It goes at most this far from where the guide stands to keep off a name. */
+const MARKER_REACH = 88;
 
 /** Whether the marker with its middle at `at` lies on the round picture of any pin, at rest or at the top of its bob. */
 export function markerOnPicture(at: Pt): boolean {
@@ -142,20 +148,20 @@ export function markerOnPicture(at: Pt): boolean {
   });
 }
 
-/** Whether the marker lies on a pin's name plate. */
-function markerOnName(at: Pt): boolean {
-  return HOME_SPOTS.some((spot) => {
+/** How deep the marker reaches into the name plates it lies on (0: every name is clear). */
+function markerOnNames(at: Pt): number {
+  return HOME_SPOTS.reduce((sum, spot) => {
     const plate = mapCaptionBox(SIGN_PINS[spot.id]!, signCaption(spot).length);
-    const x = Math.min(Math.max(at.x, plate.left), plate.right);
     const y = Math.min(Math.max(at.y, plate.top), plate.bottom);
-    return Math.hypot(x - at.x, y - at.y) < MAP_SHEET.here.size / 2;
-  });
+    const x = Math.min(Math.max(at.x, plate.left), plate.right);
+    return sum + Math.max(0, MAP_SHEET.here.size / 2 - Math.hypot(x - at.x, y - at.y));
+  }, 0);
 }
 
 /**
  * Where the "you are here" marker goes when the guide stands at `pt` in the painting: there, or, when that
- * would hide the picture on a pin (the guide stands right by a sign), the nearest spot that hides none.
- * It keeps clear of the round buttons too, and of the names when there is room for that near by.
+ * would hide a pin's picture or its name (the guide stands right by a sign), the best spot near by: it hides no
+ * picture and no round button, and as little of a name as it can without going far.
  */
 export function guideMarkerAt(pt: Pt): Pt {
   const P = MAP_SHEET.paper;
@@ -168,18 +174,22 @@ export function guideMarkerAt(pt: Pt): Pt {
   ];
   const clear = (p: Pt): boolean => !markerOnPicture(p) && buttons.every((b) => Math.hypot(b.x - p.x, b.y - p.y) >= b.r + MARKER);
   const own = keep(paintingToMap(pt));
-  const nearest = (ok: (p: Pt) => boolean, limit: number): Pt | null => {
-    for (let away = 0; away <= limit; away += 2) {
-      // Round it from straight below, so of two spots as near the lower one is taken: the guide stands in front of its sign.
-      for (let turn = 0; turn < (away ? 48 : 1); turn++) {
-        const a = Math.PI / 2 + (turn % 2 ? -1 : 1) * Math.ceil(turn / 2) * (Math.PI / 24);
-        const p = keep({ x: own.x + Math.cos(a) * away, y: own.y + Math.sin(a) * away });
-        if (ok(p)) return p;
-      }
+  let best: Pt | null = null;
+  let least = Infinity;
+  for (let away = 0; away <= 240; away += 2) {
+    // Too far from the guide to say "you are here", or no better than what is found: the best so far will do.
+    if (best && (away > MARKER_REACH || away / 10 >= least)) break;
+    // Round it from straight below, so of two spots as near the lower one is taken: the guide stands in front of its sign.
+    for (let turn = 0; turn < (away ? 48 : 1); turn++) {
+      const a = Math.PI / 2 + (turn % 2 ? -1 : 1) * Math.ceil(turn / 2) * (Math.PI / 24);
+      const p = keep({ x: own.x + Math.cos(a) * away, y: own.y + Math.sin(a) * away });
+      if (!clear(p)) continue;
+      // The edge of a plate has no letters: a step further is worth it only for a good deal less of the name.
+      const cost = markerOnNames(p) + away / 10;
+      if (cost >= least) continue;
+      best = p;
+      least = cost;
     }
-    return null;
-  };
-  // Already off every picture: it stays where the guide is, name or no name.
-  if (clear(own)) return own;
-  return nearest((p) => clear(p) && !markerOnName(p), 88) ?? nearest(clear, 240) ?? own;
+  }
+  return best ?? own;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_MAP, HOME_PLAYS, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { HOME_DOORS, HOME_MAP, HOME_PLAYS, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { PAINTED_BLOCK, PAINTED_BOUNDS } from '../../src/core/lantern/worldMap';
 import { SNOW_GRID, snowAt, snowfallAt } from '../../src/core/lantern/worldSnow';
 
@@ -56,6 +56,12 @@ describe('where it snows on the painted world', () => {
       expect(Math.abs(now - last), `at x=${x}`).toBeLessThan(0.2);
       last = now;
     }
+  });
+
+  it('no snow falls over the green painting orchard, and it still snows on the frozen lake north of it (ow-10)', () => {
+    for (const d of HOME_DOORS) for (const p of [d.at, d.stand, d.thing]) expect(snowfallAt(p), d.activityId).toBe(0);
+    for (const id of ['painting', 'orchardTable'] as const) expect(snowfallAt(TRAIL_NODES[id]), id).toBe(0);
+    expect(snowfallAt(TRAIL_NODES.lakeShore)).toBe(1);
   });
 
   it('ring 1: it snows over the snowy hills with the huts and rope bridges west of the old core', () => {

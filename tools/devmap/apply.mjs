@@ -10,7 +10,7 @@
  *                removals and added trees, which keep their Dev Mode ids). A tree left standing on
  *                another of the same kind and height (the same tree drawn twice) is dropped.
  * - signs      → HOME_SPOTS `sign` in src/core/lantern/homeMap.ts
- * - games      → HOME_PLAYS `at` and `stand` (the stand moves with the sign). A game moved out of
+ * - games      → HOME_PLAYS and HOME_DOORS `at` and `stand` (the stand moves with the sign). A game moved out of
  *                view of its place's junction gets its own junction (`node`), an existing one if
  *                one is near enough, else a new stop where the guide stands, joined to the trails.
  * - critters   → HOME_PLAYS `critters` and SPOT_CRITTERS `at`
@@ -358,6 +358,7 @@ export async function applyExport(file, { dry = false, date = null, force = fals
 
   // ── Games, critters, signs, friends ────────────────────────────────────────
   const plays = homeMap.HOME_PLAYS.map((p) => ({ ...p, games: p.games.map((g) => ({ ...g })), critters: p.critters.map((c) => ({ ...c })) }));
+  const doors = homeMap.HOME_DOORS.map((d) => ({ ...d }));
   const layoutInfo = { scale: homeMap.HOME_MAP.scale, gameWidth: layoutMod.GAME_WIDTH, gameHeight: layoutMod.GAME_HEIGHT };
   const reach = gameReach(layoutInfo);
   {
@@ -367,8 +368,10 @@ export async function applyExport(file, { dry = false, date = null, force = fals
       remember(`games/${key}`, { x: Math.round(p.x), y: Math.round(p.y) });
       const [placeId, activityId] = key.split('/');
       const play = plays.find((q) => q.placeId === placeId);
-      const g = play?.games.find((q) => q.activityId === activityId);
-      if (!play || !g) {
+      // A game with a second door outdoors (HOME_DOORS): the painted thing it stands by stays, the sign and its stand move.
+      const door = doors.find((q) => q.placeId === placeId && q.activityId === activityId);
+      const g = door ?? play?.games.find((q) => q.activityId === activityId);
+      if (!g) {
         say(`  ! game ${key} is not on the map; skipped`);
         continue;
       }
@@ -426,6 +429,17 @@ export async function applyExport(file, { dry = false, date = null, force = fals
       }
       return out;
     });
+
+    mapSrc = replaceBlock(mapSrc, 'export const HOME_DOORS', '\n];', (text) =>
+      doors.reduce(
+        (out, d) =>
+          out.replace(
+            new RegExp(`(\\{ placeId: '${reEsc(d.placeId)}', activityId: '${reEsc(d.activityId)}', at: )\\{[^}]*\\}(, stand: )\\{[^}]*\\}`),
+            (_, head, stand) => `${head}${xy(d.at)}${stand}${xy(d.stand)}`,
+          ),
+        text,
+      ),
+    );
 
     // Critters: ids are critter-<place>-<zone>, in the place's zone order.
     let critterMoves = 0;
