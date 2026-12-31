@@ -1,3 +1,8 @@
+import { miniature } from '../glasshouse/art';
+import { openGlasshouse } from '../glasshouse/studio';
+import { openCobbler } from '../../ui/cobbler';
+import { starter } from '../../core/cobbler';
+import { shoeArt } from '../../ui/shoeArt';
 import { openClinic } from '../../ui/clinic';
 import { dayOf } from '../../core/progress';
 import { openSalon } from '../../ui/salon';
@@ -40,6 +45,8 @@ import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
 import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture } from './layeredPlace';
 import { dressWorn } from './wool';
+import { drawDollhouse } from './dollhouseArt';
+import { openDollhouse } from '../../ui/dollhouse';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
@@ -192,6 +199,10 @@ export class LanternWorldScene extends WorldScene {
     // Marks the room's welcome as spoken, so the line catalog keeps it (friends are not here yet).
     if (this.place?.id === 'dress-up-house') line('lantern.house.arrive');
     super.buildPlace();
+    if (this.place?.id === 'cloud-meadow-sky' && this.svc.areaLock.allowsZoneChange('calm', 'main')) {
+      const sign = miniature(this, 'glasshouse-door', [{ piece: 'pine', x: 0, y: 0 }], 600, 206).setDepth(2);
+      this.addSpot(sign, { x: 600, y: 635 }, () => openGlasshouse(this, this.calm));
+    }
     const place = this.place;
     if (!place) return;
     if (place.id === 'dress-up-house') {
@@ -213,6 +224,10 @@ export class LanternWorldScene extends WorldScene {
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
       const house = place.id === 'dress-up-house';
+      if (house && id === 'cobbler') {
+        this.addCobbler(at);
+        continue;
+      }
       if (house && id === 'salon') {
         this.salonSign(at);
         this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.salon());
@@ -220,7 +235,9 @@ export class LanternWorldScene extends WorldScene {
       }
       // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
       if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
-      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
+      if (house && id === 'dollhouse') drawDollhouse(this, at, this.svc.progress.dollhouse);
+      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop()
+        : house && id === 'dollhouse' ? () => this.openDollhouse(at) : () => this.svc.sound.play(Tones.tap);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
     // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto
@@ -666,6 +683,47 @@ export class LanternWorldScene extends WorldScene {
     showBuddy();
   }
 
+  private addCobbler(at: Hotspot): void {
+    const key = 'cobbler-shelf';
+    const tex = createCanvasTexture(this, key, 400, 260);
+    if (!tex) return;
+    const paint = () => {
+      const pair = this.svc.progress.child.cobbler ?? starter('rain');
+      const c = tex.context;
+      c.clearRect(0, 0, 400, 260);
+      c.fillStyle = '#fff2cb';
+      c.beginPath();
+      c.roundRect(8, 8, 384, 234, 52);
+      c.fill();
+      c.strokeStyle = '#834c36';
+      c.lineWidth = 12;
+      c.stroke();
+      c.fillStyle = '#955331';
+      c.fillRect(0, 211, 400, 40);
+      c.save();
+      c.translate(10, 40);
+      shoeArt(c, pair.left, true);
+      c.translate(190, 0);
+      shoeArt(c, pair.right);
+      c.restore();
+      tex.refresh();
+    };
+    paint();
+    this.add.image(at.x, at.y, key).setDisplaySize(at.width, at.width * .65).setDepth(.5);
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    this.events.once(shutdown, () => this.textures.remove(key));
+    this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => {
+      if (this.leaving) return;
+      this.scene.pause();
+      const dispose = openCobbler(this.svc, () => {
+        this.events.off(shutdown, dispose);
+        paint();
+        this.scene.resume();
+      });
+      this.events.once(shutdown, dispose);
+    });
+  }
+
   /** Swap the walker's outfit layers and keep the choice on this device. */
   private dressUp(): void {
     const hero = this.hero;
@@ -728,6 +786,22 @@ export class LanternWorldScene extends WorldScene {
     this.svc.sound.play(Tones.tap);
     this.scene.launch(SceneKey.Shop, { from: this.scene.key as SceneKey, skin: hero.puppet.skin, onWear: () => this.applyOutfit() } satisfies ShopLaunch);
     this.scene.pause();
+  }
+
+  /** Open the Dollhouse Decorator over the room (PANT-2823); the room waits, then shows the child's rooms. */
+  private openDollhouse(at: Hotspot): void {
+    if (!this.hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    this.scene.pause();
+    markState('dollhouse', 'open');
+    const dismiss = openDollhouse(this.svc, () => {
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+      if (!this.sys.isPaused()) return; // the room is closing anyway
+      drawDollhouse(this, at, this.svc.progress.dollhouse);
+      markState('dollhouse', 'closed');
+      this.scene.resume();
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
   }
 
   /** A treat from the pocket, if there is one: it hops to the friend, who munches it and says thank you. */

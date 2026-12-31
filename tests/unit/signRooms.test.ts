@@ -36,6 +36,16 @@ describe('every room has one sign', () => {
     }
   });
 
+  it('a sign has a room or doors, never both and never neither (ow-10)', () => {
+    for (const s of HOME_SPOTS) {
+      const room = s.room === true || (s.zoneId !== undefined && signRooms(s).length > 0);
+      expect(room !== (s.doors ?? []).length > 0, `${s.id}: ${room ? 'a room' : 'no room'}, doors [${(s.doors ?? []).join(', ')}]`).toBe(true);
+      // Nor a place whose rooms are elsewhere.
+      if (s.doors) expect([s.placeId, s.zoneId, s.zoneIds], s.id).toEqual([undefined, undefined, undefined]);
+    }
+    expect(HOME_SPOTS.filter((s) => s.doors).map((s) => s.id)).toEqual(['painting']);
+  });
+
   it('the book house opens the Reading Cabin, the toy blocks the Sprout Patch, the letter box the Paper Porch', () => {
     expect(sign('sounds')).toMatchObject({ placeId: 'letters', zoneId: 'main', zoneIds: ['main'] });
     expect(sign('letters')).toMatchObject({ zoneId: 'sprout-patch', zoneIds: ['sprout-patch', 'block-bridge'], sign: { x: -460, y: 1140 } });

@@ -198,7 +198,7 @@ test.describe('grown-ups: keep the progress', () => {
     expect(await stored(page, PHONICS_KEY)).not.toBeNull();
 
     await page.locator('#parent .p-copy-undo').click();
-    await expect(page.locator('#parent .p-copy-note')).toHaveText('What was on this device before is back.');
+    await expect(page.locator('#parent .p-copy-note')).toHaveText('What was on this device before is back, except the drawings on the easel. My pictures still has them, unless it was full.');
     await expect(page.locator('#parent .p-copy-undo')).toHaveCount(0);
     expect(await stored(page, PROGRESS_KEY)).toBe(before);
     // The reading path came with the copy and goes with it: this device had none.

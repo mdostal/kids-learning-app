@@ -1,3 +1,6 @@
+/** Beside the Hanukkah yard, clear of its sign and doorway touch zones. */
+export const BAKERY_SIGN = { x: 610, y: 300 } as const;
+
 export const bakes = ['cupcake', 'muffin', 'gingerbread'] as const;
 export const icing = ['rose', 'lime', 'sky'] as const;
 export const wrappers = ['star', 'heart', 'circle'] as const;

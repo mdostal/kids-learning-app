@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { findTears, guideCompare, isBlank, motion } from '../../scripts/frame-checks.mjs';
+import { FRAME_EDGES, findTears, guideCompare, isBlank, motion, realTears } from '../../scripts/frame-checks.mjs';
 import { decodePng, encodePng } from '../../scripts/png.mjs';
+import { MAP_SHEET } from '../../src/core/layout';
 
 /*
  * The deploy check's pixel checks (scripts/frame-checks.mjs, PANT-2040). Each must fail on the
@@ -53,6 +54,26 @@ describe('C1: a line or band straight across the screen', () => {
     expect(findTears(frame(320, 220, () => [255, 255, 255]))).toEqual([]);
     const short = frame(320, 220, (x, y) => (y === 50 && x < 200 ? [0, 0, 0] : painted(x, y)));
     expect(findTears(short).filter((t) => t.kind === 'edge')).toEqual([]);
+  });
+});
+
+describe("C1: the picture map's own frame", () => {
+  const at = (y: number, rows = 1, kind: 'edge' | 'band' = 'edge') => ({ kind, y: y * 2, rows, coverage: 0.92 });
+
+  it('knows where the frame meets the paper', () => {
+    expect(FRAME_EDGES.map).toEqual([MAP_SHEET.paper.top, MAP_SHEET.paper.bottom]);
+  });
+
+  it('lets that edge through on the map, and nothing else', () => {
+    const top = MAP_SHEET.paper.top;
+    expect(realTears([at(top), at(MAP_SHEET.paper.bottom)], 'map', 2)).toEqual([]);
+    for (const [step, tear] of [
+      ['home', at(top)], // the same line on another screen
+      ['map', at(top - 2)], // near it
+      ['map', at(top + 40)], // on the land
+      ['map', at(top, 8)], // thick
+      ['map', at(top, 4, 'band')],
+    ] as const) expect(realTears([tear], step, 2), `${step} ${JSON.stringify(tear)}`).toEqual([tear]);
   });
 });
 

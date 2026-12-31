@@ -44,7 +44,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { decodePng, encodePng } from './png.mjs';
-import { crop, findTears, guideCompare, isBlank, motion } from './frame-checks.mjs';
+import { crop, findTears, guideCompare, isBlank, motion, realTears } from './frame-checks.mjs';
 import { goFromMap, openMap } from './map-route.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -243,7 +243,7 @@ async function walk(browser, url, dir, run, args) {
     const file = join(dir, `${tag}${name}.png`);
     const buf = await page.screenshot({ path: file });
     const img = decodePng(buf);
-    const tears = findTears(img);
+    const tears = realTears(findTears(img), name, SCALE);
     steps.push({ step: name, file, tears });
     checks.push({
       id: 'C1',

@@ -1,6 +1,7 @@
 import { test, expect } from './test';
 import { DESIGN, expectScene, holdDesign, recordSpeech, spoken } from './helpers';
 import { mapSettled } from './lantern-helpers';
+import { BAKERY_SIGN } from '../../src/core/lantern/bakery';
 import { toScreen } from '../../src/core/lantern/homeMap';
 
 test.use({ pinLook: null, viewport: { width: 1024, height: 768 } });
@@ -9,20 +10,23 @@ test('bakery sign ignores a slide and opens on a held press', async ({ page }) =
   await expectScene(page, 'home');
   await mapSettled(page);
   const game = page.locator('#game');
-  const at = toScreen({ x: 850, y: 310 });
+  const at = toScreen(BAKERY_SIGN);
   const x = at.x - Number(await game.getAttribute('data-cam-x'));
   const y = at.y - Number(await game.getAttribute('data-cam-y'));
   const box = await page.locator('#game canvas').boundingBox();
   if (!box) throw new Error('canvas not found');
   const cdp = await page.context().newCDPSession(page);
   try {
-    await holdDesign(page, x + 40, y, async () => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [
-        { x: box.x + x / DESIGN.width * box.width, y: box.y + y / DESIGN.height * box.height },
-      ] });
-      await page.waitForTimeout(150);
-    });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
+      { x: box.x + (x + 40) / DESIGN.width * box.width, y: box.y + y / DESIGN.height * box.height },
+    ] });
+    await page.waitForTimeout(150);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [
+      { x: box.x + x / DESIGN.width * box.width, y: box.y + y / DESIGN.height * box.height },
+    ] });
+    await page.waitForTimeout(150);
   } finally {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await cdp.detach();
   }
   const dialog = page.getByRole('dialog', { name: 'Village Hearth Bakery' });
@@ -40,7 +44,7 @@ test('village bakery speaks, unlocks, serves and reopens the saved counter', asy
     await expectScene(page, 'home');
     await mapSettled(page);
     const game = page.locator('#game');
-    const at = toScreen({ x: 850, y: 310 });
+    const at = toScreen(BAKERY_SIGN);
     await holdDesign(page, at.x - Number(await game.getAttribute('data-cam-x')), at.y - Number(await game.getAttribute('data-cam-y')));
     await expect(dialog).toBeVisible();
   }

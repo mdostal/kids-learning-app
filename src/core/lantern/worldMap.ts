@@ -128,6 +128,18 @@ export function wantLargeTiles(f: ScreenFacts): boolean {
   return f.pxPerPaintingPx > 1.1;
 }
 
+/**
+ * The most large pictures held at once while `held` normal tiles are. One large picture is about 17 MB decoded, a
+ * normal one 4: with the west open up to sixteen normal ones are held (on a walk, or because the picture map drew them all), and one large picture less keeps the
+ * total where it was with twelve and four (ow-10).
+ */
+export function sharpLimit(held: number): number {
+  return held <= 12 ? 4 : 3;
+}
+
+/** Said to the home map when the picture map opens over it: it is about to load every tile of the open land. */
+export const MAP_OPENS = 'picture-map-opens';
+
 /** The tiles a rectangle of the painting touches, the rectangle grown by `margin` painting pixels each way. */
 export function tilesTouching(view: TileRect, margin: number, tiles: readonly WorldTile[] = WORLD_TILES): WorldTile[] {
   const { width, height } = HOME_MAP.image;
