@@ -27,7 +27,7 @@ import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } fr
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { mendPatch, type PickMend } from '../../core/lantern/mendPatch';
 import { storyPropArt } from '../storyArt';
-import { DPR } from '../hiDpi';
+import { DPR, pointerTravel } from '../hiDpi';
 import { blockTiles, findTile, HOME_TILE_ID, largeTile, MAP_OPENS, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
@@ -88,6 +88,9 @@ import { HomeErrands } from './homeErrands';
 import { openPicnic } from '../../ui/picnic';
 import { HomeSecrets } from './homeSecrets';
 import { openTrailEdges } from '../../core/lantern/errands';
+import { openBakery } from '../../ui/bakery';
+import { pastry } from '../../ui/bakeryArt';
+import { BAKERY_SIGN, freshCake } from '../../core/lantern/bakery';
 import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 import { settle, thereAndBack } from '../steady';
@@ -463,6 +466,7 @@ export class LanternHomeScene extends Phaser.Scene {
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
+    this.addBakery();
     const { garden } = this.svc.progress.globe;
     if (garden.length) {
       const at = toScreen(TRAIL_NODES.calm);
@@ -2292,6 +2296,48 @@ export class LanternHomeScene extends Phaser.Scene {
     };
     if (this.devAllowed) this.devObjects.push(handle);
     return handle;
+  }
+
+  private addBakery(): void {
+    const at = toScreen(BAKERY_SIGN);
+    const key = 'village-bakery';
+    const tex = this.textures.exists(key) ? this.textures.get(key) as Phaser.Textures.CanvasTexture
+      : createCanvasTexture(this, key, 200, 200);
+    if (!tex) return;
+    const paint = () => {
+      const p = tex.context;
+      p.setTransform(2, 0, 0, 2, 0, 0);
+      p.clearRect(0, 0, 100, 100);
+      p.fillStyle = '#fff3cf';
+      p.beginPath();
+      p.arc(50, 50, 47, 0, Math.PI * 2);
+      p.fill();
+      p.strokeStyle = '#7a3634';
+      p.lineWidth = 5;
+      p.stroke();
+      pastry(p, this.svc.progress.child.bakeryCake ?? { ...freshCake(), left: 'rose', right: 'rose' });
+      tex.refresh();
+    };
+    paint();
+    const sign = this.add.image(at.x, at.y, key).setDisplaySize(112, 112).setDepth(at.y + 80);
+    sign.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+      if (pointerTravel(pointer) >= 12) return;
+      if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn || isCovered()) return;
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.playing = true;
+      this.scene.pause();
+      const dismiss = openBakery(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        if (this.scene.isPaused()) {
+          if (hud) hud.enabled = enabled;
+          paint();
+          this.scene.resume();
+        }
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
   }
 
   /**
