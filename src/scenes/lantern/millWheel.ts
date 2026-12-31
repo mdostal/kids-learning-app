@@ -46,8 +46,9 @@ const FADE_OUT = 450;
 /** Where the rim dips into the river (painting px from the middle), and when the water splashes there on a turn (ms). */
 const SPLASHES = [{ x: 8, y: 87, at: 200 }, { x: -29, y: 101, at: 560 }, { x: 34, y: 66, at: 900 }, { x: -8, y: 96, at: 1260 }, { x: -31, y: 101, at: 1700 }] as const;
 const SPLASH_MS = 650;
-/** Below the hub, with no motion: it comes and goes in place. */
-const STILL_SPLASH = { x: -14, y: 97 } as const;
+/** All along the foot, with no motion: they come and go in place, together, so the answer is seen with the sound off too. */
+const STILL_SPLASHES = [{ x: -44, y: 99 }, { x: -8, y: 96 }, { x: 28, y: 74 }] as const;
+const STILL_SIZE = 1.5;
 const STILL_MS = 1100;
 /** The drops of a splash: how far each goes to the side and up (painting px), and its size. */
 const DROPS = [[-19, 11, 1.7], [-13, 19, 2.3], [-6, 25, 1.8], [-1, 15, 2.6], [5, 28, 2.1], [11, 18, 2.4], [18, 12, 1.6]] as const;
@@ -97,7 +98,9 @@ export class MillWheel {
     private readonly options: WheelOptions,
   ) {
     if (options.still) {
-      this.splash(STILL_SPLASH, () => this.stop());
+      const [last, ...others] = STILL_SPLASHES;
+      for (const at of others) this.splash(at);
+      this.splash(last, () => this.stop());
       return;
     }
     const wheel = options.paint && this.build(options.paint);
@@ -123,7 +126,7 @@ export class MillWheel {
     return this.options.paint?.tiles.includes(tile) ?? false;
   }
 
-  /** A tap while it turns: one more small splash, unless the last one is still in the air. With motion still the one splash is on show already. */
+  /** A tap while it turns: one more small splash, unless the last one is still in the air. With motion still the splashes are on show already. */
   tapAgain(): void {
     if (this.extra || this.over || this.options.still) return;
     this.extra = true;
@@ -163,7 +166,7 @@ export class MillWheel {
   /** Drops jump out of the water and fall back into a ring that spreads. With motion still they only fade in and out where they are. */
   private splash(from: Pt, end?: () => void): void {
     const { still, depth } = this.options;
-    const s = HOME_MAP.scale;
+    const s = HOME_MAP.scale * (still ? STILL_SIZE : 1);
     const at = toScreen({ x: OVAL.x + from.x, y: OVAL.y + from.y });
     const ring = this.scene.add.ellipse(at.x, at.y, 44 * s, 15 * s, WATER, 0.3).setStrokeStyle(2, WATER, 0.6).setDepth(depth + 0.02);
     const drops = DROPS.map(([, , r]) => this.scene.add.circle(at.x, at.y, r * s, WATER, 0.95).setDepth(depth + 0.03));

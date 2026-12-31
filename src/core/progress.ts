@@ -14,6 +14,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readSandSave, type SandSave } from './lantern/sandcastle';
 import { readStargazerSave, type StargazerSave } from './lantern/stargazer';
 import { readJournalSave, type JournalSave } from './lantern/fieldJournal';
 import { parseOrigami, type OrigamiSave } from './lantern/origami';
@@ -179,6 +180,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Sandcastle Beach Architect's next lesson, free-play beach and moat (PANT-2845). */
+  sandcastle?: SandSave;
   /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
   stargazer?: StargazerSave;
   /** The Nature Rubbing Field Journal's next lesson, journal pages and open page (PANT-2850). */
@@ -512,6 +515,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const sandcastle = readSandSave(o.sandcastle);
+  if (sandcastle) child.sandcastle = sandcastle;
   const stargazer = readStargazerSave(o.stargazer);
   if (stargazer) child.stargazer = stargazer;
   const journal = readJournalSave(o.journal);
@@ -697,6 +702,7 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.sandcastle) copy.sandcastle = readSandSave(c.sandcastle);
   if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
   if (c.journal) copy.journal = readJournalSave(c.journal);
   if (c.origami) copy.origami = parseOrigami(c.origami);
@@ -1258,6 +1264,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Sandcastle Beach Architect's lesson, free-play beach and moat for this child (PANT-2845). */
+  setSandcastle(save: SandSave): void {
+    const sandcastle = readSandSave(save);
+    if (sandcastle) this.me.sandcastle = sandcastle;
+    else delete this.me.sandcastle;
+    this.changed();
+  }
+
   /** Keep the Stargazer studio's lesson and free-play sky for this child (PANT-2849). */
   setStargazer(save: StargazerSave): void {
     const stargazer = readStargazerSave(save);
@@ -1776,6 +1790,7 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.sandcastle &&
       !me.stargazer &&
       !me.journal &&
       !me.origami &&
@@ -1820,6 +1835,7 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.sandcastle;
     delete me.stargazer;
     delete me.journal;
     delete me.origami;
