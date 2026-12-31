@@ -1,5 +1,5 @@
 /**
- * Lively, interactive ambient wildlife across all 9 tiles of the 3x3 launch world.
+ * Lively, interactive ambient wildlife across all 9 tiles of the 3x3 launch world, and in the orchard west of it.
  * Each creature reuses a precached painted critter sprite (`critterKey`), sits on a
  * biome-appropriate open perch clear of signs, games, houses, and trails, and responds
  * to a child's tap with a joyful hop, sparkle, and musical chirp.
@@ -50,4 +50,6 @@ export const AMBIENT_CREATURES: readonly AmbientCreature[] = ([] as AmbientCreat
   { id: 'farm-mole', art: 'mole', at: { x: 2015, y: 1005 }, size: 64, idle: 'bob', chirpHz: 440 },
   // East Sunny Beach Headland (1, 0)
   { id: 'beach-lizard', art: 'lizard', at: { x: 1765, y: 285 }, size: 64, flipX: true, idle: 'wiggle', chirpHz: 640 },
+  // The painting orchard (-2, 1): on the open grass between the apple trees and the stone path (ow-12)
+  { id: 'orchard-caterpillar', art: 'caterpillar', at: { x: -2427, y: 908 }, size: 64, idle: 'wiggle', chirpHz: 580 },
 ]).map((c) => ({ ...c, at: bakedAt(`ambient-${c.id}`, c.at) }));
