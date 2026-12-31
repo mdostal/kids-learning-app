@@ -26,7 +26,7 @@ const cues = [
   line('glass.shell'),
 ];
 
-export function openGlasshouse(scene: Phaser.Scene, calm: boolean): void {
+export function openGlasshouse(scene: Phaser.Scene, calm: boolean, closed: () => void): void {
   const { lines, progress } = services(scene);
   const art = artwork(scene);
   const dialog = document.createElement('dialog');
@@ -168,6 +168,7 @@ export function openGlasshouse(scene: Phaser.Scene, calm: boolean): void {
   scene.events.once('shutdown', cleanup);
   dialog.onclose = () => {
     cleanup();
+    closed();
     scene.scene.resume();
   };
 }

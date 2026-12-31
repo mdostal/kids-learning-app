@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './test';
 import { expectScene, tapDesign } from './helpers';
 import { answerCard, tapSign } from './lantern-helpers';
+import { paintedPlace } from '../../src/core/lantern/places';
 test.use({ pinLook: null });
 const KEY = 'kla.progress';
 /** A fresh device with `hearts` in the jar, saved in the Dress-up House, then into the house. */
@@ -28,9 +29,10 @@ test('Cobbler Nook matches boots, demonstrates, splashes and redisplays a custom
   await intoHouse(page, 0);
   const dialog = page.getByRole('dialog', { name: 'Fashion Quarter Cobbler Nook' });
   const button = (name: string) => dialog.getByRole('button', { name, exact: true });
+  const shelf = paintedPlace('house', 'main')!.props!.cobbler!;
   async function open() {
     await expect(async () => {
-      if (!await dialog.isVisible()) await tapDesign(page, 830, 203);
+      if (!await dialog.isVisible()) await tapDesign(page, shelf.x, shelf.y);
       await expect(dialog).toBeVisible({ timeout: 2500 });
     }).toPass({ timeout: 30000 });
   }
