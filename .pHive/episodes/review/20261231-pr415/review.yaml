@@ -1,0 +1,11 @@
+step: review
+skill_invoked: skills/review/SKILL.md
+pull_request: https://github.com/mdostal/kids-learning-app/pull/415
+rounds:
+  - commit: 002e5be9
+    verdict: needs_revision
+    found: a damaged picture was not counted as missing; a crash right after a step hid its button for 23 s; a press did not count as a try; slow lines and time out of sight counted as a standstill; a failure before the screen was parsed was forgotten; gaps in the tests
+  - commit: the fixes, before the merge of dev
+    verdict: passed
+all_taken_up: "all but the locked-place path into WorldScene, older than this change: backlog t-165"
+not_run: the researcher's analysis step; scope-drift score; hive design-review of the new screen; a real tablet

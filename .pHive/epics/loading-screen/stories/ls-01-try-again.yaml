@@ -1,7 +1,7 @@
 id: ls-01-try-again
 epic: loading-screen
 title: A load that fails says so without words and offers one big button
-status: in_progress
+status: complete
 complexity: medium
 methodology: tdd
 depends_on: []
