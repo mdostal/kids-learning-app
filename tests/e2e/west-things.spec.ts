@@ -156,9 +156,10 @@ async function pickIt(page: Page, { thing, part }: { thing: WorldThing; part: Th
   await holdDesign(page, boxes.itself.x, boxes.itself.y);
   await expect(game).toHaveAttribute('data-picked', key, { timeout: waitFor(10_000) });
   const move = await movedBy(page, key);
-  await expect(game, 'it is still gone').toHaveAttribute('data-picked', key);
   const frames = await end();
-  const gone = await look(page, boxes);
+  await expect(game, 'it is still gone').toHaveAttribute('data-picked', key);
+  // The film's own last frame: on a busy machine a new look could come after it has grown back.
+  const gone = Object.fromEntries(Object.entries(frames).map(([id, f]) => [id, f.at(-1)!])) as Record<keyof typeof boxes, Look>;
   await expect(game, 'it is back').toHaveAttribute('data-picked', 'none', { timeout: waitFor(15_000) });
   await page.waitForTimeout(200);
   const after = await look(page, boxes);
@@ -211,6 +212,31 @@ async function millBoxes(page: Page) {
     foot: await boxAt(page, at, 180, 90, 0, 85),
   };
 }
+
+test('a tap where an apple is growing back sounds like a tap, not like a mistake', async ({ page }) => {
+  await listen(page);
+  const pair = WORLD_THINGS.find((t) => t.leaves === 'grass' && t.parts.length > 1)!;
+  const game = page.locator('#game');
+  await wakeAt(page, pair.node);
+  const box = await boxAt(page, pair.parts[0]!.at, 10, 10);
+  await holdDesign(page, box.x, box.y);
+  await expect(game).toHaveAttribute('data-picked', `${pair.id}/${pair.parts[0]!.id}`, { timeout: waitFor(10_000) });
+  const before = (await notes(page)).length;
+  await holdDesign(page, box.x, box.y);
+  await expect.poll(async () => (await notes(page)).slice(before)).toContain(Tones.tap[0]!.freq);
+  await expect(game, 'the other apple was not picked').toHaveAttribute('data-picked', `${pair.id}/${pair.parts[0]!.id}`);
+  expect((await notes(page)).slice(before), 'no sound of a mistake').not.toContain(Tones.oops[0]!.freq);
+});
+
+test('Dev Mode gives no handle to what is part of the painting: it would only move where it is tapped', async ({ page }) => {
+  await page.goto('./?look=lantern&devEdit=1&swoop=0');
+  await expectScene(page, 'home');
+  type Hooked = Window & { __rambleDevMap?: { active: boolean; object(id: string): unknown } };
+  await page.waitForFunction(() => (window as Hooked).__rambleDevMap?.active === true, null, { timeout: waitFor(30_000) });
+  const has = (id: string): Promise<boolean> => page.evaluate((i) => Boolean((window as Hooked).__rambleDevMap!.object(i)), `thing-${id}`);
+  expect(await has(GARDEN.id), 'the garden keeps its own').toBe(true);
+  for (const { id } of WORLD_THINGS.filter((t) => t.tap === 'turn' || t.leaves === 'grass' || t.leaves === 'basket')) expect(await has(id), id).toBe(false);
+});
 
 test('the mill wheel turns with a splash and the sound of water, once however often it is tapped, and rests as painted (AC2)', async ({ page }) => {
   const { thing, part } = mill();

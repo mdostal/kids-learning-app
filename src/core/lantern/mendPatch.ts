@@ -29,10 +29,11 @@ function depthIn(x: number, y: number, outline: readonly Pt[]): number {
     const b = outline[i]!;
     const [dx, dy] = [b.x - a.x, b.y - a.y];
     const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-    near = Math.min(near, Math.hypot(x - a.x - t * dx, y - a.y - t * dy));
+    near = Math.min(near, (x - a.x - t * dx) ** 2 + (y - a.y - t * dy) ** 2);
     if (a.y > y !== b.y > y && x < (dx * (y - a.y)) / dy + a.x) inside = !inside;
   }
-  return inside ? near : -near;
+  // Squared until here: this runs for every pixel and every edge, on a tap.
+  return inside ? Math.sqrt(near) : -Math.sqrt(near);
 }
 
 /** How much of a pixel this deep in an outline is covered, where the edge is `soft` px wide: 0 to 1. */
@@ -58,7 +59,7 @@ function along(outline: readonly Pt[], step: number): Pt[] {
 export function mendPatch(here: Rgba, clean: Rgba, width: number, px: number, outline: readonly Pt[], fruit: readonly (readonly Pt[])[], match: boolean): void {
   const height = here.length / 4 / width;
   // How far the clean paint is from the painting at the outline, each the mean of a few px so the grain of the paint does not count.
-  const edge = !match ? [] : along(outline, 3 * px).map((p) => {
+  const edge = !match ? [] : along(outline, 6 * px).map((p) => {
     const off = [0, 0, 0];
     let n = 0;
     for (let y = Math.max(0, Math.round(p.y) - px); y <= Math.min(height - 1, Math.round(p.y) + px); y++) {
@@ -76,7 +77,8 @@ export function mendPatch(here: Rgba, clean: Rgba, width: number, px: number, ou
         let all = 0;
         const move = [0, 0, 0];
         for (const { p, off } of edge) {
-          const w = ((x - p.x) ** 2 + (y - p.y) ** 2 + px * px) ** -1.5;
+          const d = (x - p.x) ** 2 + (y - p.y) ** 2 + px * px;
+          const w = 1 / (d * Math.sqrt(d));
           all += w;
           for (let c = 0; c < 3; c++) move[c]! += w * off[c]!;
         }

@@ -3216,8 +3216,7 @@ export class LanternHomeScene extends Phaser.Scene {
             // steady-ok: the ring is made just above for this one move and destroyed when it ends
             this.tweens.add({targets:ring,alpha:0,scale:this.motionStill ? 1 : 1.2,duration:700,yoyo:true,onComplete:()=>ring.destroy()});
           }
-          // Where the only apple just was there is nothing to miss: it is growing back.
-          this.svc.sound.play(ready ? Tones.oops : Tones.tap);
+          this.svc.sound.play(Tones.tap);
         } else if (!part) {
           this.svc.sound.play(Tones.tap);
           if (thing.tap === 'turn') this.wheel?.tapAgain();
@@ -3229,7 +3228,8 @@ export class LanternHomeScene extends Phaser.Scene {
       });
 
       // Non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney): baked layout, and Dev Mode handles.
-      if (thing.tap !== 'note' && thing.tap !== 'dusk') {
+      // The orchard's apples and baskets and the mill wheel have none: a handle would move where they are tapped away from where they are painted.
+      if (thing.tap !== 'note' && thing.tap !== 'dusk' && thing.tap !== 'turn' && !thing.parts.some((p) => p.mend)) {
         const devId = `thing-${thing.id}`;
         const saved = BAKED_PROPS[devId];
         const handle: DevEditableObject = {
