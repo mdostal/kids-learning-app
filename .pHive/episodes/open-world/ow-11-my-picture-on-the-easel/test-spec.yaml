@@ -1,0 +1,7 @@
+step_id: test-spec
+status: completed
+timestamp: '2026-12-30T18:33:20-06:00'
+notes: failing tests only; the names they count on are at the top of tests/unit/easel.test.ts
+artifacts:
+- tests/unit/easel.test.ts
+- tests/e2e/easel.spec.ts

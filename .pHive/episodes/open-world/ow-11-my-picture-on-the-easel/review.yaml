@@ -1,0 +1,16 @@
+step_id: review
+status: completed
+timestamp: '2026-12-30T18:33:20-06:00'
+verdict: needs_optimization, then mended by the orchestrator, each fix with a test that fails on the old code; not looked at again by a second reviewer
+notes: >-
+  1 showing one drawing read the whole shelf (longest frame 213 ms with 30 drawings of 20,000 points, 2.6 s with 30 of the largest, processor slowed 6 times): it reads its own row now.
+  2 the line was said again after each repaint on a device that would not keep that it was said: remembered for the visit now.
+  3 the text before a copy is brought back did not say that a drawing only on the easel is lost: it does.
+  4 a list in docs/lantern/README.md was cut in two: moved.
+  Left as it is: the largest drawing takes about 65 s to appear with the processor slowed 6 times. It is rare, the sheet is blank until then,
+  and longer slices would cost smooth frames on the map.
+not_checked: a real tablet, the clip by ear, Calm and the classic look with a drawing hung, a game opened while it is being painted, storage that never answers
+artifacts:
+- tests/unit/easel.test.ts
+- tests/unit/parentCopy.test.ts
+- .pHive/test-scenarios/ow-11-my-picture-on-the-easel-manual.yaml
