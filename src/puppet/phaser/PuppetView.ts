@@ -226,8 +226,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
    */
   private effectivePlushVariant(spec: NonNullable<ReturnType<typeof plushSpecFor>>): PlushVariantName | null {
     if (this.plushVariant) return this.plushVariant
+    // The winter model has its own baked hat. Keep the removable print or knit hat visible.
     const hat = this.puppet.coverOf('hat')
-    const worn = { hat: !!hat && !hat.texture.startsWith('knit.hat.'), mittens: this.puppet.coverOf('mittenR') !== null }
+    const worn = {
+      hat: !!hat && !hat.texture.startsWith('loom.hat.') && !hat.texture.startsWith('knit.hat.'),
+      mittens: this.puppet.coverOf('mittenR') !== null,
+    }
     return plushVariantForWorn(spec, worn)
   }
 

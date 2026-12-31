@@ -1,3 +1,4 @@
+import { loomDoor } from '../../ui/loom';
 import { miniature } from '../glasshouse/art';
 import { openGlasshouse } from '../glasshouse/studio';
 import { openCobbler } from '../../ui/cobbler';
@@ -582,6 +583,19 @@ export class LanternWorldScene extends WorldScene {
       this.applyOutfit();
       this.syncBuddy(place);
     });
+    if (place.id === 'dress-up-house') {
+      const loom = loomDoor(this.svc, () => hero.puppet.skin, () => this.scene.pause(), () => {
+        this.scene.resume();
+        this.applyOutfit();
+      });
+      this.events.on(Phaser.Scenes.Events.PAUSE, loom.hide);
+      this.events.on(Phaser.Scenes.Events.RESUME, loom.show);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.events.off(Phaser.Scenes.Events.PAUSE, loom.hide);
+        this.events.off(Phaser.Scenes.Events.RESUME, loom.show);
+        loom.remove();
+      });
+    }
     this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
