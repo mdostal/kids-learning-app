@@ -32,6 +32,14 @@ export function releaseBoot(): void {
 }
 
 /**
+ * A picture the game opens with did not come (t-130): the boot screen stays and offers its try-again button
+ * (tools/boot/boot.js), and the caller does not go on.
+ */
+export function bootFailed(): void {
+  (window as unknown as { __bootFail?: () => void }).__bootFail?.();
+}
+
+/**
  * The boot screen in index.html, driven by the game's loading. The value is also on the game
  * element as data-boot-progress (0 to 1), which the browser tests and scripts/deploy-check.mjs read.
  */

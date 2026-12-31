@@ -303,3 +303,4 @@
 - 2026-12-31: during the opening arrival nothing on the map takes a tap, nor the lift of a finger that was resting there when it ended; a tap only speeds the arrival up (t-161). A sign used to answer, and the guide walked off before the child had seen him.
 - 2026-12-31: a second test build of 1.2.0, with the land in the west: Android `versionCode` 12, iPad build 2. Testers only, as before.
 - 2026-12-31: the dark apple between the back trees and the basket of pears at the lower edge of the orchard answer like the other fruit (t-154): eight apples and three baskets in all. What looks like a thing that answers must answer.
+- 2026-12-31: a first load that fails shows one big gold button and no words (t-130, design R1, a proposal until the founder has seen it). The game reloads by itself at most once a visit, asks whether the site answers before any reload, and never opens the map with holes in it.

@@ -5,6 +5,7 @@ import { BOOT_STEPS } from '../../src/core/boot';
 const page = readFileSync('index.html', 'utf8');
 const css = /<!-- boot:css[^>]*-->\s*(<style>.*?<\/style>)\s*<!-- \/boot:css -->/s.exec(page)?.[1] ?? '';
 const html = /<!-- boot:html[^>]*-->\s*(<div id="boot".*?)\s*<!-- \/boot:html -->/s.exec(page)?.[1] ?? '';
+const js = /<!-- boot:js[^>]*-->\s*(<script>.*?<\/script>)\s*<!-- \/boot:js -->/s.exec(page)?.[1] ?? '';
 /** The styles without their picture data. */
 const rules = css.replace(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g, 'PICTURE');
 
@@ -45,7 +46,9 @@ describe('the loading screen in index.html (t-126)', () => {
 
   it('has no words, and starts on the native start picture\'s navy', () => {
     expect(html.replace(/<[^>]*>/g, '').trim()).toBe('');
-    expect(html).toContain('aria-hidden="true"');
+    // The one thing a screen reader finds is the try-again button; the rest is empty.
+    expect(html).not.toContain('aria-hidden');
+    expect(html.match(/aria-label="[^"]*"/g)).toEqual(['aria-label="Try again"']);
     expect(rules).toMatch(/html \{ background: #1a2f4e; \}/);
     expect(readFileSync('src/style.css', 'utf8')).toMatch(/html, body \{[^}]*background: #1a2f4e/);
     expect(readFileSync('capacitor.config.ts', 'utf8')).toContain("backgroundColor: '#1a2f4e'");
@@ -57,5 +60,13 @@ describe('the loading screen in index.html (t-126)', () => {
     expect(html).toBe(source);
     const plain = readFileSync('tools/boot/boot.css', 'utf8').replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, '').replace(/url\((VIEW|GUIDE|LIGHT|WOOD)\)/g, 'url(PICTURE)');
     expect(rules).toBe(`<style>${plain}</style>`);
+    const script = readFileSync('tools/boot/boot.js', 'utf8').replace(/\/\*.*?\*\//gs, '').replace(/^\s*\/\/[^\n]*/gm, '').replace(/\s*\n\s*/g, ' ').trim();
+    expect(js).toBe(`<script>${script}</script>`);
+  });
+
+  it('notices a missing file from the first moment: its script comes before the stylesheet and the game (t-130)', () => {
+    expect(js.length).toBeGreaterThan(500);
+    expect(js.length).toBeLessThan(4 * 1024);
+    expect(page.indexOf('<!-- boot:js')).toBeLessThan(page.indexOf('src="/src/main.ts"'));
   });
 });

@@ -1,0 +1,11 @@
+name: loading-screen
+title: The loading screen never leaves a child waiting for nothing
+target_codebase: /pantheon/code/kids-learning-app
+methodology: tdd
+version_bump: none
+triage: t-130
+stories:
+- id: ls-01-try-again
+  title: A load that fails says so without words and offers one big button
+  complexity: medium
+  depends_on: []

@@ -1168,9 +1168,10 @@ test.describe('the jigsaw is a true jigsaw', () => {
       const w = window as unknown as Hooks;
       return { cannot: w.__cannot.map((c) => c.t), said: w.__said };
     });
-    // The opening and three more tries, each two seconds after the last (the game's clock never runs ahead of the wall's).
+    // The opening and three more tries, each two seconds after the last (the game's clock counts the whole
+    // frame a wait began in, so on a busy machine a wait is one slow frame short: 1,885 ms was seen on GitHub).
     expect(cannot).toHaveLength(1 + CANNOT_LOAD.reopens);
-    for (let i = 1; i < cannot.length; i++) expect(cannot[i] - cannot[i - 1], `try ${i + 1}`).toBeGreaterThanOrEqual(CANNOT_LOAD.waitMs - 100);
+    for (let i = 1; i < cannot.length; i++) expect(cannot[i] - cannot[i - 1], `try ${i + 1}`).toBeGreaterThanOrEqual(CANNOT_LOAD.waitMs - 400);
     // The opening line was asked for once, by the first opening, and nothing else was said.
     expect(said).toHaveLength(1);
     expect(await page.evaluate(() => (window as unknown as Hooks).__klaGame.textures.getTextureKeys().filter((k) => /^jigsaw-\d+/.test(k)))).toEqual([]);
