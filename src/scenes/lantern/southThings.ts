@@ -36,7 +36,7 @@ function spread(scene: Phaser.Scene, at: Pt, from: Pt, to: Pt, look: { color: nu
   });
 }
 
-/** The furthest a thing got from where it rests while it answered a tap, as it was drawn, and the lines that spread from it. */
+/** The furthest a thing got from where it rests while it answered a tap, as it was drawn, and the lines that spread from it (or the puffs it let go). */
 export interface ThingMoved {
   angle: number;
   lift: number;

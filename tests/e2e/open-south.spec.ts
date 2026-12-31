@@ -26,10 +26,13 @@ test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
   // Where they are painted (painting px). With motion on, every thing on the map is tapped in lantern.spec.ts (C8).
-  // How far each may go (degrees, px, lines that spread): with motion on the bell swings 11 degrees with two rings, a duck hops 13 px and tilts 9.
+  // How far each may go (degrees, px, lines that spread or puffs let go): with motion on the bell swings 11 degrees with two rings, a duck hops 13 px and tilts 9.
   for (const [name, at, most] of [
     ['school bell', { x: -945, y: 1650 }, { angle: 3, lift: 0, lines: 0 }],
     ['duck', { x: 1445, y: 1870 }, { angle: 0, lift: 3, lines: 1 }],
+    // A fir shivers 4 degrees and sheds nine puffs of snow with motion on; the chimney lets go four puffs, the last rising 149 px (t-149).
+    ['snowy fir', { x: 165, y: 705 }, { angle: 1.5, lift: 0, lines: 4 }],
+    ['chimney', { x: 818, y: 134 }, { angle: 0, lift: 110, lines: 2 }],
   ] as [string, Pt, { angle: number; lift: number; lines: number }][]) {
     test(`the ${name} answers a touch with a small movement, and then nothing keeps moving`, async ({ page }) => {
       const errors: string[] = [];
@@ -60,7 +63,7 @@ test.describe('with reduced motion', () => {
       expect(angle + lift, 'it answers').toBeGreaterThan(0);
       expect(angle, 'degrees').toBeLessThanOrEqual(most.angle);
       expect(lift, 'px').toBeLessThanOrEqual(most.lift);
-      expect(lines, 'rings or ripples').toBe(most.lines);
+      expect(lines, 'rings, ripples or puffs').toBe(most.lines);
       await expect.poll(moving, { timeout: waitFor(10_000) }).toEqual([]);
       expect(errors).toEqual([]);
     });
