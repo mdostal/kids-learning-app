@@ -1,0 +1,11 @@
+step: review
+skill_invoked: skills/review/SKILL.md
+branch: feat/rooms-webp
+rounds:
+  - commit: the first of the branch
+    verdict: needs_revision
+    found: the ways-out tool still opened the old JPEG names; two tools damaged files when called with the wrong kind of name; two history texts in the manifest had been changed
+all_taken_up: yes
+accepted: an old page still open during an update may ask for a JPEG that is gone; it falls back to the flat room until the next load
+last_changes_checked_by: the manifest and place tests, and calling both tools the wrong way; no second read by the reviewer
+not_run: the researcher's analysis step; scope-drift score

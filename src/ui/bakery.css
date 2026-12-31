@@ -2,7 +2,7 @@
   width: calc(100 * var(--vw)); height: calc(100 * var(--dvh)); max-width: none; max-height: none;
   padding: 0; border: none; margin: 0;
   display: grid; grid-template-rows: auto 1fr auto;
-  background: linear-gradient(#572d33aa, #88362322), url('/assets/lantern/places/gingerbread-lane.jpg') center / cover;
+  background: linear-gradient(#572d33aa, #88362322), url('/assets/lantern/places/gingerbread-lane.webp') center / cover;
 }
 .bakery header, .bakery footer, .bakery main, .bakery header div {
   display: flex; align-items: center; justify-content: center; gap: 10px;
