@@ -156,6 +156,13 @@ export const ARCH_FRAME = { texture: 'lantern.place.arch-frame', file: 'places/a
 const SKY = 'places/cloud-meadow/';
 
 /**
+ * Twilight Observatory Hill (PANT-2849): the Stargazer's star-chart sign in Music Pond's
+ * open dusk sky, up and right of the band jam sign, left of the far shore's trees, high
+ * above the shell and drum games. Kept here, free of Phaser, so e2e specs can import it.
+ */
+export const STAR_SIGN = { x: 720, y: 110 } as const;
+
+/**
  * Cloud Meadow's first zone as an open sky archipelago (PANT-2656, plan
  * docs/plan/cloud-meadow-sky-archipelago.md): quilted-cotton cloud decks, each
  * game a felt medallion on a kite tail, pinwheel, buoy or hammock, and three
@@ -836,13 +843,15 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     props: {
       'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
-      // Below the clinic button, between the salon and window seat; keep its full tap box clear.
-      runway: { x: 790, y: 300, width: 104, height: 100, standAt: { x: 790, y: 760 } },
+      // Between the mirror, lantern, salon, and bench; 24 px clear of every other box.
+      runway: { x: 470, y: 315, width: 104, height: 100, standAt: { x: 470, y: 760 } },
       // The Plushie Salon sign (PANT-2832): on the empty wall between the lantern and the window.
       salon: { x: 650, y: 215, width: 140, height: 130, standAt: { x: 650, y: 760 } },
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
       // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
+      // The Dollhouse Decorator (PANT-2823): a little dollhouse between the salon and the shop, 24 px clear of every other box.
+      dollhouse: { x: 820, y: 240, width: 100, height: 150, standAt: { x: 820, y: 760 } },
     },
     storySpots: {
       mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },

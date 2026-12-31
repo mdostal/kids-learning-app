@@ -105,6 +105,19 @@ export function findTears(img, opts = {}) {
   return [...edges, ...bands].sort((a, b) => a.y - b.y);
 }
 
+/**
+ * Lines that belong there, by the step's name: where the picture map's wooden frame meets its paper, top and bottom
+ * (design px; MAP_SHEET.paper in src/core/layout.ts, held by tests/unit/frameChecks.test.ts). Since the open land is
+ * as wide as the frame (ow-10) that edge crosses more than nine tenths of the screen.
+ */
+export const FRAME_EDGES = { map: [142, 796] };
+
+/** The findings that are not a frame's own edge: only a single edge within one design px of it is let through. */
+export function realTears(tears, step, scale = 1) {
+  const own = FRAME_EDGES[step] ?? [];
+  return tears.filter((t) => !(t.kind === 'edge' && t.rows <= scale && own.some((y) => Math.abs(t.y / scale - y) <= 1)));
+}
+
 /** Spread of luma over the frame (0 = one flat colour). */
 export function spread(img) {
   const L = luma(img);
