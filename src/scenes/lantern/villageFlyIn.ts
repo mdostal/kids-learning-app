@@ -77,6 +77,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
   const target = clampCentre({ x: opts.heroMapPt.x * opts.mapScale, y: opts.heroMapPt.y * opts.mapScale }, view, bounds);
 
   let finished = false;
+  let cancelled = false;
   const undo: (() => void)[] = [];
   const later = (fn: () => void): void => {
     undo.push(fn);
@@ -96,7 +97,21 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
   // Signs and painted things lie under this until the arrival is over: a tap speeds it up (onSceneTap) and sends nobody walking (t-161).
   const cover = scene.add.zone(cam.width / 2, cam.height / 2, cam.width * 2, cam.height * 2).setScrollFactor(0).setDepth(COVER_DEPTH).setInteractive().setName('arrival-cover');
-  later(() => cover.destroy());
+  let resting: Phaser.Input.Pointer | null = null;
+  cover.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer) => (resting = p));
+  later(() => {
+    // The things on the map answer the lift: a finger still resting here keeps the cover until it is up, or its lift would fall on one of them.
+    if (!cancelled && resting?.isDown) {
+      const lifted = (p: Phaser.Input.Pointer): void => {
+        if (p !== resting) return;
+        scene.input.off(Phaser.Input.Events.POINTER_UP, lifted);
+        scene.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, lifted);
+        cover.destroy();
+      };
+      scene.input.on(Phaser.Input.Events.POINTER_UP, lifted);
+      scene.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, lifted);
+    } else cover.destroy();
+  });
 
   /** From the landing frame to the guide's spot, then land. */
   const pan = (cut: boolean): void => {
@@ -263,6 +278,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
   return {
     cancel() {
+      cancelled = true;
       finish(false);
     },
   };

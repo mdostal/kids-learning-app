@@ -7,7 +7,6 @@ import type { PaintMark, Painting } from '../../../core/pictures';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene } from '../ActivityScene';
-import { sayThenRun } from '../letters/kit';
 import { COLOR } from '../shapes';
 
 /*
@@ -180,23 +179,17 @@ async function keepPicture(s: ActivityScene, scene: Record<string, string | numb
   }
 }
 
-/** A picture done with more to come: keep it, say whether it was saved, then run `then`. A full shelf saves nothing and says a grown-up can make room; play goes on. */
-export async function savePicture(s: ActivityScene, scene: Record<string, string | number>, paint: Painting, then: () => void): Promise<void> {
-  const kept = await keepPicture(s, scene, paint);
-  if (!s.scene.isActive()) return;
-  if (kept === 'none') then();
-  else sayThenRun(s, [line(kept === 'saved' ? 'maker.saved' : 'maker.full')], then);
-}
-
 /**
  * The picture that ends the game: keep it and give the star at once. The child wants to see it on the map, so the end
- * is two sentences like any other game's, not three (t-158): the closing line says where her first picture went, and
- * praises the ones after it. A full shelf is always told.
+ * is two sentences like any other game's, not three (t-158): until the game has its star the closing line says
+ * where the picture went, after that it praises it. A full shelf is always told.
  */
 export async function finishPicture(s: ActivityScene, scene: Record<string, string | number>, paint: Painting, doneLine: string): Promise<void> {
-  const first = !s.svc.progress.isDone(s.launch.worldId, s.launch.activityId);
+  const { launch } = s;
+  const first = !s.svc.progress.isDone(launch.worldId, launch.activityId);
   const kept = await keepPicture(s, scene, paint);
-  if (!s.scene.isActive()) return;
+  // Closed while the device was still saving, perhaps with another game open in the same scene by now: no star for that one.
+  if (!s.scene.isActive() || s.launch !== launch) return;
   if (kept === 'full') s.finish(line('maker.full'));
   else s.finish(kept === 'saved' && first ? line('maker.saved') : doneLine);
 }

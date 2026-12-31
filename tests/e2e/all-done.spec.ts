@@ -145,6 +145,10 @@ test.describe('the end of a game', () => {
     const { events, times } = await playOut(page, COLORING);
     expectEnding(COLORING, events, times);
     expect(times.star!, 'the star is prompt').toBeLessThan(PROMPT_MS);
+    await openSign(page, COLORING.at, COLORING.kind);
+    await playToEnd(page, COLORING.kind, 200);
+    const second = (await timeline(page)).filter((e) => e.t > times.tap + times.closed!);
+    expect(spokenFrom(second, endTimes(second, COLORING.kind).tap).slice(0, 3), 'the second page').toEqual([ALL_DONE, said('calm.coloring.done'), said('worlds.calm.again')]);
   });
 
   test('build a house: the build step being done is not the end; the cue waits for the green done button', async ({ page }) => {
