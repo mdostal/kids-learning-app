@@ -126,6 +126,35 @@ export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick
   };
   button.onclick = e => { if (!e.detail) pick(); };
 }
+
+/** Tap anywhere on a tile or drag it into the generously padded work area. */
+export function rackTile(tile: HTMLButtonElement, target: HTMLElement, choose: () => void) {
+  let start: { id: number; x: number; y: number } | undefined;
+  tile.onpointerdown = e => {
+    if (!e.isPrimary) return;
+    start = { id: e.pointerId, ...pagePoint(e) };
+    tile.setPointerCapture(e.pointerId);
+  };
+  tile.onpointermove = e => {
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    tile.style.zIndex = '2';
+    tile.style.transform = `translate(${at.x-start.x}px,${at.y-start.y}px)`;
+  };
+  tile.onlostpointercapture = () => {
+    tile.style.transform = tile.style.zIndex = '';
+    start = undefined;
+  };
+  tile.onpointerup = e => {
+    if (start?.id !== e.pointerId) return;
+    const at = pagePoint(e);
+    const r = pageRect(target);
+    const near = at.x >= r.left-56 && at.x <= r.right+56 && at.y >= r.top-56 && at.y <= r.bottom+56;
+    if (near || Math.hypot(at.x-start.x, at.y-start.y) <= 60) choose();
+  };
+  tile.onclick = e => { if (!e.detail) choose(); };
+}
+
 /** Big picture buttons support a tap anywhere on the tile or a forgiving drop on the board. */
 export function studioRack<T extends string>(
   rack: HTMLElement,

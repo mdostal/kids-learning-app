@@ -29,6 +29,7 @@ vi.mock('../../src/ui/bandJam', () => ({ openBandJam: opener('band') }));
 vi.mock('../../src/ui/clay', () => ({ openClayHut: opener('clay') }));
 vi.mock('../../src/ui/greenhouse', () => ({ openGreenhouse: opener('greenhouse') }));
 vi.mock('../../src/ui/jeweler', () => ({ openJeweler: opener('jeweler') }));
+vi.mock('../../src/ui/sandcastle', () => ({ openSandcastle: opener('sandcastle') }));
 vi.mock('../../src/ui/kitchen', () => ({ openKitchen: opener('kitchen') }));
 vi.mock('../../src/ui/kites', () => ({ openKiteWorkshop: opener('kites') }));
 vi.mock('../../src/ui/lanternCraft', () => ({ openLanternCraft: opener('lantern-craft') }));
@@ -58,6 +59,7 @@ const signs: [string, string, { x: number; y: number }, { x: number; y: number }
   ['quilt-studio', 'quilt', { x: 775, y: 190 }, { x: 760, y: 700 }, [150, 150]],
   ['lantern-craft', 'lantern-craft', { x: 1060, y: 250 }, { x: 1050, y: 780 }, [150, 170]],
   ['jeweler', 'jeweler', { x: 590, y: 230 }, { x: 590, y: 700 }, [170, 130]],
+  ['sandcastle', 'sandcastle', { x: 830, y: 240 }, { x: 830, y: 700 }, [170, 130]],
   ['origami-bench', 'origami', { x: 720, y: 170 }, { x: 720, y: 690 }, [150, 120]],
   ['bouquet-bar', 'bouquet', { x: 390, y: 175 }, { x: 390, y: 690 }, [170, 104]],
 ];

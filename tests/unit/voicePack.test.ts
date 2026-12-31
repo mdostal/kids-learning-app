@@ -13,6 +13,7 @@ function memStore(init: Record<string, string> = {}) {
 const studios = [
   { name: 'clinic', limit: 18 },
   { name: 'dollhouse', limit: 48 },
+  { name: 'sandcastle', limit: 26 }, // 29 lines, including three with placeholders.
 ];
 
 describe('recorded voice', () => {

@@ -1,3 +1,6 @@
+import { dress } from '../../ui/runwayArt'
+import type { Look } from '../../core/runway'
+
 /**
  * Phaser adapter for a Puppet: one whole-body sprite inside a Container, plus a
  * generous invisible hit zone so small fingers can pick the character up.
@@ -30,6 +33,8 @@ import { currentQualityTier } from '../../core/lantern/quality'
 import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
 import type { Puppet } from '../puppet'
+
+let runwayId = 0
 
 type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling' | 'bouncing'
 
@@ -99,6 +104,31 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** A child's knitted scarf layered over the plush model's original scarf. */
   private plushScarf: Phaser.GameObjects.Image | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
+  private costume?: Phaser.GameObjects.Image
+  private costumeKey = 'runway-' + ++runwayId
+  private costumeSignature = ''
+
+  wearRunway(look: Look = []): void {
+    const signature = this.puppet.skin + JSON.stringify(look)
+    if (signature === this.costumeSignature) return
+    this.costumeSignature = signature
+    this.costume?.destroy()
+    this.costume = undefined
+    const textures = this.scene.textures
+    if (textures.exists(this.costumeKey)) textures.remove(this.costumeKey)
+    if (!look.length) return
+    const texture = createCanvasTexture(this.scene, this.costumeKey, 256, 320)
+    if (!texture) return
+    dress(texture.context, this.puppet.skin, look)
+    texture.refresh()
+    const image = this.scene.add.image(0, 0, this.costumeKey).setOrigin(PLUSH_CELL.originX, PLUSH_CELL.originY)
+    this.rigLayer.add(image)
+    this.costume = image
+    image.once('destroy', () => {
+      if (textures.exists(this.costumeKey)) textures.remove(this.costumeKey)
+    })
+  }
+
   private plushHat: Phaser.GameObjects.Image | null = null
   /** The antennae, ears or horns of this frame that poke out over the hat (cut from plush/over-hat.webp). */
   private plushOverHat: Phaser.GameObjects.Image | null = null
@@ -226,8 +256,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
    */
   private effectivePlushVariant(spec: NonNullable<ReturnType<typeof plushSpecFor>>): PlushVariantName | null {
     if (this.plushVariant) return this.plushVariant
+    // The winter model has its own baked hat. Keep the removable print or knit hat visible.
     const hat = this.puppet.coverOf('hat')
-    const worn = { hat: !!hat && !hat.texture.startsWith('knit.hat.'), mittens: this.puppet.coverOf('mittenR') !== null }
+    const worn = {
+      hat: !!hat && !hat.texture.startsWith('loom.hat.') && !hat.texture.startsWith('knit.hat.'),
+      mittens: this.puppet.coverOf('mittenR') !== null,
+    }
     return plushVariantForWorn(spec, worn)
   }
 
@@ -712,6 +746,14 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  private coat?: string
+
+  /** The studio provides a single pose. Keep the walk, bounce and facing transforms. */
+  useTailoredCoat(key: string): void {
+    this.coat = key
+    this.redraw()
+  }
+
   private redraw(): void {
     if (!this.scene || !this.active) return
     const spec = plushSpecFor(this.puppet.skin)
@@ -727,6 +769,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     // A complete stand-in keeps its own pose and hat anchors. Never assemble body parts.
     const standIn = PLUSH_SKINS.find(s => textures.exists(s.key))
     if (standIn) return this.redrawPlush(standIn, standIn.key)
+    this.costume?.setVisible(false)
     this.plushSprite?.setVisible(false)
     this.plushHat?.setVisible(false)
     this.plushScarf?.setVisible(false)
@@ -796,10 +839,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
       spec.walkStrip !== undefined &&
       this.scene.textures.exists(spec.walkStrip.key)
     const onSeat = pose.texture === 'seat' && spec.seat !== undefined
-    const texKey = useWalkStrip ? spec.walkStrip!.key : onSeat ? spec.seat!.key : baseKey
-    const drawFrame = useWalkStrip
+    const texKey = this.coat ?? (useWalkStrip ? spec.walkStrip!.key : onSeat ? spec.seat!.key : baseKey)
+    const animatedFrame = useWalkStrip
       ? smoothWalkFrame(stridePhase ?? this.puppet.time * spec.walkRate * Math.PI * 2, spec.walkStrip!.frames)
       : pose.frame
+    const drawFrame = this.coat ? '__BASE' : animatedFrame
 
     if (!this.plushSprite) {
       this.plushSprite = this.scene.add
@@ -817,6 +861,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
       .setPosition(0, pose.offsetY)
       .setRotation(pose.rotRad)
       .setScale(PLUSH_CELL.artScale * pose.scaleX * pose.flipX, PLUSH_CELL.artScale * pose.scaleY)
+    if (this.costume) {
+      this.rigLayer.bringToTop(this.costume)
+      this.costume.setVisible(true).setPosition(0, pose.offsetY).setRotation(pose.rotRad)
+        .setScale(this.plushSprite.scaleX, this.plushSprite.scaleY)
+        .setCrop(0, 0, PLUSH_CELL.width, PLUSH_CELL.height * (1 - (pose.cropBottom || 0)))
+    }
     if (pose.cropBottom) {
       this.plushSprite.setCrop(0, 0, PLUSH_CELL.width, PLUSH_CELL.height * (1 - pose.cropBottom))
     } else if (this.plushSprite.isCropped) {
@@ -829,7 +879,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     const anchor = onSeat
       ? spec.seatHatAnchor?.[pose.frame]
       : useWalkStrip
-        ? (spec.walkHatAnchor?.[drawFrame] ?? plushHatAnchor(spec, PLUSH_FRAME.walkA))
+        ? (spec.walkHatAnchor?.[animatedFrame] ?? plushHatAnchor(spec, PLUSH_FRAME.walkA))
         : plushHatAnchor(spec, pose.frame)
     const hatKnittedOn = baseKey === spec.variants?.winter?.key
     if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {

@@ -1,0 +1,12 @@
+step_id: review
+status: completed
+timestamp: '2026-12-31T00:35:02-06:00'
+skill_invoked: skills/review/SKILL.md
+verdict: needs_revision, mended, looked at again by the same reviewer (needs_optimization; one wrong number in the report, corrected)
+notes: >-
+  1 the bench's shadow was cut off flat on the same join: painted anew (join now 1.1 levels small, under 1 large).
+  2 the large tiles were not measured: test_west_joins.py measures them too.
+  3 a wave could play over the flying pose: guarded.
+  The strip under the top bar was narrowed to the buttons while the review ran.
+  The researcher's analysis step of the skill was not run; the scope was written into the reviewer's task by hand.
+not_checked: a real tablet, a child, any sound by ear

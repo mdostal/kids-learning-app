@@ -1,3 +1,8 @@
+import { openRunway } from '../../ui/runway';
+import { cutout } from '../../ui/runwayArt';
+import { openTailor } from './tailor';
+import { fitPattern } from './tailorArt';
+import { loomDoor } from '../../ui/loom';
 import { miniature } from '../glasshouse/art';
 import { openGlasshouse } from '../glasshouse/studio';
 import { openCobbler } from '../../ui/cobbler';
@@ -90,7 +95,7 @@ export class LanternWorldScene extends WorldScene {
   private hero: PuppetView | null = null;
   private placeFriends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
-  private buddyId: FriendId | null = null;
+  private buddyId: FriendId | 'tailored' | null = null;
   private markedAt = '';
   private tier: QualityTier = 'rich';
   /** Cloud prints and tuft bounces, only in places that have them (PANT-2656). */
@@ -229,6 +234,27 @@ export class LanternWorldScene extends WorldScene {
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
       const house = place.id === 'dress-up-house';
+      if (house && id === 'runway') {
+        const key = 'runway-sign';
+        const sign = createCanvasTexture(this, key, 120, 120);
+        if (sign) {
+          const c = sign.context;
+          c.fillStyle = '#fff0cb';
+          c.beginPath();
+          c.arc(60,60,57,0,Math.PI*2);
+          c.fill();
+          c.strokeStyle = '#974365';
+          c.lineWidth = 5;
+          c.stroke();
+          c.translate(10,10);
+          cutout(c,{piece:'dress',dye:'rose',print:'dots'});
+          sign.refresh();
+          this.add.image(at.x,at.y,key).setDisplaySize(100,100).setDepth(.5);
+          this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.textures.remove(key));
+        }
+        this.addSpot(this.halo(at,HALO_WAY), at.standAt, () => this.runway());
+        continue;
+      }
       if (house && id === 'cobbler') {
         this.addCobbler(at);
         continue;
@@ -241,7 +267,8 @@ export class LanternWorldScene extends WorldScene {
       // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
       if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
       if (house && id === 'dollhouse') drawDollhouse(this, at, this.svc.progress.dollhouse);
-      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop()
+      const action = house && id === 'toy-box' ? () => openTailor(this, this.calm, () => this.syncBuddy(place))
+        : house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop()
         : house && id === 'dollhouse' ? () => this.openDollhouse(at) : () => this.svc.sound.play(Tones.tap);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
@@ -585,6 +612,19 @@ export class LanternWorldScene extends WorldScene {
       this.applyOutfit();
       this.syncBuddy(place);
     });
+    if (place.id === 'dress-up-house') {
+      const loom = loomDoor(this.svc, () => hero.puppet.skin, () => this.scene.pause(), () => {
+        this.scene.resume();
+        this.applyOutfit();
+      });
+      this.events.on(Phaser.Scenes.Events.PAUSE, loom.hide);
+      this.events.on(Phaser.Scenes.Events.RESUME, loom.show);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.events.off(Phaser.Scenes.Events.PAUSE, loom.hide);
+        this.events.off(Phaser.Scenes.Events.RESUME, loom.show);
+        loom.remove();
+      });
+    }
     this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
@@ -645,7 +685,8 @@ export class LanternWorldScene extends WorldScene {
 
   private syncBuddy(place: PaintedPlace): void {
     const saved = this.svc.progress.buddy;
-    const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
+    const tailor = this.svc.progress.child.tailor;
+    const id = tailor?.following ? 'tailored' : saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
     // A friend is shown once: the walker wins, then the buddy (t-046).
@@ -660,7 +701,7 @@ export class LanternWorldScene extends WorldScene {
       this.buddyView?.setVisible(!away);
       if (this.buddyView?.zone.input) this.buddyView.zone.input.enabled = !away;
     };
-    if (id === this.buddyId) return showBuddy();
+    if (id === this.buddyId && id !== 'tailored') return showBuddy();
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -673,15 +714,16 @@ export class LanternWorldScene extends WorldScene {
       { x: -10_000, y: -10_000 },
       bounds,
     ) ?? { x: this.hero.x, y: this.hero.y };
-    const buddy = new PuppetView(this, start.x, start.y, new Puppet(parseRig(roundCreature), id, { seed: 19 + id.length }), { interactive: false, bounds });
+    const buddy = new PuppetView(this, start.x, start.y, new Puppet(parseRig(roundCreature), id === 'tailored' ? 'sprout' : id, { seed: 19 + id.length }), { interactive: false, bounds });
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
     this.waysFirst(buddy);
-    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    if (id === 'tailored' && tailor) fitPattern(buddy, tailor.pattern);
+    else dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;
-      this.svc.sound.play(FRIEND_GREET_TONES[id]);
+      this.svc.sound.play(FRIEND_GREET_TONES[id === 'tailored' ? 'sprout' : id]);
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
@@ -732,6 +774,24 @@ export class LanternWorldScene extends WorldScene {
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */
+  private runway(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    this.scene.pause();
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    const dispose = openRunway(this, this.svc, skin => {
+      this.events.off(shutdown, dispose);
+      const p = this.svc.progress;
+      if (p.child.runway?.looks[skin]?.length) {
+        p.meetFriend(skin);
+        if (p.setWalker(skin,p.metFriends)) hero.setSkin(skin);
+      }
+      this.applyOutfit();
+      this.scene.resume();
+    });
+    this.events.once(shutdown,dispose);
+  }
+
   private dressUp(): void {
     const hero = this.hero;
     if (!hero || this.leaving) return;
@@ -834,6 +894,7 @@ export class LanternWorldScene extends WorldScene {
     if (!hero) return;
     const worn = this.svc.progress.outfitOf(hero.puppet.skin);
     dressWorn(this, hero.puppet, worn);
+    hero.wearRunway(this.svc.progress.child.runway?.looks[this.svc.progress.walker]);
     markState('outfit', wornLabel(wornOn(hero.puppet.skin, worn)));
   }
 

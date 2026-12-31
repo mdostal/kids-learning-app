@@ -37,6 +37,7 @@ import { mirror } from '../../ui/a11yMirrors';
 import { FONT } from './common';
 import { thereAndBack } from '../steady';
 import { TutorialDemo } from './tutorialDemos';
+import { screenAt } from '../hiDpi';
 
 export type TutorialMode = 'auto' | 'replay';
 
@@ -131,7 +132,8 @@ export class TutorialOverlay {
     this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer, _x: unknown, _y: unknown, e: Stop) => {
       e?.stopPropagation();
       // The card has to wait for the voice, and the tap is on the game's X: the game closes.
-      if (!(this.host.mayClose?.() ?? true) && this.host.leaveAt?.(p.x, p.y)) return;
+      const at = screenAt(p);
+      if (!(this.host.mayClose?.() ?? true) && this.host.leaveAt?.(at.x, at.y)) return;
       // Beside the card: the instructions close. Nothing under them hears the tap.
       this.wantClose();
     });
