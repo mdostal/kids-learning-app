@@ -146,13 +146,13 @@ describe('the sharp tiles\' pack in the build', () => {
     expect(code, out).toBe(0);
     const bytes = real.reduce((n, f) => n + statSync(`public/${TILES}/${f}`).size, 0);
     const line = out.split('\n').find((l) => l.includes('sharp')) ?? '';
-    expect(line).toMatch(/\b12 files\b/);
+    expect(line).toMatch(/\b16 files\b/);
     expect(line).toContain(`${(bytes / MB).toFixed(2)} MB`);
   });
 
   it.each([
     ['is in the install and the pack', { installed: ['c0r0.webp'] }, 'c0r0.webp'],
-    ['is in neither', { extra: ['c-2r0.webp'] }, 'c-2r0.webp'],
+    ['is in neither', { extra: ['c-3r0.webp'] }, 'c-3r0.webp'],
     ['is in the pack but not on the site', { missing: ['c1r2.webp'] }, 'c1r2.webp'],
   ])('fails when a tile %s, and names it', (_, build, name) => {
     const { code, out } = check(build);

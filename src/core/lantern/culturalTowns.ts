@@ -50,7 +50,7 @@ function tilePt(col: number, row: number, dx: number, dy: number): Pt {
 /**
  * All 8 W20 cultural towns arranged around the outer compass rings of PAINTED_BLOCK
  * (cols [-5..6], rows [-5..6]), each separated by at least one full buffer tile from
- * OPEN_BLOCK ([-1..1] x [-1..2]) and from every neighbour.
+ * OPEN_BLOCK ([-2..1] x [-1..2]) and from every neighbour.
  */
 export const CULTURAL_TOWNS: readonly CulturalTown[] = [
   {
@@ -125,9 +125,9 @@ export const CULTURAL_TOWNS: readonly CulturalTown[] = [
     sceneKey: SceneKey.Greece,
     direction: 'SW',
     mode: 'sail',
-    boundary: { cols: [-5, -3], rows: [3, 5] },
+    boundary: { cols: [-5, -4], rows: [3, 5] },
     anchor: tilePt(-4, 4, 795, 445),
-    launchGate: tilePt(-1, 1, 240, 585),
+    launchGate: tilePt(-2, 2, 240, 585),
     themeColor: 0x0284c7,
   },
   {
@@ -136,9 +136,9 @@ export const CULTURAL_TOWNS: readonly CulturalTown[] = [
     sceneKey: SceneKey.Italy,
     direction: 'W',
     mode: 'bridge',
-    boundary: { cols: [-5, -3], rows: [-1, 1] },
+    boundary: { cols: [-5, -4], rows: [-1, 1] },
     anchor: tilePt(-4, 0, 675, 290),
-    launchGate: tilePt(-1, 0, 165, 395),
+    launchGate: tilePt(-2, 0, 165, 395),
     themeColor: 0x16a34a,
   },
 ];

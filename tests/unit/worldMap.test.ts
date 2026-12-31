@@ -254,14 +254,14 @@ describe('placeCard with non-zero minimum scroll', () => {
 
 describe('launch block', () => {
   it('a normal launch shows the village and the open tiles round it; ?world=all shows every painted tile', () => {
-    expect(OPEN_BLOCK).toEqual({ cols: [-1, 1], rows: [-1, 2] });
+    expect(OPEN_BLOCK).toEqual({ cols: [-2, 1], rows: [-1, 2] });
     expect(shownBlock('')).toBe(OPEN_BLOCK);
     expect(shownBlock('?look=lantern')).toBe(OPEN_BLOCK);
     expect(shownBlock('?look=lantern&world=all')).toBe(PAINTED_BLOCK);
     expect(shownBlock('?world=everything')).toBe(OPEN_BLOCK);
     // Outside a browser (these tests) the launch block is shown.
     expect(SHOWN_BLOCK).toBe(OPEN_BLOCK);
-    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c-1r2', 'c0r2', 'c1r2', 'home'].sort());
+    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c-1r2', 'c0r2', 'c1r2', 'c-2r-1', 'c-2r0', 'c-2r1', 'c-2r2', 'home'].sort());
   });
 
   it('the backdrop still covers the whole painted block while only the launch block is shown', () => {
