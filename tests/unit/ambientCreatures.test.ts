@@ -7,8 +7,8 @@ import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 
 const dist = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
 
-describe('ambient 3x3 launch world creatures', () => {
-  it('populates every tile of the 3x3 launch world with unique, painted critters', () => {
+describe('ambient creatures of the open world', () => {
+  it('populates every tile of the 3x3 launch world and the orchard in the west (ow-12) with unique, painted critters', () => {
     const ids = new Set(AMBIENT_CREATURES.map((c) => c.id));
     expect(ids.size).toBe(AMBIENT_CREATURES.length);
     const tiles = new Set<string>();
@@ -18,7 +18,9 @@ describe('ambient 3x3 launch world creatures', () => {
       expect(findTile(cell.col, cell.row), `${c.id} on launch tile`).toBeDefined();
       tiles.add(`${cell.col},${cell.row}`);
     }
-    expect(tiles.size).toBe(9);
+    for (const col of [-1, 0, 1]) for (const row of [-1, 0, 1]) expect(tiles).toContain(`${col},${row}`);
+    expect(tiles.size).toBe(10);
+    expect(tiles.has('-2,1') || tiles.has('-2,2'), 'one in the orchard').toBe(true);
   });
 
   it('keeps ambient creatures cleanly separated from signposts, game discs, and each other', () => {

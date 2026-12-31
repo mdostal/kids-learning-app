@@ -1,0 +1,7 @@
+step_id: walk
+status: completed
+timestamp: '2026-12-31T00:35:02-06:00'
+notes: Every sign, door, listed thing and trail of the west tapped on the deployed dev site (build 5e68a196). AC2 passes both ways. Ten faults, F1 to F10.
+artifacts:
+- .pHive/epics/open-world/docs/west-walk.md
+- .pHive/test-scenarios/ow-13-the-west-walked-manual.yaml

@@ -13,17 +13,18 @@ import { signDoors, signSkill, signStars } from '../../core/lantern/signRooms';
 import { EASEL_TILE } from '../../core/lantern/easel';
 import { EaselPicture } from './easelPicture';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
-import { paintedPlace } from '../../core/lantern/places';
+import { HUD_BOXES, paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
 import { playEntranceMoment, type EntranceMomentHandle } from './entranceMoment';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
 import { ensureFootprintTextures } from './footprintTextures';
-import { GARDEN_TILE, inPlacedArea, pickPlaced, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { inPlacedArea, MILL_WHEEL, pickPlaced, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { StoryStage } from "./storyStage";
 import { mittenReplayDue, sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
+import { mendPatch, type PickMend } from '../../core/lantern/mendPatch';
 import { storyPropArt } from '../storyArt';
 import { DPR } from '../hiDpi';
 import { blockTiles, findTile, HOME_TILE_ID, largeTile, MAP_OPENS, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
@@ -68,6 +69,7 @@ import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '.
 import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../core/lantern/paintedGround';
 import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, SLED_RUN_MS, sledRun, sledRunEase, sledRunPose, type SledSeat } from '../../core/lantern/sledRig';
 import { SledProp, sledTextures } from './sledProp';
+import { MillWheel } from './millWheel';
 import { bobDuck, measure, ringBell, type ThingMoved } from './southThings';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
@@ -150,9 +152,11 @@ const FX_SMOKE = 'lantern.fx.smoke';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.5;
 const GLOW_DIM = 0.24;
-/** Height of the strip under the top bar that swallows taps (design px). */
+/** Height of the top bar's strip (design px): beside its buttons it takes the taps. */
 const TOP_BAND = 118;
 const TOP_BAND_DEPTH = 45_000;
+/** A tap this close to a button of the top bar was meant for it (design px). */
+const HUD_MISS = 24;
 /** Skill labels show within this distance of the guide (design pixels) and fade out past it (PANT-2485, ui-redo slice 1). */
 const LABEL_NEAR = 460;
 /** A showing skill label keeps this far inside the screen's edges and below the top band. */
@@ -233,6 +237,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private exitMoment: ExitMomentView | null = null;
   private entranceMoment: EntranceMomentHandle | null = null;
   private walkToken = 0;
+  private topBand: Phaser.GameObjects.Zone | null = null;
   private leaving = false;
   private card: Phaser.GameObjects.Container | null = null;
   private flakes: Flake[] = [];
@@ -301,6 +306,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly picked = new Set<string>();
   /** Parts of world things still shaking, swinging, puffing or peeking (`thing/part`). */
   private readonly moving = new Set<string>();
+  /** The mill wheel, while it turns. */
+  private wheel: MillWheel | null = null;
   /** Every part of a world thing tapped since the map opened (`thing/part`), for the tests. */
   private readonly tapped = new Set<string>();
   /** Adaptive quality tier (`rich` | `lite`), tracked rich overlays, preview bar, and active 3D fly-in. */
@@ -703,7 +710,10 @@ export class LanternHomeScene extends Phaser.Scene {
       // A tap never waits for an exit moment: it stops at once and the tap does what it always does.
       this.exitMoment?.cancel();
       // A tap during the arrival speeds it up (villageFlyIn.ts); it never starts a walk.
-      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      // Right beside a button of the top bar nobody walks, but the tap is heard.
+      if (over[0] && over[0] === this.topBand) this.waveAtTap();
+      if (over.length > 0) return;
       // Another finger already walks the guide: this one's tap on open snow is ignored.
       if (!this.walkOwner.down(p.id)) return;
       this.dragging = true;
@@ -712,8 +722,7 @@ export class LanternHomeScene extends Phaser.Scene {
       // He stands there already, so nobody walks: he waves instead, so that no tap is silent.
       const at = this.dragNode && toScreen(TRAIL_NODES[this.dragNode as TrailNode]);
       if (at && Phaser.Math.Distance.BetweenPoints(this.hero, at) < 4) {
-        tapNudge(this, this.hero, 'guide', { bounce: false });
-        this.hero.puppet.play('wave');
+        this.waveAtTap();
       }
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
@@ -762,6 +771,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const off = this.svc.lines.onSpeak((spoken, speaking) => this.showTalking(spoken, speaking));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
+      for (const key of this.picked) this.dropMend(key);
       this.exitMoment?.cancel();
       this.exitMoment = null;
       this.entranceMoment?.cancel();
@@ -770,6 +780,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.cocoa = null;
       this.easel?.destroy();
       this.easel = null;
+      this.wheel?.stop();
       this.flyIn?.cancel();
       this.flyIn = null;
       this.devOverlay?.destroy();
@@ -1253,6 +1264,7 @@ export class LanternHomeScene extends Phaser.Scene {
     let dropped = false;
     for (const id of plan.drop) {
       if (this.largeShown.has(id)) this.dropLarge(id);
+      if (this.wheel?.liesOn(id)) this.wheel.stop();
       const img = this.tileImages.get(id);
       if (img) {
         this.tweens.killTweensOf(img);
@@ -2330,16 +2342,24 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /** The answer to a tap that sends nobody anywhere: the soft sound, and the guide waves, unless he is on his way, in the air, spinning or away with the sled. */
+  private waveAtTap(): void {
+    tapNudge(this, this.hero, 'guide', { bounce: false });
+    if (!this.hero.walkingTo && !this.hero.airborne && !this.spinning && !this.sledRiding) this.hero.puppet.play('wave');
+  }
+
   /**
-   * An invisible strip under the top bar's buttons that swallows taps, so a tap on a button never
-   * also walks to a sign under it. Nothing is painted there: a white band behind the bar washed out
-   * the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
+   * An invisible strip behind the top bar's buttons and just round them that takes the taps, so a finger that
+   * misses a button does not walk to what lies under it. Between the two groups the land is land like any other: a path that
+   * leads up the screen shows there, and a child taps it (walk of the west, F4). Nothing is painted here: a white band behind
+   * the bar washed out the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
    */
   private addTopBand(): void {
-    const band = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
+    // No handler of its own: the tap and layout sweeps know it by that. The scene's own touch handler answers.
+    const band = this.topBand = this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(TOP_BAND_DEPTH).setInteractive();
     // A signpost that shows between the buttons still answers there. The buttons are in the HUD's own scene and come first.
     if (band.input) band.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => {
-      if (!box.contains(x, y)) return false;
+      if (!box.contains(x, y) || !HUD_BOXES.some((b) => x >= b.left - HUD_MISS && x <= b.right + HUD_MISS && y <= b.bottom + HUD_MISS)) return false;
       const w = this.cameras.main.getWorldPoint(x, y);
       return !this.signPosts.some(({ img }) => Math.abs(w.x - img.x) <= img.displayWidth / 2 && w.y <= img.y && w.y >= img.y - SIGN_HEIGHT);
     };
@@ -3021,36 +3041,61 @@ export class LanternHomeScene extends Phaser.Scene {
         ]);
         this.tweens.killTweensOf(img);
         img.setPosition(at.x, at.y).setAngle(0).setScale(baseScale);
+        const { most, note } = measure(img, 0);
+        const over = (): void => {
+          this.markMoved(`${devId}/${c.art}`, most);
+          reacting = false;
+          startIdle();
+        };
+        // With motion still it stays where it is and lights up.
+        if (this.motionStill) return this.shine(at, c.size, at.y + 20, over);
         this.tweens.chain({
           targets: img,
           tweens: [
-            { y: at.y - 26, scaleX: baseScale * 1.14, scaleY: baseScale * 1.14, angle: c.flipX ? -12 : 12, duration: 180, ease: 'Back.easeOut' },
-            { y: at.y, scaleX: baseScale, scaleY: baseScale, angle: 0, duration: 240, ease: 'Bounce.easeOut' },
+            { y: at.y - 26, scaleX: baseScale * 1.14, scaleY: baseScale * 1.14, angle: c.flipX ? -12 : 12, duration: 180, ease: 'Back.easeOut', onUpdate: note },
+            { y: at.y, scaleX: baseScale, scaleY: baseScale, angle: 0, duration: 240, ease: 'Bounce.easeOut', onUpdate: note },
           ],
-          onComplete: () => {
-            reacting = false;
-            startIdle();
-          },
+          onComplete: over,
         });
-        if (!this.calm) {
-          for (let i = 0; i < 4; i++) {
-            const a = -Math.PI * 0.85 + (Math.PI * 0.7 * i) / 3;
-            const spark = this.add.circle(at.x, at.y - 18, 5, 0xffe066, 0.95).setDepth(at.y + 20);
-            this.tweens.add({
-              targets: spark,
-              x: at.x + Math.cos(a) * 34,
-              y: at.y - 18 + Math.sin(a) * 28,
-              alpha: 0,
-              scale: 0.2,
-              duration: 380,
-              ease: 'Quad.easeOut',
-              onComplete: () => spark.destroy(),
-            });
-          }
+        for (let i = 0; i < 4; i++) {
+          const a = -Math.PI * 0.85 + (Math.PI * 0.7 * i) / 3;
+          const spark = this.add.circle(at.x, at.y - 18, 5, 0xffe066, 0.95).setDepth(at.y + 20);
+          this.tweens.add({
+            targets: spark,
+            x: at.x + Math.cos(a) * 34,
+            y: at.y - 18 + Math.sin(a) * 28,
+            alpha: 0,
+            scale: 0.2,
+            duration: 380,
+            ease: 'Quad.easeOut',
+            onComplete: () => spark.destroy(),
+          });
         }
       });
     });
     markState('ambientCreatures', marks.join(' ') || 'none');
+  }
+
+  /** The answer of something that may not move (`motionStill`): a warm light over it, `size` screen px wide, and sparkles that come and go in place. */
+  private shine(at: Pt, size: number, depth: number, done?: () => void): void {
+    const light = (x: number, y: number, wide: number, alpha: number, delay: number, over?: () => void): void => {
+      const img = this.add.image(x, y, FX_GLOW).setDisplaySize(wide, wide).setDepth(depth).setAlpha(0);
+      const onComplete = (): void => {
+        img.destroy();
+        over?.();
+      };
+      this.tweens.chain({ targets: img, tweens: [{ alpha, duration: 160, delay }, { alpha: 0, duration: 440, ease: 'Sine.easeIn' }], onComplete });
+    };
+    light(at.x, at.y, size, 0.7, 0, done);
+    for (let i = 0; i < 5; i++) {
+      const a = ((i * 2) / 5 - 0.5) * Math.PI;
+      light(at.x + Math.cos(a) * size * 0.36, at.y + Math.sin(a) * size * 0.36, size * 0.26, 1, i * 70);
+    }
+  }
+
+  /** Data for the tests: how far a tapped thing really moved, when it is over. */
+  private markMoved(key: string, most: ThingMoved): void {
+    markState('thingMoved', `${key}:${most.angle.toFixed(1)}deg,${most.lift.toFixed(1)}px,${most.lines}lines`);
   }
 
   /** Shift a WorldThing's interactive tap zone and part offset when repositioned in Dev Map Editor. */
@@ -3150,7 +3195,7 @@ export class LanternHomeScene extends Phaser.Scene {
   /**
    * Things painted on the map that answer a tap (`WORLD_THINGS`, playtest check C8). The
    * farm garden: a tap in the beds pops the nearest vegetable out of the soil, and a
-   * little later it grows back where it was. Snowy firs shake off their snow, lanterns
+   * little later it grows back where it was; so do the orchard's fallen apples and the fruit of its baskets. Snowy firs shake off their snow, lanterns
    * swing, the chimney puffs and the doors open for someone to peek out. A door or a
    * chimney is part of its house, so after its reaction the guide walks over as for the house.
    */
@@ -3162,7 +3207,8 @@ export class LanternHomeScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true })
         .setName(`thing-${thing.id}`);
       // At the top edge of the land the map cannot scroll further, and a thing there always shows between the top bar's buttons: it lies over the strip that takes the taps. The buttons, in the HUD's own scene, still come first.
-      if (toScreen({ x: 0, y: thing.area.y - thing.area.height / 2 }).y - WORLD_SCREEN.y < TOP_BAND) zone.setDepth(TOP_BAND_DEPTH + 1);
+      // The mill wheel does too: from the bridge its upper half shows there.
+      if (thing.tap === 'turn' || toScreen({ x: 0, y: thing.area.y - thing.area.height / 2 }).y - WORLD_SCREEN.y < TOP_BAND) zone.setDepth(TOP_BAND_DEPTH + 1);
       // The zone's box, and within it the thing's own touch area where that is not the whole box (`onThing`).
       if (zone.input) zone.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => box.contains(x, y) && this.onThing(thing, zone, x, y);
       this.thingZones.set(thing.id, zone);
@@ -3181,10 +3227,13 @@ export class LanternHomeScene extends Phaser.Scene {
             const pos = toScreen(shifted.at);
             const ring = this.add.circle(pos.x, pos.y, ready.r * HOME_MAP.scale + 8).setStrokeStyle(4, 0xffef99).setDepth(pos.y + 1);
             // steady-ok: the ring is made just above for this one move and destroyed when it ends
-            this.tweens.add({targets:ring,alpha:0,scale:this.calm ? 1 : 1.2,duration:700,yoyo:true,onComplete:()=>ring.destroy()});
+            this.tweens.add({targets:ring,alpha:0,scale:this.motionStill ? 1 : 1.2,duration:700,yoyo:true,onComplete:()=>ring.destroy()});
           }
-          this.svc.sound.play(Tones.oops);
-        } else if (!part) this.svc.sound.play(Tones.tap);
+          this.svc.sound.play(Tones.tap);
+        } else if (!part) {
+          this.svc.sound.play(Tones.tap);
+          if (thing.tap === 'turn') this.wheel?.tapAgain();
+        }
         else if (thing.tap === 'pick') this.pick(thing, this.shiftedPart(thing.id, part));
         else if (thing.tap === 'note' || thing.tap === 'dusk') this.playToy(thing, part);
         else this.react(thing, this.shiftedPart(thing.id, part));
@@ -3192,7 +3241,8 @@ export class LanternHomeScene extends Phaser.Scene {
       });
 
       // Non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney): baked layout, and Dev Mode handles.
-      if (thing.tap !== 'note' && thing.tap !== 'dusk') {
+      // The orchard's apples and baskets and the mill wheel have none: a handle would move where they are tapped away from where they are painted.
+      if (thing.tap !== 'note' && thing.tap !== 'dusk' && thing.tap !== 'turn' && !thing.parts.some((p) => p.mend)) {
         const devId = `thing-${thing.id}`;
         const saved = BAKED_PROPS[devId];
         const handle: DevEditableObject = {
@@ -3237,7 +3287,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
   }
 
-  /** Shake, swing, puff, peek or spin: the part plays its reaction once and can be tapped again when it is over. */
+  /** Shake, swing, puff, peek, spin or turn: the part plays its reaction once and can be tapped again when it is over. */
   private react(thing: WorldThing, part: ThingPart): void {
     if (thing.tap === 'pick' || thing.tap === 'note' || thing.tap === 'dusk') return;
     const key = `${thing.id}/${part.id}`;
@@ -3247,11 +3297,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tapped.add(key);
     this.markThings();
     this.svc.sound.play(part.id === 'duckling' ? Tones.peep : Tones[thing.tap]);
-    // Data for the tests: how far it really moved, when it is over.
-    const moved = (most: ThingMoved): void => markState('thingMoved', `${key}:${most.angle.toFixed(1)}deg,${most.lift.toFixed(1)}px,${most.lines}lines`);
+    const moved = (most: ThingMoved): void => this.markMoved(key, most);
     if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
     else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
-    const tex = part.cut && !southThing ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
+    const tex = part.cut && !southThing && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
     if (thing.tap === 'shake') this.shake(part, tex);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
     else if (thing.tap === 'puff') this.puff(part);
@@ -3273,8 +3322,16 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     }
     else if (thing.tap === 'peek') this.peek(part, tex);
+    else if (thing.tap === 'turn') {
+      // Free again when the wheel rests, however slowly the frames come.
+      this.turnWheel((most) => {
+        moved(most);
+        this.moving.delete(key);
+        this.markThings();
+      });
+    }
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
-    if (thing.tap === 'ride' || thing.tap === 'spin') return;
+    if (thing.tap === 'ride' || thing.tap === 'spin' || thing.tap === 'turn') return;
     this.time.delayedCall(TAP_MS[thing.tap], () => {
       this.moving.delete(key);
       this.markThings();
@@ -3400,6 +3457,32 @@ export class LanternHomeScene extends Phaser.Scene {
       onComplete: () => {
         moved(most);
         lantern.destroy();
+      },
+    });
+  }
+
+  /** The mill wheel turns once (millWheel.ts), its spokes cut from the large pictures when those are on show. */
+  private turnWheel(done: (most: ThingMoved) => void): void {
+    const oval = MILL_WHEEL.parts[0]!.cut!;
+    const tiles = this.tilesUnder(oval.x - oval.width / 2, oval.y - oval.height / 2, oval.width, oval.height);
+    this.wheel = new MillWheel(this, {
+      paint: tiles?.every((t) => this.tileImages.has(t.id)) ? {
+        tiles: tiles.map((t) => t.id),
+        px: tiles.some((t) => this.largeShown.has(t.id)) ? 2 : 1,
+        draw: (ctx) => this.drawTiles(ctx, tiles, oval.x, oval.y, 1, 1, true),
+        // Whole px, as the camera's rounding stands them (`showTile`).
+        drawShown: (ctx) => {
+          for (const tile of tiles) {
+            const img = this.tileImages.get(tile.id);
+            if (img) ctx.drawImage(img.texture.getSourceImage() as CanvasImageSource, Math.floor(img.x), Math.floor(img.y), img.displayWidth, img.displayHeight);
+          }
+        },
+      } : null,
+      depth: TILE_DEPTH + 0.5,
+      still: this.motionStill,
+      done: (most) => {
+        this.wheel = null;
+        done(most);
       },
     });
   }
@@ -3825,11 +3908,6 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
-  /**
-   * A piece of the painted world (centre and size in painting px) as a picture of its own,
-   * its edges feathered so it blends into the painting as it moves. It may span tiles.
-   * Made once; null while any tile under it is not loaded.
-   */
   /** A soft radial snow patch: laid over the small sled painted on the map if its own patch of bare snow did not load. */
   private snowPatchTexture(): string {
     if (this.textures.exists(FX_SNOW_PATCH)) return FX_SNOW_PATCH;
@@ -3856,12 +3934,10 @@ export class LanternHomeScene extends Phaser.Scene {
     return FX_SNOW_PATCH;
   }
 
-  private cutTexture(key: string, cut: Pt & { width: number; height: number }): string | null {
-    if (this.textures.exists(key)) return key;
-    const left = cut.x - cut.width / 2;
-    const top = cut.y - cut.height / 2;
+  /** The tiles under a box of the painting (its top left corner and size); null while any of them is not loaded. */
+  private tilesUnder(left: number, top: number, width: number, height: number): WorldTile[] | null {
     const from = tileAt({ x: left, y: top });
-    const to = tileAt({ x: left + cut.width - 1, y: top + cut.height - 1 });
+    const to = tileAt({ x: left + width - 1, y: top + height - 1 });
     const tiles: WorldTile[] = [];
     for (let row = from.row; row <= to.row; row++) {
       for (let col = from.col; col <= to.col; col++) {
@@ -3871,15 +3947,35 @@ export class LanternHomeScene extends Phaser.Scene {
         tiles.push(tile);
       }
     }
+    return tiles;
+  }
+
+  /** The painting from `left`, `top` on, `kx` by `ky` px for each of its own; with `sharp`, from the large pictures that are on show. */
+  private drawTiles(ctx: CanvasRenderingContext2D, tiles: readonly WorldTile[], left: number, top: number, kx = 1, ky = kx, sharp = false): void {
+    for (const tile of tiles) {
+      const rect = tileRect(tile);
+      const texture = sharp && this.largeShown.has(tile.id) ? LARGE_OF.get(tile.id)!.texture : tile.texture;
+      ctx.drawImage(this.textures.get(texture).getSourceImage() as CanvasImageSource, (rect.x - left) * kx, (rect.y - top) * ky, rect.width * kx, rect.height * ky);
+    }
+  }
+
+  /**
+   * A piece of the painted world (centre and size in painting px) as a picture of its own,
+   * its edges feathered so it blends into the painting as it moves. It may span tiles.
+   * Made once; null while any tile under it is not loaded.
+   */
+  private cutTexture(key: string, cut: Pt & { width: number; height: number }): string | null {
+    if (this.textures.exists(key)) return key;
+    const left = cut.x - cut.width / 2;
+    const top = cut.y - cut.height / 2;
+    const tiles = this.tilesUnder(left, top, cut.width, cut.height);
+    if (!tiles) return null;
     const w = Math.ceil(cut.width);
     const h = Math.ceil(cut.height);
     const tex = createCanvasTexture(this, key, w, h);
     if (!tex) return null;
     const ctx = tex.getContext();
-    for (const tile of tiles) {
-      const rect = tileRect(tile);
-      ctx.drawImage(this.textures.get(tile.texture).getSourceImage() as CanvasImageSource, rect.x - left, rect.y - top, rect.width, rect.height);
-    }
+    this.drawTiles(ctx, tiles, left, top);
     ctx.globalCompositeOperation = 'destination-in';
     for (const [x1, y1] of [
       [w, 0],
@@ -3899,9 +3995,9 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * Pop a vegetable out of the garden: it jumps up out of the soil with a spin and fades,
-   * a patch of soil is left where it grew, and after `REGROW_MS` it grows back up through
-   * the soil. The vegetable is cut from the painting itself, so it is the one the child tapped.
+   * Pop a part out of where it lies: it jumps up with a spin and fades, what it leaves shows where it lay (`leaves`:
+   * soil in the garden, grass under an apple, an empty basket), and after `REGROW_MS` it grows back. The picture is cut
+   * from the painting itself, so it is the one the child tapped. With motion still it fades out and in where it is.
    */
   private pick(thing: WorldThing, part: ThingPart): void {
     const key = `${thing.id}/${part.id}`;
@@ -3911,41 +4007,105 @@ export class LanternHomeScene extends Phaser.Scene {
     const at = toScreen(part.at);
     const r = part.r * HOME_MAP.scale;
     const depth = at.y;
-    const soil = this.add.image(at.x, at.y + r * 0.1, FX_SOIL).setDisplaySize(r * 2.6, r * 2).setDepth(depth - 1);
-    const tex = this.partTexture(thing, part);
-    const flash = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(r * 3, r * 3).setDepth(depth + 1);
-    this.tweens.add({ targets: flash, alpha: 0, displayWidth: r * 7, displayHeight: r * 7, duration: 420, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+    const still = this.motionStill;
+    const mended = part.mend ? this.mendTextures(thing, part, part.mend) : null;
+    // An apple's grass and a basket's inside are part of the ground: whoever walks by is drawn over them.
+    const left = mended
+      ? this.add.image(at.x, at.y, mended.bare).setOrigin(mended.origin.x, mended.origin.y).setScale(mended.scale).setDepth(TILE_DEPTH + 0.5)
+      : part.mend ? null : this.add.image(at.x, at.y + r * 0.1, FX_SOIL).setDisplaySize(r * 2.6, r * 2).setDepth(depth - 1);
+    const tex = part.mend ? mended?.fruit : this.partTexture(thing, part);
+    const rest = mended?.scale ?? HOME_MAP.scale;
+    const origin = mended?.origin ?? { x: 0.5, y: 0.5 };
+    if (still) this.shine(at, r * 4.5, depth + 3);
+    else {
+      const flash = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(r * 3, r * 3).setDepth(depth + 1);
+      this.tweens.add({ targets: flash, alpha: 0, displayWidth: r * 7, displayHeight: r * 7, duration: 420, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+    }
     if (tex) {
-      const veg = this.add.image(at.x, at.y, tex).setScale(HOME_MAP.scale).setDepth(depth + 2);
-      if (this.calm) {
-        this.tweens.add({ targets: veg, y: at.y - r * 2, alpha: 0, duration: 450, onComplete: () => veg.destroy() });
-      } else {
-        // Up out of the soil, squashed then stretched, with a spin; a sparkle at the top, then it fades away.
-        const big = HOME_MAP.scale * 1.5;
+      const veg = this.add.image(at.x, at.y, tex).setOrigin(origin.x, origin.y).setScale(rest).setDepth(depth + 2);
+      const { most, note } = measure(veg, 0);
+      const gone = (): void => {
+        this.markMoved(key, most);
+        veg.destroy();
+      };
+      if (still) this.tweens.add({ targets: veg, alpha: 0, duration: 450, onUpdate: note, onComplete: gone });
+      else {
+        // Up out of the ground, squashed then stretched, with a spin; a sparkle at the top, then it fades away.
+        const big = rest * 1.5;
         this.tweens.chain({
           targets: veg,
           tweens: [
-            { scaleX: HOME_MAP.scale * 1.25, scaleY: HOME_MAP.scale * 0.75, duration: 70, ease: 'Quad.easeOut' },
-            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut' },
-            { y: at.y - r * 6, alpha: 0, scaleX: big * 0.6, scaleY: big * 0.6, duration: 320, ease: 'Quad.easeIn' },
+            { scaleX: rest * 1.25, scaleY: rest * 0.75, duration: 70, ease: 'Quad.easeOut' },
+            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut', onUpdate: note },
+            { y: at.y - r * 6, alpha: 0, scaleX: big * 0.6, scaleY: big * 0.6, duration: 320, ease: 'Quad.easeIn', onUpdate: note },
           ],
-          onComplete: () => veg.destroy(),
+          onComplete: gone,
         });
       }
     }
     this.time.delayedCall(REGROW_MS, () => {
-      // Grows back up to the painting's own vegetable, then the soil and the copy go and the painting shows again.
-      const back = tex ? this.add.image(at.x, at.y, tex).setScale(0).setDepth(depth) : null;
+      // Grows back up to the painting's own, then what was left and the copy go and the painting shows again.
+      const back = tex && !still ? this.add.image(at.x, at.y, tex).setOrigin(origin.x, origin.y).setScale(0).setDepth(depth) : null;
       const done = (): void => {
         back?.destroy();
-        soil.destroy();
+        left?.destroy();
+        if (part.mend) this.dropMend(key);
         this.picked.delete(key);
         this.markThings();
       };
-      this.tweens.add({ targets: soil, alpha: 0, duration: 500, delay: 150 });
-      if (back) this.tweens.add({ targets: back, scale: HOME_MAP.scale, duration: this.calm ? 400 : 650, ease: this.calm ? 'Quad.easeOut' : 'Back.easeOut', onComplete: done });
+      if (left && !mended) this.tweens.add({ targets: left, alpha: 0, duration: 500, delay: 150 });
+      // The mended patch waits until the fruit is full size: under it, the painted one would show as a second fruit.
+      const uncover = (): void => {
+        this.tweens.add({ targets: left, alpha: 0, duration: back ? 200 : 500, onComplete: done });
+      };
+      if (back) this.tweens.add({ targets: back, scale: rest, duration: 650, ease: 'Back.easeOut', onComplete: mended ? uncover : done });
+      else if (mended) uncover();
       else this.time.delayedCall(650, done);
     });
+  }
+
+  /**
+   * A fruit cut out of the painting, and the painting mended where it lay (mendPatch.ts). Both pictures have the
+   * part's middle at `origin`; cut from the large pictures when those are on show, so nothing turns soft at a tap.
+   * Made for one pick and let go when the fruit is back (`dropMend`). Null while a tile is not loaded.
+   */
+  private mendTextures(thing: WorldThing, part: ThingPart, mend: PickMend): { bare: string; fruit: string; origin: Pt; scale: number } | null {
+    const key = `${thing.id}/${part.id}`;
+    const xs = mend.outline.map((p) => p.x);
+    const ys = mend.outline.map((p) => p.y);
+    const pad = 3;
+    const [x0, y0, x1, y1] = [Math.floor(Math.min(...xs)) - pad, Math.floor(Math.min(...ys)) - pad, Math.ceil(Math.max(...xs)) + pad, Math.ceil(Math.max(...ys)) + pad];
+    const [width, height] = [x1 - x0, y1 - y0];
+    // How much of the clean paint one px of the patch takes: less than one where a small piece is stretched over it.
+    const [kx, ky] = [(mend.clean.width ?? width) / width, (mend.clean.height ?? height) / height];
+    const mid = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+    const here = { x: part.at.x + x0, y: part.at.y + y0 };
+    const from = { x: part.at.x + mend.clean.x + (x0 - mid.x) * kx, y: part.at.y + mend.clean.y + (y0 - mid.y) * ky };
+    const tiles = this.tilesUnder(here.x, here.y, width, height);
+    const cleanTiles = this.tilesUnder(from.x, from.y, width * kx, height * ky);
+    if (!tiles || !cleanTiles) return null;
+    const px = tiles.some((t) => this.largeShown.has(t.id)) ? 2 : 1;
+    const [w, h] = [width * px, height * px];
+    this.dropMend(key);
+    const fruit = createCanvasTexture(this, `lantern.pick.${key}`, w, h);
+    const bare = createCanvasTexture(this, `lantern.bare.${key}`, w, h);
+    if (!fruit || !bare) return null;
+    this.drawTiles(fruit.getContext(), tiles, here.x, here.y, px, px, true);
+    this.drawTiles(bare.getContext(), cleanTiles, from.x, from.y, px / kx, px / ky, true);
+    const painted = fruit.getContext().getImageData(0, 0, w, h);
+    const clean = bare.getContext().getImageData(0, 0, w, h);
+    const on = (p: Pt): Pt => ({ x: (p.x - x0) * px, y: (p.y - y0) * px });
+    mendPatch(painted.data, clean.data, w, px, mend.outline.map(on), mend.fruit.map((f) => f.map(on)), thing.leaves === 'grass');
+    fruit.getContext().putImageData(painted, 0, 0);
+    bare.getContext().putImageData(clean, 0, 0);
+    fruit.refresh();
+    bare.refresh();
+    return { bare: bare.key, fruit: fruit.key, origin: { x: -x0 / width, y: -y0 / height }, scale: HOME_MAP.scale / px };
+  }
+
+  /** The two pictures of a picked fruit are let go. */
+  private dropMend(key: string): void {
+    for (const tex of [`lantern.pick.${key}`, `lantern.bare.${key}`]) if (this.textures.exists(tex)) this.textures.remove(tex);
   }
 
   /**
@@ -3955,15 +4115,14 @@ export class LanternHomeScene extends Phaser.Scene {
   private partTexture(thing: WorldThing, part: ThingPart): string | null {
     const key = `lantern.thing.${thing.id}.${part.id}`;
     if (this.textures.exists(key)) return key;
-    const tile = findTile(GARDEN_TILE.col, GARDEN_TILE.row);
-    if (!tile || !this.textures.exists(tile.texture)) return null;
-    const source = this.textures.get(tile.texture).getSourceImage() as CanvasImageSource;
     const size = Math.ceil(part.r * 2.6);
+    const [left, top] = [part.at.x - size / 2, part.at.y - size / 2];
+    const tiles = this.tilesUnder(left, top, size, size);
+    if (!tiles) return null;
     const tex = createCanvasTexture(this, key, size, size);
     if (!tex) return null;
     const ctx = tex.getContext();
-    const rect = tileRect(tile);
-    ctx.drawImage(source, part.at.x - rect.x - size / 2, part.at.y - rect.y - size / 2, size, size, 0, 0, size, size);
+    this.drawTiles(ctx, tiles, left, top);
     ctx.globalCompositeOperation = 'destination-in';
     const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
     grad.addColorStop(0, 'rgba(0, 0, 0, 1)');

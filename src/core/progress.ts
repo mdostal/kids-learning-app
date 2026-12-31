@@ -6,6 +6,7 @@ import { parseClay, type ClaySave } from './lantern/clay';
 import { parseKitchen, type KitchenSave } from './lantern/kitchen';
 import { parseMailroom, type MailroomSave } from './lantern/mailroom';
 import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
+import { parseBouquet, type BouquetSave } from './lantern/bouquet';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
@@ -13,6 +14,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readSandSave, type SandSave } from './lantern/sandcastle';
 import { readStargazerSave, type StargazerSave } from './lantern/stargazer';
 import { readJournalSave, type JournalSave } from './lantern/fieldJournal';
 import { parseOrigami, type OrigamiSave } from './lantern/origami';
@@ -162,6 +164,8 @@ export interface Child {
   mailroom?: MailroomSave;
   /** The Pine Woods wooden toymaker bench (PANT-2839): guided lessons finished and the rolled toys on the shelf. */
   toymaker?: ToymakerSave;
+  /** The Bouquet Bar (PANT-2843): guided lessons finished and the crowns and bouquets given to friends. */
+  bouquet?: BouquetSave;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
   train?: TrainSave;
   /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
@@ -176,6 +180,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Sandcastle Beach Architect's next lesson, free-play beach and moat (PANT-2845). */
+  sandcastle?: SandSave;
   /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
   stargazer?: StargazerSave;
   /** The Nature Rubbing Field Journal's next lesson, journal pages and open page (PANT-2850). */
@@ -492,6 +498,8 @@ function parseChild(v: unknown): Child | null {
   if (mailroom) child.mailroom = mailroom;
   const toymaker = parseToymaker(o.toymaker);
   if (toymaker) child.toymaker = toymaker;
+  const bouquet = parseBouquet(o.bouquet);
+  if (bouquet) child.bouquet = bouquet;
   const train = parseTrain(o.train);
   if (train) child.train = train;
   const jam = readJam(o.jam);
@@ -506,6 +514,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const sandcastle = readSandSave(o.sandcastle);
+  if (sandcastle) child.sandcastle = sandcastle;
   const stargazer = readStargazerSave(o.stargazer);
   if (stargazer) child.stargazer = stargazer;
   const journal = readJournalSave(o.journal);
@@ -681,6 +691,7 @@ function cloneChild(c: Child): Child {
   if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
   if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
   if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
+  if (c.bouquet) copy.bouquet = parseBouquet(c.bouquet);
   if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
@@ -688,6 +699,7 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.sandcastle) copy.sandcastle = readSandSave(c.sandcastle);
   if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
   if (c.journal) copy.journal = readJournalSave(c.journal);
   if (c.origami) copy.origami = parseOrigami(c.origami);
@@ -1167,6 +1179,18 @@ export class Progress {
     this.changed();
   }
 
+  /** The current child's Bouquet Bar, if they have made flowers in it. */
+  get bouquet(): BouquetSave | undefined {
+    return parseBouquet(this.me.bouquet);
+  }
+
+  setBouquet(save: BouquetSave): void {
+    const valid = parseBouquet(save);
+    if (valid) this.me.bouquet = valid;
+    else delete this.me.bouquet;
+    this.changed();
+  }
+
   wearPatch(patch: Patch): void {
     if (this.me.clinicPatch === patch) return;
     this.me.clinicPatch = patch;
@@ -1228,6 +1252,14 @@ export class Progress {
     const quilt = readQuiltSave(save);
     if (quilt) this.me.quilt = quilt;
     else delete this.me.quilt;
+    this.changed();
+  }
+
+  /** Keep the Sandcastle Beach Architect's lesson, free-play beach and moat for this child (PANT-2845). */
+  setSandcastle(save: SandSave): void {
+    const sandcastle = readSandSave(save);
+    if (sandcastle) this.me.sandcastle = sandcastle;
+    else delete this.me.sandcastle;
     this.changed();
   }
 
@@ -1739,6 +1771,7 @@ export class Progress {
       !me.kitchen &&
       !me.mailroom &&
       !me.toymaker &&
+      !me.bouquet &&
       !me.train &&
       !me.jam &&
       !me.greenhouse &&
@@ -1746,6 +1779,7 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.sandcastle &&
       !me.stargazer &&
       !me.journal &&
       !me.origami &&
@@ -1781,6 +1815,7 @@ export class Progress {
     delete me.kitchen;
     delete me.mailroom;
     delete me.toymaker;
+    delete me.bouquet;
     delete me.train;
     delete me.jam;
     delete me.greenhouse;
@@ -1788,6 +1823,7 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.sandcastle;
     delete me.stargazer;
     delete me.journal;
     delete me.origami;

@@ -25,7 +25,7 @@ describe('the one list of studios', () => {
     const ids = STUDIOS.map((s) => s.id);
     for (const closed of CLOSED_STUDIOS) expect(ids, closed).toContain(closed);
     expect(ids).toContain('clay');
-    expect([...ids].sort()).toEqual(['band', 'clay', 'greenhouse', 'jeweler', 'journal', 'kitchen', 'kites', 'lantern-craft', 'mailroom', 'origami', 'quilt', 'stargazer', 'theater', 'toymaker', 'train', 'weather']);
+    expect([...ids].sort()).toEqual(['band', 'bouquet', 'clay', 'greenhouse', 'jeweler', 'journal', 'kitchen', 'kites', 'lantern-craft', 'mailroom', 'origami', 'quilt', 'sandcastle', 'stargazer', 'theater', 'toymaker', 'train', 'weather']);
   });
 
   it('puts each studio in a painted place, which is a room of a world', () => {
@@ -40,7 +40,7 @@ describe('the one list of studios', () => {
   });
 
   it('leads only to the studios whose signs stand: a closed one is in no place, no world and no search', () => {
-    expect(openStudios().map((s) => s.id).sort()).toEqual(['band', 'greenhouse', 'journal', 'lantern-craft', 'origami', 'stargazer', 'train']);
+    expect(openStudios().map((s) => s.id).sort()).toEqual(['band', 'bouquet', 'greenhouse', 'journal', 'lantern-craft', 'origami', 'sandcastle', 'stargazer', 'train']);
     for (const closed of CLOSED_STUDIOS) expect(studioStands(closed), closed).toBe(false);
     expect(studioStands('clay')).toBe(CLAY_HUT_OPEN);
     const reachable = new Set([...STUDIOS.flatMap((s) => studiosIn(s.placeId)), ...STUDIOS.flatMap((s) => studiosOf(studioRoom(s)!.worldId))].map((s) => s.id));
