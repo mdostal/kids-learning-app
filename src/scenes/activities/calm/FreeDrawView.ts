@@ -9,7 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { roundBox } from '../letters/kit';
 import { drawCrayon } from '../shapes';
-import { drawMark, drawSegment, drawStamp, PAINT_HEX, pointerInfo, savePicture } from './kit';
+import { drawMark, drawSegment, drawStamp, PAINT_HEX, pointerInfo, finishPicture } from './kit';
 import { BRUSH_AT, BUTTON, CLEAR_AT, CLEAR_BUTTON, CLEAR_NO, CLEAR_YES, COLOR_PANEL, DONE_AT, PAPER, swatchAt, TOOL_AT, TOOL_DIVIDER_Y } from './layout';
 import { screenAt } from '../../hiDpi';
 
@@ -281,7 +281,7 @@ export class FreeDrawView implements ActivityView {
     this.s.feedback(out, { say: line('calm.free-draw.empty'), show: () => undefined });
     this.s.locked = true;
     this.s.clearTarget();
-    void savePicture(this.s, { name: 'drawing' }, this.game.snapshot(), () => this.s.finish(line('calm.free-draw.done')));
+    void finishPicture(this.s, { name: 'drawing' }, this.game.snapshot(), line('calm.free-draw.done'));
   }
 
   // Drawing ----------------------------------------------------------------

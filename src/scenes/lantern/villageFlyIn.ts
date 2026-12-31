@@ -41,6 +41,8 @@ export interface FlyInHandle {
 
 /** Above the map and its signs, below nothing that matters during the arrival. */
 const LAYER_DEPTH = 9000;
+/** Above everything on the map that takes a tap. */
+const COVER_DEPTH = 1_000_000;
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,6 +77,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
   const target = clampCentre({ x: opts.heroMapPt.x * opts.mapScale, y: opts.heroMapPt.y * opts.mapScale }, view, bounds);
 
   let finished = false;
+  let cancelled = false;
   const undo: (() => void)[] = [];
   const later = (fn: () => void): void => {
     undo.push(fn);
@@ -91,6 +94,29 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
   cam.stopFollow();
   cam.centerOn(landing.x, landing.y);
+
+  // Signs and painted things lie under this until the arrival is over: a tap speeds it up (onSceneTap) and sends nobody walking (t-161).
+  const cover = scene.add.zone(cam.width / 2, cam.height / 2, cam.width * 2, cam.height * 2).setScrollFactor(0).setDepth(COVER_DEPTH).setInteractive().setName('arrival-cover');
+  const resting = new Set<Phaser.Input.Pointer>();
+  cover.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer) => resting.add(p));
+  later(() => {
+    // The things on the map answer the lift: while a finger still rests here the cover stays, or its lift would fall on one of them.
+    const held = (): boolean => [...resting].some((p) => p.isDown);
+    if (cancelled || !held()) return cover.destroy();
+    const uncover = (): void => {
+      scene.input.off(Phaser.Input.Events.POINTER_UP, lifted);
+      scene.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, lifted);
+      scene.events.off(Phaser.Scenes.Events.PAUSE, uncover);
+      cover.destroy();
+    };
+    const lifted = (): void => {
+      if (!held()) uncover();
+    };
+    scene.input.on(Phaser.Input.Events.POINTER_UP, lifted);
+    scene.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, lifted);
+    // The book or a game opened by another finger: this map hears no lift until it is back.
+    scene.events.once(Phaser.Scenes.Events.PAUSE, uncover);
+  });
 
   /** From the landing frame to the guide's spot, then land. */
   const pan = (cut: boolean): void => {
@@ -257,6 +283,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
   return {
     cancel() {
+      cancelled = true;
       finish(false);
     },
   };

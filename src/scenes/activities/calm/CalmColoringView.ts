@@ -11,7 +11,7 @@ import { tapZone } from '../common';
 import { screenAt } from '../../hiDpi';
 import { Points } from '../letters/kit';
 import { drawCrayon } from '../shapes';
-import { drawShape, PAINT_HEX, savePicture } from './kit';
+import { drawShape, finishPicture, PAINT_HEX } from './kit';
 import { BUTTON, crayonAt, PAGE_AT, PAGE_NEXT, PAGE_PREV, PAGE_SIZE, pageToScreen } from './layout';
 
 /**
@@ -130,10 +130,7 @@ export class CalmColoringView implements ActivityView {
     if (!out.pageDone) return;
     this.s.locked = true;
     this.s.clearTarget();
-    const done = out.done;
-    void savePicture(this.s, { name: this.game.page.name }, this.game.snapshot(), () => {
-      if (done) this.s.finish(line('calm.coloring.done'));
-      else this.s.locked = false;
-    });
+    // The first finished page ends the game: a new sitting opens a clean book.
+    void finishPicture(this.s, { name: this.game.page.name }, this.game.snapshot(), line('calm.coloring.done'));
   }
 }

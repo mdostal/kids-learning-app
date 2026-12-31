@@ -132,6 +132,64 @@ test.describe('the arrival in airplane mode', () => {
     await context.setOffline(false);
   });
 
+  // t-161: the ground did not answer during the arrival, but the signs and painted things on it did, and they answer the lift.
+  for (const [what, state, query, held] of [
+    ['a tap on a sign', 'lite', 'quality=lite', false],
+    ['a finger resting on a sign until after it', 'lite', 'quality=lite', true],
+    ['a finger resting on a sign until after it, with reduced motion', 'reduced', 'quality=rich', true],
+  ] as const) {
+    test(`during the arrival ${what} sends the guide nowhere; then the map answers`, async ({ page }) => {
+      if (state === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(({ state, held }) => {
+        const w = window as unknown as { __press: () => string | null; __tapped?: string; __lifted?: string };
+        const mouse = (type: string, at: { x: number; y: number }): void => {
+          const canvas = document.querySelector('#game canvas')!;
+          const box = canvas.getBoundingClientRect();
+          canvas.dispatchEvent(new MouseEvent(type, { clientX: box.left + (at.x / 1180) * box.width, clientY: box.top + (at.y / 820) * box.height, buttons: type === 'mousedown' ? 1 : 0, bubbles: true, cancelable: true }));
+        };
+        /** Press the first sign that shows now, and say which; it is let go after a moment, or once the arrival has been over for one. */
+        w.__press = () => {
+          const { signs = '', camX, camY } = document.getElementById('game')!.dataset;
+          const all = signs.split(' ').map((one) => {
+            const [id, at] = one.split(':') as [string, string];
+            const [x, y] = at.split(',').map(Number) as [number, number];
+            return { id, x: x - Number(camX), y: y - Number(camY) };
+          });
+          const sign = all.find((one) => one.x > 60 && one.x < 1120 && one.y > 200 && one.y < 640);
+          if (!sign) return null;
+          mouse('mousedown', sign);
+          const lift = (): void => {
+            const now = document.getElementById('game')!.dataset.flyIn;
+            if (held && !w.__lifted && now !== 'done') return void setTimeout(lift, 100);
+            w.__lifted = String(now);
+            mouse('mouseup', sign);
+          };
+          setTimeout(lift, 60);
+          return sign.id;
+        };
+        new MutationObserver(() => {
+          if (w.__tapped || document.getElementById('game')?.dataset.flyIn !== state) return;
+          w.__tapped = 'soon';
+          setTimeout(() => (w.__tapped = `${w.__press()} while ${document.getElementById('game')!.dataset.flyIn}`), state === 'lite' ? 250 : 30);
+        }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-fly-in'] });
+      }, { state, held });
+      await page.goto(`./?look=lantern&${query}&swoop=1`);
+      const game = page.locator('#game');
+      await expect(game).toHaveAttribute('data-fly-in', 'done', { timeout: waitFor(15_000) });
+      const seen = (key: '__tapped' | '__lifted') => page.evaluate((k) => (window as unknown as Record<string, string>)[k], key);
+      await expect.poll(() => seen('__lifted')).toBeTruthy();
+      expect(await seen('__tapped')).toMatch(new RegExp(`^(?!null)\\S+ while ${state}$`));
+      if (held) expect(await seen('__lifted')).toBe('done');
+      const at = await game.getAttribute('data-guide-at');
+      await page.waitForTimeout(waitFor(1_000));
+      expect(await game.getAttribute('data-guide-at'), 'the guide stays where he is').toBe(at);
+      await expect(game).toHaveAttribute('data-card', 'none');
+      // The arrival is over and the finger is up: the same signs answer.
+      expect(await page.evaluate(() => (window as unknown as { __press: () => string | null }).__press())).toBeTruthy();
+      await expect.poll(() => game.getAttribute('data-guide-at'), { message: 'the guide walks to a sign after the arrival', timeout: waitFor(5_000) }).not.toBe(at);
+    });
+  }
+
   test('offline, the precached clip is served whole and in byte ranges (skipped until the clip is rendered)', async ({ page, context, request }) => {
     test.slow();
     const sw = await (await request.get('sw.js')).text();

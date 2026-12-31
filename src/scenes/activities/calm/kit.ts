@@ -7,7 +7,6 @@ import type { PaintMark, Painting } from '../../../core/pictures';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene } from '../ActivityScene';
-import { sayThenRun } from '../letters/kit';
 import { COLOR } from '../shapes';
 
 /*
@@ -166,22 +165,31 @@ export function pointerInfo(p: Phaser.Input.Pointer): { kind: PointerKind; press
 }
 
 /**
- * Keep a picture in My pictures (on this device only), say whether it was
- * saved, then run `then`. A full shelf saves nothing and says a grown-up can
- * make room; the activity still goes on. A free drawing also hangs on the
- * easel of the child who is playing (Pictures.save).
+ * Keep a picture in My pictures (on this device only). A free drawing also hangs on the easel of the child who is
+ * playing (Pictures.save). 'none': the device would not store it (private browsing, say), which is nothing to tell a child.
  */
-export async function savePicture(s: ActivityScene, scene: Record<string, string | number>, paint: Painting, then: () => void): Promise<void> {
+async function keepPicture(s: ActivityScene, scene: Record<string, string | number>, paint: Painting): Promise<'saved' | 'full' | 'none'> {
   const { worldId, activityId } = s.launch;
-  let ok: boolean;
   try {
-    ok = (await s.svc.pictures.save(`${worldId}/${activityId}`, scene, [], paint, s.svc.progress.childId)).ok;
+    const { ok } = await s.svc.pictures.save(`${worldId}/${activityId}`, scene, [], paint, s.svc.progress.childId);
+    if (s.scene.isActive()) markState('picture', ok ? 'saved' : 'full');
+    return ok ? 'saved' : 'full';
   } catch {
-    // The device would not store it (private browsing, say): nothing to tell the child; play goes on.
-    if (s.scene.isActive()) then();
-    return;
+    return 'none';
   }
-  if (!s.scene.isActive()) return;
-  markState('picture', ok ? 'saved' : 'full');
-  sayThenRun(s, [ok ? line('maker.saved') : line('maker.full')], then);
+}
+
+/**
+ * The picture that ends the game: keep it and give the star at once. The child wants to see it on the map, so the end
+ * is two sentences like any other game's, not three (t-158): until the game has its star the closing line says
+ * where the picture went, after that it praises it. A full shelf is always told.
+ */
+export async function finishPicture(s: ActivityScene, scene: Record<string, string | number>, paint: Painting, doneLine: string): Promise<void> {
+  const { launch } = s;
+  const first = !s.svc.progress.isDone(launch.worldId, launch.activityId);
+  const kept = await keepPicture(s, scene, paint);
+  // Closed while the device was still saving, perhaps with another game open in the same scene by now: no star for that one.
+  if (!s.scene.isActive() || s.launch !== launch) return;
+  if (kept === 'full') s.finish(line('maker.full'));
+  else s.finish(kept === 'saved' && first ? line('maker.saved') : doneLine);
 }

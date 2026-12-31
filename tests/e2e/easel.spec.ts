@@ -325,6 +325,8 @@ test.describe('the picture on the easel (AC3, AC4)', () => {
     await onShelf();
     await drawAtTheEasel(page, WIDE);
     await expect(page.locator('#game')).toHaveAttribute('data-picture', 'full');
+    expect(await spoken(page), 'she is told that the shelf is full').toContain('My pictures is full. Ask a grown-up to make room for new ones.');
+    await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: waitFor(20_000) });
     await expectInk(page, await hung(page), [[0.07, 0.5], [0.5, 0.5]], [[0.5, 0.75]]);
     await expectSaid(page, 1);
     expect(await onShelf()).toBe(MAX_PICTURES);
@@ -479,6 +481,9 @@ for (const [name, refuse] of [
     await drawAtTheEasel(page, SMALL);
     const game = page.locator('#game');
     await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(20_000) });
+    const heard = await spoken(page);
+    expect(heard, 'the end speaks of the drawing').toContain('What a great drawing! You made something new.');
+    expect(heard, 'nothing was saved, so nothing says so').not.toContain('Click! Your picture is saved in My pictures.');
     // Shown for this visit or not at all: either is fine, but the map must know which.
     await expect(game, 'data-easel').toHaveAttribute('data-easel', /^(none|[^\s:]+:.+)$/);
     await start(page);
