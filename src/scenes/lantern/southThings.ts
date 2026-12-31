@@ -44,7 +44,7 @@ export interface ThingMoved {
 }
 
 /** Notes the furthest `thing` gets, each frame it moves. */
-function measure(thing: Phaser.GameObjects.Image, lines: number): { most: ThingMoved; note: () => void } {
+export function measure(thing: Phaser.GameObjects.Image, lines: number): { most: ThingMoved; note: () => void } {
   const rest = thing.y;
   const most: ThingMoved = { angle: 0, lift: 0, lines };
   const note = (): void => {

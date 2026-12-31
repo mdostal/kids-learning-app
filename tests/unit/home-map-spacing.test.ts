@@ -23,7 +23,7 @@ import { TREASURE_TOUCH, WORLD_TREASURES } from '../../src/core/lantern/worldTre
 import { SKILL_LABEL } from '../../src/scenes/skillLabel';
 
 /**
- * Spatial spacing & overlap guard tests for the open world, 3 tiles by 4, (PANT-2462).
+ * Spatial spacing & overlap guard tests for the open world, 4 tiles by 4, (PANT-2462).
  * Prevents crowding regressions across Ramble Hollow and all 8 surrounding outer-ring tiles.
  */
 

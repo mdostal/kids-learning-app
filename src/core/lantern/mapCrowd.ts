@@ -23,7 +23,7 @@ import type { DevPropEdit } from './devMapEditor';
 import { ERRANDS } from './errands';
 import { BRIDGE_ANCHOR, DECK } from './footbridge';
 import { FRIEND_SPOTS } from './friends';
-import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
+import { HOME_DOORS, HOME_MAP, HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
 import { SLED_GROUND } from './sledRig';
 import { MAP_TOYS } from './toyland';
 import { SLED, WORLD_THINGS, type WorldThing } from './worldThings';
@@ -99,6 +99,7 @@ export function mapItems(): MapItem[] {
   const items: MapItem[] = [];
   for (const spot of HOME_SPOTS) items.push({ id: `sign-${spot.id}`, kind: 'sign', at: spot.sign, r: 44 });
   for (const play of HOME_PLAYS) for (const g of play.games) items.push({ id: `game-${g.activityId}`, kind: 'game', at: g.at, r: 42 });
+  for (const g of HOME_DOORS) items.push({ id: `game-${g.activityId}`, kind: 'game', at: g.at, r: 42 });
   for (const thing of WORLD_THINGS) {
     for (const part of thing.parts) {
       // The sled is a picture far bigger than the ground it stands on: its runners' footprint counts, not its tap reach.

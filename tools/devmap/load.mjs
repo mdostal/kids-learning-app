@@ -43,6 +43,7 @@ export async function loadLayout() {
       hidden: homeMap.HIDDEN_EDGES.map(([a, b]) => [a, b]),
       spots: homeMap.HOME_SPOTS.map((s) => ({ id: s.id, sign: s.sign, node: homeMap.spotNode(s) })),
       plays: homeMap.HOME_PLAYS.map((p) => ({ placeId: p.placeId, node: p.node, games: p.games, critters: p.critters })),
+      doors: homeMap.HOME_DOORS.map((d) => ({ ...d })),
       friends: friends.FRIEND_SPOTS.filter((f) => f.where === "home").map((f) => ({ id: f.id, at: f.at })),
       trees: editor.DEFAULT_VILLAGE_TREES.map((t) => ({ ...t })),
       ground: ground.PAINTED_BLOCKERS.map((b) => ({ id: b.id, kind: b.kind, outline: b.outline.map((p) => ({ ...p })) })),

@@ -1,5 +1,5 @@
 import { lockAllowsZone, type AreaLock } from './areaLock';
-import { spotFor } from './lantern/homeMap';
+import { doorSpot, findDoor, findSpot, spotFor } from './lantern/homeMap';
 import { archPictureOf, paintedPlace, type ArchBox, type Hotspot, type WaySpot } from './lantern/places';
 import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
@@ -201,11 +201,16 @@ export class Navigator {
     return this.go({ scene: SceneKey.World, worldId, zone, studio });
   }
 
-  /** Return to the painted home map at a home-played world (e.g. maker/shore) and open one of its games over HomeScene. */
+  /**
+   * Return to the painted home map and open one game over it: at a home-played world (e.g. maker/shore), or at the
+   * open-air sign where the game has its second door.
+   */
   openHomeActivity(worldId: string, activityId: string): boolean {
     const world = findWorld(worldId);
     if (this.busy || !world) return false;
-    return this.go({ scene: SceneKey.Hub, at: worldId, openActivity: { worldId, activityId } });
+    const door = findDoor(worldId, activityId);
+    const at = (door && doorSpot(door)?.id) ?? worldId;
+    return this.go({ scene: SceneKey.Hub, at, openActivity: { worldId, activityId } });
   }
 
   /** Jump directly to a specific zone inside a world (e.g. Block Bridge or Picture Pond from the world map). */
@@ -228,13 +233,16 @@ export class Navigator {
 
   /**
    * The map, away from the hub: a built place opens straight away; a closed
-   * one ("coming soon") takes the child to its door in the hub. Returns false
+   * one ("coming soon") takes the child to its door in the hub, and an open-air
+   * sign (it has no room) to that sign on the painted map. Returns false
    * when nothing happens (already there, unknown place, busy, or in the hub,
    * where the scene walks Nubbin to the door instead).
    */
   jumpTo(placeId: string): boolean {
     const here = this.current;
-    if (this.busy || here.scene === SceneKey.Hub || !findPlace(placeId)) return false;
+    if (this.busy || here.scene === SceneKey.Hub) return false;
+    if (findSpot(placeId)?.doors) return this.go({ scene: SceneKey.Hub, at: placeId });
+    if (!findPlace(placeId)) return false;
     if (findWorld(placeId)) return this.enterWorld(placeId);
     return this.go({ scene: SceneKey.Hub, at: placeId });
   }
