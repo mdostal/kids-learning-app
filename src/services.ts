@@ -10,6 +10,7 @@ import type { AreaLockStore } from './core/areaLock';
 import type { LearningPresetId } from './core/learningGraph';
 import type { Packs } from './core/packs';
 import type { LearningSessionStore } from './core/learningSession';
+import type { Visitor } from './core/lantern/homeMap';
 import { boot } from './ui/bootScreen';
 
 export interface Services {
@@ -27,6 +28,8 @@ export interface Services {
   season: SeasonSetting;
   /** Optional parental area / game lock (PANT-2430), saved on this device only. */
   areaLock: AreaLockStore;
+  /** Who is looking for a game, now: the look and the lock (`livesAtDoor` in src/core/lantern/homeMap.ts, ow-14). */
+  visitor: () => Visitor;
   /** Which sharp map tiles are on this device (src/core/packs.ts). */
   packs: Packs;
   /** On-device adaptive learning session store (`kla.adaptive.v1`). */

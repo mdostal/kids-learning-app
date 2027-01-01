@@ -92,6 +92,13 @@ export interface PaintedPlace {
   /** One thing per game, by the game's spot id. */
   spots: Readonly<Record<string, Hotspot>>;
   /**
+   * Where a game's sign stands when some of the room's games are not in it (ow-14: the three drawing games of
+   * Cloud Meadow live in the orchard), for each game that moves: the ones left are spread over the room's
+   * painted things, so it does not look half empty. With every game in the room (a child a grown-up has locked
+   * in), all stand at `spots`. Read through `spotsFor`.
+   */
+  spread?: Readonly<Record<string, Hotspot>>;
+  /**
    * Seats a friend can snap onto later (W2). Not games: tapping one only walks
    * the guide there. Empty on a learning place.
    */
@@ -169,6 +176,9 @@ export const STAR_SIGN = { x: 720, y: 110 } as const;
  * trampoline tufts on the walk deck. Coordinates are measured on the painted
  * Nano Banana 3 layered composition.
  */
+/** The low felt kite's ribbon tail, left of the big pinwheel: a sign hung on it sways with it. */
+const LOW_KITE_TAIL: Hotspot = { x: 355, y: 390, width: 124, height: 124, standAt: { x: 355, y: 745 }, sway: true };
+
 export const CLOUD_MEADOW_SKY: PaintedPlace = {
   id: 'cloud-meadow-sky',
   worldId: 'calm',
@@ -195,7 +205,7 @@ export const CLOUD_MEADOW_SKY: PaintedPlace = {
   wayOn: { x: 1085, y: 330, width: 160, height: 210, standAt: { x: 1010, y: 660 }, show: framed(1095, 318) },
   spots: {
     // On the low felt kite's ribbon tail.
-    coloring: { x: 355, y: 390, width: 124, height: 124, standAt: { x: 355, y: 745 }, sway: true },
+    coloring: LOW_KITE_TAIL,
     // On the big pinwheel perch's timber stem.
     'free-draw': { x: 485, y: 345, width: 124, height: 124, standAt: { x: 485, y: 745 } },
     // On the star-lantern buoy's rope at the deck's edge.
@@ -207,6 +217,11 @@ export const CLOUD_MEADOW_SKY: PaintedPlace = {
     // On the small pinwheel on its cloud tuft.
     jigsaw: { x: 1005, y: 505, width: 124, height: 124, standAt: { x: 1005, y: 785 } },
   },
+  // With drawing, coloring and dot-to-dot in the orchard (ow-14), three signs are left: mazes on the star lantern
+  // and memory on the hammock stay where a child knows them, and the jigsaw moves from the small pinwheel by the
+  // arch to the low kite's tail, so the three stand a quarter, a half and three quarters of the way across the
+  // room. The big pinwheel, the high kite and the small pinwheel are then scenery, like the clouds.
+  spread: { jigsaw: LOW_KITE_TAIL },
   // Three round trampoline tufts on the walk deck: left, middle and right.
   tufts: {
     'tuft-left': { x: 330, y: 680, width: 180, height: 112, standAt: { x: 330, y: 640 } },
@@ -879,6 +894,18 @@ export function previewPlaceId(search = typeof location === 'undefined' ? '' : l
 export function paintedPlace(worldId: string, zoneId: string, previewId: string | null = null): PaintedPlace | undefined {
   const here = (p: PaintedPlace): boolean => p.worldId === worldId && p.zoneId === zoneId;
   return (previewId ? PREVIEW_PLACES.find((p) => p.id === previewId && here(p)) : undefined) ?? PAINTED_PLACES.find(here);
+}
+
+/**
+ * Where the sign of each game in a room stands, given the games that are in it (`roomGames` in signRooms.ts):
+ * at `spots`, or, when some of the room's games are elsewhere, at `spread` for those it moves.
+ */
+export function spotsFor(p: PaintedPlace, games: readonly string[]): Readonly<Record<string, Hotspot>> {
+  const all = Object.keys(p.spots).every((id) => games.includes(id));
+  return Object.fromEntries(games.flatMap((id) => {
+    const at = (all ? undefined : p.spread?.[id]) ?? p.spots[id];
+    return at ? [[id, at] as const] : [];
+  }));
 }
 
 /** Every thing a child can tap in a place, with a name for messages. */

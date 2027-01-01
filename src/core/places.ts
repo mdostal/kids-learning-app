@@ -181,7 +181,7 @@ export const MAIN_ROOM_NAMES: Readonly<Record<string, string>> = {
   woods: 'Leafy Trail',
   shore: 'Shell Shore',
   maker: 'Maker Barn',
-  calm: 'Crayon Hill',
+  calm: 'Puzzle Clouds',
   christmas: 'Living Room',
   hanukkah: 'Dining Room',
   kwanzaa: 'Family Room',

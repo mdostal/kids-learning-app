@@ -13,3 +13,6 @@ rounds:
       - {severity: improvement, what: "taps on the badge hurried or cut the flight before it could be seen", outcome: fixed, test: "two-children: a child who keeps tapping the badge"}
       - {severity: improvement, what: "the new tests passed with all of these faults", outcome: "fixed: the five tests named here fail on 4464b43d"}
       - {severity: nit, what: "a second badge tapped within 180 ms lit up though the first was picked", outcome: fixed, test: none}
+  - commit: final head, merged as b6ec11f4
+    verdict: passed
+    findings: []

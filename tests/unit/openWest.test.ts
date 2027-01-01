@@ -161,8 +161,10 @@ describe('the Painting sign (AC2)', () => {
     expect(existsSync(`public/assets/lantern/${asset!.file}`), asset!.file).toBe(true);
   });
 
-  it('shows no star of its own, whatever was won in Cloud Meadow', () => {
-    expect(signStars(painting(), { isDone: () => true, starsIn: () => 6 })).toBe(0);
+  // ow-14: the three games live here only, so their stars are counted here and not at Cloud Meadow's sign.
+  it('shows the stars of its three games, and none of Cloud Meadow\'s own', () => {
+    expect(signStars(painting(), { isDone: () => true, starsIn: () => 10 }, { painted: true, locked: false })).toBe(3);
+    expect(signStars(painting(), { isDone: (_w, a) => a === 'mazes' || a === 'coloring', starsIn: () => 2 }, { painted: true, locked: false })).toBe(1);
   });
 
   it('greets with a line of its own, in the recorded voice, and never asks "go in?"', () => {
@@ -180,12 +182,17 @@ describe('the second doors (AC3)', () => {
     expect(doors().map((d) => `${d.placeId}/${d.activityId}`).sort()).toEqual([...DOORS].sort());
   });
 
-  it('Cloud Meadow keeps its six games and its rooms, and stays their home for today\'s path and the sticker book', () => {
+  // ow-14: the three live in the orchard only. They stay Cloud Meadow's by id, so nothing earned moves; today's path
+  // and the sticker book show the Painting sign for them, and Cloud Meadow's for a child locked in (no map to walk).
+  it('the three keep their ids under Cloud Meadow, which keeps its rooms; their sign is Painting for a child who can walk there', () => {
     const [meadow] = zonesOf(findWorld('calm')!);
     expect(meadow!.activities.map((a) => a.id)).toEqual(['coloring', 'free-draw', 'mazes', 'dot-to-dot', 'memory', 'jigsaw']);
     expect(playedAtHome('calm')).toBe(false);
     expect(spotFor('calm')?.id).toBe('calm');
-    for (const key of DOORS) expect(spotForActivity('calm', key.split('/')[1]!)?.id, key).toBe('calm');
+    for (const key of DOORS) {
+      expect(spotForActivity('calm', key.split('/')[1]!, { painted: true, locked: false })?.id, key).toBe('painting');
+      expect(spotForActivity('calm', key.split('/')[1]!, { painted: true, locked: true })?.id, `${key}, locked in`).toBe('calm');
+    }
   });
 
   it('each has its round picture', () => {

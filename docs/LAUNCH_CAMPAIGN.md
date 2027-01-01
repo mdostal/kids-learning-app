@@ -66,7 +66,8 @@ Instead of paywalled flashcards, noisy ads, or dark-pattern subscriptions, kids 
    - *Loop Lane:* Custom-stroke modern school cursive (`content/letters/cursive.json` — no font tricks!), cursive warm-ups, lowercase, capitals, and cursive joins.
    - *Paper Porch:* Free Write (gentle point-cloud check, zero wrong buzzers), Write Words, My Name (stays 100% on-device), Make a Greeting Card (printable behind parent gate).
 4. **Cloud Meadow & Music Pond (Calm Play, Art & Music — 2 zones, 10 activities):**
-   - *Crayon Hill:* 20-Page Tap-to-Color Book, Free Draw (crayon, marker, glitter, stamps, undo), Finger-Trace Mazes, Dot-to-Dot, Memory Match, 4/9/16-Piece Jigsaw Puzzles (even from the child's own drawings!).
+   - *The painting orchard* (from the version after 1.1, out on the map): 20-Page Tap-to-Color Book, Free Draw (crayon, marker, glitter, stamps, undo), Dot-to-Dot.
+   - *Puzzle Clouds* ("Crayon Hill" up to 1.1): Finger-Trace Mazes, Memory Match, 4/9/16-Piece Jigsaw Puzzles (even from the child's own drawings!).
    - *Music Pond:* Rainbow Xylophone, Sound Match, Rhythm Drums, Breathing Buddy (balloon inhale/exhale pacer accessible right from the hub).
 5. **Maker Barn (Creative Building & Spatial Logic — 2 zones, 4 activities):**
    - Build a House, My Room (saved per child and visible through the village window!), 6×6 Mirror-Symmetry Pattern Quilt, Seasonal Tree (auto-follows date or parent override).

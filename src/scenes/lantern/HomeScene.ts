@@ -9,8 +9,8 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, SLED_BARE_KEY, treasureKey } from '../../core/lantern/assets';
 import { besideFriends, buddyTarget, FRIEND_GREET_TONES, friendsAtHome, nearFriend, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { clearOfSigns, critterStop, doorNode, exitDoor, findDoor, findSpot, gameNode, guideStill, HOME_DOORS, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotFor, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomeDoor, type HomeGame, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
-import { signDoors, signSkill, signStars } from '../../core/lantern/signRooms';
+import { clearOfSigns, critterStop, doorNode, exitDoor, findDoor, findSpot, gameNode, guideStill, HOME_DOORS, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, livesAtDoor, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotFor, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomeDoor, type HomeGame, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { placeGames, signDoors, signSkill, signStars } from '../../core/lantern/signRooms';
 import { EASEL_TILE } from '../../core/lantern/easel';
 import { EaselPicture } from './easelPicture';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
@@ -97,6 +97,7 @@ import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 import { settle, thereAndBack } from '../steady';
 import { tapNudge } from '../tapNudge';
+import { pauseNow } from '../pauseNow';
 
 /** No part is busy: a tap is asked only whether it reaches a part at all. */
 const NO_PARTS: ReadonlySet<string> = new Set();
@@ -560,7 +561,7 @@ export class LanternHomeScene extends Phaser.Scene {
         const enabled = hud?.enabled ?? false;
         if (hud) hud.enabled = false;
         this.playing = true;
-        this.scene.pause();
+        pauseNow(this);
         const dismiss = openPicnic(this.svc, () => {
           this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
           if (this.scene.isPaused()) {
@@ -2360,7 +2361,7 @@ export class LanternHomeScene extends Phaser.Scene {
       const enabled = hud?.enabled ?? false;
       if (hud) hud.enabled = false;
       this.playing = true;
-      this.scene.pause();
+      pauseNow(this);
       const dismiss = openBakery(this.svc, () => {
         this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
         if (this.scene.isPaused()) {
@@ -2521,7 +2522,7 @@ export class LanternHomeScene extends Phaser.Scene {
       cardX: placed.cardX,
       picture: signKey(spot.id),
       word: spot.word,
-      stars: signStars(spot, this.svc.progress),
+      stars: signStars(spot, this.svc.progress, this.svc.visitor()),
       depth: CARD_DEPTH,
       calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
@@ -2868,7 +2869,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('homeGame', `${placeId}/${spot.id}`);
     const launch: ActivityLaunch = { worldId: placeId, activityId: spot.id, kind: spot.kind, from: SceneKey.Hub, noCloud: true };
     this.scene.launch(SceneKey.Activity, launch);
-    this.scene.pause();
+    pauseNow(this);
   }
 
   /** A game on the map is finished: a new star (with its sticker), or the place's "again" line if it was already earned. */
@@ -2893,7 +2894,10 @@ export class LanternHomeScene extends Phaser.Scene {
       this.tweens.add({ targets: flyer, x: HUD.stars.x, y: HUD.stars.y, scale: 0.4, duration: 700, ease: 'Cubic.easeIn', onComplete: () => flyer.destroy() });
     }
     this.hero.puppet.play('cheer');
-    const allDone = allActivities(world).every((a) => progress.isDone(world.id, a.id));
+    // "Every star in <place>!" is for the games a child finds in the place. A game that lives at a door on the map
+    // (the orchard's three) is not one of them, and its open-air sign has no such line: the star's own line is said (ow-14).
+    const who = this.svc.visitor();
+    const allDone = !livesAtDoor(world.id, spot.id, who) && placeGames(world, who).every((a) => progress.isDone(world.id, a.id));
     this.say(allDone ? world.allDoneLine : world.starLine);
   }
 

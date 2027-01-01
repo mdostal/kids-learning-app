@@ -74,6 +74,9 @@ export class WhoScene extends Phaser.Scene {
   private chosen: Badge | null = null;
   /** The device asks for less motion, or any child here has Calm on: nobody is chosen yet, so the calmest wins. */
   private still = false;
+  /** What `data-who-guide` says now, and the different pictures of the guide drawn while it waved (`markGuide`). */
+  private guideDoing = '';
+  private readonly wavePoses = new Set<string>();
 
   constructor() {
     super(SceneKey.Who);
@@ -82,6 +85,8 @@ export class WhoScene extends Phaser.Scene {
   create(): void {
     this.picking = false;
     this.chosen = null;
+    this.guideDoing = '';
+    this.wavePoses.clear();
     const { progress, lines, sound } = services(this);
     const kids = progress.children;
     this.still = reducedMotion(kids.some((c) => c.calm));
@@ -132,6 +137,23 @@ export class WhoScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     if (!this.still) this.guide?.tick(Math.min(deltaMs / 1000, 1 / 20));
+    this.markGuide();
+  }
+
+  /**
+   * Says what the guide is doing, for the tests (it once stood frozen here and nobody noticed): `data-who-guide` is
+   * 'wave' while it waves, 'rest' between waves, 'still' where nothing may move (Calm, or a device that asks for
+   * less motion) and 'picture' where it is the flat look's still picture. `data-who-guide-wave` counts the different
+   * pictures of it drawn while it waved: a wave that is only asked for, and never drawn, stays at 1.
+   */
+  private markGuide(): void {
+    const guide = this.guide;
+    const doing = !guide ? 'picture' : this.still ? 'still' : guide.puppet.currentAction?.clip === 'wave' ? 'wave' : 'rest';
+    if (doing !== this.guideDoing) markState('whoGuide', (this.guideDoing = doing));
+    if (!guide || doing !== 'wave') return;
+    const seen = this.wavePoses.size;
+    this.wavePoses.add(guide.shown());
+    if (this.wavePoses.size !== seen) markState('whoGuideWave', this.wavePoses.size);
   }
 
   /** The cabin with the guide in it. It scales round its own window. */

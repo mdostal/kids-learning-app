@@ -4,7 +4,7 @@ import { ACTIVITY_BAR } from '../../src/core/layout';
 import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, openSign } from './helpers';
 
 /*
- * Cloud Meadow (story K17, plan 5.6): five calm activities on Crayon Hill.
+ * Cloud Meadow (story K17, plan 5.6): five calm activities in its first room, in the flat look.
  * Each plays to its star at the lowest level by tapping what the game marks
  * in data-target, and closing early gives no star.
  */

@@ -332,18 +332,19 @@ test.describe('the picture on the easel (AC3, AC4)', () => {
     expect(await onShelf()).toBe(MAX_PICTURES);
   });
 
-  test('drawn in Cloud Meadow, it hangs in the orchard too, and is announced when the child sees it there', async ({ page }) => {
+  // Free draw is in Cloud Meadow's room only for a child a grown-up has locked in there (ow-14): for everyone else
+  // it lives in the orchard. Her drawing from the room is on the easel once the lock is off and she walks there.
+  test('drawn in Cloud Meadow by a child locked in there, it hangs in the orchard once she can go, and is announced when she sees it', async ({ page }) => {
     test.setTimeout(waitFor(360_000));
     const game = page.locator('#game');
     await recordSpeech(page);
     await children(page, ['c1']);
-    await start(page);
-    await openMap(page);
-    await tapMapPlace(page, 'calm');
-    await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(40_000) });
-    const [gx, gy] = (await game.getAttribute('data-card-go'))!.split(',').map(Number);
-    await holdDesign(page, gx!, gy!);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('test.lockOff')) localStorage.setItem('kla.areaLock.v1', JSON.stringify({ kind: 'world', worldId: 'calm' }));
+    });
+    await page.goto('./');
     await expectScene(page, 'world:calm');
+    await expect(game).toHaveAttribute('data-area-lock', 'world:calm');
     await expect(game).not.toHaveAttribute('data-welcome', 'pending', { timeout: waitFor(15_000) });
     const sign = (await game.getAttribute('data-spots'))!.split(' ').find((s) => s.startsWith('free-draw@'))!;
     const [x, y] = sign.split('@')[2]!.split(',').map(Number);
@@ -352,7 +353,11 @@ test.describe('the picture on the easel (AC3, AC4)', () => {
     await drawAndFinish(page, WIDE);
     expect(await timesSaid(page), 'in the meadow there is no easel to look at').toBe(0);
 
-    // The tablet is put away before she has been to the orchard.
+    // The tablet is put away, and a grown-up takes the lock off before she has been to the orchard.
+    await page.evaluate(() => {
+      localStorage.setItem('test.lockOff', '1');
+      localStorage.removeItem('kla.areaLock.v1');
+    });
     await start(page);
     await quiet(page);
     expect(await timesSaid(page), 'by the Clouds sign, the easel is out of sight').toBe(0);

@@ -280,7 +280,7 @@ export class StickerBookScene extends Phaser.Scene {
    * when the painted signs are not loaded (the classic look).
    */
   private placePicture(id: string, x: number, y: number, size: number, activityId?: string): Phaser.GameObjects.GameObject[] {
-    const spot = id === HUB_ID ? undefined : activityId ? spotForActivity(id, activityId) : spotFor(id);
+    const spot = id === HUB_ID ? undefined : activityId ? spotForActivity(id, activityId, services(this).visitor()) : spotFor(id);
     const key = id === HUB_ID ? signKey('house') : spot ? signKey(spot.id) : '';
     if (key && this.textures.exists(key)) {
       const img = this.add.image(x, y, key);

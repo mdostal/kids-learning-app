@@ -5,6 +5,7 @@ import { Tones } from '../../core/sound';
 import { markState, type Services } from '../../services';
 import { openFloatCart } from '../../ui/floatCart';
 import { createCanvasTexture } from '../canvasTexture';
+import { pauseNow } from '../pauseNow';
 
 const KEY = 'lantern.float-cart-sign';
 const W = 170;
@@ -43,7 +44,7 @@ export function addFloatCartSign(scene: Phaser.Scene, svc: Services, addSpot: (i
     const enabled = hud?.enabled ?? false;
     if (hud) hud.enabled = false;
     svc.sound.play(Tones.tap);
-    scene.scene.pause();
+    pauseNow(scene);
     markState('studio', 'float-cart');
     const dismiss = openFloatCart(svc, () => {
       scene.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);

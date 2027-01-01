@@ -862,7 +862,7 @@ export const WORLDS: readonly WorldDef[] = [
     allDoneLine: 'worlds.maker.all',
   },
   {
-    // Cloud Meadow (calm, PANT-1550): Crayon Hill, a soft lilac hill under a pale sky, for coloring, drawing and quiet puzzles.
+    // Cloud Meadow (calm, PANT-1550): a soft lilac hill under a pale sky, for quiet puzzles (and, in the flat look, coloring and drawing: in the painted one those live in the orchard, ow-14).
     id: 'calm',
     sky: Palette.portalLight,
     ground: Palette.grassLight,

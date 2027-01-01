@@ -322,6 +322,15 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.frozen = false
   }
 
+  /**
+   * What is drawn now, in a few words: the picture's frame, its turn, its stretch and its lift. For the tests:
+   * a puppet that is held still says the same thing every time, one that moves does not.
+   */
+  shown(): string {
+    const s = this.plushSprite
+    return s?.visible ? `${s.frame.name}:${s.rotation.toFixed(2)}:${s.scaleX.toFixed(2)}:${s.scaleY.toFixed(2)}:${s.y.toFixed(0)}` : 'none'
+  }
+
   /** The world box round the shown parts in `slots` (every part when empty), or null when none is shown. */
   partBounds(slots: readonly string[] = []): Phaser.Geom.Rectangle | null {
     if (this.plushSprite && this.plushSprite.visible) {

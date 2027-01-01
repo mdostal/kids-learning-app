@@ -29,7 +29,7 @@ import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
 import { drawsLargeTiles, LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
-import { playedAtHome } from './core/lantern/homeMap';
+import { livesAtDoor, playedAtHome, type Visitor } from './core/lantern/homeMap';
 import { findStudio, studioRoom, studioStands } from './core/lantern/studioList';
 import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
@@ -79,6 +79,7 @@ import { motionProbe } from './ui/motionProbe';
 import { watchMotion } from './ui/motionWatch';
 import { openStudioOver } from './scenes/lantern/studioSign';
 import { STUDIO_SIGNS } from './scenes/lantern/studioSigns';
+import { pauseNow } from './scenes/pauseNow';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
@@ -205,7 +206,7 @@ if ((window as unknown as Record<string, unknown>)[TEST_GAME_GLOBAL]) {
     game.scene.stop(SceneKey.Activity);
     const hub = game.scene.getScene(SceneKey.Hub);
     hub.scene.launch(SceneKey.Activity, { worldId, activityId, kind: spot.kind, from: SceneKey.Hub, noCloud: true });
-    hub.scene.pause();
+    pauseNow(hub);
     game.scene.bringToTop(SceneKey.Ui);
     return true;
   };
@@ -241,13 +242,15 @@ game.events.once(Phaser.Core.Events.READY, () => {
 });
 
 const sound = createBrowserSoundGate();
+/** Who is looking for a game, now (ow-14): every reader of a place's games asks with this (`livesAtDoor` in homeMap.ts). */
+const visitor = (): Visitor => ({ painted: look === 'lantern', locked: areaLock.locked });
 const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open, studio: place.studio });
   else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
-}, look === 'lantern' ? playedAtHome : undefined);
+}, look === 'lantern' ? playedAtHome : undefined, (worldId, activityId) => livesAtDoor(worldId, activityId, visitor()) !== undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
 // The recorded voice sets layer per line: the child's chosen set (a grown-up's pick, if confirmed), then the
@@ -323,6 +326,7 @@ const trail = new LearningTrailOverlay(gameHost, {
   progress,
   learning,
   areaLock,
+  visitor,
   sound,
   readLadder: (childId) => phonicsLadder.load(childId),
   launchGame: (candidate) => {
@@ -387,7 +391,13 @@ function parentJump(go: () => void): void {
   for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
   if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
     game.scene.stop(SceneKey.Activity);
-    if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
+  }
+  // What waited under a sheet that is gone now wakes up: the map or the book may have lain over it, and a jump
+  // that stays where the child is (a door on the home map, this very place) would find it standing still (ow-14 review).
+  // A game open in a room is what wakes; the room goes on waiting under it.
+  if (game.scene.isPaused(SceneKey.Activity)) game.scene.resume(SceneKey.Activity);
+  else if (!game.scene.isActive(SceneKey.Activity)) {
+    for (const key of [SceneKey.Hub, SceneKey.World]) if (game.scene.isPaused(key)) game.scene.resume(key);
   }
   // A jump made after a change: the queued redraw would start the place again without what the jump
   // asked it to open (a game, a studio), so the jump goes once the redraw has happened (t-110 review).
@@ -476,9 +486,15 @@ const parent = new ParentArea(gameHost, {
       } else {
         // Unlocked: refresh active activity or world so close button / home door / zone signs return immediately.
         const act = game.scene.getScene(SceneKey.Activity);
-        if (act && (act.scene.isActive() || act.scene.isPaused())) act.scene.restart();
+        const playing = (): boolean => !!act && (act.scene.isActive() || act.scene.isPaused());
+        const gameOpen = playing();
+        if (gameOpen) act.scene.restart();
         const worldScene = game.scene.getScene(SceneKey.World);
-        if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) worldScene.scene.restart();
+        if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) {
+          worldScene.scene.restart();
+          // The room starts afresh under the open game: it waits there again, or taps beside the game's things would reach it.
+          if (gameOpen) worldScene.events.once(Phaser.Scenes.Events.CREATE, () => playing() && pauseNow(worldScene));
+        }
       }
     });
   },
@@ -538,7 +554,11 @@ const parent = new ParentArea(gameHost, {
     }),
     activity: (worldId, activityId) => parentJump(() => {
       if (nav.openActivity(worldId, activityId)) return;
-      if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
+      if (nav.place.scene !== SceneKey.Hub) return;
+      // On the map already: a game that lives at a door there opens at its door (ow-14); for any other the guide walks to its place.
+      const hub = game.scene.getScene(SceneKey.Hub) as { openHomeActivity?(placeId: string, activityId: string): boolean };
+      if (livesAtDoor(worldId, activityId, visitor()) && hub.openHomeActivity?.(worldId, activityId)) return;
+      hubGo(worldId);
     }),
     // Studios stand only in the painted look's places (src/core/lantern/studioList.ts).
     ...(look === 'lantern'
@@ -595,6 +615,7 @@ setServices(game, {
   pictures,
   season,
   areaLock,
+  visitor,
   packs,
   learning,
   openTrail: (opts) => trail.open(opts),

@@ -6,7 +6,7 @@
 
 import { findPlace, placeCaption } from '../places';
 import { allActivities, findWorld, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../worlds';
-import { HOME_DOORS, spotFor, type HomeDoor, type HomeSpot } from './homeMap';
+import { doorSpot, HOME_DOORS, livesAtDoor, spotFor, type HomeDoor, type HomeSpot, type Visitor } from './homeMap';
 
 /** The rooms behind a sign, in walking order (none for the Dress-up House, which is not a learning place). */
 export function signRooms(spot: HomeSpot): ZoneDef[] {
@@ -14,9 +14,23 @@ export function signRooms(spot: HomeSpot): ZoneDef[] {
   return world ? zonesOf(world).filter((z) => spot.zoneIds?.includes(z.id)) : [];
 }
 
-/** Every game behind a sign. */
-export function signActivities(spot: HomeSpot): ActivitySpot[] {
-  return signRooms(spot).flatMap((z) => z.activities);
+/**
+ * The games a child finds in one room: all of the room's but those that live at a door on the map
+ * (`livesAtDoor` in homeMap.ts, the one rule; ow-14).
+ */
+export function roomGames(worldId: string, zone: ZoneDef, who: Visitor): ActivitySpot[] {
+  return zone.activities.filter((a) => !livesAtDoor(worldId, a.id, who));
+}
+
+/** The games a child finds in a place, room by room: its "all done" counts these. */
+export function placeGames(world: WorldDef, who: Visitor): ActivitySpot[] {
+  return zonesOf(world).flatMap((z) => roomGames(world.id, z, who));
+}
+
+/** Every game behind a sign, in its rooms. */
+export function signActivities(spot: HomeSpot, who: Visitor): ActivitySpot[] {
+  const { placeId } = spot;
+  return placeId ? signRooms(spot).flatMap((z) => roomGames(placeId, z, who)) : [];
 }
 
 /** The games that stand beside an open-air sign, in the sign's order, each with the place it belongs to (none for any other sign). */
@@ -36,15 +50,17 @@ export interface StarBook {
 }
 
 /**
- * How many stars a child has earned behind a sign. A star from a game that is no longer in the place counts at
- * the place's first sign, so none that was earned goes missing; never more than there are games.
+ * How many stars a child has earned at a sign: in the games of its rooms, or in the games that stand beside an
+ * open-air sign. A star from a game that is no longer in the place counts at the place's first sign, so none
+ * that was earned goes missing; never more than there are games. A star is counted at one sign only.
  */
-export function signStars(spot: HomeSpot, stars: StarBook): number {
+export function signStars(spot: HomeSpot, stars: StarBook, who: Visitor): number {
+  if (spot.doors) return signDoors(spot).filter(({ door, game }) => livesAtDoor(door.placeId, game.id, who) && stars.isDone(door.placeId, game.id)).length;
   const { placeId } = spot;
   const world = placeId ? findWorld(placeId) : undefined;
   if (!placeId || !world) return 0;
   const won = (list: readonly ActivitySpot[]): number => list.filter((a) => stars.isDone(placeId, a.id)).length;
-  const games = signActivities(spot);
+  const games = signActivities(spot, who);
   const old = spot === spotFor(placeId) ? stars.starsIn(placeId) - won(allActivities(world)) : 0;
   return Math.min(won(games) + old, games.length);
 }
@@ -59,8 +75,10 @@ export function signCaption(spot: HomeSpot): string {
   return spot.name ?? placeCaption(spot.placeId ?? spot.id);
 }
 
-/** The sign one game is behind: today's path and the sticker book show it. */
-export function spotForActivity(worldId: string, activityId: string): HomeSpot | undefined {
+/** The sign one game is at: the open-air sign its door stands by, or the sign of its room. Today's path and the sticker book show it. */
+export function spotForActivity(worldId: string, activityId: string, who: Visitor): HomeSpot | undefined {
+  const door = livesAtDoor(worldId, activityId, who);
+  if (door) return doorSpot(door);
   const world = findWorld(worldId);
   const zone = world ? zonesOf(world).find((z) => z.activities.some((a) => a.id === activityId)) : undefined;
   return spotFor(worldId, zone?.id);

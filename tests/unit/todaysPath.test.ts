@@ -43,6 +43,7 @@ function setup() {
     progress,
     learning,
     areaLock,
+    visitor: () => ({ painted: true, locked: areaLock.locked }),
     sound,
     readLadder: () => undefined,
     launchGame,

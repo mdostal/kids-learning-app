@@ -14,7 +14,7 @@ import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { findSpot, HOME_MAP, HOME_SPOTS, playedAtHome, spotFor, type HomeSpot, type Pt } from '../core/lantern/homeMap';
 import { guideMarkerAt, mapToPainting, paintingToMap, SIGN_PINS } from '../core/lantern/mapPins';
-import { signCaption, signDoors, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
+import { roomGames, signCaption, signDoors, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
 import { blockTiles, findTile, MAP_OPENS, tileAt, OPEN_BLOCK, PAINTED_BOUNDS, WORLD_BACKDROP, type WorldTile } from '../core/lantern/worldMap';
@@ -385,10 +385,10 @@ export class MapScene extends Phaser.Scene {
     return [];
   }
 
-  /** How many stars have been earned behind a pin: in its sign's rooms, or in the whole place (the Dress-Up House: its own world's). An open-air sign's are none: its games show their own. */
+  /** How many stars have been earned behind a pin: in its sign's rooms, by an open-air sign in the games that stand beside it, or in the whole place (the Dress-Up House: its own world's). Each star is counted at one pin (ow-14). */
   private earned(pin: MapPin): number {
     const { progress } = services(this);
-    if (pin.spot && !pin.spot.room) return signStars(pin.spot, progress);
+    if (pin.spot && !pin.spot.room) return signStars(pin.spot, progress, services(this).visitor());
     const place = findPlace(pin.worldId);
     return Math.min(progress.starsIn(pin.worldId), place ? starTotal(place) : Number.POSITIVE_INFINITY);
   }
@@ -570,7 +570,9 @@ export class MapScene extends Phaser.Scene {
     const fresh = !this.card;
     this.closeCard(true);
 
-    const games: readonly MapGame[] = doors ?? (isHouse || !world || !zone ? [] : zone.activities.map((game) => ({ world, game })));
+    // Only what a child finds in the room: a game that lives at a door on the map is on that sign's card, and on no other (ow-14).
+    const who = services(this).visitor();
+    const games: readonly MapGame[] = doors ?? (isHouse || !world || !zone ? [] : roomGames(world.id, zone, who).map((game) => ({ world, game })));
     // The room's studios, from the one list of them: only where their signs stand (the painted look's places).
     const studios = (this.scene.get(SceneKey.World) as MapWorld | undefined)?.opensStudios ? studiosOf(pin.worldId, room).slice(0, PLACE_CARD.studio.max) : [];
     const L = placeCardLayout(this.hand(), isHouse ? 1 : Math.max(1, zones.length), isHouse ? 1 : games.length, studios.length);
@@ -599,7 +601,7 @@ export class MapScene extends Phaser.Scene {
 
     this.addCardPanel(card, pin, room, accent, L);
     studios.forEach((studio, i) => this.addStudioTile(card, studio, L.studios[i]!));
-    if (!isHouse && world && zones.length > 1) zones.forEach((z, i) => this.addRoomTab(card, pin, world, z.id, z.activities, z.id === room, L.rooms[i]!, accent));
+    if (!isHouse && world && zones.length > 1) zones.forEach((z, i) => this.addRoomTab(card, pin, world, z.id, roomGames(world.id, z, who), z.id === room, L.rooms[i]!, accent));
     if (isHouse) this.addHouseTile(card, L.tiles[0]!.tile);
     else games.forEach((g, i) => this.addTile(card, g, L.tiles[i]!, doors !== undefined));
 
