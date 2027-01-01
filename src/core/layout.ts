@@ -425,6 +425,33 @@ export const MAP_SHEET = (() => {
 })();
 
 /**
+ * The picture map's arrows to the next stop (ow-16, .pHive/design/picture-map-slides/brief.md): a knitted round window
+ * hung from the sheet's frame, with a piece of the land over there in it and a cream arrow pointing off the sheet.
+ * The box is what a finger presses. Left and right sit high because there is no other room between the pins.
+ */
+export const MAP_ARROW = {
+  box: {
+    right: { left: 1030, top: 178, right: 1166, bottom: 294 },
+    left: { left: 14, top: 178, right: 150, bottom: 294 },
+    up: { left: 502, top: 146, right: 618, bottom: 282 },
+    down: { left: 872, top: 658, right: 988, bottom: 794 },
+  },
+  /** The ring picture (and the land picture in it), its size, and the middle of it, the tab, the lantern and the child's own face in the box. */
+  ring: 140,
+  parts: {
+    right: { ring: { x: 57, y: 58 }, tab: { x: 110, y: 58 }, lantern: { x: 24, y: 92 }, child: { x: 24, y: 24 } },
+    left: { ring: { x: 79, y: 58 }, tab: { x: 26, y: 58 }, lantern: { x: 112, y: 92 }, child: { x: 112, y: 24 } },
+    up: { ring: { x: 58, y: 78 }, tab: { x: 58, y: 26 }, lantern: { x: 24, y: 112 }, child: { x: 92, y: 112 } },
+    down: { ring: { x: 58, y: 58 }, tab: { x: 58, y: 110 }, lantern: { x: 24, y: 24 }, child: { x: 92, y: 24 } },
+  },
+  /** Where the cord hangs from the frame (left and right only). */
+  peg: { right: { x: 1087, y: 138 }, left: { x: 93, y: 138 } },
+} as const;
+
+/** The lantern that marks today's place: on its pin (from the pin's middle), or on the arrow that leads to it. */
+export const MAP_LANTERN = { pin: { dx: -26, dy: -42, r: 22, height: 34 }, arrow: { r: 24, height: 37 } } as const;
+
+/**
  * Each place's pin on the picture map, on its landmark in the drawn land
  * (MAP_SHEET.classicWorld). `house` is the Dress-Up House on the farm, kept clear of
  * the chevron at the lower right. The first look's pins: the painted map has a pin for each

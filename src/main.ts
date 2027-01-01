@@ -618,6 +618,7 @@ setServices(game, {
   visitor,
   packs,
   learning,
+  todaysNext: () => (areaLock.locked ? null : learning.todaysPath(progress.child, phonicsLadder.load(progress.child.id)).next),
   openTrail: (opts) => trail.open(opts),
 });
 

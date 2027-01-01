@@ -29,7 +29,7 @@ import { mendPatch, type PickMend } from '../../core/lantern/mendPatch';
 import { storyPropArt } from '../storyArt';
 import { watchFirstLoad } from '../firstLoad';
 import { DPR, pointerTravel } from '../hiDpi';
-import { blockTiles, findTile, HOME_TILE_ID, largeTile, MAP_OPENS, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { findTile, HOME_TILE_ID, largeTile, MAP_OPENS, MAP_SHEET_TILES, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
@@ -760,8 +760,8 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkOwner.release();
     };
     this.events.on(Phaser.Scenes.Events.PAUSE, endWalk);
-    // The picture map is about to load the whole open land, while this scene stands still: room is made first.
-    const mapOpens = (): void => this.trimLarge(sharpLimit(Math.max(this.smallHeld(), blockTiles(OPEN_BLOCK).length)));
+    // The picture map is about to load its own sheets, while this scene stands still: room is made first.
+    const mapOpens = (): void => this.trimLarge(sharpLimit(this.smallHeld() + MAP_SHEET_TILES));
     this.events.on(MAP_OPENS, mapOpens);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.PAUSE, endWalk);

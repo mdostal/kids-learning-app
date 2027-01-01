@@ -3,6 +3,7 @@ import { WHO_RING, WHO_ROOM } from '../../src/core/whoLayout';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MAP_ARROW_ART } from '../../src/core/lantern/mapArrows';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { tilesOutside } from '../../src/core/lantern/tileBlocks';
@@ -367,7 +368,7 @@ describe('painted art (docs/lantern/README.md)', () => {
   it('the app loads every painted file, and nothing else is in the folder', () => {
     // The sticker book's play pages load their stickers and pages when the book opens (sticker-playscape).
     // "Who is playing?" loads its room and ring only when there is more than one child (src/scenes/WhoScene.ts).
-    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS, ...STICKER_PLAY_ASSETS, WHO_ROOM, WHO_RING, ...mapSheets(OPEN_BLOCK).map((s) => ({ key: s.texture, file: s.file }))];
+    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS, ...STICKER_PLAY_ASSETS, WHO_ROOM, WHO_RING, MAP_ARROW_ART, ...mapSheets(OPEN_BLOCK).map((s) => ({ key: s.texture, file: s.file }))];
     // The picture map loads its own small sheets when it opens (src/core/lantern/mapStops.ts, ow-16).
     // World tiles outside the launch block are painted and kept, but only loaded with ?world=all.
     const loaded = new Set(all.map((a) => a.file));

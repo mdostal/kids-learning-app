@@ -2147,6 +2147,14 @@
         "art/sled/sled-20261221T2355Z.jpg"
       ]
     },
+    "props/map-arrows.webp": {
+      "provider": "none",
+      "model": "none",
+      "made": "2027-01-01",
+      "prompt": "none: cut from the game's own paintings",
+      "steps": "the knit of the top bar's buttons, the felt of the sky medallion, the water mill and the lighthouse of the map tiles (tools/lantern/world/map_arrows.py)",
+      "approved_by": null
+    },
     "props/sled-hill-snow.webp": {
       "kind": "prop",
       "size": "149x123",

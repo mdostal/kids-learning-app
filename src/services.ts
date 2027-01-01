@@ -34,6 +34,8 @@ export interface Services {
   packs: Packs;
   /** On-device adaptive learning session store (`kla.adaptive.v1`). */
   learning?: LearningSessionStore;
+  /** The next game on today's path of the child playing now, or null when the path is done or play is locked to one place. */
+  todaysNext?: () => { worldId: string; activityId: string } | null;
   /** Open the child-facing Adaptive Learning Trail overlay. */
   openTrail?: (opts?: { presetId?: LearningPresetId }) => void;
 }

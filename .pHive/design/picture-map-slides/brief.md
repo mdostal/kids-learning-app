@@ -109,3 +109,19 @@ tapped while it slides, the second tap, Enter and focus, hint once, Calm, one st
    The left, up and down pictures in the mock are stand-ins.
 2. Up and down arrows are not in the middle of their sides (x 560 and 930), as Whisper Woods, Word Tree and Shape Shop stand there.
 3. Word Beach's ring colour is a guess (sand). Not tried: real tablet, Canvas mode speed, a screen reader, children.
+
+## Revised after the design review (2027-01-01) — this section wins where it differs from the text above
+Review: `.pHive/audits/design-review/2027-01-01T143500/report.md`. Built in ow-16 (`src/scenes/mapSlider.ts`, `src/core/lantern/mapSlide.ts`, `mapPins.ts`).
+- **Opening:** the map opens on the stop whose middle is nearest the child. Every stop shows the guide's marker, or the arrow towards him wears his
+  face: cream disc, 48 across, middle 24,24 (right arrow) or 112,24 (left), "you are there" in its name.
+- **Lantern on an arrow:** middle 24,92 (right) and 112,92 (left), wholly inside the touch box. Both discs can show at once.
+- **The guide and names:** he stays under the plates, and where the map slides at most 8 px of his rim may lie under a name.
+- **One finger has the land:** once it drags, every other finger that is down is spent. No card opens while the land moves; a pin pressed then opens at rest.
+- **Pins:** the east stop settles from where the west stop's pins were, so shared pins hardly wander. A pin that stands on one stop only fades
+  over the 30% of the way next to the stop that has it not. Measured again in `tests/unit/mapSlide.test.ts`, for the lantern on any pin.
+- **One thing moves at a time:** sheet, then hint, then the lantern's two swings. The guide does not bob while the land moves.
+- **Hint:** at most three openings in all, and never again after a finished drag (`kla.mapHint`). A finger during it sends the land home in 160 ms.
+- **Late picture:** the sheet beside is asked for once the map has opened; one that arrives during a move waits for rest, then fades in over 180 ms.
+- **Focus:** today's place first, then pins from left to right, other arrows, "Back to play". After a move the focus is on the way back and a
+  polite status line says where the map is. In Calm the new arrow is there as soon as the cover is full, and a press on it counts.
+- **Mill:** cut again on pale ground, lighter, its wheel clear of the tab.

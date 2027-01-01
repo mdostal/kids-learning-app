@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { line } from '../content';
 import { zoneLabel } from '../core/areaLock';
 import { gameCard } from '../core/gameList';
-import { boxMiddle, GAME_HEIGHT, GAME_WIDTH, MAP_PINS, MAP_SHEET, mapPinBottom, PLACE_CARD, placeCardLayout, type Box, type MapPinId } from '../core/layout';
+import { boxMiddle, GAME_HEIGHT, GAME_WIDTH, MAP_LANTERN, MAP_PINS, MAP_SHEET, mapPinBottom, PLACE_CARD, placeCardLayout, type Box, type MapPinId } from '../core/layout';
 import { reducedMotion } from '../core/motion';
 import { paintGuide, guideScale } from './lantern/guidePortrait';
 import { studioSignTexture } from './lantern/studioSign';
@@ -13,11 +13,15 @@ import { findPlace, isOpen, MAIN_ROOM_NAMES, PLACES, placeCaption, starTotal, ty
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { findSpot, HOME_MAP, HOME_SPOTS, playedAtHome, spotFor, type HomeSpot, type Pt } from '../core/lantern/homeMap';
-import { guideMarkerAt, mapToPainting, paintingToMap, SIGN_PINS } from '../core/lantern/mapPins';
-import { roomGames, signCaption, signDoors, signRooms, signSkill, signStars } from '../core/lantern/signRooms';
+import { MAP_ARROW_ART, mapBlock } from '../core/lantern/mapArrows';
+import { allPins, childSide, guideSpots, MAP_STOPS, mapToPainting, paintingToMap, sideTowards, SIGN_PINS } from '../core/lantern/mapPins';
+import { SLIDE } from '../core/lantern/mapSlide';
+import { mapSheets, mapStops, nearestStop, type MapSheet, type MapStop } from '../core/lantern/mapStops';
+import { roomGames, signCaption, signDoors, signRooms, signSkill, signStars, spotForActivity } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
-import { blockTiles, findTile, MAP_OPENS, tileAt, OPEN_BLOCK, PAINTED_BOUNDS, WORLD_BACKDROP, type WorldTile } from '../core/lantern/worldMap';
+import type { TileBlock } from '../core/lantern/tileBlocks';
+import { findTile, MAP_OPENS, OPEN_BLOCK, PAINTED_BOUNDS, tileAt, WORLD_BACKDROP } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import { tapNudge } from './tapNudge';
@@ -26,6 +30,7 @@ import { HudTex } from './hudArt';
 import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
 import { addPlacePicture } from './placePicture';
+import { hangLantern, MapSlider, todaysLantern, type SlideMark } from './mapSlider';
 import { thereAndBack } from './steady';
 import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
@@ -46,6 +51,9 @@ interface MapWorld extends Phaser.Scene {
   opensStudios?: boolean;
 }
 
+/** Said on the map's own events when its sheet has slid in. */
+const SHEET_OPEN = 'sheet-open';
+
 /** How strongly the land beyond the open block shows on the paper. */
 const LAND_BEYOND = 0.45;
 
@@ -60,7 +68,6 @@ interface MapPin {
   id: string;
   /** The place behind it (an open-air sign has none: its own id again, which is no world). */
   worldId: string;
-  at: Pt;
   caption: string;
   skill: string;
   /** The rooms on its card, in walking order, and the one the card opens with. */
@@ -77,19 +84,30 @@ interface MapGame {
   game: ActivitySpot;
 }
 
+/** A thing that stands on the land, with what it is made of and how far each part is from where it stands. */
+interface Mark extends SlideMark {
+  id: string;
+  /** Its foot, below where it stands. */
+  foot: number;
+  pos: Pt;
+  /** On the land the map shows now. */
+  on: boolean;
+  parts: { obj: Phaser.GameObjects.Container | Phaser.GameObjects.Zone; dx: number; dy: number }[];
+}
+
 /** What `data-map-rooms` calls the one card of an open-air sign, which has no rooms. */
 const OUTDOORS = 'outdoors';
 
 function signPin(spot: HomeSpot): MapPin {
   const worldId = spot.placeId ?? spot.id;
-  if (spot.doors) return { id: spot.id, worldId, at: SIGN_PINS[spot.id]!, caption: signCaption(spot), skill: signSkill(spot), zones: [], room: OUTDOORS, spot, doors: signDoors(spot) };
+  if (spot.doors) return { id: spot.id, worldId, caption: signCaption(spot), skill: signSkill(spot), zones: [], room: OUTDOORS, spot, doors: signDoors(spot) };
   const zones = spot.placeId ? signRooms(spot) : zonesOf(findWorld(worldId)!);
-  return { id: spot.id, worldId, at: SIGN_PINS[spot.id]!, caption: signCaption(spot), skill: spot.room ? 'Dressing up' : signSkill(spot), zones, room: spot.zoneId ?? 'main', spot };
+  return { id: spot.id, worldId, caption: signCaption(spot), skill: spot.room ? 'Dressing up' : signSkill(spot), zones, room: spot.zoneId ?? 'main', spot };
 }
 
 function placePin(place: PlaceDef): MapPin {
   const world = findWorld(place.id);
-  return { id: place.id, worldId: place.id, at: MAP_PINS[place.id as MapPinId], caption: placeCaption(place.id), skill: place.skill, zones: world ? zonesOf(world) : [], room: 'main' };
+  return { id: place.id, worldId: place.id, caption: placeCaption(place.id), skill: place.skill, zones: world ? zonesOf(world) : [], room: 'main' };
 }
 
 /** Outdoor home-map worlds use their painted world tile as their room picture. */
@@ -119,16 +137,28 @@ function roomTitle(worldId: string, zoneId: string): string {
  */
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
-  /** What the finger went down on (see `onTap`). */
-  private pressed?: Phaser.GameObjects.GameObject;
-  private downPt?: Pt;
-  private readonly loadedMapTiles = new Map<string, WorldTile>();
+  /** What each finger went down on, and where (see `onTap`). */
+  private readonly presses = new Map<number, { target: Phaser.GameObjects.GameObject; at: Pt; look?: (pressed: boolean) => void }>();
+  /** Where the map can rest, in the painted look: one stop while the open land fits the sheet. */
+  private stops: readonly MapStop[] = MAP_STOPS;
+  private slider?: MapSlider;
+  /** The sign of today's place, when there is more land than the sheet shows. */
+  private todays?: HomeSpot;
+  private settled?: Readonly<Record<string, Readonly<Record<string, Pt>>>>;
+  /** Runs when the map next comes to rest. */
+  private atRest: Array<() => void> = [];
+  private bob?: Phaser.Tweens.Tween;
+  private pinLantern: Phaser.GameObjects.Image | null = null;
+  private pinBadge: Phaser.GameObjects.Container | null = null;
+  /** Where the guide's marker stands, by stop (on the home map only). */
+  private guideAt: ReadonlyMap<string, Pt> | null = null;
   /** Everything on the sheet: it slides in as one. */
   private sheet?: Phaser.GameObjects.Container;
   /** Geometry masks (drawn at y = 0) that move with the sheet (`slide`). */
   private sheetMasks: Phaser.GameObjects.Graphics[] = [];
-  /** Things drawn on the map (pins with their plates, medallions) and where they end, so an open card can hide what it would cut. */
-  private marks: { id: string; objs: Phaser.GameObjects.GameObject[]; bottom: number }[] = [];
+  /** Things that stand on the map (pins with their plates, medallions) and where they end, so an open card can hide what it would cut. */
+  private marks: Mark[] = [];
+  private markLayer?: Phaser.GameObjects.Container;
   private pins: MapPin[] = [];
   private card?: Phaser.GameObjects.Container;
   private cardMasks: Phaser.GameObjects.Graphics[] = [];
@@ -166,11 +196,17 @@ export class MapScene extends Phaser.Scene {
     this.input.enabled = true;
     this.cameras.main.setAlpha(1);
 
-    this.pressed = undefined;
-    this.downPt = undefined;
-    const letGo = (): void => {
-      this.pressed = undefined;
-      this.downPt = undefined;
+    this.presses.clear();
+    this.slider = undefined;
+    this.settled = undefined;
+    this.atRest = [];
+    this.bob = undefined;
+    this.pinLantern = null;
+    this.pinBadge = null;
+    this.guideAt = null;
+    const letGo = (pointer: Phaser.Input.Pointer): void => {
+      this.presses.get(pointer.id)?.look?.(false);
+      this.presses.delete(pointer.id);
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, letGo);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, letGo);
@@ -194,11 +230,24 @@ export class MapScene extends Phaser.Scene {
     sheet.add(this.add.zone((S.left + S.right) / 2, (S.top + S.bottom) / 2, S.right - S.left, S.bottom - S.top).setInteractive());
 
     const painted = this.textures.exists(HOME_MAP.texture);
-    this.scene.get(SceneKey.Hub)?.events.emit(MAP_OPENS); // it lets a large tile go before the whole land is loaded
-    this.drawWorld(painted);
+    this.scene.get(SceneKey.Hub)?.events.emit(MAP_OPENS); // it lets a large tile go before the map's sheets are loaded
+    const here = nav.place;
+    const inHub = here.scene === SceneKey.Hub;
+    const hereWorld = here.scene === SceneKey.World ? findWorld(here.worldId) : undefined;
+    const hereRoom = hereWorld && here.scene === SceneKey.World ? zonesOf(hereWorld)[here.zone]?.id : undefined;
+    const hereSpot = hereWorld && painted ? spotFor(hereWorld.id, hereRoom) : undefined;
+    const hereId = hereSpot?.id || hereWorld?.id;
+    const block = painted ? mapBlock(typeof window === 'undefined' ? '' : window.location.search) : OPEN_BLOCK;
+    this.stops = block === OPEN_BLOCK ? MAP_STOPS : mapStops(block);
+    const slides = painted && this.stops.length > 1;
+    const childAt = (inHub ? (this.scene.get(SceneKey.Hub) as MapHub | undefined)?.currentMapPt?.() : undefined) ?? hereSpot?.sign ?? { x: HOME_MAP.image.width / 2, y: HOME_MAP.image.height / 2 };
+    const start = slides ? nearestStop(this.stops, childAt) : this.stops[0]!;
+    const next = slides ? services(this).todaysNext?.() : null;
+    this.todays = (next && spotForActivity(next.worldId, next.activityId, services(this).visitor())) || undefined;
+    const clip = this.mask((m) => m.fillRoundedRect(P.left, P.top, P.right - P.left, P.bottom - P.top, S.radius - S.rim));
+    const land = this.drawWorld(painted, clip, block, start);
 
     // Tap open painted ground to hop right there (on the home map).
-    const inHub = nav.place.scene === SceneKey.Hub;
     if (painted && inHub) {
       const W = MAP_SHEET.world;
       const worldZone = this.add
@@ -206,40 +255,40 @@ export class MapScene extends Phaser.Scene {
         .setName('map-world-tap')
         .setInteractive({ useHandCursor: true });
       sheet.add(worldZone);
-      this.onTap(worldZone, (at) => {
-        if (this.card) return;
-        if (this.downPt && Phaser.Math.Distance.Between(this.downPt.x, this.downPt.y, at.x, at.y) > 28) return;
+      this.onTap(worldZone, (at, from) => {
+        if (this.card || Phaser.Math.Distance.Between(from.x, from.y, at.x, at.y) > SLIDE.tap) return;
+        if (this.slider && (this.slider.moving || this.slider.guarded(at))) return this.slider.answer(at);
         sound.play(Tones.tap);
         // A tap on the pale land beyond goes as far as the open land does.
-        this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(at.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(at.y, W.y + 1, W.y + W.height - 1) }));
+        this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(at.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(at.y, W.y + 1, W.y + W.height - 1) }, this.slider?.stop));
       });
     }
 
     // One pin for every sign on the home map (one for every place in the classic look, which has no signs).
-    const here = nav.place;
-    const hereWorld = here.scene === SceneKey.World ? findWorld(here.worldId) : undefined;
-    const hereRoom = hereWorld && here.scene === SceneKey.World ? zonesOf(hereWorld)[here.zone]?.id : undefined;
-    const hereId = hereWorld && (painted ? spotFor(hereWorld.id, hereRoom)?.id : undefined) || hereWorld?.id;
+    sheet.add((this.markLayer = this.add.container(0, 0).setName('map-marks')));
     this.pins = painted ? HOME_SPOTS.map(signPin) : PLACES.map(placePin);
     const chips = this.pins.map((pin) => this.addPin(pin, pin.id === hereId));
     markState('mapChips', chips.filter(Boolean).join(' ') || 'none');
-    // Where each pin is, for the tests and the tools that go somewhere from the map.
-    markState('mapPins', this.pins.map((pin) => `${pin.id}:${pin.at.x},${pin.at.y}`).join(' '));
 
     // "You are here": the guide's medallion, bobbing, where the child stands on the home map.
-    if (painted && inHub) this.addGuideMarker();
+    if (painted && inHub) this.addGuideMarker(childAt);
 
     // World Globe button (GeographyScene + 8 country villages): hidden from kids until painted; `?globe=1` shows it.
     const showGlobe = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('globe') === '1';
     if (showGlobe) this.addGlobe();
 
+    if (slides) this.addSlider(start, childAt, land, clip);
+    else this.tellPins();
     this.showMarksAbove(Number.POSITIVE_INFINITY);
     this.addClose();
 
     // Slide up from below with a little overshoot (the book's sheet), or fade in under reduced motion.
     // data-map-sheet says "opening" while it moves and "open" once it has settled, so a tap (or a test) waits for it.
     const settled = () => {
-      if (this.sys.isActive() && !this.closing) markState('mapSheet', 'open');
+      if (!this.sys.isActive() || this.closing) return;
+      markState('mapSheet', 'open');
+      this.events.emit(SHEET_OPEN);
+      this.slider?.opened();
     };
     if (this.still()) {
       const cam = this.cameras.main.setAlpha(0);
@@ -259,8 +308,8 @@ export class MapScene extends Phaser.Scene {
     markState('mapClose', this.hand());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off('close-request');
+      this.events.off(SHEET_OPEN);
       this.closeCard(true);
-      this.loadedMapTiles.clear();
       this.sheetMasks = [];
       markState('map', '0');
       markState('mapSheet', 'closed');
@@ -290,15 +339,17 @@ export class MapScene extends Phaser.Scene {
     return shape.createGeometryMask();
   }
 
-  /** The painted open land, whole, with the land beyond it pale round it (or an illustrated storybook backdrop in the classic look). */
-  private drawWorld(painted: boolean): void {
+  /**
+   * The land, as its small sheets (`npm run map-sheets`), with the land beyond the open part pale round it; or an
+   * illustrated storybook backdrop in the classic look. Returns what slides: the land as the first stop shows it.
+   */
+  private drawWorld(painted: boolean, clip: Phaser.Display.Masks.GeometryMask, block: TileBlock, start: MapStop): Phaser.GameObjects.Container {
     const P = MAP_SHEET.paper;
     const W = MAP_SHEET.world;
-    const radius = MAP_SHEET.sheet.radius - MAP_SHEET.sheet.rim;
-    const clip = this.mask((g) => g.fillRoundedRect(P.left, P.top, P.right - P.left, P.bottom - P.top, radius));
     const group = this.add.container(0, 0).setName('map-painted-world');
     group.setMask(clip);
     this.sheet!.add(group);
+    const land = this.add.container(0, 0);
 
     if (!painted) {
       // Illustrated biome backdrop for the classic look (`?look=classic`).
@@ -309,62 +360,157 @@ export class MapScene extends Phaser.Scene {
       art.fillStyle(Palette.snow, 1).fillEllipse(x + width * 0.35, y + height * 0.48, width * 0.55, 110);
       art.fillStyle(0xf2d9a0, 1).fillEllipse(x + width - 110, y + height * 0.47, 250, 290);
       art.fillStyle(Palette.skyHigh, 0.72).fillRect(x + width - 90, y + 60, 90, height - 130);
-      group.add(art);
-      return;
+      group.add([art, land]);
+      return land;
     }
 
-    this.drawLandBeyond(group);
-    const cols = OPEN_BLOCK.cols;
-    const rows = OPEN_BLOCK.rows;
-    const tileW = W.width / (cols[1] - cols[0] + 1);
-    const tileH = W.height / (rows[1] - rows[0] + 1);
-    const placeTile = (tile: WorldTile, fadeIn: boolean): void => {
-      if (!this.textures.exists(tile.texture) || !group.scene) return;
-      const img = this.add
-        .image(W.x + (tile.col - cols[0]) * tileW, W.y + (tile.row - rows[0]) * tileH, tile.texture)
-        .setOrigin(0, 0)
-        .setDisplaySize(tileW + 0.6, tileH + 0.6);
-      group.add(img);
+    group.add([this.add.rectangle(P.left, P.top, P.right - P.left, P.bottom - P.top, Palette.cream).setOrigin(0), land]);
+    // The land beyond the open part: the soft backdrop of the painted world where it goes on, pale, for "more land, not yet".
+    if (this.textures.exists(WORLD_BACKDROP.texture)) {
+      const a = paintingToMap({ x: PAINTED_BOUNDS.x, y: PAINTED_BOUNDS.y }, this.stops[0]);
+      const b = paintingToMap({ x: PAINTED_BOUNDS.x + PAINTED_BOUNDS.width, y: PAINTED_BOUNDS.y + PAINTED_BOUNDS.height }, this.stops[0]);
+      land.add(this.add.image(a.x, a.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(b.x - a.x, b.y - a.y).setAlpha(LAND_BEYOND));
+    }
+    const T = SLIDE.tile;
+    const at = (b: TileBlock): { x: number; y: number; w: number; h: number } => ({
+      x: W.x + (b.cols[0] - block.cols[0]) * T.x,
+      y: W.y + (b.rows[0] - block.rows[0]) * T.y,
+      w: (b.cols[1] - b.cols[0] + 1) * T.x,
+      h: (b.rows[1] - b.rows[0] + 1) * T.y,
+    });
+    const all = at(block);
+    // Under the sheets while they load.
+    land.add(this.add.rectangle(all.x, all.y, all.w, all.h, 0xdbe6d5).setOrigin(0));
+
+    const place = (sheet: MapSheet, fadeIn: boolean): void => {
+      if (!this.textures.exists(sheet.texture) || !land.scene) return;
+      const r = at(sheet);
+      const img = this.add.image(r.x, r.y, sheet.texture).setOrigin(0).setDisplaySize(r.w + 0.6, r.h + 0.6);
+      land.add(img);
       if (fadeIn) {
         img.setAlpha(0);
         this.tweens.add({ targets: img, alpha: 1, duration: 180, ease: 'Sine.easeOut' });
       }
     };
-    let queued = false;
-    this.loadedMapTiles.clear();
-    for (const tile of blockTiles(OPEN_BLOCK)) {
-      if (this.textures.exists(tile.texture)) placeTile(tile, false);
-      else {
-        this.loadedMapTiles.set(tile.texture, tile);
-        this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file);
-        queued = true;
-      }
+    // What the child sees is asked for now, the land beside it once the sheet stands still.
+    const seen = (s: MapSheet): boolean => s.cols[0] <= start.cols[1] && s.cols[1] >= start.cols[0] && s.rows[0] <= start.rows[1] && s.rows[1] >= start.rows[0];
+    const coming = new Map<string, () => void>();
+    const ask = (sheet: MapSheet): void => {
+      coming.set(sheet.texture, () => place(sheet, true));
+      this.load.image(sheet.texture, LANTERN_ASSET_ROOT + sheet.file);
+    };
+    const missing: MapSheet[] = [];
+    for (const sheet of mapSheets(block)) {
+      if (this.textures.exists(sheet.texture)) place(sheet, false);
+      else if (seen(sheet)) ask(sheet);
+      else missing.push(sheet);
     }
-    if (queued) {
+    if (this.stops.length > 1 && !this.textures.exists(MAP_ARROW_ART.key)) {
+      coming.set(MAP_ARROW_ART.key, () => {
+        if (this.pinBadge?.active) this.pinLantern ??= hangLantern(this, this.pinBadge, MAP_LANTERN.pin.height);
+        this.slider?.redraw();
+      });
+      this.load.spritesheet(MAP_ARROW_ART.key, LANTERN_ASSET_ROOT + MAP_ARROW_ART.file, MAP_ARROW_ART.frame);
+    }
+    if (coming.size || missing.length) {
       const onFile = (key: string): void => {
-        const tile = this.loadedMapTiles.get(key);
-        if (!tile) return;
-        this.loadedMapTiles.delete(key);
-        placeTile(tile, true);
+        const show = coming.get(key);
+        coming.delete(key);
+        // Never in the middle of a slide: it waits for the land to stand still.
+        if (show && this.slider?.moving) this.atRest.push(show);
+        else show?.();
       };
+      this.events.once(SHEET_OPEN, () => {
+        missing.forEach(ask);
+        this.load.start();
+      });
       this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onFile);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onFile));
       this.load.start();
     }
+    return land;
   }
 
-  /** The paper round the open land: the soft backdrop of the painted world where it goes on, pale, for "more land, not yet". */
-  private drawLandBeyond(group: Phaser.GameObjects.Container): void {
-    const P = MAP_SHEET.paper;
-    const W = MAP_SHEET.world;
-    group.add(this.add.rectangle(P.left, P.top, P.right - P.left, P.bottom - P.top, Palette.cream).setOrigin(0));
-    if (this.textures.exists(WORLD_BACKDROP.texture)) {
-      const a = paintingToMap({ x: PAINTED_BOUNDS.x, y: PAINTED_BOUNDS.y });
-      const b = paintingToMap({ x: PAINTED_BOUNDS.x + PAINTED_BOUNDS.width, y: PAINTED_BOUNDS.y + PAINTED_BOUNDS.height });
-      group.add(this.add.image(a.x, a.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(b.x - a.x, b.y - a.y).setAlpha(LAND_BEYOND));
-    }
-    // Under the tiles while they load.
-    group.add(this.add.rectangle(W.x, W.y, W.width, W.height, 0xdbe6d5).setOrigin(0));
+  /** The pins of a stop, settled round its arrows and (on today's place) the lantern. */
+  private pinsOn(stop: MapStop): Readonly<Record<string, Pt>> {
+    if (this.stops === MAP_STOPS && this.stops.length === 1) return SIGN_PINS;
+    this.settled ??= allPins(this.stops, { lantern: this.todays?.id });
+    return this.settled[stop.id]!;
+  }
+
+  /** Something that stands on the land at `at(stop)`: made where it stands on the stop shown, or (`from`) on any. */
+  private addMark(id: string, at: (stop: MapStop) => Pt | null, from: Pt, foot: number, objs: Mark['parts'][number]['obj'][]): void {
+    const mark: Mark = {
+      id,
+      at,
+      foot,
+      pos: from,
+      on: true,
+      parts: objs.map((obj) => ({ obj, dx: obj.x - from.x, dy: obj.y - from.y })),
+      put: (p, alpha) => {
+        mark.pos = p;
+        for (const { obj, dx, dy } of mark.parts) {
+          obj.setPosition(p.x + dx, p.y + dy);
+          if (obj instanceof Phaser.GameObjects.Container) obj.setAlpha(alpha);
+        }
+      },
+      show: (on) => {
+        mark.on = on;
+        for (const { obj } of mark.parts) {
+          obj.setVisible(on);
+          if (obj.input) obj.input.enabled = on;
+        }
+      },
+    };
+    this.marks.push(mark);
+  }
+
+  /** The arrows and the drag that take the map from stop to stop. */
+  private addSlider(start: MapStop, childAt: Pt, land: Phaser.GameObjects.Container, clip: Phaser.Display.Masks.GeometryMask): void {
+    const over = this.add.container(0, 0).setName('map-over');
+    this.sheet!.add(over);
+    const close = MAP_SHEET.close[this.hand()];
+    const r = MAP_SHEET.close.size / 2;
+    this.slider = new MapSlider(this, {
+      stops: this.stops,
+      start,
+      marks: this.marks,
+      layer: this.markLayer!,
+      land,
+      over,
+      clip,
+      todaysSide: (stop) => (this.todays ? sideTowards(stop, this.todays.sign) : null),
+      childSide: (stop) => (this.guideAt ? childSide(stop, childAt, this.stops, this.guideAt) : sideTowards(stop, childAt)),
+      face: (r) => this.add.image(0, 3, Tex.Guide).setScale((0.3 * guideScale(this) * r * 2) / MAP_SHEET.here.size),
+      still: () => this.still(),
+      free: () => !this.card && !this.closing,
+      sheetY: () => this.sheet?.y ?? 0,
+      closeBox: () => ({ left: close.x - r, right: close.x + r, top: close.y - r, bottom: close.y + r }),
+      dropPresses: () => {
+        for (const p of this.presses.values()) p.look?.(false);
+        this.presses.clear();
+      },
+      onTap: (target, act, look) => this.onTap(target, act, look),
+      glide: (...a) => this.glide(...a),
+      sound: () => services(this).sound.play(Tones.tap),
+      hold: (on) => void (on ? this.bob?.pause() : this.bob?.resume()),
+      pinLantern: () => this.pinLantern,
+      rested: () => {
+        for (const run of this.atRest.splice(0)) run();
+        this.showMarksAbove(Number.POSITIVE_INFINITY);
+        this.tellPins();
+      },
+      open: (id) => {
+        if (this.pinsOn(this.slider!.stop)[id]) this.openCard(id);
+      },
+    });
+    this.tellPins();
+  }
+
+  /** Where each pin is, for the tests and the tools that go somewhere from the map. */
+  private tellPins(): void {
+    const pins = this.marks.filter((m) => m.on && this.pins.some((p) => p.id === m.id));
+    markState('mapPins', pins.map((m) => `${m.id}:${m.pos.x},${m.pos.y}`).join(' '));
   }
 
   /** A pin's signpost picture (or, for a place's id in the classic look, the place's own) fitted into a disc of radius `inner` at (x, y). */
@@ -400,7 +546,9 @@ export class MapScene extends Phaser.Scene {
    */
   private addPin(place: MapPin, here: boolean): string {
     const { sound } = services(this);
-    const { id, at } = place;
+    const { id } = place;
+    const stand = (stop: MapStop): Pt | null => (place.spot ? (this.pinsOn(stop)[id] ?? null) : MAP_PINS[id as MapPinId]);
+    const at = this.stops.map(stand).find((p) => p !== null)!;
     const def = findPlace(place.worldId);
     const r = MAP_SHEET.pin;
     const open = def ? isOpen(def) : true;
@@ -432,32 +580,50 @@ export class MapScene extends Phaser.Scene {
     const stars = open ? this.earned(place) : 0;
     if (stars > 0) parts.push(this.starChip(stars, MAP_SHEET.chip.dx, MAP_SHEET.chip.dy).setName(`map-stars-${id}`));
 
+    const todays = !!this.todays && this.todays.id === id;
+    if (todays) {
+      const badge = todaysLantern(this, { x: MAP_LANTERN.pin.dx, y: MAP_LANTERN.pin.dy }, MAP_LANTERN.pin.r, MAP_LANTERN.pin.height);
+      this.pinLantern = badge.lantern;
+      this.pinBadge = badge.all;
+      parts.push(badge.all);
+    }
+
     const pin = this.add
       .container(at.x, at.y, parts)
       .setSize(r * 2, r * 2)
       .setName(`map-${id}`)
       .setInteractive({ useHandCursor: true });
-    this.sheet!.add(pin);
+    this.markLayer!.add(pin);
     // The plate is part of the pin: a tap on the name opens the place too.
     const plateHit = this.add.zone(at.x, at.y + plateY, Math.max(plateW, 64), C.height + 12).setInteractive({ useHandCursor: true });
-    this.sheet!.add(plateHit);
-    const act = () => {
+    this.markLayer!.add(plateHit);
+    const act = (tap: Pt) => {
       if (this.card) return;
+      if (this.slider?.guarded(tap)) return this.slider.answer(tap);
       sound.play(Tones.tap);
+      if (this.slider?.moving) return this.slider.keep(id);
       if (open) this.openCard(id);
       else this.go(id);
     };
-    this.onTap(pin, act);
-    this.onTap(plateHit, act);
-    mirror(this, pin, { label: place.caption, order: FOCUS.sheet });
+    const look = (on: boolean): void => {
+      if (!pin.active) return;
+      this.tweens.killTweensOf(pin);
+      if (this.still()) pin.setAlpha(on ? 0.85 : 1);
+      else this.tweens.add({ targets: pin, scale: on ? 0.95 : 1, duration: 70, ease: 'Sine.easeOut' });
+    };
+    this.onTap(pin, act, look);
+    this.onTap(plateHit, act, look);
+    // Where the map slides: today's place first, then as the land lies, from left to right.
+    const order = this.stops.length > 1 && place.spot && !todays ? FOCUS.sheet + 1 + (place.spot.sign.x + 20_000) / 100_000 : FOCUS.sheet;
+    mirror(this, pin, { label: todays ? `${place.caption}, today's place` : place.caption, order, when: () => !this.slider?.moving });
 
-    const objs: Phaser.GameObjects.GameObject[] = [pin, plateHit];
+    const objs: Mark['parts'][number]['obj'][] = [pin, plateHit];
     if (here) {
-      const medal = this.hereMedallion(at.x - r + 6, at.y - r + 6, 0.8);
+      const medal = this.hereMedallion(at.x - r + 6, at.y - r + 6 + (todays ? 54 : 0), 0.8);
       medal.setName('map-guide-here');
       objs.push(medal);
     }
-    this.marks.push({ id, objs, bottom: mapPinBottom(at) });
+    this.addMark(id, stand, at, mapPinBottom(at) - at.y, objs);
     return stars > 0 ? `${id}=${stars}` : '';
   }
 
@@ -485,24 +651,24 @@ export class MapScene extends Phaser.Scene {
     g.fillStyle(Palette.cream, 1).fillCircle(0, 0, r);
     g.lineStyle(5, Palette.gold, 1).strokeCircle(0, 0, r - 2);
     const guide = this.add.image(0, 4, Tex.Guide).setScale(0.3 * scale * guideScale(this));
-    const medal = this.add.container(x, y, [g, guide]);
-    this.sheet!.add(medal);
-    if (!this.still()) this.tweens.add({ targets: medal, y: y - 7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // It bobs in a holder of its own, which the land carries along.
+    const bob = this.add.container(0, 0, [g, guide]);
+    const medal = this.add.container(x, y, [bob]);
+    this.markLayer!.add(medal);
+    if (!this.still()) this.bob = this.tweens.add({ targets: bob, y: -7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     return medal;
   }
 
   /** "You are here" on the home map: the guide's medallion where the child stands, or just beside the pin of the sign it stands at. */
-  private addGuideMarker(): void {
-    const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
-    const pt = hub?.currentMapPt?.();
-    if (!pt) return;
+  private addGuideMarker(pt: Pt): void {
     // Beside a pin rather than on its picture: the picture is how a child knows the place.
-    const { x: mx, y: my } = guideMarkerAt(pt);
+    const spots = (this.guideAt = guideSpots(pt, this.stops, (stop) => this.pinsOn(stop)));
+    const { x: mx, y: my } = [...spots.values()][0]!;
     const medal = this.hereMedallion(mx, my).setName('map-guide-here');
     // Under the pins: where the signs stand close together a name lies over its edge, never it over a name.
-    const first = this.pins[0] && (this.sheet!.getByName(`map-${this.pins[0].id}`) as Phaser.GameObjects.GameObject | null);
-    if (first) this.sheet!.moveBelow(medal, first);
-    this.marks.push({ id: 'guide', objs: [medal], bottom: my + MAP_SHEET.here.size / 2 + 8 });
+    const first = this.pins[0] && (this.markLayer!.getByName(`map-${this.pins[0].id}`) as Phaser.GameObjects.GameObject | null);
+    if (first) this.markLayer!.moveBelow(medal, first);
+    this.addMark('guide', (stop) => spots.get(stop.id) ?? null, { x: mx, y: my }, MAP_SHEET.here.size / 2 + 8, [medal]);
     markState('mapHere', `${Math.round(mx)},${Math.round(my)}`);
   }
 
@@ -1044,20 +1210,22 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * A tap is a press and a release on the same thing. Acting on the press alone
+   * A tap is a press and a release of one finger on the same thing (`look`: how the thing shows it is pressed). Acting on the press alone
    * closed the map while the finger was still down, and the release then landed
-   * on whatever was under it in the place behind. `act` is told where, in design px.
+   * on whatever was under it in the place behind. `act` is told where it ended and began, in design px.
    */
-  private onTap(target: Phaser.GameObjects.GameObject, act: (at: { x: number; y: number }) => void): void {
+  private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, look?: (pressed: boolean) => void): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-      this.pressed = target;
-      this.downPt = screenAt(pointer);
+      if (this.slider?.dragged) return; // a finger has the land
+      this.presses.set(pointer.id, { target, at: screenAt(pointer), look });
+      look?.(true);
     });
+    if (look) target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => look(false));
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
-      const tapped = this.pressed === target;
-      this.pressed = undefined;
-      if (tapped && !this.closing) act(screenAt(pointer));
-      this.downPt = undefined;
+      const press = this.presses.get(pointer.id);
+      this.presses.delete(pointer.id);
+      press?.look?.(false);
+      if (press?.target === target && !this.closing) act(screenAt(pointer), press.at);
     });
   }
 
@@ -1155,13 +1323,13 @@ export class MapScene extends Phaser.Scene {
    */
   private showMarksAbove(top: number): void {
     const shown: string[] = [];
+    this.slider?.arrowsShown(top === Number.POSITIVE_INFINITY);
     for (const m of this.marks) {
-      const whole = m.bottom <= top;
-      for (const o of m.objs) {
-        const go = o as Phaser.GameObjects.GameObject & { setVisible?(v: boolean): unknown };
-        if (!go.active) continue;
-        go.setVisible?.(whole);
-        if (go.input) go.input.enabled = whole;
+      const whole = m.on && m.pos.y + m.foot <= top;
+      for (const { obj } of m.parts) {
+        if (!obj.active) continue;
+        obj.setVisible(whole);
+        if (obj.input) obj.input.enabled = whole;
       }
       if (whole) shown.push(m.id);
     }
@@ -1197,11 +1365,11 @@ export class MapScene extends Phaser.Scene {
   /**
    * Run `move` from `from` down to 0 over `ms` (with a little overshoot for
    * slides), then call `done` once. The tween draws the motion; the scene clock
-   * makes sure it lands. Phaser's tweens time themselves with Date.now, so a
+   * makes sure it lands. Returns what stops it where it is. Phaser's tweens time themselves with Date.now, so a
    * stalled or frozen page clock (a slow tablet waking up, a test's fixed
    * clock) could leave a sheet half-open forever without the backstop.
    */
-  private glide(from: number, ms: number, overshoot: number, move: (v: number) => void, done: () => void, ease = 'Back.easeOut'): void {
+  private glide(from: number, ms: number, overshoot: number, move: (v: number) => void, done: () => void, ease = 'Back.easeOut'): () => void {
     let finished = false;
     move(from);
     const tween = this.tweens.addCounter({
@@ -1222,6 +1390,11 @@ export class MapScene extends Phaser.Scene {
       move(0);
       done();
     };
-    this.time.delayedCall(ms + 80, finish);
+    const late = this.time.delayedCall(ms + 80, finish);
+    return () => {
+      finished = true;
+      tween.stop();
+      late.remove();
+    };
   }
 }

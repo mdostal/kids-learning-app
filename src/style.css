@@ -769,6 +769,7 @@ html[data-turn]:not([data-turn='0']) [data-upright] :is(.p-card, .fb-card) { max
   appearance: none;
 }
 #a11y-mirrors .a11y-mirror[hidden] { display: none; }
+#a11y-mirrors .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #a11y-mirrors .a11y-mirror:focus { outline: none; }
 #a11y-mirrors .a11y-mirror:focus-visible {
   outline: 6px solid #ffd34d;
