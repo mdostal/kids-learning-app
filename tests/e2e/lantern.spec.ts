@@ -158,14 +158,16 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute(
       'data-place-labels',
       'christmas=Colors and counting|hanukkah=Counting and letters|kwanzaa=Sorting and patterns|letters=Letters|sounds=Sounds and reading|words=Words and spelling|writing=Learning to write|' +
-        'mail=Joined writing and cards|numbers=Counting and numbers|shapes=Shapes and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music|painting=Drawing and painting',
+        'mail=Joined writing and cards|numbers=Counting and numbers|shapes=Shapes and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music|painting=Drawing and painting|huts=Hearing and building words',
     );
     expect(ids(await game.getAttribute('data-place-labels'))).toEqual(HOME_SPOTS.flatMap((s) => (s.placeId || s.doors ? [s.id] : [])));
     await expect(game).toHaveAttribute(
       'data-game-labels',
       'maker/build-house=Shapes|maker/my-room=Making|maker/pattern-quilt=Patterns|shore/shell-sort=Big and small|shore/color-hunt=Colors|' +
         'shore/rhyme-basket=Rhyming|shore/tide-pool-count=Counting|shore/treasure-map=Maps and directions|' +
-        'calm/free-draw=Making|calm/coloring=Making|calm/dot-to-dot=Putting in order',
+        'calm/free-draw=Making|calm/coloring=Making|calm/dot-to-dot=Putting in order|' +
+        'letters/first-sound=First sounds|letters/rhyme-time=Rhyming|letters/picture-word=Reading words|' +
+        'letters/blend-it=Blending sounds|letters/missing-letter=Spelling|letters/syllable-clap=Word beats',
     );
     expect(ids(await game.getAttribute('data-game-labels'))).toEqual([...HOME_PLAYS.flatMap((p) => p.games.map((g) => `${p.placeId}/${g.activityId}`)), ...homeMap.HOME_DOORS.map((d) => `${d.placeId}/${d.activityId}`)]);
     // No label sits on another (playtest 2026-12-11).
@@ -1133,7 +1135,7 @@ test.describe('the lantern look', () => {
     const round = ['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
     await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
 
-    // On the coast tile the column past it (painted, not shown at launch) comes in.
+    // On the coast tile the column past it comes in.
     await walkToCoast(page);
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
     await expect(game).toHaveAttribute('data-world-tiles', /c2r-1 c2r0 c2r1/, { timeout: waitFor(15_000) });
@@ -1152,7 +1154,7 @@ test.describe('the lantern look', () => {
     expect(errors).toEqual([]);
   });
 
-  test('at launch the village and its eight tiles are held: walking east to the coast loads nothing east of it, with no scene change or card, and a reload opens on the coast tile', async ({ page }) => {
+  test('at launch the village and its eight tiles are held: walking east to the coast brings the next column in, with no scene change or card, and a reload opens on the coast tile', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
@@ -1164,15 +1166,15 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
 
     await walkToCoast(page);
-    const walked = [...round.split(' '), 'c0r2', 'c1r2'].sort().join(' ');
+    const walked = [...round.split(' '), 'c0r2', 'c1r2', 'c2r-1', 'c2r0', 'c2r1', 'c2r2'].sort().join(' ');
     const coast = toScreen(TRAIL_NODES.coast);
 
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-card', 'none');
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
-    // At launch the coast is the east edge of the world: nothing past it loads. The west column is still held
+    // The column past it has come in (ow-18), and not the one after that. The west column is still held
     // (a tile is let go only once its middle is more than two tiles away, and the coast is just short of that). The walk's middle part is on the row of tiles south of the village, so the
-    // two tiles of the south under it have come in too (ow-04).
+    // tiles of the south under it have come in too (ow-04).
     await mapSettled(page);
     await expect(game).toHaveAttribute('data-world-tiles', walked, { timeout: waitFor(15_000) });
 
@@ -1184,8 +1186,8 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-guide-at', `${Math.round(coast.x)},${Math.round(coast.y)}`, { timeout: 1_500 });
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
-    // Starting on the coast loads only the window round it: the village and coast columns.
-    const atCoast = ['c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
+    // Starting on the coast loads only the window round it: the village, coast and sea columns.
+    const atCoast = ['c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c2r-1', 'c2r0', 'c2r1', 'home'].join(' ');
     await expect(game).toHaveAttribute('data-world-tiles', atCoast, { timeout: waitFor(15_000) });
 
     // Back west at Christmas sign on the village tile, the village and its eight tiles are held again,
