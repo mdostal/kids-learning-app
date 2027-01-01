@@ -9,7 +9,7 @@ import { SIGN_PINS } from '../../src/core/lantern/mapPins';
 import { insideOutline, PAINTED_BLOCKERS, type PaintedBlocker } from '../../src/core/lantern/paintedGround';
 import { signCaption, signRooms, signSkill, signStars, spotForActivity } from '../../src/core/lantern/signRooms';
 import { inBlock, OPEN_BLOCK } from '../../src/core/lantern/tileBlocks';
-import { HOME_TILE_ID, sharpLimit, tileAt, tilePlan, tilesTouching, WORLD_BOUNDS } from '../../src/core/lantern/worldMap';
+import { HOME_TILE_ID, MAP_SHEET_TILES, sharpLimit, tileAt, tilePlan, tilesTouching, WORLD_BOUNDS } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { GAME_HEIGHT, GAME_WIDTH, MAP_SHEET, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { textHash, withVoicePack } from '../../src/core/voicePack';
@@ -270,6 +270,8 @@ describe('memory (AC6)', () => {
 
   it('up to twelve normal tiles, four sharp ones; above that three', () => {
     for (let held = 1; held <= 16; held++) expect(sharpLimit(held), `${held} held`).toBe(held <= 12 ? 4 : 3);
+    // The picture map's sheets count (ow-16): with nine tiles held, one sheet leaves room for four sharp ones, two do not.
+    expect([1, 2].map((sheets) => sharpLimit(9 + sheets * MAP_SHEET_TILES))).toEqual([4, 3]);
   });
 
   it('over every trail there and back at most 16 normal tiles are held, and never more in all than before the west', () => {

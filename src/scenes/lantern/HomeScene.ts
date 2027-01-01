@@ -29,7 +29,8 @@ import { mendPatch, type PickMend } from '../../core/lantern/mendPatch';
 import { storyPropArt } from '../storyArt';
 import { watchFirstLoad } from '../firstLoad';
 import { DPR, pointerTravel } from '../hiDpi';
-import { blockTiles, findTile, HOME_TILE_ID, largeTile, MAP_OPENS, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { findTile, HOME_TILE_ID, largeTile, MAP_OPENS, MAP_SHEET_TILES, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { mapSheets } from '../../core/lantern/mapStops';
 import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
@@ -106,6 +107,8 @@ const WORLD_SCREEN = worldScreenBounds();
 const BACKDROP_SCREEN = worldScreenBounds(PAINTED_BOUNDS);
 const TILE_BY_ID = new Map(WORLD_TILES.map((t) => [t.id, t]));
 const TILE_BY_TEXTURE = new Map(WORLD_TILES.map((t) => [t.texture, t]));
+/** The picture map's own pictures: they weigh on memory too. */
+const MAP_SHEETS = mapSheets(OPEN_BLOCK);
 /** Each tile's large picture (twice the size), where it has one. */
 const LARGE_OF = new Map(WORLD_TILES.flatMap((t) => { const large = largeTile(t); return large ? [[t.id, large] as const] : []; }));
 const TILE_BY_LARGE_TEXTURE = new Map(WORLD_TILES.flatMap((t) => { const large = LARGE_OF.get(t.id); return large ? [[large.texture, t] as const] : []; }));
@@ -760,8 +763,8 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkOwner.release();
     };
     this.events.on(Phaser.Scenes.Events.PAUSE, endWalk);
-    // The picture map is about to load the whole open land, while this scene stands still: room is made first.
-    const mapOpens = (): void => this.trimLarge(sharpLimit(Math.max(this.smallHeld(), blockTiles(OPEN_BLOCK).length)));
+    // The picture map is about to load its own sheets, while this scene stands still: room is made first.
+    const mapOpens = (): void => this.trimLarge(sharpLimit(this.smallHeld(true)));
     this.events.on(MAP_OPENS, mapOpens);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.PAUSE, endWalk);
@@ -1235,9 +1238,10 @@ export class LanternHomeScene extends Phaser.Scene {
     if (queued) this.load.start();
   }
 
-  /** How many small tiles are in memory or on their way, those the picture map loaded among them: it draws the whole open land. */
-  private smallHeld(): number {
-    return WORLD_TILES.filter((t) => this.loadingTiles.has(t.id) || this.textures.exists(t.texture)).length;
+  /** How many small tiles are in memory or on their way, and the picture map's sheets for what they weigh (`mapComes`: all of them, it is opening). */
+  private smallHeld(mapComes = false): number {
+    const sheets = MAP_SHEETS.filter((s) => mapComes || this.textures.exists(s.texture)).length;
+    return WORLD_TILES.filter((t) => this.loadingTiles.has(t.id) || this.textures.exists(t.texture)).length + sheets * MAP_SHEET_TILES;
   }
 
   /** More small tiles are held than when the large ones were asked for: the ones out of view go first, then the one that shows least. */

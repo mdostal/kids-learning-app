@@ -1,4 +1,4 @@
-updated_at: "2026-12-31T04:50:00-06:00"
+updated_at: "2027-01-01T13:55:00-06:00"
 briefs:
   - topic: "loading-screen"
     surface_kind: "screen"
@@ -35,3 +35,17 @@ briefs:
     source: "standalone"
     story_id: "t-129"
     created_at: "2026-12-31T04:50:00-06:00"
+  - topic: "picture-map-slides"
+    surface_kind: "screen"
+    brief_path: ".pHive/design/picture-map-slides/brief.md"
+    wireframe_path: ".pHive/design/picture-map-slides/brief.md"  # Frame0 is not installed: working pages
+    export_paths:
+      - ".pHive/design/picture-map-slides/v1.jpg"
+      - ".pHive/design/picture-map-slides/v2.jpg"
+    selected_rendition: 2  # picked while the founder was away: a proposal until he has seen it
+    source: "plan-delegated"
+    linked_story: "ow-16-the-picture-map-slides"
+    created_at: "2027-01-01T13:55:00-06:00"
+    constraints_bundle_path: ".pHive/design/picture-map-slides/constraints.md"
+    constraint_doc_path: ".pHive/design/picture-map-slides/accessibility-constraints.md"
+    animations_constraint_doc_path: ".pHive/design/picture-map-slides/animations-constraints.md"

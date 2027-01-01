@@ -47,6 +47,8 @@ Playtest 2026-12-12: the launch block still showed streaked and banded trees, do
 3. `restore_block.py compose -1,-1=3 0,-1=1 -1,0=1 0,0=1 keep=-1,0@1356,1000` composes one master (8256 x 4608). Where two windows hold the same tile, the pictures are cut where they agree best, through the middle of tiles. `keep=<window>@<x>,<y>` says which window's paint to use at a spot when only one take mended it. It writes `cuts.jpg` (look at where the cuts run), `changed/` (the 20 most changed spots, before and after: each must be a repair) and the working tiles `restored/` and `restored2x/`.
 4. Copy `restored/` over `tiles/` (keep the old ones in `backup/`), then `HOME_TILE=1 build.py tiles <worlds> restored2x` writes the small tiles, the home tile and the large tiles (`worlds/tiles2x`).
 5. `npm run join-sheet -- --out <dir>` cuts a close-up of every inside join from the shipped files. Look at each. Add `--block=-3,-1,-2,3` (columns, rows) for land that is not open yet.
+6. `npm run map-sheets` makes the picture map's small pictures again (`worlds/map`, `map_sheets.py`). A test fails until it has run after a tile of the open land was painted.
+7. The picture map goes from stop to stop once the open land is wider or taller than 4 tiles. Each stop needs a window for its arrow: cut it in `map_arrows.py` from the land's best landmark, and name the stop in `src/core/lantern/mapArrows.ts`. `?map=wide` shows the map with the coast before it is open.
 
 ### Opening a new row: `extend_row.py`
 

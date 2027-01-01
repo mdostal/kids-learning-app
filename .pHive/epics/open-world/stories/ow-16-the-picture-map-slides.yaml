@@ -1,7 +1,7 @@
 id: ow-16-the-picture-map-slides
 epic: open-world
 title: The picture map slides, one stop at a time
-status: pending
+status: in_review
 complexity: high
 methodology: tdd
 depends_on:

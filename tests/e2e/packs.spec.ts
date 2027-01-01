@@ -1,3 +1,4 @@
+import { MAP_SHEET_TILES, sharpLimit } from '../../src/core/lantern/worldMap';
 import { PACKS } from '../../src/core/packList';
 import { HOME_SPOTS } from '../../src/core/lantern/homeMap';
 import { blockCells, OPEN_BLOCK, tileId } from '../../src/core/lantern/worldMap';
@@ -80,7 +81,7 @@ test('a tile in view does not change when its sharp picture arrives; it is sharp
   await expect.poll(() => sharpShown(page), { timeout: waitFor(30_000) }).toContain('home');
 });
 
-test('the picture map loads the whole open land, so one sharp tile of four is let go first, and stays away after it closes (ow-10)', async ({ page }) => {
+test('the picture map weighs as much as three tiles: the sharp tiles are as many as memory allows with it, while it is open and after (ow-10, ow-16)', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'plazaE' }] }));
   });
@@ -92,12 +93,14 @@ test('the picture map loads the whole open land, so one sharp tile of four is le
   await expectScene(page, 'home');
   await expect.poll(async () => (await sharpShown(page)).length, { timeout: waitFor(40_000), message: 'four tiles are in view here, all sharp' }).toBe(4);
   await openMap(page);
-  expect((await sharpShown(page)).length, 'sharp tiles under the open map').toBeLessThanOrEqual(3);
-  await page.clock.runFor(2_000); // the tiles of the picture map arrive
+  // Before ow-16 the map drew all sixteen open tiles, and one of the four had to go.
+  const allowed = async (): Promise<number> => sharpLimit(((await page.locator('#game').getAttribute('data-world-tiles')) ?? '').split(' ').filter(Boolean).length + MAP_SHEET_TILES);
+  expect((await sharpShown(page)).length, 'sharp tiles under the open map').toBe(await allowed());
+  await page.clock.runFor(2_000); // the sheet of the picture map arrives
   await tapSpot(page, SPOTS.map);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '0');
   await page.clock.runFor(3_000);
-  expect((await sharpShown(page)).length, 'sharp tiles after it closed').toBe(3);
+  expect((await sharpShown(page)).length, 'sharp tiles after it closed').toBe(await allowed());
 });
 
 test('"Keep the download small": nothing sharp is asked for, the words say so, and switched off the tiles arrive (AC6)', async ({ page, context }) => {

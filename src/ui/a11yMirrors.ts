@@ -144,6 +144,7 @@ function tappable(obj: Obj): boolean {
 
 export class MirrorLayer {
   private root: HTMLDivElement | null = null;
+  private status: HTMLDivElement | null = null;
   private readonly stages: HTMLElement[] = [];
   private entries: Entry[] = [];
   private seq = 0;
@@ -166,6 +167,11 @@ export class MirrorLayer {
     const root = document.createElement('div');
     root.id = 'a11y-mirrors';
     host.append(root);
+    const status = document.createElement('div');
+    status.className = 'a11y-status';
+    status.setAttribute('role', 'status');
+    root.append(status);
+    this.status = status;
     this.root = root;
     this.stages.push(root);
     // A frame after Phaser draws: cheap when nothing moved (no style is written), every frame while a mirror has focus.
@@ -173,6 +179,22 @@ export class MirrorLayer {
     game.scale.on(Phaser.Scale.Events.RESIZE, () => this.sync());
     window.addEventListener('resize', () => this.sync());
     return root;
+  }
+
+  /** Put keyboard focus on a control's mirror: after a press that took the pressed control away (the map's arrows). */
+  focusOn(obj: Phaser.GameObjects.GameObject): void {
+    this.sync();
+    this.entries.find((e) => e.obj === obj && e.shown)?.el.focus({ preventScroll: true });
+  }
+
+  /** Whether keyboard focus is on a control's mirror. */
+  isOn(obj: Phaser.GameObjects.GameObject): boolean {
+    return this.entries.some((e) => e.obj === obj && e.el === document.activeElement);
+  }
+
+  /** Say something that changed on screen and is not under the focus ("The beach side"), when a screen reader is free. */
+  announce(text: string): void {
+    if (this.status) this.status.textContent = text;
   }
 
   /** Another element laid over the canvas the same way (the caption bubble's stage). */
@@ -380,7 +402,7 @@ export class MirrorLayer {
     const wx = (w.left + w.right) / 2;
     const wy = (w.top + w.bottom) / 2;
     const pointer = Object.create(e.scene.input.activePointer) as Phaser.Input.Pointer;
-    Object.assign(pointer, { x: sx, y: sy, worldX: wx, worldY: wy, downX: sx, downY: sy, upX: sx, upY: sy, isDown: true, primaryDown: true, wasTouch: false });
+    Object.assign(pointer, { x: sx, y: sy, worldX: wx, worldY: wy, downX: sx, downY: sy, upX: sx, upY: sy, isDown: true, primaryDown: true, wasTouch: false, wasCanceled: false });
     const lx = r.x + r.width / 2 + (obj.displayOriginX ?? 0);
     const ly = r.y + r.height / 2 + (obj.displayOriginY ?? 0);
     const data = { cancelled: false, stopPropagation() { this.cancelled = true; } };
