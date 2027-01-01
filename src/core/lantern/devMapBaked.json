@@ -54,6 +54,11 @@
       "date": "2026-12-31",
       "export": "content/devmap/exports/2026-12-31-orchard.json",
       "exportedAt": "2026-12-31T09:00:00.000Z"
+    },
+    {
+      "date": "2027-01-01",
+      "export": "content/devmap/exports/2027-01-01-coast.json",
+      "exportedAt": "2027-01-01T22:00:00.000Z"
     }
   ],
   "props": {
@@ -262,7 +267,15 @@
     "stroke-west-bank",
     "stroke-west-lake",
     "stroke-west-snow",
-    "stroke-orchard-apples"
+    "stroke-orchard-apples",
+    "stroke-coast-beach",
+    "stroke-coast-stones",
+    "stroke-coast-huts",
+    "stroke-coast-north",
+    "stroke-coast-palm",
+    "stroke-coast-ovens",
+    "stroke-coast-dune",
+    "stroke-coast-bank"
   ],
   "commentIds": [
     "pin-1797541978654-qwpo"
@@ -1277,6 +1290,72 @@
       {
         "x": -2240,
         "y": 2108
+      }
+    ],
+    "trailNodes/coastRock": [
+      {
+        "x": 3320,
+        "y": 900
+      }
+    ],
+    "trailNodes/coastStones": [
+      {
+        "x": 3600,
+        "y": 1270
+      }
+    ],
+    "trailNodes/sandbar": [
+      {
+        "x": 4420,
+        "y": 1055
+      }
+    ],
+    "trailNodes/huts": [
+      {
+        "x": 4905,
+        "y": 1105
+      }
+    ],
+    "trailNodes/hutsEnd": [
+      {
+        "x": 4850,
+        "y": 690
+      }
+    ],
+    "trailNodes/oasis": [
+      {
+        "x": 4000,
+        "y": -255
+      }
+    ],
+    "trailNodes/oasisPalm": [
+      {
+        "x": 4560,
+        "y": -555
+      }
+    ],
+    "trailNodes/breadOvens": [
+      {
+        "x": 4850,
+        "y": -195
+      }
+    ],
+    "trailNodes/duneEnd": [
+      {
+        "x": 5150,
+        "y": 125
+      }
+    ],
+    "trailNodes/southBank": [
+      {
+        "x": 4330,
+        "y": 1575
+      }
+    ],
+    "trailNodes/starfishSand": [
+      {
+        "x": 3590,
+        "y": 1640
       }
     ]
   }

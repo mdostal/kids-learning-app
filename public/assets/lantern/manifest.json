@@ -3401,6 +3401,141 @@
       "prompt": "none: built from the tiles",
       "steps": "up to 4 x 4 open tiles joined and made small, for the picture map (tools/lantern/world/map_sheets.py)",
       "approved_by": null
+    },
+    "signs/huts.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting, viewing angle and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a small round heap of golden clay sand at the foot, no grass and no snow.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a plump white speech bubble with one plain orange starfish in the middle of it (only the starfish shape: no eyes, no mouth). The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers, no face. Nothing else in the picture.\nThe whole sign is visible and centered, with room on every side, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "signs/painting.webp",
+      "steps": "generated on flat blue, cut out with tools/lantern/signs/cut.py, resized to 320 px high, stored with tools/lantern/to_webp.py; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "signs/games/first-sound.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "One single round wooden game sign for a young children's storybook game, in exactly the same soft 3D carved-wood, felt-and-clay storybook style, warm upper-left lighting and material quality as the wooden sign in the reference picture.\nThe sign is a thick round medallion of warm honey-brown carved wood with a rounded rim, seen straight from the front, with no snow. It has no post and no stand.\nCarved and painted on the face of the medallion, big and filling most of it, in chunky raised relief with bright toy-like colours: one big red apple with a green leaf, and two curved yellow sound waves coming out of its right side.\nThe picture must be simple, bold and readable when the sign is shown very small.\nNo letters, no words, no numbers, no writing of any kind. No characters, no ground, nothing else in the picture.\nThe whole round sign centered and fully inside the frame with space around it, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "a round game sign of the orchard",
+      "steps": "generated on flat blue, cut out with tools/lantern/signs/cut.py, resized to 256 px high, stored with tools/lantern/to_webp.py; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "signs/games/rhyme-time.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "One single round wooden game sign for a young children's storybook game, in exactly the same soft 3D carved-wood, felt-and-clay storybook style, warm upper-left lighting and material quality as the wooden sign in the reference picture.\nThe sign is a thick round medallion of warm honey-brown carved wood with a rounded rim, seen straight from the front, with no snow. It has no post and no stand.\nCarved and painted on the face of the medallion, big and filling most of it, in chunky raised relief with bright toy-like colours: one chunky red toy drum with a white top and a yellow zigzag band around it.\nThe picture must be simple, bold and readable when the sign is shown very small.\nNo letters, no words, no numbers, no writing of any kind. No characters, no ground, nothing else in the picture.\nThe whole round sign centered and fully inside the frame with space around it, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "a round game sign of the orchard",
+      "steps": "generated on flat blue, cut out with tools/lantern/signs/cut.py, resized to 256 px high, stored with tools/lantern/to_webp.py; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "signs/games/picture-word.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "One single round wooden game sign for a young children's storybook game, in exactly the same soft 3D carved-wood, felt-and-clay storybook style, warm upper-left lighting and material quality as the wooden sign in the reference picture.\nThe sign is a thick round medallion of warm honey-brown carved wood with a rounded rim, seen straight from the front, with no snow. It has no post and no stand.\nCarved and painted on the face of the medallion, big and filling most of it, in chunky raised relief with bright toy-like colours: one friendly round green toy frog, sitting, seen from the front.\nThe picture must be simple, bold and readable when the sign is shown very small.\nNo letters, no words, no numbers, no writing of any kind. No other figure, no ground, nothing else in the picture.\nThe whole round sign centered and fully inside the frame with space around it, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "a round game sign of the orchard",
+      "steps": "generated on flat blue, cut out with tools/lantern/signs/cut.py, resized to 256 px high, stored with tools/lantern/to_webp.py; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "signs/games/blend-it.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "One single round wooden game sign for a young children's storybook game, in exactly the same soft 3D carved-wood, felt-and-clay storybook style, warm upper-left lighting and material quality as the wooden sign in the reference picture.\nThe sign is a thick round medallion of warm honey-brown carved wood with a rounded rim, seen straight from the front, with no snow. It has no post and no stand.\nCarved and painted on the face of the medallion, big and filling most of it, in chunky raised relief with bright toy-like colours: one friendly boxy toy robot in red and yellow with two round white eyes and a small antenna, arms up.\nThe picture must be simple, bold and readable when the sign is shown very small.\nNo letters, no words, no numbers, no writing of any kind. No other figure, no ground, nothing else in the picture.\nThe whole round sign centered and fully inside the frame with space around it, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "a round game sign of the orchard",
+      "steps": "generated on flat blue, cut out with tools/lantern/signs/cut.py, resized to 256 px high, stored with tools/lantern/to_webp.py; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "signs/games/missing-letter.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "One single round wooden game sign for a young children's storybook game, in exactly the same soft 3D carved-wood, felt-and-clay storybook style, warm upper-left lighting and material quality as the wooden sign in the reference picture.\nThe sign is a thick round medallion of warm honey-brown carved wood with a rounded rim, seen straight from the front, with no snow. It has no post and no stand.\nCarved and painted on the face of the medallion, big and filling most of it, in chunky raised relief with bright toy-like colours: one big shiny soap bubble with soft pink, violet and green shimmer and a white highlight, just above a yellow bubble wand with a round ring.\nThe picture must be simple, bold and readable when the sign is shown very small.\nNo letters, no words, no numbers, no writing of any kind. No characters, no ground, nothing else in the picture.\nThe whole round sign centered and fully inside the frame with space around it, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "a round game sign of the orchard",
+      "steps": "generated on flat blue, cut out with tools/lantern/signs/cut.py, resized to 256 px high, stored with tools/lantern/to_webp.py; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "signs/games/syllable-clap.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "One single round wooden game sign for a young children's storybook game, in exactly the same soft 3D carved-wood, felt-and-clay storybook style, warm upper-left lighting and material quality as the wooden sign in the reference picture.\nThe sign is a thick round medallion of warm honey-brown carved wood with a rounded rim, seen straight from the front, with no snow. It has no post and no stand.\nCarved and painted on the face of the medallion, big and filling most of it, in chunky raised relief with bright toy-like colours: two chubby open hands clapping together, the left hand with light skin and the right hand with dark brown skin, with three short yellow lines above them that show the clap.\nThe picture must be simple, bold and readable when the sign is shown very small.\nNo letters, no words, no numbers, no writing of any kind. No characters, no ground, nothing else in the picture.\nThe whole round sign centered and fully inside the frame with space around it, on a perfectly flat, even bright blue (#0000FF) background with no shadow and no gradient.",
+      "reference": "a round game sign of the orchard",
+      "steps": "generated on flat blue, cut out with tools/lantern/signs/cut.py, resized to 256 px high, stored with tools/lantern/to_webp.py; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c2r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c2r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c2r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c2r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c3r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c3r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c3r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c3r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2027-01-01",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the master of extend_col.py; WebP at the lowest quality that passes check C2, never lossless; .pHive/epics/open-world/docs/east-paint-record.md",
+      "approved_by": null
+    },
+    "worlds/map/c2r-1.webp": {
+      "provider": "none",
+      "model": "none",
+      "made": "2027-01-01",
+      "prompt": "none: built from the tiles",
+      "steps": "up to 4 x 4 open tiles joined and made small, for the picture map (tools/lantern/world/map_sheets.py)",
+      "approved_by": null
     }
   }
 }
