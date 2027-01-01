@@ -1,0 +1,93 @@
+id: ow-17-paint-the-coast
+epic: open-world
+title: Joins, the crossing, five huts and signs for the coast
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-15-buildings-answer
+description: 'Columns 2..3, rows -1..2 painted in 2 x 2 windows at 4K with extend_col.py; the 4K paint is the master and the normal tiles are made from it. Repairs in the order of design section 8. One sign (Word Beach) and six round signs. The painting stops at $13. Lessons are in west-paint-record.md: cut out little, rough in with plain colour, two passes.'
+acceptance_criteria:
+- 'AC1 (python test): every join of columns -2..3, rows -1..2 has a mean of at most 2.5 and a worst piece under 5 (sharp under 6); joins to closed land are no worse than today''s numbers, which are written down first.'
+- 'AC2 (pictures looked at, independent eye): stepping stones cross the river''s mouth; five whole huts each show a way in from the beach; no smear, streak or cut thing at any join of the coast. Join sheet and a whole picture are attached.'
+- 'AC3 (measured): huts, lighthouse, post box, barn, pool and ovens are within 20 px of where they were; their points on the new paint are written in the record for ow-18.'
+- 'AC4 (test): tiles of columns -2..1 are the same byte for byte outside the named spots.'
+- 'AC5: eight sharp tiles exist, and the small tiles are made from them.'
+- 'AC6: sign and six round signs match the others in size, light and outline; no writing, people or animals in any picture.'
+- 'AC7: every picture and its cost is in docs/east-paint-record.md; total at most $13. No painted thing of another place or faith is mixed into a wrong one.'
+metric:
+  applies: true
+  name: worst short piece of a join on the coast
+  direction: down
+  unit: join-meter points
+  baseline: '12.7'
+  target: '5'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: tools/lantern/world/join_meter.py
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: public/assets/lantern/worlds/tiles
+  change: eight new, named spots on column 1
+- file: public/assets/lantern/worlds/tiles2x
+  change: eight new
+- file: public/assets/lantern/signs
+  change: sign and six round signs
+- file: tools/lantern/world/test_west_joins.py
+  change: also holds the coast
+- file: .pHive/epics/open-world/docs/east-paint-record.md
+  change: new
+references:
+- path: .pHive/epics/open-world/docs/east-design.md
+  relevant_excerpt: Version 2. Section 10 answers each finding of the grill.
+- path: .pHive/epics/open-world/docs/grill-record-east.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+- path: .pHive/epics/open-world/docs/west-paint-record.md
+  relevant_excerpt: What was learned; 14 pictures, $3.78 for four tiles.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-17-paint-the-coast-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

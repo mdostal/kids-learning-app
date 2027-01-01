@@ -1,0 +1,68 @@
+id: ow-20-the-coast-walked
+epic: open-world
+title: The coast walked as a child would, and the review page
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-19-more-to-touch-on-the-coast
+description: 'The whole coast from the deployed site: both arms, six games, every thing, the sliding map, offline, a locked child, Calm.'
+acceptance_criteria:
+- 'AC1: each trail is timed by foot; the numbers replace those of design section 3.'
+- 'AC2: on the deployed dev site each of the six games is started from its hut, played to its star, and the child ends on the beach.'
+- 'AC3: a child who knew the games in Picture Pond finds each from the sign Words, the day''s path, the sticker book and the Jump list; what the path was is written down for each.'
+- 'AC4: the founder''s private review page has clips and before and after pictures of the beach, the list of the six moved games, the sliding map, and what was not checked.'
+- 'AC5: t-127 has the result and the notes for step B.'
+metric:
+  applies: false
+  justification: This story walks and documents the coast that ow-18 opened; its findings are mended with tests, and no number of its own moves.
+steps:
+- id: walk
+  agent: tester
+  description: Walk the coast on the deployed dev site as a child would, with a finger held down and on the slow setting; film it.
+- id: fix
+  agent: developer
+  depends_on:
+  - walk
+  description: Mend what the walk finds, each with a test that fails first.
+- id: review
+  agent: reviewer
+  depends_on:
+  - fix
+  description: Independent review.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, review page updated, design for step B started.
+files_to_modify:
+- file: docs
+  change: review page, numbers in the design
+- file: tests
+  change: one for each fault found
+references:
+- path: .pHive/epics/open-world/docs/east-design.md
+  relevant_excerpt: Version 2. Section 10 answers each finding of the grill.
+- path: .pHive/epics/open-world/docs/grill-record-east.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-20-the-coast-walked-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null
