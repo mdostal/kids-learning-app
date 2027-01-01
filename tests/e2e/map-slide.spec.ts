@@ -1,5 +1,6 @@
 import { MAP_ARROW } from '../../src/core/layout';
-import { expectScene, holdDesign, mapSpot, openMap, SPOTS, tapSpot, welcomed } from './helpers';
+import { expectScene, holdDesign, mapSpot, openMap, SPOTS, tapMapPlace, tapSpot, welcomed } from './helpers';
+import { answerCard } from './lantern-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
 /*
@@ -66,6 +67,14 @@ const nothingOpened = async (page: Page): Promise<void> => {
   await expect(game(page)).toHaveAttribute('data-map', '1');
   await expect(game(page)).toHaveAttribute('data-map-card', 'none');
 };
+
+/** Put the keyboard on a control of the map, once it shows (focus on a hidden button goes nowhere). */
+async function focusMirror(page: Page, name: string): Promise<void> {
+  const button = page.locator(`#a11y-mirrors button[aria-label^="${name}"]`);
+  await expect(button).toBeVisible();
+  await button.focus();
+  await expect(button).toBeFocused();
+}
 
 async function wideMap(page: Page, child: { calm?: boolean; homeAt?: string } = {}, hints = '3'): Promise<void> {
   await page.addInitScript(([own, seen]) => {
@@ -224,12 +233,12 @@ test('the first openings show that the land moves: a nudge, and it is home again
 
 test('by keyboard the focus can be seen after a place’s card opens and after it closes', async ({ page }) => {
   await wideMap(page);
-  await page.locator('#a11y-mirrors button[aria-label^="Christmas"]').focus();
+  await focusMirror(page, 'Christmas');
   const ring = () => page.evaluate(() => !!document.activeElement?.matches('#a11y-mirrors .a11y-mirror:focus-visible'));
   await page.keyboard.press('Enter');
   await expect(game(page)).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(5_000) });
   await expect.poll(ring).toBe(true);
-  await page.locator('#a11y-mirrors button[aria-label="Back to play"]').focus();
+  await focusMirror(page, 'Back to play');
   await page.keyboard.press('Enter');
   await expect(game(page)).toHaveAttribute('data-map-card', 'none');
   await expect.poll(ring).toBe(true);
@@ -336,15 +345,17 @@ test('a touch the tablet takes away from an arrow or a pin is no tap', async ({ 
   await fingers(page, [{ type: 'start', id: 1, x, y, ms: 100 }, { type: 'cancel', id: 1, x, y, ms: 100 }, { type: 'start', id: 1, ...pin, ms: 100 }, { type: 'cancel', id: 1, ...pin, ms: 100 }]);
   await at(page, 'west');
   await nothingOpened(page);
+  // And the keyboard still works after it.
+  await focusMirror(page, 'Christmas');
+  await page.keyboard.press('Enter');
+  await expect(game(page)).toHaveAttribute('data-map-card', 'christmas');
 });
 
 test('in Calm a second Enter goes back, and the focus with it', async ({ page }) => {
   await wideMap(page, { calm: true });
-  await page.locator('#a11y-mirrors button[aria-label^="See the beach side"]').focus();
+  await focusMirror(page, 'See the beach side');
   await page.keyboard.press('Enter');
-  await page.evaluate(async () => {
-    while (!document.activeElement?.getAttribute('aria-label')?.startsWith('See the orchard side')) await new Promise(requestAnimationFrame);
-  });
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label')?.startsWith('See the orchard side'), undefined, { polling: 'raf', timeout: waitFor(5_000) });
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '')).toMatch(/^See the beach side/);
   await at(page, 'west');
@@ -362,6 +373,47 @@ test("today's map: a palm that lay on the ground while a card came and went does
   await fingers(page, [{ type: 'start', id: 2, ...SPOTS.mapClose, ms: 80 }, { type: 'end', id: 2, ...SPOTS.mapClose }]);
   await expect(game(page)).toHaveAttribute('data-map-card', 'none');
   await fingers(page, [{ type: 'end', id: 1, ...palm, ms: 100 }]);
+  await nothingOpened(page);
+});
+
+test("today's map: a palm that lifts first gives way to the finger on a place", async ({ page }) => {
+  await page.goto('/?look=lantern&quality=lite&swoop=0');
+  await expectScene(page, 'home');
+  await welcomed(page);
+  await openMap(page);
+  const palm = { x: 420, y: 180 };
+  const pin = await mapSpot(page, 'shore');
+  await fingers(page, [{ type: 'start', id: 1, ...palm, ms: 80 }, { type: 'start', id: 2, ...pin, ms: 80 }, { type: 'end', id: 1, ...palm, ms: 100 }]);
+  await nothingOpened(page);
+  await fingers(page, [{ type: 'end', id: 2, ...pin }]);
+  await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
+});
+
+test('a press on "Back to play" counts although another finger then drags the land', async ({ page }) => {
+  await wideMap(page);
+  await fingers(page, [{ type: 'start', id: 2, ...SPOTS.mapClose, ms: 60 }, ...drag(1, GROUND, -60, null), { type: 'end', id: 2, ...SPOTS.mapClose }]);
+  await expect(game(page)).toHaveAttribute('data-map', '0');
+});
+
+test('opened from inside a place, a quick second tap on the arrow is answered too', async ({ page }) => {
+  await wideMap(page);
+  await tapSpot(page, SPOTS.mapClose);
+  await expect(game(page)).toHaveAttribute('data-map', '0');
+  await openMap(page);
+  await tapMapPlace(page, 'letters');
+  await expect(game(page)).toHaveAttribute('data-card', 'letters', { timeout: waitFor(40_000) });
+  await answerCard(page, 'go');
+  await expect(game(page)).toHaveAttribute('data-scene', /^world:letters/, { timeout: waitFor(30_000) });
+  await welcomed(page);
+  await openMap(page);
+  const [x, y] = middle('right');
+  await fingers(page, [{ type: 'start', id: 1, x, y }, { type: 'end', id: 1, x, y, ms: 0 }]);
+  await expect(game(page)).toHaveAttribute('data-map-slide', 'moving');
+  await page.evaluate(async () => {
+    while (document.getElementById('game')!.dataset.mapSlide !== 'still') await new Promise(requestAnimationFrame);
+  });
+  await fingers(page, [{ type: 'start', id: 1, x, y }, { type: 'end', id: 1, x, y }]);
+  await expect(game(page)).toHaveAttribute('data-map-answer', `${x},${y}`);
   await nothingOpened(page);
 });
 

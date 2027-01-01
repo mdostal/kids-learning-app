@@ -402,7 +402,7 @@ export class MirrorLayer {
     const wx = (w.left + w.right) / 2;
     const wy = (w.top + w.bottom) / 2;
     const pointer = Object.create(e.scene.input.activePointer) as Phaser.Input.Pointer;
-    Object.assign(pointer, { x: sx, y: sy, worldX: wx, worldY: wy, downX: sx, downY: sy, upX: sx, upY: sy, isDown: true, primaryDown: true, wasTouch: false });
+    Object.assign(pointer, { x: sx, y: sy, worldX: wx, worldY: wy, downX: sx, downY: sy, upX: sx, upY: sy, isDown: true, primaryDown: true, wasTouch: false, wasCanceled: false });
     const lx = r.x + r.width / 2 + (obj.displayOriginX ?? 0);
     const ly = r.y + r.height / 2 + (obj.displayOriginY ?? 0);
     const data = { cancelled: false, stopPropagation() { this.cancelled = true; } };

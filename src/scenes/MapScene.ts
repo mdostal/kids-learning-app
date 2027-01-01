@@ -127,6 +127,8 @@ interface Press {
   at: Pt;
   look?: (pressed: boolean) => void;
   slid?: (at: Pt) => void;
+  wayOut?: boolean;
+  ground?: boolean;
 }
 
 /**
@@ -259,21 +261,22 @@ export class MapScene extends Phaser.Scene {
     const clip = this.mask((m) => m.fillRoundedRect(P.left, P.top, P.right - P.left, P.bottom - P.top, S.radius - S.rim));
     const land = this.drawWorld(painted, clip, block, start);
 
-    // Tap open painted ground to hop right there (on the home map).
-    if (painted && inHub) {
+    // Tap open painted ground to hop right there (on the home map). Where the map slides it also answers a press it can't act on.
+    if (painted && (inHub || slides)) {
       const W = MAP_SHEET.world;
       const worldZone = this.add
         .zone((P.left + P.right) / 2, (P.top + P.bottom) / 2, P.right - P.left, P.bottom - P.top)
         .setName('map-world-tap')
-        .setInteractive({ useHandCursor: true });
+        .setInteractive({ useHandCursor: inHub });
       sheet.add(worldZone);
       this.onTap(worldZone, (at, from) => {
         if (this.card || Phaser.Math.Distance.Between(from.x, from.y, at.x, at.y) > SLIDE.tap) return;
         if (this.slider?.guarded(at)) return this.slider.answer(at);
+        if (!inHub) return;
         sound.play(Tones.tap);
         // A tap on the pale land beyond goes as far as the open land does.
         this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(at.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(at.y, W.y + 1, W.y + W.height - 1) }, this.slider?.stop));
-      }, { slid: (at) => this.slider?.answer(at) });
+      }, { slid: (at) => this.slider?.answer(at), ground: true });
     }
 
     // One pin for every sign on the home map (one for every place in the classic look, which has no signs).
@@ -498,7 +501,7 @@ export class MapScene extends Phaser.Scene {
       free: () => !this.card && !this.closing,
       sheetY: () => this.sheet?.y ?? 0,
       closeBox: () => ({ left: close.x - r, right: close.x + r, top: close.y - r, bottom: close.y + r }),
-      dropPresses: () => this.dropPresses(),
+      dropPresses: () => this.dropPresses(true),
       onTap: (target, act, look) => this.onTap(target, act, { look }),
       glide: (...a) => this.glide(...a),
       sound: () => services(this).sound.play(Tones.tap),
@@ -1240,11 +1243,12 @@ export class MapScene extends Phaser.Scene {
    * Every finger has its own press, and a tap spends the others: what lies under a resting palm is not the child's choice.
    * `slid`: what a press that began while the land was moving does when it lifts (the thing is not under it any more).
    * `wayOut`: works while another finger holds the land too.
+   * `ground`: gives way to a finger that is on a thing, whichever lifts first: that one chose, this one may be a palm.
    */
-  private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut }: { look?: (pressed: boolean) => void; slid?: (at: Pt) => void; wayOut?: boolean } = {}): void {
+  private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut, ground }: Pick<Press, 'look' | 'slid' | 'wayOut' | 'ground'> = {}): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.slider?.dragged && !wayOut) return; // a finger has the land
-      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined });
+      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined, wayOut, ground });
       look?.(true);
     });
     if (look) target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => look(false));
@@ -1254,15 +1258,19 @@ export class MapScene extends Phaser.Scene {
       this.presses.delete(pointer.id);
       press.look?.(false);
       if (this.closing || pointer.wasCanceled) return;
+      if (ground && [...this.presses.values()].some((p) => !p.ground)) return;
       this.dropPresses();
       act(screenAt(pointer), press.at);
     });
   }
 
-  /** No finger that is down may still tap. */
-  private dropPresses(): void {
-    for (const p of this.presses.values()) p.look?.(false);
-    this.presses.clear();
+  /** No finger that is down may still tap, but for one on the way out when the land begins to move (`butWayOut`). */
+  private dropPresses(butWayOut = false): void {
+    for (const [id, p] of this.presses) {
+      if (butWayOut && p.wayOut) continue;
+      p.look?.(false);
+      this.presses.delete(id);
+    }
   }
 
   /** Close the map, then fast-hop to the place (hub) or jump there (anywhere else). */
