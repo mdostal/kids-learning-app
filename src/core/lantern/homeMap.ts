@@ -706,6 +706,33 @@ export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height:
   { id: 'words', x: -945, y: 2054, width: 400, height: 126, windows: [{ x: -955, y: 2022 }, { x: -848, y: 2014 }], doorstep: false },
 ];
 
+/**
+ * The other painted things that stand beside a sign (ow-15): a tap on one does what its sign does. They are not
+ * houses: no lamplight, no window lit at dusk. HomeScene lays them below everything else that is tapped, so a toy,
+ * a critter or a find on one keeps its own tap. Centre and size in painting px.
+ */
+export const SIGN_BUILDINGS: readonly (Pt & { id: TrailNode; width: number; height: number })[] = [
+  // The book house and its two big books.
+  { id: 'sounds', x: -1018, y: 1080, width: 308, height: 416 },
+  { id: 'sounds', x: -760, y: 1140, width: 300, height: 430 },
+  // The bookshelf, and the big books with the little doors: the path from the Writing sign leads to them.
+  { id: 'writing', x: -570, y: 520, width: 270, height: 290 },
+  { id: 'writing', x: -1000, y: 536, width: 560, height: 496 },
+  // The letter box, and the shop it stands by.
+  { id: 'mail', x: -260, y: 658, width: 340, height: 290 },
+  { id: 'mail', x: -140, y: 860, width: 96, height: 130 },
+  { id: 'letters', x: -355, y: 1270, width: 334, height: 236 },
+  // The wooden shop of the market.
+  { id: 'numbers', x: 992, y: 890, width: 216, height: 226 },
+  // The hollow log.
+  { id: 'woods', x: 424, y: -490, width: 284, height: 224 },
+  // The rest of the Dress-up House, and the cottage that stands in the same yard.
+  { id: 'house', x: 2570, y: 1270, width: 300, height: 270 },
+  { id: 'house', x: 2556, y: 1016, width: 270, height: 236 },
+  // The farm shop's own wooden sign, with nothing on it.
+  { id: 'shapes', x: 880, y: 1924, width: 90, height: 116 },
+];
+
 /** Where the guide stands on a fresh launch. */
 export const HOME_START: TrailNode = 'plaza';
 

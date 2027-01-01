@@ -1,0 +1,63 @@
+id: ow-15-buildings-answer
+epic: open-world
+title: A painted building answers like its sign
+status: in_progress
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-14-drawing-lives-in-the-orchard
+description: 'Triage t-142, from the walk of the south: doors, windows and signs that look like something to tap do nothing. The farm shop and the school were done in ow-06. Left: the painted buildings of the other signs, the shop''s blank wooden sign, the haystacks and the well. Also five fir tap areas with no tree under them, left from before the land was painted anew. Design and grill: docs/buildings-design.md, docs/grill-record-buildings.md.'
+acceptance_criteria:
+- 'AC1 (unit, browser): a tap on the book house (sounds), bookshelf and big books (writing), letter box and its shop (mail), letter blocks (letters), wooden market shop (numbers), hollow log (woods), and the whole Dress-up House with the cottage beside it (house) walks the guide to that sign and opens its card, near or far.'
+- 'AC2 (unit): what lies over a building keeps its own tap: signs, game signs, critters, toys, treasures, doors and chimneys. No building lies over another sign''s sign, game or thing.'
+- 'AC3 (browser): the blank wooden sign by the farm shop opens the Shapes card.'
+- 'AC4 (unit, looked at): every shaking tree is a painted tree. The firs without one are moved to painted trees in view of their stop, or gone.'
+- 'AC5 (browser, looked at): each haystack shivers and drops straw, the well splashes; each has a sound, both calm with reduced motion, and the painting is whole again after.'
+- 'AC6 (browser): a lift over a sign, a building or a painted thing acts only when the press began on it. A finger that walked the guide, or that the map scrolled under, opens and starts nothing.'
+- 'AC7: no new picture file and no new spoken line.'
+metric:
+  applies: true
+  name: painted buildings beside a sign that do not open its card
+  direction: down
+  unit: buildings
+  baseline: '10'
+  target: '0'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: tests/unit/buildings.test.ts
+  verify_at: integrate
+  owner: tester
+steps:
+- id: test-spec
+  agent: tester
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass with data in homeMap.ts and worldThings.ts and as little scene code as possible.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: Pull request into dev, all checks, preview looked at. The orchestrator merges.
+files_to_modify:
+- file: src/core/lantern/homeMap.ts
+  change: SIGN_BUILDINGS boxes
+- file: src/core/lantern/worldThings.ts
+  change: haystacks, well, the firs
+- file: src/scenes/lantern/HomeScene.ts
+  change: straw, splash, lift after a walk
+- file: src/core/sound.ts
+  change: rustle and splash tones
+design_decisions:
+- decision: The big north-west books open Writing
+  rationale: Nearest sign, and the path from it leads to their door.
+- decision: The bridge and the stones to it are left
+  rationale: They lead into land that is not open yet (t-127).

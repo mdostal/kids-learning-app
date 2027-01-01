@@ -21,7 +21,7 @@ import SOUTH from './southThings.json' with { type: 'json' };
  * What a tap does:
  * - `pick`: the part pops out of where it lies and grows back a little later (garden vegetables, fallen apples, the
  *   fruit of a basket). What it leaves behind: `WorldThing.leaves`.
- * - `shake`: the tree shivers from its foot and drops puffs of snow (snowy firs).
+ * - `shake`: the tree shivers from its foot and drops puffs of snow (snowy firs); a haystack drops straw (`WorldThing.drops`).
  * - `swing`: the lantern swings from its hook and glows brighter.
  * - `puff`: the chimney puffs a few rings of smoke.
  * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
@@ -32,11 +32,12 @@ import SOUTH from './southThings.json' with { type: 'json' };
  * - `ring`: the school bell swings in its tower and rings (ow-04).
  * - `quack`: the duck bobs on the pond and quacks (ow-04).
  * - `turn`: the river pushes the mill wheel round: its spokes go round inside the rim, with small splashes (ow-12).
+ * - `splash`: the water in the well splashes up, twice (ow-15).
  * - `dusk`: the sun-and-moon bell rings and the home map drifts into dusk, or back to day (PANT-2651).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'turn' | 'dusk';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'turn' | 'splash' | 'dusk';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'turn', 'dusk'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'turn', 'splash', 'dusk'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. A ride and a spin begin with a walk: they last until they are done, and so does a turn. */
 export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
@@ -49,6 +50,7 @@ export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
   ring: 2400,
   quack: 1400,
   turn: 2800,
+  splash: 1500,
   dusk: 1200,
 };
 
@@ -75,6 +77,8 @@ export interface ThingPart {
    * turn put its `at`, and a tap reaches it there (`pickPlaced`).
    */
   hangs?: boolean;
+  /** What a `shake` cuts out along, where the picture has more than snow round it (painting px). Without it the cut fades out at its edges. */
+  outline?: readonly Pt[];
   /** A picked part that leaves grass or an empty basket: what is mended while it is gone, and with what. */
   mend?: PickMend;
 }
@@ -89,6 +93,8 @@ export interface WorldThing {
   parts: readonly ThingPart[];
   /** What a `pick` leaves behind: the garden's soil, the grass beside an apple, or the basket with its fruit out of it. */
   leaves?: 'soil' | 'grass' | 'basket';
+  /** What a `shake` lets fall, when it is not snow. */
+  drops?: 'straw';
   /**
    * The painted house this thing is part of (a door, a chimney). A tap on it plays its reaction and
    * then does what a tap on the house does: the guide walks over and asks "go in?".
@@ -167,50 +173,71 @@ export const FIRS_EAST: WorldThing = {
   parts: [{ id: 'fir-1', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } }],
 };
 
-/** A snow-dusted pine along the West Town trail between Doodle Path and Cloud Meadow (-1, 0). */
-export const FIRS_WEST_MEADOW: WorldThing = {
-  id: 'firs-west-meadow',
-  tap: 'shake',
-  node: 'writing',
-  area: { x: -780, y: 605, width: 110, height: 110 },
-  parts: [{ id: 'pine-west', at: { x: -780, y: 605 }, r: 38, cut: { x: -780, y: 605, width: 110, height: 110 } }],
-};
-
-/** A tall whispering pine east of the Whisper Woods clearing (0, -1). */
+/** The two tall pines by the Whisper Woods sign (0, -1). */
 export const FIRS_NORTH: WorldThing = {
   id: 'firs-north',
   tap: 'shake',
   node: 'woods',
-  area: { x: 960, y: -560, width: 110, height: 110 },
-  parts: [{ id: 'pine-north', at: { x: 960, y: -560 }, r: 38, cut: { x: 960, y: -560, width: 110, height: 110 } }],
+  area: { x: 796, y: -572, width: 222, height: 230 },
+  parts: [
+    { id: 'pine-small', at: { x: 722, y: -540 }, r: 42, cut: { x: 722, y: -560, width: 124, height: 216 } },
+    { id: 'pine-tall', at: { x: 845, y: -560 }, r: 52, cut: { x: 845, y: -580, width: 158, height: 252 } },
+  ],
 };
 
-/** A snowy forest pine in the north-west pine clearing (-1, -1). */
+/** The snow-laden firs of the north-west clearing (-1, -1). */
 export const FIRS_NW: WorldThing = {
   id: 'firs-nw',
   tap: 'shake',
   node: 'nwClearing',
-  area: { x: -340, y: -460, width: 110, height: 110 },
-  parts: [{ id: 'pine-nw', at: { x: -340, y: -460 }, r: 38, cut: { x: -340, y: -460, width: 110, height: 110 } }],
+  area: { x: -641, y: -286, width: 346, height: 420 },
+  parts: [
+    { id: 'fir-small', at: { x: -745, y: -230 }, r: 60, cut: { x: -745, y: -236, width: 176, height: 300 } },
+    { id: 'fir-tall', at: { x: -585, y: -280 }, r: 80, cut: { x: -580, y: -286, width: 276, height: 460 } },
+  ],
 };
 
-/** A breezy coastal pine on the north-east headlands (1, -1). */
-export const FIRS_NE: WorldThing = {
-  id: 'firs-ne',
+const outlineOf = (...points: (readonly [number, number])[]): Pt[] => points.map(([x, y]) => ({ x, y }));
+
+/** The three haystacks by the farm shop (ow-15): each shivers for itself and sheds a little straw. */
+export const HAYSTACKS: WorldThing = {
+  id: 'haystacks',
   tap: 'shake',
-  node: 'neCoast',
-  area: { x: 1660, y: -310, width: 110, height: 110 },
-  parts: [{ id: 'pine-ne', at: { x: 1660, y: -310 }, r: 38, cut: { x: 1660, y: -310, width: 110, height: 110 } }],
+  drops: 'straw',
+  node: 's40p11',
+  area: { x: 902, y: 1638, width: 380, height: 312 },
+  parts: [
+    {
+      id: 'stack-west',
+      at: { x: 782, y: 1640 },
+      r: 60,
+      cut: { x: 782, y: 1632, width: 148, height: 176 },
+      outline: outlineOf([752, 1548], [766, 1546], [772, 1568], [800, 1578], [826, 1606], [828, 1620], [848, 1652], [852, 1690], [834, 1700], [800, 1714], [750, 1716], [718, 1702], [712, 1670], [720, 1648], [715, 1622], [722, 1594], [744, 1572]),
+    },
+    {
+      id: 'stack-front',
+      at: { x: 902, y: 1710 },
+      r: 60,
+      cut: { x: 902, y: 1706, width: 152, height: 180 },
+      outline: outlineOf([876, 1622], [888, 1622], [890, 1640], [920, 1650], [944, 1682], [948, 1700], [964, 1728], [974, 1748], [960, 1772], [920, 1788], [870, 1790], [832, 1774], [830, 1742], [842, 1722], [834, 1694], [842, 1664], [872, 1642]),
+    },
+    {
+      id: 'stack-tall',
+      at: { x: 1010, y: 1600 },
+      r: 76,
+      cut: { x: 1006, y: 1594, width: 182, height: 224 },
+      outline: outlineOf([976, 1486], [986, 1486], [990, 1508], [1030, 1526], [1058, 1560], [1060, 1582], [1084, 1620], [1092, 1654], [1066, 1684], [1040, 1700], [980, 1704], [956, 1700], [946, 1676], [918, 1650], [922, 1616], [930, 1598], [922, 1578], [936, 1538], [972, 1512]),
+    },
+  ],
 };
 
-/** A shady pine in the south-west meadow near Letter Garden (-1, 1). */
-export const FIRS_SW: WorldThing = {
-  id: 'firs-sw',
-  tap: 'shake',
-  // The end of the painted path south-west of the Letters crossing (drawn 2026-12-19).
-  node: 's4p7',
-  area: { x: -640, y: 1265, width: 110, height: 110 },
-  parts: [{ id: 'pine-sw', at: { x: -640, y: 1265 }, r: 38, cut: { x: -640, y: 1265, width: 110, height: 110 } }],
+/** The school's well (ow-15): a tap splashes up out of its dark mouth. */
+export const WELL: WorldThing = {
+  id: 'well',
+  tap: 'splash',
+  node: 's38p21',
+  area: { x: -162, y: 1996, width: 200, height: 236 },
+  parts: [{ id: 'water', at: { x: -172, y: 2034 }, r: 44 }],
 };
 
 /** The Christmas cabin's lanterns: one hanging from the porch roof, one standing on the step rail. */
@@ -425,7 +452,6 @@ export const DECK_LANTERN: WorldThing = {
 /** A point on the two tiles of the painting orchard (their own pixels, as measured) as a world point. */
 const orchard = (row: 1 | 2, x: number, y: number): Pt => ({ x: -2752 + x, y: 768 * row + y });
 
-const outlineOf = (...points: (readonly [number, number])[]): Pt[] => points.map(([x, y]) => ({ x, y }));
 const oval = (x: number, y: number, rx: number, ry: number): Pt[] =>
   Array.from({ length: 16 }, (_, i) => ({ x: x + rx * Math.cos((i * Math.PI) / 8), y: y + ry * Math.sin((i * Math.PI) / 8) }));
 
@@ -624,11 +650,10 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   FIRS_WEST,
   FIRS_SOUTH,
   FIRS_EAST,
-  FIRS_WEST_MEADOW,
   FIRS_NORTH,
   FIRS_NW,
-  FIRS_NE,
-  FIRS_SW,
+  HAYSTACKS,
+  WELL,
   PORCH_LANTERNS,
   HANUKKAH_CHIMNEY,
   ICE_POND,

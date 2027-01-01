@@ -9,7 +9,7 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, SLED_BARE_KEY, treasureKey } from '../../core/lantern/assets';
 import { besideFriends, buddyTarget, FRIEND_GREET_TONES, friendsAtHome, nearFriend, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { clearOfSigns, critterStop, doorNode, exitDoor, findDoor, findSpot, gameNode, guideStill, HOME_DOORS, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, livesAtDoor, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotFor, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomeDoor, type HomeGame, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { clearOfSigns, critterStop, doorNode, exitDoor, findDoor, findSpot, gameNode, guideStill, HOME_DOORS, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, livesAtDoor, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SIGN_BUILDINGS, SPOT_CRITTERS, spotCritterNode, spotFor, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomeDoor, type HomeGame, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { placeGames, signDoors, signSkill, signStars } from '../../core/lantern/signRooms';
 import { EASEL_TILE } from '../../core/lantern/easel';
 import { EaselPicture } from './easelPicture';
@@ -155,6 +155,8 @@ const FX_SHADE = 'lantern.fx.shade';
 const FX_SOIL = 'lantern.fx.soil';
 /** A soft puff of snow shaken off a fir, and a soft puff of chimney smoke (greyer, so it shows over snowy roofs). */
 const FX_PUFF = 'lantern.fx.puff';
+/** The touch areas of `SIGN_BUILDINGS`: below every sign, toy, critter and find on the map, whose depth is its foot's y. */
+const BUILDING_DEPTH = -10_000;
 const FX_SMOKE = 'lantern.fx.smoke';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.5;
@@ -2180,7 +2182,7 @@ export class LanternHomeScene extends Phaser.Scene {
     // even when a walker stands behind it, including at negative world coordinates.
     const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30)
       .setDepth(1).setInteractive({ useHandCursor: true });
-    hit.on(Phaser.Input.Events.POINTER_UP, () => {
+    this.onOwnTap(hit, () => {
       if (this.card || this.leaving || this.devEditing) return;
       this.svc.sound.play(Tones.tap);
       thereAndBack(this, sign, { scaleX: scale * 1.12, scaleY: scale * 0.9 }, { duration: 90 });
@@ -2387,11 +2389,41 @@ export class LanternHomeScene extends Phaser.Scene {
       const h = house.height * HOME_MAP.scale;
       if (house.doorstep !== false) this.lightDoorstep(spot, at, w, h, idx);
       const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
-      zone.on(Phaser.Input.Events.POINTER_UP, () => {
+      this.onOwnTap(zone, () => {
         if (this.card || this.leaving || this.devEditing) return;
         this.svc.sound.play(Tones.tap);
         this.visit(spot);
       });
+    });
+    for (const building of SIGN_BUILDINGS) {
+      const spot = findSpot(building.id);
+      if (!spot) continue;
+      const at = toScreen(building);
+      const zone = this.add
+        .zone(at.x, at.y, building.width * HOME_MAP.scale, building.height * HOME_MAP.scale)
+        .setDepth(BUILDING_DEPTH)
+        .setInteractive({ useHandCursor: true })
+        .setName(`building-${building.id}`);
+      this.onOwnTap(zone, () => {
+        if (this.card || this.leaving || this.devEditing) return;
+        this.svc.sound.play(Tones.tap);
+        this.visit(spot);
+      });
+    }
+  }
+
+  /**
+   * A tap on `zone`: a press that began on it and a lift over it. A finger that walked the guide and comes up over
+   * it, or that the map scrolled under, does nothing (docs/decisions.md, 2026-12-27).
+   */
+  private onOwnTap(zone: Phaser.GameObjects.Zone, tapped: (p: Phaser.Input.Pointer) => void): void {
+    let pressed = false;
+    zone.on(Phaser.Input.Events.POINTER_DOWN, () => (pressed = true));
+    zone.on(Phaser.Input.Events.POINTER_OUT, () => (pressed = false));
+    zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+      const own = pressed;
+      pressed = false;
+      if (own) tapped(p);
     });
   }
 
@@ -2764,14 +2796,7 @@ export class LanternHomeScene extends Phaser.Scene {
       .zone(at.x, at.y, door.thing.width * HOME_MAP.scale, door.thing.height * HOME_MAP.scale)
       .setInteractive({ useHandCursor: true })
       .setName(`door-${door.placeId}/${door.activityId}`);
-    // A lift counts only for a press that began here (docs/decisions.md, 2026-12-27).
-    let pressed = false;
-    zone.on(Phaser.Input.Events.POINTER_DOWN, () => (pressed = true));
-    zone.on(Phaser.Input.Events.POINTER_OUT, () => (pressed = false));
-    zone.on(Phaser.Input.Events.POINTER_UP, () => {
-      if (pressed) press();
-      pressed = false;
-    });
+    this.onOwnTap(zone, press);
   }
 
   /** The child's last free drawing hangs on the easel; the guide says so once for each, never over himself or a card. */
@@ -3298,7 +3323,7 @@ export class LanternHomeScene extends Phaser.Scene {
       // The zone's box, and within it the thing's own touch area where that is not the whole box (`onThing`).
       if (zone.input) zone.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => box.contains(x, y) && this.onThing(thing, zone, x, y);
       this.thingZones.set(thing.id, zone);
-      zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+      this.onOwnTap(zone, (p) => {
         if (this.card || this.leaving) return;
         const house = thing.house ? HOME_SPOTS.find((s) => s.id === thing.house) : undefined;
         if (this.playing && !house) return;
@@ -3386,8 +3411,9 @@ export class LanternHomeScene extends Phaser.Scene {
     const moved = (most: ThingMoved): void => this.markMoved(key, most);
     if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
     else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
-    const tex = part.cut && !southThing && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
-    if (thing.tap === 'shake') this.shake(part, tex, moved);
+    const tex = part.cut && !southThing && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut, part.outline) : null;
+    if (thing.tap === 'shake') this.shake(part, tex, moved, thing.drops === 'straw');
+    else if (thing.tap === 'splash') this.splash(part, moved);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
     else if (thing.tap === 'puff') this.puff(part, moved);
     else if (thing.tap === 'ride') {
@@ -3489,15 +3515,15 @@ export class LanternHomeScene extends Phaser.Scene {
     view.walkPath(walkToSpot({ x: view.x / s, y: view.y / s }, { x: home.x / s, y: home.y / s }, this.openEdges()).map(toScreen));
   }
 
-  /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. With motion still it only stirs, and little snow falls. */
-  private shake(part: ThingPart, tex: string | null, moved: (most: ThingMoved) => void): void {
+  /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. With motion still it only stirs, and little snow falls. A haystack sheds `straw`. */
+  private shake(part: ThingPart, tex: string | null, moved: (most: ThingMoved) => void, straw = false): void {
     const s = HOME_MAP.scale;
     const box = part.cut ?? { ...part.at, width: part.r * 2, height: part.r * 3 };
     const foot = toScreen({ x: box.x, y: box.y + box.height / 2 });
     const puffs = this.motionStill ? 4 : 9;
     if (tex) {
       const tree = this.add.image(foot.x, foot.y, tex).setOrigin(0.5, 1).setScale(s).setDepth(foot.y + 1);
-      const a = this.motionStill ? 1.5 : 4;
+      const a = this.motionStill ? 1.5 : straw ? 3 : 4;
       const { most, note } = measure(tree, puffs);
       this.tweens.chain({
         targets: tree,
@@ -3517,12 +3543,15 @@ export class LanternHomeScene extends Phaser.Scene {
     for (let i = 0; i < puffs; i++) {
       const at = toScreen({ x: box.x + (Math.random() - 0.5) * box.width * 0.7, y: box.y - box.height / 2 + Math.random() * box.height * 0.6 });
       const size = (10 + Math.random() * 12) * s;
-      const puff = this.add.image(at.x, at.y, FX_PUFF).setDisplaySize(size, size).setAlpha(0).setDepth(foot.y + 2);
+      const puff = straw
+        ? this.add.rectangle(at.x, at.y, size * 1.5, 4, [0xf3cf5a, 0xd9a22e, 0xffe28a][i % 3]).setAngle(Math.random() * 180)
+        : this.add.image(at.x, at.y, FX_PUFF).setDisplaySize(size, size);
+      puff.setAlpha(0).setDepth(foot.y + 2);
       this.tweens.chain({
         targets: puff,
         tweens: [
           { alpha: 1, duration: 80, delay: i * 45 },
-          { y: Math.min(foot.y, at.y + box.height * s * 0.45), x: at.x + (Math.random() - 0.5) * size, alpha: 0, displayWidth: size * 1.8, displayHeight: size * 1.4, duration: 650 + Math.random() * 200, ease: 'Quad.easeIn' },
+          { y: Math.min(foot.y, at.y + box.height * s * 0.45), x: at.x + (Math.random() - 0.5) * size, alpha: 0, ...(straw ? { angle: puff.angle + 120 } : { displayWidth: size * 1.8, displayHeight: size * 1.4 }), duration: 650 + Math.random() * 200, ease: 'Quad.easeIn' },
         ],
         onComplete: () => puff.destroy(),
       });
@@ -3597,6 +3626,39 @@ export class LanternHomeScene extends Phaser.Scene {
         },
       });
     }
+  }
+
+  /** Water splashes up out of the well's mouth and falls back, and a smaller splash follows. With motion still a ring of light on the water comes and goes. */
+  private splash(part: ThingPart, moved: (most: ThingMoved) => void): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    const still = this.motionStill;
+    const WATER = 0xcfeef6;
+    const ring = this.add.ellipse(at.x, at.y, part.r * 1.5 * s, part.r * 0.55 * s, WATER, 0.35).setStrokeStyle(3, WATER, 0.9).setAlpha(0).setDepth(at.y + 200);
+    const drops = still ? [] : Array.from({ length: 12 }, (_, i) => this.add.circle(at.x, at.y, (i % 3) + 4, WATER, 0.95).setAlpha(0).setDepth(at.y + 201));
+    const most: ThingMoved = { angle: 0, lift: 0, lines: drops.length };
+    const way = { t: 0 };
+    this.tweens.add({
+      targets: way,
+      t: 1,
+      duration: 1300,
+      onUpdate: () => {
+        ring.setAlpha(Math.sin(Math.PI * way.t)).setScale(still ? 1 : 0.5 + 0.5 * way.t);
+        drops.forEach((drop, i) => {
+          // Eight drops go up at once, four lower ones a little after.
+          const late = i >= 8;
+          const t = Phaser.Math.Clamp((way.t - (late ? 0.45 : 0)) / 0.55, 0, 1);
+          const up = (late ? 34 : 50 + (i % 4) * 14) * s * 4 * t * (1 - t);
+          drop.setPosition(at.x + ((i % 8) - 3.5) * (late ? 7 : 10) * s * t, at.y - up).setAlpha(t <= 0 || t >= 1 ? 0 : Math.min(1, 4 * (1 - t)));
+          most.lift = Math.max(most.lift, up);
+        });
+      },
+      onComplete: () => {
+        moved(most);
+        ring.destroy();
+        for (const drop of drops) drop.destroy();
+      },
+    });
   }
 
   /**
@@ -4058,7 +4120,7 @@ export class LanternHomeScene extends Phaser.Scene {
    * its edges feathered so it blends into the painting as it moves. It may span tiles.
    * Made once; null while any tile under it is not loaded.
    */
-  private cutTexture(key: string, cut: Pt & { width: number; height: number }): string | null {
+  private cutTexture(key: string, cut: Pt & { width: number; height: number }, outline?: readonly Pt[]): string | null {
     if (this.textures.exists(key)) return key;
     const left = cut.x - cut.width / 2;
     const top = cut.y - cut.height / 2;
@@ -4071,7 +4133,13 @@ export class LanternHomeScene extends Phaser.Scene {
     const ctx = tex.getContext();
     this.drawTiles(ctx, tiles, left, top);
     ctx.globalCompositeOperation = 'destination-in';
-    for (const [x1, y1] of [
+    if (outline) {
+      ctx.beginPath();
+      for (const p of outline) ctx.lineTo(p.x - left, p.y - top);
+      ctx.closePath();
+      ctx.fillStyle = '#000';
+      ctx.fill();
+    } else for (const [x1, y1] of [
       [w, 0],
       [0, h],
     ] as const) {

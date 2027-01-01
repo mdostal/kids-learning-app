@@ -33,6 +33,8 @@ test.describe('with reduced motion', () => {
     // A fir shivers 4 degrees and sheds nine puffs of snow with motion on; the chimney lets go four puffs, the last rising 149 px (t-149).
     ['snowy fir', { x: 165, y: 705 }, { angle: 1.5, lift: 0, lines: 4 }],
     ['chimney', { x: 818, y: 134 }, { angle: 0, lift: 110, lines: 2 }],
+    // ow-15. With motion on a haystack shivers 3 degrees and the well throws twelve drops; still, the haystack sheds a little straw and a ring of light comes and goes on the water.
+    ['haystack', { x: 902, y: 1710 }, { angle: 1.5, lift: 0, lines: 4 }],
   ] as [string, Pt, { angle: number; lift: number; lines: number }][]) {
     test(`the ${name} answers a touch with a small movement, and then nothing keeps moving`, async ({ page }) => {
       const errors: string[] = [];

@@ -152,8 +152,8 @@ describe('things that move when tapped', () => {
   it('cut their moving picture from painted launch tiles, around the part', () => {
     for (const t of moving) {
       for (const part of t.parts) {
-        // A chimney puffs and the guide spins; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
-        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride') continue;
+        // A chimney puffs, the well splashes and the guide spins; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
+        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride' || t.tap === 'splash') continue;
         const cut = part.cut;
         expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
         expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);

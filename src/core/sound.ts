@@ -126,6 +126,12 @@ export const Tones = {
     { freq: 0, ms: 40 },
     { freq: 1175, to: 1568, ms: 80, wave: 'triangle', vol: 0.45 },
   ],
+  /** Water splashes up in the well: a deep plop out of the stones, and a small one after it (ow-15). */
+  splash: [
+    { freq: 210, to: 430, ms: 120, wave: 'triangle', vol: 0.55 },
+    { freq: 0, ms: 130 },
+    { freq: 290, to: 560, ms: 90, wave: 'triangle', vol: 0.4 },
+  ],
   /** The mill wheel turns in the river: soft gurgles of water, each a small slide up, dying away (ow-12). */
   turn: [
     { freq: 340, to: 520, ms: 110, wave: 'triangle', vol: 0.4 },
