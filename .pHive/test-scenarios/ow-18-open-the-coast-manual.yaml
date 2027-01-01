@@ -1,0 +1,31 @@
+id: ow-18-open-the-coast-manual
+title: "The coast opens: would a child who cannot read find the beach and know what to do there?"
+description: "What only an eye can judge. That every sign, hut, pin and way in works is in the automatic tests."
+mode: spec-walk
+story: ow-18-open-the-coast
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1024 x 768, in the painted look, with sound on and the recorded voice"
+  - "The story's unit tests and the named browser tests pass on the same build"
+steps:
+  - action: "Open the picture map in the village for the first time, without being told anything"
+    expected: "The land nudges, the arrow with the lighthouse is seen, one tap shows the beach and the pin of Word Beach"
+    actor: tester
+  - action: "Walk from the village to the beach by tapping the ground only, over the sandbar and the stepping stones"
+    expected: "The painted path leads the eye there. The guide steps from stone to stone and is never in the water"
+    actor: tester
+  - action: "Look at the beach for three seconds, then point at which sign belongs to which hut"
+    expected: "Each round sign is plainly nearest its own hut's steps; the sign of Word Beach does not look like a seventh game"
+    actor: tester
+  - action: "Tap the lighthouse and the barn; again with Calm on"
+    expected: "A knock is heard, a window lights up, the guide looks. It is clear that nobody can go in"
+    actor: tester
+  - action: "Lock the child to Picture Pond in the grown-ups' area, play, and take the lock off"
+    expected: "Six games in the room; after the lock the child is at the beach, not in an empty room"
+    actor: tester
+  - action: "Open the game in the first look (?look=classic)"
+    expected: "Nothing has changed"
+    actor: tester
+postconditions:
+  - "Pictures of the beach, the lighthouse, the barn and both sides of the picture map are kept for the review page"
+  - "What was not walked by an eye is written in the pull request"
