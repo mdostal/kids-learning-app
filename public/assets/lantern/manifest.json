@@ -3385,6 +3385,14 @@
       "created_at": "2026-12-31T04:31:00Z",
       "notes": "The braided peach rim and bow of places/sky-medallion.webp with its felt disc cut out: the ring round each badge on \"Who is playing?\" (t-129)",
       "prompt": "Cloud Meadow cream felt medallion with braided peach border"
+    },
+    "worlds/map/c-2r-1.webp": {
+      "provider": "none",
+      "model": "none",
+      "made": "2027-01-01",
+      "prompt": "none: built from the tiles",
+      "steps": "up to 4 x 4 open tiles joined and made small, for the picture map (tools/lantern/world/map_sheets.py)",
+      "approved_by": null
     }
   }
 }
