@@ -2398,12 +2398,20 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const building of SIGN_BUILDINGS) {
       const spot = findSpot(building.id);
       if (!spot) continue;
-      const at = toScreen(building);
+      const outline = building.outline.map(([x, y]) => toScreen({ x, y }));
+      const left = Math.min(...outline.map((p) => p.x));
+      const top = Math.min(...outline.map((p) => p.y));
+      const width = Math.max(...outline.map((p) => p.x)) - left;
+      const height = Math.max(...outline.map((p) => p.y)) - top;
       const zone = this.add
-        .zone(at.x, at.y, building.width * HOME_MAP.scale, building.height * HOME_MAP.scale)
+        .zone(left + width / 2, top + height / 2, width, height)
         .setDepth(BUILDING_DEPTH)
-        .setInteractive({ useHandCursor: true })
-        .setName(`building-${building.id}`);
+        .setInteractive({
+          hitArea: new Phaser.Geom.Polygon(outline.map((p) => ({ x: p.x - left, y: p.y - top }))),
+          hitAreaCallback: Phaser.Geom.Polygon.Contains,
+          useHandCursor: true,
+        })
+        .setName(`building-${building.name}`);
       this.onOwnTap(zone, () => {
         if (this.card || this.leaving || this.devEditing) return;
         this.svc.sound.play(Tones.tap);
@@ -2413,16 +2421,18 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * A tap on `zone`: a press that began on it and a lift over it. A finger that walked the guide and comes up over
-   * it, or that the map scrolled under, does nothing (docs/decisions.md, 2026-12-27).
+   * A tap on `zone`: a press that began on it and the lift of that same press. A finger that walked the guide and
+   * comes up over it, or that the map scrolled under, does nothing (docs/decisions.md, 2026-12-27), nor does one
+   * finger that slides over it while another rests there.
    */
   private onOwnTap(zone: Phaser.GameObjects.Zone, tapped: (p: Phaser.Input.Pointer) => void): void {
-    let pressed = false;
-    zone.on(Phaser.Input.Events.POINTER_DOWN, () => (pressed = true));
-    zone.on(Phaser.Input.Events.POINTER_OUT, () => (pressed = false));
+    /** Per pointer, when its press on this zone began: a press that ended unheard (a pause) is never taken for a later one. */
+    const pressed = new Map<number, number>();
+    zone.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer) => pressed.set(p.id, p.downTime));
+    zone.on(Phaser.Input.Events.POINTER_OUT, (p: Phaser.Input.Pointer) => pressed.delete(p.id));
     zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
-      const own = pressed;
-      pressed = false;
+      const own = pressed.get(p.id) === p.downTime;
+      pressed.delete(p.id);
       if (own) tapped(p);
     });
   }
@@ -3636,7 +3646,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const WATER = 0xcfeef6;
     const ring = this.add.ellipse(at.x, at.y, part.r * 1.5 * s, part.r * 0.55 * s, WATER, 0.35).setStrokeStyle(3, WATER, 0.9).setAlpha(0).setDepth(at.y + 200);
     const drops = still ? [] : Array.from({ length: 12 }, (_, i) => this.add.circle(at.x, at.y, (i % 3) + 4, WATER, 0.95).setAlpha(0).setDepth(at.y + 201));
-    const most: ThingMoved = { angle: 0, lift: 0, lines: drops.length };
+    const most: ThingMoved = { angle: 0, lift: 0, lines: drops.length + 1 }; // the drops and the ring
     const way = { t: 0 };
     this.tweens.add({
       targets: way,

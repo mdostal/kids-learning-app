@@ -1,5 +1,5 @@
 import { findSpot, toScreen, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
-import { DESIGN, expectScene, tapDesign } from './helpers';
+import { DESIGN, expectScene, holdDesign, tapDesign } from './helpers';
 import { answerCard, expectGuideAtOrBeside, mapSettled } from './lantern-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
@@ -34,7 +34,7 @@ for (const [sign, points] of [
   ['letters', { 'the red block': [-440, 1240], 'the green block': [-230, 1210] }],
   ['numbers', { 'the wooden market shop': [1000, 950] }],
   ['woods', { 'the hollow log': [330, -490] }],
-  ['house', { 'the far wall of the cottage': [2640, 1380], 'the door of the cottage beside it': [2525, 1112] }],
+  ['house', { 'the far wall of the cottage': [2640, 1290], 'the wall of the cottage beside it': [2600, 1110] }],
   ['shapes', { 'the blank wooden sign': [882, 1905] }],
 ] as [TrailNode, Record<string, [number, number]>][]) {
   test(`${sign}: a tap on ${Object.keys(points).join(', on ')} opens the card of its sign`, async ({ page }) => {
@@ -43,7 +43,7 @@ for (const [sign, points] of [
     for (const [x, y] of Object.values(points)) {
       await mapSettled(page);
       const at = await onScreen(page, { x, y });
-      await tapDesign(page, at.x, at.y);
+      await holdDesign(page, at.x, at.y); // a finger stays down for a moment
       await expect(game, `${x},${y}`).toHaveAttribute('data-card', sign, { timeout: waitFor(30_000) });
       await answerCard(page, 'stay');
     }
@@ -99,4 +99,70 @@ test('the same haystack is heard when a finger taps it', async ({ page }) => {
   const hay = await onScreen(page, { x: 1010, y: 1620 });
   await tapDesign(page, hay.x, hay.y);
   await expect(page.locator('#game')).toHaveAttribute('data-things-tapped', 'haystacks/stack-tall');
+});
+
+// The ways the first, square areas took from the path: a tap there walks the guide, and no card opens.
+for (const [what, from, to] of [
+  ['north, past the purple book', 's35p5', 's35p8'],
+  ['to the little door', 's35p0', 's6p3'],
+] as [string, TrailNode, TrailNode][]) {
+  test(`a tap on the path ${what} walks the guide there`, async ({ page }) => {
+    await startAt(page, from);
+    const at = await onScreen(page, TRAIL_NODES[to]);
+    await holdDesign(page, at.x, at.y);
+    await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[to]));
+    await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
+  });
+}
+
+/** Each finger by itself, as a tablet reports them: the protocol's own touchEnd lifts them all at once. */
+async function touch(page: Page, type: 'touchstart' | 'touchmove' | 'touchend', id: number, p: Pt, others: [number, Pt][] = []): Promise<void> {
+  await page.evaluate(
+    ({ type, id, p, others, design }) => {
+      const canvas = document.querySelector('#game canvas')!;
+      const box = canvas.getBoundingClientRect();
+      const make = (n: number, q: { x: number; y: number }) => {
+        const [x, y] = [box.x + (q.x / design.width) * box.width, box.y + (q.y / design.height) * box.height];
+        return new Touch({ identifier: n, target: canvas, clientX: x, clientY: y, pageX: x + window.scrollX, pageY: y + window.scrollY }); // Phaser reads the page's
+      };
+      const mine = make(id, p);
+      const rest = others.map(([n, q]) => make(n, q));
+      canvas.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [mine], touches: type === 'touchend' ? rest : [...rest, mine] }));
+    },
+    { type, id, p, others, design: DESIGN },
+  );
+  await page.waitForTimeout(80);
+}
+
+test.describe('two fingers, one of them resting on the book house', () => {
+  // By its window: the guide stands in front of the rest of the house, and a finger on him is his.
+  const HOUSE: Pt = { x: -1084, y: 1203 };
+  const SNOW: Pt = { x: -1090, y: 1330 };
+  const WALL: Pt = { x: -1100, y: 1165 };
+
+  test('another that slides over it from the snow and lifts there opens nothing', async ({ page }) => {
+    await startAt(page, findSpot('sounds')!.id);
+    const [house, snow] = [await onScreen(page, HOUSE), await onScreen(page, SNOW)];
+    await touch(page, 'touchstart', 1, house);
+    await touch(page, 'touchstart', 2, snow, [[1, house]]);
+    for (const y of [1290, 1240, 1200]) await touch(page, 'touchmove', 2, await onScreen(page, { x: -1095, y }), [[1, house]]);
+    const wall = await onScreen(page, WALL);
+    await touch(page, 'touchmove', 2, wall, [[1, house]]);
+    await touch(page, 'touchend', 2, wall, [[1, house]]);
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
+  });
+
+  test('another that presses it and slides off does not take the tap of the first', async ({ page }) => {
+    await startAt(page, findSpot('sounds')!.id);
+    const game = page.locator('#game');
+    const [house, snow, wall] = [await onScreen(page, HOUSE), await onScreen(page, SNOW), await onScreen(page, WALL)];
+    await touch(page, 'touchstart', 1, house);
+    await touch(page, 'touchstart', 2, wall, [[1, house]]);
+    await touch(page, 'touchmove', 2, snow, [[1, house]]);
+    await touch(page, 'touchend', 2, snow, [[1, house]]);
+    await expect(game).toHaveAttribute('data-card', 'none');
+    await touch(page, 'touchend', 1, house);
+    await expect(game).toHaveAttribute('data-card', 'sounds', { timeout: waitFor(30_000) });
+  });
 });

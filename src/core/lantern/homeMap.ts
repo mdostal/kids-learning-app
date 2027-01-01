@@ -709,28 +709,31 @@ export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height:
 /**
  * The other painted things that stand beside a sign (ow-15): a tap on one does what its sign does. They are not
  * houses: no lamplight, no window lit at dusk. HomeScene lays them below everything else that is tapped, so a toy,
- * a critter or a find on one keeps its own tap. Centre and size in painting px.
+ * a critter or a find on one keeps its own tap. Each has the outline of what is painted (painting px), not a box:
+ * a box round a slanted house also takes the path beside it, and a child who taps the path wants to walk.
  */
-export const SIGN_BUILDINGS: readonly (Pt & { id: TrailNode; width: number; height: number })[] = [
-  // The book house and its two big books.
-  { id: 'sounds', x: -1018, y: 1080, width: 308, height: 416 },
-  { id: 'sounds', x: -760, y: 1140, width: 300, height: 430 },
-  // The bookshelf, and the big books with the little doors: the path from the Writing sign leads to them.
-  { id: 'writing', x: -570, y: 520, width: 270, height: 290 },
-  { id: 'writing', x: -1000, y: 536, width: 560, height: 496 },
-  // The letter box, and the shop it stands by.
-  { id: 'mail', x: -260, y: 658, width: 340, height: 290 },
-  { id: 'mail', x: -140, y: 860, width: 96, height: 130 },
-  { id: 'letters', x: -355, y: 1270, width: 334, height: 236 },
+export const SIGN_BUILDINGS: readonly { id: TrailNode; name: string; outline: readonly (readonly [number, number])[] }[] = [
+  // The book house, and its two big books.
+  { id: 'sounds', name: 'book-house', outline: [[-953, 895], [-911, 905], [-859, 959], [-906, 1081], [-906, 1239], [-989, 1283], [-1081, 1279], [-1166, 1224], [-1166, 1129], [-1206, 1119], [-1136, 1034], [-1133, 939], [-1071, 937], [-1026, 964]] },
+  { id: 'sounds', name: 'its-books', outline: [[-818, 916], [-748, 927], [-671, 929], [-588, 1179], [-676, 1359], [-746, 1349], [-821, 1339], [-903, 1329], [-919, 1084]] },
+  // The bookshelf, and the two pairs of big books with a little door. The way north runs between them.
+  { id: 'writing', name: 'bookshelf', outline: [[-665, 379], [-439, 403], [-446, 499], [-471, 661], [-543, 651], [-666, 631], [-699, 454]] },
+  { id: 'writing', name: 'green-and-purple', outline: [[-1051, 303], [-986, 294], [-961, 307], [-904, 283], [-819, 397], [-765, 599], [-771, 631], [-803, 651], [-835, 665], [-843, 681], [-893, 681], [-916, 694], [-981, 704], [-1069, 674]] },
+  { id: 'writing', name: 'red-and-yellow', outline: [[-1301, 459], [-1236, 444], [-1191, 413], [-1056, 509], [-986, 707], [-1041, 745], [-1073, 769], [-1073, 789], [-1126, 797], [-1146, 811], [-1201, 824], [-1326, 721]] },
+  // The shop, and the letter box it stands by.
+  { id: 'mail', name: 'letter-shop', outline: [[-320, 476], [-202, 560], [-167, 588], [-97, 633], [-117, 663], [-120, 768], [-240, 848], [-262, 818], [-312, 798], [-402, 766], [-426, 663], [-394, 548]] },
+  { id: 'mail', name: 'letter-box', outline: [[-184, 760], [-152, 743], [-102, 760], [-96, 888], [-104, 924], [-180, 924], [-188, 898]] },
+  // The red and the green block; the yellow one is a toy with a tap of its own.
+  { id: 'letters', name: 'blocks', outline: [[-454, 1175], [-351, 1244], [-251, 1191], [-248, 1135], [-197, 1132], [-191, 1304], [-316, 1309], [-339, 1319], [-406, 1391], [-516, 1339], [-519, 1259]] },
   // The wooden shop of the market.
-  { id: 'numbers', x: 992, y: 890, width: 216, height: 226 },
+  { id: 'numbers', name: 'market-shop', outline: [[1020, 776], [1107, 862], [1090, 886], [1090, 930], [1110, 955], [1085, 988], [1040, 1012], [1036, 1030], [1000, 1030], [990, 1012], [900, 972], [892, 930], [874, 882], [940, 848]] },
   // The hollow log.
-  { id: 'woods', x: 424, y: -490, width: 284, height: 224 },
-  // The rest of the Dress-up House, and the cottage that stands in the same yard.
-  { id: 'house', x: 2570, y: 1270, width: 300, height: 270 },
-  { id: 'house', x: 2556, y: 1016, width: 270, height: 236 },
-  // The farm shop's own wooden sign, with nothing on it.
-  { id: 'shapes', x: 880, y: 1924, width: 90, height: 116 },
+  { id: 'woods', name: 'hollow-log', outline: [[285, -475], [320, -492], [370, -510], [480, -578], [505, -610], [522, -610], [522, -590], [560, -555], [571, -525], [555, -490], [510, -460], [355, -364], [320, -385], [280, -412]] },
+  // The whole of the Dress-up House, and the cottage that stands in the same yard.
+  { id: 'house', name: 'dress-up-house', outline: [[2559, 1151], [2639, 1129], [2717, 1254], [2637, 1339], [2594, 1427], [2499, 1414], [2451, 1379], [2474, 1279], [2449, 1261]] },
+  { id: 'house', name: 'yard-cottage', outline: [[2567, 899], [2647, 904], [2701, 1014], [2634, 1094], [2624, 1134], [2574, 1139], [2549, 1107], [2497, 1085], [2464, 1074], [2421, 1064], [2424, 1014], [2464, 999], [2549, 979]] },
+  // The farm shop's own wooden sign, with nothing on it. It is small, so its outline is a little wide.
+  { id: 'shapes', name: 'blank-sign', outline: [[844, 1866], [918, 1874], [918, 1936], [900, 1940], [902, 1984], [864, 1984], [862, 1940], [844, 1930]] },
 ];
 
 /** Where the guide stands on a fresh launch. */

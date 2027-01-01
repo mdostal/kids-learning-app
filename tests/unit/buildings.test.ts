@@ -1,15 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_HOUSES, HOME_MAP, HOME_SPOTS, SIGN_BUILDINGS, toScreen } from '../../src/core/lantern/homeMap';
+import { HOME_HOUSES, HOME_SPOTS, SIGN_BUILDINGS, toScreen, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
-import { PAINTED_BLOCKERS } from '../../src/core/lantern/paintedGround';
+import { insideOutline, PAINTED_BLOCKERS } from '../../src/core/lantern/paintedGround';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { overlaps, tappables, type Box } from './homeMapBoxes';
 
 /** ow-15 (triage t-142): a painted building answers like its sign, and what shakes is painted there. */
 
-const ALL = [...HOME_HOUSES, ...SIGN_BUILDINGS];
-const at = (x: number, y: number): string[] =>
-  ALL.filter((h) => Math.abs(x - h.x) * 2 <= h.width && Math.abs(y - h.y) * 2 <= h.height).map((h) => h.id);
+/** Every building as an outline, the houses' boxes too. */
+const ALL: { id: string; outline: Pt[] }[] = [
+  ...HOME_HOUSES.map((h) => ({ id: h.id as string, outline: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: h.x + (x! * h.width) / 2, y: h.y + (y! * h.height) / 2 })) })),
+  ...SIGN_BUILDINGS.map((b) => ({ id: b.id as string, outline: b.outline.map(([x, y]) => ({ x, y })) })),
+];
+const at = (x: number, y: number): string[] => ALL.filter((h) => insideOutline({ x, y }, h.outline)).map((h) => h.id);
+/** Points all over an outline, 6 px apart, and its corners. */
+function pointsIn(outline: Pt[]): Pt[] {
+  const [xs, ys] = [outline.map((p) => p.x), outline.map((p) => p.y)];
+  const out = [...outline];
+  for (let x = Math.min(...xs); x <= Math.max(...xs); x += 6) for (let y = Math.min(...ys); y <= Math.max(...ys); y += 6) if (insideOutline({ x, y }, outline)) out.push({ x, y });
+  return out;
+}
+const SIGNS = SIGN_BUILDINGS.map((b) => ({ id: b.id as string, name: b.name, points: pointsIn(b.outline.map(([x, y]) => ({ x, y }))) }));
 
 describe('a painted building answers like its sign (ow-15)', () => {
   // Read off the painting (painting px): the middle of each thing and the parts that look like something to press.
@@ -24,25 +35,47 @@ describe('a painted building answers like its sign (ow-15)', () => {
     ['letters', 'the red and the green block', [[-430, 1290], [-250, 1230]]],
     ['numbers', 'the wooden market shop', [[990, 850], [980, 970]]],
     ['woods', 'the hollow log', [[420, -490], [330, -470]]],
-    ['house', 'the cottage: roof, window, door, far wall', [[2590, 1190], [2533, 1338], [2455, 1300], [2640, 1380]]],
+    ['house', 'the cottage: roof, window, door, far wall', [[2590, 1190], [2533, 1338], [2455, 1300], [2640, 1290]]],
     ['house', 'the cottage beside it: roof and door', [[2560, 960], [2525, 1085]]],
     ['shapes', "the shop's blank wooden sign", [[880, 1900], [882, 1960]]],
   ] as [string, string, [number, number][]][])('%s: %s', (sign, _what, points) => {
     expect(points.filter(([x, y]) => !at(x, y).includes(sign))).toEqual([]);
   });
 
-  it('no point of the map is two buildings of different signs, and each is on open land', () => {
-    const box = (h: (typeof ALL)[number]): Box => ({ ...toScreen(h), width: h.width * HOME_MAP.scale, height: h.height * HOME_MAP.scale });
-    for (const [i, a] of ALL.entries()) {
-      expect(HOME_SPOTS.some((s) => s.id === a.id), a.id).toBe(true);
-      for (const [x, y] of [[-1, -1], [1, 1]] as const) {
-        const cell = tileAt({ x: a.x + (x * a.width) / 2, y: a.y + (y * a.height) / 2 });
-        expect(inBlock(OPEN_BLOCK, cell.col, cell.row), `${a.id} at ${a.x},${a.y}`).toBe(true);
-      }
-      for (const b of ALL.slice(i + 1)) if (a.id !== b.id) expect(overlaps(box(a), box(b)), `${a.id} over ${b.id}`).toBe(false);
-      // A sign lies over a building and keeps its own tap, but the building of one sign never lies round the sign of another.
-      for (const [name, sign] of tappables()) if (name.startsWith('sign ') && name !== `sign ${a.id}`) expect(overlaps(box(a), { ...sign, width: 170, height: 196 }), `${a.id} round ${name}`).toBe(false);
+  it('each stands on open land, by a sign that exists, and no point is two buildings of different signs', () => {
+    for (const b of SIGNS) {
+      expect(HOME_SPOTS.some((s) => s.id === b.id), b.name).toBe(true);
+      expect(b.points.filter((p) => !inBlock(OPEN_BLOCK, tileAt(p).col, tileAt(p).row)), b.name).toEqual([]);
+      expect(b.points.filter((p) => at(p.x, p.y).some((id) => id !== b.id)), b.name).toEqual([]);
     }
+  });
+
+  it("none lies round the sign of another, or over another sign's game or a thing that answers by itself", () => {
+    const over = (b: (typeof SIGNS)[number], box: Box): boolean => b.points.some((p) => overlaps({ ...toScreen(p), width: 0, height: 0 }, box));
+    const wrong: string[] = [];
+    for (const b of SIGNS) {
+      for (const [name, box] of tappables()) {
+        if (name.startsWith('sign ') && name !== `sign ${b.id}` && over(b, { ...box, width: 170, height: 196 })) wrong.push(`${b.name} round ${name}`);
+        if (/^(game|thing) /.test(name) && over(b, box)) wrong.push(`${b.name} under ${name}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('the path stays the path: every trail passes at least 20 px clear of every building', () => {
+    const near: string[] = [];
+    for (const b of SIGNS) {
+      for (const [from, to] of TRAIL_EDGES) {
+        const [p, q] = [TRAIL_NODES[from], TRAIL_NODES[to]];
+        const [dx, dy] = [q.x - p.x, q.y - p.y];
+        const gap = Math.min(...b.points.map((c) => {
+          const t = Math.max(0, Math.min(1, ((c.x - p.x) * dx + (c.y - p.y) * dy) / (dx * dx + dy * dy || 1)));
+          return Math.hypot(c.x - p.x - t * dx, c.y - p.y - t * dy);
+        }));
+        if (gap < 20) near.push(`${b.name}: ${from}-${to} ${Math.round(gap)} px`);
+      }
+    }
+    expect(near).toEqual([]);
   });
 });
 
@@ -51,17 +84,9 @@ describe('what shakes is painted there (ow-15)', () => {
     const shaking = WORLD_THINGS.filter((t) => t.tap === 'shake').map((t) => t.id).sort();
     // Looked at on the painting, 2027-01-01. The four others stood where a tree was painted before the land was painted anew.
     expect(shaking).toEqual(['firs-east', 'firs-north', 'firs-nw', 'firs-south', 'firs-west', 'haystacks']);
-    const inOutline = (p: { x: number; y: number }, o: readonly { x: number; y: number }[]): boolean => {
-      let hit = false;
-      for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
-        const [a, b] = [o[i]!, o[j]!];
-        if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
-      }
-      return hit;
-    };
     for (const t of WORLD_THINGS.filter((w) => w.tap === 'shake')) {
       for (const part of t.parts) {
-        expect(PAINTED_BLOCKERS.filter((b) => b.kind !== 'pines' && !b.id.startsWith('haystack') && inOutline(part.at, b.outline)).map((b) => b.id), `${t.id}/${part.id}`).toEqual([]);
+        expect(PAINTED_BLOCKERS.filter((b) => b.kind !== 'pines' && !b.id.startsWith('haystack') && insideOutline(part.at, b.outline)).map((b) => b.id), `${t.id}/${part.id}`).toEqual([]);
       }
     }
   });
