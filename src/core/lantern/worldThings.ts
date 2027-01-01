@@ -265,7 +265,7 @@ export const LIGHTHOUSE: WorldThing = {
 export const SEWING_BARN: WorldThing = {
   id: 'sewing-barn',
   tap: 'knock',
-  node: 'southBank',
+  node: 'barnView',
   area: boxRound(painted('barn')),
   outline: painted('barn'),
   parts: [{ id: 'loft-window', at: { x: 4577, y: 1914 }, r: 34 }],

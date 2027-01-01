@@ -172,13 +172,13 @@ describe('the baked trails after the 12-20 tidy', () => {
   it('keeps few walk points: no two plain points of one path closer than minStep, none left over', () => {
     const plain = Object.keys(TRAIL_NODES).filter((id) => WALK.test(id) && degree.get(id) === 2);
     // The 24 paths of 12-20 were traced into 262 points; thinned, the map of that day held under 180. The west (ow-10) added
-    // four tiles and four paths (s43 to s46). Its own points are held to need, not to a number: thinned again, none goes.
+    // four tiles and four paths (s43 to s46), the coast (ow-18) eight and eight (s48 to s55). Their own points are held to need, not to a number: thinned again, none goes.
     const walks = Object.keys(TRAIL_NODES).filter((id) => WALK.test(id));
-    const west = walks.filter((id) => /^s4[3-6]p/.test(id));
-    expect(walks.length - west.length).toBeLessThan(180);
+    const added = walks.filter((id) => /^s(4[3-6]|4[89]|5[0-5])p/.test(id));
+    expect(walks.length - added.length).toBeLessThan(180);
     const nextTo = (a: Pt, b: Pt): boolean => Math.abs(tileAt(a).col - tileAt(b).col) + Math.abs(tileAt(a).row - tileAt(b).row) <= 1;
-    expect(west.length).toBeGreaterThan(0);
-    expect(thinTrails(NODES, edges, (id) => !west.includes(id), { ...THIN_DEFAULTS, allow: nextTo }).removed).toEqual([]);
+    expect(added.length).toBeGreaterThan(0);
+    expect(thinTrails(NODES, edges, (id) => !added.includes(id), { ...THIN_DEFAULTS, allow: nextTo }).removed).toEqual([]);
     for (const [a, b] of TRAIL_EDGES) {
       if (!plain.includes(a) || !plain.includes(b)) continue;
       const len = Math.hypot(NODES[a].x - NODES[b].x, NODES[a].y - NODES[b].y);

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
+import { insideOutline } from '../../src/core/lantern/paintedGround';
 import { findTile, inBlock, OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import {
   ACORN_RUN, ACORN_XYLOPHONE, CHIME_BRIDGE, DIAL_BELL, GARDEN, GARDEN_TILE, MAX_ACORNS, PICK_REACH, pickAt, plankAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, THING_TAPS,
@@ -51,6 +52,17 @@ describe('world things (check C8)', () => {
   it('are in view while the guide stands on their junction, without covering it', () => {
     for (const t of WORLD_THINGS) {
       const node = toScreen(TRAIL_NODES[t.node]);
+      // Of a whole house only what lights up must be seen: a knock on any part of it answers there (ow-18).
+      const lit = t.outline ? t.parts : [];
+      for (const part of lit) {
+        const at = toScreen(part.at);
+        expect(Math.abs(at.x - node.x) + part.r, `${t.id}/${part.id} across`).toBeLessThan(GAME_WIDTH / 2 - 20);
+        expect(Math.abs(at.y - node.y) + part.r, `${t.id}/${part.id} down`).toBeLessThan(GAME_HEIGHT / 2 - 20);
+      }
+      if (t.outline) {
+        expect(insideOutline(TRAIL_NODES[t.node], t.outline), `${t.id} covers its junction`).toBe(false);
+        continue;
+      }
       const box = areaBox(t);
       // The camera follows the guide, so the junction is about the middle of the screen.
       expect(Math.abs(box.x - node.x) + box.width / 2, `${t.id} across`).toBeLessThan(GAME_WIDTH / 2 - 20);
@@ -152,8 +164,8 @@ describe('things that move when tapped', () => {
   it('cut their moving picture from painted launch tiles, around the part', () => {
     for (const t of moving) {
       for (const part of t.parts) {
-        // A chimney puffs, the well splashes and the guide spins; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
-        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride' || t.tap === 'splash') continue;
+        // A chimney puffs, the well splashes, the guide spins and a house that is knocked on lights a window; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
+        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride' || t.tap === 'splash' || t.tap === 'knock') continue;
         const cut = part.cut;
         expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
         expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);

@@ -2,7 +2,7 @@
   "version": 1,
   "label": "coast",
   "updatedAt": "2027-01-01T22:00:00.000Z",
-  "about": "Builder export for the east coast (ow-18, epic open-world), no founder strokes: the painted paths traced from the sharp tiles of columns 2 and 3. From the sands along the warm beach, above the lighthouse rock and down to the stepping stones, over the stones and the sandbar to the Word Beach sign; between the two rows of huts up to the pink one, and from the sign over the sand of the south bank to the starfish by the river; from the treasure map over the north beach to the oasis, up to the palm, and on to the bread ovens and the end of the dune path.",
+  "about": "Builder export for the east coast (ow-18, epic open-world), no founder strokes: the painted paths traced from the sharp tiles of columns 2 and 3. From the sands along the warm beach, above the lighthouse rock and down to the stepping stones, over the stones and the sandbar to the Word Beach sign; between the two rows of huts up to the pink one, and from the sign over the sand of the south bank to the starfish by the river, with a few steps towards the sewing barn; from the treasure map over the north beach to the oasis, up to the palm, and on to the bread ovens and the end of the dune path.",
   "trees": {},
   "signs": {},
   "games": {},
@@ -53,6 +53,10 @@
     "starfishSand": {
       "x": 3590,
       "y": 1640
+    },
+    "barnView": {
+      "x": 4490,
+      "y": 1670
     }
   },
   "removedNodes": [],
@@ -1553,6 +1557,37 @@
         {
           "x": 3590,
           "y": 1640
+        }
+      ]
+    },
+    {
+      "id": "stroke-coast-barn",
+      "color": "#ff5a5f",
+      "width": 6,
+      "points": [
+        {
+          "x": 4430,
+          "y": 1568
+        },
+        {
+          "x": 4442,
+          "y": 1585
+        },
+        {
+          "x": 4453,
+          "y": 1603
+        },
+        {
+          "x": 4465,
+          "y": 1620
+        },
+        {
+          "x": 4478,
+          "y": 1645
+        },
+        {
+          "x": 4490,
+          "y": 1670
         }
       ]
     }

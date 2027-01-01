@@ -19,6 +19,8 @@ const EVERYONE = [WALKS, LOCKED, FLAT];
 
 const calm = findWorld('calm')!;
 const [meadow, pond] = zonesOf(calm) as [ReturnType<typeof zonesOf>[number], ReturnType<typeof zonesOf>[number]];
+/** The orchard's three doors; the six of Word Beach are in openEast.test.ts (ow-18). */
+const ORCHARD = HOME_DOORS.filter((d) => d.placeId === 'calm');
 const ids = (list: readonly { id: string }[]): string[] => list.map((a) => a.id);
 const THREE = ['coloring', 'dot-to-dot', 'free-draw'];
 const STAY = ['mazes', 'memory', 'jigsaw'];
@@ -26,8 +28,8 @@ const key = (w: string, a: string): string => `${w}/${a}`;
 
 describe('the one rule: a game with a door on the map lives at its door (AC1, AC3)', () => {
   it('for a child who can walk there; in its room for a child locked in, and in the flat look', () => {
-    expect(ids(HOME_DOORS.map((d) => ({ id: d.activityId }))).sort()).toEqual(THREE);
-    for (const d of HOME_DOORS) {
+    expect(ids(ORCHARD.map((d) => ({ id: d.activityId }))).sort()).toEqual(THREE);
+    for (const d of ORCHARD) {
       expect(livesAtDoor(d.placeId, d.activityId, WALKS), d.activityId).toBe(d);
       expect(livesAtDoor(d.placeId, d.activityId, LOCKED), `${d.activityId}, locked in`).toBeUndefined();
       expect(livesAtDoor(d.placeId, d.activityId, FLAT), `${d.activityId}, flat look`).toBeUndefined();
@@ -41,10 +43,11 @@ describe('the one rule: a game with a door on the map lives at its door (AC1, AC
     expect(meadow.activities).toHaveLength(6);
   });
 
-  it('Music Pond and every room of every other place are as they were', () => {
+  // Picture Pond's six games moved to Word Beach later (ow-18, openEast.test.ts).
+  it('Music Pond and every room of every other place but Picture Pond are as they were', () => {
     for (const who of EVERYONE) {
       expect(ids(roomGames('calm', pond, who))).toEqual(ids(pond.activities));
-      for (const w of WORLDS.filter((x) => x.id !== 'calm')) for (const z of zonesOf(w)) expect(roomGames(w.id, z, who), `${w.id}/${z.id}`).toEqual(z.activities);
+      for (const w of WORLDS.filter((x) => x.id !== 'calm')) for (const z of zonesOf(w).filter((x) => x.id !== 'picture-pond')) expect(roomGames(w.id, z, who), `${w.id}/${z.id}`).toEqual(z.activities);
     }
   });
 });
@@ -176,7 +179,7 @@ describe('nothing earned goes missing, and counts match what a child finds (AC4)
   });
 
   it('the games keep their ids and their place, so stars, levels, stickers and pictures stay where they were saved', () => {
-    for (const d of HOME_DOORS) {
+    for (const d of ORCHARD) {
       expect(d.placeId).toBe('calm');
       expect(ids(meadow.activities)).toContain(d.activityId);
       expect(doorSpot(d)?.id).toBe('painting');

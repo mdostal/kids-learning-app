@@ -208,17 +208,16 @@ describe('tilePlan', () => {
     expect(fromHome.load.map((t) => t.id).sort()).toEqual([-1, 0, 1].flatMap((row) => [-1, 0, 1].filter((col) => col !== 0 || row !== 0).map((col) => tileId(col, row))).sort());
     expect(fromHome.drop).toEqual([]);
 
-    // At launch the coast is the east edge: nothing past it loads.
+    // At Shell Shore the column beyond it comes in (ow-18).
     const round = new Set([HOME_TILE_ID, ...fromHome.load.map((t) => t.id)]);
     const fromCoast = tilePlan(TRAIL_NODES.coast, round);
-    expect(fromCoast.load).toEqual([]);
+    expect(fromCoast.load.map((t) => t.id).sort()).toEqual([tileId(2, -1), tileId(2, 0), tileId(2, 1)].sort());
     expect(fromCoast.drop).toEqual([]);
 
-    // With every painted tile shown (?world=all) the column beyond the coast comes in.
-    const painted = blockTiles(PAINTED_BLOCK);
-    const fromCoastAll = tilePlan(TRAIL_NODES.coast, round, 1, 2, painted);
-    expect(fromCoastAll.load.map((t) => t.id).sort()).toEqual([tileId(2, -1), tileId(2, 0), tileId(2, 1)].sort());
-    expect(fromCoastAll.drop).toEqual([]);
+    // The huts stand at the east edge of the open land: nothing past it loads, but with every painted tile shown (?world=all).
+    const open = new Set(blockTiles(OPEN_BLOCK).map((t) => t.id));
+    expect(tilePlan(TRAIL_NODES.huts, open).load).toEqual([]);
+    expect(tilePlan(TRAIL_NODES.huts, open, 1, 2, blockTiles(PAINTED_BLOCK)).load.map((t) => t.id).sort()).toEqual([tileId(4, 0), tileId(4, 1), tileId(4, 2)].sort());
   });
 });
 
@@ -254,14 +253,14 @@ describe('placeCard with non-zero minimum scroll', () => {
 
 describe('launch block', () => {
   it('a normal launch shows the village and the open tiles round it; ?world=all shows every painted tile', () => {
-    expect(OPEN_BLOCK).toEqual({ cols: [-2, 1], rows: [-1, 2] });
+    expect(OPEN_BLOCK).toEqual({ cols: [-2, 3], rows: [-1, 2] });
     expect(shownBlock('')).toBe(OPEN_BLOCK);
     expect(shownBlock('?look=lantern')).toBe(OPEN_BLOCK);
     expect(shownBlock('?look=lantern&world=all')).toBe(PAINTED_BLOCK);
     expect(shownBlock('?world=everything')).toBe(OPEN_BLOCK);
     // Outside a browser (these tests) the launch block is shown.
     expect(SHOWN_BLOCK).toBe(OPEN_BLOCK);
-    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c-1r2', 'c0r2', 'c1r2', 'c-2r-1', 'c-2r0', 'c-2r1', 'c-2r2', 'home'].sort());
+    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c-1r2', 'c0r2', 'c1r2', 'c-2r-1', 'c-2r0', 'c-2r1', 'c-2r2', 'c2r-1', 'c2r0', 'c2r1', 'c2r2', 'c3r-1', 'c3r0', 'c3r1', 'c3r2', 'home'].sort());
   });
 
   it('the backdrop still covers the whole painted block while only the launch block is shown', () => {
@@ -287,7 +286,7 @@ describe('large tiles (twice the size, for screens that would stretch the small 
       expect(b.readUInt16LE(26) & 0x3fff, file).toBe(2752);
       expect(b.readUInt16LE(28) & 0x3fff, file).toBe(1536);
     }
-    expect(largeTile({ col: 2, row: 0 })).toBeNull();
+    expect(largeTile({ col: 4, row: 0 })).toBeNull();
     expect(largeTile({ col: 0, row: 0 })?.file).toBe('worlds/tiles2x/c0r0.webp');
   });
 

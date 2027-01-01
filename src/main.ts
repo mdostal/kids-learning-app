@@ -30,6 +30,7 @@ import { HubScene } from './scenes/HubScene';
 import { drawsLargeTiles, LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { livesAtDoor, playedAtHome, type Visitor } from './core/lantern/homeMap';
+import { movedOut } from './core/lantern/signRooms';
 import { findStudio, studioRoom, studioStands } from './core/lantern/studioList';
 import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
@@ -488,6 +489,17 @@ const parent = new ParentArea(gameHost, {
         const act = game.scene.getScene(SceneKey.Activity);
         const playing = (): boolean => !!act && (act.scene.isActive() || act.scene.isPaused());
         const gameOpen = playing();
+        // A room whose games stand on the map for a child who can walk there (ow-18) would be empty now: out to its sign,
+        // with the game that was open.
+        const here = nav.place;
+        const room = here.scene === SceneKey.World ? zonesOf(findWorld(here.worldId)!)[here.zone] : undefined;
+        const outside = here.scene === SceneKey.World && room ? movedOut(here.worldId, room, visitor()) : undefined;
+        if (outside) {
+          const open = gameOpen ? (act as { launch?: { worldId: string; activityId: string } }).launch : undefined;
+          if (gameOpen) game.scene.stop(SceneKey.Activity);
+          if (!open || !nav.openActivity(open.worldId, open.activityId, true)) nav.jumpTo(outside.id);
+          return;
+        }
         if (gameOpen) act.scene.restart();
         const worldScene = game.scene.getScene(SceneKey.World);
         if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) {

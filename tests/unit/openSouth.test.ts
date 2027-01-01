@@ -11,6 +11,7 @@ import * as tileBlocks from '../../src/core/lantern/tileBlocks';
 import { blockCells, HOME_TILE_ID, largeTile, PAINTED_BLOCK, SHOWN_BLOCK, tileAt, tileId, tilePlan, WORLD_BOUNDS, WORLD_TILES } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { MAP_SHEET } from '../../src/core/layout';
+import { movedOut } from '../../src/core/lantern/signRooms';
 import { archway } from '../../src/core/navigation';
 import { findWorld, WORLDS, zonesOf } from '../../src/core/worlds';
 import release116 from './homeMap-1.1.6.json' with { type: 'json' };
@@ -22,8 +23,8 @@ import release116 from './homeMap-1.1.6.json' with { type: 'json' };
  */
 
 const SOUTH_ROW = 2;
-/** The south's own three tiles. The orchard's lower end, west of them on the same row, is in openWest.test.ts (ow-10). */
-const inSouth = (p: Pt): boolean => tileAt(p).row === SOUTH_ROW && tileAt(p).col >= -1;
+/** The south's own three tiles. West of them on the same row is the orchard (openWest.test.ts, ow-10), east of them the sewing barn (openEast.test.ts, ow-18). */
+const inSouth = (p: Pt): boolean => tileAt(p).row === SOUTH_ROW && Math.abs(tileAt(p).col) <= 1;
 const nodeIds = Object.keys(TRAIL_NODES) as TrailNode[];
 const southNodes = (): TrailNode[] => nodeIds.filter((id) => inSouth(TRAIL_NODES[id]));
 const southEdges = () => TRAIL_EDGES.filter(([a, b]) => inSouth(TRAIL_NODES[a]) || inSouth(TRAIL_NODES[b]));
@@ -59,20 +60,20 @@ const along = (line: readonly Pt[]): Pt[] =>
   });
 
 describe('one open block (AC1)', () => {
-  // Four columns since the west opened (ow-10).
-  it('is columns -2 to 1, rows -1 to 2, and the old name is gone', () => {
-    expect(OPEN_BLOCK).toEqual({ cols: [-2, 1], rows: [-1, 2] });
+  // Six columns since the coast opened (ow-18); four before it (ow-10).
+  it('is columns -2 to 3, rows -1 to 2, and the old name is gone', () => {
+    expect(OPEN_BLOCK).toEqual({ cols: [-2, 3], rows: [-1, 2] });
     expect(Object.keys(tileBlocks)).not.toContain('LAUNCH_BLOCK');
   });
 
-  it('is what a child walks: the sixteen tiles shown', () => {
+  it('is what a child walks: the twenty-four tiles shown', () => {
     expect(SHOWN_BLOCK).toBe(OPEN_BLOCK);
-    expect(WORLD_TILES.map((t) => `${t.col},${t.row}`).sort()).toEqual(blockCells({ cols: [-2, 1], rows: [-1, 2] }).map((c) => `${c.col},${c.row}`).sort());
+    expect(WORLD_TILES.map((t) => `${t.col},${t.row}`).sort()).toEqual(blockCells({ cols: [-2, 3], rows: [-1, 2] }).map((c) => `${c.col},${c.row}`).sort());
   });
 
   it('is what has large tiles: every tile of it, on disk, and no other', () => {
     const large = blockCells(PAINTED_BLOCK).filter((c) => largeTile(c) !== null);
-    expect(large.map((c) => tileId(c.col, c.row))).toEqual(blockCells({ cols: [-2, 1], rows: [-1, 2] }).map((c) => tileId(c.col, c.row)));
+    expect(large.map((c) => tileId(c.col, c.row))).toEqual(blockCells({ cols: [-2, 3], rows: [-1, 2] }).map((c) => tileId(c.col, c.row)));
     for (const c of large) expect(existsSync(`public/assets/lantern/${largeTile(c)!.file}`), tileId(c.col, c.row)).toBe(true);
   });
 
@@ -81,8 +82,8 @@ describe('one open block (AC1)', () => {
     expect(readFileSync('vite.config.ts', 'utf8')).toMatch(/tilesOutside\(\s*OPEN_BLOCK\b/);
     const files = readdirSync('public/assets/lantern/worlds/tiles');
     const out = tilesOutside(OPEN_BLOCK, files);
-    for (const col of [-2, -1, 0, 1]) expect(files.filter((f) => !out.includes(f))).toContain(`c${col}r2.webp`);
-    expect(out.filter((f) => /^c(-2|-1|0|1)r(-1|0|1|2)\.webp$/.test(f))).toEqual([]);
+    for (const col of [-2, -1, 0, 1, 2, 3]) expect(files.filter((f) => !out.includes(f))).toContain(`c${col}r2.webp`);
+    expect(out.filter((f) => /^c(-2|-1|0|1|2|3)r(-1|0|1|2)\.webp$/.test(f))).toEqual([]);
   });
 });
 
@@ -132,6 +133,7 @@ describe('two rooms at most behind a sign (AC3)', () => {
     for (const id of ['letters', 'numbers', 'writing']) {
       const zones = zonesOf(findWorld(id)!);
       for (const [i, zone] of zones.entries()) {
+        if (movedOut(id, zone, { painted: true, locked: false })) continue; // its games stand on the map (ow-18)
         const sign = spotFor(id, zone.id)!;
         expect(sign.zoneIds, zone.id).toContain(zone.id);
         const from = zones.findIndex((z) => z.id === sign.zoneId);
@@ -143,7 +145,7 @@ describe('two rooms at most behind a sign (AC3)', () => {
   });
 
   it.each([
-    { place: 'letters', main: 'word-tree', other: 'picture-pond', tile: '-1,2', about: 'the schoolhouse opens the Word Tree library, Picture Pond through its archway' },
+    { place: 'letters', main: 'word-tree', other: 'picture-pond', tile: '-1,2', about: 'the schoolhouse opens the Word Tree library; Picture Pond is its room too, for a child locked in' },
     { place: 'numbers', main: 'shape-shop', other: 'number-pier', tile: '0,2', about: 'the farm shop opens the Shape Shop, Number Pier through its archway' },
   ])('$about', ({ place, main, other, tile }) => {
     const sign = spotFor(place, main)!;
@@ -159,12 +161,12 @@ describe('two rooms at most behind a sign (AC3)', () => {
   });
 });
 
-describe('the picture map is the whole open block, 4 x 4 tiles since ow-10 (AC4)', () => {
+describe('the picture map shows 4 x 4 tiles, the west stop first (AC4; ow-16)', () => {
   const W = MAP_SHEET.world;
   const top = { x: WORLD_BOUNDS.x, y: WORLD_BOUNDS.y };
   const end = { x: 1376 * 2, y: 768 * 3 };
 
-  it('shows the whole open block, from corner to corner, as painted and not cut off at the bottom', () => {
+  it('shows its tiles from corner to corner, as painted and not cut off at the bottom', () => {
     const a = mapToPainting({ x: W.x, y: W.y });
     const b = mapToPainting({ x: W.x + W.width, y: W.y + W.height });
     for (const [got, want] of [[a.x, top.x], [a.y, top.y], [b.x, end.x], [b.y, end.y]] as const) expect(got).toBeCloseTo(want, 3);
@@ -249,7 +251,7 @@ describe('the far towns (AC8)', () => {
 });
 
 describe('tiles held while a child walks (AC9)', () => {
-  it('over every trail and back, never more than sixteen (twelve before the west, ow-10), and the south\'s four are among them', () => {
+  it('over every trail and back, never more than sixteen (twelve before the west, ow-10), and every tile of the lowest row is among them', () => {
     const shown = new Set<string>([HOME_TILE_ID]);
     const seen = new Set<string>();
     let most = 0;
@@ -267,7 +269,7 @@ describe('tiles held while a child walks (AC9)', () => {
       for (const at of [...along(there), ...along([...there].reverse())]) stand(at);
     }
     expect(most).toBeLessThanOrEqual(16);
-    expect([...seen].filter((id) => id.endsWith('r2')).sort()).toEqual(['c-1r2', 'c-2r2', 'c0r2', 'c1r2']);
+    expect([...seen].filter((id) => id.endsWith('r2')).sort()).toEqual(['c-1r2', 'c-2r2', 'c0r2', 'c1r2', 'c2r2', 'c3r2']);
   });
 
   it('every sign of the open land stands on a tile that is held from its junction', () => {

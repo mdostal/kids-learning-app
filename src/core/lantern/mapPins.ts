@@ -211,6 +211,8 @@ const MARKER = MAP_SHEET.here.size / 2 + 4;
 const MARKER_BOB = 7;
 /** It goes at most this far from where the guide stands to keep off a name. */
 const MARKER_REACH = 88;
+/** Where the map slides a stop that can only show it further off than this leaves it to another stop. */
+const MARKER_FAR = 120;
 /** Where the map slides it may go further, rather than lie deeper than this under a name: there the pins stand closer. */
 const NAME_EDGE = 8;
 
@@ -261,7 +263,7 @@ export function guideMarkerAt(pt: Pt, shown: ShownStop = SHOWN): Pt {
 
 /**
  * The guide's marker on every stop that shows where the child stands. A stop has none when they are off its land, or so
- * near its edge that the marker would lie under a name or an arrow while another stop shows them well: there the arrow
+ * near its edge that the marker would lie under a name or an arrow, or far from where they stand, while another stop shows them well: there the arrow
  * that leads to them wears their face (`childSide`). At least one stop has one, if the child is on the map at all.
  */
 export function guideSpots(pt: Pt, stops: readonly MapStop[], pins: (stop: MapStop) => Readonly<Record<string, Pt>>, spots: readonly HomeSpot[] = HOME_SPOTS): ReadonlyMap<string, Pt> {
@@ -269,7 +271,8 @@ export function guideSpots(pt: Pt, stops: readonly MapStop[], pins: (stop: MapSt
   const all = (on.length ? on : [nearestStop(stops, pt)]).map((stop) => {
     const shown: ShownStop = { stop, pins: pins(stop), arrows: stopArrows(stop, stops), spots };
     const at = guideMarkerAt(pt, shown);
-    return { id: stop.id, at, well: stops.length === 1 || markerOnNames(at, shown) <= NAME_EDGE };
+    const own = paintingToMap(pt, stop);
+    return { id: stop.id, at, well: stops.length === 1 || (markerOnNames(at, shown) <= NAME_EDGE && Math.hypot(at.x - own.x, at.y - own.y) <= MARKER_FAR) };
   });
   const well = all.filter((s) => s.well);
   return new Map((well.length ? well : all).map((s) => [s.id, s.at]));

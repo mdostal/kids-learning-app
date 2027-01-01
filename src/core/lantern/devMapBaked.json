@@ -275,7 +275,8 @@
     "stroke-coast-palm",
     "stroke-coast-ovens",
     "stroke-coast-dune",
-    "stroke-coast-bank"
+    "stroke-coast-bank",
+    "stroke-coast-barn"
   ],
   "commentIds": [
     "pin-1797541978654-qwpo"
@@ -1356,6 +1357,12 @@
       {
         "x": 3590,
         "y": 1640
+      }
+    ],
+    "trailNodes/barnView": [
+      {
+        "x": 4490,
+        "y": 1670
       }
     ]
   }

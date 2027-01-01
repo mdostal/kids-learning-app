@@ -9,9 +9,9 @@ import { OPEN_BLOCK } from '../../src/core/lantern/worldMap';
 
 const six = mapStops({ cols: [-2, 3], rows: [-1, 2] });
 const [west, east] = six as [(typeof six)[0], (typeof six)[0]];
-/** The sign the coast will have (ow-18): the map must have room for it. */
-const beach = { ...HOME_SPOTS.find((s) => s.id === 'shore')!, id: 'word-beach', name: 'Word Beach', sign: { x: 4990, y: 1247 } } as unknown as HomeSpot;
-const SIGNS = [...HOME_SPOTS, beach];
+/** The sign of the coast (ow-18). */
+const beach = HOME_SPOTS.find((s) => s.id === 'huts')!;
+const SIGNS: readonly HomeSpot[] = HOME_SPOTS;
 const square = (p: { x: number; y: number }, r: number): Box => ({ left: p.x - r, right: p.x + r, top: p.y - r, bottom: p.y + r });
 const gapOf = (a: Box, b: Box): number => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
 const lanternBox = (p: { x: number; y: number }): Box => square({ x: p.x + MAP_LANTERN.pin.dx, y: p.y + MAP_LANTERN.pin.dy }, MAP_LANTERN.pin.r);
@@ -55,18 +55,18 @@ describe('the pins of each stop (ow-16)', () => {
   });
 
   it('a stop has the pins of its own land only', () => {
-    expect(Object.keys(stopPins(west, { spots: SIGNS, arrows: ['right'] })).sort()).toEqual(HOME_SPOTS.map((s) => s.id).sort());
+    expect(Object.keys(stopPins(west, { spots: SIGNS, arrows: ['right'] })).sort()).toEqual(HOME_SPOTS.filter((s) => s !== beach).map((s) => s.id).sort());
     const there = Object.keys(stopPins(east, { spots: SIGNS, arrows: ['left'] }));
-    expect(there).toContain('word-beach');
+    expect(there).toContain('huts');
     expect(there).toContain('christmas');
     for (const id of ['painting', 'calm', 'sounds', 'letters', 'words', 'writing', 'mail']) expect(there).not.toContain(id);
   });
 
-  it("today's one stop has the pins it had", () => {
-    const [only] = mapStops(OPEN_BLOCK);
-    expect(stopPins(only!, { arrows: [] })).toEqual(SIGN_PINS);
+  it('the first of the two stops has the pins release 1.2.0 had, but where the arrow needs room', () => {
+    const [first] = mapStops(OPEN_BLOCK);
+    expect(stopPins(first!)).toEqual(SIGN_PINS);
     // Where they stood before the map had stops (release 1.2.0).
-    expect(SIGN_PINS).toEqual({
+    expect(stopPins(first!, { arrows: [] })).toEqual({
       christmas: { x: 636, y: 360 },
       hanukkah: { x: 770, y: 365 },
       kwanzaa: { x: 878, y: 398 },

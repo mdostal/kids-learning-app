@@ -212,7 +212,7 @@ export const TRAIL_NODES = {
   // Stops from Dev Mode export content/devmap/exports/2027-01-01-coast.json (npm run devmap:apply).
   coastRock: { x: 3320, y: 900 }, coastStones: { x: 3600, y: 1270 }, sandbar: { x: 4420, y: 1055 }, huts: { x: 4905, y: 1105 },
   hutsEnd: { x: 4850, y: 690 }, oasis: { x: 4000, y: -255 }, oasisPalm: { x: 4560, y: -555 }, breadOvens: { x: 4850, y: -195 },
-  duneEnd: { x: 5150, y: 125 }, southBank: { x: 4330, y: 1575 }, starfishSand: { x: 3590, y: 1640 },
+  duneEnd: { x: 5150, y: 125 }, southBank: { x: 4330, y: 1575 }, starfishSand: { x: 3590, y: 1640 }, barnView: { x: 4490, y: 1670 },
 
   // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json, 2027-01-01-coast.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
@@ -284,8 +284,8 @@ export const TRAIL_NODES = {
   s53p1: { x: 4100, y: -248 }, s53p2: { x: 4151, y: -245 }, s53p4: { x: 4251, y: -238 }, s53p6: { x: 4351, y: -231 },
   s53p7: { x: 4401, y: -228 }, s53p9: { x: 4502, y: -227 }, s53p11: { x: 4602, y: -227 }, s53p13: { x: 4703, y: -226 },
   s53p15: { x: 4802, y: -211 }, s54p2: { x: 4815, y: -53 }, s54p3: { x: 4848, y: -21 }, s54p6: { x: 4986, y: 26 },
-  s54p8: { x: 5078, y: 61 }, s55p0: { x: 4847, y: 1173 }, s55p3: { x: 4776, y: 1303 }, s55p5: { x: 4725, y: 1388 },
-  s55p8: { x: 4619, y: 1490 }, s55p11: { x: 4488, y: 1555 }, s55p13: { x: 4391, y: 1571 }, s55p15: { x: 4245, y: 1560 },
+  s54p8: { x: 5078, y: 61 }, s55p0: { x: 4847, y: 1173 }, s55p2: { x: 4800, y: 1260 }, s55p4: { x: 4753, y: 1347 },
+  s55p6: { x: 4693, y: 1425 }, s55p9: { x: 4578, y: 1517 }, s55p12: { x: 4440, y: 1566 }, s55p15: { x: 4245, y: 1560 },
   s55p17: { x: 4147, y: 1546 }, s55p18: { x: 4098, y: 1541 }, s55p20: { x: 4000, y: 1531 }, s55p23: { x: 3852, y: 1530 },
   s55p26: { x: 3707, y: 1555 }, x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 }, x4n8: { x: -748, y: 183 },
   x9n0: { x: -345, y: 1830 }, x9n1: { x: 1035, y: 2060 },
@@ -410,10 +410,10 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['s52p10', 'oasisPalm'], ['s53p1', 's53p2'], ['s53p1', 'oasis'], ['s53p2', 's53p4'], ['s53p4', 's53p6'],
   ['s53p6', 's53p7'], ['s53p7', 's53p9'], ['s53p9', 's53p11'], ['s53p11', 's53p13'], ['s53p13', 's53p15'],
   ['s53p15', 'breadOvens'], ['s54p2', 's54p3'], ['s54p2', 'breadOvens'], ['s54p3', 's54p6'], ['s54p6', 's54p8'],
-  ['s54p8', 'duneEnd'], ['s55p0', 's55p3'], ['s55p0', 'huts'], ['s55p3', 's55p5'], ['s55p5', 's55p8'],
-  ['s55p8', 's55p11'], ['s55p11', 's55p13'], ['s55p13', 'southBank'], ['s55p15', 's55p17'], ['s55p15', 'southBank'],
-  ['s55p17', 's55p18'], ['s55p18', 's55p20'], ['s55p20', 's55p23'], ['s55p23', 's55p26'], ['s55p26', 'starfishSand'],
-  ['x9n0', 'words'],
+  ['s54p8', 'duneEnd'], ['s55p0', 's55p2'], ['s55p0', 'huts'], ['s55p2', 's55p4'], ['s55p4', 's55p6'],
+  ['s55p6', 's55p9'], ['s55p9', 's55p12'], ['s55p12', 'barnView'], ['s55p12', 'southBank'], ['s55p15', 's55p17'],
+  ['s55p15', 'southBank'], ['s55p17', 's55p18'], ['s55p18', 's55p20'], ['s55p20', 's55p23'], ['s55p23', 's55p26'],
+  ['s55p26', 'starfishSand'], ['x9n0', 'words'],
 ];
 
 export interface HomeSpot {
@@ -576,7 +576,7 @@ export const HOME_DOORS: readonly HomeDoor[] = [
   // The hut with the blue stripes. Its sign stands right of its steps.
   { placeId: 'letters', activityId: 'picture-word', at: { x: 5205, y: 1045 }, stand: { x: 5150, y: 1010 }, thing: hut('picture-word') },
   // The yellow hut.
-  { placeId: 'letters', activityId: 'blend-it', at: { x: 4993, y: 905 }, stand: { x: 4985, y: 850 }, thing: hut('blend-it') },
+  { placeId: 'letters', activityId: 'blend-it', at: { x: 4993, y: 916 }, stand: { x: 4985, y: 850 }, thing: hut('blend-it') },
   // The pink hut at the far end, out of view of the sign: a junction of its own.
   { placeId: 'letters', activityId: 'missing-letter', at: { x: 4850, y: 795 }, stand: { x: 4850, y: 740 }, node: 'hutsEnd', thing: hut('missing-letter') },
   // The striped deck chair.
@@ -663,7 +663,7 @@ export const SPOT_CRITTERS: readonly SpotCritter[] = [
   { id: 'critter-woods-main', placeId: 'woods', at: { x: 965, y: -450 } },
   { id: 'critter-calm-main', placeId: 'calm', at: { x: -880, y: 90 } },
   // Picture Pond's (ow-18): its games stand at Word Beach, and so does its critter, on the sand below the deck chair.
-  { id: 'critter-letters-picture-pond', placeId: 'letters', at: { x: 4850, y: 1455 }, node: 's55p5' },
+  { id: 'critter-letters-picture-pond', placeId: 'letters', at: { x: 4850, y: 1455 }, node: 's55p6' },
 ];
 
 /** The junction the guide walks to to find a place's map critter: that of the sign its own room is behind. */
