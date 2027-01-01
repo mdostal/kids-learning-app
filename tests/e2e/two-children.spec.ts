@@ -48,6 +48,33 @@ test.describe('two children, painted look', () => {
     expect(errors).toEqual([]);
   });
 
+  // The guide once stood frozen on this screen and nobody noticed: it was asked to wave, and held in its first pose.
+  // So the drawing is asked, not the request: `data-who-guide-wave` counts the different pictures of the guide that
+  // were drawn while it waved (src/scenes/WhoScene.ts `markGuide`).
+  test('the guide really waves while it asks who is playing', async ({ page }) => {
+    await family(page);
+    await page.goto('./');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-who', '1', { timeout: waitFor(20_000) });
+    await expect(page.locator('#boot')).toHaveCount(0);
+    await expect(game, 'it is the painted guide, and it was asked to wave').toHaveAttribute('data-who-guide', 'wave', { timeout: waitFor(10_000) });
+    await expect.poll(async () => Number((await game.getAttribute('data-who-guide-wave')) ?? 0), { message: 'different pictures of the guide drawn while it waved', timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
+    // The wave ends, and it goes on standing there alive: the picker is still up.
+    await expect(game).toHaveAttribute('data-who-guide', 'rest', { timeout: waitFor(15_000) });
+    await expect(game).toHaveAttribute('data-who', '1');
+  });
+
+  test('with Calm on any child here the guide is still, and says so', async ({ page }) => {
+    await family(page, { calm: true });
+    await page.goto('./');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-who', '1', { timeout: waitFor(20_000) });
+    await expect(page.locator('#boot')).toHaveCount(0);
+    await expect(game).toHaveAttribute('data-who-guide', 'still', { timeout: waitFor(10_000) });
+    await page.waitForTimeout(800);
+    expect(await game.getAttribute('data-who-guide-wave'), 'no wave is drawn').toBeNull();
+  });
+
   for (const quality of ['lite', 'rich']) {
     test(`the opening flight waits for the child who is picked, then plays (${quality})`, async ({ page }) => {
       const errors: string[] = [];
