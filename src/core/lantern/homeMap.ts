@@ -480,7 +480,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   // The painting orchard (ow-10): on the grass by the west foot of the stone bridge, the river behind it.
   { id: 'painting', doors: ['calm/free-draw', 'calm/coloring', 'calm/dot-to-dot'], skill: 'Drawing and painting', name: 'Painting', word: 'Painting', sign: { x: -2115, y: 1120 } },
   // Word Beach (ow-18): on the sand where the stepping stones come ashore, the five huts behind it.
-  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5022, y: 1112 }, labelDx: 104 },
+  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5022, y: 1112 }, labelDx: 124 },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the

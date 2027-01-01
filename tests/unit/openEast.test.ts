@@ -17,6 +17,7 @@ import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout
 import { archway, Navigator, type Place } from '../../src/core/navigation';
 import { textHash, withVoicePack } from '../../src/core/voicePack';
 import { allActivities, findWorld, SceneKey, WORLDS, zonesOf } from '../../src/core/worlds';
+import { SKILL_LABEL } from '../../src/scenes/skillLabel';
 import before from './homeMap-before-east.json' with { type: 'json' };
 import { overlaps, tappables, type Box } from './homeMapBoxes';
 
@@ -306,5 +307,17 @@ describe('the far towns (AC9)', () => {
 describe('what is written about the limits (AC10)', () => {
   it('the limit of the install is the founder\'s, and as it was', () => {
     expect(readFileSync('scripts/budget.mjs', 'utf8')).toMatch(/maxBytes:\s*55\s*\*/);
+  });
+});
+
+describe('the label of Word Beach with the words on signs', () => {
+  it('stands clear of the Blend It sign and its label however wide the tablet’s font draws them', () => {
+    const spot = HOME_SPOTS.find((s) => s.id === 'huts')!;
+    const widest = (k: 'place' | 'homeGame'): number => SKILL_LABEL[k].wrap + 2 * SKILL_LABEL[k].padX;
+    const left = toScreen(spot.sign).x + spot.labelDx! - widest('place') / 2;
+    const game = toScreen(HOME_DOORS.find((d) => d.activityId === 'blend-it')!.at).x;
+    expect(left).toBeGreaterThan(game + HOME_GAME_SIGN.size / 2);
+    // Labels closer than 8 px are moved apart up or down (`spreadLabels`), which would put this one over the sign.
+    expect(left).toBeGreaterThanOrEqual(game + widest('homeGame') / 2 + 8);
   });
 });

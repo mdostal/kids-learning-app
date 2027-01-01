@@ -12,8 +12,8 @@ rounds:
     test: tests/e2e/map-slide.spec.ts (fails on 407ffb73)
   - severity: improvement
     what: With words on signs, Word Beach's label covered the Blend It sign.
-    outcome: 'fixed: the label stands beside the board'
-    test: tests/e2e/lantern.spec.ts, data-labels-on-signs (fails without the shift)
+    outcome: 'fixed: the label stands beside the board, clear of the sign in any font (GitHub's wider font pushed the first version back over it)'
+    test: tests/e2e/lantern.spec.ts, data-labels-on-signs (fails without the shift), and tests/unit/openEast.test.ts
   - severity: improvement
     what: No browser test for the sticker book, today's path and the beach critter (AC4).
     outcome: tests added
