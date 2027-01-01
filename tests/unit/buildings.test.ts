@@ -36,7 +36,7 @@ describe('a painted building answers like its sign (ow-15)', () => {
     ['numbers', 'the wooden market shop', [[990, 850], [980, 970]]],
     ['woods', 'the hollow log', [[420, -490], [330, -470]]],
     ['house', 'the cottage: roof, window, door, far wall', [[2590, 1190], [2533, 1338], [2455, 1300], [2640, 1290]]],
-    ['house', 'the cottage beside it: roof and door', [[2560, 960], [2525, 1085]]],
+    ['house', 'the cottage beside it: roof and door, low on the door too', [[2560, 960], [2525, 1085], [2540, 1110]]],
     ['shapes', "the shop's blank wooden sign", [[880, 1900], [882, 1960]]],
   ] as [string, string, [number, number][]][])('%s: %s', (sign, _what, points) => {
     expect(points.filter(([x, y]) => !at(x, y).includes(sign))).toEqual([]);
@@ -62,6 +62,9 @@ describe('a painted building answers like its sign (ow-15)', () => {
     expect(wrong).toEqual([]);
   });
 
+  // One path ends right at a painted door. The whole door answers (it looks like something to press), down to just above the guide's place.
+  const DOORSTEP = { building: 'yard-cottage', node: 's23p3', gap: 3 };
+
   it('the path stays the path: every trail passes at least 20 px clear of every building', () => {
     const near: string[] = [];
     for (const b of SIGNS) {
@@ -72,7 +75,8 @@ describe('a painted building answers like its sign (ow-15)', () => {
           const t = Math.max(0, Math.min(1, ((c.x - p.x) * dx + (c.y - p.y) * dy) / (dx * dx + dy * dy || 1)));
           return Math.hypot(c.x - p.x - t * dx, c.y - p.y - t * dy);
         }));
-        if (gap < 20) near.push(`${b.name}: ${from}-${to} ${Math.round(gap)} px`);
+        const least = b.name === DOORSTEP.building && (from === DOORSTEP.node || to === DOORSTEP.node) ? DOORSTEP.gap : 20;
+        if (gap < least) near.push(`${b.name}: ${from}-${to} ${Math.round(gap)} px`);
       }
     }
     expect(near).toEqual([]);

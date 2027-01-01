@@ -34,7 +34,7 @@ for (const [sign, points] of [
   ['letters', { 'the red block': [-440, 1240], 'the green block': [-230, 1210] }],
   ['numbers', { 'the wooden market shop': [1000, 950] }],
   ['woods', { 'the hollow log': [330, -490] }],
-  ['house', { 'the far wall of the cottage': [2640, 1290], 'the wall of the cottage beside it': [2600, 1110] }],
+  ['house', { 'the far wall of the cottage': [2640, 1290], 'the foot of the door of the cottage beside it': [2545, 1113] }],
   ['shapes', { 'the blank wooden sign': [882, 1905] }],
 ] as [TrailNode, Record<string, [number, number]>][]) {
   test(`${sign}: a tap on ${Object.keys(points).join(', on ')} opens the card of its sign`, async ({ page }) => {

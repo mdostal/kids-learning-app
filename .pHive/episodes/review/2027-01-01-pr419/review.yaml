@@ -1,0 +1,43 @@
+pr: 419
+backlog: t-142
+skill_invoked: skills/review/SKILL.md
+mode: sequential
+rounds:
+- commit: e29c5bd1
+  verdict: needs_revision
+  findings:
+  - severity: critical
+    what: The box round the big books took the path to the north; a tap on the way opened the Writing card.
+    outcome: fixed, tap areas follow the painted outline
+    test: tests/unit/buildings.test.ts (trails 20 px clear), tests/e2e/buildings.spec.ts (two path taps)
+  - severity: critical
+    what: The Mail, Sounds and House boxes took stretches of path too.
+    outcome: fixed the same way
+    test: tests/unit/buildings.test.ts
+  - severity: improvement
+    what: No test compared the buildings with the trails, the games or the things.
+    outcome: fixed
+    test: tests/unit/buildings.test.ts
+  - severity: improvement
+    what: The press belonged to the zone, not to a finger.
+    outcome: fixed, noted per pointer and by the time it came down
+    test: tests/e2e/buildings.spec.ts (two fingers, both fail with the old rule)
+  - severity: improvement
+    what: The well had no test with reduced motion.
+    outcome: fixed
+    test: tests/e2e/open-south.spec.ts
+  - severity: improvement
+    what: Building taps were one-frame taps.
+    outcome: fixed, they are held presses
+    test: tests/e2e/buildings.spec.ts
+- commit: f46d42dd
+  verdict: passed
+  findings:
+  - severity: nit
+    what: The lowest third of the yard cottage's door did not answer.
+    outcome: fixed after the review, with that doorstep named as the one exception
+    test: tests/unit/buildings.test.ts, tests/e2e/buildings.spec.ts
+  - severity: nit
+    what: The peak of the book house and the outer edge of the purple book are left to the path.
+    outcome: accepted, the price of a clear path
+    test: none

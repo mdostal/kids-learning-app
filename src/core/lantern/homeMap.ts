@@ -731,7 +731,7 @@ export const SIGN_BUILDINGS: readonly { id: TrailNode; name: string; outline: re
   { id: 'woods', name: 'hollow-log', outline: [[285, -475], [320, -492], [370, -510], [480, -578], [505, -610], [522, -610], [522, -590], [560, -555], [571, -525], [555, -490], [510, -460], [355, -364], [320, -385], [280, -412]] },
   // The whole of the Dress-up House, and the cottage that stands in the same yard.
   { id: 'house', name: 'dress-up-house', outline: [[2559, 1151], [2639, 1129], [2717, 1254], [2637, 1339], [2594, 1427], [2499, 1414], [2451, 1379], [2474, 1279], [2449, 1261]] },
-  { id: 'house', name: 'yard-cottage', outline: [[2567, 899], [2647, 904], [2701, 1014], [2634, 1094], [2624, 1134], [2574, 1139], [2549, 1107], [2497, 1085], [2464, 1074], [2421, 1064], [2424, 1014], [2464, 999], [2549, 979]] },
+  { id: 'house', name: 'yard-cottage', outline: [[2567, 899], [2647, 904], [2701, 1014], [2634, 1094], [2624, 1134], [2574, 1139], [2504, 1112], [2497, 1085], [2464, 1074], [2421, 1064], [2424, 1014], [2464, 999], [2549, 979]] },
   // The farm shop's own wooden sign, with nothing on it. It is small, so its outline is a little wide.
   { id: 'shapes', name: 'blank-sign', outline: [[844, 1866], [918, 1874], [918, 1936], [900, 1940], [902, 1984], [864, 1984], [862, 1940], [844, 1930]] },
 ];
