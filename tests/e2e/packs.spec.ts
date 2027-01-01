@@ -148,19 +148,33 @@ test('with a small download from the first launch, the whole open map and a game
   await context.setOffline(true);
 
   // The tiles round the woods in the north, round the farm shop in the south, and round Cloud Meadow and the book house
-  // in the west are the whole open block.
+  // in the west, and round Word Beach and the oasis on the coast, are the whole open block.
   const game = page.locator('#game');
   const seen = new Set<string>();
   await page.goto(MAP);
   await expectScene(page, 'home');
-  for (const [sign, tile, col, row] of [['woods', 'c0r-1', 0, -1], ['shapes', 'c0r2', 0, 2], ['calm', 'c-1r0', -1, 0], ['sounds', 'c-1r1', -1, 1]] as const) {
-    await hopTo(page, sign);
-    await expect(game).toHaveAttribute('data-world-tile', tile);
+  const around = async (tile: string, col: number, row: number): Promise<void> => {
+    await expect(game).toHaveAttribute('data-world-tile', tile, { timeout: waitFor(15_000) });
     const cells = blockCells(OPEN_BLOCK).filter((c) => Math.abs(c.col - col) <= 1 && Math.abs(c.row - row) <= 1).map((c) => (c.col === 0 && c.row === 0 ? 'home' : tileId(c.col, c.row)));
     for (const id of cells) {
       await expect(game, `${id} is there`).toHaveAttribute('data-world-tiles', new RegExp(`(^| )${id}( |$)`), { timeout: waitFor(15_000) });
       seen.add(id);
     }
+  };
+  for (const [sign, tile, col, row] of [['woods', 'c0r-1', 0, -1], ['shapes', 'c0r2', 0, 2], ['calm', 'c-1r0', -1, 0], ['sounds', 'c-1r1', -1, 1]] as const) {
+    await hopTo(page, sign);
+    await around(tile, col, row);
+  }
+  // No sign asks "go in?" on the coast: the child wakes up there.
+  for (const [node, tile, col, row] of [['huts', 'c3r1', 3, 1], ['oasis', 'c2r-1', 2, -1]] as const) {
+    await page.evaluate((at) => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress')!);
+      for (const c of saved.children) c.homeAt = at;
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    }, node);
+    await page.goto(MAP);
+    await expectScene(page, 'home');
+    await around(tile, col, row);
   }
   expect(seen.size).toBe(24);
   expect(await sharpShown(page)).toEqual([]);

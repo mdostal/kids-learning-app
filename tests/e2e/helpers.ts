@@ -326,9 +326,19 @@ export async function openMap(page: Page): Promise<void> {
 /**
  * Tap a place pin on the picture map to raise its place card, then tap the
  * card's green go button (`data-map-peek-visit`) to close the map and head there.
+ * A place on the land beside this one is reached the way a child does: by the map's arrow first.
  */
 export async function tapMapPlace(page: Page, id: SignId): Promise<void> {
   const game = page.locator('#game');
+  const pins = ` ${(await game.getAttribute('data-map-pins')) ?? ''}`;
+  const arrow = /:(\d+),(\d+)/.exec((await game.getAttribute('data-map-arrows')) ?? '');
+  if (!pins.includes(` ${id}:`) && arrow) {
+    const from = (await game.getAttribute('data-map-stop')) ?? '';
+    await holdDesign(page, Number(arrow[1]), Number(arrow[2]));
+    await expect(game).not.toHaveAttribute('data-map-stop', from);
+    await expect(game).toHaveAttribute('data-map-slide', 'still', { timeout: waitFor(5_000) });
+    await page.waitForTimeout(450); // a tap right after the land has come to rest is left unanswered
+  }
   await tapSpot(page, await mapSpot(page, id));
   await expect(game).toHaveAttribute('data-map-rooms', new RegExp(`^${id}:`));
   await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) }); // the card has risen
