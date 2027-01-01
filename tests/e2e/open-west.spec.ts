@@ -407,7 +407,7 @@ test.describe('drawing lives in the orchard only (ow-14)', () => {
     expect(listed).toHaveLength(10);
   });
 
-  for (const from of ['the map', 'a room'] as const) {
+  for (const from of ['the map', 'a room', 'the big map open', 'the book open'] as const) {
     test(`AC2: the grown-ups' Jump list, from ${from}: Free Draw opens in the orchard, over the map, not in a room`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -415,6 +415,11 @@ test.describe('drawing lives in the orchard only (ow-14)', () => {
       await page.goto('./');
       await expectScene(page, 'home');
       if (from === 'a room') await intoMeadow(page);
+      if (from === 'the big map open') await openMap(page);
+      if (from === 'the book open') {
+        await tapSpot(page, SPOTS.book);
+        await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(20_000) });
+      }
       await tapSpot(page, SPOTS.grownUp);
       await passGate(page);
       await page.locator('#parent [data-tab="jump"]').click();
@@ -470,6 +475,47 @@ test.describe('drawing lives in the orchard only (ow-14)', () => {
     await expect(game).toHaveAttribute('data-stars', '7', { timeout: waitFor(20_000) });
     await expect.poll(() => spoken(page), { timeout: waitFor(30_000) }).toContain(EVERY_STAR);
   });
+
+  for (const lock of [{ kind: 'world', worldId: 'calm' }, { kind: 'activity', worldId: 'calm', activityId: 'dot-to-dot' }]) {
+    test(`AC4: a drawing game finished after the ${lock.kind} lock was taken off gives its star, and is not "every star in Cloud Meadow"`, async ({ page }) => {
+      test.setTimeout(waitFor(360_000));
+      await recordSpeech(page);
+      await page.addInitScript((json) => {
+        if (!sessionStorage.getItem('locked')) localStorage.setItem('kla.areaLock.v1', json);
+        sessionStorage.setItem('locked', '1');
+        (window as unknown as Record<string, unknown>).__klaTapSweep = true;
+      }, JSON.stringify(lock));
+      await saved(page, { done: [...MEADOW, ...POND].map((id) => `calm/${id}`) });
+      const game = page.locator('#game');
+      await page.goto('./');
+      await expectScene(page, 'world:calm');
+      if (lock.kind === 'world') {
+        await welcomed(page);
+        const at = await roomSign(page, 'dot-to-dot');
+        await holdDesign(page, at.x, at.y);
+        await answerGameCard(page, 'go');
+      }
+      await expect(game).toHaveAttribute('data-activity', 'dot-to-dot:play', { timeout: waitFor(40_000) });
+      await tapSpot(page, SPOTS.grownUp);
+      await passGate(page);
+      await page.locator('#parent [data-tab="lock"]').click();
+      await page.locator('#parent [data-lock-clear="1"]').click();
+      await page.locator('#parent .p-close').click();
+      await expect(game).toHaveAttribute('data-area-lock', 'none');
+      await expect(game).toHaveAttribute('data-activity-close', 'shown', { timeout: waitFor(15_000) });
+      await expect(game).toHaveAttribute('data-activity', 'dot-to-dot:play');
+      // The room that was redrawn under the game waits there: it hears no taps.
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __klaGame: { scene: { isPaused(key: string): boolean } } }).__klaGame.scene.isPaused('world')), { timeout: waitFor(20_000) }).toBe(true);
+      await playToEnd(page, 'dot-to-dot', 200);
+      await expect(game).toHaveAttribute('data-stars', '8', { timeout: waitFor(20_000) });
+      await expect.poll(() => spoken(page), { timeout: waitFor(30_000) }).toContain(A_STAR);
+      expect(await spoken(page)).not.toContain(EVERY_STAR);
+      // And the room is awake: a press on a sign is answered.
+      const maze = await roomSign(page, 'mazes');
+      await holdDesign(page, maze.x, maze.y);
+      await expect(game).toHaveAttribute('data-game-card', 'calm/mazes', { timeout: waitFor(30_000) });
+    });
+  }
 
   test('AC4: the last drawing game in the orchard gives its star and its own words, not "every star in Cloud Meadow"', async ({ page }) => {
     test.setTimeout(waitFor(360_000));

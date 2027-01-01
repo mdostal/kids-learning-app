@@ -391,7 +391,11 @@ function parentJump(go: () => void): void {
   for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
   if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
     game.scene.stop(SceneKey.Activity);
-    if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
+  }
+  // What waited under a sheet that is gone now wakes up: the map or the book may have lain over it, and a jump
+  // that stays where the child is (a door on the home map, this very place) would find it standing still (ow-14 review).
+  if (!game.scene.isActive(SceneKey.Activity) && !game.scene.isPaused(SceneKey.Activity)) {
+    for (const key of [SceneKey.Hub, SceneKey.World]) if (game.scene.isPaused(key)) game.scene.resume(key);
   }
   // A jump made after a change: the queued redraw would start the place again without what the jump
   // asked it to open (a game, a studio), so the jump goes once the redraw has happened (t-110 review).
@@ -480,9 +484,15 @@ const parent = new ParentArea(gameHost, {
       } else {
         // Unlocked: refresh active activity or world so close button / home door / zone signs return immediately.
         const act = game.scene.getScene(SceneKey.Activity);
-        if (act && (act.scene.isActive() || act.scene.isPaused())) act.scene.restart();
+        const playing = (): boolean => !!act && (act.scene.isActive() || act.scene.isPaused());
+        const gameOpen = playing();
+        if (gameOpen) act.scene.restart();
         const worldScene = game.scene.getScene(SceneKey.World);
-        if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) worldScene.scene.restart();
+        if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) {
+          worldScene.scene.restart();
+          // The room starts afresh under the open game: it waits there again, or taps beside the game's things would reach it.
+          if (gameOpen) worldScene.events.once(Phaser.Scenes.Events.CREATE, () => playing() && pauseNow(worldScene));
+        }
       }
     });
   },

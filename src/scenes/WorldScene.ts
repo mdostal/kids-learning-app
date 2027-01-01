@@ -212,7 +212,9 @@ export class WorldScene extends WalkScene {
     // A finished activity panel reports back; the reward happens here in the world.
     const onDone = (d: ActivityDone) => {
       if (d.worldId !== this.world.id) return;
-      const spot = this.games().find((a) => a.id === d.activityId);
+      // Not `games()`: a grown-up may have taken the lock off during a drawing game, whose sign is then in the orchard
+      // and no longer here (ow-14 review). What was played is rewarded all the same.
+      const spot = this.zone.activities.find((a) => a.id === d.activityId);
       if (spot) this.reward(spot);
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
@@ -549,7 +551,9 @@ export class WorldScene extends WalkScene {
     this.addSurprise(spot, true);
     this.dance();
     // Every game a child finds in this place: one that lives at a door on the map is not asked for here (ow-14).
-    const allDone = placeGames(this.world, this.svc.visitor()).every((a) => progress.isDone(this.world.id, a.id));
+    // And one that does, finished here after an unlock, is not what completes the place.
+    const here = placeGames(this.world, this.svc.visitor());
+    const allDone = here.some((a) => a.id === spot.id) && here.every((a) => progress.isDone(this.world.id, a.id));
     this.say(allDone ? this.world.allDoneLine : this.world.starLine);
   }
 

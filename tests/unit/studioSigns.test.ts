@@ -12,7 +12,7 @@ import { findStudio, STUDIOS } from '../../src/core/lantern/studioList';
  * for each studio in the list of studios (src/core/lantern/studioList.ts), and the six that had
  * code of their own (train, clay, quilt, lantern craft, jeweler, origami) go through the helper too.
  */
-vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
+vi.mock('phaser', () => ({ default: { Scenes: { Events: { RESUME: 'resume', SHUTDOWN: 'shutdown' } } } }));
 vi.mock('../../src/services', () => ({ markState: vi.fn() }));
 const { opened, opener } = vi.hoisted(() => {
   const opened: { studio: string; resume: () => void; close: () => void }[] = [];
@@ -82,6 +82,7 @@ function fakeScene() {
   const scene = {
     textures: { exists: vi.fn(() => false), createCanvas: vi.fn(() => ({ getContext: () => g, refresh: vi.fn(), get: () => ({ setSize: vi.fn() }) })) },
     add: { image: vi.fn(() => image) },
+    input: { enabled: true },
     events: { once: vi.fn(), off: vi.fn() },
     scene: {
       pause: vi.fn(() => queue.push(() => { if (status === 'running') status = 'paused'; })),

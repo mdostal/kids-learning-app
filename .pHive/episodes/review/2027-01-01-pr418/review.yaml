@@ -1,0 +1,17 @@
+pr: 418
+backlog: ow-14
+skill_invoked: skills/review/SKILL.md
+mode: sequential
+rounds:
+  - commit: 0317b52b
+    verdict: needs_revision
+    findings:
+      - {severity: critical, what: "a drawing game finished after a grown-up took the lock off gave no star", outcome: fixed, test: "open-west: a drawing game finished after the (world, activity) lock was taken off"}
+      - {severity: critical, what: "a jump to a drawing game with the big map or the book open did nothing and left the map frozen", outcome: fixed, test: "open-west: the grown-ups' Jump list, from the big map open / the book open"}
+      - {severity: improvement, what: "today's path does not walk to the orchard, though the README said so", outcome: "README and AC2 corrected: the path opens every game over itself", test: none}
+      - {severity: improvement, what: "no test for a lock that changes during a game, or a jump over a sheet", outcome: "fixed: the four tests above fail on the old code"}
+      - {severity: nit, what: "two docs still list the three games under Cloud Meadow", outcome: fixed, test: none}
+  - commit: 0317b52b
+    by: "the full suite on GitHub (Browser 3/10)"
+    findings:
+      - {severity: critical, what: "a tap in the frame a studio opens reached the room under it and started the walk home (older than this change)", outcome: "fixed for everything that pauses a scene (pauseNow)", test: "find-studio: a tap in the very frame the table opens; unit pauseNow"}
