@@ -1,7 +1,7 @@
 id: ow-18-open-the-coast
 epic: open-world
 title: 'The coast opens: six word games on the beach'
-status: in_review
+status: complete
 complexity: high
 methodology: tdd
 depends_on:

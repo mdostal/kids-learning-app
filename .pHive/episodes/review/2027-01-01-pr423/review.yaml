@@ -48,3 +48,12 @@ rounds:
   - severity: nit
     what: Two comments were wrong or in the wrong place.
     outcome: fixed
+- commit: c300d3c5
+  verdict: passed
+  findings:
+  - severity: nit
+    what: A palm that rested on a pin and lifts gets a ring and a tap sound.
+    outcome: 'left: it cannot be told from a long press, which deserves an answer'
+  - severity: nit
+    what: A hand on a pin for under 0.7 s counts when the later finger then rests 0.7 s.
+    outcome: 'left: it is the same as "Back to play" with a resting thumb'
