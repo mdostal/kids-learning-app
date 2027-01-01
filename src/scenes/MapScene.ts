@@ -121,6 +121,14 @@ function roomTitle(worldId: string, zoneId: string): string {
   return zoneLabel(zoneId);
 }
 
+/** What one finger went down on, where, and what its lift does if the land was moving then (see `onTap`). */
+interface Press {
+  target: Phaser.GameObjects.GameObject;
+  at: Pt;
+  look?: (pressed: boolean) => void;
+  slid?: (at: Pt) => void;
+}
+
 /**
  * The picture map (HUD map button, ui-redo slice 3). A paper sheet with a
  * wooden rim slides up under the top bar, filled with the painted
@@ -138,7 +146,7 @@ function roomTitle(worldId: string, zoneId: string): string {
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
   /** What each finger went down on, and where (see `onTap`). */
-  private readonly presses = new Map<number, { target: Phaser.GameObjects.GameObject; at: Pt; look?: (pressed: boolean) => void }>();
+  private readonly presses = new Map<number, Press>();
   /** Where the map can rest, in the painted look: one stop while the open land fits the sheet. */
   private stops: readonly MapStop[] = MAP_STOPS;
   private slider?: MapSlider;
@@ -205,8 +213,12 @@ export class MapScene extends Phaser.Scene {
     this.pinBadge = null;
     this.guideAt = null;
     const letGo = (pointer: Phaser.Input.Pointer): void => {
-      this.presses.get(pointer.id)?.look?.(false);
+      const press = this.presses.get(pointer.id);
       this.presses.delete(pointer.id);
+      press?.look?.(false);
+      if (!press?.slid || pointer.wasCanceled || this.closing || this.card) return;
+      const at = screenAt(pointer);
+      if (Phaser.Math.Distance.Between(press.at.x, press.at.y, at.x, at.y) <= SLIDE.tap) press.slid(at);
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, letGo);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, letGo);
@@ -217,7 +229,7 @@ export class MapScene extends Phaser.Scene {
     const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.45).setOrigin(0).setInteractive();
     this.onTap(shade, (p) => {
       if (!onSheet.contains(p.x, p.y)) this.close();
-    });
+    }, { wayOut: true });
 
     const sheet = (this.sheet = this.add.container(0, 0).setName('map-sheet'));
     const P = MAP_SHEET.paper;
@@ -257,11 +269,11 @@ export class MapScene extends Phaser.Scene {
       sheet.add(worldZone);
       this.onTap(worldZone, (at, from) => {
         if (this.card || Phaser.Math.Distance.Between(from.x, from.y, at.x, at.y) > SLIDE.tap) return;
-        if (this.slider && (this.slider.moving || this.slider.guarded(at))) return this.slider.answer(at);
+        if (this.slider?.guarded(at)) return this.slider.answer(at);
         sound.play(Tones.tap);
         // A tap on the pale land beyond goes as far as the open land does.
         this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(at.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(at.y, W.y + 1, W.y + W.height - 1) }, this.slider?.stop));
-      });
+      }, { slid: (at) => this.slider?.answer(at) });
     }
 
     // One pin for every sign on the home map (one for every place in the classic look, which has no signs).
@@ -486,11 +498,8 @@ export class MapScene extends Phaser.Scene {
       free: () => !this.card && !this.closing,
       sheetY: () => this.sheet?.y ?? 0,
       closeBox: () => ({ left: close.x - r, right: close.x + r, top: close.y - r, bottom: close.y + r }),
-      dropPresses: () => {
-        for (const p of this.presses.values()) p.look?.(false);
-        this.presses.clear();
-      },
-      onTap: (target, act, look) => this.onTap(target, act, look),
+      dropPresses: () => this.dropPresses(),
+      onTap: (target, act, look) => this.onTap(target, act, { look }),
       glide: (...a) => this.glide(...a),
       sound: () => services(this).sound.play(Tones.tap),
       hold: (on) => void (on ? this.bob?.pause() : this.bob?.resume()),
@@ -500,8 +509,10 @@ export class MapScene extends Phaser.Scene {
         this.showMarksAbove(Number.POSITIVE_INFINITY);
         this.tellPins();
       },
-      open: (id) => {
-        if (this.pinsOn(this.slider!.stop)[id]) this.openCard(id);
+      open: (id, at) => {
+        if (this.closing || this.card) return;
+        if (this.pinsOn(this.slider!.stop)[id]) this.choose(id);
+        else this.slider!.answer(at);
       },
     });
     this.tellPins();
@@ -601,9 +612,12 @@ export class MapScene extends Phaser.Scene {
       if (this.card) return;
       if (this.slider?.guarded(tap)) return this.slider.answer(tap);
       sound.play(Tones.tap);
-      if (this.slider?.moving) return this.slider.keep(id);
-      if (open) this.openCard(id);
-      else this.go(id);
+      this.choose(id);
+    };
+    // Pressed while the land moved: the pin has gone from under the finger, and it is still the pin the child chose.
+    const slid = (tap: Pt): void => {
+      sound.play(Tones.tap);
+      this.slider!.keep(id, tap);
     };
     const look = (on: boolean): void => {
       if (!pin.active) return;
@@ -611,8 +625,8 @@ export class MapScene extends Phaser.Scene {
       if (this.still()) pin.setAlpha(on ? 0.85 : 1);
       else this.tweens.add({ targets: pin, scale: on ? 0.95 : 1, duration: 70, ease: 'Sine.easeOut' });
     };
-    this.onTap(pin, act, look);
-    this.onTap(plateHit, act, look);
+    this.onTap(pin, act, { look, slid });
+    this.onTap(plateHit, act, { look, slid });
     // Where the map slides: today's place first, then as the land lies, from left to right.
     const order = this.stops.length > 1 && place.spot && !todays ? FOCUS.sheet + 1 + (place.spot.sign.x + 20_000) / 100_000 : FOCUS.sheet;
     mirror(this, pin, { label: todays ? `${place.caption}, today's place` : place.caption, order, when: () => !this.slider?.moving });
@@ -625,6 +639,14 @@ export class MapScene extends Phaser.Scene {
     }
     this.addMark(id, stand, at, mapPinBottom(at) - at.y, objs);
     return stars > 0 ? `${id}=${stars}` : '';
+  }
+
+  /** A place a child has chosen on the map: its card, or for one that is not open yet the walk to it. */
+  private choose(id: string): void {
+    const pin = this.pins.find((p) => p.id === id);
+    const def = pin && findPlace(pin.worldId);
+    if (!def || isOpen(def)) this.openCard(id);
+    else this.go(id);
   }
 
   /** A cream pill with a star and a count, its middle at (x, y). */
@@ -712,7 +734,7 @@ export class MapScene extends Phaser.Scene {
         services(this).sound.play(Tones.tap);
         this.closeCard();
       } else this.close();
-    });
+    }, { wayOut: true });
     mirror(this, btn, { label: 'Back to play', order: FOCUS.back });
   }
 
@@ -734,6 +756,7 @@ export class MapScene extends Phaser.Scene {
     const isHouse = pin.worldId === 'house';
     const room = zone?.id ?? pin.room;
     const fresh = !this.card;
+    this.slider?.settle();
     this.closeCard(true);
 
     // Only what a child finds in the room: a game that lives at a door on the map is on that sign's card, and on no other (ow-14).
@@ -1189,6 +1212,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Put the card away (back to the whole map). `quiet`: no state marks, for redraws and shutdown. */
   private closeCard(quiet = false): void {
+    this.dropPresses(); // a palm that lay on the map before the card came or went taps nothing after
     this.hideCaption();
     this.offSpeak?.();
     this.offSpeak = undefined;
@@ -1213,20 +1237,32 @@ export class MapScene extends Phaser.Scene {
    * A tap is a press and a release of one finger on the same thing (`look`: how the thing shows it is pressed). Acting on the press alone
    * closed the map while the finger was still down, and the release then landed
    * on whatever was under it in the place behind. `act` is told where it ended and began, in design px.
+   * Every finger has its own press, and a tap spends the others: what lies under a resting palm is not the child's choice.
+   * `slid`: what a press that began while the land was moving does when it lifts (the thing is not under it any more).
+   * `wayOut`: works while another finger holds the land too.
    */
-  private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, look?: (pressed: boolean) => void): void {
+  private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut }: { look?: (pressed: boolean) => void; slid?: (at: Pt) => void; wayOut?: boolean } = {}): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-      if (this.slider?.dragged) return; // a finger has the land
-      this.presses.set(pointer.id, { target, at: screenAt(pointer), look });
+      if (this.slider?.dragged && !wayOut) return; // a finger has the land
+      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined });
       look?.(true);
     });
     if (look) target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => look(false));
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
       const press = this.presses.get(pointer.id);
+      if (press?.target !== target || press.slid) return; // the scene's own lift, right after this, ends it
       this.presses.delete(pointer.id);
-      press?.look?.(false);
-      if (press?.target === target && !this.closing) act(screenAt(pointer), press.at);
+      press.look?.(false);
+      if (this.closing || pointer.wasCanceled) return;
+      this.dropPresses();
+      act(screenAt(pointer), press.at);
     });
+  }
+
+  /** No finger that is down may still tap. */
+  private dropPresses(): void {
+    for (const p of this.presses.values()) p.look?.(false);
+    this.presses.clear();
   }
 
   /** Close the map, then fast-hop to the place (hub) or jump there (anywhere else). */

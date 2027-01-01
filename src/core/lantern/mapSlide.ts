@@ -1,6 +1,6 @@
 /**
  * How the picture map moves from stop to stop (ow-16): the rules of a drag and of the move that ends it, from
- * .pHive/design/picture-map-slides/animations-constraints.md. Pure maths in design px; MapScene draws it.
+ * .pHive/design/picture-map-slides/animations-constraints.md. Pure maths in design px; src/scenes/mapSlider.ts draws it.
  */
 
 import { MAP_SHEET } from '../layout';

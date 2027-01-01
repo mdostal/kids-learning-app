@@ -65,6 +65,25 @@ describe('the pins of each stop (ow-16)', () => {
   it("today's one stop has the pins it had", () => {
     const [only] = mapStops(OPEN_BLOCK);
     expect(stopPins(only!, { arrows: [] })).toEqual(SIGN_PINS);
+    // Where they stood before the map had stops (release 1.2.0).
+    expect(SIGN_PINS).toEqual({
+      christmas: { x: 636, y: 360 },
+      hanukkah: { x: 770, y: 365 },
+      kwanzaa: { x: 878, y: 398 },
+      letters: { x: 468, y: 548 },
+      sounds: { x: 302, y: 553 },
+      words: { x: 467, y: 697 },
+      writing: { x: 468, y: 398 },
+      mail: { x: 602, y: 509 },
+      numbers: { x: 725, y: 548 },
+      shapes: { x: 750, y: 697 },
+      woods: { x: 719, y: 211 },
+      shore: { x: 1052, y: 408 },
+      maker: { x: 875, y: 547 },
+      calm: { x: 340, y: 354 },
+      house: { x: 1063, y: 569 },
+      painting: { x: 135, y: 523 },
+    });
   });
 
   it('every name can be read at 1024 x 768', () => {

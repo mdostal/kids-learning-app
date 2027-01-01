@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAP_SHEET_PX, mapSheets, mapStops, nearestStop, nextStop, type MapStop } from '../../src/core/lantern/mapStops';
+import { MAP_ARROW_ART } from '../../src/core/lantern/mapArrows';
 import { blockCells, OPEN_BLOCK, tileId, type TileBlock } from '../../src/core/lantern/worldMap';
 
 const four = { cols: [-2, 1], rows: [-1, 2] } as const satisfies TileBlock;
@@ -74,9 +75,9 @@ describe('the sheets the picture map is drawn from (ow-16)', () => {
     }
   });
 
-  it('two whole sheets take at most 25 MB decoded', () => {
+  it('two whole sheets and the arrows take at most 25 MB decoded', () => {
     const MB = 1024 * 1024;
-    expect(2 * 16 * MAP_SHEET_PX.width * MAP_SHEET_PX.height * 4).toBeLessThanOrEqual(25 * MB);
+    expect((2 * 16 * MAP_SHEET_PX.width * MAP_SHEET_PX.height + MAP_ARROW_ART.frame.frameWidth * 4 * MAP_ARROW_ART.frame.frameHeight * 2) * 4).toBeLessThanOrEqual(25 * MB);
   });
 
   it('the folder holds the sheets of the open land and nothing else', () => {

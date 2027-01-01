@@ -187,6 +187,11 @@ export class MirrorLayer {
     this.entries.find((e) => e.obj === obj && e.shown)?.el.focus({ preventScroll: true });
   }
 
+  /** Whether keyboard focus is on a control's mirror. */
+  isOn(obj: Phaser.GameObjects.GameObject): boolean {
+    return this.entries.some((e) => e.obj === obj && e.el === document.activeElement);
+  }
+
   /** Say something that changed on screen and is not under the focus ("The beach side"), when a screen reader is free. */
   announce(text: string): void {
     if (this.status) this.status.textContent = text;

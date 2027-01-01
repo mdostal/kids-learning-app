@@ -130,15 +130,15 @@ export function wantLargeTiles(f: ScreenFacts): boolean {
 
 /**
  * The most large pictures held at once while `held` normal tiles are. One large picture is about 17 MB decoded, a
- * normal one 4: with the west open up to sixteen normal ones are held (on a long walk, or while the picture map is up), and one large picture less keeps the
+ * normal one 4: with the west open up to sixteen normal ones are held (on a long walk; the picture map's sheets count too), and one large picture less keeps the
  * total where it was with twelve and four (ow-10).
  */
 export function sharpLimit(held: number): number {
   return held <= 12 ? 4 : 3;
 }
 
-/** The picture map's two sheets weigh as much decoded as this many normal tiles (22 MB; ow-16: it drew sixteen tiles before). */
-export const MAP_SHEET_TILES = 6;
+/** One sheet of the picture map weighs as much decoded as this many normal tiles (11 MB). A sheet stays in memory once the map has shown it (ow-16; before that the map drew every open tile). */
+export const MAP_SHEET_TILES = 3;
 
 /** Said to the home map when the picture map opens over it: it is about to load its sheets. */
 export const MAP_OPENS = 'picture-map-opens';

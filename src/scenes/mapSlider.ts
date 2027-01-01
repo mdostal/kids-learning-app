@@ -68,8 +68,8 @@ export interface SlideHost {
   hold(on: boolean): void;
   /** Today's lantern on a pin, if it is on one. */
   pinLantern(): Phaser.GameObjects.Image | null;
-  /** Open the pin a child pressed while the land was moving. */
-  open(id: string): void;
+  /** Open the pin a child pressed (at `at`) while the land was moving. */
+  open(id: string, at: Pt): void;
 }
 
 interface Arrow {
@@ -77,6 +77,9 @@ interface Arrow {
   all: Phaser.GameObjects.Container;
   button: Phaser.GameObjects.Container;
   lantern: Phaser.GameObjects.Image | null;
+  /** Drawn with its picture, not with the shapes that stand in for it. */
+  painted: boolean;
+  pressed: boolean;
 }
 
 /**
@@ -86,7 +89,8 @@ interface Arrow {
  *
  * The land always rests on a stop. Once one finger drags it, every other finger that is down (a resting palm) is
  * spent: its lift does nothing. What a child presses while the land moves is kept (a pin opens when it stops) or
- * answered with a ring (the ground: the guide must not walk off to a place that was under the finger by chance).
+ * answered with a ring (the ground: the guide must not walk off to a place that was under the finger by chance),
+ * however late the finger lifts.
  */
 export class MapSlider {
   /** The stop the map rests on, or the one a move began from. */
@@ -103,8 +107,9 @@ export class MapSlider {
   private stopEase?: () => void;
   private hintWait?: Phaser.Time.TimerEvent;
   private hinting = false;
-  private kept: string | null = null;
-  private keptSide: MapSide | null = null;
+  private kept: { id: string; at: Pt } | null = null;
+  private keptSide: { side: MapSide; byKey: boolean } | null = null;
+  private stale = false;
   private stopSwing?: () => void;
   private guard: { box: Box; until: number } | null = null;
 
@@ -146,7 +151,20 @@ export class MapSlider {
 
   /** The arrow's picture has loaded, or the map's card came or went. */
   redraw(): void {
-    if (!this.sliding) this.makeArrows();
+    if (this.sliding || this.arrows.every((a) => a.painted)) return; // after a move they are made new anyway
+    // Never from under a finger: it waits for the lift.
+    this.stale = this.arrows.some((a) => a.pressed);
+    if (!this.stale) this.makeArrows();
+  }
+
+  /** A card is about to cover the map: the hint is over and the land is home at once. */
+  settle(): void {
+    this.hintWait?.remove();
+    if (this.sliding || !(this.hinting || this.off.x || this.off.y)) return;
+    this.stopEase?.();
+    this.hinting = false;
+    this.draw({ x: 0, y: 0 });
+    this.showMarks();
   }
 
   arrowsShown(on: boolean): void {
@@ -157,9 +175,10 @@ export class MapSlider {
     for (const a of this.arrows) a.all.setVisible(on);
   }
 
-  /** A pin pressed while the land moves opens when it stands still. */
-  keep(id: string): void {
-    this.kept = id;
+  /** A pin pressed while the land moves opens when it stands still, which may be now. */
+  keep(id: string, at: Pt): void {
+    if (this.sliding) this.kept = { id, at };
+    else this.host.open(id, at);
   }
 
   /** A second tap where an arrow just was: it was meant for the arrow. */
@@ -259,7 +278,6 @@ export class MapSlider {
       this.stopEase?.();
       this.from = this.off[axis];
       this.touches = new Map([[p.id, touch]]);
-      this.host.dropPresses();
       this.startMove();
     }
     if (this.owner !== p.id) return;
@@ -292,7 +310,7 @@ export class MapSlider {
     const to = this.beside(side);
     if (!to || !this.host.free()) return;
     if (this.sliding) {
-      this.keptSide = side; // the way back already shows while the cover lifts (Calm): it goes when the land is there
+      this.keptSide = { side, byKey }; // the way back already shows while the cover lifts (Calm): it goes when the land is there
       return;
     }
     this.endHint();
@@ -318,6 +336,7 @@ export class MapSlider {
     this.keptSide = null;
     this.guard = null;
     this.hang();
+    this.host.dropPresses(); // a palm that was down before the land went taps nothing after
     this.host.hold(true);
     this.say('moving');
     this.host.layer.setMask(this.host.clip);
@@ -366,8 +385,8 @@ export class MapSlider {
     const { kept, keptSide } = this;
     this.kept = null;
     this.keptSide = null;
-    if (kept) this.host.open(kept);
-    else if (keptSide) this.press(keptSide, false);
+    if (kept) this.host.open(kept.id, kept.at);
+    else if (keptSide) this.press(keptSide.side, keptSide.byKey);
     else this.swing();
   }
 
@@ -404,6 +423,7 @@ export class MapSlider {
   /** The arrows of the stop the map is on. `pressed`: the arrow that led here; by key, focus goes to the one that leads back. */
   private makeArrows(pressed?: MapSide, byKey = false, fade = false): void {
     const old = this.arrows;
+    const focused = old.find((a) => mirrors.isOn(a.button))?.side;
     const lit = this.host.todaysSide(this.base);
     const child = this.host.childSide(this.base);
     this.arrows = SIDES.flatMap((side) => {
@@ -411,11 +431,9 @@ export class MapSlider {
       return to ? [this.makeArrow(side, to, side === lit, side === child)] : [];
     });
     if (!this.host.free()) for (const a of this.arrows) a.all.setVisible(false);
-    if (pressed && byKey) {
-      const back = { left: 'right', right: 'left', up: 'down', down: 'up' }[pressed];
-      const way = this.arrows.find((a) => a.side === back);
-      if (way) mirrors.focusOn(way.button);
-    }
+    const back = pressed && byKey ? ({ left: 'right', right: 'left', up: 'down', down: 'up' } as const)[pressed] : focused;
+    const way = back && this.arrows.find((a) => a.side === back);
+    if (way) mirrors.focusOn(way.button);
     for (const a of old) a.all.destroy(true);
     if (fade && !this.host.still()) {
       const here = this.arrows;
@@ -473,8 +491,11 @@ export class MapSlider {
     if (side === 'left' || side === 'right') all.addAt(cord(scene, MAP_ARROW.peg[side], { x: box.left + parts.ring.x, y: box.top + parts.ring.y }), 0);
     host.over.add(all);
 
+    const arrow: Arrow = { side, all, button, lantern: badge?.lantern ?? null, painted, pressed: false };
     const squash = (on: boolean): void => {
+      arrow.pressed = on;
       if (!button.active) return;
+      if (!on && this.stale) scene.time.delayedCall(0, () => this.redraw());
       if (host.still()) look(on);
       else scene.tweens.add({ targets: button, scale: on ? 0.9 : 1, duration: 70, ease: 'Sine.easeOut' });
     };
@@ -499,7 +520,7 @@ export class MapSlider {
         this.press(side, true);
       },
     });
-    return { side, all, button, lantern: badge?.lantern ?? null };
+    return arrow;
   }
 }
 
