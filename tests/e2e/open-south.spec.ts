@@ -33,6 +33,9 @@ test.describe('with reduced motion', () => {
     // A fir shivers 4 degrees and sheds nine puffs of snow with motion on; the chimney lets go four puffs, the last rising 149 px (t-149).
     ['snowy fir', { x: 165, y: 705 }, { angle: 1.5, lift: 0, lines: 4 }],
     ['chimney', { x: 818, y: 134 }, { angle: 0, lift: 110, lines: 2 }],
+    // ow-15. With motion on a haystack shivers 3 degrees and the well throws twelve drops; still, the haystack sheds a little straw and a ring of light comes and goes on the water.
+    ['haystack', { x: 902, y: 1710 }, { angle: 1.5, lift: 0, lines: 4 }],
+    ['well', { x: -172, y: 2034 }, { angle: 0, lift: 0, lines: 1 }],
   ] as [string, Pt, { angle: number; lift: number; lines: number }][]) {
     test(`the ${name} answers a touch with a small movement, and then nothing keeps moving`, async ({ page }) => {
       const errors: string[] = [];
@@ -60,7 +63,8 @@ test.describe('with reduced motion', () => {
       // How far it really got, as drawn (src/scenes/lantern/southThings.ts): it moved, and only a little.
       await expect(game).toHaveAttribute('data-thing-moved', new RegExp(`^${thing!.id}/`), { timeout: waitFor(10_000) });
       const [angle, lift, lines] = (await game.getAttribute('data-thing-moved'))!.split(':')[1]!.split(',').map((v) => Number.parseFloat(v)) as [number, number, number];
-      expect(angle + lift, 'it answers').toBeGreaterThan(0);
+      // All the well does on a still device is that one ring of light, which stays where it is.
+      expect(name === 'well' ? lines : angle + lift, 'it answers').toBeGreaterThan(0);
       expect(angle, 'degrees').toBeLessThanOrEqual(most.angle);
       expect(lift, 'px').toBeLessThanOrEqual(most.lift);
       expect(lines, 'rings, ripples or puffs').toBe(most.lines);

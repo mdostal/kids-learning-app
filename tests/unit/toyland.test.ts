@@ -60,10 +60,7 @@ describe('Toy Land', () => {
   it('do not take taps meant for signs, games, critters, houses, things, treasures, wildlife, sled toys, friends or each other', () => {
     const others = [...tappables(), ...spotCritterBoxes()];
     const bad: string[] = [];
-    // The shaking fir by the Writing bookcase (WORLD_THINGS firs-west-meadow) stands where the books are painted now;
-    // its touch area reaches the peg's cap. Kept apart from this check until that thing is moved onto a fir.
-    const known = new Set(['peg-top over thing firs-west-meadow']);
-    for (const t of MAP_TOYS) for (const [name, box] of others) if (overlaps(toyBox(t), box) && !known.has(`${t.id} over ${name}`)) bad.push(`${t.id} over ${name}`);
+    for (const t of MAP_TOYS) for (const [name, box] of others) if (overlaps(toyBox(t), box)) bad.push(`${t.id} over ${name}`);
     for (const [i, a] of MAP_TOYS.entries()) for (const b of MAP_TOYS.slice(i + 1)) if (overlaps(toyBox(a), toyBox(b))) bad.push(`${a.id} over ${b.id}`);
     expect(bad).toEqual([]);
   });
