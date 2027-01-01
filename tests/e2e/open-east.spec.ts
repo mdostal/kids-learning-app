@@ -1,0 +1,292 @@
+import { boxMiddle, placeCardLayout } from '../../src/core/layout';
+import { BEACH_HUTS } from '../../src/core/lantern/beachHuts';
+import { HOME_DOORS, restNode, toScreen, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
+import { insideOutline } from '../../src/core/lantern/paintedGround';
+import { LIGHTHOUSE, SEWING_BARN, type WorldThing } from '../../src/core/lantern/worldThings';
+import { answerGameCard, expectScene, holdDesign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, welcomed } from './helpers';
+import { answerCard, expectGuideAtOrBeside, gameOnScreen, mapSettled, signOnScreen } from './lantern-helpers';
+import { expect, test, waitFor, type Page } from './test';
+
+/*
+ * The coast opens (ow-18): what needs a browser. Word Beach has a sign with no room behind it and six word games that
+ * stood in Picture Pond, each by a hut (one by the deck chair); the lighthouse and the barn are knocked on from afar.
+ * The rules about the land, the sign and the doors are in tests/unit/openEast.test.ts.
+ */
+test.use({ pinLook: null });
+test.setTimeout(waitFor(240_000));
+
+const SIX = Object.keys(BEACH_HUTS) as (keyof typeof BEACH_HUTS)[];
+const HUTS = 'huts' as TrailNode;
+const GREETING = 'Word Beach! Every little hut has a word game. Tap one!';
+const game = (page: Page) => page.locator('#game');
+const doorOf = (id: string) => HOME_DOORS.find((d) => d.placeId === 'letters' && d.activityId === id)!;
+
+interface Saved {
+  done: string[];
+  skills?: Record<string, unknown>;
+  homeAt?: string;
+}
+const child = (page: Page): Promise<Saved> => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0]);
+
+/** A child with this saved, before the app starts. */
+async function saved(page: Page, own: { homeAt?: string; done?: string[]; calm?: boolean }): Promise<void> {
+  await page.addInitScript((json) => {
+    if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', json);
+  }, JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], ...own }] }));
+}
+
+/** The guide stands at this junction and the map has come to rest. */
+async function standsAt(page: Page, node: TrailNode): Promise<void> {
+  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[node]), waitFor(40_000));
+  await mapSettled(page);
+}
+
+/** The app opens with the guide at this junction. */
+async function wakeAt(page: Page, node: TrailNode, own: { done?: string[] } = {}): Promise<void> {
+  await saved(page, { homeAt: node, ...own });
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await standsAt(page, node);
+}
+
+/** A point of the painting, on the screen now. */
+async function onScreen(page: Page, at: Pt): Promise<Pt> {
+  const s = toScreen(at);
+  return { x: s.x - Number(await game(page).getAttribute('data-cam-x')), y: s.y - Number(await game(page).getAttribute('data-cam-y')) };
+}
+
+/** The picture map's two stops. */
+const WEST = 'c-2r-1';
+const EAST = 'c0r-1';
+/** Press the picture map's arrow and wait until the land rests on that stop. */
+async function otherSide(page: Page, stop: string): Promise<void> {
+  const [x, y] = /:(\d+),(\d+)/.exec((await game(page).getAttribute('data-map-arrows'))!)!.slice(1).map(Number);
+  await holdDesign(page, x!, y!);
+  await expect(game(page)).toHaveAttribute('data-map-stop', stop);
+  await expect(game(page)).toHaveAttribute('data-map-slide', 'still', { timeout: waitFor(5_000) });
+  await page.waitForTimeout(450); // a tap right after the land has come to rest is left unanswered
+}
+
+const quiet = (lines: string[]): void => expect(lines.filter((l) => /\bsoon\b|go in/i.test(l))).toEqual([]);
+
+test.describe('the sign of Word Beach (AC5, AC7)', () => {
+  test('a press on it: the guide walks there and greets, and nothing asks "go in?" or says "soon"', async ({ page }) => {
+    await recordSpeech(page);
+    await wakeAt(page, HUTS);
+    // Off to a game's stand first, so there is a walk back to the sign.
+    const away = await gameOnScreen(page, 'letters/rhyme-time');
+    expect(away, 'the sign of the green hut is on screen').not.toBeNull();
+    await holdDesign(page, away!.x, away!.y);
+    await answerGameCard(page, 'stay');
+    await mapSettled(page);
+    const before = (await spoken(page)).length;
+    const sign = await signOnScreen(page, 'huts');
+    expect(sign, 'the sign of Word Beach is on screen').not.toBeNull();
+    await holdDesign(page, sign!.x, sign!.y);
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(40_000) }).toContain(GREETING);
+    await standsAt(page, HUTS);
+    await expect(game(page)).toHaveAttribute('data-card', 'none');
+    await expect(game(page)).toHaveAttribute('data-game-card', 'none');
+    quiet((await spoken(page)).slice(before));
+  });
+
+  test('from the village the huts are one tap of the arrow away, and their pin takes the child there', async ({ page }) => {
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await openMap(page);
+    await expect(game(page)).toHaveAttribute('data-map-stop', WEST);
+    expect(await game(page).getAttribute('data-map-pins-shown')).not.toContain('huts');
+    await otherSide(page, EAST);
+    expect(await game(page).getAttribute('data-map-pins-shown')).toContain('huts');
+    await tapMapPlace(page, 'huts');
+    await expect(game(page)).toHaveAttribute('data-map', '0');
+    await standsAt(page, HUTS);
+    await expect.poll(() => spoken(page), { timeout: waitFor(20_000) }).toContain(GREETING);
+    await expect(game(page)).toHaveAttribute('data-card', 'none');
+    quiet(await spoken(page));
+    // And the map opened from here shows this side first, with the child on it.
+    await openMap(page);
+    await expect(game(page)).toHaveAttribute('data-map-stop', EAST);
+  });
+});
+
+test.describe('the six games (AC2, AC3)', () => {
+  for (const id of SIX) {
+    const key = `letters/${id}`;
+    test(`${id} opens over the map from its round sign and from its hut, and its star is counted once`, async ({ page }) => {
+      test.setTimeout(waitFor(360_000));
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      const door = doorOf(id);
+      await wakeAt(page, restNode(door.stand));
+      const open = async (at: Pt): Promise<void> => {
+        await holdDesign(page, at.x, at.y);
+        await expect(game(page)).toHaveAttribute('data-game-card', key, { timeout: waitFor(30_000) });
+        await answerGameCard(page, 'go');
+        await expect(game(page)).toHaveAttribute('data-activity', `${id}:play`, { timeout: waitFor(30_000) });
+        await expect(game(page)).toHaveAttribute('data-home-game', key);
+        await expect(game(page)).toHaveAttribute('data-scene', 'home');
+      };
+      const round = await gameOnScreen(page, key);
+      expect(round, 'its round sign is on screen').not.toBeNull();
+      await open(round!);
+      await playToEnd(page, id, 200);
+      await expect(game(page)).toHaveAttribute('data-scene', 'home');
+      await expect(game(page)).toHaveAttribute('data-home-earned', new RegExp(`(^| )${key}( |$)`), { timeout: waitFor(20_000) });
+      await expect(game(page)).toHaveAttribute('data-stars', '1', { timeout: waitFor(20_000) });
+      await expect(game(page)).toHaveAttribute('data-home-game', 'none', { timeout: waitFor(20_000) });
+
+      await mapSettled(page);
+      const hut = { x: door.thing!.x, y: door.thing!.y };
+      expect(insideOutline(hut, BEACH_HUTS[id]), 'the middle of the hut is on it').toBe(true);
+      await open(await onScreen(page, hut));
+
+      const now = await child(page);
+      expect(now.done).toEqual([key]);
+      expect(Object.keys(now.skills ?? {}).filter((k) => k !== key), 'a level kept under another name').toEqual([]);
+      expect(now.homeAt).toBe(restNode(door.stand));
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('stars won in Picture Pond are on the signs at the beach and counted there; the pin of Words counts the Word Tree alone', async ({ page }) => {
+    const done = [...SIX.map((id) => `letters/${id}`)];
+    await wakeAt(page, HUTS, { done });
+    await expect(game(page)).toHaveAttribute('data-stars', '6');
+    expect((await game(page).getAttribute('data-home-earned'))!.split(' ').filter((k) => k.startsWith('letters/')).sort()).toEqual(done.sort());
+    await openMap(page);
+    await expect(game(page)).toHaveAttribute('data-map-chips', 'huts=6');
+    await otherSide(page, WEST);
+    await tapSpot(page, await mapSpot(page, 'words'));
+    await expect(game(page)).toHaveAttribute('data-map-rooms', /^words:/);
+    expect(await game(page).getAttribute('data-map-rooms')).not.toContain('picture-pond');
+  });
+
+  test('a child a grown-up locked to Picture Pond has its six games there, and comes out to the beach when the lock ends', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('locked')) localStorage.setItem('kla.areaLock.v1', JSON.stringify({ kind: 'world', worldId: 'letters', zoneId: 'picture-pond' }));
+      sessionStorage.setItem('locked', '1');
+    });
+    await page.goto('./');
+    await expectScene(page, 'world:letters:picture-pond');
+    await welcomed(page);
+    const rooms = (await game(page).getAttribute('data-spots'))!.split(' ').map((s) => s.split('@')[0]!).sort();
+    expect(rooms).toEqual([...SIX].sort());
+    await expect(game(page)).toHaveAttribute('data-way-home', 'none');
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await page.locator('#parent [data-tab="lock"]').click();
+    await page.locator('#parent [data-lock-clear="1"]').click();
+    if (await page.locator('#parent .p-close').isVisible()) await page.locator('#parent .p-close').click();
+    await expect(game(page)).toHaveAttribute('data-area-lock', 'none');
+    await expectScene(page, 'home');
+    await standsAt(page, HUTS);
+  });
+
+  test('a game that was open when the lock ended goes on at the beach', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('locked')) localStorage.setItem('kla.areaLock.v1', JSON.stringify({ kind: 'activity', worldId: 'letters', activityId: 'rhyme-time' }));
+      sessionStorage.setItem('locked', '1');
+    });
+    await page.goto('./');
+    await expect(game(page)).toHaveAttribute('data-activity', 'rhyme-time:play', { timeout: waitFor(40_000) });
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await page.locator('#parent [data-tab="lock"]').click();
+    await page.locator('#parent [data-lock-clear="1"]').click();
+    if (await page.locator('#parent .p-close').isVisible()) await page.locator('#parent .p-close').click();
+    await expect(game(page)).toHaveAttribute('data-area-lock', 'none');
+    await expect(game(page)).toHaveAttribute('data-home-game', 'letters/rhyme-time', { timeout: waitFor(40_000) });
+    await expect(game(page)).toHaveAttribute('data-activity', 'rhyme-time:play');
+    await expect(game(page)).toHaveAttribute('data-scene', 'home');
+  });
+});
+
+test.describe('every other way to a game leads to the beach (AC4)', () => {
+  for (const from of ['the map', 'a room'] as const) {
+    test(`the grown-ups' Jump list, from ${from}`, async ({ page }) => {
+      await page.goto('./');
+      await expectScene(page, 'home');
+      if (from === 'a room') {
+        await openMap(page);
+        await tapMapPlace(page, 'words');
+        await expect(game(page)).toHaveAttribute('data-card', 'words', { timeout: waitFor(40_000) });
+        await answerCard(page, 'go');
+        await expectScene(page, 'world:letters:word-tree');
+        await welcomed(page);
+      }
+      await tapSpot(page, SPOTS.grownUp);
+      await passGate(page);
+      await page.locator('#parent [data-tab="jump"]').click();
+      await page.locator('#parent details.p-jump-world[data-place="letters"] summary .p-jump-count').click();
+      await page.locator('#parent .p-jump-act[data-place="letters"][data-activity="blend-it"]').click();
+      await expect(game(page)).toHaveAttribute('data-parent', 'closed');
+      await expect(game(page)).toHaveAttribute('data-activity', 'blend-it:play', { timeout: waitFor(90_000) });
+      await expect(game(page)).toHaveAttribute('data-scene', 'home');
+      await expect(game(page)).toHaveAttribute('data-home-game', 'letters/blend-it');
+      await expect(game(page)).toHaveAttribute('data-world-tile', /^c3r/);
+    });
+  }
+
+  test('the card of Word Beach on the picture map lists the six games, and its play button opens one over the map', async ({ page }) => {
+    await wakeAt(page, HUTS);
+    await openMap(page);
+    const pin = await mapSpot(page, 'huts');
+    await holdDesign(page, pin.x, pin.y);
+    await expect(game(page)).toHaveAttribute('data-map-rooms', /^huts:/);
+    await expect(game(page)).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
+    const tiles = (await game(page).getAttribute('data-map-tiles'))!.split(' ');
+    expect([...tiles].sort()).toEqual([...SIX].sort());
+    const play = boxMiddle(placeCardLayout('right', 1, 6).tiles[tiles.indexOf('picture-word')]!.play);
+    await holdDesign(page, play.x, play.y);
+    await expect(game(page)).toHaveAttribute('data-home-game', 'letters/picture-word', { timeout: waitFor(40_000) });
+    await expect(game(page)).toHaveAttribute('data-scene', 'home');
+  });
+});
+
+test.describe('a knock from afar (AC6)', () => {
+  for (const [name, thing] of [['the lighthouse', LIGHTHOUSE], ['the sewing barn', SEWING_BARN]] as [string, WorldThing][]) {
+    test(`${name}: a window lights up, the guide looks and does not walk, and the map goes on`, async ({ page }) => {
+      await wakeAt(page, thing.node);
+      const part = thing.parts[0]!;
+      const at = await onScreen(page, part.at);
+      expect(at.y, 'the window is under the top bar').toBeGreaterThan(118);
+      const stood = await game(page).getAttribute('data-guide-at');
+      await tapDesign(page, at.x, at.y);
+      await expect(game(page)).toHaveAttribute('data-things-tapped', new RegExp(`^${thing.id}/`), { timeout: waitFor(10_000) });
+      await expect(game(page)).toHaveAttribute('data-thing-moved', new RegExp(`^${thing.id}/[^:]+:0.0deg,0.0px,2lines`), { timeout: waitFor(30_000) });
+      expect(await game(page).getAttribute('data-guide-at')).toBe(stood);
+      await expect(game(page)).toHaveAttribute('data-things-moving', 'none');
+      // A tap on the path still sends him there.
+      const here = TRAIL_NODES[thing.node];
+      const far = (id: TrailNode): number => Math.hypot(TRAIL_NODES[id].x - here.x, TRAIL_NODES[id].y - here.y);
+      const next = (Object.keys(TRAIL_NODES) as TrailNode[]).filter((id) => far(id) > 90).sort((a, b) => far(a) - far(b))[0]!;
+      const ground = await onScreen(page, TRAIL_NODES[next]);
+      await tapDesign(page, ground.x, ground.y);
+      await expect(game(page)).not.toHaveAttribute('data-guide-at', stood!, { timeout: waitFor(15_000) });
+    });
+  }
+});
+
+test('offline the guide wakes on the beach and a hut game plays (AC10)', async ({ page, context }) => {
+  await wakeAt(page, HUTS);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await standsAt(page, HUTS);
+  await expect(game(page)).toHaveAttribute('data-world-tile', 'c3r1');
+  const at = await gameOnScreen(page, 'letters/first-sound');
+  expect(at, 'a hut game is on screen').not.toBeNull();
+  await holdDesign(page, at!.x, at!.y);
+  await answerGameCard(page, 'go');
+  await expect(game(page)).toHaveAttribute('data-activity', 'first-sound:play', { timeout: waitFor(40_000) });
+  await playToEnd(page, 'first-sound', 200);
+  await expect(game(page)).toHaveAttribute('data-stars', '1', { timeout: waitFor(20_000) });
+  await context.setOffline(false);
+});

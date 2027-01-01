@@ -13,10 +13,10 @@ import { findPlace, isOpen, MAIN_ROOM_NAMES, PLACES, placeCaption, starTotal, ty
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { findSpot, HOME_MAP, HOME_SPOTS, playedAtHome, spotFor, type HomeSpot, type Pt } from '../core/lantern/homeMap';
-import { MAP_ARROW_ART, mapBlock } from '../core/lantern/mapArrows';
+import { MAP_ARROW_ART } from '../core/lantern/mapArrows';
 import { allPins, childSide, guideSpots, MAP_STOPS, mapToPainting, paintingToMap, sideTowards, SIGN_PINS } from '../core/lantern/mapPins';
 import { SLIDE } from '../core/lantern/mapSlide';
-import { mapSheets, mapStops, nearestStop, type MapSheet, type MapStop } from '../core/lantern/mapStops';
+import { mapSheets, nearestStop, type MapSheet, type MapStop } from '../core/lantern/mapStops';
 import { roomGames, signCaption, signDoors, signRooms, signSkill, signStars, spotForActivity } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
@@ -257,8 +257,8 @@ export class MapScene extends Phaser.Scene {
     const hereRoom = hereWorld && here.scene === SceneKey.World ? zonesOf(hereWorld)[here.zone]?.id : undefined;
     const hereSpot = hereWorld && painted ? spotFor(hereWorld.id, hereRoom) : undefined;
     const hereId = hereSpot?.id || hereWorld?.id;
-    const block = painted ? mapBlock(typeof window === 'undefined' ? '' : window.location.search) : OPEN_BLOCK;
-    this.stops = block === OPEN_BLOCK ? MAP_STOPS : mapStops(block);
+    const block = OPEN_BLOCK;
+    this.stops = MAP_STOPS;
     const slides = painted && this.stops.length > 1;
     const childAt = (inHub ? (this.scene.get(SceneKey.Hub) as MapHub | undefined)?.currentMapPt?.() : undefined) ?? hereSpot?.sign ?? { x: HOME_MAP.image.width / 2, y: HOME_MAP.image.height / 2 };
     const start = slides ? nearestStop(this.stops, childAt) : this.stops[0]!;
