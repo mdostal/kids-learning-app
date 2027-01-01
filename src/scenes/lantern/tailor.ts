@@ -6,6 +6,7 @@ import { pageRect } from '../../ui/stayWide';
 import { rackTile } from '../../ui/studioRack';
 import { paintFriend, swatches, token } from './tailorArt';
 import './tailor.css';
+import { pauseNow } from '../pauseNow';
 
 const symbols = {
   velvet: '◆', fleece: '●', felt: '▲',
@@ -158,7 +159,7 @@ export function openTailor(scene: Phaser.Scene, calm: boolean, finish: () => voi
     finish();
   };
   scene.events.once('shutdown', close);
-  scene.scene.pause();
+  pauseNow(scene);
   document.body.append(room);
   refresh();
   prompt();

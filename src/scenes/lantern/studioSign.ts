@@ -5,6 +5,7 @@ import { SceneKey } from '../../core/worlds';
 import { Tones } from '../../core/sound';
 import { markState, type Services } from '../../services';
 import { createCanvasTexture } from '../canvasTexture';
+import { pauseNow } from '../pauseNow';
 
 export type AddSpot = (img: Phaser.GameObjects.Image, standAt: Point, action: () => void) => void;
 
@@ -110,7 +111,7 @@ export function restHud(scene: Phaser.Scene): () => void {
 export function openStudioOver(scene: Phaser.Scene, svc: Services, id: string, s: Pick<StudioSign, 'open'>): void {
   const wakeHud = restHud(scene);
   svc.sound.play(Tones.tap);
-  scene.scene.pause();
+  pauseNow(scene);
   markState('studio', id);
   const dismiss = s.open(svc, () => {
     scene.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);

@@ -185,3 +185,40 @@ test('a second tap on the train tile is not acted on behind the table, and a jum
   await expect(game).toHaveAttribute('data-studio', 'train');
   await expectScene(page, 'world:calm');
 });
+
+test('a tap in the very frame the table opens does not reach the room under it', async ({ page }) => {
+  await page.goto('./?look=lantern');
+  const game = page.locator('#game');
+  await expectScene(page, 'home');
+  await openMap(page);
+  await tapSpot(page, await mapSpot(page, 'calm'));
+  await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
+  const tile = await studioTile(page, 'train');
+  // The game's own pause waits for its next step, and it hears taps on the whole page. A tap sent the moment the
+  // table is on the page comes before that step, as a busy tablet lets a real one do. The tile lies over the way home.
+  await page.evaluate(({ tile, name }) => {
+    const box = document.querySelector('#game canvas')!.getBoundingClientRect();
+    const at = { clientX: box.x + (tile.x / 1180) * box.width, clientY: box.y + (tile.y / 820) * box.height };
+    const seen = new MutationObserver(() => {
+      const table = document.querySelector(`dialog[aria-label="${name}"]`);
+      if (!table) return;
+      seen.disconnect();
+      const touch = new Touch({ identifier: 77, target: table, ...at, pageX: at.clientX, pageY: at.clientY });
+      table.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] }));
+      table.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [touch] }));
+      document.documentElement.dataset.tappedOpening = '1';
+    });
+    seen.observe(document.body, { childList: true, subtree: true });
+  }, { tile, name: TRAIN });
+  await tapDesign(page, tile.x, tile.y);
+  const table = page.getByRole('dialog', { name: TRAIN });
+  await expect(table).toBeVisible({ timeout: waitFor(15_000) });
+  await expect(page.locator('html')).toHaveAttribute('data-tapped-opening', '1');
+  await table.getByRole('button', { name: 'Back', exact: true }).tap();
+  await expect(table).toBeHidden();
+  await page.waitForTimeout(2500);
+  await expectScene(page, 'world:calm');
+  // The room hears taps again: its train sign still opens the table.
+  await tapDesign(page, 200, 230);
+  await expect(table).toBeVisible({ timeout: waitFor(15_000) });
+});

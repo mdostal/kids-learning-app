@@ -97,6 +97,7 @@ import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 import { settle, thereAndBack } from '../steady';
 import { tapNudge } from '../tapNudge';
+import { pauseNow } from '../pauseNow';
 
 /** No part is busy: a tap is asked only whether it reaches a part at all. */
 const NO_PARTS: ReadonlySet<string> = new Set();
@@ -560,7 +561,7 @@ export class LanternHomeScene extends Phaser.Scene {
         const enabled = hud?.enabled ?? false;
         if (hud) hud.enabled = false;
         this.playing = true;
-        this.scene.pause();
+        pauseNow(this);
         const dismiss = openPicnic(this.svc, () => {
           this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
           if (this.scene.isPaused()) {
@@ -2360,7 +2361,7 @@ export class LanternHomeScene extends Phaser.Scene {
       const enabled = hud?.enabled ?? false;
       if (hud) hud.enabled = false;
       this.playing = true;
-      this.scene.pause();
+      pauseNow(this);
       const dismiss = openBakery(this.svc, () => {
         this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
         if (this.scene.isPaused()) {
@@ -2868,7 +2869,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('homeGame', `${placeId}/${spot.id}`);
     const launch: ActivityLaunch = { worldId: placeId, activityId: spot.id, kind: spot.kind, from: SceneKey.Hub, noCloud: true };
     this.scene.launch(SceneKey.Activity, launch);
-    this.scene.pause();
+    pauseNow(this);
   }
 
   /** A game on the map is finished: a new star (with its sticker), or the place's "again" line if it was already earned. */

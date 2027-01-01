@@ -21,6 +21,7 @@ import { addSkillLabel, labelList, SKILL_LABEL_DEPTH } from './skillLabel';
 import { thereAndBack } from './steady';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
+import { pauseNow } from './pauseNow';
 
 /** Lights strung over Winter Lane in the winter season: two swags between three posts. */
 const LIGHT_SWAGS: readonly [Point, Point, Point][] = [
@@ -350,7 +351,7 @@ export class HubScene extends WalkScene {
     this.addSpot(treeImg, { x: tree.x - 150, y: HUB_DOOR_Y + 40 }, () => {
       const launch: ActivityLaunch = { worldId: HUB_ID, activityId: SEASON_TREE_ID, kind: 'season-tree', from: SceneKey.Hub, art: 'season-badge' };
       this.scene.launch(SceneKey.Activity, launch);
-      this.scene.pause();
+      pauseNow(this);
     });
 
     // A finished tree earns this season's badge (once per season), back here in the hub.

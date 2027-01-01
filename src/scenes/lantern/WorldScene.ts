@@ -60,6 +60,7 @@ import { isCovered } from '../../core/domCover';
 import { studiosIn } from '../../core/lantern/studioList';
 import { addStudioSign, restHud } from './studioSign';
 import { STUDIO_SIGNS } from './studioSigns';
+import { pauseNow } from '../pauseNow';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -218,7 +219,7 @@ export class LanternWorldScene extends WorldScene {
       kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (this.leaving || document.querySelector('.clinic')) return;
         const wakeHud = restHud(this);
-        this.scene.pause();
+        pauseNow(this);
         const dismiss = openClinic(this.svc, () => {
           this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
           wakeHud();
@@ -618,7 +619,7 @@ export class LanternWorldScene extends WorldScene {
       this.syncBuddy(place);
     });
     if (place.id === 'dress-up-house') {
-      const loom = loomDoor(this.svc, () => hero.puppet.skin, () => this.scene.pause(), () => {
+      const loom = loomDoor(this.svc, () => hero.puppet.skin, () => pauseNow(this), () => {
         this.scene.resume();
         this.applyOutfit();
       });
@@ -767,7 +768,7 @@ export class LanternWorldScene extends WorldScene {
     this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => {
       if (this.leaving) return;
       const wakeHud = restHud(this);
-      this.scene.pause();
+      pauseNow(this);
       const dispose = openCobbler(this.svc, () => {
         this.events.off(shutdown, dispose);
         wakeHud();
@@ -782,7 +783,7 @@ export class LanternWorldScene extends WorldScene {
   private runway(): void {
     const hero = this.hero;
     if (!hero || this.leaving) return;
-    this.scene.pause();
+    pauseNow(this);
     const shutdown = Phaser.Scenes.Events.SHUTDOWN;
     const dispose = openRunway(this, this.svc, skin => {
       this.events.off(shutdown, dispose);
@@ -839,7 +840,7 @@ export class LanternWorldScene extends WorldScene {
     if (!this.hero || this.leaving) return;
     this.svc.sound.play(Tones.tap);
     const wakeHud = restHud(this);
-    this.scene.pause();
+    pauseNow(this);
     const shutdown = Phaser.Scenes.Events.SHUTDOWN;
     const dismiss = openSalon(this.svc, () => {
       this.events.off(shutdown, dismiss);
@@ -855,14 +856,14 @@ export class LanternWorldScene extends WorldScene {
     if (!hero || this.leaving) return;
     this.svc.sound.play(Tones.tap);
     this.scene.launch(SceneKey.Shop, { from: this.scene.key as SceneKey, skin: hero.puppet.skin, onWear: () => this.applyOutfit() } satisfies ShopLaunch);
-    this.scene.pause();
+    pauseNow(this);
   }
 
   /** Open the Dollhouse Decorator over the room (PANT-2823); the room waits, then shows the child's rooms. */
   private openDollhouse(at: Hotspot): void {
     if (!this.hero || this.leaving) return;
     this.svc.sound.play(Tones.tap);
-    this.scene.pause();
+    pauseNow(this);
     markState('dollhouse', 'open');
     const dismiss = openDollhouse(this.svc, () => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);

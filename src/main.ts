@@ -79,6 +79,7 @@ import { motionProbe } from './ui/motionProbe';
 import { watchMotion } from './ui/motionWatch';
 import { openStudioOver } from './scenes/lantern/studioSign';
 import { STUDIO_SIGNS } from './scenes/lantern/studioSigns';
+import { pauseNow } from './scenes/pauseNow';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
@@ -205,7 +206,7 @@ if ((window as unknown as Record<string, unknown>)[TEST_GAME_GLOBAL]) {
     game.scene.stop(SceneKey.Activity);
     const hub = game.scene.getScene(SceneKey.Hub);
     hub.scene.launch(SceneKey.Activity, { worldId, activityId, kind: spot.kind, from: SceneKey.Hub, noCloud: true });
-    hub.scene.pause();
+    pauseNow(hub);
     game.scene.bringToTop(SceneKey.Ui);
     return true;
   };

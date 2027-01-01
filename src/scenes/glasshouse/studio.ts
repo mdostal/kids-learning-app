@@ -15,6 +15,7 @@ import { pageRect } from '../../ui/stayWide';
 import { studioRack } from '../../ui/studioRack';
 import { artwork, draw, icon } from './art';
 import './studio.css';
+import { pauseNow } from '../pauseNow';
 
 const cues = [
   line('glass.pebbles'),
@@ -140,7 +141,7 @@ export function openGlasshouse(scene: Phaser.Scene, calm: boolean, closed: () =>
       timer = window.setTimeout(() => update(next, next.free ? line('glass.done') : cues[next.step]), 1100);
     },
   );
-  scene.scene.pause();
+  pauseNow(scene);
   dialog.showModal();
   update(state, prompt());
   if (!calm) {

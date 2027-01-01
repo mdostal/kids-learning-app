@@ -19,6 +19,7 @@ import { archway, type Archway } from '../core/navigation';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
+import { pauseNow } from './pauseNow';
 
 /**
  * A world behind a door, with its activity spots: each is a round sign with
@@ -487,7 +488,7 @@ export class WorldScene extends WalkScene {
     if (!spot.kind) return;
     const launch: ActivityLaunch = { worldId: this.world.id, activityId: spot.id, kind: spot.kind };
     this.scene.launch(SceneKey.Activity, launch);
-    this.scene.pause();
+    pauseNow(this);
   }
 
   /**
