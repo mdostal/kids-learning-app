@@ -172,6 +172,8 @@ test.describe('the lantern look', () => {
     expect(ids(await game.getAttribute('data-game-labels'))).toEqual([...HOME_PLAYS.flatMap((p) => p.games.map((g) => `${p.placeId}/${g.activityId}`)), ...homeMap.HOME_DOORS.map((d) => `${d.placeId}/${d.activityId}`)]);
     // No label sits on another (playtest 2026-12-11).
     await expect(game).toHaveAttribute('data-label-overlaps', '0');
+    // Nor does a place's label cover the round picture of a game (Word Beach, ow-18).
+    await expect(game).toHaveAttribute('data-labels-on-signs', 'none');
 
     // Inside Doodle Path's cabin, every game (a thing in the room) wears its label.
     await openMap(page);

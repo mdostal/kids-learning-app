@@ -444,6 +444,8 @@ export interface HomeSpot {
   word: string;
   /** Where the signpost's foot stands. */
   sign: Pt;
+  /** How far to the side of the board its skill label stands (screen px), where the sign of a game is right above the board. */
+  labelDx?: number;
   /**
    * The foot of the building's front door, where its exit moment plays (PANT-2666).
    * Only spots with a painted building have one; the others use the spot's node.
@@ -461,7 +463,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'letters', placeId: 'letters', zoneId: 'sprout-patch', zoneIds: ['sprout-patch', 'block-bridge'], skill: 'Letters', word: 'Letters', sign: { x: -460, y: 1140 } },
   // The book house (ow-02): the Reading Cabin has a sign of its own, in the snow by the front of the house.
   { id: 'sounds', placeId: 'letters', zoneId: 'main', zoneIds: ['main'], skill: 'Sounds and reading', name: 'Reading Cabin', word: 'Sounds', sign: { x: -1210, y: 1230 } },
-  // The schoolhouse (ow-04): the Word Tree library, with Picture Pond through its archway. No path of stones leads
+  // The schoolhouse (ow-04): the Word Tree library. Picture Pond is through its archway only for a child locked in there: its games are at Word Beach (`movedOut`). No path of stones leads
   // round to the school's door, so the sign stands on the grass by its wall, next to the painted path.
   { id: 'words', placeId: 'letters', zoneId: 'word-tree', zoneIds: ['picture-pond', 'word-tree'], skill: 'Words and spelling', name: 'Word Tree', word: 'Words', sign: { x: -570, y: 1860 } },
   { id: 'writing', placeId: 'writing', zoneId: 'main', zoneIds: ['main', 'little-letters'], word: 'Writing', sign: { x: -600, y: 760 } },
@@ -478,7 +480,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   // The painting orchard (ow-10): on the grass by the west foot of the stone bridge, the river behind it.
   { id: 'painting', doors: ['calm/free-draw', 'calm/coloring', 'calm/dot-to-dot'], skill: 'Drawing and painting', name: 'Painting', word: 'Painting', sign: { x: -2115, y: 1120 } },
   // Word Beach (ow-18): on the sand where the stepping stones come ashore, the five huts behind it.
-  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5022, y: 1112 } },
+  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5022, y: 1112 }, labelDx: 104 },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the

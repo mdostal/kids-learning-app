@@ -1,0 +1,36 @@
+pr: 423
+story: ow-18-open-the-coast
+skill_invoked: skills/review/SKILL.md
+mode: sequential
+rounds:
+- commit: 9bdc6c7a
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: '"Back to play" (or a place) pressed while a later finger only rests on a place was lost without an answer.'
+    outcome: 'fixed: the later finger has 0.7 s to choose, then the earlier press counts'
+    test: tests/e2e/map-slide.spec.ts (fails on 407ffb73)
+  - severity: improvement
+    what: With words on signs, Word Beach's label covered the Blend It sign.
+    outcome: 'fixed: the label stands beside the board'
+    test: tests/e2e/lantern.spec.ts, data-labels-on-signs (fails without the shift)
+  - severity: improvement
+    what: No browser test for the sticker book, today's path and the beach critter (AC4).
+    outcome: tests added
+    test: tests/e2e/open-east.spec.ts
+  - severity: nit
+    what: While the land slides, the later of two presses did not have the say.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts (fails without the check)
+  - severity: nit
+    what: The comment on the Word Tree sign still sent every child to Picture Pond.
+    outcome: fixed
+  - severity: nit
+    what: A lock that ends over Picture Pond with a Maker Barn or Shell Shore game open led to the flat room.
+    outcome: fixed by reading; no test, not reproduced
+  - severity: nit
+    what: A thing with an outline ignored a Dev Mode move.
+    outcome: fixed by reading; no test
+  - severity: nit
+    what: The beach greeting plays while the grown-ups' sheet is still open.
+    outcome: 'left: every room does the same; noted for triage'

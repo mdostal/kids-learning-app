@@ -497,7 +497,8 @@ const parent = new ParentArea(gameHost, {
         if (outside) {
           const open = gameOpen ? (act as { launch?: { worldId: string; activityId: string } }).launch : undefined;
           if (gameOpen) game.scene.stop(SceneKey.Activity);
-          if (!open || !nav.openActivity(open.worldId, open.activityId, true)) nav.jumpTo(outside.id);
+          const opens = !!open && (playedAtHome(open.worldId) ? nav.openHomeActivity(open.worldId, open.activityId) : nav.openActivity(open.worldId, open.activityId, true));
+          if (!opens) nav.jumpTo(outside.id);
           return;
         }
         if (gameOpen) act.scene.restart();

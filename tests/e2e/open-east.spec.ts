@@ -1,4 +1,5 @@
-import { boxMiddle, placeCardLayout } from '../../src/core/layout';
+import { BOOK, boxMiddle, placeCardLayout } from '../../src/core/layout';
+import { signKey } from '../../src/core/lantern/assets';
 import { BEACH_HUTS } from '../../src/core/lantern/beachHuts';
 import { HOME_DOORS, restNode, toScreen, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { insideOutline } from '../../src/core/lantern/paintedGround';
@@ -243,6 +244,67 @@ test.describe('every other way to a game leads to the beach (AC4)', () => {
     await expect(game(page)).toHaveAttribute('data-home-game', 'letters/picture-word', { timeout: waitFor(40_000) });
     await expect(game(page)).toHaveAttribute('data-scene', 'home');
   });
+});
+
+test('the sticker book and today\'s path show the beach sign when the next Letters game is there, and the path opens it (AC4)', async ({ page }) => {
+  await page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+  await page.goto('./');
+  await expectScene(page, 'home');
+  // Every game of Letters that is not on the beach is done.
+  await page.evaluate((six) => {
+    const all = (window as unknown as { __klaGames(): { worldId: string; activityId: string }[] }).__klaGames();
+    const done = [...all.filter((g) => g.worldId === 'letters' && !six.includes(g.activityId)).map((g) => `letters/${g.activityId}`), 'shore/rhyme-basket', 'woods/letter-leaves', 'woods/first-sound-hunt'];
+    localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done }] }));
+  }, SIX as string[]);
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await welcomed(page);
+
+  await tapSpot(page, SPOTS.book);
+  await expect(game(page)).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
+  await tapDesign(page, BOOK.mineTab.x, BOOK.mineTab.y);
+  await expect(game(page)).toHaveAttribute('data-book-place', 'letters', { timeout: waitFor(5_000) });
+  const pictures = await page.evaluate(() => {
+    type Thing = { texture?: { key: string }; list?: Thing[] };
+    const keys: string[] = [];
+    const walk = (list: Thing[]): void => list.forEach((o) => (o.texture && keys.push(o.texture.key), o.list && walk(o.list)));
+    walk((window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { list: Thing[] } } } } }).__klaGame.scene.getScene('book').children.list);
+    return keys;
+  });
+  expect(pictures).toContain(signKey('huts'));
+  await tapSpot(page, SPOTS.book); // the same button puts it away
+  await expect(game(page)).toHaveAttribute('data-book', 'closed', { timeout: waitFor(10_000) });
+
+  // Today's plan is made when the path is first opened; put a beach game in the place of its Letters stop.
+  await tapSpot(page, SPOTS.pathLantern);
+  await expect(game(page)).toHaveAttribute('data-trail', 'open');
+  const id = 'rhyme-time';
+  await page.evaluate((key) => {
+    const all = JSON.parse(localStorage.getItem('kla.adaptive.v1')!);
+    const plan = Object.values(all as Record<string, { path?: { keys: string[] } }>).find((c) => c.path)!.path!;
+    plan.keys = plan.keys.map((k) => (k.startsWith('letters/') ? key : k));
+    localStorage.setItem('kla.adaptive.v1', JSON.stringify(all));
+  }, `letters/${id}`);
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await tapSpot(page, SPOTS.pathLantern);
+  await expect(game(page)).toHaveAttribute('data-trail', 'open');
+  const stop = page.locator(`[data-trail-stop="letters/${id}"]`);
+  await expect(stop.locator('.lt-stop-sign')).toHaveAttribute('src', /signs\/huts\.webp$/);
+  await page.waitForTimeout(700); // a tap right after the sheet has come is taken for a stray one
+  await stop.click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(game(page)).toHaveAttribute('data-activity', `${id}:play`, { timeout: waitFor(60_000) });
+});
+
+test('the critter that hid in Picture Pond is found on the beach (AC4)', async ({ page }) => {
+  const CRITTER = 'critter-letters-picture-pond';
+  await wakeAt(page, 's55p6' as TrailNode);
+  const entry = (await game(page).getAttribute('data-home-critter'))!.split(' ').find((e) => e.startsWith(`${CRITTER}:`))!;
+  const [x, y] = entry.split(':')[1]!.split(',').map(Number);
+  await holdDesign(page, x! - Number(await game(page).getAttribute('data-cam-x')), y! - Number(await game(page).getAttribute('data-cam-y')));
+  await expect(game(page)).not.toHaveAttribute('data-home-critter', new RegExp(`${CRITTER}:`), { timeout: waitFor(30_000) });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress')!).children[0].finds)).toContain(CRITTER);
 });
 
 test.describe('a knock from afar (AC6)', () => {
