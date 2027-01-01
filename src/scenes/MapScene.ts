@@ -221,7 +221,10 @@ export class MapScene extends Phaser.Scene {
       const press = this.presses.get(pointer.id);
       this.presses.delete(pointer.id);
       press?.look?.(false);
-      if (!press?.slid || pointer.wasCanceled || this.closing || this.card) return;
+      if (!press || pointer.wasCanceled || this.closing) return;
+      // The finger that came down last has ended without a tap: a hand that lay on the map before it chose nothing either.
+      if (press.nth === this.pressCount) this.dropPresses();
+      if (!press.slid || this.card) return;
       const at = screenAt(pointer);
       if (Phaser.Math.Distance.Between(press.at.x, press.at.y, at.x, at.y) <= SLIDE.tap) press.slid(at);
     };
@@ -1246,8 +1249,8 @@ export class MapScene extends Phaser.Scene {
    * Every finger has its own press, and a tap spends the others: what lies under a resting palm is not the child's choice.
    * `slid`: what a press that began while the land was moving does when it lifts (the thing is not under it any more).
    * `wayOut`: works while another finger holds the land too.
-   * `under` (the ground, the shade round the sheet): where a hand rests. Its press gives way to a finger that came down on a
-   * thing after it, whichever lifts first: that one chose. A finger that lay on a thing before it is the one that rests.
+   * Of two fingers the one that came down last chose, whichever lifts first: an earlier press gives way to it. But
+   * `under` (the ground, the shade round the sheet) is where a hand rests, so a press on a thing does not give way to that.
    */
   private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut, under }: Pick<Press, 'look' | 'slid' | 'wayOut' | 'under'> = {}): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
@@ -1262,7 +1265,7 @@ export class MapScene extends Phaser.Scene {
       this.presses.delete(pointer.id);
       press.look?.(false);
       if (this.closing || pointer.wasCanceled) return;
-      if (under && [...this.presses.values()].some((p) => !p.under && p.nth > press.nth)) return;
+      if ([...this.presses.values()].some((p) => p.nth > press.nth && (under || !p.under))) return;
       this.dropPresses();
       act(screenAt(pointer), press.at);
     });

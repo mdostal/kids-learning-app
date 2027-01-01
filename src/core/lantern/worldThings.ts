@@ -254,7 +254,7 @@ export const LIGHTHOUSE: WorldThing = {
   id: 'lighthouse',
   tap: 'knock',
   node: 's54p2',
-  area: { x: 4655, y: 40, width: 190, height: 500 },
+  area: { x: 4655, y: 15, width: 190, height: 450 },
   parts: [
     { id: 'upper-window', at: { x: 4640, y: 51 }, r: 20 },
     { id: 'lower-window', at: { x: 4622, y: 165 }, r: 20 },
