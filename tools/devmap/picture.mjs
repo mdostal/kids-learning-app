@@ -20,7 +20,7 @@ import { loadLayout, ROOT } from './load.mjs';
 const sharp = createRequire(join(ROOT, 'package.json'))('sharp');
 const TILE = { w: 1376, h: 768 };
 /** Tiles across and down: OPEN_BLOCK in src/core/lantern/tileBlocks.ts. */
-const COLS = 4;
+const COLS = 6;
 const ROWS = 4;
 const ORIGIN = { x: -2 * TILE.w, y: -TILE.h };
 

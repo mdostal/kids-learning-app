@@ -33,7 +33,7 @@ DEPTH = 96
 WINDOW = 32
 COLUMNS = 3
 GAP = 40
-OPEN_COLS, OPEN_ROWS = range(-2, 2), range(-1, 3)  # OPEN_BLOCK in src/core/lantern/tileBlocks.ts
+OPEN_COLS, OPEN_ROWS = range(-2, 4), range(-1, 3)  # OPEN_BLOCK in src/core/lantern/tileBlocks.ts
 # Strips a person looked at and found to be real painted shapes, not smears: (tile, edge) and what it is.
 # A flagged strip on one of these edges is printed as "seen" and does not fail the check.
 SEEN = {
