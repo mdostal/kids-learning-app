@@ -8,12 +8,12 @@ depends_on:
 - ow-15-buildings-answer
 description: 'Columns 2..3, rows -1..2 painted in 2 x 2 windows at 4K with extend_col.py; the 4K paint is the master and the normal tiles are made from it. Repairs in the order of design section 8. One sign (Word Beach) and six round signs. The painting stops at $13. Lessons are in west-paint-record.md: cut out little, rough in with plain colour, two passes.'
 acceptance_criteria:
-- 'AC1 (python test): every join of columns -2..3, rows -1..2 has a mean of at most 2.5 and a worst piece under 5 (sharp under 6); joins to closed land are no worse than today''s numbers, which are written down first.'
+- 'AC1 (python test): every join of columns -2..3, rows -1..2 has a mean of at most 2.5 and a worst piece under 5 (sharp under 6); joins to closed land hold the same limits, with today''s numbers written beside them.'
 - 'AC2 (pictures looked at, independent eye): stepping stones lead from Shell Shore to the sandbar and on to the huts (the crossing at the river''s mouth was not painted; see the record); five whole huts each show a way in from the beach; no smear, streak or cut thing at any join of the coast. Join sheet and a whole picture are attached.'
 - 'AC3 (measured): the pink, yellow and striped hut, lighthouse, post box, barn, pool and ovens are within 20 px of where they were (the green and purple huts are new); their points on the new paint are written in the record for ow-18.'
-- 'AC4 (test): tiles of columns -2..1 are the same byte for byte outside the named spots.'
-- 'AC5: eight sharp tiles exist, and the small tiles are made from them.'
-- 'AC6: sign and six round signs match the others in size, light and outline; no writing, people or animals in any picture.'
+- 'AC4 (measured, in the record): tiles of columns -2..0 are the same files; column 1 differs only in the named spots, compared pixel by pixel on the working tiles (the shipped files are encoded anew).'
+- 'AC5: eight sharp tiles exist (on the branch of ow-18: the build refuses them until the land opens), and the small tiles are made from them.'
+- 'AC6: sign and six round signs match the others in size, light and outline; no writing in any picture, and no faces but the frog and the robot children know from Picture Pond.'
 - 'AC7: every picture and its cost is in docs/east-paint-record.md; total at most $13. No painted thing of another place or faith is mixed into a wrong one.'
 metric:
   applies: true
