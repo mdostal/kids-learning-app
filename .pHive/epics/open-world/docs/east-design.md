@@ -26,12 +26,12 @@ Step A is planned here in full (ow-16 to ow-20). Step B is outlined (section 9) 
 
 Two arms from Shell Shore, no ring yet (step B closes it):
 
-1. **East**: over **new stepping stones** at the river's mouth, about (3340, 1530), along the sand to the **beach huts**, and on over the painted stones to the **sandbar** with the red post box.
-2. **North**: along the painted stones from Shell Shore's north beach to the **oasis**, the cloth line and the **clay ovens**.
+1. **East**: over **new stepping stones** from Shell Shore's bird rock (3380, 1300) to the **sandbar** with the red post box, and on over the stones that were there to the **beach huts**. (Changed by ow-17: the painter made no crossing at the river's mouth in either take, and this one is the nicer walk. The south bank, from (3480, 1480) to the huts, has no way over the river yet.)
+2. **North**: along the painted stones from Shell Shore's north beach to the **oasis**, the cloth line and the **clay ovens**. From the cloth line a second row of stones now runs down behind the lighthouse to the green hill, ending at about (5180, 160).
 
-On foot from the plaza the huts are about 27 s (the painting orchard is 18 s), the oasis about 15 s. A pin on the picture map goes there at once, and the day's path leads there.
+On foot from the plaza the huts are about 27 s by the first plan; the way over the sandbar is measured again in ow-18 (the painting orchard is 18 s), the oasis about 15 s. A pin on the picture map goes there at once, and the day's path leads there.
 
-**Seen but not walked to:** the sewing barn (its path and the foot of the stone bridge lie in row 3, which is closed), the lighthouse rock (no way down to the beach is painted). Both answer a tap, section 5. The bridge stays without a trail until row 3 opens.
+**Seen but not walked to:** the sewing barn (its path and the foot of the stone bridge lie in row 3, which is closed), the lighthouse rock (its stones end at the foot of the green hill; whether the last steps to the tower can be walked is measured in ow-18, and if they can, it is walked to). Both answer a tap, section 5. The bridge stays without a trail until row 3 opens.
 
 ## 4. Six word games come out of Picture Pond
 
@@ -86,7 +86,7 @@ The 4K paint is the master of columns 2 and 3; the normal tile is made from it (
 
 | Repair | Why |
 |---|---|
-| Stepping stones at the river's mouth | no crossing today |
+| Stepping stones from Shell Shore to the sandbar (planned: at the river's mouth) | no crossing today |
 | Five whole huts, each with a door to the beach | the green one is a roof on a strip of yellow |
 | The corner (2752, 1536): cut rose bush, green streak | worst piece 12.7 and 6.8, limit 5 |
 | 1,0/2,0 (mean 3.5), 1,-1/2,-1 | over or near the 2.5 limit |
