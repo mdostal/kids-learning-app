@@ -116,7 +116,7 @@ Code for the second door: today a game stands on the map only when its whole pla
 **Goes to dev without him:** opening the four tiles ("the rest of the map blown out", 12-28), repairs, trails, things to touch, the sign in the style of the others.
 
 **His to approve, before a public release**
-1. **Drawing's place.** His rule is one place for each kind of learning. His words of 12-29 ("spreading it out ... more icons and more parts for us to see, and we can focus more on reading and doodling") point this way but do not mention these games. So the second doors are built and testers see them, and he then picks: the orchard only (the games leave Cloud Meadow), Cloud Meadow only (the doors go, the easel stays as a thing to look at), or both. Until he answers, the west does not go from dev to main.
+1. **Drawing's place.** His rule is one place for each kind of learning. His words of 12-29 ("spreading it out ... more icons and more parts for us to see, and we can focus more on reading and doodling") point this way but do not mention these games. So the second doors are built and testers see them, and he then picks: the orchard only (the games leave Cloud Meadow), Cloud Meadow only (the doors go, the easel stays as a thing to look at), or both. Until he answers, the west does not go from dev to main. **Answered 2027-01-01: the orchard only** ("let's put the drawing in the orchard that's solid"); story ow-14.
 2. **Snow Yard** (the third Christmas room) moving to the west: snow friend by the lake, sticker scene in the orchard. It fits the land and brings Christmas to two rooms. Default: not now, his pick from the t-140 list.
 3. Any new look: a season for the west, people or animals by the mill, a new painted room.
 

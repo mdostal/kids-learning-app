@@ -1,0 +1,76 @@
+id: ow-14-drawing-lives-in-the-orchard
+epic: open-world
+title: Drawing, coloring and dot-to-dot live in the orchard only
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-13-the-west-walked
+description: 'Founder, 2027-01-01, answering question 1 of the west review page: "let''s put the drawing in the orchard that''s solid" (option 1A: "The orchard only. Drawing gets its own land with the easel, and Cloud Meadow gets simpler."). His rule is one place per kind of learning.
+
+  Today free-draw, coloring and dot-to-dot (place id calm) have a sign in Cloud Meadow''s first room AND a second door in the orchard (HOME_DOORS in src/core/lantern/homeMap.ts). In the painted (Lantern) look they leave the room; the orchard doors become their only way in on the map. Cloud Meadow keeps mazes, memory and the jigsaw in its first room, and Music Pond behind it.
+
+  Nothing a child has earned, saved or drawn may change: the games keep their ids, place id, stars, levels, stickers and saved pictures. The old flat look (no Lantern) keeps its six games.'
+acceptance_criteria:
+- 'AC1 (unit, browser): in the Lantern look Cloud Meadow''s first room shows mazes, memory and jigsaw and not free-draw, coloring or dot-to-dot. The three are opened by their orchard signs, as today.'
+- 'AC2 (browser): the big map''s card for Cloud Meadow lists only what is there, the Painting card lists the three; each game is listed once. The Jump list, Today''s path and every other way to start a game send the child to the orchard for the three, and none leads to a room without the game.'
+- 'AC3 (browser): a child a grown-up has locked to Cloud Meadow cannot walk to the orchard, so that child still gets all six games in the room, opened there, as today.'
+- 'AC4 (unit, browser): stars, levels, stickers, the shelf and the easel''s picture from before this change are all still there. Counts shown for Cloud Meadow and for Painting match the games a child finds in each; a child who has done the three that stay hears the room''s all-done line, and is never told to do a game that is not in the room.'
+- 'AC5 (browser, looked at): the three signs left in the room are spread so it does not look half empty, each on a painted thing (big pinwheel, star lantern, hammock, small pinwheel, kite tails), at least 112 px to touch, clear of the corner buttons, the tufts, the story spots and the ways out.'
+- 'AC6: no painted thing left without a game looks like something to press and does nothing. A kite or pinwheel without a sign is scenery like the clouds; if it reads as a button, say so with a picture.'
+- 'AC7: story 5 (the Tumbled Star), the name-it walk, tester walks and docs that list Cloud Meadow''s games are brought level. No spoken line is changed or added without naming it: new lines need the recorded voice.'
+- 'AC8: install no larger than now but for code; no new picture files.'
+metric:
+  applies: true
+  name: games listed in two places on the map
+  direction: down
+  unit: games
+  baseline: '3'
+  target: '0'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: tests/e2e/open-west.spec.ts
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Find every reader of a place's game list (rooms, big map cards, Jump list, Today's path, counts, all-done, parent area, lock, stories, tester walks) and report any stated fact that no longer holds.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass with one rule in one place (is this game in this room, given the look and the lock). Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/homeMap.ts
+  change: 'the rule: a game with a door lives at its door'
+- file: src/core/lantern/places.ts
+  change: CLOUD_MEADOW_SKY spots
+- file: src/scenes/MapScene.ts
+  change: cards and counts
+- file: tests/e2e/open-west.spec.ts
+  change: MEADOW and the card tests
+design_decisions:
+- decision: The place id stays calm for the three games
+  rationale: Stars, levels, stickers and saved pictures are stored under it; moving the id would need a migration and risks what a child earned.
+- decision: A lock to Cloud Meadow keeps six games in the room
+  rationale: The lock was set by a grown-up who saw six; taking three away from a child who cannot leave would be a loss.
+references:
+- path: .pHive/epics/open-world/docs/west-design.md
+  relevant_excerpt: '1. Drawing''s place. ... he then picks: the orchard only (the games leave Cloud Meadow) ... Until he answers, the west does not go from dev to main.'
