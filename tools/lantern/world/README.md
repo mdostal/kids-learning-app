@@ -11,6 +11,8 @@ Run these from a working folder that holds `tiles/<col>_<row>.png` (one finished
 
 `gen.sh` is the only machine-specific part: it calls the image tool on the build machine with the key from the secret store. Swap it for any command that takes a model, a prompt file, a size, an output folder, a name and reference pictures.
 
+Signs are single pictures: paint the prompt from `../signs/prompts/` with `gen.sh` at 1K and a shipped sign on flat #0000FF as the reference, then `../signs/cut.py` cuts it out and writes the WebP.
+
 ## Ring 1 (2026-12-05): what changed
 
 Ring 1 took the world from 6 x 6 tiles to 12 x 12 (columns and rows -5 to 6). These lessons are now part of the tools:
