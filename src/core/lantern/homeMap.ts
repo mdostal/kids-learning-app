@@ -499,8 +499,9 @@ export const HOME_PLAYS: readonly HomePlay[] = [
 ];
 
 /**
- * A second door (ow-10): a game of a place with rooms of its own that can be started on the map too. It is one
- * game: its star, level and sticker are those of `placeId`, and the place keeps its rooms (it is not `playedAtHome`).
+ * A door on the map (ow-10, "second door"): a game of a place with rooms of its own that stands on the map. Its
+ * star, level and sticker are those of `placeId`, and the place keeps its rooms (it is not `playedAtHome`). Since
+ * ow-14 the door is the only way in for a child who can walk there: see `livesAtDoor`.
  * With no `node` of its own it is played from its sign's junction (the HOME_SPOTS sign that lists it in `doors`).
  */
 export interface HomeDoor extends HomeGame {
@@ -522,6 +523,34 @@ export const HOME_DOORS: readonly HomeDoor[] = [
 /** The second door of a game, if it has one. */
 export function findDoor(placeId: string, activityId: string): HomeDoor | undefined {
   return HOME_DOORS.find((d) => d.placeId === placeId && d.activityId === activityId);
+}
+
+/**
+ * Who is looking for a game (ow-14): in which look, and whether a grown-up has locked the child in
+ * (src/core/areaLock.ts; any lock, since a locked child has no map to walk on).
+ */
+export interface Visitor {
+  /** The painted look, which has the home map. The flat look has no map and no doors. */
+  painted: boolean;
+  locked: boolean;
+}
+
+/**
+ * Where a game lives (ow-14, founder 2027-01-01: "one place per kind of learning"). THE ONE RULE:
+ * a game with a door on the map lives at its door, and only there. Its sign is not in a room of its
+ * place, the place's card and count do not list it, and every way to start it leads to its door.
+ *
+ * Two children cannot reach a door, so for them the game stays in its room, as before:
+ * - in the flat look there is no map;
+ * - a child a grown-up has locked to a place, a room or a game cannot walk out to the orchard.
+ *
+ * Returns the door the game lives at for this child, or nothing when it is in its room. Every reader of
+ * a place's games asks through this (`roomGames` and the rest of src/core/lantern/signRooms.ts, and
+ * `Navigator.openActivity`); main.ts says who is looking (`visitor` in src/services.ts). The game keeps
+ * its id and its place's id either way, so stars, levels, stickers and saved pictures do not move.
+ */
+export function livesAtDoor(placeId: string, activityId: string, who: Visitor): HomeDoor | undefined {
+  return who.painted && !who.locked ? findDoor(placeId, activityId) : undefined;
 }
 
 /** The open-air sign a second door stands by. */

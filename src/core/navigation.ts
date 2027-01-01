@@ -149,6 +149,8 @@ export class Navigator {
   constructor(
     private readonly start: SceneStarter,
     private readonly atHome: (worldId: string) => boolean = () => false,
+    /** True for a game that lives at a door on the home map for this child (`livesAtDoor` in homeMap.ts, ow-14). */
+    private readonly atDoor: (worldId: string, activityId: string) => boolean = () => false,
   ) {}
 
   get place(): Place {
@@ -178,11 +180,14 @@ export class Navigator {
   /**
    * Straight to one activity: into its world, at the zone that holds it, and
    * the world opens it (the hub's cloud button opens the breathing buddy).
+   * A game that lives at a door on the home map opens there, over the map, and never in a room (ow-14): from
+   * the map itself this returns false and the scene walks the guide to it, as for a place played on the map.
    * Unknown worlds or activities are ignored (returns false).
    */
   openActivity(worldId: string, activityId: string, direct = false): boolean {
     const world = findWorld(worldId);
     if (this.busy || !world) return false;
+    if (this.atDoor(worldId, activityId)) return this.current.scene === SceneKey.Hub ? false : this.openHomeActivity(worldId, activityId);
     if (!direct && this.atHome(worldId)) return this.enterWorld(worldId);
     const zone = zonesOf(world).findIndex((z) => z.activities.some((a) => a.id === activityId));
     if (zone < 0) return false;

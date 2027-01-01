@@ -29,7 +29,7 @@ import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
 import { drawsLargeTiles, LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
-import { playedAtHome } from './core/lantern/homeMap';
+import { livesAtDoor, playedAtHome, type Visitor } from './core/lantern/homeMap';
 import { findStudio, studioRoom, studioStands } from './core/lantern/studioList';
 import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
@@ -241,13 +241,15 @@ game.events.once(Phaser.Core.Events.READY, () => {
 });
 
 const sound = createBrowserSoundGate();
+/** Who is looking for a game, now (ow-14): every reader of a place's games asks with this (`livesAtDoor` in homeMap.ts). */
+const visitor = (): Visitor => ({ painted: look === 'lantern', locked: areaLock.locked });
 const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open, studio: place.studio });
   else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
-}, look === 'lantern' ? playedAtHome : undefined);
+}, look === 'lantern' ? playedAtHome : undefined, (worldId, activityId) => livesAtDoor(worldId, activityId, visitor()) !== undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
 // The recorded voice sets layer per line: the child's chosen set (a grown-up's pick, if confirmed), then the
@@ -323,6 +325,7 @@ const trail = new LearningTrailOverlay(gameHost, {
   progress,
   learning,
   areaLock,
+  visitor,
   sound,
   readLadder: (childId) => phonicsLadder.load(childId),
   launchGame: (candidate) => {
@@ -538,7 +541,11 @@ const parent = new ParentArea(gameHost, {
     }),
     activity: (worldId, activityId) => parentJump(() => {
       if (nav.openActivity(worldId, activityId)) return;
-      if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
+      if (nav.place.scene !== SceneKey.Hub) return;
+      // On the map already: a game that lives at a door there opens at its door (ow-14); for any other the guide walks to its place.
+      const hub = game.scene.getScene(SceneKey.Hub) as { openHomeActivity?(placeId: string, activityId: string): boolean };
+      if (livesAtDoor(worldId, activityId, visitor()) && hub.openHomeActivity?.(worldId, activityId)) return;
+      hubGo(worldId);
     }),
     // Studios stand only in the painted look's places (src/core/lantern/studioList.ts).
     ...(look === 'lantern'
@@ -595,6 +602,7 @@ setServices(game, {
   pictures,
   season,
   areaLock,
+  visitor,
   packs,
   learning,
   openTrail: (opts) => trail.open(opts),

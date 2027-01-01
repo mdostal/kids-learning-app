@@ -19,7 +19,7 @@ import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
-import { ARCH_FRAME, enterPlaceAt, HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { ARCH_FRAME, enterPlaceAt, HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, spotsFor, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH, type ENTER_AT } from '../../core/layout';
 import { Tones } from '../../core/sound';
@@ -414,13 +414,18 @@ export class LanternWorldScene extends WorldScene {
     this.ways.push({ x: at.x - at.width / 2, y: at.y - at.height / 2, width: at.width, height: at.height });
   }
 
+  /** Where the sign of each game in this room stands: only the games that are in it, spread where some have left (ow-14). */
+  private spots(): Readonly<Record<string, Hotspot>> {
+    return this.place ? spotsFor(this.place, this.games().map((a) => a.id)) : {};
+  }
+
   /** The Reading Cabin is a place of its own on this map, with its own sign: it welcomes a child to itself, not to the Letter Garden. */
   protected override arriveLine(): string {
     return this.place?.id === 'reading-cabin' ? line('lantern.sounds.arrive') : super.arriveLine();
   }
 
   protected override spotSign(spot: ActivitySpot): SpotSign {
-    const at = this.place?.spots[spot.id];
+    const at = this.spots()[spot.id];
     if (!at) return super.spotSign(spot);
     const sign = this.halo(at, HALO_BRIGHT);
     const breathe = 1300 + this.zone.activities.indexOf(spot) * 120;
@@ -480,7 +485,7 @@ export class LanternWorldScene extends WorldScene {
    * bottom edge, so things close together in the painting keep their words apart.
    */
   protected override skillLabelSpots(spot: ActivitySpot): SkillLabelSpot[] {
-    const at = this.place?.spots[spot.id];
+    const at = this.spots()[spot.id];
     if (!at) return super.skillLabelSpots(spot);
     const top = at.y - at.height / 2;
     const bottom = at.y + at.height / 2;
@@ -512,10 +517,10 @@ export class LanternWorldScene extends WorldScene {
     const arches = this.waysHere().flatMap(({ picture: a }) => (a ? [{ x: a.x - a.width / 2, y: a.y - a.height / 2, width: a.width, height: a.height }] : []));
     if (this.place.medallions) {
       const m = MEDALLION_SIZE / 2;
-      return [...arches, ...Object.values(this.place.spots).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }))];
+      return [...arches, ...Object.values(this.spots()).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }))];
     }
     const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
-    const plaques = Object.values(this.place.spots).map((at) => {
+    const plaques = Object.values(this.spots()).map((at) => {
       const tag = plaqueAt(at);
       return { x: tag.x - r, y: tag.y - r, width: r * 2, height: r * 2 };
     });

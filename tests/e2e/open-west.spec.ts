@@ -1,10 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { boxMiddle, placeCardLayout } from '../../src/core/layout';
 import * as homeMap from '../../src/core/lantern/homeMap';
 import { restNode, toScreen, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../src/core/lantern/paintedGround';
+import { CLOUD_MEADOW_SKY, spotsFor } from '../../src/core/lantern/places';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS, type WorldThing } from '../../src/core/lantern/worldThings';
-import { answerGameCard, expectScene, holdDesign, mapSpot, openMap, playToEnd, recordSpeech, spoken, tapDesign, tapMapPlace, welcomed } from './helpers';
+import { answerGameCard, expectScene, holdDesign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, welcomed } from './helpers';
 import { expectGuideAtOrBeside, gameOnScreen, mapSettled, signOnScreen } from './lantern-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
@@ -195,15 +197,18 @@ test.describe('the second doors (AC3)', () => {
       // Woken again, the child is by this game, not in the village.
       expect(now.homeAt).toBe(restNode(door.stand));
 
-      // Cloud Meadow, which keeps its six games, shows that star on its own sign.
+      // The star is counted at the Painting pin and at no other (ow-14). Cloud Meadow's room has neither the game nor its star.
       await openMap(page);
+      await expect(game).toHaveAttribute('data-map-chips', 'painting=1');
       await tapMapPlace(page, 'calm');
       await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(40_000) });
       const [x, y] = (await game.getAttribute('data-card-go'))!.split(',').map(Number);
       await holdDesign(page, x!, y!);
       await expectScene(page, 'world:calm');
-      await expect(game).toHaveAttribute('data-earned', new RegExp(`(^| )${id}( |$)`), { timeout: waitFor(20_000) });
+      await welcomed(page);
       expect(roomGames(await game.getAttribute('data-spots'))).toEqual(MEADOW);
+      expect((await game.getAttribute('data-earned')) ?? '').toBe('');
+      await expect(game).toHaveAttribute('data-stars', '1');
       expect(errors).toEqual([]);
     });
   }
@@ -219,8 +224,9 @@ test.describe('the second doors (AC3)', () => {
   });
 });
 
-/** Cloud Meadow's games, by id. */
-const MEADOW = ['coloring', 'dot-to-dot', 'free-draw', 'jigsaw', 'mazes', 'memory'];
+/** The games in Cloud Meadow's first room, by id: the three that stay (ow-14), and all six for a child locked in. */
+const MEADOW = ['jigsaw', 'mazes', 'memory'];
+const SIX = ['coloring', 'dot-to-dot', 'free-draw', 'jigsaw', 'mazes', 'memory'];
 /** The ids of the games in the room (`data-spots`: `id@kind@x,y`). */
 const roomGames = (spots: string | null): string[] => (spots ?? '').split(' ').filter(Boolean).map((s) => s.split('@')[0]!).sort();
 
@@ -291,13 +297,198 @@ test.describe('the Painting pin (AC4)', () => {
     await expect(game).toHaveAttribute('data-way-home', 'none');
     await expect(game).toHaveAttribute('data-way-out', 'none');
     const spots = (await game.getAttribute('data-spots'))!;
-    expect(roomGames(spots)).toEqual(MEADOW);
+    expect(roomGames(spots)).toEqual(SIX);
+    // Each sign where it always stood for this child: none is moved to fill a gap that is not there.
+    for (const [id, at] of Object.entries(CLOUD_MEADOW_SKY.spots)) expect(spots.split(' ').find((s) => s.startsWith(`${id}@`))?.split('@')[2], id).toBe(`${at.x},${at.y}`);
     const [x, y] = spots.split(' ').find((s) => s.startsWith('coloring@'))!.split('@')[2]!.split(',').map(Number);
     await holdDesign(page, x!, y!);
     await answerGameCard(page, 'go');
     await expect(game).toHaveAttribute('data-activity', 'calm-coloring:play', { timeout: waitFor(30_000) });
     await expect(game).toHaveAttribute('data-scene', 'world:calm');
     await expect(game).toHaveAttribute('data-area-lock', 'world:calm');
+  });
+});
+
+/*
+ * Drawing lives in the orchard only (ow-14; founder, 2027-01-01). The rule and its arithmetic are in
+ * tests/unit/drawingInOrchard.test.ts; here the built game is asked what a child meets.
+ */
+test.describe('drawing lives in the orchard only (ow-14)', () => {
+  const THREE = DOORS.map((d) => d.id as string).sort();
+  const POND = ['breathing', 'rhythm', 'sound-match', 'xylophone'];
+  const said = (id: string): string => {
+    const [file, ...rest] = id.split('.');
+    return (JSON.parse(readFileSync(`content/lines/${file}.json`, 'utf8')).lines as Record<string, { text: string }>)[rest.join('.')]!.text;
+  };
+  const EVERY_STAR = said('worlds.calm.all');
+  const A_STAR = said('worlds.calm.star');
+
+  /** Into Cloud Meadow's first room by its pin, as a child goes. */
+  async function intoMeadow(page: Page): Promise<void> {
+    const game = page.locator('#game');
+    await openMap(page);
+    await tapMapPlace(page, 'calm');
+    await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(40_000) });
+    const [x, y] = (await game.getAttribute('data-card-go'))!.split(',').map(Number);
+    await holdDesign(page, x!, y!);
+    await expectScene(page, 'world:calm');
+    await welcomed(page);
+  }
+
+  /** Where the sign of a game in the room is (`data-spots`). */
+  async function roomSign(page: Page, id: string): Promise<Pt> {
+    const spot = ((await page.locator('#game').getAttribute('data-spots')) ?? '').split(' ').find((s) => s.startsWith(`${id}@`));
+    expect(spot, `the sign of ${id} in the room`).toBeDefined();
+    const [x, y] = spot!.split('@')[2]!.split(',').map(Number);
+    return { x: x!, y: y! };
+  }
+
+  /** The tiles on the open card of the big map. */
+  const tiles = async (page: Page): Promise<string[]> => ((await page.locator('#game').getAttribute('data-map-tiles')) ?? '').split(' ').filter(Boolean);
+
+  test('AC1, AC5: the room has mazes, memory and the jigsaw, spread on its painted things, and a press on each opens it', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const game = page.locator('#game');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await intoMeadow(page);
+    expect(roomGames(await game.getAttribute('data-spots'))).toEqual(MEADOW);
+    // No sign, picture or word of the three is left behind in the room.
+    expect((await game.getAttribute('data-game-labels')) ?? '').not.toMatch(/free-draw|coloring|dot-to-dot/);
+    const places = spotsFor(CLOUD_MEADOW_SKY, MEADOW);
+    for (const id of MEADOW) {
+      const at = await roomSign(page, id);
+      expect(at, `${id} stands on its painted thing`).toEqual({ x: places[id]!.x, y: places[id]!.y });
+      await holdDesign(page, at.x, at.y);
+      await expect(game, `a press on ${id}`).toHaveAttribute('data-game-card', `calm/${id}`, { timeout: waitFor(30_000) });
+      await answerGameCard(page, 'stay');
+    }
+    // Where the jigsaw's sign stood, by the arch, and where the other two drawing signs hung: a press opens nothing.
+    for (const id of ['jigsaw', 'free-draw', 'dot-to-dot']) {
+      const old = CLOUD_MEADOW_SKY.spots[id]!;
+      await holdDesign(page, old.x, old.y);
+      await page.waitForTimeout(1200);
+      await expect(game, `the old place of ${id}`).toHaveAttribute('data-game-card', 'none');
+      expect((await game.getAttribute('data-activity')) ?? 'none').toBe('none'); // unset until a first game opens
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('AC2: the big map lists each game once: Cloud Meadow its three and Music Pond\'s four, Painting the three', async ({ page }) => {
+    const game = page.locator('#game');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await openMap(page);
+    const listed: string[] = [];
+    const calm = await mapSpot(page, 'calm');
+    await holdDesign(page, calm.x, calm.y);
+    await expect(game).toHaveAttribute('data-map-rooms', 'calm:main');
+    await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
+    expect([...(await tiles(page))].sort()).toEqual(MEADOW);
+    listed.push(...(await tiles(page)));
+    // Its other room, by its tab.
+    const tab = boxMiddle(placeCardLayout('right', 2, MEADOW.length).rooms[1]!);
+    await holdDesign(page, tab.x, tab.y);
+    await expect(game).toHaveAttribute('data-map-rooms', 'calm:music-pond', { timeout: waitFor(10_000) });
+    expect([...(await tiles(page))].sort()).toEqual(POND);
+    listed.push(...(await tiles(page)));
+    // The map again, and Painting's card.
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await openMap(page);
+    const pin = await mapSpot(page, 'painting');
+    await holdDesign(page, pin.x, pin.y);
+    await expect(game).toHaveAttribute('data-map-rooms', /^painting:/);
+    await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
+    expect([...(await tiles(page))].sort()).toEqual(THREE);
+    listed.push(...(await tiles(page)));
+    expect(listed.filter((id, i) => listed.indexOf(id) !== i), 'games on two cards').toEqual([]);
+    expect(listed).toHaveLength(10);
+  });
+
+  for (const from of ['the map', 'a room'] as const) {
+    test(`AC2: the grown-ups' Jump list, from ${from}: Free Draw opens in the orchard, over the map, not in a room`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      const game = page.locator('#game');
+      await page.goto('./');
+      await expectScene(page, 'home');
+      if (from === 'a room') await intoMeadow(page);
+      await tapSpot(page, SPOTS.grownUp);
+      await passGate(page);
+      await page.locator('#parent [data-tab="jump"]').click();
+      await page.locator('#parent details.p-jump-world[data-place="calm"] summary .p-jump-count').click();
+      await page.locator('#parent .p-jump-act[data-place="calm"][data-activity="free-draw"]').click();
+      await expect(game).toHaveAttribute('data-parent', 'closed');
+      await expect(game).toHaveAttribute('data-activity', 'free-draw:play', { timeout: waitFor(90_000) });
+      await expect(game).toHaveAttribute('data-scene', 'home');
+      await expect(game).toHaveAttribute('data-home-game', 'calm/free-draw');
+      const { col, row } = tileAt(doorOf('free-draw').at);
+      await expect(game).toHaveAttribute('data-world-tile', `c${col}r${row}`);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('AC4: a child with stars from before keeps every one: three at Painting, the rest at Cloud Meadow, each shown where its game is', async ({ page }) => {
+    const done = [...SIX, 'xylophone'].map((id) => `calm/${id}`);
+    await saved(page, { done });
+    const game = page.locator('#game');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-stars', String(done.length));
+    await openMap(page);
+    const chips = ((await game.getAttribute('data-map-chips')) ?? '').split(' ');
+    expect(chips).toContain('painting=3');
+    expect(chips).toContain('calm=4');
+    expect(chips.map((c) => Number(c.split('=')[1])).reduce((a, b) => a + b, 0), 'stars on the pins').toBe(done.length);
+    // In the orchard the three signs wear their stars.
+    await tapMapPlace(page, 'painting');
+    await expect(game).toHaveAttribute('data-map', '0');
+    await byTheSign(page);
+    expect(((await game.getAttribute('data-home-earned')) ?? '').split(' ').filter((k) => k.startsWith('calm/')).sort()).toEqual(THREE.map((id) => `calm/${id}`));
+    // In the room the three that stay wear theirs, and the count in the corner is the same everywhere.
+    await intoMeadow(page);
+    await expect.poll(async () => ((await game.getAttribute('data-earned')) ?? '').split(' ').filter(Boolean).sort(), { timeout: waitFor(20_000) }).toEqual(MEADOW);
+    await expect(game).toHaveAttribute('data-stars', String(done.length));
+    expect((await child(page)).done.sort()).toEqual([...done].sort());
+  });
+
+  test('AC4: with the last game of Cloud Meadow done the guide says so, though nothing was drawn in the orchard', async ({ page }) => {
+    test.setTimeout(waitFor(360_000));
+    await recordSpeech(page);
+    await saved(page, { done: ['memory', 'jigsaw', ...POND].map((id) => `calm/${id}`) });
+    const game = page.locator('#game');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await intoMeadow(page);
+    const at = await roomSign(page, 'mazes');
+    await holdDesign(page, at.x, at.y);
+    await answerGameCard(page, 'go');
+    await expect(game).toHaveAttribute('data-activity', 'calm-maze:play', { timeout: waitFor(30_000) });
+    await playToEnd(page, 'calm-maze', 200);
+    await expect(game).toHaveAttribute('data-stars', '7', { timeout: waitFor(20_000) });
+    await expect.poll(() => spoken(page), { timeout: waitFor(30_000) }).toContain(EVERY_STAR);
+  });
+
+  test('AC4: the last drawing game in the orchard gives its star and its own words, not "every star in Cloud Meadow"', async ({ page }) => {
+    test.setTimeout(waitFor(360_000));
+    await recordSpeech(page);
+    await saved(page, { homeAt: PAINTING, done: [...SIX.filter((id) => id !== 'dot-to-dot'), ...POND].map((id) => `calm/${id}`) });
+    const game = page.locator('#game');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await byTheSign(page);
+    const at = await gameOnScreen(page, 'calm/dot-to-dot');
+    expect(at, 'the dot-to-dot sign is on screen').not.toBeNull();
+    await holdDesign(page, at!.x, at!.y);
+    await expect(game).toHaveAttribute('data-game-card', 'calm/dot-to-dot', { timeout: waitFor(30_000) });
+    await answerGameCard(page, 'go');
+    await expect(game).toHaveAttribute('data-activity', 'dot-to-dot:play', { timeout: waitFor(30_000) });
+    await playToEnd(page, 'dot-to-dot', 200);
+    await expect(game).toHaveAttribute('data-stars', '10', { timeout: waitFor(20_000) });
+    await expect.poll(() => spoken(page), { timeout: waitFor(30_000) }).toContain(A_STAR);
+    expect(await spoken(page)).not.toContain(EVERY_STAR);
   });
 });
 

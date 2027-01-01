@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
 import type { AreaLock } from '../../src/core/areaLock';
 import { LANTERN_ASSETS, signKey } from '../../src/core/lantern/assets';
-import { HOME_SPOTS, spotCritterNode, SPOT_CRITTERS, spotFor, spotNode, TRAIL_NODES, trailNode, type HomeSpot } from '../../src/core/lantern/homeMap';
+import { HOME_SPOTS, livesAtDoor, spotCritterNode, SPOT_CRITTERS, spotFor, spotNode, TRAIL_NODES, trailNode, type HomeSpot } from '../../src/core/lantern/homeMap';
 import { guideMarkerAt, MAP_PIN_GAP, paintingToMap, SIGN_PINS, signOnMap } from '../../src/core/lantern/mapPins';
-import { signActivities, signCaption, signRooms, signSkill, signStars, spotForActivity } from '../../src/core/lantern/signRooms';
+import { placeGames, signActivities, signCaption, signRooms, signSkill, signStars, spotForActivity } from '../../src/core/lantern/signRooms';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { GEO } from '../../src/core/geography';
 import { paintedPlace } from '../../src/core/lantern/places';
@@ -23,6 +23,8 @@ const zoneAt = (placeId: string, zoneId: string): number => rooms(placeId).index
 const sign = (id: string): HomeSpot => HOME_SPOTS.find((s) => s.id === id)!;
 const SPLIT = ['letters', 'numbers', 'writing'];
 const wholeLock = (worldId: string): AreaLock => ({ kind: 'world', worldId });
+/** A child in the painted look whom no grown-up has locked in: the one who walks the map (ow-14). */
+const WALKS = { painted: true, locked: false };
 
 describe('every room has one sign', () => {
   it.each(PLACES.map((p) => p.id))('%s: each room is behind exactly one sign, and the sign opens one of its own rooms', (id) => {
@@ -65,10 +67,11 @@ describe('every room has one sign', () => {
   });
 
   it('a game\'s sign is the sign of its room', () => {
-    expect(spotForActivity('letters', 'sound-bee')?.id).toBe('sounds');
-    expect(spotForActivity('letters', 'find-letter')?.id).toBe('letters');
-    expect(spotForActivity('writing', 'greeting-card')?.id).toBe('mail');
-    for (const w of WORLDS) for (const z of zonesOf(w)) for (const a of z.activities) expect(spotForActivity(w.id, a.id), `${w.id}/${a.id}`).toBe(spotFor(w.id, z.id));
+    expect(spotForActivity('letters', 'sound-bee', WALKS)?.id).toBe('sounds');
+    expect(spotForActivity('letters', 'find-letter', WALKS)?.id).toBe('letters');
+    expect(spotForActivity('writing', 'greeting-card', WALKS)?.id).toBe('mail');
+    // But for a game that lives at a door on the map (ow-14; tests/unit/drawingInOrchard.test.ts).
+    for (const w of WORLDS) for (const z of zonesOf(w)) for (const a of z.activities) if (!livesAtDoor(w.id, a.id, WALKS)) expect(spotForActivity(w.id, a.id, WALKS), `${w.id}/${a.id}`).toBe(spotFor(w.id, z.id));
   });
 
   it('a sign opens two rooms at most (ow-04); Christmas, with three, is the one known exception', () => {
@@ -220,16 +223,16 @@ describe('what a sign says', () => {
     // 'christmas/decorate' is a star from a game that is gone (saved by an early version): it still counts.
     const done = ['letters/sound-bee', 'letters/find-letter', 'letters/letter-pairs', 'writing/greeting-card', 'christmas/decorate', 'letters/a-game-that-is-gone'];
     const isDone = { isDone: (w: string, a: string) => done.includes(`${w}/${a}`), starsIn: (w: string) => done.filter((d) => d.startsWith(`${w}/`)).length };
-    expect(signStars(sign('sounds'), isDone)).toBe(1);
-    expect(signStars(sign('letters'), isDone)).toBe(3);
-    expect(signStars(sign('christmas'), isDone)).toBe(1);
-    expect(signStars(sign('house'), isDone)).toBe(0);
-    expect(signStars(sign('mail'), isDone)).toBe(1);
-    expect(signStars(sign('writing'), isDone)).toBe(0);
+    expect(signStars(sign('sounds'), isDone, WALKS)).toBe(1);
+    expect(signStars(sign('letters'), isDone, WALKS)).toBe(3);
+    expect(signStars(sign('christmas'), isDone, WALKS)).toBe(1);
+    expect(signStars(sign('house'), isDone, WALKS)).toBe(0);
+    expect(signStars(sign('mail'), isDone, WALKS)).toBe(1);
+    expect(signStars(sign('writing'), isDone, WALKS)).toBe(0);
     expect(signRooms(sign('mail')).map((z) => z.id)).toEqual(['loop-lane', 'paper-porch']);
     for (const w of WORLDS) {
-      const all = HOME_SPOTS.filter((s) => s.placeId === w.id).flatMap(signActivities).map((a) => a.id);
-      expect(all.sort(), w.id).toEqual(zonesOf(w).flatMap((z) => z.activities).map((a) => a.id).sort());
+      const all = HOME_SPOTS.filter((s) => s.placeId === w.id).flatMap((s) => signActivities(s, WALKS)).map((a) => a.id);
+      expect(all.sort(), w.id).toEqual(placeGames(w, WALKS).map((a) => a.id).sort());
     }
   });
 });

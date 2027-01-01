@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { gameFamily } from '../core/gameList';
 import { gameName, line } from '../content';
 import { ENTER_AT, GAME_WIDTH, HOME_DOOR, HUD, MIN_TOUCH_TARGET, ZONE_SIGN } from '../core/layout';
 import { placeCard } from '../core/lantern/homeMap';
+import { placeGames, roomGames } from '../core/lantern/signRooms';
 import { CARD_BADGE, showAskCard } from './askCard';
 import { STICKER_TEX } from './stickers';
 import type { Point, Rect } from '../core/walk';
@@ -127,6 +128,14 @@ export class WorldScene extends WalkScene {
     this.card = null;
   }
 
+  /**
+   * The games in this room for this child: the room's own, but for one that lives at a door on the home map
+   * (`livesAtDoor` in src/core/lantern/homeMap.ts, ow-14). Signs, labels, stars and rewards all go by this list.
+   */
+  protected games(): ActivitySpot[] {
+    return roomGames(this.world.id, this.zone, this.svc.visitor());
+  }
+
   /** Where the guide stands on coming in through an archway on that side. */
   protected enterFrom(side: keyof typeof ENTER_AT): Point {
     return ENTER_AT[side];
@@ -169,7 +178,7 @@ export class WorldScene extends WalkScene {
     const avoid = this.skillLabelAvoid();
     const labels: { id: string; text: string; box: Rect }[] = [];
     const seenTexts = new Set<string>();
-    for (const spot of this.zone.activities) {
+    for (const spot of this.games()) {
       this.addActivity(spot);
       const label = this.addSkillLabel(spot, [...avoid, ...labels.map((l) => l.box)], seenTexts);
       if (label) labels.push(label);
@@ -180,7 +189,7 @@ export class WorldScene extends WalkScene {
     // Where a child taps each game, and the way on, so a walk can open every one without a second list of spots.
     markState(
       'spots',
-      this.zone.activities
+      this.games()
         .map((a) => {
           const img = this.children.getByName(`activity-${a.id}`) as Phaser.GameObjects.Image | null;
           return `${a.id}@${a.kind ?? 'none'}@${Math.round(img?.x ?? a.x)},${Math.round(img?.y ?? a.y)}`;
@@ -202,14 +211,14 @@ export class WorldScene extends WalkScene {
     // A finished activity panel reports back; the reward happens here in the world.
     const onDone = (d: ActivityDone) => {
       if (d.worldId !== this.world.id) return;
-      const spot = this.zone.activities.find((a) => a.id === d.activityId);
+      const spot = this.games().find((a) => a.id === d.activityId);
       if (spot) this.reward(spot);
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(ACTIVITY_DONE, onDone));
 
     // Sent here to one activity (the hub's cloud button): open it once the zone has faded in.
-    const open = this.openOnArrive && this.zone.activities.find((a) => a.id === this.openOnArrive && a.kind);
+    const open = this.openOnArrive && this.games().find((a) => a.id === this.openOnArrive && a.kind);
     if (open) {
       markState('welcome', 'none');
       // Taps wait until it is open: a second tap on the map's tile would land on the room behind it
@@ -538,7 +547,8 @@ export class WorldScene extends WalkScene {
     if (pin) this.flyStarToCounter({ x: pin.x, y: pin.y });
     this.addSurprise(spot, true);
     this.dance();
-    const allDone = allActivities(this.world).every((a) => progress.isDone(this.world.id, a.id));
+    // Every game a child finds in this place: one that lives at a door on the map is not asked for here (ow-14).
+    const allDone = placeGames(this.world, this.svc.visitor()).every((a) => progress.isDone(this.world.id, a.id));
     this.say(allDone ? this.world.allDoneLine : this.world.starLine);
   }
 

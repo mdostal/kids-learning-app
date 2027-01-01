@@ -32,6 +32,7 @@ import { line } from '../content';
 import { type AreaLockStore } from '../core/areaLock';
 import { gameNameLine, gamePicture } from '../core/gameList';
 import { LANTERN_ASSET_ROOT } from '../core/lantern/assets';
+import type { Visitor } from '../core/lantern/homeMap';
 import { spotForActivity } from '../core/lantern/signRooms';
 import { type LearningNode, type LearningPresetId } from '../core/learningGraph';
 import type { ScoredCandidate } from '../core/learningEngine';
@@ -51,6 +52,8 @@ export interface LearningTrailDeps {
   progress: Progress;
   learning: LearningSessionStore;
   areaLock: AreaLockStore;
+  /** Who is looking for a game: a stop shows the sign its game is at for this child (ow-14). */
+  visitor: () => Visitor;
   sound: SoundGate;
   readLadder: (childId: string) => LadderRecord | undefined;
   /** Start a stop's game (only ever after the child taps it, or play). */
@@ -114,9 +117,9 @@ function pictureUrl(kind: ActivityKind, worldId: string): string {
   }
 }
 
-/** The painted signpost a game is behind (the one standing on the home map), or '' for a place with none. */
-export function signUrl(worldId: string, activityId: string): string {
-  const spot = spotForActivity(worldId, activityId);
+/** The painted signpost a game is at for this child (the one standing on the home map), or '' for a place with none. */
+export function signUrl(worldId: string, activityId: string, who: Visitor): string {
+  const spot = spotForActivity(worldId, activityId, who);
   return spot ? `${LANTERN_ASSET_ROOT}signs/${spot.id}.webp` : '';
 }
 
@@ -348,7 +351,7 @@ export class LearningTrailOverlay {
         lamp.innerHTML = SVG.lantern;
         b.append(lamp);
       }
-      const sign = signUrl(node.worldId, node.activityId);
+      const sign = signUrl(node.worldId, node.activityId, this.deps.visitor());
       const game = pictureUrl(node.kind, node.worldId);
       const frame = el('span', { className: 'lt-stop-pic' });
       if (sign) frame.append(el('img', { className: 'lt-stop-sign', src: sign, alt: '', draggable: false }));
