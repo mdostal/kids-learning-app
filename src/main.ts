@@ -394,7 +394,9 @@ function parentJump(go: () => void): void {
   }
   // What waited under a sheet that is gone now wakes up: the map or the book may have lain over it, and a jump
   // that stays where the child is (a door on the home map, this very place) would find it standing still (ow-14 review).
-  if (!game.scene.isActive(SceneKey.Activity) && !game.scene.isPaused(SceneKey.Activity)) {
+  // A game open in a room is what wakes; the room goes on waiting under it.
+  if (game.scene.isPaused(SceneKey.Activity)) game.scene.resume(SceneKey.Activity);
+  else if (!game.scene.isActive(SceneKey.Activity)) {
     for (const key of [SceneKey.Hub, SceneKey.World]) if (game.scene.isPaused(key)) game.scene.resume(key);
   }
   // A jump made after a change: the queued redraw would start the place again without what the jump

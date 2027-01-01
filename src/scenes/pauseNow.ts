@@ -7,6 +7,9 @@ export interface Pausable {
   events: { once(event: string, fn: () => void): unknown; off(event: string, fn: () => void): unknown };
 }
 
+/** The scenes that are resting now: a second thing opened over one must not note down "hears nothing" as how it was. */
+const resting = new WeakSet<Pausable>();
+
 /**
  * Pause a scene because something opens over it. It stops hearing taps at once.
  *
@@ -16,6 +19,9 @@ export interface Pausable {
  * It hears taps again when it is resumed, or when it is shut down (a scene keeps its input for the next start).
  */
 export function pauseNow(scene: Pausable): void {
+  scene.scene.pause();
+  if (resting.has(scene)) return;
+  resting.add(scene);
   const { input, events } = scene;
   const { RESUME, SHUTDOWN } = Phaser.Scenes.Events;
   const before = input.enabled;
@@ -24,8 +30,8 @@ export function pauseNow(scene: Pausable): void {
     events.off(RESUME, wake);
     events.off(SHUTDOWN, wake);
     input.enabled = before;
+    resting.delete(scene);
   };
   events.once(RESUME, wake);
   events.once(SHUTDOWN, wake);
-  scene.scene.pause();
 }

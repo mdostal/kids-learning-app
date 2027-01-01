@@ -1,7 +1,7 @@
 id: ow-14-drawing-lives-in-the-orchard
 epic: open-world
 title: Drawing, coloring and dot-to-dot live in the orchard only
-status: pending
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

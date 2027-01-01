@@ -38,6 +38,19 @@ describe('pauseNow', () => {
     expect(s.input.enabled).toBe(false);
   });
 
+  it('paused twice and resumed once, it hears taps again, and can rest again', () => {
+    const s = fakeScene();
+    pauseNow(s);
+    pauseNow(s);
+    expect(s.scene.pause).toHaveBeenCalledTimes(2);
+    s.tell('resume');
+    expect(s.input.enabled).toBe(true);
+    pauseNow(s);
+    expect(s.input.enabled).toBe(false);
+    s.tell('resume');
+    expect(s.input.enabled).toBe(true);
+  });
+
   it('is how every scene pauses itself', () => {
     const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : n.endsWith('.ts') ? [join(dir, n)] : []));
     const bare = files('src').filter((f) => !f.endsWith('pauseNow.ts') && /\.scene\.pause\(\)/.test(readFileSync(f, 'utf8')));

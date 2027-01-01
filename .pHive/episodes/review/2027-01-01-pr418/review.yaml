@@ -15,3 +15,10 @@ rounds:
     by: "the full suite on GitHub (Browser 3/10)"
     findings:
       - {severity: critical, what: "a tap in the frame a studio opens reached the room under it and started the walk home (older than this change)", outcome: "fixed for everything that pauses a scene (pauseNow)", test: "find-studio: a tap in the very frame the table opens; unit pauseNow"}
+  - commit: ee89920c
+    verdict: needs_optimization
+    findings:
+      - {severity: improvement, what: "pauseNow: a scene paused twice before its resume stayed deaf (only the test hook could do it)", outcome: fixed, test: "unit pauseNow: paused twice and resumed once"}
+      - {severity: improvement, what: "older: a jump to the room the child is in, with the big map open over a game, left game and room asleep", outcome: fixed, test: "open-west: a jump to the room the child is in, with the big map open over a game there"}
+      - {severity: nit, what: "older: an unlock while the Cozy Shop is open redraws the room under it without pausing it", outcome: "backlog t-170", test: none}
+      - {severity: nit, what: "Puzzle Clouds is also the room's name in the flat look, which still has coloring and drawing there", outcome: "accepted: the flat look is not the public game", test: none}

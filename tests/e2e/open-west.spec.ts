@@ -435,6 +435,27 @@ test.describe('drawing lives in the orchard only (ow-14)', () => {
     });
   }
 
+  test('a jump to the room the child is in, with the big map open over a game there: the game goes on, nothing is left asleep', async ({ page }) => {
+    await page.addInitScript(() => ((window as unknown as Record<string, unknown>).__klaTapSweep = true));
+    const game = page.locator('#game');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await intoMeadow(page);
+    const at = await roomSign(page, 'mazes');
+    await holdDesign(page, at.x, at.y);
+    await answerGameCard(page, 'go');
+    await expect(game).toHaveAttribute('data-activity', 'calm-maze:play', { timeout: waitFor(30_000) });
+    await openMap(page);
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await page.locator('#parent [data-tab="jump"]').click();
+    await page.locator('#parent .p-jump-place[data-place="calm"]').click();
+    await expect(game).toHaveAttribute('data-parent', 'closed');
+    const awake = (key: string) => page.evaluate((k) => (window as unknown as { __klaGame: { scene: { isActive(key: string): boolean } } }).__klaGame.scene.isActive(k), key);
+    await expect.poll(() => awake('activity'), { timeout: waitFor(15_000) }).toBe(true);
+    expect(await awake('world'), 'the room waits under the game').toBe(false);
+  });
+
   test('AC4: a child with stars from before keeps every one: three at Painting, the rest at Cloud Meadow, each shown where its game is', async ({ page }) => {
     const done = [...SIX, 'xylophone'].map((id) => `calm/${id}`);
     await saved(page, { done });
