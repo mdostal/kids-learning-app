@@ -1,7 +1,7 @@
 id: ow-15-buildings-answer
 epic: open-world
 title: A painted building answers like its sign
-status: in_progress
+status: in_review
 complexity: medium
 methodology: tdd
 depends_on:
