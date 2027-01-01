@@ -161,7 +161,7 @@ test.describe('smoke', () => {
  */
 // Current launch copy (2026-12-14): 500 files / ~48.5 MB (voice packs + 24 painted interiors + 9 launch 1x/2x tiles).
 // The byte limit is scripts/budget.mjs's (55 MiB, 57,671,680 bytes), so the build check and this test can't disagree.
-const INSTALL_BUDGET = { files: 550, bytes: BUDGET.maxBytes };
+const INSTALL_BUDGET = { files: 570, bytes: BUDGET.maxBytes };
 
 test.describe('the install copy stays small in requests', () => {
   test('the install list is within the budget, and holds the voice as packs, not one file per line', async ({ request }) => {

@@ -175,14 +175,26 @@ test('the picture map has one pin for each sign, and a card shows only the rooms
   await mapSettled(page);
   const signs = ((await game.getAttribute('data-signs')) ?? '').split(' ').map((s) => s.split(':')[0]);
   await openMap(page);
-  const pins = ((await game.getAttribute('data-map-pins')) ?? '').split(' ').map((p) => p.split(':')[0]);
-  expect([...pins].sort()).toEqual([...signs].sort());
+  const shown = async () => ((await game.getAttribute('data-map-pins')) ?? '').split(' ').map((p) => p.split(':')[0]);
+  const pins = await shown();
+  // Word Beach is on the map's other side (ow-16, ow-18).
+  const arrow = async () => {
+    const [x, y] = /:(\d+),(\d+)/.exec((await game.getAttribute('data-map-arrows'))!)!.slice(1).map(Number);
+    await tapDesign(page, x!, y!);
+  };
+  await arrow();
+  await expect(game).toHaveAttribute('data-map-stop', 'c0r-1');
+  await expect(game).toHaveAttribute('data-map-slide', 'still', { timeout: waitFor(5_000) });
+  expect([...new Set([...pins, ...(await shown())])].sort()).toEqual([...signs].sort());
+  await arrow();
+  await expect(game).toHaveAttribute('data-map-stop', 'c-2r-1');
+  await expect(game).toHaveAttribute('data-map-slide', 'still', { timeout: waitFor(5_000) });
   expect(pins).toContain('sounds');
   expect(pins).toContain('mail');
   const cards: [SignId, string, string][] = [
     ['sounds', 'sounds:main', '1'],
     ['letters', 'letters:sprout-patch', '2'],
-    ['words', 'words:word-tree', '2'],
+    ['words', 'words:word-tree', '1'],
     ['shapes', 'shapes:shape-shop', '2'],
     ['mail', 'mail:paper-porch', '2'],
     ['writing', 'writing:main', '2'],
@@ -212,7 +224,6 @@ async function tapWayOutside(page: Page): Promise<void> {
  * (triage t-135), and so has the room through its archway.
  */
 for (const south of [
-  { about: 'the schoolhouse opens the Word Tree library, with Picture Pond through its archway', place: 'letters', main: 'word-tree', room: 'word-tree-library', other: 'picture-pond', otherRoom: 'picture-pond-clearing', tile: { col: -1, row: 2 } },
   { about: 'the farm shop opens the Shape Shop, with Number Pier through its archway', place: 'numbers', main: 'shape-shop', room: 'shape-shop', other: 'number-pier', otherRoom: 'number-pier', tile: { col: 0, row: 2 } },
 ]) {
   test(`${south.about}; each room has its own way outside, to that sign`, async ({ page }) => {
@@ -236,6 +247,17 @@ for (const south of [
     await outsideAt(page, id);
   });
 }
+
+test('the schoolhouse opens the Word Tree library alone: no arch to Picture Pond, whose games stand at the beach (ow-18), and a way outside', async ({ page }) => {
+  expect(tileAt(spotFor('letters', 'word-tree')!.sign)).toMatchObject({ col: -1, row: 2 });
+  await page.goto('./');
+  await expectScene(page, 'home');
+  await goIn(page, 'words', 'word-tree-library');
+  await expect(page.locator('#game')).toHaveAttribute('data-arches', /^(none)?$/);
+  await expect(page.locator('#game')).toHaveAttribute('data-zone-back', 'none');
+  await tapWayOutside(page);
+  await outsideAt(page, 'words');
+});
 
 test('Paper Porch has its own way outside, to the letter box: a child does not have to go through Loop Lane (t-135)', async ({ page }) => {
   await page.goto('./');
