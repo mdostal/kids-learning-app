@@ -34,3 +34,17 @@ rounds:
   - severity: nit
     what: The beach greeting plays while the grown-ups' sheet is still open.
     outcome: 'left: every room does the same; noted for triage'
+- commit: da9545fa
+  verdict: needs_revision
+  findings:
+  - severity: critical
+    what: A palm that lay on the map and lifted first acted in place of the finger on a place, when that finger stayed down 0.7 s.
+    outcome: 'fixed: only a short press on a thing can come back'
+    test: tests/e2e/map-slide.spec.ts (fails on da9545fa)
+  - severity: nit
+    what: A waiting tap could spend the press of a third finger.
+    outcome: 'fixed: that finger gets its time too'
+    test: tests/e2e/map-slide.spec.ts (fails on da9545fa)
+  - severity: nit
+    what: Two comments were wrong or in the wrong place.
+    outcome: fixed

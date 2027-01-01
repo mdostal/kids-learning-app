@@ -121,10 +121,10 @@ function roomTitle(worldId: string, zoneId: string): string {
   return zoneLabel(zoneId);
 }
 
-/** What one finger went down on, where, and what its lift does if the land was moving then (see `onTap`). */
 /** How long a finger lies on the map before it counts as resting, not as a slow press. */
-const LATER_FINGER_MS = 700;
+const RESTS_MS = 700;
 
+/** What one finger went down on, where, and what its lift does if the land was moving then (see `onTap`). */
 interface Press {
   target: Phaser.GameObjects.GameObject;
   at: Pt;
@@ -134,6 +134,8 @@ interface Press {
   under?: boolean;
   /** Which press it was: a later one has a higher number. */
   nth: number;
+  /** When it came down (scene time). */
+  since: number;
 }
 
 /**
@@ -233,7 +235,7 @@ export class MapScene extends Phaser.Scene {
       if (!press.slid || this.card) return;
       const at = screenAt(pointer);
       if (Phaser.Math.Distance.Between(press.at.x, press.at.y, at.x, at.y) > SLIDE.tap) return;
-      if (this.chosenAfter(press)) this.giveWay(press, () => press.slid?.(at));
+      if (this.chosenAfter(press)) this.giveWay(press, at, () => press.slid?.(at));
       else press.slid(at);
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, letGo);
@@ -1264,7 +1266,7 @@ export class MapScene extends Phaser.Scene {
   private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut, under }: Pick<Press, 'look' | 'slid' | 'wayOut' | 'under'> = {}): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.slider?.dragged && !wayOut) return; // a finger has the land
-      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined, wayOut, under, nth: ++this.pressCount });
+      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined, wayOut, under, nth: ++this.pressCount, since: this.time.now });
       look?.(true);
     });
     if (look) target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => look(false));
@@ -1279,7 +1281,7 @@ export class MapScene extends Phaser.Scene {
         this.dropPresses();
         act(at, press.at);
       };
-      if (this.chosenAfter(press)) this.giveWay(press, tap);
+      if (this.chosenAfter(press)) this.giveWay(press, at, tap);
       else tap();
     });
   }
@@ -1291,14 +1293,29 @@ export class MapScene extends Phaser.Scene {
 
   /**
    * A tap while a later finger is down: that finger has the say. When it taps, slides off or drags the land, this tap
-   * is spent (`dropPresses`). When it is only a thumb lying there, the tap counts after `LATER_FINGER_MS`.
+   * is spent (`dropPresses`; "Back to play" outlives a drag). When it is only a thumb lying there, the tap counts after
+   * `RESTS_MS`. Only a short press on a thing counts so: one that lay there as long was the hand, and the later finger
+   * is the child's. A short press on the ground, or a long one on a thing, gets a ring.
    */
-  private giveWay(press: Press, tap: () => void): void {
+  private giveWay(press: Press, at: Pt, tap: () => void): void {
+    const rested = this.time.now - press.since >= RESTS_MS;
+    if (press.under || rested) {
+      if (!(press.under && rested)) this.slider?.answer(at);
+      return;
+    }
     if (this.yielded && this.yielded.press.nth > press.nth) return;
     this.yielded?.timer.remove();
-    const timer = this.time.delayedCall(LATER_FINGER_MS, () => {
+    this.waitForLater(press, tap);
+  }
+
+  private waitForLater(press: Press, tap: () => void): void {
+    const count = this.pressCount;
+    const timer = this.time.delayedCall(RESTS_MS, () => {
       this.yielded = null;
-      if (!this.closing) tap();
+      if (this.closing) return;
+      // Another finger has come down since: it gets its time too.
+      if (this.pressCount > count && this.chosenAfter(press)) this.waitForLater(press, tap);
+      else tap();
     });
     this.yielded = { press, timer };
   }

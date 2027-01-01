@@ -394,6 +394,27 @@ test("a palm that lay on the ground while a card came and went does not send the
   await nothingOpened(page);
 });
 
+for (const [what, spot] of [['the ground', () => ({ x: 420, y: 180 })], ['the edge of the screen', () => ({ x: 8, y: 450 })], ['another place', (page: Page) => mapSpot(page, 'house')]] as const) {
+  test(`a palm that lay on ${what} and lifts first does not choose, however long the finger on a place stays down`, async ({ page }) => {
+    await theMap(page);
+    const palm = await spot(page);
+    const pin = await mapSpot(page, 'shore');
+    await fingers(page, [{ type: 'start', id: 1, ...palm, ms: 1_000 }, { type: 'start', id: 2, ...pin, ms: 80 }, { type: 'end', id: 1, ...palm, ms: 1_200 }, { type: 'end', id: 2, ...pin }]);
+    await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
+  });
+}
+
+test('a place pressed while a tap waits for a resting thumb has the say', async ({ page }) => {
+  await theMap(page);
+  const thumb = await mapSpot(page, 'shore');
+  const pin = await mapSpot(page, 'letters');
+  await fingers(page, [
+    { type: 'start', id: 1, ...SPOTS.mapClose, ms: 80 }, { type: 'start', id: 2, ...thumb, ms: 80 }, { type: 'end', id: 1, ...SPOTS.mapClose, ms: 500 },
+    { type: 'start', id: 3, ...pin, ms: 400 }, { type: 'end', id: 3, ...pin },
+  ]);
+  await expect(game(page)).toHaveAttribute('data-map-card', 'letters');
+});
+
 test("a palm that lifts first gives way to the finger on a place", async ({ page }) => {
   await page.goto('/?look=lantern&quality=lite&swoop=0');
   await expectScene(page, 'home');
