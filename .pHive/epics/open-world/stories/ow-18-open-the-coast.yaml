@@ -1,0 +1,106 @@
+id: ow-18-open-the-coast
+epic: open-world
+title: 'The coast opens: six word games on the beach'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-16-the-picture-map-slides
+- ow-17-paint-the-coast
+description: OPEN_BLOCK grows to columns -2..3, rows -1..2 (24 tiles). Trails east to the huts and the sandbar and north to the oasis and the ovens, blockers, the open-air sign Word Beach, six doors, and a knock for the lighthouse and the barn. Picture Pond is no longer entered by a child who can walk to the beach. Every point is measured on the new paint (east-paint-record.md).
+acceptance_criteria:
+- 'AC1 (unit): 24 tiles, each with a reachable junction; blockers keep the guide out of sea, river, pool, huts, rocks, barn and fence. Existing trail, sign and game ids are unchanged.'
+- 'AC2 (browser): each of the six games opens over the map from its round sign and from its hut (Clap the word: the deck chair), and the reward plays on the map. Round signs are at least 180 px apart and cover no hut door.'
+- 'AC3 (unit, browser): `livesAtDoor` is the only rule used. The sign "Words" leads to the Word Tree alone and is counted so; a locked child and the flat look keep Picture Pond with its six games. Stars, levels and stickers carry over both ways and count once.'
+- 'AC4 (browser): the day''s path, the sticker book, the Jump list and the picture map''s card each lead to the game at the beach. Nothing leads into an empty room. Picture Pond''s critter can be found on the beach and is the same find.'
+- 'AC5 (browser): a tap on the sign walks the guide there and he greets in the recorded voice; no "soon", no "go in?".'
+- 'AC6 (browser): a tap on the lighthouse or the barn gives a knock and a lit window, the guide turns to it and does not walk; the rest of the map stays usable.'
+- 'AC7 (browser): the picture map has two stops; from the village the huts are one tap away.'
+- 'AC8 (unit): over every trail there and back at most 16 normal tiles are held, at most 3 sharp with more than 12.'
+- 'AC9 (unit): far towns keep a free tile from the open land and from each other (Korea columns 5..6, China rows 4..5).'
+- 'AC10 (build, browser): install at most 48.5 MB and 570 files, the reason in docs/decisions.md, scripts/budget.mjs unchanged; the sharp pack has 24 tiles and an update fetches only new and repainted ones; offline, the guide wakes on the beach and a hut game plays.'
+- 'AC11: frame time on the slow-tablet setting against dev on the same walk; more than 10% worse blocks the merge. If it cannot be measured the pull request says so.'
+metric:
+  applies: true
+  name: open map tiles
+  direction: up
+  unit: tiles
+  baseline: '16'
+  target: '24'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: src/core/lantern/tileBlocks.ts
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/tileBlocks.ts
+  change: the block
+- file: src/core/lantern/homeMap.ts
+  change: sign, six doors, trails, zoneIds of Words
+- file: src/core/lantern/signRooms.ts
+  change: a room all of whose games live at doors is not behind its sign
+- file: src/scenes/lantern/HomeScene.ts
+  change: knock, points
+- file: src/core/lantern/culturalTowns.ts
+  change: Korea, China
+- file: content/lines
+  change: greeting of Word Beach, recorded voice
+- file: public/assets/lantern/worlds/map
+  change: sheet of columns 2..5
+- file: tests/e2e/open-south.spec.ts
+  change: limits
+- file: tests/e2e/smoke.spec.ts
+  change: limit
+- file: docs/decisions.md
+  change: limits, the six games
+references:
+- path: .pHive/epics/open-world/docs/east-design.md
+  relevant_excerpt: Version 2. Section 10 answers each finding of the grill.
+- path: .pHive/epics/open-world/docs/grill-record-east.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-18-open-the-coast-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

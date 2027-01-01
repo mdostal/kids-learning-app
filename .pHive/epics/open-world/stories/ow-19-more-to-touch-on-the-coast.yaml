@@ -1,0 +1,83 @@
+id: ow-19-more-to-touch-on-the-coast
+epic: open-world
+title: Lamp, post box, spools, ovens, cloth and pool answer
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-18-open-the-coast
+description: Six things of the coast answer a tap. Only the lighthouse's beam is a new kind; the others use kinds that exist (worldThings.ts). A moving part that leaves a hole needs the picture of what is behind it, in the install's file count.
+acceptance_criteria:
+- 'AC1 (browser): lighthouse lamp sweeps its beam once; post box opens a little and something peeks out; each spool has its own note, in order along the fence; ovens puff; the cloth swings; the pool splashes.'
+- 'AC2 (browser): every one can be tapped where it is painted (traced outline, not a box over a path) and a tap on the path beside it still walks.'
+- 'AC3 (browser): with Calm or reduced motion each has a still version. No flash brighter or faster than three a second from the lamp.'
+- 'AC4 (browser): a tap while the guide speaks follows the standing rule (nothing lost silently), and two fingers do not leave a thing stuck.'
+- 'AC5 (build): still at most 570 files.'
+metric:
+  applies: true
+  name: things on the coast that answer a tap
+  direction: up
+  unit: things
+  baseline: '2'
+  target: '8'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: src/core/lantern/worldThings.ts
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/worldThings.ts
+  change: six things
+- file: src/scenes/lantern/HomeScene.ts
+  change: the beam
+references:
+- path: .pHive/epics/open-world/docs/east-design.md
+  relevant_excerpt: Version 2. Section 10 answers each finding of the grill.
+- path: .pHive/epics/open-world/docs/grill-record-east.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-19-more-to-touch-on-the-coast-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

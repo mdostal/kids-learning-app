@@ -1,0 +1,100 @@
+id: ow-16-the-picture-map-slides
+epic: open-world
+title: The picture map slides, one stop at a time
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-15-buildings-answer
+description: The picture map draws every open tile at full size in one 4 x 4 picture. Six columns do not fit. It gets fixed stops of 4 x 4 tiles, reached by a drag or a large arrow, and is drawn from one sheet per 4 x 4 tiles made by a script. With today's four columns there is one stop and no arrow. The stops are tested on a wider block passed in, not by opening land.
+acceptance_criteria:
+- 'AC1 (unit): for an open block of 4, 6 and 9 columns the stops cover every open column, each is 4 wide, and the map opens on the stop whose middle is nearest the child. From the village on a 6-column block the next stop holds columns 0..3.'
+- 'AC2 (unit): on every stop of the 4- and 6-column block no pin covers another, an arrow or a fixed button, and every name can be read at 1024 x 768. Pins off the stop are not drawn and take no taps.'
+- 'AC3 (browser, 6-column test block): an arrow tap and a drag each settle on the next stop; a short drag settles back; nothing opens from a drag; a pin works after a slide. An arrow is at least 60 px and shows a picture of the land it leads to.'
+- 'AC4 (browser): when the place of the day''s path is off the stop, the arrow that leads to it wears the badge.'
+- 'AC5 (browser): with today''s block there is one stop, no arrow, and every existing map test passes unchanged, but for those that count tiles as pictures (named in the pull request).'
+- 'AC6 (unit): `npm run map-sheets` makes the sheets from the tiles; closed tiles are not in them; a test fails when a tile is newer than its sheet. A sheet that does not load leaves the soft picture, and pins still work.'
+- 'AC7 (unit): decoded size of the map''s pictures is at most 25 MB on two sheets (64 MB today).'
+- 'AC8 (browser): with Calm or reduced motion the map changes stop with a fade, not a slide. Dev Mode, the grown-ups'' view and a locked child see what they see today.'
+metric:
+  applies: true
+  name: decoded pictures of the picture map
+  direction: down
+  unit: MB
+  baseline: '64'
+  target: '25'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: src/scenes/MapScene.ts
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: ui-design
+  agent: ui-designer
+  delegates_to: design
+  depends_on:
+  - research
+  description: Run the real /hive:design for the sliding picture map (arrows with a picture, day badge, drag, settle), then /hive:design-review. Blocks implement.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - ui-design
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/scenes/MapScene.ts
+  change: stops, arrows, drag, sheets in place of tiles
+- file: src/core/lantern/mapPins.ts
+  change: pins settled per stop
+- file: src/core/layout.ts
+  change: arrows, badge
+- file: tools/lantern/world/map_sheets.py
+  change: 'new: makes the sheets'
+- file: public/assets/lantern/worlds/map
+  change: the sheet of columns -2..1
+- file: tests
+  change: map tests named in the pull request
+references:
+- path: .pHive/epics/open-world/docs/east-design.md
+  relevant_excerpt: Version 2. Section 10 answers each finding of the grill.
+- path: .pHive/epics/open-world/docs/grill-record-east.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-16-the-picture-map-slides-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null
