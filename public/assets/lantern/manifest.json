@@ -2147,6 +2147,14 @@
         "art/sled/sled-20261221T2355Z.jpg"
       ]
     },
+    "props/map-arrows.webp": {
+      "provider": "none",
+      "model": "none",
+      "made": "2027-01-01",
+      "prompt": "none: cut from the game's own paintings",
+      "steps": "the knit of the top bar's buttons, the felt of the sky medallion, the water mill and the lighthouse of the map tiles (tools/lantern/world/map_arrows.py)",
+      "approved_by": null
+    },
     "props/sled-hill-snow.webp": {
       "kind": "prop",
       "size": "149x123",
@@ -3385,6 +3393,14 @@
       "created_at": "2026-12-31T04:31:00Z",
       "notes": "The braided peach rim and bow of places/sky-medallion.webp with its felt disc cut out: the ring round each badge on \"Who is playing?\" (t-129)",
       "prompt": "Cloud Meadow cream felt medallion with braided peach border"
+    },
+    "worlds/map/c-2r-1.webp": {
+      "provider": "none",
+      "model": "none",
+      "made": "2027-01-01",
+      "prompt": "none: built from the tiles",
+      "steps": "up to 4 x 4 open tiles joined and made small, for the picture map (tools/lantern/world/map_sheets.py)",
+      "approved_by": null
     }
   }
 }

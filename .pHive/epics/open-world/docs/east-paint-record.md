@@ -38,9 +38,9 @@ Joins to closed land, before and now (mean, worst piece):
 | 3,1 / 4,1 | 1.7, 0.6 | 1.8, 0.8 |
 | 3,2 / 4,2 | 1.0, 0.1 | 1.0, 0.3 |
 
-All are far under the limits. The few that went up did so by a tenth or two, except the piece on 3,0 / 4,0 (1.2 to 3.2): there the join runs through new sand. 4,-1 and 4,0 were repainted at the shoreline; 4,-1 / 5,-1 went from 1.5, 0.7 to 1.8, 2.0.
+All are far under the limits. The few that went up did so by a tenth or two, except the piece on 3,0 / 4,0 (1.2 to 3.2): there the join cuts a repainted rock (y 602..688). 4,-1 and 4,0 were repainted at the shoreline; 4,-1 / 5,-1 went from 1.5, 0.7 to 1.8, 2.0.
 
-**The numbers do not see everything.** In column 4, along x 5504..5570, the paint from before has combed streaks: worst on the boulder at y 1400..1490 and in the fields at y 1540..2270, with a broken stitch line near (5510, 1645), and a like band along y 1536 from x 5780 to 6880. The open land ends at x 5504, so step A does not show them. They must be mended before column 4 opens.
+**The numbers do not see everything.** In column 4, along x 5504..5570, the paint from before has combed streaks: worst on the boulder at y 1400..1490 and in the fields at y 1540..2270, with a broken stitch line near (5510, 1645), and a like band along y 1536 from x 5780 to 6880. The rock at y 615..770 has a new sunlit top that stops in a straight upright line at x 5504, where the old blue-grey rock carries on. The open land ends at x 5504, so step A does not show them. They must be mended before column 4 opens.
 
 ## Today's open land
 

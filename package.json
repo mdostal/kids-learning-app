@@ -20,6 +20,7 @@
     "update-check": "node scripts/update-check.mjs",
     "founders-eye": "node scripts/founders-eye.mjs",
     "join-sheet": "node scripts/join-sheet.mjs",
+    "map-sheets": "python3 tools/lantern/world/map_sheets.py",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:webgl": "playwright test -c playwright.webgl.config.ts",

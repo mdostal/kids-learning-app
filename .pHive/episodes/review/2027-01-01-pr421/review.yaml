@@ -1,0 +1,43 @@
+pr: 421
+story: ow-17-paint-the-coast
+skill_invoked: skills/review/SKILL.md
+mode: sequential
+rounds:
+- commit: b8890a27
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: Melted toy animals lay on the steps of the yellow and the striped hut.
+    outcome: fixed, painted again
+    test: none (looked at)
+  - severity: improvement
+    what: The lighthouse windows looked like letters.
+    outcome: fixed, plain four-pane windows
+    test: none (looked at)
+  - severity: improvement
+    what: Smears by the log and on the rocks, a pink stain and a squiggle in the purple hut's window.
+    outcome: fixed
+    test: none (looked at)
+  - severity: improvement
+    what: Wording and numbers in the story and the record did not match the painting; cut.py took any background for blue.
+    outcome: fixed
+    test: none
+- commit: b489a269
+  verdict: passed
+  findings:
+  - severity: nit
+    what: The record gave the wrong reason for the 3.2 piece at the join of 3,0 and 4,0.
+    outcome: fixed after the review
+    test: none
+  - severity: nit
+    what: The rock at x 5504, y 615..770 breaks off in a straight line where column 4 begins.
+    outcome: on the record's list to mend before column 4 opens (closed land, not in view)
+    test: none
+  - severity: nit
+    what: Tile c3r0 was saved at a lower quality than before.
+    outcome: kept; 94 is the lowest quality that passes check C2 with its margin, the rule for every tile
+    test: none
+  - severity: nit
+    what: A faint brown smudge under the striped hut and a scrap at its steps, seen only when zoomed.
+    outcome: accepted
+    test: none

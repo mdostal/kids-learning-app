@@ -1,0 +1,75 @@
+pr: 422
+story: ow-16-the-picture-map-slides
+skill_invoked: skills/review/SKILL.md
+mode: sequential
+rounds:
+- commit: 1423ef4b
+  verdict: needs_revision
+  findings:
+  - severity: critical
+    what: A ground press that outlasts the slide sent the guide off and closed the map.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: critical
+    what: A pin pressed while the land moves was lost without an answer.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: critical
+    what: On today's map a resting palm could walk the guide away after a card came and went.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: critical
+    what: A tap during the opening nudge brought hidden pins back around the open card.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: '"Back to play" did nothing while another finger held the land.'
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: An arrow tap was lost when the arrow's picture arrived during the press.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: In Calm a second Enter lost the keyboard focus.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: A touch the tablet took away counted as a tap.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: A kept pin opened its card on a map that was closing.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: The map's sheet stayed in memory and nothing counted it.
+    outcome: fixed
+    test: tests/e2e/packs.spec.ts
+  - severity: improvement
+    what: Tests did not cover the overlaps above, nor Dev Mode, the grown-ups' view and a locked child on two stops.
+    outcome: overlaps covered; the three-view check goes to ow-18, which opens the second stop
+    test: tests/e2e/map-slide.spec.ts
+  - severity: nit
+    what: Three comments said something the code does not do.
+    outcome: fixed
+    test: none
+- commit: 1ffb6860
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: 'Today''s map: a palm that lifts first while a finger presses a pin sent the guide off.'
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: A press on "Back to play" was dropped when another finger then began to drag.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: On a map opened from inside a place, a quick second tap on the arrow got no answer.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: The three above had no tests.
+    outcome: fixed; each new test fails on 1ffb6860
+    test: tests/e2e/map-slide.spec.ts
