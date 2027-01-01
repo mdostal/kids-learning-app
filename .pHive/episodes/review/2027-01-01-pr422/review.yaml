@@ -73,3 +73,14 @@ rounds:
     what: The three above had no tests.
     outcome: fixed; each new test fails on 1ffb6860
     test: tests/e2e/map-slide.spec.ts
+- commit: b640911a
+  verdict: needs_revision
+  findings:
+  - severity: critical
+    what: 'Today''s map: a thumb resting on the edge of the screen, or a palm on a pin, made every tap on the ground dead; lifting the thumb closed the map. Brought in by the fix of round 2.'
+    outcome: 'fixed: the ground gives way only to a finger that came down on a thing after it'
+    test: tests/e2e/map-slide.spec.ts (two tests, both fail on b640911a)
+  - severity: improvement
+    what: 'Two stops: a thumb on the edge of the screen closed the map after another finger had dragged the land.'
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts (fails on b640911a)

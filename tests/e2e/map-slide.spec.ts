@@ -389,6 +389,31 @@ test("today's map: a palm that lifts first gives way to the finger on a place", 
   await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
 });
 
+for (const [what, rest] of [['a thumb on the edge of the screen', () => ({ x: 8, y: 450 })], ['a palm on a pin', (page: Page) => mapSpot(page, 'shore')]] as const) {
+  test(`today's map: with ${what}, a tap on the ground still sends the guide there`, async ({ page }) => {
+    await page.goto('/?look=lantern&quality=lite&swoop=0');
+    await expectScene(page, 'home');
+    await welcomed(page);
+    await openMap(page);
+    const resting = await rest(page);
+    const ground = { x: 420, y: 180 };
+    const before = await game(page).getAttribute('data-guide-at');
+    await fingers(page, [{ type: 'start', id: 1, ...resting, ms: 80 }, { type: 'start', id: 2, ...ground, ms: 80 }, { type: 'end', id: 2, ...ground, ms: 100 }]);
+    await expect(game(page)).toHaveAttribute('data-map', '0');
+    await expect(game(page)).toHaveAttribute('data-map-card', 'none');
+    await expect(game(page)).not.toHaveAttribute('data-guide-at', before ?? '');
+  });
+}
+
+test('a thumb that rests on the edge of the screen while another finger drags the land does not close the map', async ({ page }) => {
+  await wideMap(page);
+  const edge = { x: 8, y: 450 };
+  await fingers(page, [{ type: 'start', id: 2, ...edge, ms: 60 }, ...drag(1, GROUND, -400)]);
+  await at(page, 'east');
+  await fingers(page, [{ type: 'end', id: 2, ...edge, ms: 100 }]);
+  await nothingOpened(page);
+});
+
 test('a press on "Back to play" counts although another finger then drags the land', async ({ page }) => {
   await wideMap(page);
   await fingers(page, [{ type: 'start', id: 2, ...SPOTS.mapClose, ms: 60 }, ...drag(1, GROUND, -60, null), { type: 'end', id: 2, ...SPOTS.mapClose }]);
