@@ -128,7 +128,9 @@ interface Press {
   look?: (pressed: boolean) => void;
   slid?: (at: Pt) => void;
   wayOut?: boolean;
-  ground?: boolean;
+  under?: boolean;
+  /** Which press it was: a later one has a higher number. */
+  nth: number;
 }
 
 /**
@@ -149,6 +151,7 @@ export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
   /** What each finger went down on, and where (see `onTap`). */
   private readonly presses = new Map<number, Press>();
+  private pressCount = 0;
   /** Where the map can rest, in the painted look: one stop while the open land fits the sheet. */
   private stops: readonly MapStop[] = MAP_STOPS;
   private slider?: MapSlider;
@@ -231,7 +234,7 @@ export class MapScene extends Phaser.Scene {
     const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.45).setOrigin(0).setInteractive();
     this.onTap(shade, (p) => {
       if (!onSheet.contains(p.x, p.y)) this.close();
-    }, { wayOut: true });
+    }, { wayOut: true, under: true });
 
     const sheet = (this.sheet = this.add.container(0, 0).setName('map-sheet'));
     const P = MAP_SHEET.paper;
@@ -276,7 +279,7 @@ export class MapScene extends Phaser.Scene {
         sound.play(Tones.tap);
         // A tap on the pale land beyond goes as far as the open land does.
         this.hopToPoint(mapToPainting({ x: Phaser.Math.Clamp(at.x, W.x + 1, W.x + W.width - 1), y: Phaser.Math.Clamp(at.y, W.y + 1, W.y + W.height - 1) }, this.slider?.stop));
-      }, { slid: (at) => this.slider?.answer(at), ground: true });
+      }, { slid: (at) => this.slider?.answer(at), under: true });
     }
 
     // One pin for every sign on the home map (one for every place in the classic look, which has no signs).
@@ -1243,12 +1246,13 @@ export class MapScene extends Phaser.Scene {
    * Every finger has its own press, and a tap spends the others: what lies under a resting palm is not the child's choice.
    * `slid`: what a press that began while the land was moving does when it lifts (the thing is not under it any more).
    * `wayOut`: works while another finger holds the land too.
-   * `ground`: gives way to a finger that is on a thing, whichever lifts first: that one chose, this one may be a palm.
+   * `under` (the ground, the shade round the sheet): where a hand rests. Its press gives way to a finger that came down on a
+   * thing after it, whichever lifts first: that one chose. A finger that lay on a thing before it is the one that rests.
    */
-  private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut, ground }: Pick<Press, 'look' | 'slid' | 'wayOut' | 'ground'> = {}): void {
+  private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut, under }: Pick<Press, 'look' | 'slid' | 'wayOut' | 'under'> = {}): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.slider?.dragged && !wayOut) return; // a finger has the land
-      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined, wayOut, ground });
+      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined, wayOut, under, nth: ++this.pressCount });
       look?.(true);
     });
     if (look) target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => look(false));
@@ -1258,16 +1262,16 @@ export class MapScene extends Phaser.Scene {
       this.presses.delete(pointer.id);
       press.look?.(false);
       if (this.closing || pointer.wasCanceled) return;
-      if (ground && [...this.presses.values()].some((p) => !p.ground)) return;
+      if (under && [...this.presses.values()].some((p) => !p.under && p.nth > press.nth)) return;
       this.dropPresses();
       act(screenAt(pointer), press.at);
     });
   }
 
-  /** No finger that is down may still tap, but for one on the way out when the land begins to move (`butWayOut`). */
+  /** No finger that is down may still tap, but for one on "Back to play" when the land begins to move (`butWayOut`). */
   private dropPresses(butWayOut = false): void {
     for (const [id, p] of this.presses) {
-      if (butWayOut && p.wayOut) continue;
+      if (butWayOut && p.wayOut && !p.under) continue;
       p.look?.(false);
       this.presses.delete(id);
     }
