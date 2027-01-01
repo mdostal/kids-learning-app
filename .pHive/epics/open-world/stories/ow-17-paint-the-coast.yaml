@@ -1,7 +1,7 @@
 id: ow-17-paint-the-coast
 epic: open-world
 title: Joins, the crossing, five huts and signs for the coast
-status: in_progress
+status: complete
 complexity: high
 methodology: tdd
 depends_on:
