@@ -28,24 +28,31 @@ async function things(page: Page, prefix: string): Promise<Named[]> {
   }, prefix);
 }
 
-/** Where the thing called `name` is across, frame by frame, for `ms`. */
-async function watchX(page: Page, name: string, ms: number): Promise<number[]> {
-  return page.evaluate(
-    ({ name, ms }) =>
-      new Promise<number[]>((done) => {
-        const game = (window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { list: Named[] } } } } }).__klaGame;
-        const thing = game.scene.getScene('activity').children.list.find((o) => o.name === name);
-        const seen: number[] = [];
-        const from = performance.now();
-        const look = (): void => {
-          if (thing) seen.push(thing.x);
-          if (performance.now() - from < ms) requestAnimationFrame(look);
-          else done(seen);
-        };
-        look();
-      }),
-    { name, ms },
-  );
+/**
+ * Where the thing called `name` is across, frame by frame, from before `act` until `ms` after it. The watch starts
+ * first: on a slow machine a tap can return after the whole move it set off (360 ms) is over.
+ */
+async function watchX(page: Page, name: string, ms: number, act: () => Promise<void>): Promise<number[]> {
+  await page.evaluate((name) => {
+    const w = window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { list: Named[] } } } }; __seenX: number[] | null };
+    const thing = w.__klaGame.scene.getScene('activity').children.list.find((o) => o.name === name);
+    const seen: number[] = [];
+    w.__seenX = seen;
+    const look = (): void => {
+      if (w.__seenX !== seen) return;
+      if (thing) seen.push(thing.x);
+      requestAnimationFrame(look);
+    };
+    look();
+  }, name);
+  await act();
+  await page.waitForTimeout(ms);
+  return page.evaluate(() => {
+    const w = window as unknown as { __seenX: number[] | null };
+    const seen = w.__seenX ?? [];
+    w.__seenX = null;
+    return seen;
+  });
 }
 
 async function withGame(page: Page): Promise<void> {
@@ -113,8 +120,8 @@ test.describe('a wrong drop still gets its "no"', () => {
       const block = blocks[Math.floor(tries / holes.length) % blocks.length];
       const hole = holes[tries % holes.length];
       await tapDesign(page, block.x, block.y);
-      await tapDesign(page, hole.x, hole.y);
-      const seen = await watchX(page, block.name, 1300);
+      // A block that was picked up by a tap is over its own place, so only the wiggle moves it across.
+      const seen = await watchX(page, block.name, 1300, () => tapDesign(page, hole.x, hole.y));
       if ((await game.getAttribute('data-hint')) === 'say' && seen.length > 0) wiggled = { home: block.x, seen };
       else await page.waitForTimeout(300);
     }
