@@ -740,6 +740,9 @@ export const SPOT_CRITTERS: readonly SpotCritter[] = [
   { id: 'critter-letters-picture-pond', placeId: 'letters', at: { x: 4850, y: 1455 }, node: 's55p6' },
   // Number Pier's (ow-22): on the sand below the round sign of the fish.
   { id: 'critter-numbers-number-pier', placeId: 'numbers', at: { x: 6016, y: 1064 }, node: 'pier' },
+  // On the islands (ow-23): two more of the Numbers place. The lizard suns itself on the sand of the first, the owlet sits on the grass of the second.
+  { id: 'critter-numbers-hop-dock', placeId: 'numbers', at: { x: 8560, y: 645 }, node: 'islandHouses' },
+  { id: 'critter-numbers-main', placeId: 'numbers', at: { x: 9250, y: -30 }, node: 'islandTwo' },
 ];
 
 /** The junction the guide walks to to find a place's map critter: that of the sign its own room is behind. */

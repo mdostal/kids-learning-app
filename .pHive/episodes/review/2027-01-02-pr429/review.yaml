@@ -1,0 +1,35 @@
+pr: 429
+story: ow-23-more-to-touch-on-the-islands
+skill_invoked: skills/review/SKILL.md
+mode: one fresh reviewer, read-only, then a re-check by the same reviewer; the last two fixes were checked by their tests, not read again by the reviewer
+rounds:
+- commit: 8e80982f
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: Only 5 of about 38 olive trees in view answered a tap
+    outcome: 'fixed: 38 answer; one is never in view from a path and stays silent'
+    test: tests/e2e/island-toys.spec.ts "the olive trees at ..."
+  - severity: improvement
+    what: The tests passed with no olives falling and no seats lighting up
+    outcome: 'fixed: they look at the olives and at the light on the canvas'
+    test: the same tests and "each row of the stage" (fail with the olives and the light taken out)
+  - severity: improvement
+    what: Nothing tested that the stones do not hold the guide up
+    outcome: fixed in the third commit
+    test: '"the stones do not hold him up"'
+  - severity: nit
+    what: A critter that was found already does not show again on the islands
+    outcome: 'kept; said in docs/decisions.md'
+    test: none (words)
+- commit: c9b496f0
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: Four small trees had a touch area of 64 px on paper only; a tap outside the traced crown did not count
+    outcome: 'fixed: the outline a finger is judged by is drawn out to 64 px'
+    test: tests/unit/worldThings.test.ts "big enough for a finger" now measures the outline (fails on the old trees)
+  - severity: improvement
+    what: The walking test passed with the guide slowed on the stones
+    outcome: 'fixed: it times the whole crossing on the clock of the game'
+    test: '"the stones do not hold him up" (fails with the guide at 0.6 of his speed)'

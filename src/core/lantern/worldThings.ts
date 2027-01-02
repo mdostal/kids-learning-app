@@ -25,7 +25,7 @@ import SOUTH from './southThings.json' with { type: 'json' };
  * What a tap does:
  * - `pick`: the part pops out of where it lies and grows back a little later (garden vegetables, fallen apples, the
  *   fruit of a basket). What it leaves behind: `WorldThing.leaves`.
- * - `shake`: the tree shivers from its foot and drops puffs of snow (snowy firs); a haystack drops straw (`WorldThing.drops`).
+ * - `shake`: the tree shivers from its foot and drops puffs of snow (snowy firs); a haystack drops straw, an olive tree olives (`WorldThing.drops`).
  * - `swing`: the lantern swings from its hook and glows brighter.
  * - `puff`: the chimney puffs a few rings of smoke.
  * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
@@ -87,7 +87,7 @@ export interface ThingPart {
   hangs?: boolean;
   /** What a moving picture is cut out along, where it has more than snow round it (painting px). Without it the cut fades out at its edges. */
   outline?: readonly Pt[];
-  /** For `knock`: the glass of the window, corner by corner, as it is painted: what lights up. */
+  /** What lights up, corner by corner, as it is painted: for `knock` the glass of the window, for the stage's seats (`note`) their row. */
   pane?: readonly Pt[];
   /** A picked part that leaves grass or an empty basket: what is mended while it is gone, and with what. */
   mend?: PickMend;
@@ -108,7 +108,7 @@ export interface WorldThing {
   /** What a `pick` leaves behind: the garden's soil, the grass beside an apple, or the basket with its fruit out of it. */
   leaves?: 'soil' | 'grass' | 'basket';
   /** What a `shake` lets fall, when it is not snow. */
-  drops?: 'straw';
+  drops?: 'straw' | 'olives';
   /**
    * The painted house this thing is part of (a door, a chimney). A tap on it plays its reaction and
    * then does what a tap on the house does: the guide walks over and asks "go in?".

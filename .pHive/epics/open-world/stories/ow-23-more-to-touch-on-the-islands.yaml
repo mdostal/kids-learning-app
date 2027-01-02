@@ -1,14 +1,14 @@
 id: ow-23-more-to-touch-on-the-islands
 epic: open-world
 title: Olives, the stage's seats, notes on the stones and finds on the islands
-status: pending
+status: in_review
 complexity: medium
 methodology: tdd
 depends_on:
 - ow-22-open-the-islands
 description: The far end is worth the walk. Only the notes under his feet on the stones are new code; the rest uses kinds that exist.
 acceptance_criteria:
-- 'AC1 (browser): olives can be picked; each row of the stage''s seats has its own note, in order.'
+- 'AC1 (browser): an olive tree that is tapped shakes and lets olives fall (no olive is painted that could be picked; decided 2027-01-02); each row of the stage''s seats has its own note, in order.'
 - 'AC2 (browser): on the three crossings a soft rising note sounds as he goes, it never delays the walk, and it is silent in Calm and with sound off.'
 - 'AC3 (browser): each island has at least one treasure and one shy critter, and they count in the finds like the others.'
 - 'AC4 (browser): all can be tapped where they are painted, a tap on the path beside still walks, and two fingers leave nothing stuck.'

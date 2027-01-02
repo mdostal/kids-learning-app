@@ -124,6 +124,8 @@ const TILE_DEPTH = -1_000_000;
 /** Sled rides above signs and skill labels so the rider never dives behind the wooden signposts, still under HUD and cards. */
 const FX_SNOW_PATCH = 'lantern.fx.snow-patch';
 const BACKDROP_DEPTH = TILE_DEPTH - 10;
+/** What falls out of an olive tree: how many, how many show when nothing may move, and their colours, green to ripe. */
+const OLIVES = { fall: 9, still: 5, colours: [0x8a9a3b, 0x5b3b57, 0xa9b04a, 0x6d7a2c] } as const;
 /** The child's drawing on the painted easel: on the ground, under footprints and all that stands on the map. */
 const EASEL_DEPTH = TILE_DEPTH + 0.5;
 const EASEL_TILE_ID = findTile(EASEL_TILE.col, EASEL_TILE.row)?.id ?? '';
@@ -3464,6 +3466,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tapped.add(`${thing.id}/${part.id}`);
     this.markThings();
     this.toys.tap(thing, part);
+    if (part.pane) this.lightRow(part, (most) => this.markMoved(`${thing.id}/${part.id}`, most));
     const spool = thing.painted ? this.cutPiece(thing, part) : null;
     if (spool) {
       stretchSpool(this, thing.id, part, spool, this.motionStill, (most) => this.markMoved(`${thing.id}/${part.id}`, most));
@@ -3499,7 +3502,7 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.motionStill) this.glowOver(part);
     }
     else if (piece && thing.tap === 'peek') openPostBox(this, part, piece, this.motionStill, moved);
-    else if (thing.tap === 'shake') this.shake(part, tex, moved, thing.drops === 'straw');
+    else if (thing.tap === 'shake') this.shake(part, piece ?? (tex ? { key: tex, px: 1 } : null), moved, thing.drops);
     else if (thing.tap === 'splash') this.splash(part, moved);
     else if (thing.tap === 'knock') this.knock(part, moved);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
@@ -3600,14 +3603,21 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. With motion still it only stirs, and little snow falls. A haystack sheds `straw`. */
-  private shake(part: ThingPart, tex: string | null, moved: (most: ThingMoved) => void, straw = false): void {
+  private shake(part: ThingPart, piece: Piece | null, moved: (most: ThingMoved) => void, drops?: WorldThing['drops']): void {
     const s = HOME_MAP.scale;
+    const straw = drops === 'straw';
     const box = part.cut ?? { ...part.at, width: part.r * 2, height: part.r * 3 };
     const foot = toScreen({ x: box.x, y: box.y + box.height / 2 });
     const puffs = this.motionStill ? 4 : 9;
-    if (tex) {
-      const tree = this.add.image(foot.x, foot.y, tex).setOrigin(0.5, 1).setScale(s).setDepth(foot.y + 1);
-      const a = this.motionStill ? 1.5 : straw ? 3 : 4;
+    if (drops === 'olives') this.dropOlives(box);
+    if (drops === 'olives' && this.motionStill) {
+      this.glowOver(part);
+      moved({ angle: 0, lift: 0, lines: OLIVES.still });
+      return;
+    }
+    if (piece) {
+      const tree = this.add.image(foot.x, foot.y, piece.key).setOrigin(0.5, 1).setScale(s / piece.px).setDepth(foot.y + 1);
+      const a = this.motionStill ? 1.5 : drops ? 3 : 4;
       const { most, note } = measure(tree, puffs);
       this.tweens.chain({
         targets: tree,
@@ -3624,6 +3634,7 @@ export class LanternHomeScene extends Phaser.Scene {
         },
       });
     }
+    if (drops === 'olives') return;
     for (let i = 0; i < puffs; i++) {
       const at = toScreen({ x: box.x + (Math.random() - 0.5) * box.width * 0.7, y: box.y - box.height / 2 + Math.random() * box.height * 0.6 });
       const size = (10 + Math.random() * 12) * s;
@@ -3640,6 +3651,55 @@ export class LanternHomeScene extends Phaser.Scene {
         onComplete: () => puff.destroy(),
       });
     }
+  }
+
+  /** Olives fall out of an olive tree's crown onto the grass, hop once and lie there a moment. With motion still a few only show in the leaves. */
+  private dropOlives(crown: Pt & { width: number; height: number }): void {
+    const still = this.motionStill;
+    const many = still ? OLIVES.still : OLIVES.fall;
+    const ground = crown.y + crown.height / 2 + 24;
+    for (let i = 0; i < many; i++) {
+      // Evenly across the crown, each a little off its place, so that they never fall in one heap.
+      const across = ((i + 0.5) / many - 0.5) * 0.76 + (Math.random() - 0.5) * 0.06;
+      const from = toScreen({ x: crown.x + across * crown.width, y: crown.y + (Math.random() - 0.35) * crown.height * 0.45 });
+      const down = toScreen({ x: crown.x + across * crown.width * 1.1, y: ground + ((i * 7) % 15) });
+      const olive = this.add
+        .ellipse(from.x, from.y, 11, 15, OLIVES.colours[i % OLIVES.colours.length])
+        .setStrokeStyle(1.5, 0x2f3a17, 0.55)
+        .setName('fallen-olive')
+        .setAngle(-30 + Math.random() * 60)
+        .setAlpha(0)
+        .setDepth(down.y + 2);
+      const fade = { alpha: 0, duration: 260, ease: 'Sine.easeIn' };
+      const show = { alpha: 1, duration: 90, delay: i * 40 };
+      this.tweens.chain({
+        targets: olive,
+        tweens: still
+          ? [show, { alpha: 1, duration: 500 }, fade]
+          : [
+              show,
+              { x: down.x, y: down.y, angle: olive.angle + 90, duration: 330, ease: 'Quad.easeIn' },
+              { y: down.y - 10, duration: 90, ease: 'Quad.easeOut' },
+              { y: down.y, duration: 90, ease: 'Quad.easeIn' },
+              { ...fade, delay: 120 },
+            ],
+        onComplete: () => olive.destroy(),
+      });
+    }
+  }
+
+  /** A row of the stage's seats lights up along its painted edge as its note sounds. Nothing moves, so it is the same in Calm. */
+  private lightRow(part: ThingPart, moved: (most: ThingMoved) => void): void {
+    const row = this.add.graphics().setDepth(toScreen(part.at).y + 1).setAlpha(0);
+    row.fillStyle(0xffe08a, 1).fillPoints(part.pane!.map(toScreen), true);
+    this.tweens.chain({
+      targets: row,
+      tweens: [{ alpha: 0.62, duration: 70 }, { alpha: 0, duration: 430, ease: 'Sine.easeIn' }],
+      onComplete: () => {
+        moved({ angle: 0, lift: 0, lines: 1 });
+        row.destroy();
+      },
+    });
   }
 
   /** A lantern swings on its hook, slower each time, and its light flares warm and settles. With motion still it only stirs. */

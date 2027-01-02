@@ -85,12 +85,16 @@ describe('a painted building answers like its sign (ow-15)', () => {
 
 describe('what shakes is painted there (ow-15)', () => {
   it('no shaking tree stands on a book, a log or bare ground', () => {
-    const shaking = WORLD_THINGS.filter((t) => t.tap === 'shake').map((t) => t.id).sort();
+    // The olive trees (ow-23) are traced leaf by leaf: tests/unit/islandToys.test.ts.
+    const shaking = WORLD_THINGS.filter((t) => t.tap === 'shake' && t.drops !== 'olives').map((t) => t.id).sort();
     // Looked at on the painting, 2027-01-01. The four others stood where a tree was painted before the land was painted anew.
     expect(shaking).toEqual(['firs-east', 'firs-north', 'firs-nw', 'firs-south', 'firs-west', 'haystacks']);
     for (const t of WORLD_THINGS.filter((w) => w.tap === 'shake')) {
       for (const part of t.parts) {
-        expect(PAINTED_BLOCKERS.filter((b) => b.kind !== 'pines' && !b.id.startsWith('haystack') && insideOutline(part.at, b.outline)).map((b) => b.id), `${t.id}/${part.id}`).toEqual([]);
+        const on = (at: Pt): string[] => PAINTED_BLOCKERS.filter((b) => b.kind !== 'pines' && !b.id.startsWith('haystack') && insideOutline(at, b.outline)).map((b) => b.id);
+        // The crown of an olive tree may be seen before the sea; then it is its foot that stands on the ground.
+        const foot = t.drops === 'olives' && on(part.at).length ? { x: part.cut!.x, y: part.cut!.y + part.cut!.height / 2 + 12 } : part.at;
+        expect(on(foot), `${t.id}/${part.id}`).toEqual([]);
       }
     }
   });
