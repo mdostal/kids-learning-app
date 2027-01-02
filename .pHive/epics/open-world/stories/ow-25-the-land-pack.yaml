@@ -1,7 +1,7 @@
 id: ow-25-the-land-pack
 epic: open-world
 title: Land outside the core arrives in the background
-status: in_review
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

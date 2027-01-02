@@ -1,0 +1,40 @@
+pr: 431
+story: ow-25-the-land-pack
+skill_invoked: skills/review/SKILL.md
+mode: independent reviewer, read-only, own copy of the worktree
+rounds:
+- commit: a515a677
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: Saved land is drawn soft for the whole visit when the worker answers late at launch
+    outcome: 'fixed: until the answer, land is asked for by its hash'
+    test: 'tests/e2e/land-pack.spec.ts: saved land is the real picture also when the worker says late what is on the tablet'
+  - severity: improvement
+    what: With no worker in charge the map made again throws good cuts away and waits on the line
+    outcome: 'fixed: a cut goes only when its tile is on the tablet'
+    test: 'tests/e2e/land-pack.spec.ts: cuts it from the picture map when the server does not give it'
+  - severity: improvement
+    what: A sheet that arrives after the map is left stays in memory
+    outcome: 'fixed: forgetSheets'
+    test: 'tests/e2e/land-pack.spec.ts: a sheet still on its way when the map is left does not stay in memory'
+  - severity: improvement
+    what: A 200 answer that is no picture never falls back to the sheet
+    outcome: 'accepted, in land-design.md: as today, a first visit on a broken line only'
+  - severity: improvement
+    what: Three pieces could break without a test failing
+    outcome: fixed, each seen to fail with its piece disabled
+    test: 'tests/e2e/land-pack.spec.ts: the sheets are let go; the tree is cut from the real land; a sheet that fails once'
+  - severity: nit
+    what: The build check does not name a core tile that is missing
+    outcome: fixed
+    test: tests/unit/budget.test.ts
+  - severity: nit
+    what: Long lines in the header of packs.ts
+    outcome: fixed
+- commit: 9aaa2479
+  verdict: passed
+  findings:
+  - severity: nit
+    what: A worker from before packs would ask the server for a land tile before it answers
+    outcome: written in the comment; harmless

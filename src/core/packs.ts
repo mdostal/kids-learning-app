@@ -3,7 +3,8 @@
  *
  * Not in the first download: the map tiles of land outside the core (`land`) and the sharp map tiles (`sharp`).
  * Once the game is saved and the map has been on screen for a while, they arrive by themselves, one file at a
- * time: the page asks the service worker (public/sw-update.js) for the next missing file and waits for its answer, so a grown-up's switch stops it at the file it is on.
+ * time: the page asks the service worker (public/sw-update.js) for the next missing file and waits for its
+ * answer, so a grown-up's switch stops it at the file it is on.
  * Which files there are is part of the code (packList.ts, written by scripts/packs.mjs), never read from the
  * server, and each is asked for by its content, so a picture made for another version is never shown.
  *
@@ -209,7 +210,7 @@ export class Packs {
     const f = this.files.find((p) => p.path === file);
     if (!f) return null;
     // Before the worker has said what it has, land is asked for all the same: by its hash the worker gives it from the
-    // tablet or not at all, never from the server.
+    // tablet or not at all, never from the server (a worker from before packs, 1.1.6, would ask it).
     return this.have.has(addressOf(f)) || (this.land.has(file) && !this.answered) ? addressOf(f) : null;
   }
 
