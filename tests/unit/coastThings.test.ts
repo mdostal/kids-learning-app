@@ -64,6 +64,13 @@ describe('the things of the coast (ow-19)', () => {
     expect(touched(LIGHTHOUSE, { x: 4690, y: -170 })).toBe(false);
     expect(touched(LIGHTHOUSE, { x: 4640, y: 51 })).toBe(true);
     expect(touched(LIGHTHOUSE_LAMP, { x: 4640, y: 51 })).toBe(false);
+    // No gap between them under the gallery: a tap there is never the sea behind.
+    for (let x = 4610; x <= 4745; x += 5) {
+      for (let y = -60; y <= 0; y += 4) {
+        const both = [LIGHTHOUSE_LAMP, LIGHTHOUSE].filter((t) => touched(t, { x, y })).length;
+        if (touched(LIGHTHOUSE_LAMP, { x, y: y - 4 }) || touched(LIGHTHOUSE, { x, y: y - 4 })) expect(both, `${x},${y}`).toBe(1);
+      }
+    }
   });
 
   it('what moves is cut out along an outline that fills its box', () => {

@@ -26,60 +26,73 @@ function run(scene: Phaser.Scene, ms: number, step: (t: number) => void, end: ()
   scene.tweens.add({ targets: way, t: 1, duration: ms, onUpdate: () => step(way.t), onComplete: end });
 }
 
-/** Where the cord holds the cloth at `x`: the upper edge of its outline. */
+/**
+ * Where the cord holds the cloth at `x`. An outline begins with the points along the cord, from left to right; beyond
+ * them, over a side that hangs askew, the cord's line goes on.
+ */
 function cordAt(outline: readonly Pt[], x: number): number {
-  let top = Infinity;
-  outline.forEach((a, i) => {
-    const b = outline[(i + 1) % outline.length]!;
-    if (a.x === b.x || x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x)) return;
-    top = Math.min(top, a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x));
-  });
-  return top;
+  const corner = outline.findIndex((p, i) => i > 0 && p.x <= outline[i - 1]!.x);
+  const cord = outline.slice(0, corner);
+  const past = cord.findIndex((p) => p.x >= x);
+  const next = past < 0 ? cord.length - 1 : Math.max(1, past);
+  const [a, b] = [cord[next - 1]!, cord[next]!];
+  return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
 }
 
-/** How much longer a cloth gets at the height of a gust, and how wide the strips are it is drawn in (painting px). */
+/** How much longer a cloth gets at the height of a gust. */
 const GUST = { rich: 0.2, still: 0.02 } as const;
-const STRIP = 2;
+
+/** The canvas a cloth is drawn on while it moves: as wide as its cut, and longer by a gust. One for each cut. */
+function flapCanvas(scene: Phaser.Scene, piece: Piece, width: number, height: number): Phaser.Textures.CanvasTexture | null {
+  const key = `${piece.key}.flap`;
+  if (scene.textures.exists(key)) return scene.textures.get(key) as Phaser.Textures.CanvasTexture;
+  return createCanvasTexture(scene, key, width, height);
+}
 
 /**
- * A gust goes through a cloth: it ripples down from the cord, each strip a little after the one beside it, and hangs
- * still again. A strip only ever gets longer than it is painted, so the painted cloth never shows beside it.
+ * A gust goes through a cloth: it ripples down from the cord, each column a little after the one beside it, and hangs
+ * still again. A column only ever gets longer than it is painted, so the painted cloth never shows beside it. The
+ * columns are drawn on one canvas, not as pictures of their own: the camera sets each picture on a whole pixel, and
+ * neighbours would part in steps.
  */
 export function flapCloth(scene: Phaser.Scene, part: ThingPart, piece: Piece, still: boolean, moved: (most: ThingMoved) => void): void {
   const box = part.cut!;
+  const { px } = piece;
   const left = box.x - box.width / 2;
   const top = box.y - box.height / 2;
-  const depth = toScreen({ x: 0, y: top + box.height }).y + 1;
-  const strips = Array.from({ length: Math.ceil(box.width / STRIP) }, (_, i) => {
-    const x = i * STRIP;
-    const cord = Phaser.Math.Clamp(cordAt(part.outline!, left + Math.min(x + STRIP / 2, box.width - 1)) - top, 0, box.height);
-    const at = toScreen({ x: left, y: top + cord });
-    return scene.add
-      .image(at.x, at.y, piece.key)
-      .setOrigin(0, cord / box.height)
-      // One px over into the next strip, so no gap shows between two of different lengths.
-      .setCrop(x * piece.px, 0, STRIP * piece.px + 1, Math.ceil(box.height * piece.px))
-      .setScale(S / piece.px)
-      .setDepth(depth);
-  });
+  const [w, h] = [Math.ceil(box.width * px), Math.ceil(box.height * px)];
+  const tex = flapCanvas(scene, piece, w, Math.ceil(h * (1 + 2 * GUST.rich)));
+  if (!tex) return;
+  const ctx = tex.getContext();
+  const source = scene.textures.get(piece.key).getSourceImage() as HTMLCanvasElement;
+  /** Where the cord holds each column, in px of the cut. */
+  const cords = Array.from({ length: Math.ceil(w / px) }, (_, i) => (cordAt(part.outline!, left + i + 0.5) - top) * px);
   const most: ThingMoved = { angle: 0, lift: 0, lines: 0 };
   const gust = still ? GUST.still : GUST.rich;
-  run(
-    scene,
-    1700,
-    (t) => {
-      const force = Math.min(1, t * 8) * (1 - t);
-      strips.forEach((strip, i) => {
-        const longer = gust * force * (0.5 + 0.5 * Math.sin(t * 24 - (i * STRIP) / 24));
-        strip.scaleY = (S / piece.px) * (1 + longer);
-        most.lift = Math.max(most.lift, longer * box.height * (1 - strip.originY) * S);
-      });
-    },
-    () => {
-      moved(most);
-      for (const strip of strips) strip.destroy();
-    },
-  );
+  const draw = (t: number): void => {
+    const force = Math.min(1, t * 8) * (1 - t);
+    ctx.clearRect(0, 0, tex.width, tex.height);
+    cords.forEach((cord, i) => {
+      const longer = gust * force * (0.5 + 0.5 * Math.sin(t * 24 - i / 24));
+      const x = i * px;
+      const wide = Math.min(px, w - x);
+      // Longer from the cord down: what is over the cord is empty.
+      ctx.drawImage(source, x, 0, wide, h, x, -cord * longer, wide, h * (1 + longer));
+      most.lift = Math.max(most.lift, (longer * (h - cord) * S) / px);
+    });
+    tex.refresh();
+  };
+  draw(0);
+  const at = toScreen({ x: left, y: top });
+  const cloth = scene.add
+    .image(at.x, at.y, tex.key)
+    .setOrigin(0, 0)
+    .setScale(S / px)
+    .setDepth(toScreen({ x: 0, y: top + box.height }).y + 1);
+  run(scene, 1700, draw, () => {
+    moved(most);
+    cloth.destroy();
+  });
 }
 
 /** A spool stretches up from its foot and settles as its note plays. Tapped again on the way, it starts again. */

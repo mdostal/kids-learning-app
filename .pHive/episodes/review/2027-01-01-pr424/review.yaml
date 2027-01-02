@@ -1,0 +1,36 @@
+pr: 424
+story: ow-19-more-to-touch-on-the-coast
+skill_invoked: skills/review/SKILL.md
+mode: fresh general-purpose reviewer with the reviewer persona, read-only
+rounds:
+- commit: 49cb9ee5
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: 'A flapping cloth showed steps and seams: each strip was a picture of its own, set on a whole pixel'
+    outcome: fixed
+    test: Looked at, at two px per point; the cloth is now drawn on one canvas
+  - severity: improvement
+    what: Tests stayed green with the outline ignored, the large cut drawn at the wrong size, and the earlier spool left behind
+    outcome: fixed
+    test: 'coast-things.spec.ts: corner of a box, large tiles, tapped fast; each proven to fail on the broken code'
+  - severity: improvement
+    what: An oven was free again before its smoke was gone
+    outcome: fixed
+    test: 'coast-things.spec.ts: free again only when its last smoke is gone; proven to fail'
+  - severity: improvement
+    what: A cloth took presses meant for the guide standing before it
+    outcome: fixed
+    test: 'coast-things.spec.ts: the guide standing before a cloth; proven to fail'
+  - severity: nit
+    what: The post box without its tile drew a door over the lid
+    outcome: fixed
+    test: Now a light where it was touched; no test, reasoned
+  - severity: nit
+    what: A tile dropped while a piece moves leaves it over the backdrop, normally out of view
+    outcome: 'accepted: out of view, and gone within three seconds'
+    test: none
+  - severity: nit
+    what: A gap between the tower and the gallery of the lighthouse walked the guide
+    outcome: fixed
+    test: 'coastThings.test.ts: no gap between them'

@@ -3296,6 +3296,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const placing = this.thingPlaces.get(thing.id);
     const s = HOME_MAP.scale;
     const at = { x: (zone.x - zone.displayOriginX + x) / s, y: (zone.y - zone.displayOriginY + y) / s };
+    // The guide standing before something painted is what the child presses: he waves, or is picked up.
+    if (thing.painted && this.hero?.zone.getBounds().contains(at.x * s, at.y * s)) return false;
     if (thing.outline) return insideOutline(at, thing.outline.map((p) => this.placed(thing.id, p)));
     if (!placing?.pose.ground) return true;
     return inPlacedArea(thing, at, placing) && pickPlaced(thing, at, NO_PARTS, placing) !== undefined;
@@ -3450,50 +3452,51 @@ export class LanternHomeScene extends Phaser.Scene {
     const cloth = thing.painted && thing.tap === 'swing';
     this.svc.sound.play(part.id === 'duckling' ? Tones.peep : cloth ? Tones.flap : Tones[thing.tap]);
     const moved = (most: ThingMoved): void => this.markMoved(key, most);
+    const free = (): void => {
+      this.moving.delete(key);
+      this.markThings();
+    };
     if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
     else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
     const piece = thing.painted ? this.cutPiece(thing, part) : null;
     const tex = part.cut && !southThing && !thing.painted && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut, part.outline) : null;
     if (thing.tap === 'beam') sweepBeam(this, part, FX_GLOW, this.motionStill, moved);
+    else if (thing.painted && part.cut && !piece) this.shine(toScreen(part.at), part.r * HOME_MAP.scale * 3, toScreen(part.at).y + 1); // its tile is not there yet: a light where it was touched
     else if (piece && cloth) flapCloth(this, part, piece, this.motionStill, moved);
     else if (piece && thing.tap === 'peek') openPostBox(this, part, piece, this.motionStill, moved);
     else if (thing.tap === 'shake') this.shake(part, tex, moved, thing.drops === 'straw');
     else if (thing.tap === 'splash') this.splash(part, moved);
     else if (thing.tap === 'knock') this.knock(part, moved);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
-    else if (thing.tap === 'puff') this.puff(part, moved, thing.painted ? FX_SMOKE_DARK : FX_SMOKE);
+    else if (thing.tap === 'puff' && thing.painted) {
+      // Free again when its last smoke is gone, which hangs longer than a chimney's.
+      this.puff(part, (most) => {
+        moved(most);
+        free();
+      }, FX_SMOKE_DARK);
+    } else if (thing.tap === 'puff') this.puff(part, moved, FX_SMOKE);
     else if (thing.tap === 'ride') {
       const waiting = nextBeat(MITTEN_STORY, this.svc.progress.storyProgress(MITTEN_STORY.id));
       const storyRider = waiting?.moment === 'seat' && waiting.thing === thing.id ? this.storyFriendView(MITTEN_STORY.friend) : null;
       // A friend hidden for now (the walker wears that skin, or it is away) does not ride.
       const rider = [storyRider, this.buddyView].find((v) => v?.visible) ?? null;
       // The sled stays busy until it is back at the crest after the ride (or the walk to it is called off), not for a set time.
-      this.walkToSled(rider, () => {
-        this.moving.delete(key);
-        this.markThings();
-      });
+      this.walkToSled(rider, free);
     } else if (thing.tap === 'spin') {
       // The ice is free again when the pirouette is over (or the walk to it is called off), however long the walk is.
-      this.spin(part, moved, () => {
-        this.moving.delete(key);
-        this.markThings();
-      });
+      this.spin(part, moved, free);
     }
     else if (thing.tap === 'peek') this.peek(part, tex);
     else if (thing.tap === 'turn') {
       // Free again when the wheel rests, however slowly the frames come.
       this.turnWheel((most) => {
         moved(most);
-        this.moving.delete(key);
-        this.markThings();
+        free();
       });
     }
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
-    if (thing.tap === 'ride' || thing.tap === 'spin' || thing.tap === 'turn') return;
-    this.time.delayedCall(TAP_MS[thing.tap], () => {
-      this.moving.delete(key);
-      this.markThings();
-    });
+    if (thing.tap === 'ride' || thing.tap === 'spin' || thing.tap === 'turn' || (thing.tap === 'puff' && thing.painted)) return;
+    this.time.delayedCall(TAP_MS[thing.tap], free);
   }
 
   /**

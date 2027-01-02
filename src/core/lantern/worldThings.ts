@@ -254,12 +254,16 @@ export const WELL: WorldThing = {
 /** An outline of the painted ground, by its id. */
 const painted = (id: string): readonly Pt[] => PAINTED_BLOCKERS.find((b) => b.id === id)!.outline;
 
+/** The tower of the lighthouse, up to the gallery where its lamp's own outline begins. */
+const TOWER: readonly Pt[] = ([[4560, -14], [4605, -60], [4625, -40], [4670, -21], [4700, -17.5], [4730, -25], [4752.5, -45], [4752.5, 240], [4560, 240]] as const).map(([x, y]) => ({ x, y }));
+
 /** The lighthouse (ow-18). Nobody can walk to it yet: it stands on its rock in the sea. The window nearest the tap lights up. Above it its lamp answers for itself (`LIGHTHOUSE_LAMP`). */
 export const LIGHTHOUSE: WorldThing = {
   id: 'lighthouse',
   tap: 'knock',
   node: 's54p2',
-  area: { x: 4655, y: 113, width: 190, height: 254 },
+  area: boxRound(TOWER),
+  outline: TOWER,
   parts: [
     { id: 'upper-window', at: { x: 4640, y: 51 }, r: 20 },
     { id: 'lower-window', at: { x: 4622, y: 165 }, r: 20 },

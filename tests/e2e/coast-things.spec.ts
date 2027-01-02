@@ -1,8 +1,11 @@
 import { CLAY_OVENS, CLOTH_LINE, COAST_THINGS, LIGHTHOUSE_LAMP, OASIS_POOL, POST_BOX, SPOOLS } from '../../src/core/lantern/coastThings';
 import { TRAIL_EDGES, TRAIL_NODES, toScreen, HOME_MAP, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
+import { insideOutline } from '../../src/core/lantern/paintedGround';
+import { tileAt, tileId } from '../../src/core/lantern/worldMap';
 import type { ThingPart, WorldThing } from '../../src/core/lantern/worldThings';
-import { DESIGN, endSpeech, expectScene, holdDesign, recordSpeech, spoken } from './helpers';
+import { DESIGN, endSpeech, expectScene, holdDesign, recordSpeech, spoken, tapDesign } from './helpers';
 import { expectGuideAtOrBeside, mapSettled } from './lantern-helpers';
+import { packArrives, sharpShown } from './pack-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
 /*
@@ -18,11 +21,11 @@ type Look = [number, number, number][];
 const CELLS = 12;
 
 /** A child whose guide was left at this junction, and the map at rest. */
-async function wakeAt(page: Page, node: TrailNode, calm = false): Promise<void> {
+async function wakeAt(page: Page, node: TrailNode, calm = false, address = './'): Promise<void> {
   const json = JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: node, ...(calm ? { calm } : {}) }] });
   if (page.url() === 'about:blank') await page.addInitScript((j) => { if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', j); }, json);
   else await page.evaluate((j) => localStorage.setItem('kla.progress', j), json);
-  await page.goto('./');
+  await page.goto(address);
   await expectScene(page, 'home');
   await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[node]), waitFor(40_000));
   await mapSettled(page);
@@ -96,7 +99,7 @@ async function tapAndFilm<K extends string>(page: Page, thing: WorldThing, part:
   await holdDesign(page, at.x, at.y);
   const move = await movedBy(page, key);
   await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(150); // it is free again only when nothing of it shows any more
   const frames = await end();
   expect(await game.getAttribute('data-guide-at'), 'the guide stays where he is').toBe(guide);
   return { move, frames };
@@ -173,6 +176,20 @@ test('smoke comes out of the oven that is touched, and of no other (AC1)', async
   }
 });
 
+test('an oven is free again only when its last smoke is gone', async ({ page }) => {
+  await wakeAt(page, CLAY_OVENS.node);
+  const game = page.locator('#game');
+  const oven = CLAY_OVENS.parts[1]!;
+  const end = await film(page, { high: await boxAt(page, oven.at, 60, 60, 32, -96) });
+  const at = await onScreen(page, oven.at);
+  await holdDesign(page, at.x, at.y);
+  await expect(game).toHaveAttribute('data-things-moving', `clay-ovens/${oven.id}`);
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#game')!.dataset.thingsMoving === 'none', null, { polling: 'raf', timeout: waitFor(10_000) });
+  const { high } = await end();
+  expect(seen(high).most, 'the smoke was there').toBeGreaterThan(20);
+  expect(seen(high).after, 'and is gone').toBeLessThan(3);
+});
+
 test('a cloth flaps and hangs still again; the pool splashes where it is touched (AC1)', async ({ page }) => {
   await wakeAt(page, CLOTH_LINE.node);
   for (const cloth of CLOTH_LINE.parts) {
@@ -188,6 +205,66 @@ test('a cloth flaps and hangs still again; the pool splashes where it is touched
     expect(seen(frames.here).most, `${water.id} is seen to splash`).toBeGreaterThan(20);
     expect(seen(frames.here).after, `${water.id} is calm again`).toBeLessThan(3);
   }
+});
+
+test('on the large tiles too a cloth moves over its own picture, not beside it (AC1)', async ({ page }) => {
+  await page.clock.install();
+  const cloth = CLOTH_LINE.parts[2]!;
+  await wakeAt(page, CLOTH_LINE.node, false, './?tiles=large&swoop=0');
+  await packArrives(page);
+  await wakeAt(page, CLOTH_LINE.node, false, './?tiles=large&swoop=0');
+  await expect.poll(() => sharpShown(page), { timeout: waitFor(30_000) }).toContain(tileId(tileAt(cloth.at).col, tileAt(cloth.at).row));
+  const { cut } = cloth;
+  const { frames } = await tapAndFilm(page, CLOTH_LINE, cloth, {
+    hem: await boxAt(page, { x: cut!.x, y: cut!.y + cut!.height / 2 }, cut!.width * 0.6, 30),
+    // Its stripes run down, so a cloth that only gets longer keeps its colours here.
+    middle: await boxAt(page, cut!, 50, 20),
+    beside: await boxAt(page, { x: cut!.x + cut!.width / 2, y: cut!.y + 20 }, 24, 50, 18),
+  });
+  expect(seen(frames.hem).most, 'it is seen to flap').toBeGreaterThan(20);
+  expect(Math.max(...frames.middle.map((l) => differ(l, frames.middle[0]!))), 'its own picture, in its own size').toBeLessThan(6);
+  expect(seen(frames.beside).most, 'nothing moves beside it').toBeLessThan(8);
+});
+
+test('a spool tapped fast starts again each time: never two of it, and none left over', async ({ page }) => {
+  await page.addInitScript(() => ((window as unknown as Record<string, unknown>).__klaTapSweep = true));
+  const spool = SPOOLS[1]!;
+  await wakeAt(page, spool.node);
+  type Named = { name: string };
+  const count = (): Promise<number> =>
+    page.evaluate((name) => {
+      const game = (window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { list: Named[] } } } } }).__klaGame;
+      return game.scene.getScene('hub').children.list.filter((o) => o.name === name).length;
+    }, `coast-${spool.id}`);
+  const at = await onScreen(page, spool.parts[0]!.at);
+  const counts: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    await tapDesign(page, at.x, at.y);
+    counts.push(await count());
+  }
+  expect(Math.max(...counts), 'spools moving at once').toBe(1);
+  await expect.poll(count).toBe(0);
+});
+
+test('the guide standing before a cloth is the one who is pressed', async ({ page }) => {
+  await recordSpeech(page);
+  await wakeAt(page, 's53p9');
+  const game = page.locator('#game');
+  const [x, y] = (await game.getAttribute('data-guide-at'))!.split(',').map(Number);
+  const cam = await onScreen(page, { x: 0, y: 0 });
+  // Where his touch area and a cloth's outline overlap.
+  const both: Pt[] = [];
+  for (let dx = -40; dx <= 40; dx += 5)
+    for (let dy = -130; dy <= -10; dy += 5) {
+      const p = { x: (x! + dx) / HOME_MAP.scale, y: (y! + dy) / HOME_MAP.scale };
+      if (insideOutline(p, CLOTH_LINE.outline!)) both.push({ x: cam.x + x! + dx, y: cam.y + y! + dy });
+    }
+  expect(both.length, 'he stands before a cloth').toBeGreaterThan(0);
+  const at = both[Math.floor(both.length / 2)]!;
+  const before = (await spoken(page)).length;
+  await holdDesign(page, at.x, at.y);
+  await expect.poll(async () => (await spoken(page)).length, { message: 'he says hello' }).toBeGreaterThan(before);
+  expect(await game.getAttribute('data-things-tapped')).toBe('none');
 });
 
 test('a tap on the path beside each of them walks the guide and moves nothing (AC2)', async ({ page }) => {
@@ -220,6 +297,19 @@ test('a tap on the path beside each of them walks the guide and moves nothing (A
     await expect.poll(() => game.getAttribute('data-guide-at'), { message: `he walks past ${thing.id}` }).not.toBe(guide);
     expect(await game.getAttribute('data-things-tapped'), thing.id).toBe('none');
   }
+});
+
+test('a tap on the sand in the corner of a thing\'s box walks the guide: only what is painted answers (AC2)', async ({ page }) => {
+  await wakeAt(page, CLAY_OVENS.node);
+  const game = page.locator('#game');
+  const sand = { x: 4910, y: -100 };
+  const { area } = CLAY_OVENS;
+  expect(Math.abs(sand.x - area.x) < area.width / 2 && Math.abs(sand.y - area.y) < area.height / 2, 'inside the box').toBe(true);
+  const guide = await game.getAttribute('data-guide-at');
+  const tap = await onScreen(page, sand);
+  await holdDesign(page, tap.x, tap.y);
+  await expect.poll(() => game.getAttribute('data-guide-at')).not.toBe(guide);
+  expect(await game.getAttribute('data-things-tapped')).toBe('none');
 });
 
 for (const [how, calm] of [['with Calm', true], ['on a device that asks for less motion', false]] as const) {
