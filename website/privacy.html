@@ -58,7 +58,7 @@
     <main id="main-content" tabindex="-1">
       <section class="subhero">
         <div class="container">
-          <span class="eyebrow">Updated 2026-12-16 · COPPA Compliant by Architecture</span>
+          <span class="eyebrow">Updated 2027-01-02 · No network APIs in game source</span>
           <h1>Ramble Hollow Privacy Policy</h1>
           <p>Covers both the kids' learning app (<code>ramblehollow.app</code>) and this parent/educator website (<code>ramblehollow.com</code>).</p>
         </div>
@@ -81,7 +81,7 @@
 
           <h2>Voice &amp; audio</h2>
           <p>
-            The guide's spoken lines come from pre-recorded voice packs bundled inside the app (with optional built-in device speech as a fallback). The app never accesses your microphone, never records your child's voice, and never sends audio or typed text anywhere.
+            The guide's spoken lines come from pre-generated synthetic voice packs; separately recorded phonics sounds are also bundled inside the app (with optional built-in device speech as a fallback). The app never accesses your microphone, never records your child's voice, and never sends audio or typed text anywhere.
           </p>
 
           <h2>Permissions, hosting &amp; links</h2>
@@ -92,9 +92,9 @@
             When opened in a web browser, static files for <code>ramblehollow.com</code> (GitHub Pages) and <code>ramblehollow.app</code> (Vercel) are downloaded by your browser, and the PWA service worker periodically checks for updated app files. Standard static-hosting infrastructure processes ephemeral HTTP request headers (such as IP address) solely to deliver those static assets; we run zero analytics, zero cookies, zero third-party scripts, and zero external font requests.
           </p>
 
-          <h2>Children (COPPA)</h2>
+          <h2>Children and the scope of our checks</h2>
           <p>
-            The kids' app is built for young children (ages 3–7). Because we collect no personal information, there is no personal data to review or delete on our servers. This complies with the U.S. Children's Online Privacy Protection Act (COPPA) and app-store Kids guidelines.
+            The kids' app is built for young children (ages 3–7). Because we collect no personal information, there is no personal data to review or delete on our servers. Our source test checks for network APIs and external URLs in game code. It is not a COPPA certification or a legal compliance audit. Web installation, asset loading and updates require downloads. See <a href="licenses.html#network-check">what the test checks</a>.
           </p>
 
           <h2>Operator &amp; contact</h2>

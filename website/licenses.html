@@ -58,9 +58,9 @@
     <main id="main-content" tabindex="-1">
       <section class="subhero">
         <div class="container">
-          <span class="eyebrow">Credits and Third-Party Notices</span>
-          <h1>Open-Source Licences</h1>
-          <p>Ramble Hollow is open source under MIT. These are the notices for the game and for the third-party software inside it.</p>
+          <span class="eyebrow">Art, Voices and Third-Party Notices</span>
+          <h1>How We Made Ramble Hollow</h1>
+          <p>The tools behind the art and voices, the licence we give, the terms we checked, and the notices for the software we ship.</p>
         </div>
       </section>
 
@@ -81,11 +81,37 @@
             The characters, pictures and handwriting strokes were made for this game. The village, plush friends and stickers were painted with Gemini image models. The opening flight was made in Blender. Menus use fonts on your device.
           </p>
           <p>
-            The maker recorded part of the narration. The Leda voice was made with Google Chirp 3 HD and the Kore sample with Gemini speech synthesis. Your device can read other lines aloud.
+            The guide narration is synthetic: Leda was generated with Google Cloud Text-to-Speech (Chirp 3 HD), and the Kore sample with Gemini speech synthesis. The founder separately recorded phonics sounds, not the guide narration. Your device can read other lines aloud.
           </p>
           <p>
             The village, shore and indoor music was made for Ramble Hollow with Lyria 3. The game makes sound effects and musical notes in code.
           </p>
+
+          <h2 id="how-made">How the art and voices were made</h2>
+          <p>People set the creative direction and write and revise the material. Generative tools make much of the artwork and the guide narration before release. Children play stored assets; the game does not call these generation services.</p>
+          <ul>
+            <li><strong>Art:</strong> Google Gemini image models, including <code>gemini-3-pro-image</code> and the model-sheet identifier <code>gemini-nano-banana-3</code>. Prompts, reference pictures and model metadata are kept in <a href="https://github.com/mdostal/kids-learning-app/tree/dev/art">the art directory</a>. Blender is used for 3D rendering, including the opening flight. Generated pictures are processed into game assets; they are not described here as hand-painted illustrations.</li>
+            <li><strong>Guide narration:</strong> Google Cloud Text-to-Speech, voice <code>en-US-Chirp3-HD-Leda</code>. The Kore sample uses <code>gemini-3.1-flash-tts-preview:Kore</code>. These are synthetic voices, not people recording the guide's lines. The identifiers are in <a href="https://github.com/mdostal/kids-learning-app/tree/dev/content/voice">the voice manifests</a>; <code>tools/voice/make-voice.mjs</code> describes generation.</li>
+            <li><strong>Phonics:</strong> a separate set of sounds recorded by the founder, documented in <code>content/sound-audit/</code> and <code>content/voice/founder.json</code>. This human-recorded set must not be confused with the synthetic guide narration. Device speech is a fallback for lines without a playable clip.</li>
+            <li><strong>Music and effects:</strong> the three background tracks are documented in <a href="https://github.com/mdostal/kids-learning-app/blob/dev/content/music.json">the music manifest</a> as Lyria 3 (<code>lyria-3-pro-preview</code> and <code>lyria-3-clip-preview</code>). FFmpeg processes audio files. Other effects and musical notes are synthesized in game code.</li>
+          </ul>
+
+          <h2 id="asset-licence">The licence we give</h2>
+          <p>We offer the project code and project-owned art and audio under the <a href="https://github.com/mdostal/kids-learning-app/blob/dev/LICENSE">MIT License</a>, to the extent we hold rights in them. You may reuse, modify and redistribute them, including commercially, while keeping the copyright and permission notice. Third-party software retains the notices below. This grant does not license the providers' models or services, promise exclusive rights in generated output, or clear someone else's rights.</p>
+          <p>The separate founder phonics library uses MIT from version 1.1.0. Its earlier version 1.0.0 was released under CC0 1.0; that version's CC0 notice is retained. These are recorded phonics sounds, not a redistribution of Leda or Kore narration.</p>
+
+          <h2 id="provider-terms">Provider terms checked</h2>
+          <p>Public terms reviewed on January 2, 2027. This records what we checked, not a claim that every historical generation has a complete rights audit.</p>
+          <ul>
+            <li><a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms of Service</a>, especially Age Requirements, Use Restrictions and Use of Generated Content: Google does not claim ownership of generated content, similar output may be made for others, and the user remains responsible for its use. The terms restrict under-18 API clients. Our generation happens in development; the children's game has no Gemini API integration.</li>
+            <li><a href="https://cloud.google.com/terms/service-terms/">Google Cloud Service Specific Terms</a>, AI/ML Services: model and competitive-use restrictions still apply. These service terms are separate from our MIT grant.</li>
+            <li><a href="https://docs.cloud.google.com/text-to-speech/docs/basics">Cloud Text-to-Speech documentation</a>: generated audio may be used in applications and media, subject to Google Cloud terms and applicable law.</li>
+            <li><a href="https://www.blender.org/about/license/">Blender's licence explanation</a>: Blender's software licence and the rights in artwork rendered with it are distinct; rendered artwork may be used commercially.</li>
+          </ul>
+          <p>The repository does not establish the account tier or accepted terms for every past image, speech or Lyria preview generation. In particular, the music manifest names preview models but does not retain their generation-time terms. Those historical details remain unverified; the links above are not blanket clearance for every asset or for a new standalone asset release.</p>
+
+          <h2 id="network-check">What the no-network check proves</h2>
+          <p><a href="https://github.com/mdostal/kids-learning-app/blob/dev/tests/unit/privacy.test.ts">The privacy test</a> scans TypeScript files in <code>src/</code> for network APIs, external addresses and code that opens links. It guards against app-code network requests; it is a source check, not a measurement of every request made by a browser, operating system or dependency. Web installation, asset loading and service-worker updates still download files. It does not certify COPPA compliance.</p>
 
           <h2>Software under the MIT License</h2>
           <p>

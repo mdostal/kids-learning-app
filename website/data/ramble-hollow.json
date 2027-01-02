@@ -7,7 +7,7 @@
     "tagline": "A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7.",
     "shortPitch": "Walk through a painted winter village with 12 named 3D plushie friends across 9 creature species and play 118 voice-guided phonics, math, writing, music, and winter-holiday games—100% free, offline-first, and open source under MIT.",
     "license": "MIT",
-    "licenseNote": "Source code is MIT licensed. Original plushie character designs, painted artwork, and recorded voices belong to the Ramble Hollow project and may be used freely within the open-source app.",
+    "licenseNote": "Project code and project-owned assets are offered under MIT, to the extent we hold rights; third-party notices still apply. Art and guide narration use generative tools. The founder separately recorded phonics sounds. See https://ramblehollow.com/licenses.html#how-made for provenance and terms checked.",
     "ageRange": "3–7",
     "price": "$0 forever",
     "freeFall": {
@@ -52,6 +52,7 @@
     "wearablePlushVariants": 11,
     "spokenLines": 3409,
     "recordedVoiceClips": 2657,
+    "voiceClipNote": "Stored clips: synthetic guide narration plus separately recorded founder phonics; not a count of human narration recordings.",
     "voicePrecachePacks": 16,
     "musicTracks": 3,
     "srcFiles": 488,
@@ -795,7 +796,7 @@
     {
       "date": "2026-12-04 – 2026-12-10",
       "phase": "Days 7–13 · Voice Recording, Native Wrappers & Visual Pivot",
-      "summary": "Recorded 1,839 voice clips, added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a painted isometric storybook world ('Ramble Hollow')."
+      "summary": "Generated 1,839 synthetic narration clips with Google Chirp 3 HD (Leda), added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a painted isometric storybook world ('Ramble Hollow')."
     },
     {
       "date": "2026-12-12 – 2026-12-14",

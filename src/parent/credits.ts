@@ -25,7 +25,7 @@ export const CREDITS = {
       paragraphs: [
         'Copyright (c) 2026 Mathew Dostal and Ramble Hollow Contributors',
         'The characters, pictures and handwriting strokes were made for this game. The village, plush friends and stickers were painted with Gemini image models. The opening flight was made in Blender. Menus use fonts on your device.',
-        'The maker recorded part of the narration. The Leda voice was made with Google Chirp 3 HD and the Kore sample with Gemini speech synthesis. Your device can read other lines aloud.',
+        'The guide narration is synthetic: Leda was generated with Google Cloud Text-to-Speech (Chirp 3 HD), and the Kore sample with Gemini speech synthesis. The founder separately recorded phonics sounds, not the guide narration. Your device can read other lines aloud.',
         'The village, shore and indoor music was made for Ramble Hollow with Lyria 3. The game makes sound effects and musical notes in code.',
       ],
     },
