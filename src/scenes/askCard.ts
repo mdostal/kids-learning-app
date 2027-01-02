@@ -68,9 +68,10 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
   const card = scene.add.container(0, 0).setDepth(spec.depth);
   const press = new CardPress();
   const shade = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.56).setOrigin(0).setInteractive();
-  const quiet = new ShadeQuiet(scene.time.now);
+  // The real time: the scene's own is that of its last frame, which is old when the picture has stalled.
+  const quiet = new ShadeQuiet(performance.now());
   press.tap(shade, () => {
-    if (quiet.over(scene.time.now)) spec.onStay();
+    if (quiet.over(performance.now())) spec.onStay();
   });
   const panel = scene.add.graphics();
   panel.fillStyle(0x000000, 0.18).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 4, CARD_W + 28, CARD_H + 28, 50);

@@ -47,7 +47,7 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activi
 import { CARD_BADGE, showAskCard } from '../askCard';
 import { createCanvasTexture } from '../canvasTexture';
 import { badgeTexture, emptyStar } from '../spotSign';
-import { addSkillLabel, labelList, labelOverlaps, nudgeSkillLabel, SKILL_LABEL_DEPTH, skillLabelBox, spreadLabels } from '../skillLabel';
+import { addSkillLabel, labelList, labelOverlaps, moveSkillLabel, nudgeSkillLabel, SKILL_LABEL_DEPTH, skillLabelBox, spreadLabels, type SkillLabelSpot } from '../skillLabel';
 import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
@@ -147,6 +147,8 @@ const GUIDE_STILL = guideStill(typeof location === 'undefined' ? '' : location.s
 /** `?arrival=landing`: only the map, held on the arrival's landing frame (tools/arrival/README.md step 1). */
 const LANDING_CAPTURE = landingCapture(typeof location === 'undefined' ? '' : location.search);
 const SIGN_HEIGHT = 166;
+/** Where a signpost's skill label goes: over the board, or on the ground under its foot (`HomeSpot.labelUnder`). */
+const signLabelSpot = (spot: HomeSpot, foot: Pt): SkillLabelSpot => (spot.labelUnder ? { x: foot.x, y: foot.y + 12, side: 'under' } : { x: foot.x, y: foot.y - SIGN_HEIGHT - 20, side: 'over' });
 /** From the foot of a game's round sign to the label under it. */
 const GAME_LABEL_GAP = 6;
 /** Each sign hops this often (ms), one after another. */
@@ -2177,7 +2179,7 @@ export class LanternHomeScene extends Phaser.Scene {
     let labelView: Phaser.GameObjects.Container | null = null;
     if (place || spot.doors) {
       // Clear of the sign's hop, so the words stay still while the board moves.
-      labelView = addSkillLabel(this, { id: spot.id, x: foot.x + (spot.labelDx ?? 0), y: foot.y - SIGN_HEIGHT - 20, text: signSkill(spot), size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      labelView = addSkillLabel(this, { id: spot.id, ...signLabelSpot(spot, foot), text: signSkill(spot), size: 'place', depth: SKILL_LABEL_DEPTH });
       this.labelViews.push({ view: labelView, fixed: false });
       this.placeLabels.push({ id: spot.id, text: signSkill(spot) });
     }
@@ -2227,7 +2229,7 @@ export class LanternHomeScene extends Phaser.Scene {
           castShade.setPosition(nf.x + 28, nf.y + 4).setDepth(nf.y - 2);
           baseShade.setPosition(nf.x + 4, nf.y - 2).setDepth(nf.y - 1);
           hit.setPosition(nf.x, nf.y - SIGN_HEIGHT / 2);
-          labelView?.setPosition(nf.x + (spot.labelDx ?? 0), nf.y - SIGN_HEIGHT - 20);
+          if (labelView) moveSkillLabel(labelView, signLabelSpot(spot, nf));
         },
       });
     }

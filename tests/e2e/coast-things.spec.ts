@@ -346,6 +346,8 @@ for (const [how, calm] of [['with Calm', true], ['on a device that asks for less
         expect(move.lift, 'px').toBeLessThanOrEqual(3);
         expect(seen(frames.itself).most, 'it is seen to answer').toBeGreaterThan(8);
         expect(seen(frames.itself).after, 'it is as it was painted').toBeLessThan(3);
+        // Over a cloth or a spool a light comes on (ow-20); without it they answer, but hardly so anyone sees it.
+        if (thing === CLOTH_LINE || thing.tap === 'note') expect(Math.max(...frames.itself.map(light)) - light(frames.itself[0]!), 'a light over it').toBeGreaterThan(6);
         if (thing === LIGHTHOUSE_LAMP) expect(seen(frames.away).most, 'no beam goes round').toBeLessThan(5);
       });
     }

@@ -1,8 +1,9 @@
 import { BOOK, boxMiddle, placeCardLayout } from '../../src/core/layout';
 import { signKey } from '../../src/core/lantern/assets';
 import { BEACH_HUTS } from '../../src/core/lantern/beachHuts';
-import { HOME_DOORS, restNode, toScreen, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
+import { findSpot, HOME_DOORS, restNode, toScreen, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { insideOutline } from '../../src/core/lantern/paintedGround';
+import { tileAt, tileId } from '../../src/core/lantern/worldMap';
 import { LIGHTHOUSE, SEWING_BARN, type WorldThing } from '../../src/core/lantern/worldThings';
 import { answerGameCard, expectScene, holdDesign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, welcomed } from './helpers';
 import { answerCard, expectGuideAtOrBeside, gameOnScreen, mapSettled, signOnScreen } from './lantern-helpers';
@@ -18,6 +19,7 @@ test.setTimeout(waitFor(240_000));
 
 const SIX = Object.keys(BEACH_HUTS) as (keyof typeof BEACH_HUTS)[];
 const HUTS = 'huts' as TrailNode;
+const SIGN = findSpot('huts')!;
 const GREETING = 'Word Beach! Every little hut has a word game. Tap one!';
 const game = (page: Page) => page.locator('#game');
 const doorOf = (id: string) => HOME_DOORS.find((d) => d.placeId === 'letters' && d.activityId === id)!;
@@ -276,6 +278,41 @@ test.describe('every other way to a game leads to the beach (AC4)', () => {
     await holdDesign(page, play.x, play.y);
     await expect(game(page)).toHaveAttribute('data-home-game', 'letters/picture-word', { timeout: waitFor(40_000) });
     await expect(game(page)).toHaveAttribute('data-scene', 'home');
+  });
+});
+
+test.describe('without the offline copy, which would bring every picture at once', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('while the picture of the beach is still on its way, its card shows plain warm ground, not a room (ow-20)', async ({ page }) => {
+    const beach = tileAt(SIGN.sign);
+    await page.route(`**/tiles/${tileId(beach.col, beach.row)}.*`, (r) => r.abort());
+    await saved(page, {});
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    await openMap(page);
+    if ((await game(page).getAttribute('data-map-stop')) !== EAST) await otherSide(page, EAST);
+    const pin = await mapSpot(page, 'huts');
+    await holdDesign(page, pin.x, pin.y);
+    await expect(game(page)).toHaveAttribute('data-map-rooms', /^huts:/);
+    await expect(game(page)).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
+    const { panel } = placeCardLayout('right', 1, 6);
+    const at = [0.08, 0.92].flatMap((u) => [0.45, 0.6, 0.9].map((v) => ({ x: panel.left + u * (panel.right - panel.left), y: panel.top + v * (panel.bottom - panel.top) })));
+    const colors = await page.evaluate(
+      (points) =>
+        new Promise<string[]>((done) =>
+          requestAnimationFrame(() => {
+            const src = document.querySelector<HTMLCanvasElement>('#game canvas')!;
+            const small = document.createElement('canvas');
+            small.width = small.height = 1;
+            const ctx = small.getContext('2d', { willReadFrequently: true })!;
+            done(points.map((p) => (ctx.drawImage(src, (p.x * src.width) / 1180, (p.y * src.height) / 820, 1, 1, 0, 0, 1, 1), [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(','))));
+          }),
+        ),
+      at,
+    );
+    expect(colors).toEqual(at.map(() => '230,207,159'));
   });
 });
 

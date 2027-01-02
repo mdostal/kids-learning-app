@@ -612,8 +612,14 @@ test.describe('the listening cue', () => {
     await hung(page);
     await letItFinish(page);
     const before = (await spoken(page)).length;
-    await holdDesign(page, 250, 380, 150); // the picture on the left
+    // The picture on the left, and the word it shows.
+    const word = await page.evaluate(() => {
+      const list = (window as unknown as Hooks).__klaGame.scene.getScene('activity').children.list;
+      return list.find((o) => o.name?.startsWith('picture-') && Math.abs(o.getBounds().centerX - 250) < 60)!.name.slice('picture-'.length);
+    });
+    await holdDesign(page, 250, 380, 150);
     await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(5000) }).toBe(before + 1);
+    expect((await spoken(page)).at(-1)!.toLowerCase().replace(/[^a-z]/g, '')).toBe(word);
   });
 
   test('a wrong try in the middle of another wait: the cloth fades in and fades away, it never comes down (ruling L15)', async ({ page }) => {

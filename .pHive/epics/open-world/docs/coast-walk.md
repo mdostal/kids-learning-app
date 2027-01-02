@@ -28,6 +28,7 @@ The X that did not close the first how-to card at 2x in the west (west F2) is me
 
 - **F1:** a tap beside the card closes it only when the card has been open for 0.7 s and the child has stopped tapping for 0.45 s; after 2.5 s any tap does. The card's two buttons never wait (`src/core/shadeQuiet.ts`).
 - **F2 and F8:** every round sign stands at the foot of its own hut's steps: the frog by the blue stripes, the drum by the green hut. The big sign stands a little lower, and after Rhymes the guide no longer stands before it. A test holds that the sign nearest to a hut's steps is its own.
+  Its words, when a grown-up has them on, stand on the sand under its foot: over the board they covered the frog or the guide (found in review).
 - **F4:** the barn's loft window and both windows of the lighthouse light up along their painted glass.
 - **F6, F7:** a picture pressed before a word is picked says its word; a tap on the how-to card gives the soft sound.
 - **F9, in part:** with Calm a light comes over the cloth or the spool that was tapped. The faint smoke of the back oven stays.

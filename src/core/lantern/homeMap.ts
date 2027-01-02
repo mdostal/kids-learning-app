@@ -444,8 +444,8 @@ export interface HomeSpot {
   word: string;
   /** Where the signpost's foot stands. */
   sign: Pt;
-  /** How far to the side of the board its skill label stands (screen px), where the sign of a game is right above the board. */
-  labelDx?: number;
+  /** Its skill label stands under the foot, not over the board: where the signs of its games and the guide are right above it. */
+  labelUnder?: boolean;
   /**
    * The foot of the building's front door, where its exit moment plays (PANT-2666).
    * Only spots with a painted building have one; the others use the spot's node.
@@ -480,7 +480,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   // The painting orchard (ow-10): on the grass by the west foot of the stone bridge, the river behind it.
   { id: 'painting', doors: ['calm/free-draw', 'calm/coloring', 'calm/dot-to-dot'], skill: 'Drawing and painting', name: 'Painting', word: 'Painting', sign: { x: -2115, y: 1120 } },
   // Word Beach (ow-18): on the sand where the stepping stones come ashore, the five huts behind it.
-  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5010, y: 1200 }, labelDx: 124 },
+  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5010, y: 1200 }, labelUnder: true },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
