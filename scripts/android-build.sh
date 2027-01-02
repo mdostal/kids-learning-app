@@ -3,6 +3,7 @@
 #
 #   bash scripts/android-build.sh            # debug APK, installable with adb or by sideloading
 #   bash scripts/android-build.sh release    # signed release AAB + APK for Google Play (needs the upload key, below)
+#   bash scripts/android-build.sh unsigned   # unsigned release APK for F-Droid (no keys)
 #
 # Output goes to build/android/. Capacitor 8 needs JDK 21; the runner ships JDK 17, so a pinned,
 # checksum-checked Temurin 21 is fetched once into $GRADLE_USER_HOME/jdks/ unless JAVA_HOME is
@@ -14,7 +15,11 @@
 set -euo pipefail
 
 mode="${1:-debug}"
-case "$mode" in debug | release) ;; *) echo "usage: $0 [debug|release]" >&2; exit 2 ;; esac
+case "$mode" in debug | release | unsigned) ;; *) echo "usage: $0 [debug|release|unsigned]" >&2; exit 2 ;; esac
+# Never use a caller's signing credentials for the F-Droid build.
+if [[ "$mode" == unsigned ]]; then
+  unset KLA_UPLOAD_KEYSTORE KLA_UPLOAD_KEYSTORE_PASSWORD KLA_UPLOAD_KEY_ALIAS KLA_UPLOAD_KEY_PASSWORD
+fi
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
@@ -66,6 +71,9 @@ cd android
 if [[ "$mode" == debug ]]; then
   ./gradlew --no-daemon assembleDebug
   cp app/build/outputs/apk/debug/app-debug.apk "$out/kids-learning-app-debug.apk"
+elif [[ "$mode" == unsigned ]]; then
+  ./gradlew --no-daemon assembleRelease
+  cp app/build/outputs/apk/release/app-release-unsigned.apk "$out/kids-learning-app-release-unsigned.apk"
 else
   ./gradlew --no-daemon bundleRelease assembleRelease
   cp app/build/outputs/bundle/release/app-release.aab "$out/kids-learning-app-release.aab"

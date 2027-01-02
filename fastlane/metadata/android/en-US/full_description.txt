@@ -1,0 +1,15 @@
+Explore a cozy village with plush friends and learning games for children ages 3 to 7.
+
+Practice letters and sounds, counting, shapes, tracing, drawing and puzzles. Visit holiday villages, make things, collect stars and stickers, and play at your own pace. Spoken instructions and visual demonstrations help children who are not reading yet.
+
+• Free, with no ads, purchases, subscriptions or accounts
+• Bundled activities and recorded voices work offline
+• Separate profiles keep each child's progress on the tablet
+• Grown-up settings sit behind a parent gate
+• Easy and harder activities, gentle hints and a Calm Mode
+
+The app includes AI-generated artwork, synthetic narration, maker-recorded speech and generated music. Credits are available in the grown-ups' area. Unrecorded lines use the tablet's text-to-speech engine; without an engine, those lines are silent and activities remain playable.
+
+Progress is stored on the device. Android's optional system backup can carry saved progress according to the device owner's backup settings. The app has no analytics or advertising SDKs.
+
+Ramble Hollow is open source. See the source repository for the MIT license, credits and contribution instructions.

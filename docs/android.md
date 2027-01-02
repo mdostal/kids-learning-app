@@ -8,7 +8,14 @@ The Android app is the PWA build (`dist/`) wrapped with Capacitor 8 (`android/`)
 npm ci
 bash scripts/android-build.sh          # debug APK: build/android/kids-learning-app-debug.apk
 bash scripts/android-build.sh release  # signed release AAB + APK (needs the upload key, below)
+bash scripts/android-build.sh unsigned # unsigned release APK for F-Droid, no keys
 ```
+
+F-Droid preparation, recipe and outstanding validation: [fdroid.md](fdroid.md).
+Unsigned mode clears upload-key environment variables and writes
+`build/android/kids-learning-app-release-unsigned.apk`; F-Droid signs its own
+build. This APK cannot be installed until signed. The Google Services plugin
+is not part of the build.
 
 The script:
 

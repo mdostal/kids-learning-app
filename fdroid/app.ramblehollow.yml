@@ -1,0 +1,48 @@
+Categories:
+  - Games
+License: MIT
+WebSite: https://ramblehollow.com
+SourceCode: https://github.com/mdostal/kids-learning-app
+IssueTracker: https://github.com/mdostal/kids-learning-app/issues
+
+AutoName: Ramble Hollow
+RepoType: git
+Repo: https://github.com/mdostal/kids-learning-app.git
+
+# Preparation only. See docs/fdroid.md before enabling or submitting.
+Builds:
+  - versionName: 1.2.0
+    versionCode: 12
+    disable: Pending clean build, scanner review, asset-policy reply and owner approval
+    commit: REPLACE_WITH_VERIFIED_TAG_COMMIT
+    subdir: android
+    gradle:
+      - yes
+    output: app/build/outputs/apk/release/app-release-unsigned.apk
+    prebuild:
+      - unset KLA_UPLOAD_KEYSTORE KLA_UPLOAD_KEYSTORE_PASSWORD KLA_UPLOAD_KEY_ALIAS KLA_UPLOAD_KEY_PASSWORD
+      - cd ..
+      - node -e "if (Number(process.versions.node.split('.')[0]) < 22) process.exit(1)"
+      - npm ci
+      - ./node_modules/.bin/cap update android
+    build:
+      - unset KLA_UPLOAD_KEYSTORE KLA_UPLOAD_KEYSTORE_PASSWORD KLA_UPLOAD_KEY_ALIAS KLA_UPLOAD_KEY_PASSWORD
+      - cd ..
+      - npm run build
+      - ./node_modules/.bin/cap copy android
+      - node scripts/store-web.mjs android/app/src/main/assets/public
+
+MaintainerNotes: |-
+    Draft, not a validated recipe. Requires Node >=22 with npm, JDK 21,
+    Android SDK 36 and build-tools 36.0.0 in the build environment.
+    Review npm build-tool binaries with the scanner before enabling; no
+    blanket scanignore or scandelete exceptions have been added.
+    Assets include generated images, narration and music, plus human speech.
+    Inclusion and asset licensing need an F-Droid response and owner review.
+    The Android application id is already app.ramblehollow; no new npm scope
+    or directory registration is needed. See docs/fdroid.md in upstream.
+
+AutoUpdateMode: None
+UpdateCheckMode: None
+CurrentVersion: 1.2.0
+CurrentVersionCode: 12
