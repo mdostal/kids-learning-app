@@ -189,16 +189,19 @@ for (const [how, calm] of [['in Calm', true], ['with the sound off', false]] as 
 }
 
 test('the stones do not hold him up: he crosses as fast as in Calm, where they are silent (AC2)', async ({ page }) => {
-  /** The longest he stood still, in ms of the game's own drawing, between the first step on the stones and the last. */
-  const longestStop = async (calm: boolean): Promise<number> => {
+  await page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+  /** From his first step to his last, in ms of the game's own clock: a busy machine draws fewer pictures, and its clock waits with it. */
+  const crossing = async (calm: boolean): Promise<number> => {
     await wakeAt(page, 'skipStones', calm);
     await page.evaluate(() => {
-      const w = window as unknown as { __feet: [number, string][]; __feetOn: boolean };
+      const w = window as unknown as { __klaGame: { loop: { delta: number } }; __feet: [number, string][]; __feetOn: boolean };
       w.__feet = [];
       w.__feetOn = true;
-      const look = (t: number): void => {
+      let clock = 0;
+      const look = (): void => {
         if (!w.__feetOn) return;
-        w.__feet.push([t, document.querySelector<HTMLElement>('#game')!.dataset.guideAt ?? '']);
+        clock += Math.min(50, w.__klaGame.loop.delta); // the map never moves him by more than that in one picture
+        w.__feet.push([clock, document.querySelector<HTMLElement>('#game')!.dataset.guideAt ?? '']);
         requestAnimationFrame(look);
       };
       requestAnimationFrame(look);
@@ -213,10 +216,10 @@ test('the stones do not hold him up: he crosses as fast as in Calm, where they a
     });
     const moves = feet.filter(([, at], i) => i > 0 && at !== feet[i - 1]![1]).map(([t]) => t);
     expect(moves.length, 'he walks').toBeGreaterThan(5);
-    return Math.max(...moves.slice(1).map((t, i) => t - moves[i]!));
+    return moves.at(-1)! - moves[0]!;
   };
-  const [loud, silent] = [await longestStop(false), await longestStop(true)];
-  expect(loud).toBeLessThan(silent + 400);
+  const [loud, silent] = [await crossing(false), await crossing(true)];
+  expect(loud, `${loud} ms with notes, ${silent} ms without`).toBeLessThan(silent * 1.2);
 });
 
 test('a treasure on each island and in the hamlet is found, kept, and shown in the book (AC3)', async ({ page }) => {

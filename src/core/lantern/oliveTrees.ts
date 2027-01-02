@@ -14,13 +14,22 @@ import type { WorldThing } from './worldThings';
 /** The least width and height of a touch area (64 px on the screen). */
 const FINGER = 53;
 
+/** Where a finger counts: the crown, and for a small tree the crown drawn out sideways and down over its trunk until it is big enough. */
+const touchOf = (crown: readonly Pt[]): Pt[] => {
+  const box = boxRound(crown);
+  const top = box.y - box.height / 2;
+  const [wide, high] = [Math.max(1, FINGER / box.width), Math.max(1, FINGER / box.height)];
+  return crown.map((p) => ({ x: box.x + (p.x - box.x) * wide, y: top + (p.y - top) * high }));
+};
+
 type XY = readonly [number, number];
 
 /** An olive tree: its crown, traced along the leaves, sways over the painted one. No olives are painted: they come out of the leaves when it is shaken. `at`: where the tests press it, if not in the middle. */
 const olive = (id: string, node: WorldThing['node'], at: XY | null, ...points: XY[]): WorldThing => {
   const crown: Pt[] = points.map(([x, y]) => ({ x, y }));
   const box = boxRound(crown);
-  return { id, tap: 'shake', drops: 'olives', painted: true, node, area: { ...box, width: Math.max(box.width, FINGER), height: Math.max(box.height, FINGER) }, outline: crown, parts: [{ id: 'crown', at: at ? { x: at[0], y: at[1] } : { x: box.x, y: box.y }, r: 30, cut: box, outline: crown }] };
+  const touch = touchOf(crown);
+  return { id, tap: 'shake', drops: 'olives', painted: true, node, area: boxRound(touch), outline: touch, parts: [{ id: 'crown', at: at ? { x: at[0], y: at[1] } : { x: box.x, y: box.y }, r: 30, cut: box, outline: crown }] };
 };
 
 export const OLIVE_TREES: readonly WorldThing[] = [

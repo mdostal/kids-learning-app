@@ -76,6 +76,12 @@ describe('world things (check C8)', () => {
       const box = areaBox(t);
       expect(box.width, t.id).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
       expect(box.height, t.id).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+      // Where a thing has an outline of its own, only a tap inside that counts: the box round it is no help to a finger.
+      if (t.outline) {
+        const [xs, ys] = [t.outline.map((p) => p.x), t.outline.map((p) => p.y)];
+        const [width, height] = [xs, ys].map((v) => (Math.max(...v) - Math.min(...v)) * HOME_MAP.scale);
+        expect(Math.min(width!, height!), `${t.id}, its own outline`).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+      }
       for (const part of t.parts) {
         expect(inside(part.at, t), `${t.id}/${part.id} inside`).toBe(true);
         expect(part.r, `${t.id}/${part.id} r`).toBeGreaterThan(0);
