@@ -45,3 +45,10 @@ rounds:
     what: 'The large-tile test failed on WebGL: some pictures were all black'
     outcome: 'fixed: the test skips pictures that are all black'
     test: coast-things.spec.ts, 15 of 15 on WebGL and on canvas
+- commit: 2905fe7c
+  verdict: passed
+  findings:
+  - severity: nit
+    what: 'No test held the fix of the second edge: the unit test checked the helper only'
+    outcome: fixed
+    test: 'coast-things.spec.ts: the slanted side of a cloth; proven to fail with the fault put back (average change 32, now 4, limit 12)'

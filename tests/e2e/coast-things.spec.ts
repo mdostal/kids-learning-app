@@ -211,6 +211,19 @@ test('a cloth flaps and hangs still again; the pool splashes where it is touched
   }
 });
 
+test('the slanted side of a cloth stays over the painted one: no second edge beside it (AC1)', async ({ page }) => {
+  await wakeAt(page, CLOTH_LINE.node);
+  const cloth = CLOTH_LINE.parts[0]!;
+  const cut = cloth.cut!;
+  // A narrow box over the middle of its left side, which hangs still; the hem shows that the rest of it moves.
+  const { frames } = await tapAndFilm(page, CLOTH_LINE, cloth, {
+    side: await boxAt(page, { x: cut.x - cut.width * 0.37, y: cut.y }, cut.width * 0.1, cut.height * 0.3),
+    hem: await boxAt(page, { x: cut.x, y: cut.y + cut.height / 2 }, cut.width * 0.6, 30),
+  });
+  expect(seen(frames.hem).most, 'it is seen to flap').toBeGreaterThan(20);
+  expect(Math.max(...frames.side.map((l) => differ(l, frames.side[0]!))), 'its left side hangs still').toBeLessThan(12);
+});
+
 test('on the large tiles too a cloth moves over its own picture, not beside it (AC1)', async ({ page }) => {
   await page.clock.install();
   const cloth = CLOTH_LINE.parts[2]!;
