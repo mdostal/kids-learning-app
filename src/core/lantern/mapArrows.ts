@@ -3,9 +3,7 @@
  * from (tools/lantern/world/map_arrows.py). Pure data.
  */
 
-import type { TileBlock } from './tileBlocks';
 import type { MapStop } from './mapStops';
-import { OPEN_BLOCK } from './worldMap';
 
 export const MAP_ARROW_ART = { key: 'lantern.map.arrows', file: 'props/map-arrows.webp', frame: { frameWidth: 280, frameHeight: 280 } } as const;
 
@@ -21,12 +19,4 @@ const LOOKS: Readonly<Record<string, { name: string; frame: number }>> = {
 /** How a stop looks from another: a stop without a picture yet shows plain felt. */
 export function stopLook(stop: MapStop): { name: string; frame: number | null } {
   return LOOKS[stop.id] ?? { name: 'more land', frame: null };
-}
-
-/**
- * The land the picture map is about. `?map=wide` shows it with the coast, two columns wider than the open land, to
- * build and test the slide; its second sheet is missing, which is how the map looks while a picture loads.
- */
-export function mapBlock(search: string): TileBlock {
-  return new URLSearchParams(search).get('map') === 'wide' ? { cols: [-2, 3], rows: [-1, 2] } : OPEN_BLOCK;
 }

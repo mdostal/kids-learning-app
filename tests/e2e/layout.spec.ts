@@ -173,6 +173,8 @@ test.describe('layout faults the layout sweep found (t-016)', () => {
 
     test('no stray tap target is left off the top of the picture map by the guide\'s picture', async ({ page }) => {
       await probes(page);
+      // Past the first openings, which show that the land moves: the other side's pins are on their way then (ow-16).
+      await page.addInitScript(() => localStorage.setItem('kla.mapHint', '3'));
       await page.goto('./');
       await expectScene(page, 'home');
       await openMap(page);

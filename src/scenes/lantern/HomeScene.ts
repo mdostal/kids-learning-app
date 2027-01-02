@@ -146,6 +146,8 @@ const GUIDE_STILL = guideStill(typeof location === 'undefined' ? '' : location.s
 /** `?arrival=landing`: only the map, held on the arrival's landing frame (tools/arrival/README.md step 1). */
 const LANDING_CAPTURE = landingCapture(typeof location === 'undefined' ? '' : location.search);
 const SIGN_HEIGHT = 166;
+/** From the foot of a game's round sign to the label under it. */
+const GAME_LABEL_GAP = 6;
 /** Each sign hops this often (ms), one after another. */
 const SIGN_HOP_EVERY = 6500;
 /** How quickly the camera catches up with the guide (0 to 1 a frame). */
@@ -2103,6 +2105,14 @@ export class LanternHomeScene extends Phaser.Scene {
       this.labelViews[i]!.view.y += dy;
     });
     markState('labelOverlaps', String(labelOverlaps(this.labelViews.map((l) => skillLabelBox(l.view)))));
+    // Nor may a place's label lie over the round picture of a game (ow-18): each stands right above its own label.
+    const S = HOME_GAME_SIGN.size;
+    const discs = this.labelViews.filter((l) => l.fixed).map((l) => ({ x: l.view.x, y: skillLabelBox(l.view).y - GAME_LABEL_GAP - S / 2 }));
+    const covering = this.labelViews.filter((l) => {
+      const b = skillLabelBox(l.view);
+      return !l.fixed && discs.some((d) => Math.hypot(d.x - Phaser.Math.Clamp(d.x, b.x, b.x + b.width), d.y - Phaser.Math.Clamp(d.y, b.y, b.y + b.height)) < S / 2);
+    });
+    markState('labelsOnSigns', covering.map((l) => l.view.name.replace('skill-label-', '')).join(' ') || 'none');
     this.updateSkillLabelVisibility();
   }
 
@@ -2159,7 +2169,7 @@ export class LanternHomeScene extends Phaser.Scene {
     let labelView: Phaser.GameObjects.Container | null = null;
     if (place || spot.doors) {
       // Clear of the sign's hop, so the words stay still while the board moves.
-      labelView = addSkillLabel(this, { id: spot.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: signSkill(spot), size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      labelView = addSkillLabel(this, { id: spot.id, x: foot.x + (spot.labelDx ?? 0), y: foot.y - SIGN_HEIGHT - 20, text: signSkill(spot), size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
       this.labelViews.push({ view: labelView, fixed: false });
       this.placeLabels.push({ id: spot.id, text: signSkill(spot) });
     }
@@ -2209,7 +2219,7 @@ export class LanternHomeScene extends Phaser.Scene {
           castShade.setPosition(nf.x + 28, nf.y + 4).setDepth(nf.y - 2);
           baseShade.setPosition(nf.x + 4, nf.y - 2).setDepth(nf.y - 1);
           hit.setPosition(nf.x, nf.y - SIGN_HEIGHT / 2);
-          labelView?.setPosition(nf.x, nf.y - SIGN_HEIGHT - 20);
+          labelView?.setPosition(nf.x + (spot.labelDx ?? 0), nf.y - SIGN_HEIGHT - 20);
         },
       });
     }
@@ -2752,7 +2762,7 @@ export class LanternHomeScene extends Phaser.Scene {
     let bob = this.motionStill ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // The game's skill under its sign: the guide stands over the sign to play, and the signs are too close for words over each.
     const skill = kindSkillLabel(spot.kind!);
-    const labelView = addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH });
+    const labelView = addSkillLabel(this, { id: key, x: at.x, y: foot + GAME_LABEL_GAP, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH });
     this.labelViews.push({ view: labelView, fixed: true });
     this.gameLabels.push({ id: key, text: skill });
     this.showEarned.set(key, () => {
@@ -2805,11 +2815,16 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** The painted thing of a second door (the easel, a table) answers a tap as its round sign does; the sign's bounce shows they are one game. */
   private addDoorThing(door: HomeDoor, press: () => void): void {
+    const { outline } = door.thing;
     const at = toScreen(door.thing);
+    const s = HOME_MAP.scale;
     const zone = this.add
-      .zone(at.x, at.y, door.thing.width * HOME_MAP.scale, door.thing.height * HOME_MAP.scale)
+      .zone(at.x, at.y, door.thing.width * s, door.thing.height * s)
       .setInteractive({ useHandCursor: true })
       .setName(`door-${door.placeId}/${door.activityId}`);
+    // The huts of Word Beach stand one behind the other: a box round one takes its neighbour's roof too.
+    const corner = { x: door.thing.x - door.thing.width / 2, y: door.thing.y - door.thing.height / 2 };
+    if (outline && zone.input) zone.input.hitAreaCallback = (_box: Phaser.Geom.Rectangle, x: number, y: number): boolean => insideOutline({ x: corner.x + x / s, y: corner.y + y / s }, outline);
     this.onOwnTap(zone, press);
   }
 
@@ -3271,9 +3286,10 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private onThing(thing: WorldThing, zone: Phaser.GameObjects.Zone, x: number, y: number): boolean {
     const placing = this.thingPlaces.get(thing.id);
-    if (!placing?.pose.ground) return true;
     const s = HOME_MAP.scale;
     const at = { x: (zone.x - zone.displayOriginX + x) / s, y: (zone.y - zone.displayOriginY + y) / s };
+    if (thing.outline) return insideOutline(at, thing.outline.map((p) => this.placed(thing.id, p)));
+    if (!placing?.pose.ground) return true;
     return inPlacedArea(thing, at, placing) && pickPlaced(thing, at, NO_PARTS, placing) !== undefined;
   }
 
@@ -3428,6 +3444,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const tex = part.cut && !southThing && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut, part.outline) : null;
     if (thing.tap === 'shake') this.shake(part, tex, moved, thing.drops === 'straw');
     else if (thing.tap === 'splash') this.splash(part, moved);
+    else if (thing.tap === 'knock') this.knock(part, moved);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
     else if (thing.tap === 'puff') this.puff(part, moved);
     else if (thing.tap === 'ride') {
@@ -3671,6 +3688,34 @@ export class LanternHomeScene extends Phaser.Scene {
         moved(most);
         ring.destroy();
         for (const drop of drops) drop.destroy();
+      },
+    });
+  }
+
+  /**
+   * A knock on a house he cannot walk to (ow-18): the window lights up, stays lit for a moment and goes dark again,
+   * and the guide turns to look from where he stands. He does not walk. The light does not move: the still version is the same.
+   */
+  private knock(part: ThingPart, moved: (most: ThingMoved) => void): void {
+    const at = toScreen(part.at);
+    const size = part.r * HOME_MAP.scale;
+    if (!this.hero.walkingTo && !this.hero.airborne && !this.hero.riding && !this.spinning) this.hero.facing = at.x < this.hero.x ? -1 : 1;
+    const pane = this.add.rectangle(at.x, at.y, size * 1.5, size * 1.6, 0xffd76a, 0.85).setDepth(at.y + 200).setAlpha(0);
+    const glow = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(size * 7, size * 7).setDepth(at.y + 201).setAlpha(0);
+    const way = { t: 0 };
+    this.tweens.add({
+      targets: way,
+      t: 1,
+      duration: TAP_MS.knock - 200,
+      onUpdate: () => {
+        const light = Math.min(1, way.t * 6, (1 - way.t) * 4);
+        pane.setAlpha(light * 0.75);
+        glow.setAlpha(light * 0.8);
+      },
+      onComplete: () => {
+        moved({ angle: 0, lift: 0, lines: 2 }); // the pane and the light round it
+        pane.destroy();
+        glow.destroy();
       },
     });
   }

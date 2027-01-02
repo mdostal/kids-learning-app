@@ -132,6 +132,14 @@ export const Tones = {
     { freq: 0, ms: 130 },
     { freq: 290, to: 560, ms: 90, wave: 'triangle', vol: 0.4 },
   ],
+  /** A knock on a big wooden door, with nobody home: three dull knocks (ow-18). */
+  knock: [
+    { freq: 190, to: 130, ms: 60, wave: 'triangle', vol: 0.6 },
+    { freq: 0, ms: 110 },
+    { freq: 190, to: 130, ms: 60, wave: 'triangle', vol: 0.6 },
+    { freq: 0, ms: 110 },
+    { freq: 210, to: 140, ms: 70, wave: 'triangle', vol: 0.65 },
+  ],
   /** The mill wheel turns in the river: soft gurgles of water, each a small slide up, dying away (ow-12). */
   turn: [
     { freq: 340, to: 520, ms: 110, wave: 'triangle', vol: 0.4 },

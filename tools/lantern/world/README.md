@@ -48,7 +48,7 @@ Playtest 2026-12-12: the launch block still showed streaked and banded trees, do
 4. Copy `restored/` over `tiles/` (keep the old ones in `backup/`), then `HOME_TILE=1 build.py tiles <worlds> restored2x` writes the small tiles, the home tile and the large tiles (`worlds/tiles2x`).
 5. `npm run join-sheet -- --out <dir>` cuts a close-up of every inside join from the shipped files. Look at each. Add `--block=-3,-1,-2,3` (columns, rows) for land that is not open yet.
 6. `npm run map-sheets` makes the picture map's small pictures again (`worlds/map`, `map_sheets.py`). A test fails until it has run after a tile of the open land was painted.
-7. The picture map goes from stop to stop once the open land is wider or taller than 4 tiles. Each stop needs a window for its arrow: cut it in `map_arrows.py` from the land's best landmark, and name the stop in `src/core/lantern/mapArrows.ts`. `?map=wide` shows the map with the coast before it is open.
+7. The picture map goes from stop to stop once the open land is wider or taller than 4 tiles. Each stop needs a window for its arrow: cut it in `map_arrows.py` from the land's best landmark, and name the stop in `src/core/lantern/mapArrows.ts`.
 
 ### Opening a new row: `extend_row.py`
 

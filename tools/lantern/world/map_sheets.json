@@ -19,5 +19,18 @@
       "c1r2": "2fba86629321abc5"
     },
     "sheet": "f1939b3f80608409"
+  },
+  "worlds/map/c2r-1.webp": {
+    "tiles": {
+      "c2r-1": "10de582c2514e839",
+      "c3r-1": "a45b60cdfed535ca",
+      "c2r0": "beb1a8e8766bfb6d",
+      "c3r0": "8652e2a0f29c1e2d",
+      "c2r1": "7f81549d7998590d",
+      "c3r1": "6227c15fd7bbafce",
+      "c2r2": "a161192c18642569",
+      "c3r2": "64437cccee0c421c"
+    },
+    "sheet": "d62ddd524f100971"
   }
 }

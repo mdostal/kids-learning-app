@@ -1,7 +1,6 @@
 import { nearestNode, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
-import { OPEN_BLOCK } from '../../src/core/lantern/tileBlocks';
 import { blockCells, worldBounds } from '../../src/core/lantern/worldMap';
-import { ACTIVITY_BAR, MAP_SHEET } from '../../src/core/layout';
+import { ACTIVITY_BAR, MAP_ARROW, MAP_SHEET } from '../../src/core/layout';
 import { enterPlace, expectScene, holdDesign, openMap, recordSpeech } from './helpers';
 import { expectGuideAtOrBeside, mapSettled } from './lantern-helpers';
 import { expect, test, waitFor } from './test';
@@ -13,8 +12,8 @@ import { expect, test, waitFor } from './test';
  */
 test.setTimeout(waitFor(120_000));
 
-/** The painting on the picture map and back, as src/core/lantern/mapPins.ts (which a spec cannot import: it reads the palette's json). */
-const LAND = worldBounds(blockCells(OPEN_BLOCK));
+/** The painting on the picture map's first stop and back, as src/core/lantern/mapPins.ts (which a spec cannot import: it reads the palette's json). */
+const LAND = worldBounds(blockCells({ cols: [-2, 1], rows: [-1, 2] }));
 const W = MAP_SHEET.world;
 const paintingToMap = (p: Pt): Pt => ({ x: W.x + ((p.x - LAND.x) / LAND.width) * W.width, y: W.y + ((p.y - LAND.y) / LAND.height) * W.height });
 const mapToPainting = (p: Pt): Pt => ({ x: ((p.x - W.x) / W.width) * LAND.width + LAND.x, y: ((p.y - W.y) / W.height) * LAND.height + LAND.y });
@@ -31,6 +30,8 @@ test.describe('the painted map, two pixels to a point', () => {
 
     await openMap(page);
     const pins = ((await game.getAttribute('data-map-pins')) ?? '').split(' ').map((p) => p.split(':')[1]!.split(',').map(Number));
+    const arrow = MAP_ARROW.box.right;
+    pins.push([(arrow.left + arrow.right) / 2, (arrow.top + arrow.bottom) / 2]);
     const clear = (p: Pt): number => Math.min(...pins.map(([x, y]) => Math.hypot(p.x - x!, p.y - y!)));
     // The junction of the trails that is farthest from every pin, and well away from where a doubled tap would land.
     const best = Object.values(TRAIL_NODES)

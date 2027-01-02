@@ -30,12 +30,14 @@ describe('living footprints (PANT-2632 plan §3)', () => {
 
   it('prints in snow on the village trails and in sand on Shell Shore', () => {
     for (const node of ['plaza', 'sledHill', 'woods', 'writing', 'shore'] as const) expect(surfaceAt(TRAIL_NODES[node])).toBe('snow');
-    for (const node of ['coast', 'sands'] as const) expect(surfaceAt(TRAIL_NODES[node])).toBe('sand');
+    // The coast too (ow-18): the crossing's ends, the sandbar, the huts, the oasis and the south bank.
+    for (const node of ['coast', 'sands', 'coastRock', 'sandbar', 'huts', 'hutsEnd', 'oasis', 'breadOvens', 'southBank', 'starfishSand'] as const) expect(surfaceAt(TRAIL_NODES[node])).toBe('sand');
   });
 
   it('leaves no print on meadow, farm, cobble yards or the ice pond', () => {
     for (const node of ['meadowPath', 'farm', 'house', 'numbers', 'maker'] as const) expect(surfaceAt(TRAIL_NODES[node])).toBe('none');
     expect(surfaceAt({ x: ICE_POND.area.x, y: ICE_POND.area.y })).toBe('none');
+    expect(surfaceAt({ x: 3710, y: 1255 }), 'a stepping stone').toBe('none');
   });
 
   it('ships the shared dimple by default, with a per-species mapping ready for every skin', () => {

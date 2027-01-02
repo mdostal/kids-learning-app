@@ -15,6 +15,7 @@
  * Pure data (no Phaser).
  */
 
+import { BEACH_HUTS } from './beachHuts';
 import type { Pt } from './homeMap';
 
 export type PaintedKind = 'building' | 'pines' | 'log' | 'rocks' | 'water';
@@ -456,6 +457,129 @@ export const PAINTED_BLOCKERS: readonly PaintedBlocker[] = [
     about: 'The rows of apple trees below the desk, crowns and trunks.',
     outline: [{ x: -2700, y: 1515 }, { x: -2630, y: 1510 }, { x: -2580, y: 1600 }, { x: -2520, y: 1650 }, { x: -2430, y: 1640 }, { x: -2445, y: 1560 }, { x: -2400, y: 1490 }, { x: -2330, y: 1485 }, { x: -2280, y: 1560 }, { x: -2215, y: 1590 }, { x: -2170, y: 1545 }, { x: -2090, y: 1545 }, { x: -2045, y: 1620 }, { x: -1995, y: 1610 }, { x: -1960, y: 1575 }, { x: -1880, y: 1575 }, { x: -1832, y: 1640 }, { x: -1835, y: 1700 }, { x: -1880, y: 1755 }, { x: -1872, y: 1825 }, { x: -1905, y: 1828 }, { x: -1950, y: 1840 }, { x: -1955, y: 1950 }, { x: -2000, y: 2010 }, { x: -1998, y: 2080 }, { x: -2035, y: 2082 }, { x: -2050, y: 2015 }, { x: -2140, y: 1970 }, { x: -2190, y: 1980 }, { x: -2280, y: 1980 }, { x: -2270, y: 2040 }, { x: -2330, y: 2095 }, { x: -2320, y: 2155 }, { x: -2355, y: 2155 }, { x: -2370, y: 2085 }, { x: -2500, y: 2060 }, { x: -2660, y: 2060 }, { x: -2660, y: 2110 }, { x: -2710, y: 2190 }, { x: -2710, y: 2280 }, { x: -2748, y: 2280 }, { x: -2748, y: 1560 }],
   },
+  // The coast (ow-18), traced from the tiles of columns 2 and 3.
+  {
+    id: 'coast-sea',
+    kind: 'water',
+    about: 'The sea north of the stepping stones, from the north beach down to the sandbar.',
+    outline: [{ x: 2717, y: -200 }, { x: 2860, y: -185 }, { x: 3000, y: -135 }, { x: 3200, y: -115 }, { x: 3330, y: -75 }, { x: 3450, y: 8 }, { x: 3700, y: 28 }, { x: 3900, y: 0 }, { x: 4300, y: 8 }, { x: 4600, y: 12 }, { x: 4750, y: 60 }, { x: 4880, y: 165 }, { x: 4740, y: 300 }, { x: 4720, y: 600 }, { x: 4725, y: 700 }, { x: 4760, y: 800 }, { x: 4825, y: 900 }, { x: 4862, y: 980 }, { x: 4845, y: 1045 }, { x: 4780, y: 1085 }, { x: 4710, y: 1050 }, { x: 4630, y: 1030 }, { x: 4550, y: 1035 }, { x: 4505, y: 1005 }, { x: 4500, y: 960 }, { x: 4400, y: 890 }, { x: 4200, y: 885 }, { x: 4000, y: 960 }, { x: 3905, y: 1060 }, { x: 3900, y: 1120 }, { x: 3840, y: 1140 }, { x: 3760, y: 1150 }, { x: 3680, y: 1205 }, { x: 3590, y: 1210 }, { x: 3490, y: 1265 }, { x: 3440, y: 1240 }, { x: 3330, y: 1120 }, { x: 3330, y: 1050 }, { x: 3385, y: 940 }, { x: 3385, y: 860 }, { x: 3335, y: 775 }, { x: 3200, y: 700 }, { x: 3000, y: 650 }, { x: 2880, y: 615 }, { x: 2717, y: 560 }],
+  },
+  {
+    id: 'coast-bay',
+    kind: 'water',
+    about: 'The water south of the stepping stones, and the river down to the stone bridge.',
+    outline: [{ x: 3440, y: 1400 }, { x: 3530, y: 1350 }, { x: 3610, y: 1320 }, { x: 3740, y: 1305 }, { x: 3840, y: 1255 }, { x: 3940, y: 1245 }, { x: 3995, y: 1205 }, { x: 4100, y: 1195 }, { x: 4200, y: 1195 }, { x: 4400, y: 1185 }, { x: 4470, y: 1110 }, { x: 4560, y: 1128 }, { x: 4640, y: 1125 }, { x: 4690, y: 1190 }, { x: 4785, y: 1192 }, { x: 4760, y: 1275 }, { x: 4690, y: 1345 }, { x: 4600, y: 1395 }, { x: 4500, y: 1420 }, { x: 4250, y: 1462 }, { x: 4050, y: 1450 }, { x: 3900, y: 1438 }, { x: 3700, y: 1478 }, { x: 3550, y: 1498 }, { x: 3440, y: 1560 }, { x: 3400, y: 1620 }, { x: 3420, y: 1700 }, { x: 3455, y: 1800 }, { x: 3430, y: 1900 }, { x: 3330, y: 2010 }, { x: 3200, y: 2055 }, { x: 3040, y: 2160 }, { x: 2900, y: 2170 }, { x: 2800, y: 2110 }, { x: 2960, y: 2060 }, { x: 3150, y: 1960 }, { x: 3240, y: 1870 }, { x: 3258, y: 1780 }, { x: 3220, y: 1680 }, { x: 3200, y: 1600 }, { x: 3240, y: 1480 }, { x: 3340, y: 1410 }],
+  },
+  {
+    id: 'lighthouse',
+    kind: 'building',
+    about: 'The lighthouse, the rock it stands on and the cliff down to the huts.',
+    outline: [{ x: 4700, y: -205 }, { x: 4750, y: -140 }, { x: 4745, y: -60 }, { x: 4725, y: 100 }, { x: 4725, y: 165 }, { x: 4880, y: 160 }, { x: 4960, y: 155 }, { x: 5050, y: 170 }, { x: 5160, y: 215 }, { x: 5225, y: 290 }, { x: 5240, y: 420 }, { x: 5380, y: 400 }, { x: 5440, y: 520 }, { x: 5504, y: 560 }, { x: 5504, y: 690 }, { x: 5440, y: 720 }, { x: 5300, y: 640 }, { x: 5190, y: 560 }, { x: 5040, y: 565 }, { x: 4900, y: 580 }, { x: 4800, y: 590 }, { x: 4700, y: 625 }, { x: 4560, y: 560 }, { x: 4480, y: 470 }, { x: 4310, y: 420 }, { x: 4340, y: 320 }, { x: 4440, y: 250 }, { x: 4480, y: 200 }, { x: 4560, y: 170 }, { x: 4590, y: 0 }, { x: 4620, y: -140 }],
+  },
+  {
+    id: 'pier',
+    kind: 'building',
+    about: 'The wooden pier by the lighthouse.',
+    outline: [{ x: 4120, y: 420 }, { x: 4480, y: 370 }, { x: 4500, y: 430 }, { x: 4330, y: 540 }, { x: 4200, y: 540 }],
+  },
+  {
+    id: 'rocks-north-beach',
+    kind: 'rocks',
+    about: 'The boulders of the north beach, east of the lake.',
+    outline: [{ x: 2742, y: -345 }, { x: 2860, y: -320 }, { x: 2930, y: -310 }, { x: 2985, y: -250 }, { x: 2965, y: -205 }, { x: 2860, y: -205 }, { x: 2742, y: -225 }],
+  },
+  {
+    id: 'rocks-warm-beach',
+    kind: 'rocks',
+    about: 'The boulders on the warm beach, above the path.',
+    outline: [{ x: 2744, y: 568 }, { x: 2780, y: 620 }, { x: 2900, y: 640 }, { x: 2885, y: 690 }, { x: 2800, y: 735 }, { x: 2744, y: 738 }],
+  },
+  {
+    id: 'beach-pool',
+    kind: 'water',
+    about: 'The little pool on the warm beach and the driftwood round it.',
+    outline: [{ x: 3015, y: 905 }, { x: 3060, y: 860 }, { x: 3160, y: 840 }, { x: 3170, y: 790 }, { x: 3240, y: 900 }, { x: 3180, y: 935 }, { x: 3100, y: 955 }, { x: 3030, y: 935 }],
+  },
+  {
+    id: 'driftwood',
+    kind: 'log',
+    about: 'The big driftwood on the warm beach.',
+    outline: [{ x: 2895, y: 985 }, { x: 3000, y: 965 }, { x: 3060, y: 1000 }, { x: 3160, y: 970 }, { x: 3172, y: 990 }, { x: 3080, y: 1045 }, { x: 3065, y: 1160 }, { x: 2990, y: 1090 }],
+  },
+  {
+    id: 'sandbar-post-box',
+    kind: 'building',
+    about: 'The red post box on the sandbar.',
+    outline: [{ x: 3935, y: 985 }, { x: 3985, y: 985 }, { x: 3985, y: 1065 }, { x: 3935, y: 1065 }],
+  },
+  {
+    id: 'rocks-south-bank',
+    kind: 'rocks',
+    about: 'The boulders on the south bank.',
+    outline: [{ x: 4255, y: 1455 }, { x: 4330, y: 1430 }, { x: 4380, y: 1375 }, { x: 4450, y: 1370 }, { x: 4505, y: 1420 }, { x: 4555, y: 1455 }, { x: 4555, y: 1498 }, { x: 4490, y: 1502 }, { x: 4460, y: 1530 }, { x: 4400, y: 1525 }, { x: 4390, y: 1495 }, { x: 4290, y: 1485 }],
+  },
+  {
+    id: 'barn',
+    kind: 'building',
+    about: 'The sewing barn with the patchwork roof.',
+    outline: [{ x: 4240, y: 1900 }, { x: 4380, y: 1770 }, { x: 4540, y: 1780 }, { x: 4640, y: 1650 }, { x: 4790, y: 1615 }, { x: 4880, y: 1720 }, { x: 4920, y: 1860 }, { x: 4890, y: 2000 }, { x: 4860, y: 2060 }, { x: 4700, y: 2230 }, { x: 4560, y: 2180 }, { x: 4380, y: 2060 }, { x: 4260, y: 2000 }],
+  },
+  {
+    id: 'thread-fence',
+    kind: 'building',
+    about: 'The fence of thread spools left of the barn.',
+    outline: [{ x: 3380, y: 2160 }, { x: 3540, y: 2020 }, { x: 3720, y: 1930 }, { x: 3880, y: 1830 }, { x: 4080, y: 1750 }, { x: 4330, y: 1710 }, { x: 4380, y: 1770 }, { x: 4130, y: 1880 }, { x: 3920, y: 1970 }, { x: 3760, y: 2060 }, { x: 3580, y: 2160 }, { x: 3450, y: 2290 }],
+  },
+  {
+    id: 'thread-fence-east',
+    kind: 'building',
+    about: 'The fence of thread spools right of the barn.',
+    outline: [{ x: 4930, y: 1830 }, { x: 5020, y: 1825 }, { x: 5220, y: 1940 }, { x: 5430, y: 2070 }, { x: 5440, y: 2200 }, { x: 5350, y: 2200 }, { x: 5160, y: 2070 }, { x: 4930, y: 1960 }],
+  },
+  {
+    id: 'oasis-pool',
+    kind: 'water',
+    about: 'The pool of the oasis, with its stones and the two wooden animals.',
+    outline: [{ x: 3545, y: -470 }, { x: 3640, y: -545 }, { x: 3780, y: -560 }, { x: 3915, y: -525 }, { x: 3995, y: -450 }, { x: 3960, y: -340 }, { x: 3900, y: -330 }, { x: 3870, y: -390 }, { x: 3750, y: -385 }, { x: 3620, y: -400 }],
+  },
+  {
+    id: 'oasis-palms-west',
+    kind: 'pines',
+    about: 'The palms left of the oasis pool.',
+    outline: [{ x: 3430, y: -768 }, { x: 3640, y: -768 }, { x: 3600, y: -560 }, { x: 3570, y: -440 }, { x: 3500, y: -440 }, { x: 3440, y: -620 }],
+  },
+  {
+    id: 'oasis-palms-east',
+    kind: 'pines',
+    about: 'The palms right of the oasis pool.',
+    outline: [{ x: 3930, y: -768 }, { x: 4140, y: -768 }, { x: 4130, y: -640 }, { x: 4070, y: -560 }, { x: 4065, y: -420 }, { x: 3995, y: -420 }, { x: 3980, y: -560 }],
+  },
+  {
+    id: 'cloth-line',
+    kind: 'building',
+    about: 'The cloth line by the lighthouse, with its two posts.',
+    outline: [{ x: 4372, y: -475 }, { x: 4395, y: -475 }, { x: 4420, y: -430 }, { x: 4740, y: -375 }, { x: 4765, y: -395 }, { x: 4760, y: -255 }, { x: 4640, y: -275 }, { x: 4500, y: -305 }, { x: 4385, y: -320 }],
+  },
+  {
+    id: 'clay-ovens',
+    kind: 'building',
+    about: 'The three clay ovens.',
+    outline: [{ x: 4895, y: -320 }, { x: 4930, y: -390 }, { x: 4970, y: -415 }, { x: 5020, y: -410 }, { x: 5080, y: -325 }, { x: 5150, y: -300 }, { x: 5210, y: -230 }, { x: 5260, y: -190 }, { x: 5290, y: -90 }, { x: 5240, y: -60 }, { x: 5120, y: -75 }, { x: 5080, y: -150 }, { x: 4980, y: -180 }, { x: 4910, y: -250 }],
+  },
+  {
+    id: 'mesa-east',
+    kind: 'rocks',
+    about: 'The red rocks above the ovens.',
+    outline: [{ x: 4810, y: -768 }, { x: 4840, y: -600 }, { x: 4900, y: -545 }, { x: 5080, y: -500 }, { x: 5130, y: -410 }, { x: 5200, y: -440 }, { x: 5310, y: -450 }, { x: 5504, y: -440 }, { x: 5504, y: -768 }],
+  },
+  {
+    id: 'beach-crate',
+    kind: 'building',
+    about: 'The wooden crate below the purple hut.',
+    outline: [{ x: 5112, y: 1400 }, { x: 5180, y: 1355 }, { x: 5232, y: 1372 }, { x: 5225, y: 1450 }, { x: 5165, y: 1480 }, { x: 5115, y: 1455 }],
+  },
+  // The five huts and the deck chair: the same outlines that open their games.
+  ...Object.entries(BEACH_HUTS).map(([game, outline]): PaintedBlocker => ({ id: `hut-${game}`, kind: 'building', about: `The beach hut (or chair) of ${game}.`, outline })),
 ];
 
 /** True when `p` is inside `outline` (even-odd rule). */

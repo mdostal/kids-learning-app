@@ -13,10 +13,10 @@ import { findPlace, isOpen, MAIN_ROOM_NAMES, PLACES, placeCaption, starTotal, ty
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { findSpot, HOME_MAP, HOME_SPOTS, playedAtHome, spotFor, type HomeSpot, type Pt } from '../core/lantern/homeMap';
-import { MAP_ARROW_ART, mapBlock } from '../core/lantern/mapArrows';
+import { MAP_ARROW_ART } from '../core/lantern/mapArrows';
 import { allPins, childSide, guideSpots, MAP_STOPS, mapToPainting, paintingToMap, sideTowards, SIGN_PINS } from '../core/lantern/mapPins';
 import { SLIDE } from '../core/lantern/mapSlide';
-import { mapSheets, mapStops, nearestStop, type MapSheet, type MapStop } from '../core/lantern/mapStops';
+import { mapSheets, nearestStop, type MapSheet, type MapStop } from '../core/lantern/mapStops';
 import { roomGames, signCaption, signDoors, signRooms, signSkill, signStars, spotForActivity } from '../core/lantern/signRooms';
 import { paintedPlace } from '../core/lantern/places';
 import { studioRoom, studiosOf, type StudioDef } from '../core/lantern/studioList';
@@ -121,6 +121,9 @@ function roomTitle(worldId: string, zoneId: string): string {
   return zoneLabel(zoneId);
 }
 
+/** How long a finger lies on the map before it counts as resting, not as a slow press. */
+const RESTS_MS = 700;
+
 /** What one finger went down on, where, and what its lift does if the land was moving then (see `onTap`). */
 interface Press {
   target: Phaser.GameObjects.GameObject;
@@ -131,6 +134,8 @@ interface Press {
   under?: boolean;
   /** Which press it was: a later one has a higher number. */
   nth: number;
+  /** When it came down (scene time). */
+  since: number;
 }
 
 /**
@@ -152,6 +157,8 @@ export class MapScene extends Phaser.Scene {
   /** What each finger went down on, and where (see `onTap`). */
   private readonly presses = new Map<number, Press>();
   private pressCount = 0;
+  /** A tap that gave way to a finger that came down after it, and waits to see what that one does (`giveWay`). */
+  private yielded: { press: Press; timer: Phaser.Time.TimerEvent } | null = null;
   /** Where the map can rest, in the painted look: one stop while the open land fits the sheet. */
   private stops: readonly MapStop[] = MAP_STOPS;
   private slider?: MapSlider;
@@ -210,6 +217,7 @@ export class MapScene extends Phaser.Scene {
     this.cameras.main.setAlpha(1);
 
     this.presses.clear();
+    this.yielded = null;
     this.slider = undefined;
     this.settled = undefined;
     this.atRest = [];
@@ -221,9 +229,14 @@ export class MapScene extends Phaser.Scene {
       const press = this.presses.get(pointer.id);
       this.presses.delete(pointer.id);
       press?.look?.(false);
-      if (!press?.slid || pointer.wasCanceled || this.closing || this.card) return;
+      if (!press || pointer.wasCanceled || this.closing) return;
+      // The finger that came down last has ended without a tap: a hand that lay on the map before it chose nothing either.
+      if (press.nth === this.pressCount) this.dropPresses();
+      if (!press.slid || this.card) return;
       const at = screenAt(pointer);
-      if (Phaser.Math.Distance.Between(press.at.x, press.at.y, at.x, at.y) <= SLIDE.tap) press.slid(at);
+      if (Phaser.Math.Distance.Between(press.at.x, press.at.y, at.x, at.y) > SLIDE.tap) return;
+      if (this.chosenAfter(press)) this.giveWay(press, at, () => press.slid?.(at));
+      else press.slid(at);
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, letGo);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, letGo);
@@ -254,8 +267,8 @@ export class MapScene extends Phaser.Scene {
     const hereRoom = hereWorld && here.scene === SceneKey.World ? zonesOf(hereWorld)[here.zone]?.id : undefined;
     const hereSpot = hereWorld && painted ? spotFor(hereWorld.id, hereRoom) : undefined;
     const hereId = hereSpot?.id || hereWorld?.id;
-    const block = painted ? mapBlock(typeof window === 'undefined' ? '' : window.location.search) : OPEN_BLOCK;
-    this.stops = block === OPEN_BLOCK ? MAP_STOPS : mapStops(block);
+    const block = OPEN_BLOCK;
+    this.stops = MAP_STOPS;
     const slides = painted && this.stops.length > 1;
     const childAt = (inHub ? (this.scene.get(SceneKey.Hub) as MapHub | undefined)?.currentMapPt?.() : undefined) ?? hereSpot?.sign ?? { x: HOME_MAP.image.width / 2, y: HOME_MAP.image.height / 2 };
     const start = slides ? nearestStop(this.stops, childAt) : this.stops[0]!;
@@ -1246,13 +1259,14 @@ export class MapScene extends Phaser.Scene {
    * Every finger has its own press, and a tap spends the others: what lies under a resting palm is not the child's choice.
    * `slid`: what a press that began while the land was moving does when it lifts (the thing is not under it any more).
    * `wayOut`: works while another finger holds the land too.
-   * `under` (the ground, the shade round the sheet): where a hand rests. Its press gives way to a finger that came down on a
-   * thing after it, whichever lifts first: that one chose. A finger that lay on a thing before it is the one that rests.
+   * Of two fingers the one that came down last chose, whichever lifts first: an earlier press gives way to it. But
+   * `under` (the ground, the shade round the sheet) is where a hand rests, so a press on a thing does not give way to that.
+   * A later finger that only rests has chosen nothing either: then the tap that gave way counts after all (`giveWay`).
    */
   private onTap(target: Phaser.GameObjects.GameObject, act: (at: Pt, from: Pt) => void, { look, slid, wayOut, under }: Pick<Press, 'look' | 'slid' | 'wayOut' | 'under'> = {}): void {
     target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.slider?.dragged && !wayOut) return; // a finger has the land
-      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined, wayOut, under, nth: ++this.pressCount });
+      this.presses.set(pointer.id, { target, at: screenAt(pointer), look, slid: this.slider?.moving ? slid : undefined, wayOut, under, nth: ++this.pressCount, since: this.time.now });
       look?.(true);
     });
     if (look) target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => look(false));
@@ -1262,14 +1276,56 @@ export class MapScene extends Phaser.Scene {
       this.presses.delete(pointer.id);
       press.look?.(false);
       if (this.closing || pointer.wasCanceled) return;
-      if (under && [...this.presses.values()].some((p) => !p.under && p.nth > press.nth)) return;
-      this.dropPresses();
-      act(screenAt(pointer), press.at);
+      const at = screenAt(pointer);
+      const tap = (): void => {
+        this.dropPresses();
+        act(at, press.at);
+      };
+      if (this.chosenAfter(press)) this.giveWay(press, at, tap);
+      else tap();
     });
+  }
+
+  /** Whether a finger that came down after this press is on a thing, and so has the say. */
+  private chosenAfter(press: Press): boolean {
+    return [...this.presses.values()].some((p) => p.nth > press.nth && (press.under || !p.under));
+  }
+
+  /**
+   * A tap while a later finger is down: that finger has the say. When it taps, slides off or drags the land, this tap
+   * is spent (`dropPresses`; "Back to play" outlives a drag). When it is only a thumb lying there, the tap counts after
+   * `RESTS_MS`. Only a short press on a thing counts so: one that lay there as long was the hand, and the later finger
+   * is the child's. A short press on the ground, or a long one on a thing, gets a ring.
+   */
+  private giveWay(press: Press, at: Pt, tap: () => void): void {
+    const rested = this.time.now - press.since >= RESTS_MS;
+    if (press.under || rested) {
+      if (!(press.under && rested)) this.slider?.answer(at);
+      return;
+    }
+    if (this.yielded && this.yielded.press.nth > press.nth) return;
+    this.yielded?.timer.remove();
+    this.waitForLater(press, tap);
+  }
+
+  private waitForLater(press: Press, tap: () => void): void {
+    const count = this.pressCount;
+    const timer = this.time.delayedCall(RESTS_MS, () => {
+      this.yielded = null;
+      if (this.closing) return;
+      // Another finger has come down since: it gets its time too.
+      if (this.pressCount > count && this.chosenAfter(press)) this.waitForLater(press, tap);
+      else tap();
+    });
+    this.yielded = { press, timer };
   }
 
   /** No finger that is down may still tap, but for one on "Back to play" when the land begins to move (`butWayOut`). */
   private dropPresses(butWayOut = false): void {
+    if (this.yielded && !(butWayOut && this.yielded.press.wayOut && !this.yielded.press.under)) {
+      this.yielded.timer.remove();
+      this.yielded = null;
+    }
     for (const [id, p] of this.presses) {
       if (butWayOut && p.wayOut && !p.under) continue;
       p.look?.(false);

@@ -52,8 +52,8 @@ describe('the picture map shows 4 x 4 tiles at a time, in fixed stops (ow-16)', 
     expect((['left', 'right', 'up', 'down'] as const).map((side) => nextStop(stops, middle, side)?.id)).toEqual(['c-4r-2', 'c1r-2', 'c-2r-4', 'c-2r1']);
   });
 
-  it('today there is one stop: the whole open land', () => {
-    expect(mapStops(OPEN_BLOCK)).toHaveLength(1);
+  it('today there are two stops, from the lake to the village and from the village to the coast (ow-18)', () => {
+    expect(mapStops(OPEN_BLOCK).map((s) => s.cols)).toEqual([[-2, 1], [0, 3]]);
   });
 });
 

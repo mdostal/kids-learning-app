@@ -130,6 +130,7 @@ describe("the founder's baked map (2026-12-19)", () => {
       'content/devmap/exports/2026-12-29-south.json',
       'content/devmap/exports/2026-12-30-west.json',
       'content/devmap/exports/2026-12-31-orchard.json',
+      'content/devmap/exports/2027-01-01-coast.json',
     ]);
     const notes = JSON.parse(readFileSync('content/devmap/notes.json', 'utf8')) as { strokes: { id: string }[]; comments: { id: string }[] };
     const exp = founderPatch();
@@ -137,7 +138,8 @@ describe("the founder's baked map (2026-12-19)", () => {
     const south = JSON.parse(readFileSync('content/devmap/exports/2026-12-29-south.json', 'utf8')) as { strokes: { id: string }[] };
     const west = JSON.parse(readFileSync('content/devmap/exports/2026-12-30-west.json', 'utf8')) as { strokes: { id: string }[] };
     const orchard = JSON.parse(readFileSync('content/devmap/exports/2026-12-31-orchard.json', 'utf8')) as { strokes: { id: string }[] };
-    expect(notes.strokes.map((s) => s.id)).toEqual([...exp.strokes, ...paths.strokes, ...south.strokes, ...west.strokes, ...orchard.strokes].map((s) => s.id));
+    const coast = JSON.parse(readFileSync('content/devmap/exports/2027-01-01-coast.json', 'utf8')) as { strokes: { id: string }[] };
+    expect(notes.strokes.map((s) => s.id)).toEqual([...exp.strokes, ...paths.strokes, ...south.strokes, ...west.strokes, ...orchard.strokes, ...coast.strokes].map((s) => s.id));
     expect(notes.comments.map((c) => c.id)).toEqual([...new Set([...exp.comments, ...paths.comments].map((c) => c.id))]);
   });
 

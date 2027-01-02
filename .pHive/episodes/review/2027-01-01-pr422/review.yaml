@@ -84,3 +84,14 @@ rounds:
     what: 'Two stops: a thumb on the edge of the screen closed the map after another finger had dragged the land.'
     outcome: fixed
     test: tests/e2e/map-slide.spec.ts (fails on b640911a)
+- commit: 20917f9f
+  verdict: passed
+  findings:
+  - severity: improvement
+    what: '"Back to play" pressed first and lifted first closes the map while another finger is on a place.'
+    outcome: 'fixed in ow-18: the later press has the choice'
+    test: tests/e2e/map-slide.spec.ts
+  - severity: improvement
+    what: A finger that slid off its place and lifted left the press of a resting hand alive, which then opened a card.
+    outcome: fixed in ow-18
+    test: tests/e2e/map-slide.spec.ts

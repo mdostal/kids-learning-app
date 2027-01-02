@@ -44,6 +44,5 @@ class WestJoins(unittest.TestCase):
         self.assertEqual({k: v for k, v in found.items() if v[0] > PIECE_LIMIT['tiles']}, {})
 
     def test_nor_on_the_large_tiles(self):
-        cols = range(-2, 2)  # ow-18 opens the coast, brings its large tiles and makes this OPEN
-        large = {(c, r): c3.rgb(f'{WORLDS}/tiles2x/c{c}r{r}.webp') for c in cols for r in range(-1, 3)}
-        self.no_piece_stands_out(large, 172, PIECE_LIMIT['tiles2x'], cols)
+        large = {(c, r): c3.rgb(f'{WORLDS}/tiles2x/c{c}r{r}.webp') for c in OPEN for r in range(-1, 3)}
+        self.no_piece_stands_out(large, 172, PIECE_LIMIT['tiles2x'], OPEN)

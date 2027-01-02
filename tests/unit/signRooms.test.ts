@@ -3,9 +3,10 @@ import { LINES } from '../../src/content';
 import type { AreaLock } from '../../src/core/areaLock';
 import { LANTERN_ASSETS, signKey } from '../../src/core/lantern/assets';
 import { HOME_SPOTS, livesAtDoor, spotCritterNode, SPOT_CRITTERS, spotFor, spotNode, TRAIL_NODES, trailNode, type HomeSpot } from '../../src/core/lantern/homeMap';
-import { guideMarkerAt, MAP_PIN_GAP, paintingToMap, SIGN_PINS, signOnMap } from '../../src/core/lantern/mapPins';
+import { allPins, guideMarkerAt, guideSpots, MAP_PIN_GAP, paintingToMap, SIGN_PINS, signOnMap } from '../../src/core/lantern/mapPins';
+import { mapStops, type MapStop } from '../../src/core/lantern/mapStops';
 import { placeGames, signActivities, signCaption, signRooms, signSkill, signStars, spotForActivity } from '../../src/core/lantern/signRooms';
-import { tileAt } from '../../src/core/lantern/worldMap';
+import { OPEN_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { GEO } from '../../src/core/geography';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { MAP_SHEET, mapCaptionBox, mapChipBox, type Box } from '../../src/core/layout';
@@ -25,6 +26,10 @@ const SPLIT = ['letters', 'numbers', 'writing'];
 const wholeLock = (worldId: string): AreaLock => ({ kind: 'world', worldId });
 /** A child in the painted look whom no grown-up has locked in: the one who walks the map (ow-14). */
 const WALKS = { painted: true, locked: false };
+/** The two stops of the picture map, each with its pins (ow-16, ow-18). */
+const STOPS = mapStops(OPEN_BLOCK);
+const PINS = allPins(STOPS);
+const pinned = (stop: MapStop): HomeSpot[] => HOME_SPOTS.filter((s) => PINS[stop.id]![s.id]);
 
 describe('every room has one sign', () => {
   it.each(PLACES.map((p) => p.id))('%s: each room is behind exactly one sign, and the sign opens one of its own rooms', (id) => {
@@ -45,7 +50,7 @@ describe('every room has one sign', () => {
       // Nor a place whose rooms are elsewhere.
       if (s.doors) expect([s.placeId, s.zoneId, s.zoneIds], s.id).toEqual([undefined, undefined, undefined]);
     }
-    expect(HOME_SPOTS.filter((s) => s.doors).map((s) => s.id)).toEqual(['painting']);
+    expect(HOME_SPOTS.filter((s) => s.doors).map((s) => s.id)).toEqual(['painting', 'huts']);
   });
 
   it('the book house opens the Reading Cabin, the toy blocks the Sprout Patch, the letter box the Paper Porch', () => {
@@ -86,15 +91,21 @@ describe('"you are here" on the picture map', () => {
   it('hides no pin\'s picture, wherever the guide stands, and is never far from that spot', () => {
     let furthest = 0;
     for (const [id, at] of Object.entries(TRAIL_NODES)) {
-      const marker = guideMarkerAt(at);
-      for (const pin of Object.values(SIGN_PINS)) {
-        // The marker is 64 px across, the picture on a pin 84.
-        expect(Math.hypot(pin.x - marker.x, pin.y - marker.y), id).toBeGreaterThanOrEqual(32 + 42);
+      const spots = guideSpots(at, STOPS, (stop) => PINS[stop.id]!);
+      expect(spots.size, id).toBeGreaterThan(0);
+      for (const stop of STOPS) {
+        const marker = spots.get(stop.id);
+        if (!marker) continue;
+        for (const pin of Object.values(PINS[stop.id]!)) {
+          // The marker is 64 px across, the picture on a pin 84.
+          expect(Math.hypot(pin.x - marker.x, pin.y - marker.y), `${id} on ${stop.id}`).toBeGreaterThanOrEqual(32 + 42);
+        }
+        const own = paintingToMap(at, stop);
+        furthest = Math.max(furthest, Math.hypot(marker.x - own.x, marker.y - own.y));
       }
-      const own = paintingToMap(at);
-      furthest = Math.max(furthest, Math.hypot(marker.x - own.x, marker.y - own.y));
     }
-    expect(furthest).toBeLessThanOrEqual(90);
+    // 90 while the map was one sheet; a little more beside an arrow, and further than that the arrow wears the child's face (ow-18).
+    expect(furthest).toBeLessThanOrEqual(120);
   });
 
   it('at the farm shop it stands off the Shape Shop pin, closer to it than to any other', () => {
@@ -253,22 +264,26 @@ describe('the two new signs on the land', () => {
 
 describe('the picture map\'s pins come from the signs', () => {
   const overlap = (a: Box, b: Box, gap: number) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
-  const boxes = (id: string): Box[] => {
-    const p = SIGN_PINS[id]!;
+  const boxes = (stop: MapStop, id: string): Box[] => {
+    const p = PINS[stop.id]![id]!;
     const r = MAP_SHEET.pin;
     return [{ left: p.x - r, right: p.x + r, top: p.y - r, bottom: p.y + r }, mapCaptionBox(p, signCaption(sign(id)).length), mapChipBox(p, 2)];
   };
 
-  it('one pin for every sign', () => {
-    expect(Object.keys(SIGN_PINS).sort()).toEqual(HOME_SPOTS.map((s) => s.id).sort());
+  it('a pin for every sign, on each stop whose land it stands on', () => {
+    for (const stop of STOPS) {
+      const there = HOME_SPOTS.filter((s) => tileAt(s.sign).col >= stop.cols[0] && tileAt(s.sign).col <= stop.cols[1]);
+      expect(pinned(stop).map((s) => s.id), stop.id).toEqual(there.map((s) => s.id));
+    }
+    expect(new Set(STOPS.flatMap(pinned))).toEqual(new Set(HOME_SPOTS));
   });
 
   it('each stays by its sign: nearer to it than to any other, and never far', () => {
-    for (const s of HOME_SPOTS) {
-      const pin = SIGN_PINS[s.id]!;
-      const far = (o: HomeSpot) => Math.hypot(signOnMap(o).x - pin.x, signOnMap(o).y - pin.y);
+    for (const stop of STOPS) for (const s of pinned(stop)) {
+      const pin = PINS[stop.id]![s.id]!;
+      const far = (o: HomeSpot) => Math.hypot(signOnMap(o, stop).x - pin.x, signOnMap(o, stop).y - pin.y);
       expect(far(s), s.id).toBeLessThanOrEqual(115);
-      for (const o of HOME_SPOTS) if (o !== s) expect(far(o), `${s.id} pin by the ${o.id} sign`).toBeGreaterThan(far(s));
+      for (const o of pinned(stop)) if (o !== s) expect(far(o), `${s.id} pin by the ${o.id} sign`).toBeGreaterThan(far(s));
     }
   });
 
@@ -276,11 +291,11 @@ describe('the picture map\'s pins come from the signs', () => {
     const P = MAP_SHEET.paper;
     const at = (x: number, y: number, r: number): Box => ({ left: x - r, right: x + r, top: y - r, bottom: y + r });
     const others = [...(['left', 'right'] as const).map((h) => at(MAP_SHEET.close[h].x, MAP_SHEET.close[h].y, MAP_SHEET.close.size / 2)), at(GEO.open.x, GEO.open.y, GEO.open.r)];
-    HOME_SPOTS.forEach((s, i) => {
-      for (const b of boxes(s.id)) {
+    for (const stop of STOPS) pinned(stop).forEach((s, i) => {
+      for (const b of boxes(stop, s.id)) {
         expect(b.left >= P.left + 4 && b.right <= P.right - 4 && b.top >= P.top + 4 && b.bottom <= P.bottom - 4, `${s.id} on the paper`).toBe(true);
-        for (const o of others) expect(overlap(b, o, 6), `${s.id} under a button`).toBe(false);
-        for (const t of HOME_SPOTS.slice(i + 1)) for (const c of boxes(t.id)) expect(overlap(b, c, MAP_PIN_GAP), `${s.id} and ${t.id}`).toBe(false);
+        for (const o of stop === STOPS[0] ? others : others.slice(0, 2)) expect(overlap(b, o, 6), `${s.id} under a button`).toBe(false);
+        for (const t of pinned(stop).slice(i + 1)) for (const c of boxes(stop, t.id)) expect(overlap(b, c, MAP_PIN_GAP), `${s.id} and ${t.id}`).toBe(false);
       }
     });
   });

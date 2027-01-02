@@ -53,7 +53,7 @@ Instead of paywalled flashcards, noisy ads, or dark-pattern subscriptions, kids 
 1. **Letter Garden (Phonics, Reading & Spelling — 4 zones, 19 activities):**
    - *Sprout Patch:* Find the Letter, Letter Pairs, Letter Sounds, ABC Train, Look & Find.
    - *Block Bridge:* Spin Blocks (Easy), Alphabet Wheel (Hard), Holiday Words, Bigger Words (4–5 letters).
-   - *Picture Pond:* Picture & Word, Missing Letter, First Sound, Rhyme Time, Syllable Clap, Blend It.
+   - *Picture Pond* (*Word Beach*, out on the map, from the version after 1.1): Picture & Word, Missing Letter, First Sound, Rhyme Time, Syllable Clap, Blend It.
    - *Word Tree:* Word Families, Dolch Sight Word Pop, Sight Word Memory, Compound Word Puzzles, Sentence Builder, Spelling Bee.
 2. **Counting Cove (Math & Number Sense — 4 zones, 19 activities):**
    - *Tide Pools:* Count & Tap, Match the Amount, Ten-Frame Boats, More or Less, Quick Look (subitizing).

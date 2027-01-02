@@ -25,6 +25,19 @@ interface Rect {
  */
 export const SHELL_SHORE_SAND: Rect = { x: 1400, y: 540, width: 1352, height: 250 };
 
+/**
+ * The sand of the coast (ow-18), read off the painting: the desert round the oasis down to the dunes, the beach at the
+ * west end of the crossing, the sandbar, the beach of the huts and the south bank. Between them lie the stepping stones.
+ */
+export const COAST_SAND: readonly Rect[] = [
+  { x: 2752, y: -620, width: 2050, height: 600 },
+  { x: 4700, y: -200, width: 480, height: 360 },
+  { x: 2880, y: 640, width: 540, height: 660 },
+  { x: 3940, y: 890, width: 550, height: 300 },
+  { x: 4760, y: 590, width: 500, height: 840 },
+  { x: 3480, y: 1440, width: 1480, height: 210 },
+];
+
 /** The frozen plaza pond: ice takes no print and gets its own soft tick (Rich). */
 const ICE: Rect = {
   x: ICE_POND.area.x - ICE_POND.area.width / 2,
@@ -42,12 +55,12 @@ export function onIce(p: Pt): boolean {
 
 /**
  * What a foot leaves a print in at map point `p`: snow where it lies thick enough, sand on the
- * Shell Shore beach, otherwise nothing (meadow, cobbles, wooden decks, ice and water).
+ * Shell Shore beach and the coast, otherwise nothing (meadow, cobbles, wooden decks, ice and water).
  */
 export function surfaceAt(p: Pt): FootSurface {
   if (onIce(p)) return 'none';
   if (snowfallAt(p) >= 0.25) return 'snow';
-  if (inRect(p, SHELL_SHORE_SAND)) return 'sand';
+  if (inRect(p, SHELL_SHORE_SAND) || COAST_SAND.some((r) => inRect(p, r))) return 'sand';
   return 'none';
 }
 

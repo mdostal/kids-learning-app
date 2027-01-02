@@ -53,8 +53,10 @@ const painting = () => {
 };
 const doors = () => {
   expect(HOME_DOORS, 'HOME_DOORS').toBeDefined();
-  expect(HOME_DOORS).toHaveLength(3);
-  return HOME_DOORS;
+  // The orchard's own. The six of Word Beach are in openEast.test.ts (ow-18).
+  const mine = HOME_DOORS.filter((d) => d.placeId === 'calm');
+  expect(mine).toHaveLength(3);
+  return mine;
 };
 /** The junction a door is played from. */
 const doorNode = (d: (typeof HOME_DOORS)[number]): TrailNode => gameNode({ node: spotNode(painting()) } as HomePlay, d);

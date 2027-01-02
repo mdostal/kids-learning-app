@@ -11,6 +11,7 @@
  */
 
 import { GAME_HEIGHT, GAME_WIDTH } from '../layout';
+import { BEACH_HUTS, boxRound } from './beachHuts';
 
 export interface Pt {
   x: number;
@@ -208,7 +209,12 @@ export const TRAIL_NODES = {
   // Stops from Dev Mode export content/devmap/exports/2026-12-31-orchard.json (npm run devmap:apply).
   orchardApples: { x: -2240, y: 2108 },
 
-  // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
+  // Stops from Dev Mode export content/devmap/exports/2027-01-01-coast.json (npm run devmap:apply).
+  coastRock: { x: 3320, y: 900 }, coastStones: { x: 3600, y: 1270 }, sandbar: { x: 4420, y: 1055 }, huts: { x: 4905, y: 1105 },
+  hutsEnd: { x: 4850, y: 690 }, oasis: { x: 4000, y: -255 }, oasisPalm: { x: 4560, y: -555 }, breadOvens: { x: 4850, y: -195 },
+  duneEnd: { x: 5150, y: 125 }, southBank: { x: 4330, y: 1575 }, starfishSand: { x: 3590, y: 1640 }, barnView: { x: 4490, y: 1670 },
+
+  // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json, 2027-01-01-coast.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
   s1p9: { x: 22, y: 1021 }, s1p11: { x: 113, y: 976 }, s1p13: { x: 200, y: 922 }, s1p14: { x: 293, y: 880 },
   s1p16: { x: 387, y: 840 }, s1p17: { x: 440, y: 800 }, s1p18: { x: 445, y: 728 }, s3p2: { x: -816, y: 843 },
@@ -260,8 +266,29 @@ export const TRAIL_NODES = {
   s46p13: { x: -2118, y: 90 }, s46p15: { x: -2173, y: 175 }, s46p17: { x: -2206, y: 270 }, s46p19: { x: -2234, y: 366 },
   s46p21: { x: -2223, y: 464 }, s46p24: { x: -2156, y: 598 }, s46p27: { x: -2219, y: 734 }, s46p30: { x: -2310, y: 853 },
   s46p32: { x: -2326, y: 948 }, s46p34: { x: -2272, y: 1033 }, s46p37: { x: -2161, y: 1131 }, s46p39: { x: -2117, y: 1218 },
-  s47p1: { x: -1989, y: 2103 }, s47p3: { x: -2089, y: 2101 }, s47p4: { x: -2139, y: 2104 }, x1n0: { x: -469, y: 901 },
-  x4n1: { x: 762, y: 1133 }, x4n8: { x: -748, y: 183 }, x9n0: { x: -345, y: 1830 }, x9n1: { x: 1035, y: 2060 },
+  s47p1: { x: -1989, y: 2103 }, s47p3: { x: -2089, y: 2101 }, s47p4: { x: -2139, y: 2104 }, s48p0: { x: 2274, y: 617 },
+  s48p2: { x: 2351, y: 682 }, s48p4: { x: 2446, y: 712 }, s48p5: { x: 2493, y: 731 }, s48p7: { x: 2586, y: 766 },
+  s48p9: { x: 2686, y: 770 }, s48p11: { x: 2787, y: 774 }, s48p13: { x: 2886, y: 754 }, s48p15: { x: 2984, y: 735 },
+  s48p16: { x: 3035, y: 735 }, s48p18: { x: 3134, y: 748 }, s48p20: { x: 3234, y: 765 }, s48p22: { x: 3308, y: 827 },
+  s48p24: { x: 3255, y: 1009 }, s48p26: { x: 3218, y: 1102 }, s48p28: { x: 3211, y: 1202 }, s48p29: { x: 3234, y: 1247 },
+  s48p32: { x: 3360, y: 1327 }, s48p34: { x: 3457, y: 1319 }, s48p35: { x: 3506, y: 1306 }, s49p1: { x: 3700, y: 1258 },
+  s49p4: { x: 3835, y: 1202 }, s49p6: { x: 3935, y: 1195 }, s49p8: { x: 4020, y: 1141 }, s49p10: { x: 4105, y: 1088 },
+  s49p12: { x: 4198, y: 1051 }, s49p14: { x: 4298, y: 1042 }, s49p17: { x: 4543, y: 1088 }, s49p19: { x: 4640, y: 1084 },
+  s49p22: { x: 4763, y: 1146 }, s49p24: { x: 4863, y: 1131 }, s50p2: { x: 4916, y: 960 }, s50p5: { x: 4918, y: 814 },
+  s51p1: { x: 2471, y: -458 }, s51p2: { x: 2522, y: -455 }, s51p4: { x: 2622, y: -448 }, s51p5: { x: 2672, y: -441 },
+  s51p7: { x: 2771, y: -428 }, s51p8: { x: 2821, y: -421 }, s51p10: { x: 2921, y: -410 }, s51p12: { x: 3021, y: -410 },
+  s51p13: { x: 3072, y: -410 }, s51p15: { x: 3172, y: -410 }, s51p16: { x: 3222, y: -409 }, s51p18: { x: 3318, y: -378 },
+  s51p20: { x: 3410, y: -338 }, s51p22: { x: 3503, y: -299 }, s51p24: { x: 3600, y: -275 }, s51p26: { x: 3700, y: -262 },
+  s51p28: { x: 3800, y: -250 }, s51p30: { x: 3900, y: -262 }, s52p1: { x: 4095, y: -288 }, s52p3: { x: 4173, y: -351 },
+  s52p4: { x: 4212, y: -383 }, s52p6: { x: 4289, y: -447 }, s52p7: { x: 4328, y: -480 }, s52p10: { x: 4474, y: -504 },
+  s53p1: { x: 4100, y: -248 }, s53p2: { x: 4151, y: -245 }, s53p4: { x: 4251, y: -238 }, s53p6: { x: 4351, y: -231 },
+  s53p7: { x: 4401, y: -228 }, s53p9: { x: 4502, y: -227 }, s53p11: { x: 4602, y: -227 }, s53p13: { x: 4703, y: -226 },
+  s53p15: { x: 4802, y: -211 }, s54p2: { x: 4815, y: -53 }, s54p3: { x: 4848, y: -21 }, s54p6: { x: 4986, y: 26 },
+  s54p8: { x: 5078, y: 61 }, s55p0: { x: 4847, y: 1173 }, s55p2: { x: 4800, y: 1260 }, s55p4: { x: 4753, y: 1347 },
+  s55p6: { x: 4693, y: 1425 }, s55p9: { x: 4578, y: 1517 }, s55p12: { x: 4440, y: 1566 }, s55p15: { x: 4245, y: 1560 },
+  s55p17: { x: 4147, y: 1546 }, s55p18: { x: 4098, y: 1541 }, s55p20: { x: 4000, y: 1531 }, s55p23: { x: 3852, y: 1530 },
+  s55p26: { x: 3707, y: 1555 }, x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 }, x4n8: { x: -748, y: 183 },
+  x9n0: { x: -345, y: 1830 }, x9n1: { x: 1035, y: 2060 },
 } as const satisfies Record<string, Pt>;
 
 export type TrailNode = keyof typeof TRAIL_NODES;
@@ -316,7 +343,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['plazaW', 'sledHill'],
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-30-west.json (npm run devmap:apply).
   ['bridgeFoot', 'painting'], ['lakeDeck', 'lakeShore'],
-  // Trails along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json), npm run devmap:apply; each export says who drew it).
+  // Trails along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json, 2027-01-01-coast.json), npm run devmap:apply; each export says who drew it).
   ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 'mail'],
   ['s1p8', 's1p9'], ['s1p8', 'mail'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'],
   ['s1p14', 's1p16'], ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'],
@@ -367,7 +394,26 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['s46p12', 's46p13'], ['s46p13', 's46p15'], ['s46p15', 's46p17'], ['s46p17', 's46p19'], ['s46p19', 's46p21'],
   ['s46p21', 's46p24'], ['s46p24', 's46p27'], ['s46p27', 's46p30'], ['s46p30', 's46p32'], ['s46p32', 's46p34'],
   ['s46p34', 's46p37'], ['s46p37', 's46p39'], ['s46p39', 'bridgeFoot'], ['s47p1', 's47p3'], ['s47p1', 'orchardTable'],
-  ['s47p3', 's47p4'], ['s47p4', 'orchardApples'], ['x9n0', 'words'],
+  ['s47p3', 's47p4'], ['s47p4', 'orchardApples'], ['s48p0', 's48p2'], ['s48p0', 'sands'], ['s48p2', 's48p4'],
+  ['s48p4', 's48p5'], ['s48p5', 's48p7'], ['s48p7', 's48p9'], ['s48p9', 's48p11'], ['s48p11', 's48p13'],
+  ['s48p13', 's48p15'], ['s48p15', 's48p16'], ['s48p16', 's48p18'], ['s48p18', 's48p20'], ['s48p20', 's48p22'],
+  ['s48p22', 'coastRock'], ['s48p24', 's48p26'], ['s48p24', 'coastRock'], ['s48p26', 's48p28'], ['s48p28', 's48p29'],
+  ['s48p29', 's48p32'], ['s48p32', 's48p34'], ['s48p34', 's48p35'], ['s48p35', 'coastStones'], ['s49p1', 's49p4'],
+  ['s49p1', 'coastStones'], ['s49p4', 's49p6'], ['s49p6', 's49p8'], ['s49p8', 's49p10'], ['s49p10', 's49p12'],
+  ['s49p12', 's49p14'], ['s49p14', 'sandbar'], ['s49p17', 's49p19'], ['s49p17', 'sandbar'], ['s49p19', 's49p22'],
+  ['s49p22', 's49p24'], ['s49p24', 'huts'], ['s50p2', 's50p5'], ['s50p2', 'huts'], ['s50p5', 'hutsEnd'],
+  ['s51p1', 's51p2'], ['s51p1', 'treasureMapStop'], ['s51p2', 's51p4'], ['s51p4', 's51p5'], ['s51p5', 's51p7'],
+  ['s51p7', 's51p8'], ['s51p8', 's51p10'], ['s51p10', 's51p12'], ['s51p12', 's51p13'], ['s51p13', 's51p15'],
+  ['s51p15', 's51p16'], ['s51p16', 's51p18'], ['s51p18', 's51p20'], ['s51p20', 's51p22'], ['s51p22', 's51p24'],
+  ['s51p24', 's51p26'], ['s51p26', 's51p28'], ['s51p28', 's51p30'], ['s51p30', 'oasis'], ['s52p1', 's52p3'],
+  ['s52p1', 'oasis'], ['s52p3', 's52p4'], ['s52p4', 's52p6'], ['s52p6', 's52p7'], ['s52p7', 's52p10'],
+  ['s52p10', 'oasisPalm'], ['s53p1', 's53p2'], ['s53p1', 'oasis'], ['s53p2', 's53p4'], ['s53p4', 's53p6'],
+  ['s53p6', 's53p7'], ['s53p7', 's53p9'], ['s53p9', 's53p11'], ['s53p11', 's53p13'], ['s53p13', 's53p15'],
+  ['s53p15', 'breadOvens'], ['s54p2', 's54p3'], ['s54p2', 'breadOvens'], ['s54p3', 's54p6'], ['s54p6', 's54p8'],
+  ['s54p8', 'duneEnd'], ['s55p0', 's55p2'], ['s55p0', 'huts'], ['s55p2', 's55p4'], ['s55p4', 's55p6'],
+  ['s55p6', 's55p9'], ['s55p9', 's55p12'], ['s55p12', 'barnView'], ['s55p12', 'southBank'], ['s55p15', 's55p17'],
+  ['s55p15', 'southBank'], ['s55p17', 's55p18'], ['s55p18', 's55p20'], ['s55p20', 's55p23'], ['s55p23', 's55p26'],
+  ['s55p26', 'starfishSand'], ['x9n0', 'words'],
 ];
 
 export interface HomeSpot {
@@ -398,6 +444,8 @@ export interface HomeSpot {
   word: string;
   /** Where the signpost's foot stands. */
   sign: Pt;
+  /** How far to the side of the board its skill label stands (screen px), where the sign of a game is right above the board. */
+  labelDx?: number;
   /**
    * The foot of the building's front door, where its exit moment plays (PANT-2666).
    * Only spots with a painted building have one; the others use the spot's node.
@@ -415,7 +463,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'letters', placeId: 'letters', zoneId: 'sprout-patch', zoneIds: ['sprout-patch', 'block-bridge'], skill: 'Letters', word: 'Letters', sign: { x: -460, y: 1140 } },
   // The book house (ow-02): the Reading Cabin has a sign of its own, in the snow by the front of the house.
   { id: 'sounds', placeId: 'letters', zoneId: 'main', zoneIds: ['main'], skill: 'Sounds and reading', name: 'Reading Cabin', word: 'Sounds', sign: { x: -1210, y: 1230 } },
-  // The schoolhouse (ow-04): the Word Tree library, with Picture Pond through its archway. No path of stones leads
+  // The schoolhouse (ow-04): the Word Tree library. Picture Pond is through its archway only for a child locked in there: its games are at Word Beach (`movedOut`). No path of stones leads
   // round to the school's door, so the sign stands on the grass by its wall, next to the painted path.
   { id: 'words', placeId: 'letters', zoneId: 'word-tree', zoneIds: ['picture-pond', 'word-tree'], skill: 'Words and spelling', name: 'Word Tree', word: 'Words', sign: { x: -570, y: 1860 } },
   { id: 'writing', placeId: 'writing', zoneId: 'main', zoneIds: ['main', 'little-letters'], word: 'Writing', sign: { x: -600, y: 760 } },
@@ -431,6 +479,8 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'house', room: true, word: 'House', sign: { x: 2335, y: 1358 }, door: { x: 2526, y: 1376 } },
   // The painting orchard (ow-10): on the grass by the west foot of the stone bridge, the river behind it.
   { id: 'painting', doors: ['calm/free-draw', 'calm/coloring', 'calm/dot-to-dot'], skill: 'Drawing and painting', name: 'Painting', word: 'Painting', sign: { x: -2115, y: 1120 } },
+  // Word Beach (ow-18): on the sand where the stepping stones come ashore, the five huts behind it.
+  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5022, y: 1112 }, labelDx: 124 },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
@@ -506,11 +556,13 @@ export const HOME_PLAYS: readonly HomePlay[] = [
  */
 export interface HomeDoor extends HomeGame {
   placeId: string;
-  /** The painted thing that opens the game as well: centre and size in painting px. The easel's is its sheet. */
-  thing: Pt & { width: number; height: number };
+  /** The painted thing that opens the game as well: centre and size in painting px. The easel's is its sheet. With an `outline`, only what is inside it. */
+  thing: Pt & { width: number; height: number; outline?: readonly Pt[] };
 }
 
-/** The painting orchard's three. Each round sign stands on open grass beside its thing, the guide beside the sign. */
+const hut = (game: keyof typeof BEACH_HUTS): HomeDoor['thing'] => ({ ...boxRound(BEACH_HUTS[game]), outline: BEACH_HUTS[game] });
+
+/** The painting orchard's three, and the six at the huts of Word Beach. Each round sign stands on open grass beside its thing, the guide beside the sign. */
 export const HOME_DOORS: readonly HomeDoor[] = [
   // Below the easel, where the stone path ends. He stands to the right, so the sheet stays in view.
   { placeId: 'calm', activityId: 'free-draw', at: { x: -2485, y: 1486 }, stand: { x: -2390, y: 1442 }, thing: { x: -2538, y: 1286, width: 236, height: 212 } },
@@ -518,6 +570,19 @@ export const HOME_DOORS: readonly HomeDoor[] = [
   { placeId: 'calm', activityId: 'coloring', at: { x: -2275, y: 1288 }, stand: { x: -2190, y: 1246 }, thing: { x: -2310, y: 1167, width: 176, height: 146 } },
   // On the grass between the path and the left end of the desk.
   { placeId: 'calm', activityId: 'dot-to-dot', at: { x: -2264, y: 1469 }, stand: { x: -2374, y: 1426 }, thing: { x: -2115, y: 1397, width: 200, height: 176 } },
+  // Word Beach (ow-18): the six word games of Picture Pond, the ones for the youngest nearest the way in.
+  // The purple hut, nearest the deck chair.
+  { placeId: 'letters', activityId: 'first-sound', at: { x: 5185, y: 1306 }, stand: { x: 5175, y: 1252 }, thing: hut('first-sound') },
+  // The green hut.
+  { placeId: 'letters', activityId: 'rhyme-time', at: { x: 5060, y: 1174 }, stand: { x: 4962, y: 1160 }, thing: hut('rhyme-time') },
+  // The hut with the blue stripes. Its sign stands right of its steps.
+  { placeId: 'letters', activityId: 'picture-word', at: { x: 5205, y: 1045 }, stand: { x: 5150, y: 1010 }, thing: hut('picture-word') },
+  // The yellow hut.
+  { placeId: 'letters', activityId: 'blend-it', at: { x: 4993, y: 916 }, stand: { x: 4985, y: 850 }, thing: hut('blend-it') },
+  // The pink hut at the far end, out of view of the sign: a junction of its own.
+  { placeId: 'letters', activityId: 'missing-letter', at: { x: 4850, y: 795 }, stand: { x: 4850, y: 740 }, node: 'hutsEnd', thing: hut('missing-letter') },
+  // The striped deck chair.
+  { placeId: 'letters', activityId: 'syllable-clap', at: { x: 4845, y: 1340 }, stand: { x: 4845, y: 1285 }, thing: hut('syllable-clap') },
 ];
 
 /** The second door of a game, if it has one. */
@@ -585,7 +650,7 @@ export interface SpotCritter {
 }
 
 /**
- * One for every place with a signpost and no HOME_PLAYS critters, picked to suit the place: the
+ * One for every place with a signpost and no HOME_PLAYS critters (and one for a room that moved out to the map), picked to suit the place: the
  * Christmas mouse by the cabin, a bookworm caterpillar by the toy blocks, an owlet over the Writing
  * bookcase, the shop mouse in the market meadow. Each stands on painted ground in view of the place's
  * junction, off the trails and clear of signs, games, houses and things (tests/unit/critters.test.ts).
@@ -599,6 +664,8 @@ export const SPOT_CRITTERS: readonly SpotCritter[] = [
   { id: 'critter-numbers-shape-shop', placeId: 'numbers', at: { x: 933, y: 1069 }, node: 'numbers' },
   { id: 'critter-woods-main', placeId: 'woods', at: { x: 965, y: -450 } },
   { id: 'critter-calm-main', placeId: 'calm', at: { x: -880, y: 90 } },
+  // Picture Pond's (ow-18): its games stand at Word Beach, and so does its critter, on the sand below the deck chair.
+  { id: 'critter-letters-picture-pond', placeId: 'letters', at: { x: 4850, y: 1455 }, node: 's55p6' },
 ];
 
 /** The junction the guide walks to to find a place's map critter: that of the sign its own room is behind. */

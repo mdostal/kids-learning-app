@@ -1,3 +1,4 @@
+import { mapSheets } from '../../src/core/lantern/mapStops';
 import { MAP_SHEET_TILES, sharpLimit } from '../../src/core/lantern/worldMap';
 import { PACKS } from '../../src/core/packList';
 import { HOME_SPOTS } from '../../src/core/lantern/homeMap';
@@ -16,7 +17,7 @@ test.use({ pinLook: null });
 test.setTimeout(waitFor(240_000));
 
 const MAP = './?tiles=large&swoop=0';
-/** The sixteen sharp tiles of the open block (twelve before the west, ow-10). */
+/** The sharp tiles of the open block. */
 const ALL = blockCells(OPEN_BLOCK).map((c) => tileId(c.col, c.row)).sort();
 
 /** Through the gate to "On this tablet". */
@@ -47,7 +48,7 @@ test('with no tap the sharp tiles are saved once the map has been up for 10 s, a
   await expectScene(page, 'home');
   await packArrives(page);
   expect(await sharpSaved(page)).toEqual(ALL);
-  expect(ALL).toHaveLength(16);
+  expect(ALL).toHaveLength(24);
   // The worker fetched each once; the map itself asked the server for none.
   expect(asked.filter((a) => a.worker)).toHaveLength(SHARP_TILES);
 
@@ -81,7 +82,7 @@ test('a tile in view does not change when its sharp picture arrives; it is sharp
   await expect.poll(() => sharpShown(page), { timeout: waitFor(30_000) }).toContain('home');
 });
 
-test('the picture map weighs as much as three tiles: the sharp tiles are as many as memory allows with it, while it is open and after (ow-10, ow-16)', async ({ page }) => {
+test('each sheet of the picture map weighs as much as three tiles: the sharp tiles are as many as memory allows with it, while it is open and after (ow-10, ow-16)', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'plazaE' }] }));
   });
@@ -93,8 +94,9 @@ test('the picture map weighs as much as three tiles: the sharp tiles are as many
   await expectScene(page, 'home');
   await expect.poll(async () => (await sharpShown(page)).length, { timeout: waitFor(40_000), message: 'four tiles are in view here, all sharp' }).toBe(4);
   await openMap(page);
-  // Before ow-16 the map drew all sixteen open tiles, and one of the four had to go.
-  const allowed = async (): Promise<number> => sharpLimit(((await page.locator('#game').getAttribute('data-world-tiles')) ?? '').split(' ').filter(Boolean).length + MAP_SHEET_TILES);
+  // Room is made for every sheet the map has: two since the coast (ow-18).
+  const sheets = mapSheets(OPEN_BLOCK).length;
+  const allowed = async (): Promise<number> => sharpLimit(((await page.locator('#game').getAttribute('data-world-tiles')) ?? '').split(' ').filter(Boolean).length + sheets * MAP_SHEET_TILES);
   expect((await sharpShown(page)).length, 'sharp tiles under the open map').toBe(await allowed());
   await page.clock.runFor(2_000); // the sheet of the picture map arrives
   await tapSpot(page, SPOTS.map);
@@ -126,7 +128,7 @@ test('"Keep the download small": nothing sharp is asked for, the words say so, a
   // A grown-up may want them all the same, and that choice stays.
   await smallSwitch(page, 'off').click();
   await expect(smallSwitch(page, 'off')).toHaveAttribute('aria-pressed', 'true');
-  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 16 saved\. The rest arrive while the game is open\.$/);
+  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 24 saved\. The rest arrive while the game is open\.$/);
   await page.goto(MAP);
   await expectScene(page, 'home');
   await packArrives(page);
@@ -146,21 +148,35 @@ test('with a small download from the first launch, the whole open map and a game
   await context.setOffline(true);
 
   // The tiles round the woods in the north, round the farm shop in the south, and round Cloud Meadow and the book house
-  // in the west are the whole open block.
+  // in the west, and round Word Beach and the oasis on the coast, are the whole open block.
   const game = page.locator('#game');
   const seen = new Set<string>();
   await page.goto(MAP);
   await expectScene(page, 'home');
-  for (const [sign, tile, col, row] of [['woods', 'c0r-1', 0, -1], ['shapes', 'c0r2', 0, 2], ['calm', 'c-1r0', -1, 0], ['sounds', 'c-1r1', -1, 1]] as const) {
-    await hopTo(page, sign);
-    await expect(game).toHaveAttribute('data-world-tile', tile);
+  const around = async (tile: string, col: number, row: number): Promise<void> => {
+    await expect(game).toHaveAttribute('data-world-tile', tile, { timeout: waitFor(15_000) });
     const cells = blockCells(OPEN_BLOCK).filter((c) => Math.abs(c.col - col) <= 1 && Math.abs(c.row - row) <= 1).map((c) => (c.col === 0 && c.row === 0 ? 'home' : tileId(c.col, c.row)));
     for (const id of cells) {
       await expect(game, `${id} is there`).toHaveAttribute('data-world-tiles', new RegExp(`(^| )${id}( |$)`), { timeout: waitFor(15_000) });
       seen.add(id);
     }
+  };
+  for (const [sign, tile, col, row] of [['woods', 'c0r-1', 0, -1], ['shapes', 'c0r2', 0, 2], ['calm', 'c-1r0', -1, 0], ['sounds', 'c-1r1', -1, 1]] as const) {
+    await hopTo(page, sign);
+    await around(tile, col, row);
   }
-  expect(seen.size).toBe(16);
+  // No sign asks "go in?" on the coast: the child wakes up there.
+  for (const [node, tile, col, row] of [['huts', 'c3r1', 3, 1], ['oasis', 'c2r-1', 2, -1]] as const) {
+    await page.evaluate((at) => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress')!);
+      for (const c of saved.children) c.homeAt = at;
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    }, node);
+    await page.goto(MAP);
+    await expectScene(page, 'home');
+    await around(tile, col, row);
+  }
+  expect(seen.size).toBe(24);
   expect(await sharpShown(page)).toEqual([]);
 
   // The first game of every place on the map, by the grown-ups' list, each from a cold start.

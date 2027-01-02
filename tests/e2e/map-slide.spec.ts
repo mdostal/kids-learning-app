@@ -4,9 +4,8 @@ import { answerCard } from './lantern-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
 /*
- * The picture map goes from stop to stop (ow-16): what needs a browser and a finger. `?map=wide` shows the map with the
- * coast, two columns more than today's open land, so it has two stops; the picture of the new columns is not in the
- * build, which is how the map looks while it loads. The rules of stops, pins and drags are in tests/unit/mapStops and
+ * The picture map goes from stop to stop (ow-16): what needs a browser and a finger. The open land is six tiles wide
+ * (ow-18), so the map has two stops. The rules of stops, pins and drags are in tests/unit/mapStops and
  * mapSlide.
  */
 test.use({ pinLook: null });
@@ -76,20 +75,20 @@ async function focusMirror(page: Page, name: string): Promise<void> {
   await expect(button).toBeFocused();
 }
 
-async function wideMap(page: Page, child: { calm?: boolean; homeAt?: string } = {}, hints = '3'): Promise<void> {
+async function theMap(page: Page, child: { calm?: boolean; homeAt?: string } = {}, hints = '3'): Promise<void> {
   await page.addInitScript(([own, seen]) => {
     (window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true;
     localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], ...own }] }));
     localStorage.setItem('kla.mapHint', seen);
   }, [child, hints] as const);
-  await page.goto('/?look=lantern&quality=lite&map=wide&swoop=0');
+  await page.goto('/?look=lantern&quality=lite&swoop=0');
   await expectScene(page, 'home');
   await welcomed(page);
   await openMap(page);
 }
 
 test('the arrow takes a child to the land beside it and back, and a pin there opens', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   await at(page, 'west');
   await expect(game(page)).toHaveAttribute('data-map-arrows', /^right\*?:\d+,\d+$/);
   // Painting stands on the west only, Christmas on both.
@@ -114,7 +113,7 @@ test('the arrow takes a child to the land beside it and back, and a pin there op
 });
 
 test('a finger drags the land: far enough goes on, a little goes back, and nothing opens from a drag', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   const pin = await mapSpot(page, 'house');
   await fingers(page, drag(1, pin, -100)); // from a pin, and not far enough
   await at(page, 'west');
@@ -131,7 +130,7 @@ test('a finger drags the land: far enough goes on, a little goes back, and nothi
 });
 
 test('a palm resting on a pin opens nothing when another finger has dragged the land', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   const palm = await mapSpot(page, 'letters');
   await fingers(page, [{ type: 'start', id: 1, ...palm }, ...drag(2, GROUND, -300, null), { type: 'end', id: 1, ...palm, ms: 100 }]);
   await expect(game(page)).toHaveAttribute('data-map-slide', 'moving');
@@ -148,7 +147,7 @@ test('a palm resting on a pin opens nothing when another finger has dragged the 
 });
 
 test('a touch the tablet takes away leaves the land on the nearest stop', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   await fingers(page, drag(1, GROUND, -200, 'cancel')); // past the 140 px of a real lift, but nearer to where it was
   await at(page, 'west');
   await fingers(page, drag(1, GROUND, -400, 'cancel'));
@@ -157,7 +156,7 @@ test('a touch the tablet takes away leaves the land on the nearest stop', async 
 });
 
 test('what a child presses while the land moves is not lost: the ground answers, and the map stays', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   const [x, y] = middle('right');
   await fingers(page, [{ type: 'start', id: 1, x, y }, { type: 'end', id: 1, x, y, ms: 40 }, { type: 'start', id: 1, ...GROUND, ms: 20 }, { type: 'end', id: 1, ...GROUND }]);
   await at(page, 'east');
@@ -169,7 +168,7 @@ test('what a child presses while the land moves is not lost: the ground answers,
 });
 
 test('by keyboard in Calm: the arrow says where it leads, the focus waits on the way back, and nothing slides', async ({ page }) => {
-  await wideMap(page, { calm: true });
+  await theMap(page, { calm: true });
   const arrow = (name: string) => page.locator(`#a11y-mirrors button[aria-label^="${name}"]`);
   await expect(arrow('See the beach side')).toBeVisible();
   await arrow('See the beach side').focus();
@@ -193,7 +192,7 @@ test('by keyboard in Calm: the arrow says where it leads, the focus waits on the
 });
 
 test('the way back wears the child’s own face and the lantern of the day’s place', async ({ page }) => {
-  await wideMap(page, { homeAt: 'painting' });
+  await theMap(page, { homeAt: 'painting' });
   await at(page, 'west');
   // Both are on this stop: nothing on the arrow, and the lantern hangs on the pin, its picture too (it loads after the pin is drawn).
   await expect(game(page)).toHaveAttribute('data-map-arrows', /^right:/);
@@ -218,7 +217,7 @@ test('the way back wears the child’s own face and the lantern of the day’s p
 });
 
 test('the first openings show that the land moves: a nudge, and it is home again', async ({ page }) => {
-  await wideMap(page, {}, '0');
+  await theMap(page, {}, '0');
   const pins = await game(page).getAttribute('data-map-pins');
   const seen = () => page.evaluate(() => localStorage.getItem('kla.mapHint'));
   await expect.poll(seen).toBe('1');
@@ -232,7 +231,7 @@ test('the first openings show that the land moves: a nudge, and it is home again
 });
 
 test('by keyboard the focus can be seen after a place’s card opens and after it closes', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   await focusMirror(page, 'Christmas');
   const ring = () => page.evaluate(() => !!document.activeElement?.matches('#a11y-mirrors .a11y-mirror:focus-visible'));
   await page.keyboard.press('Enter');
@@ -244,8 +243,8 @@ test('by keyboard the focus can be seen after a place’s card opens and after i
   await expect.poll(ring).toBe(true);
 });
 
-/** Tap the right arrow and, while the land is on its way, put a finger on a pin where it is at that moment; it lifts `ms` later in the same place. */
-async function pressPassingPin(page: Page, id: string, ms: number, then: Step[] = []): Promise<void> {
+/** Tap the right arrow and, while the land is on its way, put a finger on a pin where it is at that moment; it lifts `ms` later in the same place (`first`: what else happens just before). */
+async function pressPassingPin(page: Page, id: string, ms: number, then: Step[] = [], first?: () => Promise<void>): Promise<void> {
   const [x, y] = middle('right');
   await fingers(page, [{ type: 'start', id: 1, x, y }, { type: 'end', id: 1, x, y, ms: 0 }]);
   const spot = await page.evaluate(async (name) => {
@@ -261,24 +260,43 @@ async function pressPassingPin(page: Page, id: string, ms: number, then: Step[] 
     const clientX = r.left + (at.x / 1180) * r.width;
     const clientY = r.top + (at.y / 820) * r.height;
     const touch = new Touch({ identifier: 7, target: canvas, clientX, clientY, pageX: clientX, pageY: clientY });
+    (window as unknown as { __down: Map<number, Touch> }).__down.set(7, touch); // still on the glass for what comes next (`fingers`)
     canvas.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, changedTouches: [touch], touches: [touch], targetTouches: [touch] }));
     return at;
   }, `map-${id}`);
   await page.waitForTimeout(ms);
-  await fingers(page, [{ type: 'end', id: 7, ...spot, ms: 0 }, ...then]);
+  await first?.();
+  await fingers(page, [{ type: 'end', id: 7, ...spot, ms: then.length ? 60 : 0 }, ...then]);
 }
 
 for (const [when, ms] of [['while it still moves', 60], ['after it has come to rest', 900]] as const) {
   test(`a place pressed while the land moves opens, its finger lifted ${when}`, async ({ page }) => {
-    await wideMap(page);
+    await theMap(page);
     await pressPassingPin(page, 'shore', ms);
     await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
     await expect(game(page)).toHaveAttribute('data-map-stop', 'c0r-1');
   });
 }
 
+test('a place pressed while the land moves gives way to a place pressed after it, whichever finger lifts first', async ({ page }) => {
+  await theMap(page);
+  await page.evaluate(() => {
+    const el = document.getElementById('game')!;
+    const seen = ((window as unknown as { __cards: string[] }).__cards = [] as string[]);
+    new MutationObserver(() => seen.push(el.dataset.mapCard!)).observe(el, { attributeFilter: ['data-map-card'] });
+  });
+  const lifts: Step[] = [];
+  await pressPassingPin(page, 'shore', 900, lifts, async () => {
+    const later = await mapSpot(page, 'christmas');
+    await fingers(page, [{ type: 'start', id: 2, ...later, ms: 60 }]);
+    lifts.push({ type: 'end', id: 2, ...later });
+  });
+  await expect(game(page)).toHaveAttribute('data-map-card', 'christmas');
+  expect(await page.evaluate(() => (window as unknown as { __cards: string[] }).__cards)).not.toContain('shore');
+});
+
 test('a place pressed while the land moves does not open on a map that is put away', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   await pressPassingPin(page, 'shore', 0, [{ type: 'start', id: 2, ...SPOTS.mapClose }, { type: 'end', id: 2, ...SPOTS.mapClose }]);
   await expect(game(page)).toHaveAttribute('data-map', '0');
   await page.waitForTimeout(700);
@@ -286,7 +304,7 @@ test('a place pressed while the land moves does not open on a map that is put aw
 });
 
 test('ground pressed on the way answers with a ring even when the finger lifts at rest, and a palm that was down before does nothing', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   const [x, y] = middle('right');
   await fingers(page, [{ type: 'start', id: 1, x, y }, { type: 'end', id: 1, x, y, ms: 40 }, { type: 'start', id: 1, ...GROUND, ms: 1_000 }, { type: 'end', id: 1, ...GROUND, ms: 100 }]);
   await at(page, 'east');
@@ -299,7 +317,7 @@ test('ground pressed on the way answers with a ring even when the finger lifts a
 });
 
 test('a tap during the first nudge opens its card, and no pin comes back around it', async ({ page }) => {
-  await wideMap(page, {}, '0');
+  await theMap(page, {}, '0');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('kla.mapHint'))).toBe('1');
   const pin = await mapSpot(page, 'maker');
   await fingers(page, [{ type: 'start', id: 1, ...pin, ms: 70 }, { type: 'end', id: 1, ...pin }]);
@@ -315,7 +333,7 @@ test('a tap during the first nudge opens its card, and no pin comes back around 
 });
 
 test('"Back to play" works while another finger holds the land', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   await fingers(page, [...drag(1, GROUND, -60, null), { type: 'start', id: 2, ...SPOTS.mapClose, ms: 100 }, { type: 'end', id: 2, ...SPOTS.mapClose }]);
   await expect(game(page)).toHaveAttribute('data-map', '0');
 });
@@ -327,7 +345,7 @@ test('an arrow whose picture arrives under the finger still takes the child ther
     await held;
     await route.continue();
   });
-  await wideMap(page);
+  await theMap(page);
   const [x, y] = middle('right');
   await fingers(page, [{ type: 'start', id: 1, x, y }]);
   const here = page.waitForResponse((r) => r.url().includes('map-arrows'));
@@ -339,7 +357,7 @@ test('an arrow whose picture arrives under the finger still takes the child ther
 });
 
 test('a touch the tablet takes away from an arrow or a pin is no tap', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   const [x, y] = middle('right');
   const pin = await mapSpot(page, 'house');
   await fingers(page, [{ type: 'start', id: 1, x, y, ms: 100 }, { type: 'cancel', id: 1, x, y, ms: 100 }, { type: 'start', id: 1, ...pin, ms: 100 }, { type: 'cancel', id: 1, ...pin, ms: 100 }]);
@@ -352,7 +370,7 @@ test('a touch the tablet takes away from an arrow or a pin is no tap', async ({ 
 });
 
 test('in Calm a second Enter goes back, and the focus with it', async ({ page }) => {
-  await wideMap(page, { calm: true });
+  await theMap(page, { calm: true });
   await focusMirror(page, 'See the beach side');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label')?.startsWith('See the orchard side'), undefined, { polling: 'raf', timeout: waitFor(5_000) });
@@ -361,7 +379,7 @@ test('in Calm a second Enter goes back, and the focus with it', async ({ page })
   await at(page, 'west');
 });
 
-test("today's map: a palm that lay on the ground while a card came and went does not send the guide off", async ({ page }) => {
+test("a palm that lay on the ground while a card came and went does not send the guide off", async ({ page }) => {
   await page.goto('/?look=lantern&quality=lite&swoop=0');
   await expectScene(page, 'home');
   await welcomed(page);
@@ -376,7 +394,28 @@ test("today's map: a palm that lay on the ground while a card came and went does
   await nothingOpened(page);
 });
 
-test("today's map: a palm that lifts first gives way to the finger on a place", async ({ page }) => {
+for (const [what, spot] of [['the ground', () => ({ x: 420, y: 180 })], ['the edge of the screen', () => ({ x: 8, y: 450 })], ['another place', (page: Page) => mapSpot(page, 'house')]] as const) {
+  test(`a palm that lay on ${what} and lifts first does not choose, however long the finger on a place stays down`, async ({ page }) => {
+    await theMap(page);
+    const palm = await spot(page);
+    const pin = await mapSpot(page, 'shore');
+    await fingers(page, [{ type: 'start', id: 1, ...palm, ms: 1_000 }, { type: 'start', id: 2, ...pin, ms: 80 }, { type: 'end', id: 1, ...palm, ms: 1_200 }, { type: 'end', id: 2, ...pin }]);
+    await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
+  });
+}
+
+test('a place pressed while a tap waits for a resting thumb has the say', async ({ page }) => {
+  await theMap(page);
+  const thumb = await mapSpot(page, 'shore');
+  const pin = await mapSpot(page, 'letters');
+  await fingers(page, [
+    { type: 'start', id: 1, ...SPOTS.mapClose, ms: 80 }, { type: 'start', id: 2, ...thumb, ms: 80 }, { type: 'end', id: 1, ...SPOTS.mapClose, ms: 500 },
+    { type: 'start', id: 3, ...pin, ms: 400 }, { type: 'end', id: 3, ...pin },
+  ]);
+  await expect(game(page)).toHaveAttribute('data-map-card', 'letters');
+});
+
+test("a palm that lifts first gives way to the finger on a place", async ({ page }) => {
   await page.goto('/?look=lantern&quality=lite&swoop=0');
   await expectScene(page, 'home');
   await welcomed(page);
@@ -390,7 +429,7 @@ test("today's map: a palm that lifts first gives way to the finger on a place", 
 });
 
 for (const [what, rest] of [['a thumb on the edge of the screen', () => ({ x: 8, y: 450 })], ['a palm on a pin', (page: Page) => mapSpot(page, 'shore')]] as const) {
-  test(`today's map: with ${what}, a tap on the ground still sends the guide there`, async ({ page }) => {
+  test(`with ${what}, a tap on the ground still sends the guide there`, async ({ page }) => {
     await page.goto('/?look=lantern&quality=lite&swoop=0');
     await expectScene(page, 'home');
     await welcomed(page);
@@ -406,7 +445,7 @@ for (const [what, rest] of [['a thumb on the edge of the screen', () => ({ x: 8,
 }
 
 test('a thumb that rests on the edge of the screen while another finger drags the land does not close the map', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   const edge = { x: 8, y: 450 };
   await fingers(page, [{ type: 'start', id: 2, ...edge, ms: 60 }, ...drag(1, GROUND, -400)]);
   await at(page, 'east');
@@ -415,13 +454,13 @@ test('a thumb that rests on the edge of the screen while another finger drags th
 });
 
 test('a press on "Back to play" counts although another finger then drags the land', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   await fingers(page, [{ type: 'start', id: 2, ...SPOTS.mapClose, ms: 60 }, ...drag(1, GROUND, -60, null), { type: 'end', id: 2, ...SPOTS.mapClose }]);
   await expect(game(page)).toHaveAttribute('data-map', '0');
 });
 
 test('opened from inside a place, a quick second tap on the arrow is answered too', async ({ page }) => {
-  await wideMap(page);
+  await theMap(page);
   await tapSpot(page, SPOTS.mapClose);
   await expect(game(page)).toHaveAttribute('data-map', '0');
   await openMap(page);
@@ -442,14 +481,37 @@ test('opened from inside a place, a quick second tap on the arrow is answered to
   await nothingOpened(page);
 });
 
-test("today's map has one stop: no arrow, and a drag moves nothing", async ({ page }) => {
-  await page.goto('/?look=lantern&quality=lite&swoop=0');
-  await expectScene(page, 'home');
-  await welcomed(page);
-  await openMap(page);
-  const pins = await game(page).getAttribute('data-map-pins');
-  await fingers(page, drag(1, await mapSpot(page, 'shore'), -300));
-  expect(await game(page).getAttribute('data-map-arrows')).toBeNull();
-  expect(await game(page).getAttribute('data-map-pins')).toBe(pins);
+test('"Back to play" gives way to a place pressed after it, whichever finger lifts first', async ({ page }) => {
+  await theMap(page);
+  const pin = await mapSpot(page, 'shore');
+  await fingers(page, [{ type: 'start', id: 1, ...SPOTS.mapClose, ms: 80 }, { type: 'start', id: 2, ...pin, ms: 80 }, { type: 'end', id: 1, ...SPOTS.mapClose, ms: 100 }, { type: 'end', id: 2, ...pin }]);
+  await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
+  await page.waitForTimeout(900); // and the press that gave way is spent
+  await expect(game(page)).toHaveAttribute('data-map', '1');
+  await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
+});
+
+test('a thumb that comes to rest on a place does not swallow "Back to play"', async ({ page }) => {
+  await theMap(page);
+  const pin = await mapSpot(page, 'shore');
+  await fingers(page, [{ type: 'start', id: 1, ...SPOTS.mapClose, ms: 80 }, { type: 'start', id: 2, ...pin, ms: 80 }, { type: 'end', id: 1, ...SPOTS.mapClose }]);
+  await expect(game(page)).toHaveAttribute('data-map', '0', { timeout: waitFor(5_000) });
+});
+
+test('a finger that slides off its place and lifts has chosen nothing, and neither has a hand that lay there before', async ({ page }) => {
+  await theMap(page);
+  const palm = await mapSpot(page, 'shore');
+  const pin = await mapSpot(page, 'letters');
+  const off = { x: pin.x, y: pin.y - 110 };
+  await fingers(page, [{ type: 'start', id: 1, ...palm, ms: 80 }, { type: 'start', id: 2, ...pin, ms: 80 }, { type: 'move', id: 2, ...off, ms: 60 }, { type: 'end', id: 2, ...off, ms: 100 }]);
+  await fingers(page, [{ type: 'end', id: 1, ...palm, ms: 100 }]);
   await nothingOpened(page);
+});
+
+test('a later touch the tablet takes away does not spend the finger that is still on a place', async ({ page }) => {
+  await theMap(page);
+  const pin = await mapSpot(page, 'shore');
+  const other = await mapSpot(page, 'letters');
+  await fingers(page, [{ type: 'start', id: 1, ...pin, ms: 80 }, { type: 'start', id: 2, ...other, ms: 80 }, { type: 'cancel', id: 2, ...other, ms: 100 }, { type: 'end', id: 1, ...pin }]);
+  await expect(game(page)).toHaveAttribute('data-map-card', 'shore');
 });

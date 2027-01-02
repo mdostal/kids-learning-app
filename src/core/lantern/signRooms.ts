@@ -8,10 +8,27 @@ import { findPlace, placeCaption } from '../places';
 import { allActivities, findWorld, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../worlds';
 import { doorSpot, HOME_DOORS, livesAtDoor, spotFor, type HomeDoor, type HomeSpot, type Visitor } from './homeMap';
 
-/** The rooms behind a sign, in walking order (none for the Dress-up House, which is not a learning place). */
-export function signRooms(spot: HomeSpot): ZoneDef[] {
-  const world = spot.placeId ? findWorld(spot.placeId) : undefined;
-  return world ? zonesOf(world).filter((z) => spot.zoneIds?.includes(z.id)) : [];
+/** The child a sign is for: one who walks on the home map. */
+const WALKER: Visitor = { painted: true, locked: false };
+
+/**
+ * The open-air sign a room has moved to (ow-18): every game of the room lives at a door for this child, so there is
+ * nothing in it to open. Picture Pond is one: its six games are at Word Beach. Such a room is behind no sign, no
+ * archway leads to it and no card shows it. For a child who finds games in the room, nothing.
+ */
+export function movedOut(worldId: string, zone: ZoneDef, who: Visitor): HomeSpot | undefined {
+  const doors = zone.activities.map((a) => livesAtDoor(worldId, a.id, who));
+  return doors[0] && doors.every((d) => d) ? doorSpot(doors[0]) : undefined;
+}
+
+/**
+ * The rooms behind a sign, in walking order (none for the Dress-up House, which is not a learning place), without
+ * those that have moved out to the map for this child (`movedOut`).
+ */
+export function signRooms(spot: HomeSpot, who: Visitor = WALKER): ZoneDef[] {
+  const { placeId } = spot;
+  const world = placeId ? findWorld(placeId) : undefined;
+  return placeId && world ? zonesOf(world).filter((z) => spot.zoneIds?.includes(z.id) && !movedOut(placeId, z, who)) : [];
 }
 
 /**
@@ -30,7 +47,7 @@ export function placeGames(world: WorldDef, who: Visitor): ActivitySpot[] {
 /** Every game behind a sign, in its rooms. */
 export function signActivities(spot: HomeSpot, who: Visitor): ActivitySpot[] {
   const { placeId } = spot;
-  return placeId ? signRooms(spot).flatMap((z) => roomGames(placeId, z, who)) : [];
+  return placeId ? signRooms(spot, who).flatMap((z) => roomGames(placeId, z, who)) : [];
 }
 
 /** The games that stand beside an open-air sign, in the sign's order, each with the place it belongs to (none for any other sign). */

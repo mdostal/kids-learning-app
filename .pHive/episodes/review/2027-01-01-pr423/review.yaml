@@ -1,0 +1,59 @@
+pr: 423
+story: ow-18-open-the-coast
+skill_invoked: skills/review/SKILL.md
+mode: sequential
+rounds:
+- commit: 9bdc6c7a
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: '"Back to play" (or a place) pressed while a later finger only rests on a place was lost without an answer.'
+    outcome: 'fixed: the later finger has 0.7 s to choose, then the earlier press counts'
+    test: tests/e2e/map-slide.spec.ts (fails on 407ffb73)
+  - severity: improvement
+    what: With words on signs, Word Beach's label covered the Blend It sign.
+    outcome: 'fixed: the label stands beside the board, clear of the sign in any font (the wider font on GitHub pushed the first version back over it)'
+    test: tests/e2e/lantern.spec.ts, data-labels-on-signs (fails without the shift), and tests/unit/openEast.test.ts
+  - severity: improvement
+    what: No browser test for the sticker book, today's path and the beach critter (AC4).
+    outcome: tests added
+    test: tests/e2e/open-east.spec.ts
+  - severity: nit
+    what: While the land slides, the later of two presses did not have the say.
+    outcome: fixed
+    test: tests/e2e/map-slide.spec.ts (fails without the check)
+  - severity: nit
+    what: The comment on the Word Tree sign still sent every child to Picture Pond.
+    outcome: fixed
+  - severity: nit
+    what: A lock that ends over Picture Pond with a Maker Barn or Shell Shore game open led to the flat room.
+    outcome: fixed by reading; no test, not reproduced
+  - severity: nit
+    what: A thing with an outline ignored a Dev Mode move.
+    outcome: fixed by reading; no test
+  - severity: nit
+    what: The beach greeting plays while the grown-ups' sheet is still open.
+    outcome: 'left: every room does the same; noted for triage'
+- commit: da9545fa
+  verdict: needs_revision
+  findings:
+  - severity: critical
+    what: A palm that lay on the map and lifted first acted in place of the finger on a place, when that finger stayed down 0.7 s.
+    outcome: 'fixed: only a short press on a thing can come back'
+    test: tests/e2e/map-slide.spec.ts (fails on da9545fa)
+  - severity: nit
+    what: A waiting tap could spend the press of a third finger.
+    outcome: 'fixed: that finger gets its time too'
+    test: tests/e2e/map-slide.spec.ts (fails on da9545fa)
+  - severity: nit
+    what: Two comments were wrong or in the wrong place.
+    outcome: fixed
+- commit: c300d3c5
+  verdict: passed
+  findings:
+  - severity: nit
+    what: A palm that rested on a pin and lifts gets a ring and a tap sound.
+    outcome: 'left: it cannot be told from a long press, which deserves an answer'
+  - severity: nit
+    what: A hand on a pin for under 0.7 s counts when the later finger then rests 0.7 s.
+    outcome: 'left: it is the same as "Back to play" with a resting thumb'

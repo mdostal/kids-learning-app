@@ -1,6 +1,7 @@
 import { lockAllowsZone, type AreaLock } from './areaLock';
 import { doorSpot, findDoor, findSpot, spotFor } from './lantern/homeMap';
 import { archPictureOf, paintedPlace, type ArchBox, type Hotspot, type WaySpot } from './lantern/places';
+import { movedOut } from './lantern/signRooms';
 import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
 
@@ -25,7 +26,8 @@ export type Archway = { to: 'room'; zone: number } | { to: 'map'; sign?: string 
  * place this is decided (ow-02):
  * - two rooms behind the same sign are joined: the archway leads to the next room;
  * - when the next room has a sign of its own the row is cut there: the archway leads outside, to the sign of
- *   the room the child is in. The first room's door leads outside too;
+ *   the room the child is in. The first room's door leads outside too, and so does the archway to a room whose
+ *   games all stand on the map (`movedOut`, ow-18);
  * - a child a grown-up has locked to a place has no map, so for them every archway leads to the next room,
  *   cut or not, as far as the lock lets them go, and none leads outside.
  *
@@ -40,7 +42,8 @@ export function archway(worldId: string, zone: number, side: 'back' | 'next', lo
   const next = zones[to];
   if (lock) return next && lockAllowsZone(lock, worldId, next.id) ? { to: 'room', zone: to } : null;
   const sign = signs ? spotFor(worldId, here.id) : undefined;
-  if (next && (!signs || spotFor(worldId, next.id) === sign)) return { to: 'room', zone: to };
+  const shut = next && movedOut(worldId, next, { painted: signs, locked: false });
+  if (next && !shut && (!signs || spotFor(worldId, next.id) === sign)) return { to: 'room', zone: to };
   if (!next && side === 'next') return null;
   return { to: 'map', ...(sign ? { sign: sign.id } : {}) };
 }

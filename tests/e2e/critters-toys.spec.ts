@@ -46,6 +46,7 @@ test.describe('critters for every place', () => {
     const playCritters = HOME_PLAYS.reduce((n, p) => n + p.critters.length, 0);
     expect(marks.length).toBe(SPOT_CRITTERS.length + playCritters);
 
+    const found: string[] = [];
     for (const place of ['christmas', 'letters'] as const) {
       const critter = SPOT_CRITTERS.find((c) => c.placeId === place)!;
       const id = critter.id;
@@ -61,13 +62,14 @@ test.describe('critters for every place', () => {
       await tapDesign(page, at!.x, at!.y);
       await expect(game).not.toHaveAttribute('data-home-critter', new RegExp(`${id}:`), { timeout: waitFor(30_000) });
       expect(await finds(page)).toContain(id);
+      found.push(id);
     }
     // Found is found: they do not come back on the next visit.
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    for (const place of ['christmas', 'letters']) {
-      await expect(game).not.toHaveAttribute('data-home-critter', new RegExp(`critter-${place}-`));
-    }
+    for (const id of found) await expect(game).not.toHaveAttribute('data-home-critter', new RegExp(`${id}:`));
+    // The Letter Garden's other one sits at the beach (ow-18), and is still to be found.
+    await expect(game).toHaveAttribute('data-home-critter', /critter-letters-picture-pond:/);
     expect(errors).toEqual([]);
   });
 });
