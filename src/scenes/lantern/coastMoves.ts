@@ -4,7 +4,8 @@
  * `still` (Calm, or the device asks for reduced motion): each answers without moving, or by no more than a stir.
  */
 import Phaser from 'phaser';
-import { HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
+import { HOME_MAP, toScreen } from '../../core/lantern/homeMap';
+import { upperEdge } from '../../core/lantern/coastThings';
 import type { ThingPart } from '../../core/lantern/worldThings';
 import { createCanvasTexture } from '../canvasTexture';
 import type { ThingMoved } from './southThings';
@@ -26,21 +27,8 @@ function run(scene: Phaser.Scene, ms: number, step: (t: number) => void, end: ()
   scene.tweens.add({ targets: way, t: 1, duration: ms, onUpdate: () => step(way.t), onComplete: end });
 }
 
-/**
- * Where the cord holds the cloth at `x`. An outline begins with the points along the cord, from left to right; beyond
- * them, over a side that hangs askew, the cord's line goes on.
- */
-function cordAt(outline: readonly Pt[], x: number): number {
-  const corner = outline.findIndex((p, i) => i > 0 && p.x <= outline[i - 1]!.x);
-  const cord = outline.slice(0, corner);
-  const past = cord.findIndex((p) => p.x >= x);
-  const next = past < 0 ? cord.length - 1 : Math.max(1, past);
-  const [a, b] = [cord[next - 1]!, cord[next]!];
-  return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
-}
-
-/** How much longer a cloth gets at the height of a gust. */
-const GUST = { rich: 0.2, still: 0.02 } as const;
+/** How much longer a cloth gets at the height of a gust. It builds up over this part of the width, from the left, where the side hangs askew. */
+const GUST = { rich: 0.22, still: 0.02, builds: 0.75 } as const;
 
 /** The canvas a cloth is drawn on while it moves: as wide as its cut, and longer by a gust. One for each cut. */
 function flapCanvas(scene: Phaser.Scene, piece: Piece, width: number, height: number): Phaser.Textures.CanvasTexture | null {
@@ -51,7 +39,7 @@ function flapCanvas(scene: Phaser.Scene, piece: Piece, width: number, height: nu
 
 /**
  * A gust goes through a cloth: it ripples down from the cord, each column a little after the one beside it, and hangs
- * still again. A column only ever gets longer than it is painted, so the painted cloth never shows beside it. The
+ * still again. A column only ever gets longer, from the cloth's own upper edge down, so the painted cloth never shows beside it. The
  * columns are drawn on one canvas, not as pictures of their own: the camera sets each picture on a whole pixel, and
  * neighbours would part in steps.
  */
@@ -61,22 +49,23 @@ export function flapCloth(scene: Phaser.Scene, part: ThingPart, piece: Piece, st
   const left = box.x - box.width / 2;
   const top = box.y - box.height / 2;
   const [w, h] = [Math.ceil(box.width * px), Math.ceil(box.height * px)];
-  const tex = flapCanvas(scene, piece, w, Math.ceil(h * (1 + 2 * GUST.rich)));
+  const tex = flapCanvas(scene, piece, w, Math.ceil(h * (1 + GUST.rich)) + 2);
   if (!tex) return;
   const ctx = tex.getContext();
   const source = scene.textures.get(piece.key).getSourceImage() as HTMLCanvasElement;
-  /** Where the cord holds each column, in px of the cut. */
-  const cords = Array.from({ length: Math.ceil(w / px) }, (_, i) => (cordAt(part.outline!, left + i + 0.5) - top) * px);
+  /** The upper edge of each column, in px of the cut. */
+  const cords = Array.from({ length: Math.ceil(w / px) }, (_, i) => (upperEdge(part.outline!, left + Math.min(i + 0.5, box.width - 0.5)) - top) * px);
+  const builds = cords.map((_, i) => Phaser.Math.SmoothStep(i, 0, cords.length * GUST.builds));
   const most: ThingMoved = { angle: 0, lift: 0, lines: 0 };
   const gust = still ? GUST.still : GUST.rich;
   const draw = (t: number): void => {
     const force = Math.min(1, t * 8) * (1 - t);
     ctx.clearRect(0, 0, tex.width, tex.height);
     cords.forEach((cord, i) => {
-      const longer = gust * force * (0.5 + 0.5 * Math.sin(t * 24 - i / 24));
+      const longer = gust * force * builds[i]! * (0.5 + 0.5 * Math.sin(t * 24 - i / 24));
       const x = i * px;
       const wide = Math.min(px, w - x);
-      // Longer from the cord down: what is over the cord is empty.
+      // Longer from its upper edge down: what is over that is empty.
       ctx.drawImage(source, x, 0, wide, h, x, -cord * longer, wide, h * (1 + longer));
       most.lift = Math.max(most.lift, (longer * (h - cord) * S) / px);
     });

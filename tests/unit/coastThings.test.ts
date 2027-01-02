@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLAY_OVENS, CLOTH_LINE, COAST_THINGS, LIGHTHOUSE_LAMP, OASIS_POOL, POST_BOX, SPOOLS } from '../../src/core/lantern/coastThings';
+import { CLAY_OVENS, CLOTH_LINE, COAST_THINGS, LIGHTHOUSE_LAMP, OASIS_POOL, POST_BOX, SPOOLS, upperEdge } from '../../src/core/lantern/coastThings';
 import { toSegment } from '../../src/core/lantern/devMapOps';
 import { TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { insideOutline } from '../../src/core/lantern/paintedGround';
@@ -69,6 +69,16 @@ describe('the things of the coast (ow-19)', () => {
       for (let y = -60; y <= 0; y += 4) {
         const both = [LIGHTHOUSE_LAMP, LIGHTHOUSE].filter((t) => touched(t, { x, y })).length;
         if (touched(LIGHTHOUSE_LAMP, { x, y: y - 4 }) || touched(LIGHTHOUSE, { x, y: y - 4 })) expect(both, `${x},${y}`).toBe(1);
+      }
+    }
+  });
+
+  it('a cloth gets longer from its own upper edge, also along the side that hangs askew: no strip of the painted one is laid bare', () => {
+    for (const { id, cut, outline } of CLOTH_LINE.parts) {
+      for (let x = cut!.x - cut!.width / 2 + 1; x < cut!.x + cut!.width / 2 - 1; x += 2) {
+        const y = upperEdge(outline!, x);
+        expect(insideOutline({ x, y: y - 0.5 }, outline!), `${id} over ${x}`).toBe(false);
+        expect(insideOutline({ x, y: y + 0.5 }, outline!), `${id} under ${x}`).toBe(true);
       }
     }
   });

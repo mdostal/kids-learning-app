@@ -70,6 +70,17 @@ export const CLAY_OVENS: WorldThing = {
   ],
 };
 
+/** The height at which an outline begins at `x`, coming from above. */
+export function upperEdge(outline: readonly Pt[], x: number): number {
+  let top = Infinity;
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length]!;
+    if (a.x === b.x || x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x)) return;
+    top = Math.min(top, a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x));
+  });
+  return top;
+}
+
 /** The cloths on the line, each from the cord down. Between them the line itself is the thing too. */
 const CLOTH_WIDE = outlineOf([4437, -441.5], [4458.5, -431], [4480, -422], [4504.5, -413], [4526.5, -407], [4512, -358.5], [4497, -310], [4453, -326.5], [4408, -341.5], [4423, -392]);
 const CLOTH_SMALL = outlineOf([4537.5, -401.5], [4558.5, -396.5], [4581.5, -392], [4602.5, -389.5], [4593, -324], [4528.5, -336]);

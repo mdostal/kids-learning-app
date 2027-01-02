@@ -58,11 +58,15 @@ async function film<K extends string>(page: Page, boxes: Record<K, Box>): Promis
       requestAnimationFrame(look);
       if (t - last < 40) return;
       last = t;
+      const now: Record<string, number[][]> = {};
       for (const [id, b] of Object.entries(boxes)) {
         ctx.drawImage(src, (b.x - b.width / 2) * k, (b.y - b.height / 2) * k, b.width * k, b.height * k, 0, 0, n, n);
         const d = ctx.getImageData(0, 0, n, n).data;
-        reel.frames[id]!.push(Array.from({ length: n * n }, (_, i) => [d[i * 4]!, d[i * 4 + 1]!, d[i * 4 + 2]!]));
+        now[id] = Array.from({ length: n * n }, (_, i) => [d[i * 4]!, d[i * 4 + 1]!, d[i * 4 + 2]!]);
       }
+      // Under WebGL with the test's own clock a look can come when the canvas has just been wiped: black everywhere.
+      if (Object.values(now).every((cells) => cells.every((c) => c[0]! + c[1]! + c[2]! === 0))) return;
+      for (const [id, cells] of Object.entries(now)) reel.frames[id]!.push(cells);
     };
     requestAnimationFrame(look);
   }, { boxes: boxes as Record<string, Box>, n: CELLS });

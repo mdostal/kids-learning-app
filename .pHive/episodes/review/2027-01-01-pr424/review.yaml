@@ -34,3 +34,14 @@ rounds:
     what: A gap between the tower and the gallery of the lighthouse walked the guide
     outcome: fixed
     test: 'coastThings.test.ts: no gap between them'
+- commit: ac10e0fc
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: The painted cloth showed as a second edge along the slanted left side of a flapping cloth
+    outcome: fixed
+    test: 'coastThings.test.ts: a cloth''s columns start at its own upper edge; and looked at on the large tiles at two px per point, six moments'
+  - severity: improvement
+    what: 'The large-tile test failed on WebGL: some pictures were all black'
+    outcome: 'fixed: the test skips pictures that are all black'
+    test: coast-things.spec.ts, 15 of 15 on WebGL and on canvas
