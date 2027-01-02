@@ -1,0 +1,37 @@
+id: ow-24-the-islands-walked-manual
+title: "The islands on a real tablet: do they look whole, sound right and feel quick?"
+description: "What the walk on the dev site could not judge: a real screen, a real finger and an ear. The walk itself is in .pHive/epics/open-world/docs/islands-walk.md."
+mode: spec-walk
+story: ow-24-the-islands-walked
+epic: open-world
+preconditions:
+  - "The dev site is open on a real tablet, better an older one, with the sound on and a new child"
+  - "The tablet already had the version before the islands, for the first step"
+steps:
+  - action: "Open the game on a tablet that has the version before the islands, tap Update, and look at the stars and the badge"
+    expected: "The new version opens by itself, the stars and badge are the same, and the picture map slides to the islands"
+    actor: tester
+  - action: "Walk with a finger over the green hill to the round stage, over the stones to both islands and on to the hamlet"
+    expected: "The walk is smooth, and the child knows where to tap next"
+    actor: tester
+  - action: "Listen to the stones over the sea on the way out and on the way back"
+    expected: "One soft note after the other, higher on the way out, lower on the way back"
+    actor: tester
+  - action: "Slide a finger over the rows of the stage, then tap them from the floor up"
+    expected: "Each row sounds higher than the one before it"
+    actor: tester
+  - action: "Pick lemons until no more come off, and wait"
+    expected: "Each leaves leaves behind, and grows back"
+    actor: tester
+  - action: "Play all five games of Number Pier with the sound on"
+    expected: "She presses when it is her turn, and finds the next game by herself"
+    actor: tester
+  - action: "Open the picture map and ask her to go to the houses on the island"
+    expected: "Write down what she taps: an island has no pin, and a tap on it closes the map"
+    actor: tester
+  - action: "Let a child who cannot read play there for five minutes, and say nothing"
+    expected: "She finds something to do by herself"
+    actor: tester
+postconditions:
+  - "What was seen and heard is written in the verdict of the story, with the tablet's name"
+  - "Each fault is in the triage queue with a picture"

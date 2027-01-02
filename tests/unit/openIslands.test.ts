@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import LEDA from '../../content/voice/leda.json';
 import { LINES } from '../../src/content';
@@ -182,6 +183,21 @@ describe('the sign and the doors of Number Pier (AC2, AC5)', () => {
   });
 });
 
+describe('a sign of the pier seen from the next junctions (ow-24)', () => {
+  /** The buttons of the top bar, on the screen: the book and the map, the lock and the sound. */
+  const BUTTONS = [{ x: 0, y: 0, width: 275, height: 128 }, { x: 960, y: 0, width: 220, height: 118 }];
+  it('is never under a button of the top bar', () => {
+    for (const node of ['stage', 'pier', 'skipStones'] as const) {
+      const at = toScreen(TRAIL_NODES[node]);
+      for (const d of doors) {
+        const b = disc(d);
+        const box = { x: b.x - b.width / 2 - at.x + GAME_WIDTH / 2, y: b.y - b.height / 2 - at.y + GAME_HEIGHT / 2, width: b.width, height: b.height };
+        for (const k of BUTTONS) expect(box.x < k.x + k.width && box.x + box.width > k.x && box.y < k.y + k.height && box.y + box.height > k.y, `${d.activityId} from ${node}`).toBe(false);
+      }
+    }
+  });
+});
+
 describe('the one rule: the room Number Pier has moved out for a child who walks (AC3)', () => {
   it('for a child who can walk there; not for one locked in, nor in the flat look', () => {
     for (const id of FIVE) {
@@ -285,6 +301,33 @@ describe('houses, boats and lemons answer a tap (AC6)', () => {
         expect(!insideOutline(part.at, t.outline!) || edge < 14, `${t.id}/${part.id} (${Math.round(edge)} px from the side)`).toBe(true);
       }
     }
+  });
+
+  it('each lemon painted on a tree that answers is picked itself: a tap on one left out would take its neighbour off (ow-24)', async () => {
+    const { data, info } = await sharp('public/assets/lantern/worlds/tiles/c4r2.webp').removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const [x0, y0] = [4 * info.width, 2 * info.height];
+    const yellow = (x: number, y: number): boolean => {
+      const i = ((y - y0) * info.width + x - x0) * 3;
+      const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!];
+      return r > 165 && b < r * 0.31 && (g - b) / (r - b) > 0.52 && (g - b) / (r - b) < 0.92;
+    };
+    const near = [-4, -2, 0, 2, 4];
+    let seen = 0;
+    for (const t of LEMON_TREES) {
+      const { x, y, width, height } = t.area;
+      for (let py = Math.ceil(y - height / 2); py <= y + height / 2; py += 2) {
+        for (let px = Math.ceil(x - width / 2); px <= x + width / 2; px += 2) {
+          if (px < x0 + 4 || py < y0 + 4 || py > y0 + info.height - 5 || !insideOutline({ x: px, y: py }, t.outline!)) continue;
+          // Beyond the side of the screen nobody sees it.
+          if (Math.abs(toScreen({ x: px, y: py }).x - toScreen(TRAIL_NODES[t.node]).x) > GAME_WIDTH / 2 - 20) continue;
+          if (!near.every((dx) => near.every((dy) => yellow(px + dx, py + dy)))) continue;
+          seen++;
+          const hit = LEMON_TREES.flatMap((o) => o.parts).some((p) => Math.hypot(p.at.x - px, p.at.y - py) < p.r + 2);
+          expect(hit, `${t.id}: a lemon at ${px}, ${py}`).toBe(true);
+        }
+      }
+    }
+    expect(seen, 'the lemons are found in the painting').toBeGreaterThan(LEMON_TREES.flatMap((t) => t.parts).length * 5);
   });
 
   it('each lemon that is picked leaves clean leaves: the patch it is mended with lies on no lemon', () => {

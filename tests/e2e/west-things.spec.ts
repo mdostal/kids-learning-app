@@ -194,8 +194,10 @@ test('an apple pops out of the grass and leaves grass, on both tiles and in the 
 
 test('a lemon leaves only leaves on its tree, and is back as it was painted (ow-22)', async ({ page }) => {
   const yellow = (l: Look): number => { const [r, g, b] = mean(l); return Math.min(r, g) - b; };
-  for (const id of ['lemons-north', 'lemon-sunny', 'lemon-path', 'lemon-east']) {
-    const lemon = pickable(id);
+  // Each in the middle of its tree: beside one at the edge the box would hold the sand behind the tree too.
+  for (const [id, part] of [['lemons-north', 'lemon-1'], ['lemons-sunny', 'lemon-2'], ['lemons-path', 'lemon-1'], ['lemons-east', 'lemon-2']] as const) {
+    const { thing } = pickable(id);
+    const lemon = { thing, part: thing.parts.find((p) => p.id === part)! };
     await wakeAt(page, lemon.thing.node);
     const { before, gone, move } = await pickIt(page, lemon);
     expect(yellow(before.itself) - yellow(gone.itself), `${id}: the yellow is gone`).toBeGreaterThan(25);

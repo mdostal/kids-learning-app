@@ -173,7 +173,11 @@ test('by keyboard in Calm: the arrow says where it leads, the focus waits on the
   await theMap(page, { calm: true });
   const arrow = (name: string) => page.locator(`#a11y-mirrors button[aria-label^="${name}"]`);
   await expect(arrow('See the beach side')).toBeVisible();
-  await arrow('See the beach side').focus();
+  // The arrow is made new when its picture has loaded, and its button is hidden for a few frames then: a focus in that gap goes nowhere.
+  await expect(async () => {
+    await arrow('See the beach side').focus();
+    await expect(arrow('See the beach side')).toBeFocused({ timeout: 500 });
+  }).toPass({ timeout: waitFor(10_000) });
   await page.evaluate(() => {
     const el = document.getElementById('game')!;
     const seen = ((window as unknown as { __focus: string[] }).__focus = [] as string[]);

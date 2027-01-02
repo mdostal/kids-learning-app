@@ -54,11 +54,14 @@ describe('world things (check C8)', () => {
       const node = toScreen(TRAIL_NODES[t.node]);
       // Of a whole house only what lights up must be seen: a knock on any part of it answers there (ow-18).
       const lit = t.outline ? t.parts : [];
-      for (const part of lit) {
+      // Of a tree with several fruits one is seen whole and the middle of each other: a half seen one is tapped too (ow-24).
+      const fruits = t.tap === 'pick' && lit.length > 1;
+      const inView = (part: (typeof lit)[number], r: number): string => {
         const at = toScreen(part.at);
-        expect(Math.abs(at.x - node.x) + part.r, `${t.id}/${part.id} across`).toBeLessThan(GAME_WIDTH / 2 - 20);
-        expect(Math.abs(at.y - node.y) + part.r, `${t.id}/${part.id} down`).toBeLessThan(GAME_HEIGHT / 2 - 20);
-      }
+        return Math.abs(at.x - node.x) + r >= GAME_WIDTH / 2 - 20 ? 'off the side' : Math.abs(at.y - node.y) + r >= GAME_HEIGHT / 2 - 20 ? 'too high or low' : 'in view';
+      };
+      for (const part of lit) expect(inView(part, fruits ? 0 : part.r), `${t.id}/${part.id}`).toBe('in view');
+      if (fruits) expect(lit.some((part) => inView(part, part.r) === 'in view'), `${t.id}: one seen whole`).toBe(true);
       if (t.outline) {
         expect(insideOutline(TRAIL_NODES[t.node], t.outline), `${t.id} covers its junction`).toBe(false);
         continue;

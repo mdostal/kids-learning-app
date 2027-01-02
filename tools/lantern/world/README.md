@@ -50,6 +50,10 @@ Playtest 2026-12-12: the launch block still showed streaked and banded trees, do
 6. `npm run map-sheets` makes the picture map's small pictures again (`worlds/map`, `map_sheets.py`). A test fails until it has run after a tile of the open land was painted.
 7. The picture map goes from stop to stop once the open land is wider or taller than 4 tiles. Each stop needs a window for its arrow: cut it in `map_arrows.py` from the land's best landmark, and name the stop in `src/core/lantern/mapArrows.ts`.
 
+A tile full of small leaves never reaches the 42 dB of check C2, and `build.py` would go up to a lossless file of over a megabyte. Look at it; if it is clean, name it in `BUSY` in `c2.py` with its own limit. `build.py` and `audit.py` both use it.
+
+`lemons.py <large tile 4,2 as PNG>` reads the lemons off the painted orchard and prints them as the `lemonTree(...)` lines of `src/core/lantern/islandThings.ts`: where each lies, and a patch of clean leaves to show when it is picked. Run it again after the orchard is painted again. The middles of the crowns in it are set by eye.
+
 ### Opening a new row: `extend_row.py`
 
 Use this when a painted row below the open block is about to open. It cuts the damaged join out as a flat pink strip, sketches new paths as plain earth bands, and lets the painter fill both in 2 x 2 windows at 4K. Three takes a window, picked by eye. What we learned on the south (2026-12-29, 15 pictures, about $4):

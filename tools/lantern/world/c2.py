@@ -18,6 +18,7 @@ from PIL import Image
 MAX_BLOCKS = 1.4         # whole tile
 MAX_BLOCKS_SQUARE = 1.6  # worst 128 x 128 square
 MIN_PSNR = 42.0          # dB against the painting (audit.py only: the app does not ship the paintings)
+BUSY = {'c4r2': 40.0}    # dB, tiles a person looked at that are full of small leaves: no blocks, but 42 dB would take a lossless file
 SQUARE = 128
 SEEN = {k: {(x, y) for x, y, _ in v} for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'c2-seen.json'))).items() if k[0] != '$'}
 
@@ -60,5 +61,5 @@ def score(tile: np.ndarray, painting: np.ndarray | None = None, name: str = '') 
     return out
 
 
-def passes(s: dict, margin: float = 0.0) -> bool:
-    return s['blocks'] <= MAX_BLOCKS - margin and s['square'] <= MAX_BLOCKS_SQUARE - margin and s.get('psnr', MIN_PSNR) >= MIN_PSNR
+def passes(s: dict, margin: float = 0.0, name: str = '') -> bool:
+    return s['blocks'] <= MAX_BLOCKS - margin and s['square'] <= MAX_BLOCKS_SQUARE - margin and s.get('psnr', MIN_PSNR) >= BUSY.get(name, MIN_PSNR)

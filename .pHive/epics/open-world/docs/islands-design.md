@@ -30,7 +30,7 @@ Columns 4..6, rows -1..2: 12 tiles, 36 open after it. The land ends in open sea.
 
 **No steps over the rock wall behind the huts.** Version 1 wanted them; they would have started on the back of the green hut. The hill does the job. Column 3 is not repainted but for the stones in the grass.
 
-On foot from the plaza, at least: stage 32 s, Number Pier 34 s, first island 41 s, second 47 s (orchard 18 s, Word Beach 26.5 s). That is far. A pin on the picture map, the day's path and the sticker book go there at once, as today.
+On foot from the plaza, at least: stage 32 s, Number Pier 34 s, first island 41 s, second 47 s (orchard 18 s, Word Beach 26.5 s). That is far. Measured on 2027-01-02 (ow-24, `islands-walk.md`): stage 35.4 s, Number Pier 32.6 s, first island 43.3 s, second about 51 s, hamlet about 61 s, the ring about 48 s. A pin on the picture map, the day's path and the sticker book go there at once, as today.
 
 **The lemon orchard** has a trail of its own, a dead end with lemons to pick on the first day.
 

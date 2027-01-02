@@ -345,9 +345,10 @@ test.describe('houses and boats answer (AC6)', () => {
 });
 
 test.describe('a lemon is picked and grows back (AC6)', () => {
-  for (const calm of [false, true]) {
-    test(`${calm ? 'in Calm it only fades' : 'it flies up'}, and the guide stays`, async ({ page }) => {
-      for (const tree of [LEMON_TREES[0]!, LEMON_TREES.find((t) => t.id === 'lemon-beach')!]) {
+  // One test a tree: a child that is saved already stays where it is when the page opens again.
+  for (const tree of ['lemons-north', 'lemons-beach'].map((id) => LEMON_TREES.find((t) => t.id === id)!)) {
+    for (const calm of [false, true]) {
+      test(`${tree.id}: ${calm ? 'in Calm it only fades' : 'it flies up'}, and the guide stays`, async ({ page }) => {
         await wakeAt(page, tree.node, { calm });
         const at = await onScreen(page, tree.parts[0]!.at);
         expect(at.y, 'it is under the top bar').toBeGreaterThan(118);
@@ -360,9 +361,40 @@ test.describe('a lemon is picked and grows back (AC6)', () => {
         else expect(went, 'px').toBeGreaterThan(30);
         await expect(game(page), 'it is back').toHaveAttribute('data-picked', 'none', { timeout: waitFor(20_000) });
         expect(await game(page).getAttribute('data-guide-at')).toBe(stood);
-      }
-    });
+      });
+    }
   }
+});
+
+test.describe('every lemon that is seen from the path is picked (ow-24)', () => {
+  for (const node of [...new Set(LEMON_TREES.map((t) => t.node))])
+    test(`from ${node}; a tap on the leaves picks one too, and the guide stays`, async ({ page }) => {
+      await page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+      await wakeAt(page, node);
+      // The makers' buttons lie over the lowest trees. The public game has none.
+      await page.evaluate(() => {
+        interface Named { name: string; setVisible(on: boolean): void }
+        const { scene } = (window as unknown as { __klaGame: { scene: { getScene(key: string): { children: { list: Named[] } } } } }).__klaGame;
+        for (const o of scene.getScene('hub').children.list) if (o.name?.startsWith('preview-')) o.setVisible(false);
+      });
+      const stood = await game(page).getAttribute('data-guide-at');
+      for (const tree of LEMON_TREES.filter((t) => t.node === node)) {
+        for (const lemon of tree.parts) {
+          const at = await onScreen(page, lemon.at);
+          expect(at.x > 15 && at.x < 1165 && at.y > 118 && at.y < 805, `${tree.id}/${lemon.id} is in view at ${at.x},${at.y}`).toBe(true);
+          await holdDesign(page, at.x, at.y);
+          await expect(game(page), `${tree.id}/${lemon.id}`).toHaveAttribute('data-picked', new RegExp(`${tree.id}/${lemon.id}( |,|$)`), { timeout: waitFor(10_000) });
+        }
+      }
+      await expect(game(page)).toHaveAttribute('data-picked', 'none', { timeout: waitFor(25_000) });
+      const tree = LEMON_TREES.find((t) => t.node === node)!;
+      // Leaves only: the patch a picked lemon is mended with lies on no lemon.
+      const { at, mend } = tree.parts[0]!;
+      const leaves = await onScreen(page, { x: at.x + mend!.clean.x, y: at.y + mend!.clean.y });
+      await holdDesign(page, leaves.x, leaves.y);
+      await expect(game(page), 'a tap on the leaves').toHaveAttribute('data-picked', new RegExp(`^${tree.id}/`), { timeout: waitFor(10_000) });
+      expect(await game(page).getAttribute('data-guide-at')).toBe(stood);
+    });
 });
 
 test('on the far island the village\'s own picture is let go, the picture map still opens painted, and it is back when the child is (memory, AC8)', async ({ page }) => {

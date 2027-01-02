@@ -2,7 +2,7 @@
 
 Columns 4 to 6, rows -1 to 2: twelve tiles, and the edge of column 3. Every picture counted at $0.27. Limit $13.
 
-**45 pictures, $12.15** (the limit was $13). Each window was painted at least twice and the better take kept:
+**46 pictures, $12.42** (the limit was $13); the last one is the new lemon orchard of 2027-01-02, after the walk (ow-24). Each window was painted at least twice and the better take kept:
 
 | Pictures | Used for | Kept |
 |---|---|---|
