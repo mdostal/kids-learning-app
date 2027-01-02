@@ -158,7 +158,7 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute(
       'data-place-labels',
       'christmas=Colors and counting|hanukkah=Counting and letters|kwanzaa=Sorting and patterns|letters=Letters|sounds=Sounds and reading|words=Words and spelling|writing=Learning to write|' +
-        'mail=Joined writing and cards|numbers=Counting and numbers|shapes=Shapes and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music|painting=Drawing and painting|huts=Hearing and building words',
+        'mail=Joined writing and cards|numbers=Counting and numbers|shapes=Shapes|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music|painting=Drawing and painting|huts=Hearing and building words|pier=Number order and counting on',
     );
     expect(ids(await game.getAttribute('data-place-labels'))).toEqual(HOME_SPOTS.flatMap((s) => (s.placeId || s.doors ? [s.id] : [])));
     await expect(game).toHaveAttribute(
@@ -167,7 +167,8 @@ test.describe('the lantern look', () => {
         'shore/rhyme-basket=Rhyming|shore/tide-pool-count=Counting|shore/treasure-map=Maps and directions|' +
         'calm/free-draw=Making|calm/coloring=Making|calm/dot-to-dot=Putting in order|' +
         'letters/first-sound=First sounds|letters/rhyme-time=Rhyming|letters/picture-word=Reading words|' +
-        'letters/blend-it=Blending sounds|letters/missing-letter=Spelling|letters/syllable-clap=Word beats',
+        'letters/blend-it=Blending sounds|letters/missing-letter=Spelling|letters/syllable-clap=Word beats|' +
+        'numbers/number-line=Number line|numbers/order-numbers=Putting in order|numbers/missing-number=Putting in order|numbers/hungry-fish=Bigger number|numbers/skip-count=Skip counting',
     );
     expect(ids(await game.getAttribute('data-game-labels'))).toEqual([...HOME_PLAYS.flatMap((p) => p.games.map((g) => `${p.placeId}/${g.activityId}`)), ...homeMap.HOME_DOORS.map((d) => `${d.placeId}/${d.activityId}`)]);
     // No label sits on another (playtest 2026-12-11).

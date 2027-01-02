@@ -232,9 +232,11 @@ export class MapScene extends Phaser.Scene {
       if (!press || pointer.wasCanceled || this.closing) return;
       // The finger that came down last has ended without a tap: a hand that lay on the map before it chose nothing either.
       if (press.nth === this.pressCount) this.dropPresses();
-      if (!press.slid || this.card) return;
+      if (!(press.slid || press.under) || this.card) return;
       const at = screenAt(pointer);
       if (Phaser.Math.Distance.Between(press.at.x, press.at.y, at.x, at.y) > SLIDE.tap) return;
+      // Pressed the ground and lifted on an arrow (or a pin) that came there under the finger: neither of them takes it, so it is answered here.
+      if (!press.slid) return this.slider?.answer(at);
       if (this.chosenAfter(press)) this.giveWay(press, at, () => press.slid?.(at));
       else press.slid(at);
     };
@@ -259,7 +261,7 @@ export class MapScene extends Phaser.Scene {
     // The sheet swallows taps that miss everything on it.
     sheet.add(this.add.zone((S.left + S.right) / 2, (S.top + S.bottom) / 2, S.right - S.left, S.bottom - S.top).setInteractive());
 
-    const painted = this.textures.exists(HOME_MAP.texture);
+    const painted = this.textures.exists(WORLD_BACKDROP.texture); // the painted look's world is loaded; the village's own tile may be let go (ow-22)
     this.scene.get(SceneKey.Hub)?.events.emit(MAP_OPENS); // it lets a large tile go before the map's sheets are loaded
     const here = nav.place;
     const inHub = here.scene === SceneKey.Hub;

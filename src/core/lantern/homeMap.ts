@@ -12,6 +12,7 @@
 
 import { GAME_HEIGHT, GAME_WIDTH } from '../layout';
 import { BEACH_HUTS, boxRound } from './beachHuts';
+import { PIER_THINGS } from './islandPaint';
 
 export interface Pt {
   x: number;
@@ -214,7 +215,13 @@ export const TRAIL_NODES = {
   hutsEnd: { x: 4850, y: 690 }, oasis: { x: 4000, y: -255 }, oasisPalm: { x: 4560, y: -555 }, breadOvens: { x: 4850, y: -195 },
   duneEnd: { x: 5150, y: 125 }, southBank: { x: 4330, y: 1575 }, starfishSand: { x: 3590, y: 1640 }, barnView: { x: 4490, y: 1670 },
 
-  // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json, 2027-01-01-coast.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
+  // Stops from Dev Mode export content/devmap/exports/2027-01-02-islands.json (npm run devmap:apply).
+  hillTop: { x: 5488, y: 347 }, beachWay: { x: 6090, y: 930 }, pier: { x: 6157, y: 985 }, stage: { x: 6640, y: 765 },
+  skipStones: { x: 7060, y: 665 }, islandOne: { x: 8040, y: 540 }, islandHouses: { x: 8690, y: 545 }, southTip: { x: 8800, y: 790 },
+  islandTwo: { x: 9110, y: -70 }, islandWest: { x: 8480, y: -240 }, hamlet: { x: 7420, y: -500 }, bayRocks: { x: 6780, y: -470 },
+  bay: { x: 5900, y: -250 }, lemonTrees: { x: 6265, y: 1900 },
+
+  // Walk points along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json, 2027-01-01-coast.json, 2027-01-02-islands.json), npm run devmap:apply; each export says who drew it): fitted to the strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
   s1p9: { x: 22, y: 1021 }, s1p11: { x: 113, y: 976 }, s1p13: { x: 200, y: 922 }, s1p14: { x: 293, y: 880 },
   s1p16: { x: 387, y: 840 }, s1p17: { x: 440, y: 800 }, s1p18: { x: 445, y: 728 }, s3p2: { x: -816, y: 843 },
@@ -287,8 +294,33 @@ export const TRAIL_NODES = {
   s54p8: { x: 5078, y: 61 }, s55p0: { x: 4847, y: 1173 }, s55p2: { x: 4800, y: 1260 }, s55p4: { x: 4753, y: 1347 },
   s55p6: { x: 4693, y: 1425 }, s55p9: { x: 4578, y: 1517 }, s55p12: { x: 4440, y: 1566 }, s55p15: { x: 4245, y: 1560 },
   s55p17: { x: 4147, y: 1546 }, s55p18: { x: 4098, y: 1541 }, s55p20: { x: 4000, y: 1531 }, s55p23: { x: 3852, y: 1530 },
-  s55p26: { x: 3707, y: 1555 }, x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 }, x4n8: { x: -748, y: 183 },
-  x9n0: { x: -345, y: 1830 }, x9n1: { x: 1035, y: 2060 },
+  s55p26: { x: 3707, y: 1555 }, s57p1: { x: 5233, y: 182 }, s57p3: { x: 5323, y: 227 }, s57p5: { x: 5404, y: 287 },
+  s57p8: { x: 5483, y: 438 }, s57p10: { x: 5519, y: 533 }, s57p12: { x: 5569, y: 621 }, s57p14: { x: 5605, y: 716 },
+  s57p16: { x: 5631, y: 812 }, s57p17: { x: 5662, y: 852 }, s57p18: { x: 5706, y: 873 }, s57p20: { x: 5805, y: 862 },
+  s57p22: { x: 5905, y: 860 }, s57p24: { x: 5996, y: 898 }, s59p1: { x: 6140, y: 847 }, s59p3: { x: 6215, y: 790 },
+  s59p6: { x: 6356, y: 761 }, s59p9: { x: 6498, y: 785 }, s60p0: { x: 6691, y: 769 }, s60p2: { x: 6793, y: 768 },
+  s60p3: { x: 6843, y: 766 }, s60p4: { x: 6894, y: 762 }, s60p5: { x: 6945, y: 754 }, s60p7: { x: 7034, y: 709 },
+  s61p0: { x: 7109, y: 649 }, s61p2: { x: 7210, y: 652 }, s61p4: { x: 7312, y: 659 }, s61p5: { x: 7363, y: 657 },
+  s61p7: { x: 7462, y: 643 }, s61p9: { x: 7561, y: 666 }, s61p11: { x: 7657, y: 635 }, s61p13: { x: 7755, y: 641 },
+  s61p15: { x: 7847, y: 599 }, s61p16: { x: 7891, y: 574 }, s61p18: { x: 7989, y: 546 }, s62p1: { x: 8140, y: 525 },
+  s62p3: { x: 8240, y: 519 }, s62p5: { x: 8341, y: 514 }, s62p7: { x: 8442, y: 506 }, s62p9: { x: 8541, y: 523 },
+  s62p10: { x: 8590, y: 533 }, s63p2: { x: 8744, y: 666 }, s64p0: { x: 8712, y: 499 }, s64p2: { x: 8720, y: 397 },
+  s64p3: { x: 8725, y: 346 }, s64p4: { x: 8754, y: 306 }, s64p6: { x: 8831, y: 261 }, s64p8: { x: 8909, y: 207 },
+  s64p10: { x: 8983, y: 149 }, s64p11: { x: 8996, y: 113 }, s64p12: { x: 9041, y: 90 }, s64p14: { x: 9121, y: 29 },
+  s65p0: { x: 9124, y: -117 }, s65p1: { x: 9106, y: -163 }, s65p3: { x: 9023, y: -214 }, s65p6: { x: 8876, y: -236 },
+  s65p8: { x: 8777, y: -233 }, s65p10: { x: 8678, y: -238 }, s65p12: { x: 8579, y: -243 }, s66p1: { x: 8381, y: -242 },
+  s66p3: { x: 8287, y: -255 }, s66p6: { x: 8140, y: -260 }, s66p9: { x: 8011, y: -321 }, s66p11: { x: 7920, y: -352 },
+  s66p13: { x: 7823, y: -372 }, s66p16: { x: 7698, y: -452 }, s66p19: { x: 7565, y: -517 }, s66p20: { x: 7516, y: -524 },
+  s67p0: { x: 7390, y: -462 }, s67p2: { x: 7298, y: -440 }, s67p4: { x: 7201, y: -442 }, s67p7: { x: 7060, y: -477 },
+  s67p10: { x: 6919, y: -509 }, s68p0: { x: 6730, y: -462 }, s68p2: { x: 6630, y: -455 }, s68p4: { x: 6528, y: -455 },
+  s68p6: { x: 6427, y: -455 }, s68p7: { x: 6377, y: -452 }, s68p9: { x: 6278, y: -435 }, s68p11: { x: 6184, y: -397 },
+  s68p13: { x: 6094, y: -352 }, s68p15: { x: 6003, y: -307 }, s68p19: { x: 5786, y: -178 }, s68p20: { x: 5741, y: -155 },
+  s68p22: { x: 5650, y: -110 }, s68p23: { x: 5605, y: -87 }, s68p25: { x: 5517, y: -37 }, s68p26: { x: 5474, y: -11 },
+  s68p27: { x: 5430, y: 15 }, s68p28: { x: 5387, y: 41 }, s68p30: { x: 5295, y: 82 }, s68p31: { x: 5248, y: 102 },
+  s69p1: { x: 6171, y: 1083 }, s69p3: { x: 6247, y: 1145 }, s69p5: { x: 6330, y: 1203 }, s69p7: { x: 6368, y: 1294 },
+  s69p9: { x: 6355, y: 1394 }, s69p11: { x: 6302, y: 1480 }, s69p13: { x: 6240, y: 1561 }, s69p15: { x: 6206, y: 1655 },
+  s69p16: { x: 6211, y: 1706 }, s69p18: { x: 6242, y: 1801 }, x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 },
+  x4n8: { x: -748, y: 183 }, x9n0: { x: -345, y: 1830 }, x9n1: { x: 1035, y: 2060 },
 } as const satisfies Record<string, Pt>;
 
 export type TrailNode = keyof typeof TRAIL_NODES;
@@ -343,7 +375,9 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['plazaW', 'sledHill'],
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-30-west.json (npm run devmap:apply).
   ['bridgeFoot', 'painting'], ['lakeDeck', 'lakeShore'],
-  // Trails along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json, 2027-01-01-coast.json), npm run devmap:apply; each export says who drew it).
+  // Trails between junctions from Dev Mode export content/devmap/exports/2027-01-02-islands.json (npm run devmap:apply).
+  ['beachWay', 'pier'],
+  // Trails along the drawn paths (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json, 2026-12-29-south.json, 2026-12-30-west.json, 2026-12-31-orchard.json, 2027-01-01-coast.json, 2027-01-02-islands.json), npm run devmap:apply; each export says who drew it).
   ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 'mail'],
   ['s1p8', 's1p9'], ['s1p8', 'mail'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'],
   ['s1p14', 's1p16'], ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'],
@@ -413,7 +447,30 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['s54p8', 'duneEnd'], ['s55p0', 's55p2'], ['s55p0', 'huts'], ['s55p2', 's55p4'], ['s55p4', 's55p6'],
   ['s55p6', 's55p9'], ['s55p9', 's55p12'], ['s55p12', 'barnView'], ['s55p12', 'southBank'], ['s55p15', 's55p17'],
   ['s55p15', 'southBank'], ['s55p17', 's55p18'], ['s55p18', 's55p20'], ['s55p20', 's55p23'], ['s55p23', 's55p26'],
-  ['s55p26', 'starfishSand'], ['x9n0', 'words'],
+  ['s55p26', 'starfishSand'], ['s57p1', 's57p3'], ['s57p1', 'duneEnd'], ['s57p3', 's57p5'], ['s57p5', 'hillTop'],
+  ['s57p8', 's57p10'], ['s57p8', 'hillTop'], ['s57p10', 's57p12'], ['s57p12', 's57p14'], ['s57p14', 's57p16'],
+  ['s57p16', 's57p17'], ['s57p17', 's57p18'], ['s57p18', 's57p20'], ['s57p20', 's57p22'], ['s57p22', 's57p24'],
+  ['s57p24', 'beachWay'], ['s59p1', 's59p3'], ['s59p1', 'beachWay'], ['s59p3', 's59p6'], ['s59p6', 's59p9'],
+  ['s59p9', 'stage'], ['s60p0', 's60p2'], ['s60p0', 'stage'], ['s60p2', 's60p3'], ['s60p3', 's60p4'],
+  ['s60p4', 's60p5'], ['s60p5', 's60p7'], ['s60p7', 'skipStones'], ['s61p0', 's61p2'], ['s61p0', 'skipStones'],
+  ['s61p2', 's61p4'], ['s61p4', 's61p5'], ['s61p5', 's61p7'], ['s61p7', 's61p9'], ['s61p9', 's61p11'],
+  ['s61p11', 's61p13'], ['s61p13', 's61p15'], ['s61p15', 's61p16'], ['s61p16', 's61p18'], ['s61p18', 'islandOne'],
+  ['s62p1', 's62p3'], ['s62p1', 'islandOne'], ['s62p3', 's62p5'], ['s62p5', 's62p7'], ['s62p7', 's62p9'],
+  ['s62p9', 's62p10'], ['s62p10', 'islandHouses'], ['s63p2', 'islandHouses'], ['s63p2', 'southTip'], ['s64p0', 's64p2'],
+  ['s64p0', 'islandHouses'], ['s64p2', 's64p3'], ['s64p3', 's64p4'], ['s64p4', 's64p6'], ['s64p6', 's64p8'],
+  ['s64p8', 's64p10'], ['s64p10', 's64p11'], ['s64p11', 's64p12'], ['s64p12', 's64p14'], ['s64p14', 'islandTwo'],
+  ['s65p0', 's65p1'], ['s65p0', 'islandTwo'], ['s65p1', 's65p3'], ['s65p3', 's65p6'], ['s65p6', 's65p8'],
+  ['s65p8', 's65p10'], ['s65p10', 's65p12'], ['s65p12', 'islandWest'], ['s66p1', 's66p3'], ['s66p1', 'islandWest'],
+  ['s66p3', 's66p6'], ['s66p6', 's66p9'], ['s66p9', 's66p11'], ['s66p11', 's66p13'], ['s66p13', 's66p16'],
+  ['s66p16', 's66p19'], ['s66p19', 's66p20'], ['s66p20', 'hamlet'], ['s67p0', 's67p2'], ['s67p0', 'hamlet'],
+  ['s67p2', 's67p4'], ['s67p4', 's67p7'], ['s67p7', 's67p10'], ['s67p10', 'bayRocks'], ['s68p0', 's68p2'],
+  ['s68p0', 'bayRocks'], ['s68p2', 's68p4'], ['s68p4', 's68p6'], ['s68p6', 's68p7'], ['s68p7', 's68p9'],
+  ['s68p9', 's68p11'], ['s68p11', 's68p13'], ['s68p13', 's68p15'], ['s68p15', 'bay'], ['s68p19', 's68p20'],
+  ['s68p19', 'bay'], ['s68p20', 's68p22'], ['s68p22', 's68p23'], ['s68p23', 's68p25'], ['s68p25', 's68p26'],
+  ['s68p26', 's68p27'], ['s68p27', 's68p28'], ['s68p28', 's68p30'], ['s68p30', 's68p31'], ['s68p31', 'duneEnd'],
+  ['s69p1', 's69p3'], ['s69p1', 'pier'], ['s69p3', 's69p5'], ['s69p5', 's69p7'], ['s69p7', 's69p9'],
+  ['s69p9', 's69p11'], ['s69p11', 's69p13'], ['s69p13', 's69p15'], ['s69p15', 's69p16'], ['s69p16', 's69p18'],
+  ['s69p18', 'lemonTrees'], ['x9n0', 'words'],
 ];
 
 export interface HomeSpot {
@@ -470,8 +527,8 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   // The red letter box (ow-02): the Paper Porch, with Loop Lane through its archway.
   { id: 'mail', placeId: 'writing', zoneId: 'paper-porch', zoneIds: ['loop-lane', 'paper-porch'], skill: 'Joined writing and cards', name: 'Paper Porch', word: 'Mail', sign: { x: -65, y: 917 } },
   { id: 'numbers', placeId: 'numbers', zoneId: 'main', zoneIds: ['main', 'hop-dock'], word: 'Counting', sign: { x: 636, y: 1217 } },
-  // The farm shop (ow-04): the Shape Shop, with Number Pier through its archway.
-  { id: 'shapes', placeId: 'numbers', zoneId: 'shape-shop', zoneIds: ['number-pier', 'shape-shop'], skill: 'Shapes and numbers', name: 'Shape Shop', word: 'Shapes', sign: { x: 745, y: 1985 }, door: { x: 558, y: 1950 } },
+  // The farm shop (ow-04): the Shape Shop. Number Pier is through its archway only for a child locked in there: its games are at the pier (`movedOut`).
+  { id: 'shapes', placeId: 'numbers', zoneId: 'shape-shop', zoneIds: ['number-pier', 'shape-shop'], skill: 'Shapes', name: 'Shape Shop', word: 'Shapes', sign: { x: 745, y: 1985 }, door: { x: 558, y: 1950 } },
   { id: 'woods', placeId: 'woods', zoneId: 'main', zoneIds: ['main', 'firefly-glen'], word: 'Woods', sign: { x: 600, y: -520 } },
   { id: 'shore', placeId: 'shore', zoneId: 'main', zoneIds: ['main', 'tide-rocks'], word: 'Shore', sign: { x: 2148, y: 515 } },
   { id: 'maker', placeId: 'maker', zoneId: 'main', zoneIds: ['main'], word: 'Making', sign: { x: 1212, y: 1072 } },
@@ -481,6 +538,8 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'painting', doors: ['calm/free-draw', 'calm/coloring', 'calm/dot-to-dot'], skill: 'Drawing and painting', name: 'Painting', word: 'Painting', sign: { x: -2115, y: 1120 } },
   // Word Beach (ow-18): on the sand where the stepping stones come ashore, the five huts behind it.
   { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5010, y: 1200 }, labelUnder: true },
+  // Number Pier (ow-22): on the sand before the pier, above the felt fish.
+  { id: 'pier', doors: ['numbers/number-line', 'numbers/order-numbers', 'numbers/missing-number', 'numbers/hungry-fish', 'numbers/skip-count'], skill: 'Number order and counting on', name: 'Number Pier', word: 'Number Pier', sign: { x: 6281, y: 925 }, labelUnder: true },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
@@ -561,8 +620,9 @@ export interface HomeDoor extends HomeGame {
 }
 
 const hut = (game: keyof typeof BEACH_HUTS): HomeDoor['thing'] => ({ ...boxRound(BEACH_HUTS[game]), outline: BEACH_HUTS[game] });
+const atPier = (game: keyof typeof PIER_THINGS): HomeDoor['thing'] => ({ ...boxRound(PIER_THINGS[game]), outline: PIER_THINGS[game] });
 
-/** The painting orchard's three, and the six at the huts of Word Beach. Each round sign stands on open grass beside its thing, the guide beside the sign. */
+/** The painting orchard's three, the six at the huts of Word Beach, and the five at Number Pier. Each round sign stands on open grass beside its thing, the guide beside the sign. */
 export const HOME_DOORS: readonly HomeDoor[] = [
   // Below the easel, where the stone path ends. He stands to the right, so the sheet stays in view.
   { placeId: 'calm', activityId: 'free-draw', at: { x: -2485, y: 1486 }, stand: { x: -2390, y: 1442 }, thing: { x: -2538, y: 1286, width: 236, height: 212 } },
@@ -584,6 +644,17 @@ export const HOME_DOORS: readonly HomeDoor[] = [
   { placeId: 'letters', activityId: 'missing-letter', at: { x: 4850, y: 795 }, stand: { x: 4850, y: 740 }, node: 'hutsEnd', thing: hut('missing-letter') },
   // The striped deck chair.
   { placeId: 'letters', activityId: 'syllable-clap', at: { x: 4845, y: 1340 }, stand: { x: 4845, y: 1285 }, thing: hut('syllable-clap') },
+  // Number Pier (ow-22): the five games of the room Number Pier. The first four are in view of the sign.
+  // The frog on the pier's first post.
+  { placeId: 'numbers', activityId: 'number-line', at: { x: 6412, y: 855 }, stand: { x: 6412, y: 801 }, thing: atPier('number-line') },
+  // The seal on the pier; its round sign is on the sand behind.
+  { placeId: 'numbers', activityId: 'order-numbers', at: { x: 6560, y: 838 }, stand: { x: 6560, y: 784 }, thing: atPier('order-numbers') },
+  // The buoy; its round sign is on the sand before it.
+  { placeId: 'numbers', activityId: 'missing-number', at: { x: 6405, y: 1150 }, stand: { x: 6295, y: 1170 }, thing: atPier('missing-number') },
+  // The felt fish on the sand.
+  { placeId: 'numbers', activityId: 'hungry-fish', at: { x: 6095, y: 1045 }, stand: { x: 6095, y: 991 }, thing: atPier('hungry-fish') },
+  // The flat stones behind the stage, where the way to the islands begins: a junction of its own.
+  { placeId: 'numbers', activityId: 'skip-count', at: { x: 7002, y: 512 }, stand: { x: 7092, y: 596 }, node: 'skipStones', thing: atPier('skip-count') },
 ];
 
 /** The second door of a game, if it has one. */
@@ -667,6 +738,8 @@ export const SPOT_CRITTERS: readonly SpotCritter[] = [
   { id: 'critter-calm-main', placeId: 'calm', at: { x: -880, y: 90 } },
   // Picture Pond's (ow-18): its games stand at Word Beach, and so does its critter, on the sand below the deck chair.
   { id: 'critter-letters-picture-pond', placeId: 'letters', at: { x: 4850, y: 1455 }, node: 's55p6' },
+  // Number Pier's (ow-22): on the sand below the round sign of the fish.
+  { id: 'critter-numbers-number-pier', placeId: 'numbers', at: { x: 6016, y: 1064 }, node: 'pier' },
 ];
 
 /** The junction the guide walks to to find a place's map critter: that of the sign its own room is behind. */

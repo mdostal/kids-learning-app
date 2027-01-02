@@ -167,15 +167,14 @@ describe('tilePlan', () => {
     for (const tile of rest.load) expect(shown.has(tile.id)).toBe(false);
   });
 
-  it('drops only tiles whose middle is more than keep tiles from the guide, and never drops home', () => {
+  it('drops only tiles whose middle is more than keep tiles from the guide, the village too (ow-22)', () => {
     const grid = makeGrid(3);
     // The guide stands in the middle of (3, 0). Middles of (1, 0) and (1, 2) are exactly 2 tiles away: kept.
-    // Home is 3 away and never dropped. (0, 1), (-1, 0) and (2, 3) are 3 or more away: dropped.
+    // Home, (0, 1), (-1, 0) and (2, 3) are 3 or more away: dropped.
     const shown = new Set([HOME_TILE_ID, 't_2_0', 't_1_0', 't_1_2', 't_0_1', 't_-1_0', 't_2_3']);
     const plan = tilePlan(centerOf(3, 0), shown, 1, 2, grid);
 
-    expect(plan.drop.sort()).toEqual(['t_-1_0', 't_0_1', 't_2_3']);
-    expect(plan.drop).not.toContain(HOME_TILE_ID);
+    expect(plan.drop.sort()).toEqual([HOME_TILE_ID, 't_-1_0', 't_0_1', 't_2_3']);
     expect(plan.drop).not.toContain('t_1_0');
     expect(plan.drop).not.toContain('t_1_2');
   });
@@ -214,10 +213,12 @@ describe('tilePlan', () => {
     expect(fromCoast.load.map((t) => t.id).sort()).toEqual([tileId(2, -1), tileId(2, 0), tileId(2, 1)].sort());
     expect(fromCoast.drop).toEqual([]);
 
-    // The huts stand at the east edge of the open land: nothing past it loads, but with every painted tile shown (?world=all).
+    // The houses of the last island stand at the east edge of the open land: nothing past it loads. South of Shell Shore the closed land shows with every painted tile (?world=all).
     const open = new Set(blockTiles(OPEN_BLOCK).map((t) => t.id));
-    expect(tilePlan(TRAIL_NODES.huts, open).load).toEqual([]);
-    expect(tilePlan(TRAIL_NODES.huts, open, 1, 2, blockTiles(PAINTED_BLOCK)).load.map((t) => t.id).sort()).toEqual([tileId(4, 0), tileId(4, 1), tileId(4, 2)].sort());
+    expect(tilePlan(TRAIL_NODES.islandHouses, open).load).toEqual([]);
+    const north = tilePlan(TRAIL_NODES.hamlet, open, 1, 2, blockTiles(PAINTED_BLOCK)).load.map((t) => t.id).sort();
+    const { col } = tileAt(TRAIL_NODES.hamlet);
+    expect(north).toEqual([tileId(col - 1, -2), tileId(col, -2), tileId(col + 1, -2)].sort());
   });
 });
 
@@ -253,14 +254,14 @@ describe('placeCard with non-zero minimum scroll', () => {
 
 describe('launch block', () => {
   it('a normal launch shows the village and the open tiles round it; ?world=all shows every painted tile', () => {
-    expect(OPEN_BLOCK).toEqual({ cols: [-2, 3], rows: [-1, 2] });
+    expect(OPEN_BLOCK).toEqual({ cols: [-2, 6], rows: [-1, 2] });
     expect(shownBlock('')).toBe(OPEN_BLOCK);
     expect(shownBlock('?look=lantern')).toBe(OPEN_BLOCK);
     expect(shownBlock('?look=lantern&world=all')).toBe(PAINTED_BLOCK);
     expect(shownBlock('?world=everything')).toBe(OPEN_BLOCK);
     // Outside a browser (these tests) the launch block is shown.
     expect(SHOWN_BLOCK).toBe(OPEN_BLOCK);
-    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c-1r2', 'c0r2', 'c1r2', 'c-2r-1', 'c-2r0', 'c-2r1', 'c-2r2', 'c2r-1', 'c2r0', 'c2r1', 'c2r2', 'c3r-1', 'c3r0', 'c3r1', 'c3r2', 'home'].sort());
+    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'c-1r2', 'c0r2', 'c1r2', 'c-2r-1', 'c-2r0', 'c-2r1', 'c-2r2', 'c2r-1', 'c2r0', 'c2r1', 'c2r2', 'c3r-1', 'c3r0', 'c3r1', 'c3r2', 'c4r-1', 'c4r0', 'c4r1', 'c4r2', 'c5r-1', 'c5r0', 'c5r1', 'c5r2', 'c6r-1', 'c6r0', 'c6r1', 'c6r2', 'home'].sort());
   });
 
   it('the backdrop still covers the whole painted block while only the launch block is shown', () => {
@@ -286,7 +287,7 @@ describe('large tiles (twice the size, for screens that would stretch the small 
       expect(b.readUInt16LE(26) & 0x3fff, file).toBe(2752);
       expect(b.readUInt16LE(28) & 0x3fff, file).toBe(1536);
     }
-    expect(largeTile({ col: 4, row: 0 })).toBeNull();
+    expect(largeTile({ col: 7, row: 0 })).toBeNull();
     expect(largeTile({ col: 0, row: 0 })?.file).toBe('worlds/tiles2x/c0r0.webp');
   });
 

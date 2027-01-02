@@ -75,8 +75,10 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
     }
   });
 
-  it('reaches every open tile with connected walkable trail nodes', () => {
-    const launchCells = blockCells(OPEN_BLOCK);
+  it('reaches every open tile with connected walkable trail nodes, but the three of open sea (ow-22)', () => {
+    // Looked at only: the bay's middle, and the two with the far boats and the sea past the islands.
+    const sea = ['5,1', '5,2', '6,2'];
+    const launchCells = blockCells(OPEN_BLOCK).filter((c) => !sea.includes(`${c.col},${c.row}`));
     const covered = new Set(Object.values(TRAIL_NODES).map((p) => `${tileAt(p).col},${tileAt(p).row}`));
     for (const cell of launchCells) {
       expect(covered.has(`${cell.col},${cell.row}`), `tile (${cell.col},${cell.row}) needs walkable trail`).toBe(true);

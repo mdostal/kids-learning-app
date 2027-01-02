@@ -82,7 +82,7 @@ async function allSaved(tablet: Tablet, names: readonly string[] = TILES): Promi
 const line = async (packs: Packs) => packs.setting()!.line();
 
 describe('the list this build knows', () => {
-  it('is the twenty-four sharp tiles, each with the size and hash of the picture in the repo', () => {
+  it('is the thirty-six sharp tiles, each with the size and hash of the picture in the repo', () => {
     const dir = `public/${ART}worlds/tiles2x`;
     const files = readdirSync(dir).sort();
     expect(PACKS.map((p) => p.id)).toEqual(['sharp']);
@@ -94,7 +94,7 @@ describe('the list this build knows', () => {
     );
     // And they are the tiles of the open block, by the names the map asks for.
     expect(PACKS[0]!.files.map((f) => f.path).sort()).toEqual(blockCells(OPEN_BLOCK).map((c) => largeTile(c)!.file).sort());
-    expect(PACKS[0]!.files).toHaveLength(24);
+    expect(PACKS[0]!.files).toHaveLength(36);
   });
 
   it('is written before the build that puts it in the code', () => {
@@ -316,7 +316,7 @@ describe('after an update (AC5)', () => {
     expect(site.tiles().sort()).toEqual(['c0r1', 'c2r0']);
   });
 
-  it('the coast opens (ow-18): a tablet with the sixteen tiles before it fetches the eight new ones and the repainted one, not all twenty-four', async () => {
+  it('new land opens (ow-18, ow-22): a tablet with the tiles before it fetches the new ones and the repainted one, not all thirty-six', async () => {
     const now = PACKS[0]!.files.map((f) => /([^/]+)\.webp$/.exec(f.path)![1]!);
     const coast = [2, 3].flatMap((c) => [-1, 0, 1, 2].map((r) => `c${c}r${r}`));
     const old = setUp({}, pictures(now.filter((t) => !coast.includes(t))));

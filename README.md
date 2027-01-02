@@ -59,11 +59,12 @@ Every activity works **without reading** (full spoken voice narration + visual a
 | World | Focus Area | Highlights |
 | :--- | :--- | :--- |
 | **Letter Garden** | Phonics, Reading & Spelling | Find the Letter, Letter Pairs, Letter Sounds, ABC Train, Spin Blocks (Easy), Alphabet Wheel (Hard), Word Families, Dolch Sight Words, Compound Words, Sentence Builder, Spelling Bee |
-| **Counting Cove** | Math & Number Sense | Count & Tap, Match the Amount, Ten-Frame Boats, Quick Look, Hop In (Addition), Fly Away (Subtraction), Make 5 / Make 10, Number Line Jumps, Missing Numbers, Hungry Fish, Skip Counting, Shape Hunt & Sort, Play Coins, Shopkeeper & Measuring |
+| **Counting Cove** | Math & Number Sense | Count & Tap, Match the Amount, Ten-Frame Boats, Quick Look, Hop In (Addition), Fly Away (Subtraction), Make 5 / Make 10, Shape Hunt & Sort, Play Coins, Shopkeeper & Measuring |
 | **Doodle Path** | Print & Cursive Handwriting | Warm-Up Lines, Trace Shapes, Print Capitals (3 stroke families), Trace Numbers 0–9, Print Lowercase (4 families), Letter Partners, School Cursive & Joins (custom stroke engine), Write Words, My Name, Make a Card |
 | **Cloud Meadow & Music Pond** | Calm Play, Puzzles & Music | Finger-Trace Mazes, Memory Match, Jigsaw Puzzles (4/9/16 pcs), Rainbow Xylophone, Sound Match, Rhythm Drums, Breathing Buddy |
 | **The Painting Orchard** (outdoors, west of the village) | Drawing & Painting | 20-Page Coloring Book, Free Draw (crayon/marker/glitter/stamps), Dot-to-Dot; the last drawing hangs on the easel. In the first (flat) look these three are in Cloud Meadow |
 | **Word Beach** (outdoors, east of the village) | Hearing & Building Words | First Sound, Rhyme Time, Picture & Word, Blend It, Missing Letter, Syllable Clap, each by its own beach hut or chair. In the first (flat) look these six are in the Letter Garden |
+| **Number Pier** (outdoors, by the bay past Word Beach) | Number Order & Counting On | Number Line Jumps, Small to Big, Missing Numbers, Hungry Fish, Skip Counting, each by its own post, toy or stone. In the first (flat) look these five are in Counting Cove |
 | **Maker Barn** | Creative Building & Logic | Build a House, My Room (saved per child and visible through the village window!), Pattern Quilt (mirror symmetry), Seasonal Tree |
 | **Christmas Village** | Winter Holiday Learning | Trim the Tree, Count Ornaments, Wrap & Match Presents, Snowy Maze, Gingerbread House, Snow Friend, Ornament & Wreath Finds, Coloring |
 | **Hanukkah Cove** | Winter Holiday Learning | Light the Menorah (1–8 + shamash), Spin the Dreidel (nun, gimel, hei, shin), Make Latkes, Hanukkah Window, Gelt & Dreidel Hunts, Coloring |

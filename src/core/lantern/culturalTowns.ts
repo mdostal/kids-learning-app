@@ -50,7 +50,7 @@ function tilePt(col: number, row: number, dx: number, dy: number): Pt {
 /**
  * All 8 W20 cultural towns arranged around the outer compass rings of PAINTED_BLOCK
  * (cols [-5..6], rows [-5..6]), each separated by at least one full buffer tile from
- * OPEN_BLOCK ([-2..3] x [-1..2]) and from every neighbour.
+ * OPEN_BLOCK ([-2..6] x [-1..2]) and from every neighbour.
  */
 export const CULTURAL_TOWNS: readonly CulturalTown[] = [
   {
@@ -92,9 +92,10 @@ export const CULTURAL_TOWNS: readonly CulturalTown[] = [
     sceneKey: SceneKey.Korea,
     direction: 'E',
     mode: 'bridge',
-    boundary: { cols: [5, 6], rows: [-1, 1] },
-    anchor: tilePt(5, 0, 535, 460),
-    launchGate: tilePt(3, 0, 1210, 365),
+    // Below the islands since they opened (ow-22). Its direction stays: the towns have eight different ones.
+    boundary: { cols: [5, 6], rows: [4, 6] },
+    anchor: tilePt(5, 5, 535, 460),
+    launchGate: tilePt(6, 2, 210, 590),
     themeColor: 0x0ea5e9,
   },
   {
@@ -103,8 +104,8 @@ export const CULTURAL_TOWNS: readonly CulturalTown[] = [
     sceneKey: SceneKey.China,
     direction: 'SE',
     mode: 'walk',
-    boundary: { cols: [3, 5], rows: [4, 5] },
-    anchor: tilePt(4, 4, 765, 310),
+    boundary: { cols: [3, 3], rows: [4, 5] },
+    anchor: tilePt(3, 4, 765, 610),
     launchGate: tilePt(3, 2, 1140, 590),
     themeColor: 0xd9463e,
   },

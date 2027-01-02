@@ -39,7 +39,8 @@ const pondAt = zonesOf(letters).indexOf(pond);
 const ids = (list: readonly { id: string }[]): string[] => list.map((a) => a.id);
 const inEast = (p: Pt): boolean => tileAt(p).col >= 2;
 const nodeIds = Object.keys(TRAIL_NODES) as TrailNode[];
-const eastNodes = nodeIds.filter((id) => inEast(TRAIL_NODES[id]));
+/** Of the coast: the islands east of it came later (ow-22). */
+const eastNodes = nodeIds.filter((id) => inEast(TRAIL_NODES[id]) && tileAt(TRAIL_NODES[id]).col <= 3);
 const huts = HOME_DOORS.filter((d) => d.placeId === 'letters');
 const sign = findSpot('huts')!;
 const nodeOf = (d: (typeof huts)[number]): TrailNode => gameNode({ node: spotNode(sign) } as HomePlay, d);
@@ -181,9 +182,9 @@ describe('the one rule: Picture Pond has moved out for a child who walks (AC3)',
     }
   });
 
-  it('no other room has moved out', () => {
+  it('no other room has moved out, but Number Pier later (ow-22)', () => {
     const out = WORLDS.flatMap((w) => zonesOf(w).filter((z) => movedOut(w.id, z, WALKS)).map((z) => `${w.id}/${z.id}`));
-    expect(out).toEqual(['letters/picture-pond']);
+    expect([...out].sort()).toEqual(['letters/picture-pond', 'numbers/number-pier']);
   });
 
   it('the schoolhouse leads to the Word Tree alone, and a locked child still walks on to Picture Pond', () => {

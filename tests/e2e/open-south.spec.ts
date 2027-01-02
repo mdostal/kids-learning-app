@@ -75,16 +75,16 @@ test.describe('with reduced motion', () => {
 });
 
 test.describe('a fresh install', () => {
-  test('holds the open tiles, small, no other tile and no sharp one, and is at most 48.5 MB and 570 files (ow-07 AC1; 47.8 MB and 545 before the coast, ow-18)', () => {
+  test('holds the open tiles, small, no other tile and no sharp one, and is at most 51 MB and 590 files (ow-07 AC1; 48.5 MB and 570 before the islands, ow-22)', () => {
     // The build the test server is serving (playwright.config.ts builds `dist`).
     const urls = precacheUrls(readFileSync('dist/sw.js', 'utf8'));
     const tiles = (dir: string) => urls.filter((u) => u.includes(`/worlds/${dir}/`)).map((u) => /([^/]+)\.webp$/.exec(u)?.[1]).sort();
-    const open = [-1, 0, 1, 2].flatMap((row) => [-2, -1, 0, 1, 2, 3].map((col) => `c${col}r${row}`));
+    const open = [-1, 0, 1, 2].flatMap((row) => [-2, -1, 0, 1, 2, 3, 4, 5, 6].map((col) => `c${col}r${row}`));
     expect(tiles('tiles2x')).toEqual([]); // they arrive in the background (packs.spec.ts)
     expect(tiles('tiles')).toEqual(open.filter((id) => id !== 'c0r0').sort()); // the village's small tile is its own picture
     const bytes = urls.reduce((n, u) => n + (existsSync(join('dist', u)) ? statSync(join('dist', u)).size : NaN), 0);
-    expect(bytes, mb(bytes)).toBeLessThanOrEqual(48.5 * 1024 * 1024);
-    expect(urls.length, 'files').toBeLessThanOrEqual(570);
+    expect(bytes, mb(bytes)).toBeLessThanOrEqual(51 * 1024 * 1024);
+    expect(urls.length, 'files').toBeLessThanOrEqual(590);
   });
 
   test('works offline on the new land: the guide wakes by the pond with the tiles there, and goes into the farm shop', async ({ page, context }) => {
@@ -107,7 +107,8 @@ test.describe('a fresh install', () => {
     const game = page.locator('#game');
     await expect(game).toHaveAttribute('data-world-tile', 'c1r2');
     await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[pond!]));
-    await expect(game).toHaveAttribute('data-world-tiles', 'c0r1 c0r2 c1r1 c1r2 c2r1 c2r2 home', { timeout: waitFor(15_000) });
+    // The village is two tiles off: since ow-22 it is not loaded for a child who wakes here.
+    await expect(game).toHaveAttribute('data-world-tiles', 'c0r1 c0r2 c1r1 c1r2 c2r1 c2r2', { timeout: waitFor(15_000) });
 
     const shop = spotFor('numbers', 'shape-shop')!.id as SignId;
     await openMap(page);

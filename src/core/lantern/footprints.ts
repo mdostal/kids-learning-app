@@ -38,6 +38,21 @@ export const COAST_SAND: readonly Rect[] = [
   { x: 3480, y: 1440, width: 1480, height: 210 },
 ];
 
+/**
+ * The sand of the islands (ow-22): the beach of the bay, the beach of the pier and its way to the stage, the sand of the
+ * path to the lemon trees, and what is not grass on the two islands. On the stepping stones a foot leaves nothing.
+ */
+export const ISLAND_SAND: readonly Rect[] = [
+  { x: 5180, y: -510, width: 1850, height: 560 },
+  { x: 7330, y: -530, width: 240, height: 180 },
+  { x: 6080, y: 740, width: 1060, height: 420 },
+  { x: 7020, y: 560, width: 120, height: 180 },
+  { x: 6200, y: 1150, width: 200, height: 850 },
+  { x: 7930, y: 490, width: 690, height: 110 },
+  { x: 8730, y: 700, width: 160, height: 140 },
+  { x: 8480, y: -260, width: 660, height: 300 },
+];
+
 /** The frozen plaza pond: ice takes no print and gets its own soft tick (Rich). */
 const ICE: Rect = {
   x: ICE_POND.area.x - ICE_POND.area.width / 2,
@@ -55,12 +70,12 @@ export function onIce(p: Pt): boolean {
 
 /**
  * What a foot leaves a print in at map point `p`: snow where it lies thick enough, sand on the
- * Shell Shore beach and the coast, otherwise nothing (meadow, cobbles, wooden decks, ice and water).
+ * Shell Shore beach, the coast and the islands, otherwise nothing (meadow, cobbles, wooden decks, ice and water).
  */
 export function surfaceAt(p: Pt): FootSurface {
   if (onIce(p)) return 'none';
   if (snowfallAt(p) >= 0.25) return 'snow';
-  if (inRect(p, SHELL_SHORE_SAND) || COAST_SAND.some((r) => inRect(p, r))) return 'sand';
+  if (inRect(p, SHELL_SHORE_SAND) || [...COAST_SAND, ...ISLAND_SAND].some((r) => inRect(p, r))) return 'sand';
   return 'none';
 }
 

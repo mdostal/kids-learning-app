@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_ARROW, MAP_LANTERN, MAP_SHEET, mapCaptionBox, mapChipBox, type Box } from '../../src/core/layout';
 import { HOME_SPOTS, TRAIL_NODES, type HomeSpot } from '../../src/core/lantern/homeMap';
-import { allPins, childSide, guideMarkerAt, guideSpots, MAP_ARROW_GAP, MAP_PIN_GAP, mapToPainting, paintingToMap, sideTowards, SIGN_PINS, stopPins } from '../../src/core/lantern/mapPins';
+import { allPins, childSide, guideMarkerAt, guideSpots, MAP_ARROW_GAP, MAP_PIN_GAP, mapToPainting, paintingToMap, sideTowards, SIGN_PINS, stopArrows, stopPins } from '../../src/core/lantern/mapPins';
 import { dragAxis, dragGive, dragTo, hintSeen, SLIDE, settleMs, stopAfterDrag, stopStep, wantsHint } from '../../src/core/lantern/mapSlide';
 import { mapStops, nearestStop, nextStop } from '../../src/core/lantern/mapStops';
 import { signCaption } from '../../src/core/lantern/signRooms';
 import { OPEN_BLOCK } from '../../src/core/lantern/worldMap';
 
-const six = mapStops({ cols: [-2, 3], rows: [-1, 2] });
-const [west, east] = six as [(typeof six)[0], (typeof six)[0]];
+/** Today's three stops (ow-22): the lake and the village, the village and the coast, the islands. */
+const stops = mapStops(OPEN_BLOCK);
+type Stop = (typeof stops)[0];
+const [west, east, isles] = stops as [Stop, Stop, Stop];
 /** The sign of the coast (ow-18). */
 const beach = HOME_SPOTS.find((s) => s.id === 'huts')!;
+/** The sign of the islands (ow-22). */
+const pier = HOME_SPOTS.find((s) => s.id === 'pier')!;
 const SIGNS: readonly HomeSpot[] = HOME_SPOTS;
 const square = (p: { x: number; y: number }, r: number): Box => ({ left: p.x - r, right: p.x + r, top: p.y - r, bottom: p.y + r });
 const gapOf = (a: Box, b: Box): number => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
@@ -19,9 +23,9 @@ const lanternBox = (p: { x: number; y: number }): Box => square({ x: p.x + MAP_L
 describe('the pins of each stop (ow-16)', () => {
   const closes = (['left', 'right'] as const).map((h) => square(MAP_SHEET.close[h], MAP_SHEET.close.size / 2));
   const lit = [null, ...SIGNS.map((s) => s.id)];
-  it.each([['west', west, 'right'], ['east', east, 'left']] as const)('stop %s: no pin touches another, the arrow or the way out, whichever pin has the lantern', (_n, stop, side) => {
+  it.each([['west', west, ['right']], ['east', east, ['left', 'right']], ['isles', isles, ['left']]] as const)('stop %s: no pin touches another, an arrow or the way out, whichever pin has the lantern', (_n, stop, sides) => {
     for (const lantern of lit) {
-      const pins = allPins(six, { spots: SIGNS, lantern })[stop.id]!;
+      const pins = allPins(stops, { spots: SIGNS, lantern })[stop.id]!;
       const boxes = Object.entries(pins).map(([id, p]) => {
         const name = signCaption(SIGNS.find((s) => s.id === id)!);
         return { id, parts: [square(p, MAP_SHEET.pin), mapCaptionBox(p, name.length), mapChipBox(p, 2), ...(id === lantern ? [lanternBox(p)] : [])] };
@@ -29,7 +33,7 @@ describe('the pins of each stop (ow-16)', () => {
       boxes.forEach((a, i) => {
         for (const b of boxes.slice(i + 1)) for (const x of a.parts) for (const y of b.parts) expect(gapOf(x, y), `${a.id} and ${b.id}, lantern on ${lantern}`).toBeGreaterThanOrEqual(MAP_PIN_GAP);
         for (const x of a.parts) {
-          expect(gapOf(x, MAP_ARROW.box[side]), `${a.id} and the arrow, lantern on ${lantern}`).toBeGreaterThanOrEqual(MAP_ARROW_GAP);
+          for (const side of sides) expect(gapOf(x, MAP_ARROW.box[side]), `${a.id} and the ${side} arrow, lantern on ${lantern}`).toBeGreaterThanOrEqual(MAP_ARROW_GAP);
           for (const c of closes) expect(gapOf(x, c), `${a.id} and the way out`).toBeGreaterThanOrEqual(8);
           const P = MAP_SHEET.paper;
           expect(x.left >= P.left && x.right <= P.right && x.top >= P.top && x.bottom <= P.bottom, `${a.id} on the paper`).toBe(true);
@@ -39,7 +43,7 @@ describe('the pins of each stop (ow-16)', () => {
   });
 
   it('a pin on both stops moves with the land, not over it (only Whisper Woods makes room for the arrow)', () => {
-    const pins = allPins(six, { spots: SIGNS });
+    const pins = allPins(stops, { spots: SIGNS });
     const drift = Object.entries(pins[east.id]!).flatMap(([id, p]) => {
       const was = pins[west.id]![id];
       return was ? [{ id, by: Math.hypot(was.x - 564 - p.x, was.y - p.y) }] : [];
@@ -51,18 +55,24 @@ describe('the pins of each stop (ow-16)', () => {
   it('knows which way a place lies', () => {
     expect(sideTowards(west, beach.sign)).toBe('right');
     expect(sideTowards(east, beach.sign)).toBeNull();
+    expect(sideTowards(east, pier.sign)).toBe('right');
+    expect(sideTowards(isles, pier.sign)).toBeNull();
+    expect(sideTowards(isles, beach.sign)).toBe(beach.sign.x < 3 * 1376 ? 'left' : null);
     expect(sideTowards(east, HOME_SPOTS.find((s) => s.id === 'painting')!.sign)).toBe('left');
   });
 
   it('a stop has the pins of its own land only', () => {
-    expect(Object.keys(stopPins(west, { spots: SIGNS, arrows: ['right'] })).sort()).toEqual(HOME_SPOTS.filter((s) => s !== beach).map((s) => s.id).sort());
-    const there = Object.keys(stopPins(east, { spots: SIGNS, arrows: ['left'] }));
+    expect(Object.keys(stopPins(west, { spots: SIGNS, arrows: ['right'] })).sort()).toEqual(HOME_SPOTS.filter((s) => s !== beach && s !== pier).map((s) => s.id).sort());
+    const there = Object.keys(stopPins(east, { spots: SIGNS, arrows: ['left', 'right'] }));
     expect(there).toContain('huts');
     expect(there).toContain('christmas');
-    for (const id of ['painting', 'calm', 'sounds', 'letters', 'words', 'writing', 'mail']) expect(there).not.toContain(id);
+    for (const id of ['painting', 'calm', 'sounds', 'letters', 'words', 'writing', 'mail', 'pier']) expect(there).not.toContain(id);
+    const far = Object.keys(stopPins(isles));
+    expect(far).toContain('pier');
+    expect(far).not.toContain('christmas');
   });
 
-  it('the first of the two stops has the pins release 1.2.0 had, but where the arrow needs room', () => {
+  it('the first of the stops has the pins release 1.2.0 had, but where the arrow needs room', () => {
     const [first] = mapStops(OPEN_BLOCK);
     expect(stopPins(first!)).toEqual(SIGN_PINS);
     // Where they stood before the map had stops (release 1.2.0).
@@ -92,7 +102,7 @@ describe('the pins of each stop (ow-16)', () => {
 
   it('a point of the painting and back, on each stop', () => {
     const p = { x: 1000, y: 700 };
-    for (const stop of six) {
+    for (const stop of stops) {
       const back = mapToPainting(paintingToMap(p, stop), stop);
       expect(back.x).toBeCloseTo(p.x);
       expect(back.y).toBeCloseTo(p.y);
@@ -101,11 +111,11 @@ describe('the pins of each stop (ow-16)', () => {
   });
 
   it('the guide’s marker keeps off the arrow', () => {
-    for (const [stop, side] of [[west, 'right'], [east, 'left']] as const) {
-      const pins = stopPins(stop, { spots: SIGNS, arrows: [side] });
+    for (const [stop, side] of [[west, 'right'], [east, 'left'], [east, 'right'], [isles, 'left']] as const) {
+      const pins = stopPins(stop, { spots: SIGNS });
       const box = MAP_ARROW.box[side];
       const at = mapToPainting({ x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }, stop);
-      const marker = guideMarkerAt(at, { stop, pins, arrows: [side], spots: SIGNS });
+      const marker = guideMarkerAt(at, { stop, pins, arrows: stopArrows(stop), spots: SIGNS });
       expect(gapOf(square(marker, 0), box)).toBeGreaterThanOrEqual(MAP_SHEET.here.size / 2);
     }
   });
@@ -113,15 +123,16 @@ describe('the pins of each stop (ow-16)', () => {
 
 describe('the child on a map that slides (ow-16)', () => {
   it('is never lost under a name: at most the rim of the marker lies under one', () => {
-    const settled = allPins(six);
+    const settled = allPins(stops);
     for (const [id, at] of Object.entries(TRAIL_NODES)) {
-      const spots = guideSpots(at, six, (s) => settled[s.id]!);
-      expect(spots.has(nearestStop(six, at).id), `${id}: the map opens where the child is seen`).toBe(true);
-      for (const stop of [west, east]) {
+      const spots = guideSpots(at, stops, (s) => settled[s.id]!);
+      expect(spots.has(nearestStop(stops, at).id), `${id}: the map opens where the child is seen`).toBe(true);
+      for (const stop of stops) {
         const pins = settled[stop.id]!;
         const m = spots.get(stop.id);
         // Every stop shows the marker, or the arrow that leads to it wears the child's face.
-        expect(childSide(stop, at, six, spots), `${id} on ${stop.id}`).toBe(m ? null : stop === west ? 'right' : 'left');
+        expect(childSide(stop, at, stops, spots), `${id} on ${stop.id}`).toBe(m ? null : (sideTowards(stop, at) ?? stopArrows(stop).find((side) => spots.has(nextStop(stops, stop, side)!.id))));
+        if (!m) expect(stopArrows(stop), `${id} on ${stop.id}: an arrow there`).toContain(childSide(stop, at, stops, spots));
         if (!m) continue;
         for (const spot of HOME_SPOTS) {
           const pin = pins[spot.id];
@@ -174,12 +185,14 @@ describe('dragging the map (ow-16)', () => {
   });
 
   it('140 px goes on, less goes back, and where the finger ends is what counts', () => {
-    expect(stopAfterDrag(six, west, 'x', -140)).toBe(east);
-    expect(stopAfterDrag(six, west, 'x', -139)).toBe(west);
-    expect(stopAfterDrag(six, west, 'x', 400)).toBe(west);
-    expect(stopAfterDrag(six, east, 'x', 200)).toBe(west);
-    expect(stopAfterDrag(six, west, 'y', -400)).toBe(west);
-    expect(nextStop(six, west, 'right')).toBe(east);
+    expect(stopAfterDrag(stops, west, 'x', -140)).toBe(east);
+    expect(stopAfterDrag(stops, west, 'x', -139)).toBe(west);
+    expect(stopAfterDrag(stops, west, 'x', 400)).toBe(west);
+    expect(stopAfterDrag(stops, east, 'x', 200)).toBe(west);
+    expect(stopAfterDrag(stops, east, 'x', -140)).toBe(isles);
+    expect(stopAfterDrag(stops, isles, 'x', -400)).toBe(isles);
+    expect(stopAfterDrag(stops, west, 'y', -400)).toBe(west);
+    expect(nextStop(stops, west, 'right')).toBe(east);
   });
 
   it('settles in at most 320 ms', () => {

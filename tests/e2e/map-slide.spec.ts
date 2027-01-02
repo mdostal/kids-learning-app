@@ -4,8 +4,8 @@ import { answerCard } from './lantern-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
 /*
- * The picture map goes from stop to stop (ow-16): what needs a browser and a finger. The open land is six tiles wide
- * (ow-18), so the map has two stops. The rules of stops, pins and drags are in tests/unit/mapStops and
+ * The picture map goes from stop to stop (ow-16): what needs a browser and a finger. The open land is nine tiles wide
+ * (ow-22), so the map has three stops. The rules of stops, pins and drags are in tests/unit/mapStops and
  * mapSlide.
  */
 test.use({ pinLook: null });
@@ -30,11 +30,12 @@ interface Step {
 
 /** Fingers on the glass, each its own touch (Playwright's own touch is one finger). Design px. */
 async function fingers(page: Page, steps: Step[]): Promise<void> {
-  await page.evaluate(async (list) => {
+  await page.evaluate(async (all) => {
     const canvas = document.querySelector<HTMLCanvasElement>('#game canvas')!;
-    const w = window as unknown as { __down?: Map<number, Touch> };
+    const w = window as unknown as { __down?: Map<number, Touch>; __fingers?: (list: Step[]) => Promise<void> };
     const down = (w.__down ??= new Map());
-    for (const s of list) {
+    // Kept on the page, for a test that must act in the very frame it waits for.
+    w.__fingers = async (list) => { for (const s of list) {
       const r = canvas.getBoundingClientRect();
       const clientX = r.left + (s.x / 1180) * r.width;
       const clientY = r.top + (s.y / 820) * r.height;
@@ -44,7 +45,8 @@ async function fingers(page: Page, steps: Step[]): Promise<void> {
       const touches = [...down.values()];
       canvas.dispatchEvent(new TouchEvent(`touch${s.type}`, { bubbles: true, cancelable: true, changedTouches: [touch], touches, targetTouches: touches }));
       await new Promise((done) => setTimeout(done, s.ms ?? 30));
-    }
+    } };
+    await w.__fingers(all);
   }, steps);
 }
 
@@ -58,9 +60,9 @@ function drag(id: number, from: { x: number; y: number }, dx: number, end: 'end'
 }
 
 const game = (page: Page) => page.locator('#game');
-const at = async (page: Page, stop: 'west' | 'east'): Promise<void> => {
+const at = async (page: Page, stop: 'west' | 'east' | 'isles'): Promise<void> => {
   await expect(game(page)).toHaveAttribute('data-map-slide', 'still', { timeout: waitFor(5_000) });
-  await expect(game(page)).toHaveAttribute('data-map-stop', stop === 'west' ? 'c-2r-1' : 'c0r-1');
+  await expect(game(page)).toHaveAttribute('data-map-stop', { west: 'c-2r-1', east: 'c0r-1', isles: 'c3r-1' }[stop]);
 };
 const nothingOpened = async (page: Page): Promise<void> => {
   await expect(game(page)).toHaveAttribute('data-map', '1');
@@ -96,7 +98,7 @@ test('the arrow takes a child to the land beside it and back, and a pin there op
   const before = await mapSpot(page, 'christmas');
   await holdDesign(page, ...middle('right'));
   await at(page, 'east');
-  await expect(game(page)).toHaveAttribute('data-map-arrows', /^left\*?:\d+,\d+$/);
+  await expect(game(page)).toHaveAttribute('data-map-arrows', /^left\*?:\d+,\d+ right\*?:\d+,\d+$/);
   expect(await game(page).getAttribute('data-map-pins-shown')).not.toContain('painting');
   const after = await mapSpot(page, 'christmas');
   expect(Math.abs(before.x - 564 - after.x)).toBeLessThan(40);
@@ -243,11 +245,11 @@ test('by keyboard the focus can be seen after a place’s card opens and after i
   await expect.poll(ring).toBe(true);
 });
 
-/** Tap the right arrow and, while the land is on its way, put a finger on a pin where it is at that moment; it lifts `ms` later in the same place (`first`: what else happens just before). */
+/** Tap the right arrow and, while the land is on its way, put a finger on a pin where it is at that moment; it lifts `ms` later in the same place (`first`: what else happens just before). With `ms` 0 and something to follow, all of it happens without leaving the page, so that the land is still moving on a busy machine too. */
 async function pressPassingPin(page: Page, id: string, ms: number, then: Step[] = [], first?: () => Promise<void>): Promise<void> {
   const [x, y] = middle('right');
   await fingers(page, [{ type: 'start', id: 1, x, y }, { type: 'end', id: 1, x, y, ms: 0 }]);
-  const spot = await page.evaluate(async (name) => {
+  const spot = await page.evaluate(async ([name, now]) => {
     interface Thing { name: string; x: number; y: number; list?: Thing[] }
     const scene = (window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { list: Thing[] } } } } }).__klaGame.scene.getScene('map');
     const find = (list: Thing[]): Thing | undefined => list.map((t) => (t.name === name ? t : t.list && find(t.list))).find(Boolean);
@@ -262,8 +264,10 @@ async function pressPassingPin(page: Page, id: string, ms: number, then: Step[] 
     const touch = new Touch({ identifier: 7, target: canvas, clientX, clientY, pageX: clientX, pageY: clientY });
     (window as unknown as { __down: Map<number, Touch> }).__down.set(7, touch); // still on the glass for what comes next (`fingers`)
     canvas.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, changedTouches: [touch], touches: [touch], targetTouches: [touch] }));
+    if (now.length) await (window as unknown as { __fingers: (list: Step[]) => Promise<void> }).__fingers([{ type: 'end', id: 7, ...at, ms: 0 }, ...now]);
     return at;
-  }, `map-${id}`);
+  }, [`map-${id}`, ms === 0 ? then : []] as const);
+  if (ms === 0 && then.length) return;
   await page.waitForTimeout(ms);
   await first?.();
   await fingers(page, [{ type: 'end', id: 7, ...spot, ms: then.length ? 60 : 0 }, ...then]);
@@ -297,7 +301,7 @@ test('a place pressed while the land moves gives way to a place pressed after it
 
 test('a place pressed while the land moves does not open on a map that is put away', async ({ page }) => {
   await theMap(page);
-  await pressPassingPin(page, 'shore', 0, [{ type: 'start', id: 2, ...SPOTS.mapClose }, { type: 'end', id: 2, ...SPOTS.mapClose }]);
+  await pressPassingPin(page, 'shore', 0, [{ type: 'start', id: 2, ...SPOTS.mapClose, ms: 20 }, { type: 'end', id: 2, ...SPOTS.mapClose }]);
   await expect(game(page)).toHaveAttribute('data-map', '0');
   await page.waitForTimeout(700);
   await expect(game(page)).toHaveAttribute('data-map-card', 'none');
@@ -457,6 +461,23 @@ test('a press on "Back to play" counts although another finger then drags the la
   await theMap(page);
   await fingers(page, [{ type: 'start', id: 2, ...SPOTS.mapClose, ms: 60 }, ...drag(1, GROUND, -60, null), { type: 'end', id: 2, ...SPOTS.mapClose }]);
   await expect(game(page)).toHaveAttribute('data-map', '0');
+});
+
+test('a finger that comes down just as an arrow appears there, before the arrow can be pressed, is answered', async ({ page }) => {
+  await theMap(page);
+  const [x, y] = middle('right');
+  const back = middle('left'); // no arrow there on the first stop
+  await fingers(page, [{ type: 'start', id: 1, x, y }, { type: 'end', id: 1, x, y, ms: 0 }]);
+  await page.evaluate(async ([bx, by]) => {
+    const el = document.getElementById('game')!;
+    const still = (): boolean => el.dataset.mapSlide === 'still';
+    // Right behind the frame in which the land comes to rest: a new button takes input from the next frame on.
+    if (!still()) await new Promise<void>((done) => new MutationObserver((_, o) => void (still() && (o.disconnect(), done()))).observe(el, { attributeFilter: ['data-map-slide'] }));
+    await (window as unknown as { __fingers: (list: Step[]) => Promise<void> }).__fingers([{ type: 'start', id: 1, x: bx, y: by, ms: 120 }, { type: 'end', id: 1, x: bx, y: by }]);
+  }, back);
+  await expect(game(page)).toHaveAttribute('data-map-answer', `${back[0]},${back[1]}`);
+  await at(page, 'east');
+  await nothingOpened(page);
 });
 
 test('opened from inside a place, a quick second tap on the arrow is answered too', async ({ page }) => {

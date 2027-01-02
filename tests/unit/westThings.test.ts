@@ -37,7 +37,7 @@ import { overlaps, tappables, type Box } from './homeMapBoxes';
 
 const s = HOME_MAP.scale;
 const inWest = (p: Pt): boolean => tileAt(p).col === -2;
-const picks = (leaves: WorldThing['leaves']): WorldThing[] => WORLD_THINGS.filter((t) => t.tap === 'pick' && t.leaves === leaves);
+const picks = (leaves: WorldThing['leaves']): WorldThing[] => WORLD_THINGS.filter((t) => t.tap === 'pick' && t.leaves === leaves && t.area.x < 4128); // the lemons of the islands are in openIslands.test.ts
 const box = (t: WorldThing): Box => ({ ...toScreen(t.area), width: t.area.width * s, height: t.area.height * s });
 const far = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
 

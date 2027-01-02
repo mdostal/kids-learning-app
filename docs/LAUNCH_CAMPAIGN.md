@@ -58,7 +58,7 @@ Instead of paywalled flashcards, noisy ads, or dark-pattern subscriptions, kids 
 2. **Counting Cove (Math & Number Sense — 4 zones, 19 activities):**
    - *Tide Pools:* Count & Tap, Match the Amount, Ten-Frame Boats, More or Less, Quick Look (subitizing).
    - *Hop Dock:* Hop In (animated frog addition), Fly Away (bird subtraction), Make 5 / Make 10, Heavier or Lighter.
-   - *Number Pier:* Number Line Jumps, Missing Numbers, Hungry Fish (greater/less), Small to Big, Skip Counting.
+   - *Number Pier* (out on the map, by the islands, from the version after 1.1): Number Line Jumps, Missing Numbers, Hungry Fish (greater/less), Small to Big, Skip Counting.
    - *Shape Shop:* Find the Shape, Shape Sorting, What Comes Next (patterns), Play Coins, Shopkeeper Change, Measuring.
 3. **Doodle Path (Print & Cursive Handwriting — 4 zones, 16 activities):**
    - *Big Letters:* Warm-Up Lines, Trace Shapes, Print Capitals (Straight, Slants, Curves), Trace Numbers 0–9.

@@ -22,9 +22,9 @@ describe('devmap:apply', () => {
   }, 60_000);
 
   it('is idempotent: baking the latest export again changes nothing', async () => {
-    // The latest bake: the trails of the coast (ow-18).
+    // The latest bake: the trails of the islands (ow-22).
     const latest = (JSON.parse(readFileSync('src/core/lantern/devMapBaked.json', 'utf8')) as { bakes: { export: string }[] }).bakes.at(-1)!.export;
-    expect(latest).toBe('content/devmap/exports/2027-01-01-coast.json');
+    expect(latest).toBe('content/devmap/exports/2027-01-02-islands.json');
     const r = await apply(latest, { dry: true, force: true, ...quiet });
     expect(r.changedFiles).toEqual([]);
   }, 60_000);
