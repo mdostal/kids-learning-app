@@ -1,9 +1,9 @@
-"""Every lemon of the grove (tile 4,2) that a child can see whole from the path, as code for src/core/lantern/islandThings.ts.
+"""Every lemon of the grove (tile 4,2) on a tree by the path, as code for src/core/lantern/islandThings.ts.
 
     python3 tools/lantern/world/lemons.py <large tile 4,2>
 
 Run it again when the tile is repainted. CROWNS is read off the picture by eye (world px); the lemons are found by their
-colour; each goes to the crown it hangs in, with the patch of leaves of the same tree that looks most like its surroundings.
+colour; each goes to the crown it hangs in, also one at the edge of the screen: a tap on it would take its neighbour off instead. With it goes the patch of leaves of the same tree that looks most like its surroundings.
 """
 import sys
 
@@ -72,9 +72,10 @@ def main(path):
         mine = [b for b in found if min(CROWNS, key=lambda k: np.hypot(CROWNS[k][0] - b[0], CROWNS[k][1] - b[1])) == name]
         mine = [b for b in mine if np.hypot(c[0] - b[0], c[1] - b[1]) < R + 6]
         node = max(NODES, key=lambda n: (sum(in_view(b, n) for b in mine), -np.hypot(c[0] - NODES[n][0], c[1] - NODES[n][1])))  # as near the middle of the screen as may be
-        mine = [b for b in mine if in_view(b, node)]
+        # Not one whose middle is off the screen: a tap on the leaves could pick it, and nobody would see it go.
+        mine = [b for b in mine if abs(b[0] - NODES[node][0]) * SCALE < W / 2 - 20 and abs(b[1] - NODES[node][1]) * SCALE < H / 2 - 20]
         parts = []
-        for i, (x, y, rx, ry) in enumerate(mine):
+        for x, y, rx, ry in mine if any(in_view(b, node) for b in mine) else []:
             rx, ry = rx + 1.5, ry + 1.5
             ring = disc(x, y, rx + 9, ry + 9) & ~disc(x, y, rx + 3, ry + 3) & ~near & disc(*c, R, R)
             want, best = rgb[ring].mean(0), None

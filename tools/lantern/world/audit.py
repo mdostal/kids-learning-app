@@ -27,7 +27,7 @@ for path in sorted(glob.glob(os.path.join(src, '*.png'))):
     painting = c2.rgb(path)
     s = c2.score(c2.rgb(shipped), painting, name)
     p = c2.score(painting, name=name)
-    ok = c2.passes(s)
+    ok = c2.passes(s, name=name)
     note = '' if c2.passes(p) else '  (the painting itself is blocky)'
     print(f"{name} {'ok  ' if ok else 'FAIL'} psnr {s['psnr']:.1f} blocks {s['blocks']:.2f} square {s['square']:.2f}"
           f" | painting blocks {p['blocks']:.2f} square {p['square']:.2f}{note}")

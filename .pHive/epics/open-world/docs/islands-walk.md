@@ -23,7 +23,7 @@ Pictures: `/pantheon/scratch/kids-learning-app/open-world/ow-24/walk/`, called `
 ## Mended after the walk (2027-01-02)
 
 - **F1:** the orchard is painted again (one picture, $0.27): real leafy trees with whole lemons. Only the orchard itself was set into tile 4,2; the fields, the sand and the sea are the old paint, and two stray lemons in the grass were painted out. The land south of it, still closed, has the old round trees: mend them when row 3 opens.
-- **F2:** 33 lemons on 15 trees can be picked, each one that is seen from the trail, clear of the buttons. `tools/lantern/world/lemons.py` reads them off the painting. A tap on the leaves picks one too. A browser test presses every one of them.
+- **F2:** 36 lemons on 15 trees can be picked: every one on the trees by the trail but one beyond the side of the screen. `tools/lantern/world/lemons.py` reads them off the painting, and a unit test looks for yellow in the painting that no listed lemon covers. A tap on the leaves picks one too. Two bits of lemon that show behind leaves, on `lemons-bend` and `lemons-path`, pick the tree's nearest whole one.
 - **F3:** the sign of Skip count stands on the sand by its stones, (7060, 766), below the two buttons. A unit test holds that no sign of the pier lies under a button from the stage, the pier's sign and the stones.
 - **F5** is the founder's choice, on the review page.
 - **F4, F6, F7, F8, F9** are in the triage queue (t-178 to t-182).

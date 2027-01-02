@@ -92,14 +92,14 @@ const lemonTree = (id: string, node: WorldThing['node'], crown: readonly [number
 /** From the middle of a lemon tree's crown to its leaves. */
 const CROWN = 52;
 
-/** Every lemon that is seen whole from the path, read off the painting by `tools/lantern/world/lemons.py`. */
+/** Every lemon on the trees by the path, read off the painting by `tools/lantern/world/lemons.py`. */
 export const LEMON_TREES: readonly WorldThing[] = [
   lemonTree('lemons-north', 's69p16', [5871, 1648], lemon('lemon-1', 5884.5, 1658.5, 12, 15, [-24, -24])),
   lemonTree('lemons-west', 's69p16', [5781, 1716], lemon('lemon-1', 5823, 1690.5, 11.5, 16, [-36, -8]), lemon('lemon-2', 5778, 1735, 11.5, 12.5, [-28, 4])),
   lemonTree('lemons-second', 's69p16', [5928, 1718], lemon('lemon-1', 5973, 1700.5, 13.5, 13, [-32, -16]), lemon('lemon-2', 5914.5, 1722, 11, 12.5, [-24, -12]), lemon('lemon-3', 5947, 1747.5, 11.5, 14, [-4, -32])),
   lemonTree('lemons-hill', 's69p16', [6045, 1690], lemon('lemon-1', 6024, 1691.5, 11.5, 12, [-4, 28]), lemon('lemon-2', 6067, 1719, 12.5, 15.5, [-40, -60])),
   lemonTree('lemons-sunny', 'lemonTrees', [6131, 1760], lemon('lemon-1', 6175.5, 1747.5, 10, 14, [-28, -20]), lemon('lemon-2', 6139, 1785.5, 13.5, 15, [-20, -28])),
-  lemonTree('lemons-field', 's69p16', [5805, 1822], lemon('lemon-1', 5849.5, 1805.5, 9, 11, [-12, 24]), lemon('lemon-2', 5803.5, 1833, 11, 13.5, [16, 24])),
+  lemonTree('lemons-field', 's69p16', [5805, 1822], lemon('lemon-1', 5767, 1799.5, 10.5, 13, [28, 4]), lemon('lemon-2', 5849.5, 1805.5, 9, 11, [-12, 24]), lemon('lemon-3', 5803.5, 1833, 11, 13.5, [16, 24])),
   lemonTree('lemons-heart', 's69p16', [5944, 1815], lemon('lemon-1', 5962, 1808, 11.5, 14.5, [-24, -20]), lemon('lemon-2', 5934.5, 1839, 12, 12.5, [-28, -24])),
   lemonTree('lemons-middle', 's69p18', [6081, 1846], lemon('lemon-1', 6029, 1845, 7.5, 10.5, [32, 36]), lemon('lemon-2', 6066.5, 1850.5, 12, 14, [-8, -32]), lemon('lemon-3', 6098.5, 1877, 13, 17.5, [-4, -44])),
   lemonTree('lemons-shade', 's69p18', [5906, 1911], lemon('lemon-1', 5860, 1899.5, 9.5, 12, [24, -12]), lemon('lemon-2', 5932.5, 1912.5, 12, 16, [-16, -32]), lemon('lemon-3', 5889.5, 1919, 12, 12.5, [16, 24]), lemon('lemon-4', 5955, 1936, 11.5, 12.5, [-40, -60])),
@@ -107,7 +107,7 @@ export const LEMON_TREES: readonly WorldThing[] = [
   lemonTree('lemons-path', 'lemonTrees', [6094, 2066], lemon('lemon-1', 6052.5, 2051.5, 10, 10, [24, 8]), lemon('lemon-2', 6112.5, 2073.5, 12, 14, [-28, -24])),
   lemonTree('lemons-beach', 'lemonTrees', [6235, 2083], lemon('lemon-1', 6192, 2073, 11.5, 11.5, [20, 20]), lemon('lemon-2', 6255, 2093, 12.5, 13.5, [-24, -20])),
   lemonTree('lemons-front', 'lemonTrees', [6185, 2153], lemon('lemon-1', 6236.5, 2170, 11, 13.5, [-24, -24]), lemon('lemon-2', 6167, 2172, 12.5, 13.5, [-16, -28])),
-  lemonTree('lemons-low', 'lemonTrees', [6325, 2193], lemon('lemon-1', 6291.5, 2196.5, 11, 12, [12, 24])),
+  lemonTree('lemons-low', 'lemonTrees', [6325, 2193], lemon('lemon-1', 6291.5, 2196.5, 11, 12, [12, 24]), lemon('lemon-2', 6374, 2206.5, 8.5, 11, [-32, -44]), lemon('lemon-3', 6333, 2211, 13.5, 13.5, [-12, -32])),
   lemonTree('lemons-east', 'lemonTrees', [6440, 2154], lemon('lemon-1', 6414, 2146, 10.5, 12.5, [28, -8]), lemon('lemon-2', 6460.5, 2164.5, 12, 14, [-20, -28])),
 ];
 

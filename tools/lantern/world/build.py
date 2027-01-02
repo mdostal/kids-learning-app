@@ -17,17 +17,16 @@ import numpy as np
 import c2
 TW, TH = 1376, 768
 QUALITIES = tuple(q for q in (90, 94, 96, 98, 100) if q >= int(os.environ.get('MIN_Q', 0)))
-BUSY_PSNR = 40.0  # dB, for a tile of leaves; still without blocks
 
 
-def encode(tile: Image.Image, kind: str = 'WEBP', qualities: tuple[int, ...] = QUALITIES, lossless: bool = True, name: str = '') -> tuple[bytes, str]:
+def encode(tile: Image.Image, kind: str = 'WEBP', qualities: tuple[int, ...] = QUALITIES, lossless: bool = True, name: str = '', cell: str = '') -> tuple[bytes, str]:
     """The smallest file of this kind that passes check C2 with a margin. When a WebP
     misses it at every quality, the tile gets a faint grain (1 level of 255, not visible): smooth snow has nothing for WebP to
-    hold on to and falls into blocks. A picture full of small leaves has no blocks but never reaches C2's 42 dB: it may have
-    BUSY_PSNR. After that it falls back to lossless when allowed; otherwise the top quality is kept."""
+    hold on to and falls into blocks. After that it falls back to lossless when allowed; otherwise the top quality is kept.
+    `name` is a small tile's, for its own exceptions (c2-seen.json); `cell` is the tile's, small or large, for c2.BUSY."""
     painting = c2.rgb(tile)
     extra = {'method': 6} if kind == 'WEBP' else {'optimize': True}
-    b, busy = io.BytesIO(), None
+    b, margin = io.BytesIO(), 0.02 if cell in c2.BUSY else 0.05
     grain = np.random.default_rng(3).normal(0, 1, painting.shape[:2])[..., None]
     grainy = Image.fromarray(np.uint8(np.clip(painting + grain + 0.5, 0, 255)))
     for how, picture in ((('', tile), (' with grain', grainy)) if kind == 'WEBP' and lossless else (('', tile),)):
@@ -35,12 +34,8 @@ def encode(tile: Image.Image, kind: str = 'WEBP', qualities: tuple[int, ...] = Q
             b = io.BytesIO()
             picture.save(b, kind, quality=q, **extra)
             s = c2.score(c2.rgb(Image.open(b)), painting, name)
-            if c2.passes(s, margin=0.05):
-                return busy if busy and q >= 98 else (b.getvalue(), f'q{q}{how}')
-            if kind == 'WEBP' and not busy and not how and s['psnr'] >= BUSY_PSNR and c2.passes({**s, 'psnr': c2.MIN_PSNR}, margin=0.02):
-                busy = b.getvalue(), f'q{q} (busy picture, {s["psnr"]:.1f} dB)'
-    if busy:
-        return busy
+            if c2.passes(s, margin, cell):
+                return b.getvalue(), f'q{q}{how}'
     if kind != 'WEBP' or not lossless:
         return b.getvalue(), f'q{qualities[-1]} (C2 margin not met; top quality kept)'
     b = io.BytesIO()
@@ -61,7 +56,7 @@ for c, r in cells:
     assert tile.size == (TW, TH), (c, r, tile.size)
     mosaic.paste(tile, ((c - c0) * TW, (r - r0) * TH))
     if (c, r) != (0, 0) and (not only or (c, r) in only):
-        data, how = encode(tile, name=f'c{c}r{r}')
+        data, how = encode(tile, name=f'c{c}r{r}', cell=f'c{c}r{r}')
         with open(os.path.join(out, 'tiles', f'c{c}r{r}.webp'), 'wb') as f:
             f.write(data)
         print(f'c{c}r{r}', how, len(data) // 1024, 'KB')
@@ -79,7 +74,7 @@ if len(sys.argv) > 3:
         big = Image.open(f).convert('RGB')
         assert big.size == (TW * 2, TH * 2), (c, r, big.size)
         # no lossless for the large ones: at this size it costs 2 to 3 MB a tile, and they are shown at or under their own size
-        data, how = encode(big, lossless=False)
+        data, how = encode(big, lossless=False, cell=f'c{c}r{r}')
         with open(os.path.join(out, 'tiles2x', f'c{c}r{r}.webp'), 'wb') as f:
             f.write(data)
         print(f'large c{c}r{r}', how, len(data) // 1024, 'KB')
