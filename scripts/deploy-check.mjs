@@ -284,9 +284,17 @@ async function walk(browser, url, dir, run, args) {
       await page.goto(url, { waitUntil: 'commit' });
       const origin = await page.evaluate(() => performance.timeOrigin);
       const pageNow = () => page.evaluate(() => performance.now()).catch(() => 0);
-      // Keep filming until 700 ms after the first painted frame (a loaded machine paints late; that wait
-      // is the browser's, not the boot screen's).
-      const firstWall = () => painted[0]?.wall ?? null;
+      // Keep filming until 700 ms after the first frame that shows something (a loaded machine paints late,
+      // and Chrome may send an empty frame long before; that wait is the browser's, not the boot screen's).
+      let looked = 0;
+      let firstShown = null;
+      const firstWall = () => {
+        while (firstShown === null && looked < painted.length) {
+          const f = painted[looked++];
+          if (!isBlank(decodePng(f.buf))) firstShown = f.wall;
+        }
+        return firstShown;
+      };
       for (let end = Date.now() + 15_000; Date.now() < end; ) {
         const first = firstWall();
         if (first !== null && origin + (await pageNow()) - first > C6_MOTION_MS + 400) break;
