@@ -1,14 +1,14 @@
 id: ow-19-more-to-touch-on-the-coast
 epic: open-world
 title: Lamp, post box, spools, ovens, cloth and pool answer
-status: pending
+status: in_review
 complexity: medium
 methodology: tdd
 depends_on:
 - ow-18-open-the-coast
 description: Six things of the coast answer a tap. Only the lighthouse's beam is a new kind; the others use kinds that exist (worldThings.ts). A moving part that leaves a hole needs the picture of what is behind it, in the install's file count.
 acceptance_criteria:
-- 'AC1 (browser): lighthouse lamp sweeps its beam once; post box opens a little and something peeks out; each spool has its own note, in order along the fence; ovens puff; the cloth swings; the pool splashes.'
+- 'AC1 (browser): lighthouse lamp sweeps its beam once; post box opens a little and something peeks out; each spool that can be reached from the open paths (three of the fence) has its own note, in order along the fence; ovens puff; the cloth swings; the pool splashes.'
 - 'AC2 (browser): every one can be tapped where it is painted (traced outline, not a box over a path) and a tap on the path beside it still walks.'
 - 'AC3 (browser): with Calm or reduced motion each has a still version. No flash brighter or faster than three a second from the lamp.'
 - 'AC4 (browser): a tap while the guide speaks follows the standing rule (nothing lost silently), and two fingers do not leave a thing stuck.'

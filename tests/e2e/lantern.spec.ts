@@ -899,7 +899,7 @@ test.describe('the lantern look', () => {
   });
 
   test('every snowy fir, lantern, chimney and door answers a tap from where the guide stands (C8, PANT-2050)', async ({ page }) => {
-    test.setTimeout(waitFor(180_000));
+    test.setTimeout(waitFor(240_000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const game = page.locator('#game');

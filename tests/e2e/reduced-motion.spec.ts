@@ -70,7 +70,8 @@ async function walkThrough(page: Page): Promise<void> {
   await press(page, 'Map');
   await expect(game).toHaveAttribute('data-map-sheet', 'open', { timeout: waitFor(10_000) });
   await settles(page, 'the map');
-  await press(page, 'Letter Garden');
+  // Which place is today's goes by the date, and its pin says so.
+  await press(page, (await shown(page)).find((name) => /^Letter Garden(, today's place)?$/.test(name)) ?? 'Letter Garden');
   await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
   await settles(page, 'a place card');
   await press(page, 'Back to play');

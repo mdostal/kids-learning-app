@@ -13,6 +13,7 @@
 
 import type { ToyFoley } from './foleyToys';
 import { boxRound } from './beachHuts';
+import { COAST_THINGS } from './coastThings';
 import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
 import type { PickMend } from './mendPatch';
@@ -36,11 +37,12 @@ import SOUTH from './southThings.json' with { type: 'json' };
  * - `turn`: the river pushes the mill wheel round: its spokes go round inside the rim, with small splashes (ow-12).
  * - `splash`: the water in the well splashes up, twice (ow-15).
  * - `knock`: a knock on a house he cannot walk to; its window lights up for a moment and the guide turns to look (ow-18).
+ * - `beam`: the lighthouse's lamp lights up and its beam goes round once (ow-19).
  * - `dusk`: the sun-and-moon bell rings and the home map drifts into dusk, or back to day (PANT-2651).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'turn' | 'splash' | 'knock' | 'dusk';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'ring' | 'quack' | 'turn' | 'splash' | 'knock' | 'beam' | 'dusk';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'turn', 'splash', 'knock', 'dusk'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'ring', 'quack', 'turn', 'splash', 'knock', 'beam', 'dusk'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. A ride and a spin begin with a walk: they last until they are done, and so does a turn. */
 export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
@@ -55,6 +57,7 @@ export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
   turn: 2800,
   splash: 1500,
   knock: 1800,
+  beam: 2800,
   dusk: 1200,
 };
 
@@ -81,7 +84,7 @@ export interface ThingPart {
    * turn put its `at`, and a tap reaches it there (`pickPlaced`).
    */
   hangs?: boolean;
-  /** What a `shake` cuts out along, where the picture has more than snow round it (painting px). Without it the cut fades out at its edges. */
+  /** What a moving picture is cut out along, where it has more than snow round it (painting px). Without it the cut fades out at its edges. */
   outline?: readonly Pt[];
   /** A picked part that leaves grass or an empty basket: what is mended while it is gone, and with what. */
   mend?: PickMend;
@@ -97,6 +100,8 @@ export interface WorldThing {
   /** What of the area is the thing, where a box would take the ground beside it too (a big house on a slant). Painting px. */
   outline?: readonly Pt[];
   parts: readonly ThingPart[];
+  /** Part of the painting, touched where it is painted: Dev Mode gives it no handle, which would only move where it is tapped. */
+  painted?: true;
   /** What a `pick` leaves behind: the garden's soil, the grass beside an apple, or the basket with its fruit out of it. */
   leaves?: 'soil' | 'grass' | 'basket';
   /** What a `shake` lets fall, when it is not snow. */
@@ -249,12 +254,16 @@ export const WELL: WorldThing = {
 /** An outline of the painted ground, by its id. */
 const painted = (id: string): readonly Pt[] => PAINTED_BLOCKERS.find((b) => b.id === id)!.outline;
 
-/** The lighthouse (ow-18). Nobody can walk to it yet: it stands on its rock in the sea. The window nearest the tap lights up. */
+/** The tower of the lighthouse, up to the gallery where its lamp's own outline begins. */
+const TOWER: readonly Pt[] = ([[4560, -14], [4605, -60], [4625, -40], [4670, -21], [4700, -17.5], [4730, -25], [4752.5, -45], [4752.5, 240], [4560, 240]] as const).map(([x, y]) => ({ x, y }));
+
+/** The lighthouse (ow-18). Nobody can walk to it yet: it stands on its rock in the sea. The window nearest the tap lights up. Above it its lamp answers for itself (`LIGHTHOUSE_LAMP`). */
 export const LIGHTHOUSE: WorldThing = {
   id: 'lighthouse',
   tap: 'knock',
   node: 's54p2',
-  area: { x: 4655, y: 15, width: 190, height: 450 },
+  area: boxRound(TOWER),
+  outline: TOWER,
   parts: [
     { id: 'upper-window', at: { x: 4640, y: 51 }, r: 20 },
     { id: 'lower-window', at: { x: 4622, y: 165 }, r: 20 },
@@ -710,6 +719,7 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   MILL_WHEEL,
   LIGHTHOUSE,
   SEWING_BARN,
+  ...COAST_THINGS,
 ];
 
 /** How long a picked part takes to grow back (ms). */
@@ -721,8 +731,8 @@ export const PICK_REACH = 40;
 /**
  * The part a tap at `p` reaches: the nearest one not already busy (picked, or still
  * moving), if it is within reach of the tap (a part growing back is skipped, so
- * tapping on picks its neighbours). Undefined for a tap on bare ground. A house that is knocked on answers
- * wherever it is touched, with the window nearest the tap.
+ * tapping on picks its neighbours). Undefined for a tap on bare ground. A thing with an outline, and a house
+ * that is knocked on, answers wherever it is touched, with the part nearest the tap.
  */
 export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, offset?: Pt): ThingPart | undefined {
   const px = offset ? p.x - offset.x : p.x;
@@ -737,7 +747,7 @@ export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, of
       bestFar = far;
     }
   }
-  return bestFar <= PICK_REACH || thing.tap === 'knock' ? best : undefined;
+  return bestFar <= PICK_REACH || thing.tap === 'knock' || thing.outline ? best : undefined;
 }
 
 /**

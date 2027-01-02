@@ -186,9 +186,13 @@ test.describe('mirrors, captions and target sizes (ui-redo slice 5)', () => {
     const game = page.locator('#game');
     await press(page, 'Map');
     await expect(game).toHaveAttribute('data-map-sheet', 'open', { timeout: waitFor(10_000) });
-    expect(await shown(page)).toEqual(expect.arrayContaining(['Letter Garden', 'Back to play']));
+    const places = await shown(page);
+    expect(places).toContain('Back to play');
+    // Which place is today's goes by the date, and its pin says so.
+    const garden = places.find((name) => /^Letter Garden(, today's place)?$/.test(name));
+    expect(garden, places.join(' | ')).toBeDefined();
     await settledCheck(page);
-    await press(page, 'Letter Garden');
+    await press(page, garden!);
     await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) });
     const card = await shown(page);
     expect(card).toContain('Hear the name');
