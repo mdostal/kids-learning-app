@@ -239,7 +239,7 @@ describe('every way to a word game leads to the beach (AC4)', () => {
 describe('the lighthouse and the sewing barn answer a knock (AC6)', () => {
   it('wherever the house is touched its nearest window lights, and not while it is lit', () => {
     expect([LIGHTHOUSE.tap, SEWING_BARN.tap]).toEqual(['knock', 'knock']);
-    expect(pickAt(LIGHTHOUSE, { x: 4640, y: -150 }, new Set())?.id).toBe('upper-window');
+    expect(pickAt(LIGHTHOUSE, { x: 4640, y: 0 }, new Set())?.id).toBe('upper-window');
     expect(pickAt(LIGHTHOUSE, { x: 4640, y: 230 }, new Set())?.id).toBe('lower-window');
     for (const at of [{ x: 4400, y: 1950 }, { x: 4800, y: 1750 }]) {
       expect(insideOutline(at, SEWING_BARN.outline!)).toBe(true);

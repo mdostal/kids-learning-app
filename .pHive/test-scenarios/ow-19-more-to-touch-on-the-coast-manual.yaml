@@ -1,0 +1,31 @@
+id: ow-19-more-to-touch-on-the-coast-manual
+title: "More to touch on the coast: does a child find these things, and is each answer plain to see?"
+description: "What only an eye can judge. That each answers where it is painted, stands still with Calm and never stays stuck is in the automatic tests."
+mode: spec-walk
+story: ow-19-more-to-touch-on-the-coast
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1024 x 768, in the painted look, with sound on"
+  - "The story's unit tests and the named browser tests pass on the same build"
+steps:
+  - action: "Walk past the lighthouse, the post box, the fence of spools, the clay ovens, the cloth line and the oasis, and tap each once"
+    expected: "Each answer is seen at once, at the place that was touched, and looks like part of the painting"
+    actor: tester
+  - action: "Look at the post box while it is open"
+    expected: "A friendly little crab, not a mouth with teeth; the lid stands behind the opening"
+    actor: tester
+  - action: "Look at the edges of a cloth and of a spool while they move"
+    expected: "No second cloth or spool shows beside the moving one, no steps in its edge"
+    actor: tester
+  - action: "Tap the same six with Calm on, and again with the sound off"
+    expected: "Each still answers, and nothing flies, turns or swings"
+    actor: tester
+  - action: "Tap them fast, ten times in a row"
+    expected: "Nothing piles up, the game stays smooth"
+    actor: tester
+  - action: "Open the game in the first look (?look=classic)"
+    expected: "Nothing has changed"
+    actor: tester
+postconditions:
+  - "Pictures of each answer are kept for the review page"
+  - "What was not judged by an eye is written in the pull request"

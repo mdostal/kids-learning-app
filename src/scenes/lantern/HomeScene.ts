@@ -74,6 +74,7 @@ import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../core/lantern
 import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, SLED_RUN_MS, sledRun, sledRunEase, sledRunPose, type SledSeat } from '../../core/lantern/sledRig';
 import { SledProp, sledTextures } from './sledProp';
 import { MillWheel } from './millWheel';
+import { flapCloth, openPostBox, stretchSpool, sweepBeam, type Piece } from './coastMoves';
 import { bobDuck, measure, ringBell, type ThingMoved } from './southThings';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
@@ -163,6 +164,8 @@ const FX_PUFF = 'lantern.fx.puff';
 /** The touch areas of `SIGN_BUILDINGS`: below every sign, toy, critter and find on the map, whose depth is its foot's y. */
 const BUILDING_DEPTH = -10_000;
 const FX_SMOKE = 'lantern.fx.smoke';
+/** The smoke over pale sand (the clay ovens), where the white one is not seen. */
+const FX_SMOKE_DARK = 'lantern.fx.smoke-dark';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.5;
 const GLOW_DIM = 0.24;
@@ -2078,6 +2081,11 @@ export class LanternHomeScene extends Phaser.Scene {
       [0.5, 0.7],
       [1, 0],
     ]);
+    soft(FX_SMOKE_DARK, '128, 108, 97', [
+      [0, 0.95],
+      [0.7, 0.85],
+      [1, 0],
+    ]);
   }
 
   /** The skill labels over the signposts and under the game signs (tests read them as data-place-labels / data-game-labels). */
@@ -3382,8 +3390,8 @@ export class LanternHomeScene extends Phaser.Scene {
       });
 
       // Non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney): baked layout, and Dev Mode handles.
-      // The orchard's apples and baskets and the mill wheel have none: a handle would move where they are tapped away from where they are painted.
-      if (thing.tap !== 'note' && thing.tap !== 'dusk' && thing.tap !== 'turn' && !thing.parts.some((p) => p.mend)) {
+      // The orchard's apples and baskets, the mill wheel and the things of the coast have none: a handle would move where they are tapped away from where they are painted.
+      if (thing.tap !== 'note' && thing.tap !== 'dusk' && thing.tap !== 'turn' && !thing.painted && !thing.parts.some((p) => p.mend)) {
         const devId = `thing-${thing.id}`;
         const saved = BAKED_PROPS[devId];
         const handle: DevEditableObject = {
@@ -3425,6 +3433,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tapped.add(`${thing.id}/${part.id}`);
     this.markThings();
     this.toys.tap(thing, part);
+    const spool = thing.painted ? this.cutPiece(thing, part) : null;
+    if (spool) stretchSpool(this, thing.id, part, spool, this.motionStill, (most) => this.markMoved(`${thing.id}/${part.id}`, most));
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
   }
 
@@ -3437,16 +3447,21 @@ export class LanternHomeScene extends Phaser.Scene {
     this.moving.add(key);
     this.tapped.add(key);
     this.markThings();
-    this.svc.sound.play(part.id === 'duckling' ? Tones.peep : Tones[thing.tap]);
+    const cloth = thing.painted && thing.tap === 'swing';
+    this.svc.sound.play(part.id === 'duckling' ? Tones.peep : cloth ? Tones.flap : Tones[thing.tap]);
     const moved = (most: ThingMoved): void => this.markMoved(key, most);
     if (thing.tap === 'ring') ringBell(this, this.motionStill, moved);
     else if (thing.tap === 'quack') bobDuck(this, part, this.motionStill, moved);
-    const tex = part.cut && !southThing && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut, part.outline) : null;
-    if (thing.tap === 'shake') this.shake(part, tex, moved, thing.drops === 'straw');
+    const piece = thing.painted ? this.cutPiece(thing, part) : null;
+    const tex = part.cut && !southThing && !thing.painted && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut, part.outline) : null;
+    if (thing.tap === 'beam') sweepBeam(this, part, FX_GLOW, this.motionStill, moved);
+    else if (piece && cloth) flapCloth(this, part, piece, this.motionStill, moved);
+    else if (piece && thing.tap === 'peek') openPostBox(this, part, piece, this.motionStill, moved);
+    else if (thing.tap === 'shake') this.shake(part, tex, moved, thing.drops === 'straw');
     else if (thing.tap === 'splash') this.splash(part, moved);
     else if (thing.tap === 'knock') this.knock(part, moved);
     else if (thing.tap === 'swing') this.swing(part, tex, moved);
-    else if (thing.tap === 'puff') this.puff(part, moved);
+    else if (thing.tap === 'puff') this.puff(part, moved, thing.painted ? FX_SMOKE_DARK : FX_SMOKE);
     else if (thing.tap === 'ride') {
       const waiting = nextBeat(MITTEN_STORY, this.svc.progress.storyProgress(MITTEN_STORY.id));
       const storyRider = waiting?.moment === 'seat' && waiting.thing === thing.id ? this.storyFriendView(MITTEN_STORY.friend) : null;
@@ -3637,19 +3652,21 @@ export class LanternHomeScene extends Phaser.Scene {
     });
   }
 
-  /** The chimney puffs a few soft rings of smoke that drift up and away with the breeze; fewer with motion still. */
-  private puff(part: ThingPart, moved: (most: ThingMoved) => void): void {
+  /** The chimney puffs a few soft rings of smoke that drift up and away with the breeze; fewer with motion still (over the ovens they stay where they are and fade). `key`: the picture of the smoke. */
+  private puff(part: ThingPart, moved: (most: ThingMoved) => void, key: string): void {
     const s = HOME_MAP.scale;
     const at = toScreen(part.at);
     const puffs = this.motionStill ? 2 : 4;
+    const dark = key === FX_SMOKE_DARK;
+    const still = dark && this.motionStill;
     for (let i = 0; i < puffs; i++) {
-      const smoke = this.add.image(at.x, at.y, FX_SMOKE).setDisplaySize(part.r * s * 1.2, part.r * s * 1.2).setAlpha(0).setDepth(at.y + 1);
+      const smoke = this.add.image(at.x, still ? at.y - part.r * s * (1 + i * 1.6) : at.y, key).setDisplaySize(part.r * s * (still ? 2 : 1.2), part.r * s * (still ? 2 : 1.2)).setAlpha(0).setDepth(at.y + 1);
       const { most, note } = measure(smoke, puffs);
       this.tweens.chain({
         targets: smoke,
         tweens: [
           { alpha: 0.95, duration: 120, delay: i * 220 },
-          { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: 0, duration: 1000, ease: 'Sine.easeOut', onUpdate: note },
+          still ? { alpha: 0, duration: 1100, ease: 'Cubic.easeIn' } : { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: { value: 0, ease: dark ? 'Cubic.easeIn' : 'Sine.easeOut' }, duration: dark ? 1500 : 1000, ease: dark ? 'Linear' : 'Sine.easeOut', onUpdate: note },
         ],
         onComplete: () => {
           smoke.destroy();
@@ -4179,22 +4196,22 @@ export class LanternHomeScene extends Phaser.Scene {
    * its edges feathered so it blends into the painting as it moves. It may span tiles.
    * Made once; null while any tile under it is not loaded.
    */
-  private cutTexture(key: string, cut: Pt & { width: number; height: number }, outline?: readonly Pt[]): string | null {
+  private cutTexture(key: string, cut: Pt & { width: number; height: number }, outline?: readonly Pt[], px = 1): string | null {
     if (this.textures.exists(key)) return key;
     const left = cut.x - cut.width / 2;
     const top = cut.y - cut.height / 2;
     const tiles = this.tilesUnder(left, top, cut.width, cut.height);
     if (!tiles) return null;
-    const w = Math.ceil(cut.width);
-    const h = Math.ceil(cut.height);
+    const w = Math.ceil(cut.width * px);
+    const h = Math.ceil(cut.height * px);
     const tex = createCanvasTexture(this, key, w, h);
     if (!tex) return null;
     const ctx = tex.getContext();
-    this.drawTiles(ctx, tiles, left, top);
+    this.drawTiles(ctx, tiles, left, top, px, px, px > 1);
     ctx.globalCompositeOperation = 'destination-in';
     if (outline) {
       ctx.beginPath();
-      for (const p of outline) ctx.lineTo(p.x - left, p.y - top);
+      for (const p of outline) ctx.lineTo((p.x - left) * px, (p.y - top) * px);
       ctx.closePath();
       ctx.fillStyle = '#000';
       ctx.fill();
@@ -4213,6 +4230,16 @@ export class LanternHomeScene extends Phaser.Scene {
     ctx.globalCompositeOperation = 'source-over';
     tex.refresh();
     return key;
+  }
+
+  /** A part of the painting that moves, cut from the tiles on show: from the large ones when they are (ow-19). Null while a tile under it is not loaded. */
+  private cutPiece(thing: WorldThing, part: ThingPart): Piece | null {
+    const cut = part.cut;
+    if (!cut) return null;
+    const tiles = this.tilesUnder(cut.x - cut.width / 2, cut.y - cut.height / 2, cut.width, cut.height);
+    const px = tiles?.length && tiles.every((t) => this.largeShown.has(t.id)) ? 2 : 1;
+    const key = this.cutTexture(`lantern.thing.${thing.id}.${part.id}@${px}`, cut, part.outline, px);
+    return key ? { key, px } : null;
   }
 
   /**

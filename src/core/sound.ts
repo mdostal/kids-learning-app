@@ -140,6 +140,20 @@ export const Tones = {
     { freq: 0, ms: 110 },
     { freq: 210, to: 140, ms: 70, wave: 'triangle', vol: 0.65 },
   ],
+  /** The lighthouse's lamp goes round: two soft, low notes of a far horn (ow-19). */
+  beam: [
+    { freq: 262, ms: 420, wave: 'triangle', vol: 0.4 },
+    { freq: 0, ms: 120 },
+    { freq: 196, ms: 700, wave: 'triangle', vol: 0.4 },
+  ],
+  /** A cloth on the line flaps in the wind: three soft breaths, each shorter (ow-19). */
+  flap: [
+    { freq: 230, to: 150, ms: 130, wave: 'triangle', vol: 0.4 },
+    { freq: 0, ms: 90 },
+    { freq: 250, to: 165, ms: 100, wave: 'triangle', vol: 0.32 },
+    { freq: 0, ms: 110 },
+    { freq: 240, to: 170, ms: 80, wave: 'triangle', vol: 0.24 },
+  ],
   /** The mill wheel turns in the river: soft gurgles of water, each a small slide up, dying away (ow-12). */
   turn: [
     { freq: 340, to: 520, ms: 110, wave: 'triangle', vol: 0.4 },

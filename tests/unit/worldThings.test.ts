@@ -104,8 +104,11 @@ describe('world things (check C8)', () => {
       const k = bakedScale(t.id) * HOME_MAP.scale;
       return { ...toScreen(bakedAt(t.id, t.area)), width: t.area.width * k, height: t.area.height * k };
     };
+    // Two traced things may stand one before the other (a spool before the barn): then no part of one is on the other.
+    const clear = (a: WorldThing, b: WorldThing): boolean => !a.parts.some((p) => insideOutline(p.at, b.outline!)) && !b.parts.some((p) => insideOutline(p.at, a.outline!));
     for (const [i, a] of WORLD_THINGS.entries()) {
-      for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(drawnBox(a), drawnBox(b)), `${a.id} over ${b.id}`).toBe(false);
+      for (const b of WORLD_THINGS.slice(i + 1)) if (a.outline && b.outline) expect(clear(a, b), `${a.id} on ${b.id}`).toBe(true);
+      else expect(overlaps(drawnBox(a), drawnBox(b)), `${a.id} over ${b.id}`).toBe(false);
     }
   });
 });
@@ -164,8 +167,8 @@ describe('things that move when tapped', () => {
   it('cut their moving picture from painted launch tiles, around the part', () => {
     for (const t of moving) {
       for (const part of t.parts) {
-        // A chimney puffs, the well splashes, the guide spins and a house that is knocked on lights a window; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
-        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride' || t.tap === 'splash' || t.tap === 'knock') continue;
+        // A chimney puffs, the well splashes, the guide spins and a house that is knocked on lights a window, as does the lighthouse's lamp; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
+        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride' || t.tap === 'splash' || t.tap === 'knock' || t.tap === 'beam') continue;
         const cut = part.cut;
         expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
         expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);
@@ -188,7 +191,7 @@ describe('things that move when tapped', () => {
       expect(HOME_SPOTS.some((s) => s.id === t.house), `${t.id} spot`).toBe(true);
       for (const part of t.parts) expect(Math.abs(part.at.x - house!.x) * 2 <= house!.width && Math.abs(part.at.y - house!.y) * 2 <= house!.height, `${t.id}/${part.id} on house`).toBe(true);
     }
-    for (const t of WORLD_THINGS.filter((w) => w.tap === 'peek')) expect(t.house, t.id).toBeDefined();
+    for (const t of WORLD_THINGS.filter((w) => w.tap === 'peek' && !w.painted)) expect(t.house, t.id).toBeDefined();
   });
 
   it('the sled starts at its crest on the village tile and rides downhill on painted launch tiles (PANT-2047)', () => {
