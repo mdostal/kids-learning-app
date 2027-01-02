@@ -192,19 +192,26 @@ test('an apple pops out of the grass and leaves grass, on both tiles and in the 
   expect(errors).toEqual([]);
 });
 
-test('a lemon leaves only leaves on its tree, and is back as it was painted (ow-22)', async ({ page }) => {
-  const yellow = (l: Look): number => { const [r, g, b] = mean(l); return Math.min(r, g) - b; };
-  // Each in the middle of its tree: beside one at the edge the box would hold the sand behind the tree too.
-  for (const [id, part] of [['lemons-north', 'lemon-1'], ['lemons-sunny', 'lemon-2'], ['lemons-path', 'lemon-1'], ['lemons-east', 'lemon-2']] as const) {
-    const { thing } = pickable(id);
-    const lemon = { thing, part: thing.parts.find((p) => p.id === part)! };
-    await wakeAt(page, lemon.thing.node);
-    const { before, gone, move } = await pickIt(page, lemon);
-    expect(yellow(before.itself) - yellow(gone.itself), `${id}: the yellow is gone`).toBeGreaterThan(25);
-    const [r, g] = mean(gone.itself);
-    expect(g, `${id}: green leaves`).toBeGreaterThanOrEqual(r);
-    expect(move.lift, 'px').toBeGreaterThan(30);
-  }
+test.describe('the lemon trees', () => {
+  test.use({ serviceWorkers: 'block' }); // a page with no worker takes the land from the server, or cuts it from the picture map (ow-25)
+  for (const [land, soft] of [['on the real land', false], ['on land cut from the picture map', true]] as const)
+    test(`a lemon leaves only leaves on its tree, and is back as it was painted (ow-22), ${land}`, async ({ page }) => {
+      if (soft) await page.route(/\/worlds\/tiles\/c[3-6]r-?\d\.webp/, (route) => route.abort());
+      const yellow = (l: Look): number => { const [r, g, b] = mean(l); return Math.min(r, g) - b; };
+      // Each in the middle of its tree: beside one at the edge the box would hold the sand behind the tree too.
+      for (const [id, part] of [['lemons-north', 'lemon-1'], ['lemons-sunny', 'lemon-2'], ['lemons-path', 'lemon-1'], ['lemons-east', 'lemon-2']] as const) {
+        const { thing } = pickable(id);
+        const lemon = { thing, part: thing.parts.find((p) => p.id === part)! };
+        await wakeAt(page, lemon.thing.node);
+        if (soft) await expect(page.locator('#game')).toHaveAttribute('data-tiles-cut', /c4r/);
+        else await expect(page.locator('#game')).toHaveAttribute('data-tiles-cut', '');
+        const { before, gone, move } = await pickIt(page, lemon);
+        expect(yellow(before.itself) - yellow(gone.itself), `${id}: the yellow is gone`).toBeGreaterThan(25);
+        const [r, g] = mean(gone.itself);
+        expect(g, `${id}: green leaves`).toBeGreaterThanOrEqual(r - (soft ? 2 : 0)); // the sunny tree's leaves are as red as green, and softer paint blends a little
+        expect(move.lift, 'px').toBeGreaterThan(30);
+      }
+    });
 });
 
 test('the fruit comes out of a basket, the basket stays, and the fruit grows back (AC1)', async ({ page }) => {

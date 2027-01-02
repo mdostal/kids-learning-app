@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { CORE_BLOCK, tilesOutside } from '../../src/core/lantern/tileBlocks';
 import { describe, expect, it } from 'vitest';
 import { BUDGET, budgetProblems, budgetReport, KINDS, kindOf, precacheUrls, tally } from '../../scripts/budget.mjs';
 
@@ -121,18 +122,24 @@ describe('install budget', () => {
  * Every sharp map tile is in the install or in the pack, and only one of them (ow-07 AC8). `node scripts/budget.mjs <dist>`
  * is run as the build runs it, on a small made-up build. It knows the pack from the list in the code (src/core/packList.ts).
  */
-describe('the sharp tiles\' pack in the build', () => {
+describe('the map tiles\' packs in the build', () => {
   const TILES = 'assets/lantern/worlds/tiles2x';
+  const NORMAL = 'assets/lantern/worlds/tiles';
   const real = readdirSync(`public/${TILES}`);
+  const normal = readdirSync(`public/${NORMAL}`);
+  /** The install holds the core's normal tiles. */
+  const core = normal.filter((f) => !tilesOutside(CORE_BLOCK, [f]).length && f.endsWith('.webp'));
 
-  function check({ installed = [] as string[], extra = [] as string[], missing = [] as string[] }) {
+  function check({ installed = [] as string[], extra = [] as string[], missing = [] as string[], alsoNormal = [] as string[], notNormal = [] as string[], gone = [] as string[] }) {
     const dist = mkdtempSync(join(tmpdir(), 'budget-packs-'));
     try {
       mkdirSync(join(dist, TILES), { recursive: true });
       for (const f of real.filter((f) => !missing.includes(f))) symlinkSync(resolve('public', TILES, f), join(dist, TILES, f));
       for (const f of extra) writeFileSync(join(dist, TILES, f), 'a new tile');
+      mkdirSync(join(dist, NORMAL), { recursive: true });
+      for (const f of normal.filter((f) => !gone.includes(f))) symlinkSync(resolve('public', NORMAL, f), join(dist, NORMAL, f));
       writeFileSync(join(dist, 'index.html'), 'the game');
-      const urls = ['index.html', ...installed.map((f) => `${TILES}/${f}`)];
+      const urls = ['index.html', ...installed.map((f) => `${TILES}/${f}`), ...[...core.filter((f) => !notNormal.includes(f)), ...alsoNormal].map((f) => `${NORMAL}/${f}`)];
       writeFileSync(join(dist, 'sw.js'), `precacheAndRoute([${urls.map((url) => `{url:"${url}",revision:"a"}`).join(',')}])`);
       const run = spawnSync(process.execPath, ['scripts/budget.mjs', dist], { encoding: 'utf8' });
       return { code: run.status, out: run.stdout + run.stderr };
@@ -141,19 +148,24 @@ describe('the sharp tiles\' pack in the build', () => {
     }
   }
 
-  it('prints the pack with its files and size', () => {
+  it('prints each pack with its files and size', () => {
     const { code, out } = check({});
     expect(code, out).toBe(0);
     const bytes = real.reduce((n, f) => n + statSync(`public/${TILES}/${f}`).size, 0);
     const line = out.split('\n').find((l) => l.includes('sharp')) ?? '';
     expect(line).toMatch(/\b36 files\b/);
     expect(line).toContain(`${(bytes / MB).toFixed(2)} MB`);
+    expect(out).toMatch(/"land", after the first download: 16 files/);
   });
 
   it.each([
     ['is in the install and the pack', { installed: ['c0r0.webp'] }, 'c0r0.webp'],
     ['is in neither', { extra: ['c-3r0.webp'] }, 'c-3r0.webp'],
     ['is in the pack but not on the site', { missing: ['c1r2.webp'] }, 'c1r2.webp'],
+    ['of the land is in the install and the pack', { alsoNormal: ['c4r1.webp'] }, 'tiles/c4r1.webp'],
+    ['of the core is in neither', { notNormal: ['c2r1.webp'] }, 'tiles/c2r1.webp'],
+    ['of the core is not on the site', { notNormal: ['c2r1.webp'], gone: ['c2r1.webp'] }, 'tiles/c2r1.webp'],
+    ['of the land is in the pack but not on the site', { gone: ['c6r2.webp'] }, 'tiles/c6r2.webp'],
   ])('fails when a tile %s, and names it', (_, build, name) => {
     const { code, out } = check(build);
     expect(code, out).toBe(1);

@@ -2,6 +2,24 @@
 import type { Pack } from './packs';
 
 export const PACKS: readonly Pack[] = [
+  { "id": "land", "files": [
+    {"path":"worlds/tiles/c3r-1.webp","size":233078,"hash":"abf40a835e3b3b5f"},
+    {"path":"worlds/tiles/c4r-1.webp","size":234248,"hash":"56fa1633f736a146"},
+    {"path":"worlds/tiles/c5r-1.webp","size":234592,"hash":"39a4ed1978b30fae"},
+    {"path":"worlds/tiles/c6r-1.webp","size":97836,"hash":"d0efb2734e118a59"},
+    {"path":"worlds/tiles/c3r0.webp","size":286178,"hash":"bfd4e93423248cd9"},
+    {"path":"worlds/tiles/c4r0.webp","size":226660,"hash":"16d11bf4eff379a0"},
+    {"path":"worlds/tiles/c5r0.webp","size":82160,"hash":"00f52d17255ae71c"},
+    {"path":"worlds/tiles/c6r0.webp","size":147406,"hash":"e41e50bce2f24dab"},
+    {"path":"worlds/tiles/c3r1.webp","size":171942,"hash":"3050cd73ad2efda1"},
+    {"path":"worlds/tiles/c4r1.webp","size":168340,"hash":"556b101586298a30"},
+    {"path":"worlds/tiles/c5r1.webp","size":88908,"hash":"f652a364425bbaf3"},
+    {"path":"worlds/tiles/c6r1.webp","size":181074,"hash":"5eee993a9e956932"},
+    {"path":"worlds/tiles/c3r2.webp","size":323774,"hash":"2770d7a1da0e57b6"},
+    {"path":"worlds/tiles/c4r2.webp","size":263640,"hash":"65b6bce42873b265"},
+    {"path":"worlds/tiles/c5r2.webp","size":192924,"hash":"6ebabceb1058d35f"},
+    {"path":"worlds/tiles/c6r2.webp","size":227110,"hash":"d8996721bc410997"}
+  ] },
   { "id": "sharp", "files": [
     {"path":"worlds/tiles2x/c-2r-1.webp","size":661998,"hash":"15bb35db2f2cf6a9"},
     {"path":"worlds/tiles2x/c-1r-1.webp","size":869854,"hash":"64b62069ebf7ed63"},

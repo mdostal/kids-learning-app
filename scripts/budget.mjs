@@ -5,8 +5,8 @@
  *      is at most 55 MB (57,671,680 bytes): what a new device downloads to play offline
  *   2. the arrival assets of each hub (assets/<hub>/arrival/*: clip, landing frame, Lite layers)
  *      are at most 2 MB together
- *   3. every file in a background pack's folder (scripts/packs.mjs) is in that pack and not in the
- *      install: never in both, never in neither
+ *   3. every map tile of open land, normal and large, is in the install or in its background pack
+ *      (scripts/packs.mjs): never in both, never in neither. Large tiles of closed land are not in the repo
  *
  * Prints the first download by kind (voice, place pictures, map tiles, code...), biggest first, then
  * the exact total and the room left under the limit, so every build says where the size goes. Each
@@ -18,7 +18,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_FOLDERS, PACK_ROOT, readPackList } from './packs.mjs';
+import { PACK_FOLDERS, PACK_ROOT, readPackList, tilesOf } from './packs.mjs';
 
 export const BUDGET = {
   maxBytes: 55 * 1024 * 1024,
@@ -100,6 +100,9 @@ export function budgetProblems(t) {
 function checkPacks(dist, urls) {
   const lines = [];
   const problems = [];
+  const open = tilesOf('OPEN_BLOCK');
+  // The village's tile is a picture of its own (worlds/winter-isometric-map.jpg).
+  const core = tilesOf('CORE_BLOCK').filter((t) => t !== 'c0r0').map((t) => `${PACK_ROOT}${PACK_FOLDERS.land}/${t}.webp`);
   for (const { id, files } of readPackList()) {
     const bytes = files.reduce((n, f) => n + f.size, 0);
     lines.push(`budget: the pack "${id}", after the first download: ${files.length} files, ${mb(bytes)}`);
@@ -108,9 +111,12 @@ function checkPacks(dist, urls) {
     const inPack = new Set(files.map((f) => PACK_ROOT + f.path));
     for (const f of onSite) {
       if (inPack.has(f) && urls.includes(f)) problems.push(`${f} is in the install and in the pack "${id}"`);
-      if (!inPack.has(f) && !urls.includes(f)) problems.push(`${f} is in neither the install nor the pack "${id}" (a large tile of land that is not open?)`);
+      // The normal tiles of closed land are on the site for ?world=all only.
+      const closed = id === 'land' && /^c-?\d+r-?\d+\.webp$/.test(f.slice(folder.length)) && !open.includes(f.slice(folder.length, -5));
+      if (!inPack.has(f) && !urls.includes(f) && !closed) problems.push(`${f} is in neither the install nor the pack "${id}" (a large tile of land that is not open?)`);
     }
     for (const f of inPack) if (!onSite.includes(f)) problems.push(`${f} is in the pack "${id}" but not in the build`);
+    if (id === 'land') for (const f of core) if (!onSite.includes(f)) problems.push(`${f} is a tile of the core but not in the build`);
   }
   return { lines, problems };
 }

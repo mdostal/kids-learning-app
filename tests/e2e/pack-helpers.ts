@@ -1,7 +1,8 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { answerCard } from './lantern-helpers';
 import { openMap, tapMapPlace, type SignId } from './helpers';
-import { blockCells, OPEN_BLOCK } from '../../src/core/lantern/worldMap';
+import { CORE_BLOCK, inBlock } from '../../src/core/lantern/tileBlocks';
+import { blockCells, OPEN_BLOCK, tileId } from '../../src/core/lantern/worldMap';
 import { waitFor } from './test';
 
 /*
@@ -12,19 +13,26 @@ import { waitFor } from './test';
 /** How many sharp tiles there are: one for each tile of the open block. */
 export const SHARP_TILES = blockCells(OPEN_BLOCK).length;
 
+/** The open tiles outside the install: the background pack `land` (ow-25). */
+export const LAND_TILES = blockCells(OPEN_BLOCK).filter((c) => !inBlock(CORE_BLOCK, c.col, c.row)).map((c) => tileId(c.col, c.row)).sort();
+
 /** The sharp tiles on this device, by name: in every cache, or in the one named. The cache is not made by looking. */
-export function sharpSaved(page: Page, only?: string): Promise<string[]> {
-  return page.evaluate(async (only) => {
+export const sharpSaved = (page: Page, only?: string): Promise<string[]> => tilesSaved(page, 'tiles2x', only);
+/** The land pack's tiles on this device. */
+export const landSaved = (page: Page): Promise<string[]> => tilesSaved(page, 'tiles', 'kla-v2-packs');
+
+function tilesSaved(page: Page, folder: string, only?: string): Promise<string[]> {
+  return page.evaluate(async ([folder, only]) => {
     const found: string[] = [];
     for (const name of await caches.keys()) {
       if (only && name !== only) continue;
       for (const { url } of await (await caches.open(name)).keys()) {
-        const tile = /\/worlds\/tiles2x\/([^/?]+)\.webp/.exec(url)?.[1];
+        const tile = new RegExp(`/worlds/${folder}/([^/?]+)\\.webp`).exec(url)?.[1];
         if (tile) found.push(tile);
       }
     }
     return found.sort();
-  }, only);
+  }, [folder, only] as const);
 }
 
 /** The sharp tiles the map shows now. */
@@ -33,10 +41,13 @@ export async function sharpShown(page: Page): Promise<string[]> {
 }
 
 /** Every request for a sharp tile from now on, the page's and the service worker's. */
-export function watchSharp(context: BrowserContext): { url: string; worker: boolean }[] {
+export const watchSharp = (context: BrowserContext): { url: string; worker: boolean }[] => watchTiles(context, '/worlds/tiles2x/');
+
+/** The same for the tiles of a folder, by the part of the address named. */
+export function watchTiles(context: BrowserContext, folder: string): { url: string; worker: boolean }[] {
   const asked: { url: string; worker: boolean }[] = [];
   context.on('request', (r) => {
-    if (r.url().includes('/worlds/tiles2x/')) asked.push({ url: r.url(), worker: r.serviceWorker() !== null });
+    if (r.url().includes(folder)) asked.push({ url: r.url(), worker: r.serviceWorker() !== null });
   });
   return asked;
 }

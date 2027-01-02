@@ -297,7 +297,7 @@ const areaLock = new AreaLockStore(deviceStore());
 const phonicsLadder = new LadderStore(keptStore());
 const learning = new LearningSessionStore(keptStore());
 
-// The sharp map tiles, fetched in the background once the game is saved (src/core/packs.ts); after the voice's later clips.
+// The map tiles outside the first download, fetched in the background once the game is saved (src/core/packs.ts); after the voice's later clips.
 let laterClipsOver = (): void => undefined;
 const packs = new Packs(packStart({
   web: import.meta.env.PROD && !isNativeApp(),

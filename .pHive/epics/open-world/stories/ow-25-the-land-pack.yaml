@@ -1,0 +1,94 @@
+id: ow-25-the-land-pack
+epic: open-world
+title: Land outside the core arrives in the background
+status: complete
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-24-the-islands-walked
+description: The first download is 49.8 of 55 MB and all 81 tiles need 10 MB more. The install keeps the 20 tiles of the core; the small tiles of other open land are a background pack, and until one is here the map cuts it from the picture map's sheet (triage t-146).
+acceptance_criteria:
+- 'AC1: the install holds the small tiles of CORE_BLOCK only and is at most 48 MB; the build fails when an open tile is in both the install and its pack, or in neither.'
+- 'AC2: offline straight after the install, every open tile is on the map, and a game and a picked lemon work on land that has not arrived. No "try again".'
+- 'AC3: the land arrives with no tap after 10 s on the map, before the sharp tiles, also on a device that draws no sharp tiles. Nothing in view changes; the next time the map opens the real tiles show, offline too.'
+- 'AC4: once the game is saved, nothing is asked for because a child walks. With "Keep the download small" no land is fetched, and the grown-ups'' line says so.'
+- 'AC5: a saved tile that is gone, and a tile the server does not give on a first visit, are cut from the sheet.'
+- 'AC6: after an update a repainted tile is never shown in its old form. The tablet apps are unchanged.'
+metric:
+  applies: true
+  name: size of the first download
+  direction: down
+  unit: MB
+  baseline: 49.8
+  target: 48
+  window: story-integrate
+  source:
+    kind: manual
+    ref: scripts/budget.mjs, printed by every build
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/tileBlocks.ts
+  change: CORE_BLOCK
+- file: scripts/packs.mjs
+  change: the land pack
+- file: scripts/budget.mjs
+  change: both packs checked
+- file: vite.config.ts
+  change: the core in the install
+- file: src/core/packs.ts
+  change: land for every device
+- file: src/scenes/lantern/HomeScene.ts
+  change: a missing tile is cut from its sheet
+- file: tests/e2e/land-pack.spec.ts
+  change: new
+references:
+- path: .pHive/epics/open-world/docs/land-design.md
+  relevant_excerpt: Revision 2. A tile that is not saved is cut from its sheet and stored under the tile's own texture key.
+- path: .pHive/epics/open-world/docs/grill-record-land.md
+  relevant_excerpt: 20 findings against draft 1; H4 led to the smaller plan.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-25-the-land-pack-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

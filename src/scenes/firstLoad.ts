@@ -32,7 +32,8 @@ export function watchFirstLoad(scene: Phaser.Scene, needed: (key: string) => boo
     scene.load.off(ADD, added).off(FILE_LOAD_ERROR, failed).off(FILE_PROGRESS, bootAlive);
     // A picture that came in damaged is no load error to Phaser: it just never becomes a texture.
     for (const key of pictures) if (!scene.textures.exists(key)) missing.add(key);
-    if (mayOpenWithout([...missing], needed, triedAgain())) return false;
+    // One that failed may have been made another way since (land cut from its sheet, HomeScene).
+    if (mayOpenWithout([...missing].filter((key) => !scene.textures.exists(key)), needed, triedAgain())) return false;
     bootFailed();
     scene.game.loop.stop();
     return true;

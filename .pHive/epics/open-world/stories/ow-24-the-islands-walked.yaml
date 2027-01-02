@@ -1,7 +1,7 @@
 id: ow-24-the-islands-walked
 epic: open-world
 title: The islands walked as a child would, and the review page
-status: in_review
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

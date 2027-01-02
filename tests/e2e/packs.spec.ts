@@ -5,7 +5,7 @@ import { HOME_SPOTS } from '../../src/core/lantern/homeMap';
 import { blockCells, OPEN_BLOCK, tileId } from '../../src/core/lantern/worldMap';
 import { expectScene, openMap, passGate, SPOTS, tapSpot, type SignId } from './helpers';
 import { mapSettled, openHomeGame } from './lantern-helpers';
-import { hopTo, installed, packArrives, SHARP_TILES, sharpSaved, sharpShown, watchSharp } from './pack-helpers';
+import { hopTo, installed, LAND_TILES, packArrives, SHARP_TILES, sharpSaved, sharpShown, watchSharp } from './pack-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
 /*
@@ -128,12 +128,12 @@ test('"Keep the download small": nothing sharp is asked for, the words say so, a
   // A grown-up may want them all the same, and that choice stays.
   await smallSwitch(page, 'off').click();
   await expect(smallSwitch(page, 'off')).toHaveAttribute('aria-pressed', 'true');
-  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 36 saved\. The rest arrive while the game is open\.$/);
+  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 52 saved\. The rest arrive while the game is open\.$/);
   await page.goto(MAP);
   await expectScene(page, 'home');
   await packArrives(page);
   await openOnThisTablet(page);
-  await expect(line(page)).toHaveText(`Sharper pictures: saved on this tablet (${Math.round(PACKS[0]!.files.reduce((n, f) => n + f.size, 0) / 1048576)} MB).`);
+  await expect(line(page)).toHaveText(`Sharper pictures: saved on this tablet (${Math.round(PACKS.flatMap((p) => p.files).reduce((n, f) => n + f.size, 0) / 1048576)} MB).`);
 });
 
 test('with a small download from the first launch, the whole open map and a game in each opened place play offline (AC1)', async ({ page, context }) => {
@@ -151,6 +151,7 @@ test('with a small download from the first launch, the whole open map and a game
   // in the west, round Word Beach and the oasis on the coast, and round the pier, the hamlet and the last island, are the whole open block.
   const game = page.locator('#game');
   const seen = new Set<string>();
+  const soft = new Set<string>();
   await page.goto(MAP);
   await expectScene(page, 'home');
   const around = async (tile: string, col: number, row: number): Promise<void> => {
@@ -160,6 +161,7 @@ test('with a small download from the first launch, the whole open map and a game
       await expect(game, `${id} is there`).toHaveAttribute('data-world-tiles', new RegExp(`(^| )${id}( |$)`), { timeout: waitFor(15_000) });
       seen.add(id);
     }
+    for (const id of ((await game.getAttribute('data-tiles-cut')) ?? '').split(' ').filter(Boolean)) soft.add(id);
   };
   for (const [sign, tile, col, row] of [['woods', 'c0r-1', 0, -1], ['shapes', 'c0r2', 0, 2], ['calm', 'c-1r0', -1, 0], ['sounds', 'c-1r1', -1, 1]] as const) {
     await hopTo(page, sign);
@@ -177,6 +179,7 @@ test('with a small download from the first launch, the whole open map and a game
     await around(tile, col, row);
   }
   expect(seen.size).toBe(36);
+  expect([...soft].sort(), 'the land outside the install is drawn from the picture map (ow-25)').toEqual(LAND_TILES);
   expect(await sharpShown(page)).toEqual([]);
 
   // The first game of every place on the map, by the grown-ups' list, each from a cold start.
