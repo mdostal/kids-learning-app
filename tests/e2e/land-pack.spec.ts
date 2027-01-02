@@ -87,6 +87,19 @@ test('a device that draws no sharp tiles fetches the land all the same; what is 
   await context.setOffline(false);
 });
 
+test('the map made again in the same visit, as after a room, shows the real pictures that came meanwhile', async ({ page }) => {
+  await page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+  await page.clock.install();
+  await wakeAt(page, FAR);
+  await installed(page);
+  await open(page, FAR);
+  expect((await cut(page)).length).toBeGreaterThan(3);
+  await landArrives(page);
+  await page.evaluate(() => (window as unknown as { __klaGame: { scene: { getScene(key: string): { scene: { restart(): void } } } } }).__klaGame.scene.getScene('hub').scene.restart());
+  await expect.poll(() => cut(page), { timeout: waitFor(20_000) }).toEqual([]);
+  await expect.poll(async () => (await landShown(page)).length, { timeout: waitFor(20_000) }).toBeGreaterThanOrEqual(4);
+});
+
 test('a saved tile the browser has let go is cut from the picture map as the child walks up to it, and the others are the real ones', async ({ page }) => {
   // One step of the trail from the third column of tiles to the fourth, where the tile beyond comes near.
   const [from, to] = TRAIL_EDGES.map(([a, b]) => (TRAIL_NODES[a].x < TRAIL_NODES[b].x ? [a, b] : [b, a]) as [TrailNode, TrailNode]).find(
