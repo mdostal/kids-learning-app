@@ -78,7 +78,7 @@ context:
   - World, zone, game and critter ids never change. The classic look does not change.
   - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
 manual_verdict:
-  scenario_ref: .pHive/test-scenarios/ow-19-more-to-touch-on-the-coast-manual.yaml
+  scenario_ref: .pHive/test-scenarios/ow-23-more-to-touch-on-the-islands-manual.yaml
   required: true
   verdict: null
   timestamp: null
