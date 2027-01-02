@@ -1,0 +1,35 @@
+pr: 425
+story: ow-20-the-coast-walked
+skill_invoked: skills/review/SKILL.md
+mode: fresh general-purpose reviewer with the reviewer persona, read-only
+rounds:
+- commit: d888dd04
+  verdict: needs_revision
+  findings:
+  - severity: critical
+    what: With "Words on signs" on, the label of the big sign of Word Beach lay over the frog sign, and a browser test failed
+    outcome: 'fixed: the label stands under the foot of the sign'
+    test: lantern.spec.ts skill labels; openEast.test.ts stands clear of the round signs, labels and guide; both proven to fail
+  - severity: improvement
+    what: 'Four mends had no test: the sound of the how-to card, the light in Calm, the plain ground of the map card, the guide clear of the big sign'
+    outcome: fixed
+    test: tutorials.spec.ts, coast-things.spec.ts, open-east.spec.ts, openEast.test.ts; each proven to fail without its mend
+  - severity: improvement
+    what: The picture-word test did not check which word is said
+    outcome: fixed
+    test: listen-cue.spec.ts; proven to fail with another word
+  - severity: nit
+    what: Steady tapping beside the card still closes it after 2.5 s
+    outcome: 'accepted: by design, so that a tap beside it always counts in the end'
+    test: shadeQuiet.test.ts
+  - severity: nit
+    what: The quiet time of the card used the time of the last frame
+    outcome: 'fixed: the real time'
+    test: none, reasoned
+- commit: a3856a8c
+  verdict: passed
+  findings:
+  - severity: nit
+    what: With the guide at Picture words the label falls behind the button bar of the dev site
+    outcome: 'accepted: the public site has no such bar, and the words are off by default'
+    test: none
