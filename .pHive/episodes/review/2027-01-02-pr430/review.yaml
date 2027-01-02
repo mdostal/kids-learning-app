@@ -1,0 +1,34 @@
+pr: 430
+story: ow-24-the-islands-walked
+skill_invoked: skills/review/SKILL.md
+mode: inline solo reviewer, fresh agent, read only
+rounds:
+  - commit: da75c989
+    verdict: needs_optimization
+    findings:
+      - severity: medium
+        what: Some lemons a child can see were not listed, so a tap on one took its neighbour off.
+        outcome: fixed. 36 are listed now, every one whose middle is on the screen from its tree's junction.
+        test: tests/unit/openIslands.test.ts looks for lemons in the painting that the list leaves out; it fails on the first commit's list.
+      - severity: medium
+        what: The encoder's new rule for leafy tiles would have changed 19 other tiles at their next rebuild.
+        outcome: fixed. The exception is for tiles named in c2.BUSY, today only 4,2. The rebuilt tile has the same bytes.
+      - severity: medium
+        what: audit.py failed on tile 4,2.
+        outcome: fixed, it shares c2.BUSY and passes on every tile.
+      - severity: low
+        what: No test held that every seen lemon is listed.
+        outcome: fixed, see the first finding.
+      - severity: low
+        what: Two bits of lemon show at the right edge of two trees, and one lemon looks like two grown together.
+        outcome: left. They read as fruit behind leaves. Written in islands-walk.md.
+      - severity: low
+        what: Two paragraphs broke the numbered list of the tools' README.
+        outcome: fixed
+  - commit: 22f52fd7
+    verdict: passed
+    findings:
+      - severity: low
+        what: The browser test skipped the lowest six lemons.
+        outcome: fixed after the round. All 36 are pressed, with the makers' buttons hidden; the reviewer has not read this change.
+        test: tests/e2e/open-islands.spec.ts
