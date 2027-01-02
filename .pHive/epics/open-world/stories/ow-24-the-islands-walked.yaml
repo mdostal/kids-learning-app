@@ -1,0 +1,82 @@
+id: ow-24-the-islands-walked
+epic: open-world
+title: The islands walked as a child would, and the review page
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- ow-23-more-to-touch-on-the-islands
+description: 'A walk on the built game by someone who did not build it: every sign, door and thing, with real recorded speech; faults fixed or filed; then a private review page for the founder.'
+acceptance_criteria:
+- 'AC1: each of the five games is opened by touch, played to its end and left again; what a child hears and when they can touch is timed.'
+- 'AC2: walking times from the plaza to the stage, the pier and both islands are measured and written in the design.'
+- 'AC3: every fault is fixed with a test or is in the triage queue.'
+- 'AC4: the page shows pictures and clips and asks: the pier and its five games, and what should live on the islands (finds only, a sandcastle beach, the puppet theater once hands-on). It says plainly that the red-roof town is not open.'
+metric:
+  applies: true
+  name: faults a walking child meets and that are neither fixed nor filed
+  direction: down
+  unit: faults
+  baseline: unknown
+  target: '0'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: .pHive/epics/open-world/docs/islands-walk.md
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: .pHive/epics/open-world/docs/islands-walk.md
+  change: new
+- file: .pHive/planning/review/islands
+  change: review page
+references:
+- path: .pHive/epics/open-world/docs/islands-design.md
+  relevant_excerpt: Version 2. Section 9 answers each finding of the grill. The map with the ring is islands-map.jpg beside it.
+- path: .pHive/epics/open-world/docs/grill-record-islands.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-24-the-islands-walked-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

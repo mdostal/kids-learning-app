@@ -55,6 +55,8 @@ export class SoundMatchView implements ActivityView {
   private turns = 0;
   /** When the game's answer to the pair found last is due, on the scene's clock: pairs are answered in the order found. */
   private reactAt = 0;
+  /** The pairs whose sound is still being heard out, oldest first: they are answered in this order, whatever their timers do. */
+  private readonly waiting: (() => void)[] = [];
 
   constructor(private readonly s: ActivityScene) {
     this.game = new SoundMatch(s.mode, s.rng, s.level + 1);
@@ -247,13 +249,19 @@ export class SoundMatchView implements ActivityView {
     // A pair: its second sound is heard out, then the game answers.
     const now = this.s.time.now;
     this.reactAt = Math.max(this.reactAt, now + soundMs);
-    this.s.time.delayedCall(this.reactAt - now, () => {
+    const answer = (): void => {
       looks.answer(turn);
       this.points.set(this.game.points);
       if (!isCalm(this.s)) for (const j of [i, this.game.partner(i)]) this.s.pop(this.cards[j].box);
       if (turn.out.done) this.s.finish(line('calm.sound.done'));
       // No cheer over a card she has opened since: its sound is what she is listening to.
       else if (this.turns === turns) this.s.praise();
+    };
+    this.waiting.push(answer);
+    // After a hiccup of the tablet the timers can end in another order than they were set (a timer does not count the
+    // time a stuck frame took, `now` does). The last pair closes the game, so a pair still waiting then would be lost.
+    this.s.time.delayedCall(this.reactAt - now, () => {
+      while (this.waiting.includes(answer)) this.waiting.shift()!();
     });
   }
 }

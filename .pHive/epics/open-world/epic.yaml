@@ -139,4 +139,24 @@ stories:
   complexity: medium
   depends_on:
   - ow-19-more-to-touch-on-the-coast
-release_gate: The west (ow-10 on) goes from dev to main only with ow-11 in it and after the founder has chosen where drawing lives (west-design.md section 9). Chosen 2027-01-01, the orchard only; so ow-14 must be in it as well. The coast (ow-18 on) goes from dev to main only after he has seen the six word games on the beach and the sliding map (east-design.md section 11).
+- id: ow-21-paint-the-islands
+  title: Number Pier, the gap in the rocks, and the streaks of columns 4 to 6
+  complexity: high
+  depends_on:
+  - ow-20-the-coast-walked
+- id: ow-22-open-the-islands
+  title: 'The islands open: a ring round the bay and a real Number Pier'
+  complexity: high
+  depends_on:
+  - ow-21-paint-the-islands
+- id: ow-23-more-to-touch-on-the-islands
+  title: Olives, the stage's seats, notes on the stones and finds on the islands
+  complexity: medium
+  depends_on:
+  - ow-22-open-the-islands
+- id: ow-24-the-islands-walked
+  title: The islands walked as a child would, and the review page
+  complexity: medium
+  depends_on:
+  - ow-23-more-to-touch-on-the-islands
+release_gate: The west (ow-10 on) goes from dev to main only with ow-11 in it and after the founder has chosen where drawing lives (west-design.md section 9). Chosen 2027-01-01, the orchard only; so ow-14 must be in it as well. The coast (ow-18 on) goes from dev to main only after he has seen the six word games on the beach and the sliding map (east-design.md section 11). The islands (ow-22 on) go from dev to main only after he has seen Number Pier on the beach (islands-design.md section 8).

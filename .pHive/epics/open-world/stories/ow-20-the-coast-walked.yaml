@@ -1,7 +1,7 @@
 id: ow-20-the-coast-walked
 epic: open-world
 title: The coast walked as a child would, and the review page
-status: in_review
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:
