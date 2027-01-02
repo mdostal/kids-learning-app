@@ -859,7 +859,6 @@ export class MapScene extends Phaser.Scene {
     const art = this.add.container(0, 0).setName(`map-card-picture-${pin.worldId}-${zoneId}`);
     art.setMask(this.mask((g) => g.fillRoundedRect(B.left, B.top, w, h, 22), true));
     const fallback = this.add.graphics();
-    this.drawCozyFallbackInterior(fallback, B.left, B.top, w, h, accent);
     art.add(fallback);
     card.add(art);
 
@@ -880,6 +879,9 @@ export class MapScene extends Phaser.Scene {
         file = tile.file;
       }
     }
+    // Until the picture is there: a room for a room, and plain warm ground for a place outdoors.
+    if (cell && !painted) fallback.fillStyle(0xe6cf9f, 1).fillRect(B.left, B.top, w, h);
+    else this.drawCozyFallbackInterior(fallback, B.left, B.top, w, h, accent);
     const show = (k: string, fadeIn: boolean): void => {
       if (!art.scene || !this.textures.exists(k)) return;
       const img = this.add.image(B.left + w / 2, B.top + h / 2, k);

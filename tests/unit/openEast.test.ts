@@ -122,6 +122,15 @@ describe('the sign and the doors of Word Beach (AC2, AC5)', () => {
     }
   });
 
+  it('the round sign nearest to the foot of a hut\'s steps is its own (ow-20: the frog of the striped hut stood before the green door)', () => {
+    for (const d of huts) {
+      const foot = d.thing.outline![0]!; // every outline begins at the near corner of the lowest step
+      const nearest = [...huts].sort((a, b) => Math.hypot(a.at.x - foot.x, a.at.y - foot.y) - Math.hypot(b.at.x - foot.x, b.at.y - foot.y))[0]!;
+      expect(nearest.activityId).toBe(d.activityId);
+      expect(Math.hypot(d.at.x - foot.x, d.at.y - foot.y), d.activityId).toBeLessThan(110);
+    }
+  });
+
   it('the middle of each hut and its steps are its own: no round sign and no other hut lies on them', () => {
     for (const d of huts) {
       const outline = d.thing.outline!;
@@ -246,6 +255,16 @@ describe('the lighthouse and the sewing barn answer a knock (AC6)', () => {
       expect(pickAt(SEWING_BARN, at, new Set())?.id).toBe('loft-window');
     }
     expect(pickAt(SEWING_BARN, { x: 4577, y: 1914 }, new Set(['loft-window']))).toBeUndefined();
+  });
+
+  it('each window lights along its own painted glass, inside the house (ow-20)', () => {
+    for (const t of [LIGHTHOUSE, SEWING_BARN]) {
+      for (const part of t.parts) {
+        expect(part.pane, part.id).toHaveLength(4);
+        for (const p of part.pane!) expect(insideOutline(p, t.outline!), `${part.id} ${p.x},${p.y}`).toBe(true);
+        expect(insideOutline(part.at, part.pane!), part.id).toBe(true);
+      }
+    }
   });
 
   it('nobody can walk to either: the nearest trail stays off it', () => {

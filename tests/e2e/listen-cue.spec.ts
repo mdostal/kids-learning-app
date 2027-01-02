@@ -1,5 +1,5 @@
 import { expect, test, waitFor, type Page } from './test';
-import { endSpeech, enterPlace, expectScene, holdDesign, recordSpeech } from './helpers';
+import { endSpeech, enterPlace, expectScene, holdDesign, recordSpeech, spoken } from './helpers';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
 /*
@@ -604,6 +604,16 @@ test.describe('the listening cue', () => {
     await letItFinish(page);
     await nothingLeft(page);
     expect(await turns(page)).toBe(before + 1);
+  });
+
+  test('a picture pressed before a word is picked says its own word: no press is silent (ow-20)', async ({ page }) => {
+    await start(page);
+    await openGame(page, 'picture-word');
+    await hung(page);
+    await letItFinish(page);
+    const before = (await spoken(page)).length;
+    await holdDesign(page, 250, 380, 150); // the picture on the left
+    await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(5000) }).toBe(before + 1);
   });
 
   test('a wrong try in the middle of another wait: the cloth fades in and fades away, it never comes down (ruling L15)', async ({ page }) => {

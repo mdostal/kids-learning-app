@@ -94,6 +94,8 @@ export class PictureWordView implements ActivityView {
   private tapPicture(word: string, pic: Phaser.GameObjects.Image): void {
     if (this.s.locked) return;
     if (!this.selected) {
+      // No word is picked yet: the picture says its own word, so the press is heard.
+      this.s.say(wordLine(word));
       this.s.pop(pic);
       return;
     }

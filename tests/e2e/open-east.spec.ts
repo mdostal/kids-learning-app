@@ -70,6 +70,39 @@ async function otherSide(page: Page, stop: string): Promise<void> {
 
 const quiet = (lines: string[]): void => expect(lines.filter((l) => /\bsoon\b|go in/i.test(l))).toEqual([]);
 
+test('a double tap on a round sign leaves its card open; a tap beside it after a pause puts it away (ow-20)', async ({ page }) => {
+  await wakeAt(page, HUTS);
+  const at = await gameOnScreen(page, 'letters/rhyme-time');
+  await holdDesign(page, at!.x, at!.y);
+  await answerGameCard(page, 'stay'); // he stands at the sign now: the next tap opens the card at once
+  await mapSettled(page);
+  const here = (await gameOnScreen(page, 'letters/rhyme-time'))!;
+  // Both taps are made in the page: from here the second could come seconds later on a slow computer.
+  const second = await page.evaluate(async ({ x, y }) => {
+    const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+    const el = document.querySelector<HTMLElement>('#game')!;
+    const canvas = el.querySelector('canvas')!;
+    const box = canvas.getBoundingClientRect();
+    const at = { clientX: box.left + (x / 1180) * box.width, clientY: box.top + (y / 820) * box.height, button: 0, bubbles: true, cancelable: true };
+    const tap = async (): Promise<void> => {
+      canvas.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
+      await wait(50);
+      canvas.dispatchEvent(new MouseEvent('mouseup', { ...at, buttons: 0 }));
+    };
+    const card = (): string => el.dataset.gameCard ?? 'none';
+    await tap();
+    while (card() === 'none') await wait(10);
+    await wait(100);
+    await tap();
+    await wait(500);
+    return card();
+  }, here);
+  expect(second, 'the card stays').toBe('letters/rhyme-time');
+  await page.waitForTimeout(600);
+  await holdDesign(page, here.x, here.y, 60);
+  await expect(game(page), 'a later tap beside it means not now').toHaveAttribute('data-game-card', 'none');
+});
+
 test.describe('the sign of Word Beach (AC5, AC7)', () => {
   test('a press on it: the guide walks there and greets, and nothing asks "go in?" or says "soon"', async ({ page }) => {
     await recordSpeech(page);

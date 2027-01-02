@@ -3224,6 +3224,12 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('ambientCreatures', marks.join(' ') || 'none');
   }
 
+  /** A light over a part that hardly moves with motion still, so a child sees which one answered. */
+  private glowOver(part: ThingPart): void {
+    const at = toScreen(part.cut ?? part.at);
+    this.shine(at, Math.max(part.cut?.width ?? 0, part.cut?.height ?? 0, part.r * 2) * HOME_MAP.scale * 1.2, at.y + 200);
+  }
+
   /** The answer of something that may not move (`motionStill`): a warm light over it, `size` screen px wide, and sparkles that come and go in place. */
   private shine(at: Pt, size: number, depth: number, done?: () => void): void {
     const light = (x: number, y: number, wide: number, alpha: number, delay: number, over?: () => void): void => {
@@ -3436,7 +3442,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.markThings();
     this.toys.tap(thing, part);
     const spool = thing.painted ? this.cutPiece(thing, part) : null;
-    if (spool) stretchSpool(this, thing.id, part, spool, this.motionStill, (most) => this.markMoved(`${thing.id}/${part.id}`, most));
+    if (spool) {
+      stretchSpool(this, thing.id, part, spool, this.motionStill, (most) => this.markMoved(`${thing.id}/${part.id}`, most));
+      if (this.motionStill) this.glowOver(part);
+    }
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
   }
 
@@ -3462,7 +3471,10 @@ export class LanternHomeScene extends Phaser.Scene {
     const tex = part.cut && !southThing && !thing.painted && thing.tap !== 'turn' ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut, part.outline) : null;
     if (thing.tap === 'beam') sweepBeam(this, part, FX_GLOW, this.motionStill, moved);
     else if (thing.painted && part.cut && !piece) this.shine(toScreen(part.at), part.r * HOME_MAP.scale * 3, toScreen(part.at).y + 1); // its tile is not there yet: a light where it was touched
-    else if (piece && cloth) flapCloth(this, part, piece, this.motionStill, moved);
+    else if (piece && cloth) {
+      flapCloth(this, part, piece, this.motionStill, moved);
+      if (this.motionStill) this.glowOver(part);
+    }
     else if (piece && thing.tap === 'peek') openPostBox(this, part, piece, this.motionStill, moved);
     else if (thing.tap === 'shake') this.shake(part, tex, moved, thing.drops === 'straw');
     else if (thing.tap === 'splash') this.splash(part, moved);
@@ -3720,7 +3732,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const at = toScreen(part.at);
     const size = part.r * HOME_MAP.scale;
     if (!this.hero.walkingTo && !this.hero.airborne && !this.hero.riding && !this.spinning) this.hero.facing = at.x < this.hero.x ? -1 : 1;
-    const pane = this.add.rectangle(at.x, at.y, size * 1.5, size * 1.6, 0xffd76a, 0.85).setDepth(at.y + 200).setAlpha(0);
+    const pane = this.add.graphics().setDepth(at.y + 200).setAlpha(0);
+    pane.fillStyle(0xffd76a, 0.85).fillPoints(part.pane!.map(toScreen), true);
     const glow = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(size * 7, size * 7).setDepth(at.y + 201).setAlpha(0);
     const way = { t: 0 };
     this.tweens.add({
