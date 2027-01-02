@@ -86,6 +86,8 @@ export interface ThingPart {
   hangs?: boolean;
   /** What a moving picture is cut out along, where it has more than snow round it (painting px). Without it the cut fades out at its edges. */
   outline?: readonly Pt[];
+  /** For `knock`: the glass of the window, corner by corner, as it is painted: what lights up. */
+  pane?: readonly Pt[];
   /** A picked part that leaves grass or an empty basket: what is mended while it is gone, and with what. */
   mend?: PickMend;
 }
@@ -265,8 +267,8 @@ export const LIGHTHOUSE: WorldThing = {
   area: boxRound(TOWER),
   outline: TOWER,
   parts: [
-    { id: 'upper-window', at: { x: 4640, y: 51 }, r: 20 },
-    { id: 'lower-window', at: { x: 4622, y: 165 }, r: 20 },
+    { id: 'upper-window', at: { x: 4640, y: 51 }, r: 20, pane: outlineOf([4627, 34], [4658, 41], [4652, 71], [4621, 63]) },
+    { id: 'lower-window', at: { x: 4622, y: 165 }, r: 20, pane: outlineOf([4607, 149], [4639, 155], [4633, 183], [4603, 176]) },
   ],
 };
 
@@ -277,7 +279,7 @@ export const SEWING_BARN: WorldThing = {
   node: 'barnView',
   area: boxRound(painted('barn')),
   outline: painted('barn'),
-  parts: [{ id: 'loft-window', at: { x: 4577, y: 1914 }, r: 34 }],
+  parts: [{ id: 'loft-window', at: { x: 4572, y: 1925 }, r: 34, pane: outlineOf([4549, 1893], [4603, 1916], [4592, 1958], [4540, 1933]) }],
 };
 
 /** The Christmas cabin's lanterns: one hanging from the porch roof, one standing on the step rail. */

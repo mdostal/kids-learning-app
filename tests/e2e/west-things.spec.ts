@@ -4,7 +4,7 @@ import { hudBox } from '../../src/core/layout';
 import { tileAt } from '../../src/core/lantern/worldMap';
 import { GARDEN, WORLD_THINGS, type ThingPart, type WorldThing } from '../../src/core/lantern/worldThings';
 import { Tones } from '../../src/core/sound';
-import { expectScene, holdDesign } from './helpers';
+import { notes, recordNotes, expectScene, holdDesign } from './helpers';
 import { expectGuideAtOrBeside, mapSettled } from './lantern-helpers';
 import { expect, test, waitFor, type Page } from './test';
 
@@ -35,28 +35,18 @@ async function wakeAt(page: Page, node: TrailNode, calm = false): Promise<void> 
   await mapSettled(page);
 }
 
-/** Every note the page plays, by its pitch, and every value `data-thing-moved` gets. */
+/** Every note the page plays (`recordNotes`), and every value `data-thing-moved` gets. */
 async function listen(page: Page): Promise<void> {
+  await recordNotes(page);
   await page.addInitScript(() => {
-    const w = window as unknown as { __notes: number[]; __moves: string[]; AudioContext: typeof AudioContext };
-    w.__notes = [];
+    const w = window as unknown as { __moves: string[] };
     w.__moves = [];
-    const Real = w.AudioContext;
-    w.AudioContext = class extends Real {
-      createOscillator(): OscillatorNode {
-        const osc = super.createOscillator();
-        const set = osc.frequency.setValueAtTime.bind(osc.frequency);
-        osc.frequency.setValueAtTime = (v: number, t: number) => (w.__notes.push(v), set(v, t));
-        return osc;
-      }
-    };
     document.addEventListener('DOMContentLoaded', () => {
       const game = document.querySelector<HTMLElement>('#game')!;
       new MutationObserver(() => w.__moves.push(game.dataset.thingMoved ?? '')).observe(game, { attributes: true, attributeFilter: ['data-thing-moved'] });
     });
   });
 }
-const notes = (page: Page): Promise<number[]> => page.evaluate(() => (window as unknown as { __notes: number[] }).__notes);
 const moves = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as { __moves: string[] }).__moves);
 
 /** The camera now; a box given in screen px of the world is `at - cam` on the canvas. */

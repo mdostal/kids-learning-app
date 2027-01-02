@@ -1,7 +1,7 @@
 id: ow-19-more-to-touch-on-the-coast
 epic: open-world
 title: Lamp, post box, spools, ovens, cloth and pool answer
-status: in_review
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

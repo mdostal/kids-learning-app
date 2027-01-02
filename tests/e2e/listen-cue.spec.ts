@@ -1,5 +1,5 @@
 import { expect, test, waitFor, type Page } from './test';
-import { endSpeech, enterPlace, expectScene, holdDesign, recordSpeech } from './helpers';
+import { endSpeech, enterPlace, expectScene, holdDesign, recordSpeech, spoken } from './helpers';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
 /*
@@ -604,6 +604,22 @@ test.describe('the listening cue', () => {
     await letItFinish(page);
     await nothingLeft(page);
     expect(await turns(page)).toBe(before + 1);
+  });
+
+  test('a picture pressed before a word is picked says its own word: no press is silent (ow-20)', async ({ page }) => {
+    await start(page);
+    await openGame(page, 'picture-word');
+    await hung(page);
+    await letItFinish(page);
+    const before = (await spoken(page)).length;
+    // The picture on the left, and the word it shows.
+    const word = await page.evaluate(() => {
+      const list = (window as unknown as Hooks).__klaGame.scene.getScene('activity').children.list;
+      return list.find((o) => o.name?.startsWith('picture-') && Math.abs(o.getBounds().centerX - 250) < 60)!.name.slice('picture-'.length);
+    });
+    await holdDesign(page, 250, 380, 150);
+    await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(5000) }).toBe(before + 1);
+    expect((await spoken(page)).at(-1)!.toLowerCase().replace(/[^a-z]/g, '')).toBe(word);
   });
 
   test('a wrong try in the middle of another wait: the cloth fades in and fades away, it never comes down (ruling L15)', async ({ page }) => {

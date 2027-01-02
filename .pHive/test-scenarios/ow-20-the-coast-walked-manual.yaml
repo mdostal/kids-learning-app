@@ -1,0 +1,37 @@
+id: ow-20-the-coast-walked-manual
+title: "The coast on a real tablet: does it look whole, sound right and feel quick?"
+description: "What the walk on the dev site could not judge: a real screen, a real finger and an ear. The walk itself is in .pHive/epics/open-world/docs/coast-walk.md."
+mode: spec-walk
+story: ow-20-the-coast-walked
+epic: open-world
+preconditions:
+  - "The dev site is open on a real tablet, better an older one, with the sound on and a new child"
+  - "The tablet already had the version before the coast, for the first step"
+steps:
+  - action: "Open the game on a tablet that has the version before the coast, tap Update, and look at the stars and the badge"
+    expected: "The new version opens by itself, the stars and badge are the same, and the picture map slides to the beach"
+    actor: tester
+  - action: "Walk with a finger from Shell Shore over the stones and the sandbar to the huts"
+    expected: "The walk is smooth, no straight line runs over the sea or the sand, and the child knows where to tap next"
+    actor: tester
+  - action: "Ask a child which sign belongs to the green hut, and which to the striped one"
+    expected: "She points at the drum and at the frog"
+    actor: tester
+  - action: "Tap a sign twice, as fast as you can"
+    expected: "The card opens and stays"
+    actor: tester
+  - action: "Play First sound and Rhymes with the sound on"
+    expected: "Each sound is clear, and she presses when it is her turn"
+    actor: tester
+  - action: "Tap the spools, the cloths, the ovens, the lamp, the post box and the pool, and listen; then again with Calm on"
+    expected: "Each sound fits its thing. With Calm on the answer is still noticed"
+    actor: tester
+  - action: "Tap the arrow of the picture map, then drag the land back with a finger"
+    expected: "It follows the finger and settles; she finds her own face on it"
+    actor: tester
+  - action: "Let a child who cannot read play there for five minutes, and say nothing"
+    expected: "She finds a game by herself"
+    actor: tester
+postconditions:
+  - "What was seen and heard is written in the verdict of the story, with the tablet's name"
+  - "Each fault is in the triage queue with a picture"

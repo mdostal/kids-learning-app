@@ -1,5 +1,6 @@
+import { Tones } from '../../src/core/sound';
 import { expect, test, waitFor, type Page } from './test';
-import { enterPlace, expectScene, openSign, recordSpeech, spoken, tapDesign, walkToZone } from './helpers';
+import { enterPlace, expectScene, notes, openSign, recordNotes, recordSpeech, spoken, tapDesign, walkToZone } from './helpers';
 
 // These are about the "how to play" card itself, so a game's first-time card is on (tests/e2e/test.ts turns it off elsewhere).
 test.use({ pinTutorials: null });
@@ -130,6 +131,7 @@ test.describe('Universal game tutorials & phonics unlock', () => {
 
   test('the card has the same controls the first time and from "?": step before, next step, again, let\'s play', async ({ page }) => {
     test.setTimeout(waitFor(240_000));
+    await recordNotes(page);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./');
@@ -173,7 +175,10 @@ test.describe('Universal game tutorials & phonics unlock', () => {
     await expect(game).toHaveAttribute('data-tutorial', 'auto');
 
     // A tap on the card itself, on no control, closes nothing.
+    const tocks = async (): Promise<number> => (await notes(page)).filter((f) => f === Tones.tap[0]!.freq).length;
+    const before = await tocks();
     await tapDesign(page, CARD_BODY.x, CARD_BODY.y);
+    await expect.poll(tocks, { message: 'the press is heard (ow-20)' }).toBe(before + 1);
     await page.waitForTimeout(400);
     await expect(game).toHaveAttribute('data-tutorial', 'auto');
 

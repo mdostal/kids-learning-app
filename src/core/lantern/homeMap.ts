@@ -444,8 +444,8 @@ export interface HomeSpot {
   word: string;
   /** Where the signpost's foot stands. */
   sign: Pt;
-  /** How far to the side of the board its skill label stands (screen px), where the sign of a game is right above the board. */
-  labelDx?: number;
+  /** Its skill label stands under the foot, not over the board: where the signs of its games and the guide are right above it. */
+  labelUnder?: boolean;
   /**
    * The foot of the building's front door, where its exit moment plays (PANT-2666).
    * Only spots with a painted building have one; the others use the spot's node.
@@ -480,7 +480,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   // The painting orchard (ow-10): on the grass by the west foot of the stone bridge, the river behind it.
   { id: 'painting', doors: ['calm/free-draw', 'calm/coloring', 'calm/dot-to-dot'], skill: 'Drawing and painting', name: 'Painting', word: 'Painting', sign: { x: -2115, y: 1120 } },
   // Word Beach (ow-18): on the sand where the stepping stones come ashore, the five huts behind it.
-  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5022, y: 1112 }, labelDx: 124 },
+  { id: 'huts', doors: ['letters/first-sound', 'letters/rhyme-time', 'letters/picture-word', 'letters/blend-it', 'letters/missing-letter', 'letters/syllable-clap'], skill: 'Hearing and building words', name: 'Word Beach', word: 'Word Beach', sign: { x: 5010, y: 1200 }, labelUnder: true },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
@@ -571,14 +571,15 @@ export const HOME_DOORS: readonly HomeDoor[] = [
   // On the grass between the path and the left end of the desk.
   { placeId: 'calm', activityId: 'dot-to-dot', at: { x: -2264, y: 1469 }, stand: { x: -2374, y: 1426 }, thing: { x: -2115, y: 1397, width: 200, height: 176 } },
   // Word Beach (ow-18): the six word games of Picture Pond, the ones for the youngest nearest the way in.
+  // Each round sign stands at the foot of its own hut's steps (ow-20: the frog stood before the green door).
   // The purple hut, nearest the deck chair.
   { placeId: 'letters', activityId: 'first-sound', at: { x: 5185, y: 1306 }, stand: { x: 5175, y: 1252 }, thing: hut('first-sound') },
   // The green hut.
-  { placeId: 'letters', activityId: 'rhyme-time', at: { x: 5060, y: 1174 }, stand: { x: 4962, y: 1160 }, thing: hut('rhyme-time') },
-  // The hut with the blue stripes. Its sign stands right of its steps.
-  { placeId: 'letters', activityId: 'picture-word', at: { x: 5205, y: 1045 }, stand: { x: 5150, y: 1010 }, thing: hut('picture-word') },
+  { placeId: 'letters', activityId: 'rhyme-time', at: { x: 5170, y: 1160 }, stand: { x: 5165, y: 1106 }, thing: hut('rhyme-time') },
+  // The hut with the blue stripes.
+  { placeId: 'letters', activityId: 'picture-word', at: { x: 5085, y: 996 }, stand: { x: 5080, y: 942 }, thing: hut('picture-word') },
   // The yellow hut.
-  { placeId: 'letters', activityId: 'blend-it', at: { x: 4993, y: 916 }, stand: { x: 4985, y: 850 }, thing: hut('blend-it') },
+  { placeId: 'letters', activityId: 'blend-it', at: { x: 4960, y: 916 }, stand: { x: 4955, y: 862 }, thing: hut('blend-it') },
   // The pink hut at the far end, out of view of the sign: a junction of its own.
   { placeId: 'letters', activityId: 'missing-letter', at: { x: 4850, y: 795 }, stand: { x: 4850, y: 740 }, node: 'hutsEnd', thing: hut('missing-letter') },
   // The striped deck chair.

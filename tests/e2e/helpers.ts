@@ -51,6 +51,24 @@ export async function toMyStickers(page: Page): Promise<void> {
   await expect(game).toHaveAttribute('data-book-page', 'stickers', { timeout: waitFor(5_000) });
 }
 
+/** Keeps the pitch of every note the page plays, from before it loads; `notes` reads them. */
+export async function recordNotes(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __notes: number[]; AudioContext: typeof AudioContext };
+    w.__notes = [];
+    const Real = w.AudioContext;
+    w.AudioContext = class extends Real {
+      createOscillator(): OscillatorNode {
+        const osc = super.createOscillator();
+        const set = osc.frequency.setValueAtTime.bind(osc.frequency);
+        osc.frequency.setValueAtTime = (v: number, t: number) => (w.__notes.push(v), set(v, t));
+        return osc;
+      }
+    };
+  });
+}
+export const notes = (page: Page): Promise<number[]> => page.evaluate(() => (window as unknown as { __notes: number[] }).__notes);
+
 /** Counts AudioContext constructions so tests can prove there is no sound before the first tap. */
 export async function countAudioContexts(page: Page): Promise<void> {
   await page.addInitScript(() => {

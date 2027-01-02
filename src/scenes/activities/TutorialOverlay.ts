@@ -153,6 +153,7 @@ export class TutorialOverlay {
     const body = scene.add.zone(CX, CARD.top + CARD.height / 2, CARD.width + 20, CARD.height + 20).setDepth(DEPTH + 1).setName('tutorial-card').setInteractive();
     body.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => {
       e?.stopPropagation();
+      this.host.playTone(Tones.tap); // heard even where nothing may hop (Calm)
       this.nudge();
     });
     body.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => e?.stopPropagation());

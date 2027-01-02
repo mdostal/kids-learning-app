@@ -3,6 +3,7 @@ import { FOCUS } from '../core/mirrorLayout';
 import { mirror } from '../ui/a11yMirrors';
 import { HOME_CARD } from '../core/lantern/homeMap';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
+import { ShadeQuiet } from '../core/shadeQuiet';
 
 /**
  * The "shall we?" card: a big picture, its words, any stars this child has
@@ -11,7 +12,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
  * opens (W21c, PANT-1832), so a child meets one card everywhere.
  *
  * It waits as long as the child likes; nothing is on a timer, and tapping
- * outside it means stay. Where it goes is `placeCard` (core/lantern/homeMap.ts),
+ * outside it means stay (but not the quick taps that opened it, `SHADE_QUIET`). Where it goes is `placeCard` (core/lantern/homeMap.ts),
  * which keeps it off the guide.
  */
 
@@ -67,7 +68,11 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
   const card = scene.add.container(0, 0).setDepth(spec.depth);
   const press = new CardPress();
   const shade = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.56).setOrigin(0).setInteractive();
-  press.tap(shade, () => spec.onStay());
+  // The real time: the scene's own is that of its last frame, which is old when the picture has stalled.
+  const quiet = new ShadeQuiet(performance.now());
+  press.tap(shade, () => {
+    if (quiet.over(performance.now())) spec.onStay();
+  });
   const panel = scene.add.graphics();
   panel.fillStyle(0x000000, 0.18).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 4, CARD_W + 28, CARD_H + 28, 50);
   panel.fillStyle(WOOD, 1).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 14, CARD_W + 28, CARD_H + 28, 50);

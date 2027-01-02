@@ -367,7 +367,7 @@ test.describe('Doodle Path', () => {
     // A tap beside the card means Not now too.
     await tapDesign(page, at.x, at.y);
     await expect(game).toHaveAttribute('data-game-card', 'writing/warm-up-lines', { timeout: waitFor(10_000) });
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(900); // SHADE_QUIET (src/scenes/askCard.ts)
     const go = ((await game.getAttribute('data-game-card-go')) ?? '').split(',').map(Number);
     const side = go[0]! > DESIGN.width / 2 ? 40 : DESIGN.width - 40;
     await tapDesign(page, side, 420);
