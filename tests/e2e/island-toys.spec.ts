@@ -1,6 +1,7 @@
 import { toyFreq } from '../../src/core/lantern/foleyToys';
 import { HOME_MAP, restNode, toScreen, trailBetween, TRAIL_EDGES, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
-import { OLIVE_TREES, STAGE_SEATS } from '../../src/core/lantern/islandThings';
+import { STAGE_SEATS } from '../../src/core/lantern/islandThings';
+import { OLIVE_TREES } from '../../src/core/lantern/oliveTrees';
 import { STONE_CROSSINGS } from '../../src/core/lantern/stoneNotes';
 import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { BOOK } from '../../src/core/layout';
@@ -73,39 +74,88 @@ async function walkTo(page: Page, goal: TrailNode): Promise<void> {
 const stones = async (page: Page, crossing: string): Promise<number[]> =>
   ((await game(page).getAttribute('data-toy-notes')) ?? '').split(' ').filter((n) => n.startsWith(`stones-${crossing}:`)).map((n) => Number(n.split(':')[1]));
 
-for (const calm of [false, true]) {
-  test(`an olive tree ${calm ? 'stands still in Calm and shows its olives' : 'shakes and olives fall'}; the guide stays (AC1)`, async ({ page }) => {
-    for (const tree of OLIVE_TREES) {
-      await test.step(tree.id, async () => {
-        await wakeAt(page, tree.node, calm);
-        const part = tree.parts[0]!;
-        const at = await onScreen(page, part.at);
-        expect(at.y, 'it is under the top bar').toBeGreaterThan(118);
-        const stood = await game(page).getAttribute('data-guide-at');
-        await holdDesign(page, at.x, at.y);
-        await expect(game(page)).toHaveAttribute('data-thing-moved', new RegExp(`^${tree.id}/crown:`), { timeout: waitFor(15_000) });
-        const [turned, went, olives] = (await game(page).getAttribute('data-thing-moved'))!.split(':')[1]!.split(',').map((v) => Number.parseFloat(v));
-        if (calm) expect([turned, went]).toEqual([0, 0]);
-        else expect(turned, 'degrees').toBeGreaterThan(1.5);
-        expect(olives, 'olives').toBeGreaterThanOrEqual(4);
-        expect(await game(page).getAttribute('data-guide-at')).toBe(stood);
-        await expect(game(page)).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(15_000) });
-      });
-    }
-  });
+/** Watches the page's own picture from before a tap: where olives are seen, and how light one point of the canvas is. */
+async function watch(page: Page, at: Pt): Promise<() => Promise<{ olives: { seen: number; fell: number }; light: number[] }>> {
+  await page.evaluate((p) => {
+    type Olive = { name: string; y: number; alpha: number };
+    const w = window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { list: Olive[] } } } }; __watch: { on: boolean; olives: Map<Olive, [number, number]>; light: number[] } };
+    const src = document.querySelector<HTMLCanvasElement>('#game canvas')!;
+    const dot = document.createElement('canvas');
+    dot.width = dot.height = 1;
+    const ctx = dot.getContext('2d', { willReadFrequently: true })!;
+    const k = src.width / 1180;
+    const me = (w.__watch = { on: true, olives: new Map<Olive, [number, number]>(), light: [] as number[] });
+    const look = (): void => {
+      if (!me.on) return;
+      requestAnimationFrame(look);
+      for (const o of w.__klaGame.scene.getScene('hub').children.list) {
+        if (o.name !== 'fallen-olive' || o.alpha < 0.5) continue;
+        const [low, high] = me.olives.get(o) ?? [o.y, o.y];
+        me.olives.set(o, [Math.min(low, o.y), Math.max(high, o.y)]);
+      }
+      ctx.drawImage(src, (p.x - 3) * k, (p.y - 3) * k, 6 * k, 6 * k, 0, 0, 1, 1);
+      const d = ctx.getImageData(0, 0, 1, 1).data;
+      if (d[0]! + d[1]! + d[2]! > 0) me.light.push((d[0]! + d[1]!) / 2); // all black: looked at while WebGL wiped it
+    };
+    requestAnimationFrame(look);
+  }, at);
+  await page.waitForFunction(() => (window as unknown as { __watch: { light: number[] } }).__watch.light.length > 0);
+  return () =>
+    page.evaluate(() => {
+      const me = (window as unknown as { __watch: { on: boolean; olives: Map<unknown, [number, number]>; light: number[] } }).__watch;
+      me.on = false;
+      const went = [...me.olives.values()].map(([low, high]) => high - low);
+      return { olives: { seen: went.length, fell: went.filter((v) => v > 30).length }, light: me.light };
+    });
 }
+
+/** In view from a junction: under the top bar, or between its buttons. */
+const shown = (p: Pt): boolean => p.x > 40 && p.x < 1140 && p.y < 790 && (p.y > 118 || (p.y > 40 && p.x > 290 && p.x < 950));
+
+/** Each junction opens the app again, so each has its own test: they run side by side. */
+const OLIVE_NODES = [...new Set(OLIVE_TREES.map((t) => t.node))];
+for (const calm of [false, true])
+  for (const node of OLIVE_NODES)
+    test(`the olive trees at ${node} ${calm ? 'stand still in Calm and show their olives' : 'shake and olives fall'}; the guide stays (AC1)`, async ({ page }) => {
+      await page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+      await wakeAt(page, node, calm);
+      const stood = await game(page).getAttribute('data-guide-at');
+      for (const tree of OLIVE_TREES.filter((t) => t.node === node)) {
+        await test.step(tree.id, async () => {
+          const at = await onScreen(page, tree.parts[0]!.at);
+          expect(shown(at), `${tree.id} is in view at ${at.x},${at.y}`).toBe(true);
+          const end = await watch(page, at);
+          await holdDesign(page, at.x, at.y);
+          await expect(game(page)).toHaveAttribute('data-thing-moved', new RegExp(`^${tree.id}/crown:`), { timeout: waitFor(15_000) });
+          const turned = Number.parseFloat((await game(page).getAttribute('data-thing-moved'))!.split(':')[1]!);
+          if (calm) expect(turned, 'degrees').toBe(0);
+          else expect(turned, 'degrees').toBeGreaterThan(1.5);
+          await expect(game(page)).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(15_000) });
+          await page.waitForTimeout(calm ? 300 : 700); // the last olives lie in the grass a moment longer than the tree sways
+          const { olives } = await end();
+          expect(olives.seen, 'olives seen').toBeGreaterThanOrEqual(4);
+          expect(olives.fell, 'olives that fell').toBe(calm ? 0 : olives.seen);
+          expect(await game(page).getAttribute('data-guide-at')).toBe(stood);
+        });
+      }
+    });
 
 test('each row of the stage plays its own note wherever it is touched, higher and higher from the floor up (AC1)', async ({ page }) => {
   await recordNotes(page);
+  await page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
   await wakeAt(page, STAGE_SEATS.node);
   for (const part of STAGE_SEATS.parts) {
     const at = await onScreen(page, part.at);
     expect(at.y, `${part.id} is under the top bar`).toBeGreaterThan(118);
     const before = (await notes(page)).length;
+    const end = await watch(page, at);
     await holdDesign(page, at.x, at.y);
     await expect(game(page)).toHaveAttribute('data-toy-notes', new RegExp(`(^| )stage-seats/${part.id}:${part.note}$`), { timeout: waitFor(10_000) });
-    await expect(game(page), 'its seats light up').toHaveAttribute('data-thing-moved', `stage-seats/${part.id}:0.0deg,0.0px,1lines`, { timeout: waitFor(10_000) });
+    await expect(game(page)).toHaveAttribute('data-thing-moved', new RegExp(`^stage-seats/${part.id}:`), { timeout: waitFor(10_000) });
     await expect(game(page)).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
+    const { light } = await end();
+    expect(Math.max(...light) - light[0]!, `${part.id}: its seats light up`).toBeGreaterThan(20);
+    expect(Math.abs(light.at(-1)! - light[0]!), `${part.id}: and go out`).toBeLessThan(6);
     // The knock of the wood sounds first; the row's own note is in what follows.
     const heard = (await notes(page)).slice(before);
     const rows = [...new Set(STAGE_SEATS.parts.map((p) => p.note!))];
@@ -137,6 +187,37 @@ for (const [how, calm] of [['in Calm', true], ['with the sound off', false]] as 
     else expect(await notes(page)).toEqual([]);
   });
 }
+
+test('the stones do not hold him up: he crosses as fast as in Calm, where they are silent (AC2)', async ({ page }) => {
+  /** The longest he stood still, in ms of the game's own drawing, between the first step on the stones and the last. */
+  const longestStop = async (calm: boolean): Promise<number> => {
+    await wakeAt(page, 'skipStones', calm);
+    await page.evaluate(() => {
+      const w = window as unknown as { __feet: [number, string][]; __feetOn: boolean };
+      w.__feet = [];
+      w.__feetOn = true;
+      const look = (t: number): void => {
+        if (!w.__feetOn) return;
+        w.__feet.push([t, document.querySelector<HTMLElement>('#game')!.dataset.guideAt ?? '']);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    const goal = await onScreen(page, TRAIL_NODES.s61p7);
+    await tapDesign(page, goal.x, goal.y);
+    await mapSettled(page);
+    const feet = await page.evaluate(() => {
+      const w = window as unknown as { __feet: [number, string][]; __feetOn: boolean };
+      w.__feetOn = false;
+      return w.__feet;
+    });
+    const moves = feet.filter(([, at], i) => i > 0 && at !== feet[i - 1]![1]).map(([t]) => t);
+    expect(moves.length, 'he walks').toBeGreaterThan(5);
+    return Math.max(...moves.slice(1).map((t, i) => t - moves[i]!));
+  };
+  const [loud, silent] = [await longestStop(false), await longestStop(true)];
+  expect(loud).toBeLessThan(silent + 400);
+});
 
 test('a treasure on each island and in the hamlet is found, kept, and shown in the book (AC3)', async ({ page }) => {
   for (const id of ['treasure-coin-first-island', 'treasure-star-second-island', 'treasure-ring-hamlet']) {
@@ -170,31 +251,30 @@ test('a shy critter on each island is found and kept (AC3)', async ({ page }) =>
   }
 });
 
-test('a tap on the path beside each of them walks the guide and moves nothing (AC4)', async ({ page }) => {
-  for (const thing of [...OLIVE_TREES, STAGE_SEATS]) {
-    await test.step(thing.id, async () => {
-      await wakeAt(page, thing.node);
-      const at = toScreen(TRAIL_NODES[thing.node]);
-      const cam = { x: await num(page, 'data-cam-x'), y: await num(page, 'data-cam-y') };
-      // The point of a path nearest to the thing that is in view, clear of the buttons and of where the guide stands.
-      const beside = TRAIL_EDGES.flatMap(([a, b]) => Array.from({ length: 11 }, (_, i): Pt => ({
-        x: TRAIL_NODES[a].x + ((TRAIL_NODES[b].x - TRAIL_NODES[a].x) * i) / 10,
-        y: TRAIL_NODES[a].y + ((TRAIL_NODES[b].y - TRAIL_NODES[a].y) * i) / 10,
-      })))
-        .filter((p) => {
-          const s = toScreen(p);
-          return Math.hypot(s.x - at.x, s.y - at.y) > 130 && !behindHim(s, at) && s.x - cam.x > 60 && s.x - cam.x < DESIGN.width - 60 && s.y - cam.y > 140 && s.y - cam.y < DESIGN.height - 130;
-        })
-        .sort((p, q) => Math.hypot(p.x - thing.area.x, p.y - thing.area.y) - Math.hypot(q.x - thing.area.x, q.y - thing.area.y))[0];
-      expect(beside, 'a path in view').toBeDefined();
-      const stood = await game(page).getAttribute('data-guide-at');
-      const tap = await onScreen(page, beside!);
-      await holdDesign(page, tap.x, tap.y);
-      await expect.poll(() => game(page).getAttribute('data-guide-at'), { message: 'he walks' }).not.toBe(stood);
-      expect(await game(page).getAttribute('data-things-tapped')).toBe('none');
-    });
-  }
-});
+// One tree for each junction; the two by the low house are both next to the path.
+const BESIDE = [...OLIVE_TREES.filter((t, i, all) => t.id === 'olive-grass' || all.findIndex((o) => o.node === t.node) === i), STAGE_SEATS];
+for (const thing of BESIDE)
+  test(`a tap on the path beside ${thing.id} walks the guide and moves nothing (AC4)`, async ({ page }) => {
+    await wakeAt(page, thing.node);
+    const at = toScreen(TRAIL_NODES[thing.node]);
+    const cam = { x: await num(page, 'data-cam-x'), y: await num(page, 'data-cam-y') };
+    // The point of a path nearest to the thing that is in view, clear of the buttons and of where the guide stands.
+    const beside = TRAIL_EDGES.flatMap(([a, b]) => Array.from({ length: 11 }, (_, i): Pt => ({
+      x: TRAIL_NODES[a].x + ((TRAIL_NODES[b].x - TRAIL_NODES[a].x) * i) / 10,
+      y: TRAIL_NODES[a].y + ((TRAIL_NODES[b].y - TRAIL_NODES[a].y) * i) / 10,
+    })))
+      .filter((p) => {
+        const s = toScreen(p);
+        return Math.hypot(s.x - at.x, s.y - at.y) > 130 && !behindHim(s, at) && s.x - cam.x > 60 && s.x - cam.x < DESIGN.width - 60 && s.y - cam.y > 140 && s.y - cam.y < DESIGN.height - 130;
+      })
+      .sort((p, q) => Math.hypot(p.x - thing.area.x, p.y - thing.area.y) - Math.hypot(q.x - thing.area.x, q.y - thing.area.y))[0];
+    expect(beside, 'a path in view').toBeDefined();
+    const stood = await game(page).getAttribute('data-guide-at');
+    const tap = await onScreen(page, beside!);
+    await holdDesign(page, tap.x, tap.y);
+    await expect.poll(() => game(page).getAttribute('data-guide-at'), { message: 'he walks' }).not.toBe(stood);
+    expect(await game(page).getAttribute('data-things-tapped')).toBe('none');
+  });
 
 test('two fingers at once: both olive trees answer, two rows both sound, and nothing stays stuck (AC4)', async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);

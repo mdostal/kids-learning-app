@@ -3666,6 +3666,7 @@ export class LanternHomeScene extends Phaser.Scene {
       const olive = this.add
         .ellipse(from.x, from.y, 11, 15, OLIVES.colours[i % OLIVES.colours.length])
         .setStrokeStyle(1.5, 0x2f3a17, 0.55)
+        .setName('fallen-olive')
         .setAngle(-30 + Math.random() * 60)
         .setAlpha(0)
         .setDepth(down.y + 2);

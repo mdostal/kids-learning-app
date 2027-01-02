@@ -899,70 +899,74 @@ test.describe('the lantern look', () => {
     expect(errors).toEqual([]);
   });
 
-  test('every snowy fir, lantern, chimney and door answers a tap from where the guide stands (C8, PANT-2050)', async ({ page }) => {
-    test.setTimeout(waitFor(240_000));
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    const game = page.locator('#game');
-    // The ice pond (spin) has its own test: the guide walks onto the ice, so it does not stay in place.
-    // The musical props and the dusk bell (note, dusk) have theirs in twilight-toys.spec.ts.
-    const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick' && t.tap !== 'spin' && t.tap !== 'note' && t.tap !== 'dusk');
-    const nodes = [...new Set(moving.map((t) => t.node))];
-    const tapped: string[] = [];
-    await page.goto('./?look=lantern');
-    await expectScene(page, 'home');
-    for (const node of nodes) {
-      // Start with the guide resting at the junction these things are seen from.
-      await page.evaluate((at) => {
-        const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
-        saved.children[0].homeAt = at;
-        localStorage.setItem('kla.progress', JSON.stringify(saved));
-      }, node);
-      await page.goto('./');
+  // The ice pond (spin) has its own test: the guide walks onto the ice, so it does not stay in place.
+  // The musical props and the dusk bell (note, dusk) have theirs in twilight-toys.spec.ts.
+  const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick' && t.tap !== 'spin' && t.tap !== 'note' && t.tap !== 'dusk');
+  const nodes = [...new Set(moving.map((t) => t.node))];
+  // Each junction opens the app again, so they are shared out: with more land there are more parts, not a longer test.
+  const PER_PART = 10;
+  for (let i = 0; i * PER_PART < nodes.length; i++) {
+    test(`every snowy fir, lantern, chimney and door answers a tap from where the guide stands, part ${i + 1} (C8, PANT-2050)`, async ({ page }) => {
+      test.setTimeout(waitFor(240_000));
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      const game = page.locator('#game');
+      const tapped: string[] = [];
+      await page.goto('./?look=lantern');
       await expectScene(page, 'home');
-      const at = toScreen(TRAIL_NODES[node]);
-      await expectGuideAtOrBeside(page, { x: Math.round(at.x), y: Math.round(at.y) }, waitFor(5_000));
-      await mapSettled(page);
-      for (const thing of moving.filter((t) => t.node === node)) {
-        for (const part of thing.parts) {
-          const key = `${thing.id}/${part.id}`;
-          const camX = Number(await game.getAttribute('data-cam-x'));
-          const camY = Number(await game.getAttribute('data-cam-y'));
-          const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith(`${key}:`));
-          expect(entry, `${key} is listed`).toBeDefined();
-          const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
-          const p = { x: x! - camX, y: y! - camY };
-          // The lantern on the deck (ow-10) and the mill wheel (ow-12) are at the top edge of the land: they show, and are touched, between the top bar's buttons.
-          const top = thing.id === 'deck-lantern' || thing.id === 'mill-wheel' ? 40 : 130;
-          expect(p.x > 40 && p.x < 1140 && p.y > top && p.y < 790, `${key} on screen at ${p.x},${p.y}`).toBe(true);
-          const guide = await game.getAttribute('data-guide-at');
+      for (const node of nodes.slice(i * PER_PART, (i + 1) * PER_PART)) {
+        // Start with the guide resting at the junction these things are seen from.
+        await page.evaluate((at) => {
+          const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+          saved.children[0].homeAt = at;
+          localStorage.setItem('kla.progress', JSON.stringify(saved));
+        }, node);
+        await page.goto('./');
+        await expectScene(page, 'home');
+        const at = toScreen(TRAIL_NODES[node]);
+        await expectGuideAtOrBeside(page, { x: Math.round(at.x), y: Math.round(at.y) }, waitFor(5_000));
+        await mapSettled(page);
+        for (const thing of moving.filter((t) => t.node === node)) {
+          for (const part of thing.parts) {
+            const key = `${thing.id}/${part.id}`;
+            const camX = Number(await game.getAttribute('data-cam-x'));
+            const camY = Number(await game.getAttribute('data-cam-y'));
+            const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith(`${key}:`));
+            expect(entry, `${key} is listed`).toBeDefined();
+            const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+            const p = { x: x! - camX, y: y! - camY };
+            // Some things stand at the top edge of the land: they show, and are touched, between the top bar's buttons.
+            const top = p.x > 290 && p.x < 950 ? 40 : 130;
+            expect(p.x > 40 && p.x < 1140 && p.y > top && p.y < 790, `${key} on screen at ${p.x},${p.y}`).toBe(true);
+            const guide = await game.getAttribute('data-guide-at');
 
-          await tapDesign(page, p.x, p.y);
-          await expect(game, key).toHaveAttribute('data-things-moving', new RegExp(`(^| )${key}( |$)`));
-          tapped.push(key);
-          await expect(game).toHaveAttribute('data-things-tapped', [...new Set(tapped)].sort().join(' '));
-          if (thing.house) {
-            // A door or a chimney belongs to its house: after the reaction the house asks, as a tap on the house does.
-            await expect(game, key).toHaveAttribute('data-card', thing.house, { timeout: waitFor(30_000) });
-            await answerCard(page, 'stay');
-            await mapSettled(page);
-          } else if (thing.tap === 'ride') {
-            // Sledding takes the guide down the hill and back; no card opens.
-            await expect(game, key).toHaveAttribute('data-card', 'none');
+            await tapDesign(page, p.x, p.y);
+            await expect(game, key).toHaveAttribute('data-things-moving', new RegExp(`(^| )${key}( |$)`));
+            tapped.push(key);
+            await expect(game).toHaveAttribute('data-things-tapped', [...new Set(tapped)].sort().join(' '));
+            if (thing.house) {
+              // A door or a chimney belongs to its house: after the reaction the house asks, as a tap on the house does.
+              await expect(game, key).toHaveAttribute('data-card', thing.house, { timeout: waitFor(30_000) });
+              await answerCard(page, 'stay');
+              await mapSettled(page);
+            } else if (thing.tap === 'ride') {
+              // Sledding takes the guide down the hill and back; no card opens.
+              await expect(game, key).toHaveAttribute('data-card', 'none');
+              await expect(game, key).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
+              await expect(game, key).toHaveAttribute('data-guide-at', guide ?? '', { timeout: waitFor(5_000) });
+            } else {
+              // Shaking a fir or swinging a lantern is just for fun: the guide stays and no card opens.
+              await expect(game, key).toHaveAttribute('data-card', 'none');
+              await expect(game, key).toHaveAttribute('data-guide-at', guide ?? '');
+            }
             await expect(game, key).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
-            await expect(game, key).toHaveAttribute('data-guide-at', guide ?? '', { timeout: waitFor(5_000) });
-          } else {
-            // Shaking a fir or swinging a lantern is just for fun: the guide stays and no card opens.
-            await expect(game, key).toHaveAttribute('data-card', 'none');
-            await expect(game, key).toHaveAttribute('data-guide-at', guide ?? '');
           }
-          await expect(game, key).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
         }
+        tapped.length = 0; // the map reopens fresh at the next junction
       }
-      tapped.length = 0; // the map reopens fresh at the next junction
-    }
-    expect(errors).toEqual([]);
-  });
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('tapping the sled takes the guide on a joyful ride down Sled Hill, and it walks back to where it was (C8, PANT-2047)', async ({ page }) => {
     const errors: string[] = [];

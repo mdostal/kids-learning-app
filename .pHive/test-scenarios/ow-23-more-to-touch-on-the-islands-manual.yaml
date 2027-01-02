@@ -8,7 +8,7 @@ preconditions:
   - "The production build of the branch is served, and opened with a fresh browser profile at 1180 x 820, in the painted look, with sound on"
   - "The story's unit tests and the named browser tests pass on the same build"
 steps:
-  - action: "Tap each of the five olive trees"
+  - action: "Tap the olive trees of each grove, and those by the houses"
     expected: "The crown sways over its own picture with no second tree beside it, and the olives are seen to fall and hop on the grass"
     actor: tester
   - action: "From the path to the stones, run a finger's taps up the rows of the round stage"

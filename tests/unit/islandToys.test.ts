@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { critterSpots } from '../../src/core/activities/finds/everywhere';
 import { SPOT_CRITTERS, spotCritterNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
-import { OLIVE_TREES, STAGE_SEATS } from '../../src/core/lantern/islandThings';
+import { STAGE_SEATS } from '../../src/core/lantern/islandThings';
+import { OLIVE_TREES } from '../../src/core/lantern/oliveTrees';
 import { insideOutline } from '../../src/core/lantern/paintedGround';
 import { STONE_CROSSINGS, StoneSteps } from '../../src/core/lantern/stoneNotes';
 import { tileAt } from '../../src/core/lantern/worldMap';
