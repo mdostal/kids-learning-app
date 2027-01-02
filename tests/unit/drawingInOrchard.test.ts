@@ -43,11 +43,11 @@ describe('the one rule: a game with a door on the map lives at its door (AC1, AC
     expect(meadow.activities).toHaveLength(6);
   });
 
-  // Picture Pond's six games moved to Word Beach later (ow-18, openEast.test.ts).
-  it('Music Pond and every room of every other place but Picture Pond are as they were', () => {
+  // Picture Pond's six games moved to Word Beach later (ow-18, openEast.test.ts), Number Pier's five to the pier (ow-22, openIslands.test.ts).
+  it('Music Pond and every room of every other place but Picture Pond and Number Pier are as they were', () => {
     for (const who of EVERYONE) {
       expect(ids(roomGames('calm', pond, who))).toEqual(ids(pond.activities));
-      for (const w of WORLDS.filter((x) => x.id !== 'calm')) for (const z of zonesOf(w).filter((x) => x.id !== 'picture-pond')) expect(roomGames(w.id, z, who), `${w.id}/${z.id}`).toEqual(z.activities);
+      for (const w of WORLDS.filter((x) => x.id !== 'calm')) for (const z of zonesOf(w).filter((x) => !['picture-pond', 'number-pier'].includes(x.id))) expect(roomGames(w.id, z, who), `${w.id}/${z.id}`).toEqual(z.activities);
     }
   });
 });

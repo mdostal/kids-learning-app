@@ -636,7 +636,7 @@ export class LanternHomeScene extends Phaser.Scene {
       const anchorPt = this.devEditing ? this.cameraCenterMapPt() : this.guideMapPt();
       const plan = tilePlan(anchorPt, new Set([...this.tileImages.keys(), tile.id]));
       if (plan.drop.includes(tile.id)) {
-        if (tile.id !== HOME_TILE_ID && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
+        if (this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
         return;
       }
       this.showTile(tile, !this.calm);
@@ -669,7 +669,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.syncTiles();
     // Pictures an earlier run of this scene left decoded, and this one does not show, are let go.
     for (const tile of WORLD_TILES) {
-      if (tile.id !== HOME_TILE_ID && !this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
+      if (!this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
     }
 
     // The preview bar (replay the fly-in, Rich/Lite, Dev Mode) is a testing tool: never on a child's screen
@@ -1317,7 +1317,7 @@ export class LanternHomeScene extends Phaser.Scene {
         dropped = true;
       }
       const tile = TILE_BY_ID.get(id);
-      if (tile && tile.id !== HOME_TILE_ID && this.textures.exists(tile.texture)) {
+      if (tile && this.textures.exists(tile.texture)) {
         this.textures.remove(tile.texture);
       }
     }

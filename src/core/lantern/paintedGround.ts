@@ -16,6 +16,7 @@
  */
 
 import { BEACH_HUTS } from './beachHuts';
+import { PIER_THINGS, WHITE_HOUSES } from './islandPaint';
 import type { Pt } from './homeMap';
 
 export type PaintedKind = 'building' | 'pines' | 'log' | 'rocks' | 'water';
@@ -580,6 +581,82 @@ export const PAINTED_BLOCKERS: readonly PaintedBlocker[] = [
   },
   // The five huts and the deck chair: the same outlines that open their games.
   ...Object.entries(BEACH_HUTS).map(([game, outline]): PaintedBlocker => ({ id: `hut-${game}`, kind: 'building', about: `The beach hut (or chair) of ${game}.`, outline })),
+  // The islands (ow-22), traced from the tiles of columns 4 to 6. Between the three seas lie the two rows of stepping stones.
+  {
+    id: 'islands-bay',
+    kind: 'water',
+    about: 'The bay inside the ring of stones.',
+    outline: [{ x: 5560, y: 130 }, { x: 5565, y: 30 }, { x: 5650, y: -40 }, { x: 5750, y: -100 }, { x: 5900, y: -140 }, { x: 5990, y: -210 }, { x: 6100, y: -260 }, { x: 6200, y: -310 }, { x: 6290, y: -370 }, { x: 6450, y: -410 }, { x: 6700, y: -425 }, { x: 6900, y: -405 }, { x: 6960, y: -330 }, { x: 7090, y: -275 }, { x: 7200, y: -320 }, { x: 7440, y: -325 }, { x: 7600, y: -330 }, { x: 7780, y: -330 }, { x: 7900, y: -300 }, { x: 8000, y: -265 }, { x: 8100, y: -205 }, { x: 8250, y: -200 }, { x: 8400, y: -195 }, { x: 8475, y: -205 }, { x: 8560, y: -170 }, { x: 8700, y: -140 }, { x: 8850, y: -90 }, { x: 8905, y: -30 }, { x: 8900, y: 50 }, { x: 8870, y: 90 }, { x: 8850, y: 170 }, { x: 8770, y: 230 }, { x: 8690, y: 280 }, { x: 8560, y: 225 }, { x: 8440, y: 285 }, { x: 8330, y: 275 }, { x: 8150, y: 280 }, { x: 8000, y: 320 }, { x: 7900, y: 380 }, { x: 7870, y: 450 }, { x: 7870, y: 520 }, { x: 7800, y: 560 }, { x: 7700, y: 580 }, { x: 7560, y: 600 }, { x: 7450, y: 580 }, { x: 7300, y: 590 }, { x: 7200, y: 580 }, { x: 7150, y: 560 }, { x: 7125, y: 540 }, { x: 7080, y: 490 }, { x: 7020, y: 450 }, { x: 6900, y: 400 }, { x: 6700, y: 340 }, { x: 6560, y: 300 }, { x: 6440, y: 300 }, { x: 6330, y: 300 }, { x: 6270, y: 210 }, { x: 6180, y: 180 }, { x: 6060, y: 180 }, { x: 5900, y: 185 }, { x: 5880, y: 155 }, { x: 5780, y: 150 }, { x: 5690, y: 190 }, { x: 5600, y: 170 }],
+  },
+  {
+    id: 'islands-sea-south',
+    kind: 'water',
+    about: 'The sea south of the first stones and of the first island, with the pier, the rowing boat, the sailing boat and the red roofs on the far side.',
+    outline: [{ x: 7210, y: 710 }, { x: 7170, y: 740 }, { x: 7100, y: 800 }, { x: 7060, y: 860 }, { x: 6960, y: 930 }, { x: 6900, y: 900 }, { x: 6800, y: 870 }, { x: 6680, y: 862 }, { x: 6600, y: 878 }, { x: 6480, y: 908 }, { x: 6410, y: 945 }, { x: 6385, y: 1010 }, { x: 6388, y: 1070 }, { x: 6405, y: 1110 }, { x: 6445, y: 1150 }, { x: 6480, y: 1185 }, { x: 6560, y: 1190 }, { x: 6665, y: 1290 }, { x: 6640, y: 1330 }, { x: 6600, y: 1390 }, { x: 6480, y: 1440 }, { x: 6420, y: 1480 }, { x: 6395, y: 1530 }, { x: 6430, y: 1600 }, { x: 6430, y: 1680 }, { x: 6460, y: 1740 }, { x: 6450, y: 1830 }, { x: 6400, y: 1845 }, { x: 6385, y: 1920 }, { x: 6405, y: 1990 }, { x: 6450, y: 2060 }, { x: 6560, y: 2130 }, { x: 6680, y: 2170 }, { x: 6860, y: 2165 }, { x: 7120, y: 2110 }, { x: 7160, y: 2304 }, { x: 9632, y: 2304 }, { x: 9632, y: 600 }, { x: 9170, y: 600 }, { x: 9130, y: 720 }, { x: 9000, y: 800 }, { x: 8900, y: 830 }, { x: 8790, y: 848 }, { x: 8700, y: 828 }, { x: 8620, y: 795 }, { x: 8560, y: 725 }, { x: 8470, y: 665 }, { x: 8330, y: 645 }, { x: 8200, y: 655 }, { x: 8100, y: 635 }, { x: 7980, y: 605 }, { x: 7900, y: 615 }, { x: 7860, y: 665 }, { x: 7760, y: 700 }, { x: 7650, y: 700 }, { x: 7560, y: 730 }, { x: 7450, y: 705 }, { x: 7300, y: 720 }],
+  },
+  {
+    id: 'islands-sea-outer',
+    kind: 'water',
+    about: 'The sea beyond the two islands, up to the far shore.',
+    outline: [{ x: 9632, y: -768 }, { x: 9400, y: -740 }, { x: 9200, y: -660 }, { x: 8900, y: -650 }, { x: 8500, y: -650 }, { x: 8200, y: -680 }, { x: 8000, y: -640 }, { x: 7960, y: -560 }, { x: 7900, y: -470 }, { x: 7870, y: -425 }, { x: 7960, y: -400 }, { x: 8060, y: -380 }, { x: 8150, y: -330 }, { x: 8250, y: -320 }, { x: 8380, y: -300 }, { x: 8460, y: -285 }, { x: 8560, y: -330 }, { x: 8700, y: -360 }, { x: 8900, y: -412 }, { x: 9060, y: -412 }, { x: 9290, y: -430 }, { x: 9380, y: -370 }, { x: 9480, y: -300 }, { x: 9540, y: -220 }, { x: 9530, y: -130 }, { x: 9480, y: -60 }, { x: 9410, y: 30 }, { x: 9290, y: 60 }, { x: 9200, y: 110 }, { x: 9130, y: 125 }, { x: 9060, y: 145 }, { x: 9020, y: 195 }, { x: 8960, y: 245 }, { x: 8930, y: 290 }, { x: 8960, y: 330 }, { x: 9040, y: 400 }, { x: 9130, y: 480 }, { x: 9170, y: 600 }, { x: 9632, y: 600 }],
+  },
+  {
+    id: 'stage',
+    kind: 'building',
+    about: 'The round stone stage on the beach, with its seats.',
+    outline: [{ x: 6580, y: 600 }, { x: 6590, y: 550 }, { x: 6640, y: 510 }, { x: 6720, y: 485 }, { x: 6800, y: 480 }, { x: 6880, y: 495 }, { x: 6950, y: 530 }, { x: 6990, y: 570 }, { x: 6998, y: 620 }, { x: 6985, y: 680 }, { x: 6940, y: 715 }, { x: 6870, y: 735 }, { x: 6780, y: 735 }, { x: 6735, y: 720 }, { x: 6740, y: 680 }, { x: 6670, y: 685 }, { x: 6630, y: 670 }, { x: 6590, y: 650 }],
+  },
+  {
+    id: 'rock-stage',
+    kind: 'rocks',
+    about: 'The boulder below the stage.',
+    outline: [{ x: 6770, y: 815 }, { x: 6785, y: 790 }, { x: 6815, y: 781 }, { x: 6845, y: 795 }, { x: 6855, y: 825 }, { x: 6830, y: 842 }, { x: 6785, y: 835 }],
+  },
+  {
+    id: 'rocks-stage',
+    kind: 'rocks',
+    about: 'The boulders at the water beside it.',
+    outline: [{ x: 6855, y: 860 }, { x: 6880, y: 820 }, { x: 6930, y: 808 }, { x: 6985, y: 820 }, { x: 7040, y: 830 }, { x: 7060, y: 870 }, { x: 7040, y: 920 }, { x: 6960, y: 925 }, { x: 6890, y: 915 }, { x: 6870, y: 880 }],
+  },
+  {
+    id: 'rocks-buoy',
+    kind: 'rocks',
+    about: 'The boulders on the sand by the buoy.',
+    outline: [{ x: 6405, y: 1230 }, { x: 6420, y: 1195 }, { x: 6460, y: 1185 }, { x: 6510, y: 1200 }, { x: 6520, y: 1225 }, { x: 6570, y: 1212 }, { x: 6610, y: 1235 }, { x: 6660, y: 1300 }, { x: 6600, y: 1305 }, { x: 6560, y: 1300 }, { x: 6490, y: 1305 }, { x: 6450, y: 1290 }],
+  },
+  {
+    id: 'rocks-lemon-path',
+    kind: 'rocks',
+    about: 'The boulders along the path to the lemon trees.',
+    outline: [{ x: 6275, y: 1560 }, { x: 6290, y: 1525 }, { x: 6330, y: 1520 }, { x: 6380, y: 1550 }, { x: 6385, y: 1600 }, { x: 6420, y: 1690 }, { x: 6500, y: 1700 }, { x: 6520, y: 1750 }, { x: 6460, y: 1800 }, { x: 6410, y: 1840 }, { x: 6360, y: 1810 }, { x: 6370, y: 1775 }, { x: 6340, y: 1745 }, { x: 6290, y: 1730 }, { x: 6262, y: 1650 }, { x: 6275, y: 1605 }],
+  },
+  {
+    id: 'rocks-hill',
+    kind: 'rocks',
+    about: 'The boulders on the hill, above the path.',
+    outline: [{ x: 5570, y: 440 }, { x: 5600, y: 340 }, { x: 5680, y: 335 }, { x: 5760, y: 380 }, { x: 5790, y: 440 }, { x: 5740, y: 480 }, { x: 5640, y: 480 }],
+  },
+  {
+    id: 'rocks-hamlet',
+    kind: 'rocks',
+    about: 'The boulders at the water below the hamlet.',
+    outline: [{ x: 6905, y: -410 }, { x: 6930, y: -455 }, { x: 6965, y: -440 }, { x: 6990, y: -410 }, { x: 7090, y: -418 }, { x: 7115, y: -405 }, { x: 7135, y: -350 }, { x: 7090, y: -315 }, { x: 6985, y: -335 }, { x: 6950, y: -360 }],
+  },
+  {
+    id: 'olives-hill',
+    kind: 'pines',
+    about: 'The olive trees on the hill, between the path and the houses.',
+    outline: [{ x: 5665, y: 690 }, { x: 5660, y: 600 }, { x: 5690, y: 540 }, { x: 5780, y: 420 }, { x: 5900, y: 350 }, { x: 6000, y: 360 }, { x: 6130, y: 375 }, { x: 6140, y: 440 }, { x: 6100, y: 485 }, { x: 6000, y: 530 }, { x: 5960, y: 580 }, { x: 5950, y: 640 }, { x: 5980, y: 700 }, { x: 5950, y: 795 }, { x: 5860, y: 805 }, { x: 5720, y: 800 }, { x: 5680, y: 760 }],
+  },
+  {
+    id: 'lemon-grove',
+    kind: 'pines',
+    about: 'The rows of lemon trees, crowns and trunks.',
+    outline: [{ x: 5650, y: 1650 }, { x: 5740, y: 1640 }, { x: 5830, y: 1590 }, { x: 5900, y: 1620 }, { x: 6050, y: 1630 }, { x: 6100, y: 1700 }, { x: 6180, y: 1730 }, { x: 6178, y: 1800 }, { x: 6125, y: 1850 }, { x: 6125, y: 2000 }, { x: 6145, y: 2080 }, { x: 6205, y: 2035 }, { x: 6265, y: 2035 }, { x: 6295, y: 2100 }, { x: 6245, y: 2150 }, { x: 6245, y: 2303 }, { x: 5600, y: 2303 }, { x: 5600, y: 1900 }],
+  },
+  // The things at the pier that stand on the sand, and the white houses. The flat stones of the last game are walked on.
+  ...(['number-line', 'hungry-fish'] as const).map((game): PaintedBlocker => ({ id: `pier-${game}`, kind: 'building', about: `The toy of ${game} at the pier.`, outline: PIER_THINGS[game] })),
+  ...Object.entries(WHITE_HOUSES).map(([id, outline]): PaintedBlocker => ({ id, kind: 'building', about: `The white house ${id}.`, outline })),
 ];
 
 /** True when `p` is inside `outline` (even-odd rule). */

@@ -52,8 +52,13 @@ describe('the picture map shows 4 x 4 tiles at a time, in fixed stops (ow-16)', 
     expect((['left', 'right', 'up', 'down'] as const).map((side) => nextStop(stops, middle, side)?.id)).toEqual(['c-4r-2', 'c1r-2', 'c-2r-4', 'c-2r1']);
   });
 
-  it('today there are two stops, from the lake to the village and from the village to the coast (ow-18)', () => {
-    expect(mapStops(OPEN_BLOCK).map((s) => s.cols)).toEqual([[-2, 1], [0, 3]]);
+  it('today there are three stops: the lake and the village, the village and the coast, the coast\'s edge and the islands (ow-22)', () => {
+    const stops = mapStops(OPEN_BLOCK);
+    expect(stops.map((s) => s.cols)).toEqual([[-2, 1], [0, 3], [3, 6]]);
+    // Neighbours share a column at least, so a child sees where the land goes on, and the islands are two taps from the village.
+    for (const [i, s] of stops.slice(1).entries()) expect(stops[i]!.cols[1]).toBeGreaterThanOrEqual(s.cols[0]);
+    const village = nearestStop(stops, middleOf(0, 0));
+    expect(nextStop(stops, nextStop(stops, village, 'right')!, 'right')).toBe(stops[2]);
   });
 });
 
@@ -77,7 +82,7 @@ describe('the sheets the picture map is drawn from (ow-16)', () => {
 
   it('two whole sheets and the arrows take at most 25 MB decoded', () => {
     const MB = 1024 * 1024;
-    expect((2 * 16 * MAP_SHEET_PX.width * MAP_SHEET_PX.height + MAP_ARROW_ART.frame.frameWidth * 4 * MAP_ARROW_ART.frame.frameHeight * 2) * 4).toBeLessThanOrEqual(25 * MB);
+    expect((2 * 16 * MAP_SHEET_PX.width * MAP_SHEET_PX.height + MAP_ARROW_ART.frame.frameWidth * 3 * MAP_ARROW_ART.frame.frameHeight * 3) * 4).toBeLessThanOrEqual(25 * MB);
   });
 
   it('the folder holds the sheets of the open land and nothing else', () => {

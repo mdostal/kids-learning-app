@@ -50,7 +50,7 @@ describe('every room has one sign', () => {
       // Nor a place whose rooms are elsewhere.
       if (s.doors) expect([s.placeId, s.zoneId, s.zoneIds], s.id).toEqual([undefined, undefined, undefined]);
     }
-    expect(HOME_SPOTS.filter((s) => s.doors).map((s) => s.id)).toEqual(['painting', 'huts']);
+    expect(HOME_SPOTS.filter((s) => s.doors).map((s) => s.id)).toEqual(['painting', 'huts', 'pier']);
   });
 
   it('the book house opens the Reading Cabin, the toy blocks the Sprout Patch, the letter box the Paper Porch', () => {

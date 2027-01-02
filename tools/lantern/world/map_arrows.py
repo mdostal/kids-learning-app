@@ -14,7 +14,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../public/assets/')
 OUT = A + 'lantern/props/map-arrows.webp'
-CELL, ACROSS = 280, 4
+CELL, ACROSS = 280, 3
 BROWN = (58, 36, 21)
 
 
@@ -133,9 +133,12 @@ def lantern():
 LH=[(222,27),(227,38),(238,48),(245,62),(247,72),(241,77),(241,86),(250,92),(248,112),(236,120),(228,200),(222,250),(146,250),(156,200),(174,118),(172,88),(188,80),(189,70),(192,58),(202,46),(216,38)]
 ML=[(80,136),(84,128),(206,42),(221,40),(226,50),(252,108),(262,140),(277,170),(277,210),(262,240),(235,251),(210,250),(180,262),(88,206),(94,160)]
 
+# The dome house of the first island (ow-22), from its outline in src/core/lantern/islandPaint.ts.
+DM=[((8420+x/2.6-3*1376)/2-2140,(200+y/2.6+768)/2-480) for x,y in [(310,225),(400,165),(440,105),(530,73),(610,95),(655,150),(668,185),(748,212),(742,460),(718,590),(680,625),(680,710),(595,712),(500,771),(280,705),(95,628),(135,435),(300,310)]]
+
 def main():
     cells = [ring(), window(land(-2), (280, 580), 172, 166, 118, ML, pale=.62, lift=1.34), window(land(0), (2130, 250), 198, 170, 122, LH),
-             tab((-1, 0)), tab((1, 0)), tab((-1, 0), True), tab((1, 0), True), lantern()]
+             tab((-1, 0)), tab((1, 0)), tab((-1, 0), True), tab((1, 0), True), lantern(), window(land(3), (2140, 480), 88, 88, 74, DM)]
     sheet = Image.new('RGBA', (CELL * ACROSS, CELL * -(-len(cells) // ACROSS)))
     for i, im in enumerate(cells):
         sheet.paste(im, (i % ACROSS * CELL + (CELL - im.width) // 2, i // ACROSS * CELL + (CELL - im.height) // 2))

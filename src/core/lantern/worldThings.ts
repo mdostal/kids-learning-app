@@ -14,6 +14,7 @@
 import type { ToyFoley } from './foleyToys';
 import { boxRound } from './beachHuts';
 import { COAST_THINGS } from './coastThings';
+import { ISLAND_THINGS } from './islandThings';
 import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
 import type { PickMend } from './mendPatch';
@@ -722,6 +723,7 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   LIGHTHOUSE,
   SEWING_BARN,
   ...COAST_THINGS,
+  ...ISLAND_THINGS,
 ];
 
 /** How long a picked part takes to grow back (ms). */

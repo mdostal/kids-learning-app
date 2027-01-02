@@ -146,7 +146,7 @@ describe('the sharp tiles\' pack in the build', () => {
     expect(code, out).toBe(0);
     const bytes = real.reduce((n, f) => n + statSync(`public/${TILES}/${f}`).size, 0);
     const line = out.split('\n').find((l) => l.includes('sharp')) ?? '';
-    expect(line).toMatch(/\b24 files\b/);
+    expect(line).toMatch(/\b36 files\b/);
     expect(line).toContain(`${(bytes / MB).toFixed(2)} MB`);
   });
 

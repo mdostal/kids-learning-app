@@ -59,6 +59,11 @@
       "date": "2027-01-01",
       "export": "content/devmap/exports/2027-01-01-coast.json",
       "exportedAt": "2027-01-01T22:00:00.000Z"
+    },
+    {
+      "date": "2027-01-02",
+      "export": "content/devmap/exports/2027-01-02-islands.json",
+      "exportedAt": "2027-01-02T07:00:00.000Z"
     }
   ],
   "props": {
@@ -276,7 +281,20 @@
     "stroke-coast-ovens",
     "stroke-coast-dune",
     "stroke-coast-bank",
-    "stroke-coast-barn"
+    "stroke-coast-barn",
+    "stroke-islands-hill",
+    "stroke-islands-pier",
+    "stroke-islands-stage",
+    "stroke-islands-skip",
+    "stroke-islands-stones1",
+    "stroke-islands-isl1",
+    "stroke-islands-tip",
+    "stroke-islands-gap",
+    "stroke-islands-isl2",
+    "stroke-islands-stones2",
+    "stroke-islands-hamlet",
+    "stroke-islands-bay",
+    "stroke-islands-lemons"
   ],
   "commentIds": [
     "pin-1797541978654-qwpo"
@@ -1363,6 +1381,90 @@
       {
         "x": 4490,
         "y": 1670
+      }
+    ],
+    "trailNodes/hillTop": [
+      {
+        "x": 5488,
+        "y": 347
+      }
+    ],
+    "trailNodes/beachWay": [
+      {
+        "x": 6090,
+        "y": 930
+      }
+    ],
+    "trailNodes/pier": [
+      {
+        "x": 6157,
+        "y": 985
+      }
+    ],
+    "trailNodes/stage": [
+      {
+        "x": 6640,
+        "y": 765
+      }
+    ],
+    "trailNodes/skipStones": [
+      {
+        "x": 7060,
+        "y": 665
+      }
+    ],
+    "trailNodes/islandOne": [
+      {
+        "x": 8040,
+        "y": 540
+      }
+    ],
+    "trailNodes/islandHouses": [
+      {
+        "x": 8690,
+        "y": 545
+      }
+    ],
+    "trailNodes/southTip": [
+      {
+        "x": 8800,
+        "y": 790
+      }
+    ],
+    "trailNodes/islandTwo": [
+      {
+        "x": 9110,
+        "y": -70
+      }
+    ],
+    "trailNodes/islandWest": [
+      {
+        "x": 8480,
+        "y": -240
+      }
+    ],
+    "trailNodes/hamlet": [
+      {
+        "x": 7420,
+        "y": -500
+      }
+    ],
+    "trailNodes/bayRocks": [
+      {
+        "x": 6780,
+        "y": -470
+      }
+    ],
+    "trailNodes/bay": [
+      {
+        "x": 5900,
+        "y": -250
+      }
+    ],
+    "trailNodes/lemonTrees": [
+      {
+        "x": 6265,
+        "y": 1900
       }
     ]
   }

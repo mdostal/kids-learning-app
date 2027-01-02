@@ -15,10 +15,11 @@ export const PAINTED_BLOCK = { cols: [-5, 6], rows: [-5, 6] } as const satisfies
 /**
  * The block that is open: what a child walks, what the install holds, and what has large tiles. The village and
  * the eight tiles round it (founder, 2026-12-05), the south: the school, the farm shop and the duck pond
- * (ow-04), the west: the frozen lake, the mill and the painting orchard (ow-10), and the coast: the beach huts, the
- * sandbar and the oasis (ow-18). It ends at the cliff behind the huts, where nothing painted is cut in half. The rest of the painted world keeps being improved behind it and opens land by land.
+ * (ow-04), the west: the frozen lake, the mill and the painting orchard (ow-10), the coast: the beach huts, the
+ * sandbar and the oasis (ow-18), and the islands: the white houses, Number Pier and the ring of stones round the bay
+ * (ow-22). It ends in the open sea. The rest of the painted world keeps being improved behind it and opens land by land.
  */
-export const OPEN_BLOCK = { cols: [-2, 3], rows: [-1, 2] } as const satisfies TileBlock;
+export const OPEN_BLOCK = { cols: [-2, 6], rows: [-1, 2] } as const satisfies TileBlock;
 
 /** Whether a tile is inside a block. */
 export function inBlock(block: TileBlock, col: number, row: number): boolean {

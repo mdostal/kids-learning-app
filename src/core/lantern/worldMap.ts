@@ -12,7 +12,7 @@
  * load at run time as the guide enters their 3x3 neighbourhood and drop once
  * their middle is more than `keep` tiles from the guide. A child walking back
  * and forth over a join therefore keeps the tiles behind them, and about
- * sixteen tiles are held at most, plus the village (each is about 4 MB once decoded).
+ * sixteen tiles are held at most, the village among them (each is about 4 MB once decoded).
  */
 
 import { HOME_MAP, type Pt } from './homeMap';
@@ -44,7 +44,7 @@ export interface TilePlan {
   readonly drop: string[];
 }
 
-/** The preloaded home tile: always kept so the first frame has no pop-in. */
+/** The home tile: preloaded, so the first frame has no pop-in. Far from the village it is let go like any other (ow-22: on the islands it was a seventeenth tile nobody saw). */
 export const HOME_TILE_ID = 'home';
 
 /** A tile's id from its cell: `c1r0` is one tile east of home, `c-1r-2` one west and two north. */
@@ -239,7 +239,7 @@ function cellDistSq(a: TileCell, b: TileCell): number {
  * `load`: tiles inside the (2 * reach + 1) square block centred on `tileAt(p)`
  * that are not yet in `shown`, nearest cell first.
  * `drop`: ids in `shown` whose middle is more than `keep` tiles from `p`,
- * across or up and down. The home tile is never dropped.
+ * across or up and down.
  */
 export function tilePlan(
   p: Pt,
@@ -264,7 +264,6 @@ export function tilePlan(
   const byId = new Map(tiles.map((t) => [t.id, t]));
   const drop: string[] = [];
   for (const id of shown) {
-    if (id === HOME_TILE_ID) continue;
     const tile = byId.get(id);
     if (!tile) continue;
     const rect = tileRect(tile);

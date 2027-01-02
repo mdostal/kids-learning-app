@@ -7,7 +7,7 @@
  *                              [--crop x,y,w,h] [--scale 0.5] [--ground]
  *
  * `--crop` is in painting px (the home painting's own pixels; tile c0r0 covers 0..1376 x 0..768).
- * The open block (4 x 4 tiles, c-2r-1 to c1r2) is stitched from public/assets/lantern/worlds.
+ * The open block (c-2r-1 to c6r2) is stitched from public/assets/lantern/worlds.
  * Edges are cyan, junctions white dots, signs orange squares, games blue rings (second doors with their thing, dashed), friends purple,
  * drawn strokes red and comment pins orange circles. `--ground` outlines, dashed yellow, the painted
  * ground no trail may cross (src/core/lantern/paintedGround.ts: buildings, the pine stand, logs, rocks, water).
@@ -20,7 +20,7 @@ import { loadLayout, ROOT } from './load.mjs';
 const sharp = createRequire(join(ROOT, 'package.json'))('sharp');
 const TILE = { w: 1376, h: 768 };
 /** Tiles across and down: OPEN_BLOCK in src/core/lantern/tileBlocks.ts. */
-const COLS = 6;
+const COLS = 9;
 const ROWS = 4;
 const ORIGIN = { x: -2 * TILE.w, y: -TILE.h };
 

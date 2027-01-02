@@ -259,7 +259,7 @@ export class MapScene extends Phaser.Scene {
     // The sheet swallows taps that miss everything on it.
     sheet.add(this.add.zone((S.left + S.right) / 2, (S.top + S.bottom) / 2, S.right - S.left, S.bottom - S.top).setInteractive());
 
-    const painted = this.textures.exists(HOME_MAP.texture);
+    const painted = this.textures.exists(WORLD_BACKDROP.texture); // the painted look's world is loaded; the village's own tile may be let go (ow-22)
     this.scene.get(SceneKey.Hub)?.events.emit(MAP_OPENS); // it lets a large tile go before the map's sheets are loaded
     const here = nav.place;
     const inHub = here.scene === SceneKey.Hub;

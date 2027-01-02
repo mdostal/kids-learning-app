@@ -61,19 +61,19 @@ const along = (line: readonly Pt[]): Pt[] =>
 
 describe('one open block (AC1)', () => {
   // Six columns since the coast opened (ow-18); four before it (ow-10).
-  it('is columns -2 to 3, rows -1 to 2, and the old name is gone', () => {
-    expect(OPEN_BLOCK).toEqual({ cols: [-2, 3], rows: [-1, 2] });
+  it('is columns -2 to 6, rows -1 to 2, and the old name is gone', () => {
+    expect(OPEN_BLOCK).toEqual({ cols: [-2, 6], rows: [-1, 2] });
     expect(Object.keys(tileBlocks)).not.toContain('LAUNCH_BLOCK');
   });
 
-  it('is what a child walks: the twenty-four tiles shown', () => {
+  it('is what a child walks: the thirty-six tiles shown', () => {
     expect(SHOWN_BLOCK).toBe(OPEN_BLOCK);
-    expect(WORLD_TILES.map((t) => `${t.col},${t.row}`).sort()).toEqual(blockCells({ cols: [-2, 3], rows: [-1, 2] }).map((c) => `${c.col},${c.row}`).sort());
+    expect(WORLD_TILES.map((t) => `${t.col},${t.row}`).sort()).toEqual(blockCells({ cols: [-2, 6], rows: [-1, 2] }).map((c) => `${c.col},${c.row}`).sort());
   });
 
   it('is what has large tiles: every tile of it, on disk, and no other', () => {
     const large = blockCells(PAINTED_BLOCK).filter((c) => largeTile(c) !== null);
-    expect(large.map((c) => tileId(c.col, c.row))).toEqual(blockCells({ cols: [-2, 3], rows: [-1, 2] }).map((c) => tileId(c.col, c.row)));
+    expect(large.map((c) => tileId(c.col, c.row))).toEqual(blockCells({ cols: [-2, 6], rows: [-1, 2] }).map((c) => tileId(c.col, c.row)));
     for (const c of large) expect(existsSync(`public/assets/lantern/${largeTile(c)!.file}`), tileId(c.col, c.row)).toBe(true);
   });
 
@@ -269,7 +269,7 @@ describe('tiles held while a child walks (AC9)', () => {
       for (const at of [...along(there), ...along([...there].reverse())]) stand(at);
     }
     expect(most).toBeLessThanOrEqual(16);
-    expect([...seen].filter((id) => id.endsWith('r2')).sort()).toEqual(['c-1r2', 'c-2r2', 'c0r2', 'c1r2', 'c2r2', 'c3r2']);
+    expect([...seen].filter((id) => id.endsWith('r2')).sort()).toEqual(['c-1r2', 'c-2r2', 'c0r2', 'c1r2', 'c2r2', 'c3r2', 'c4r2', 'c5r2', 'c6r2']);
   });
 
   it('every sign of the open land stands on a tile that is held from its junction', () => {
