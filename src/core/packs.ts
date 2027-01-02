@@ -1,15 +1,16 @@
 /**
  * Background packs, the page's side (.pHive/epics/open-world/docs/packs-design.md).
  *
- * Not in the first download: the map tiles of land outside the core (`land`) and the sharp map tiles (`sharp`). Once the
- * game is saved and the map has been on screen for a while, they arrive by themselves, one file at a time: the page asks the service worker (public/sw-update.js)
- * for the next missing file and waits for its answer, so a grown-up's switch stops it at the file it is on.
+ * Not in the first download: the map tiles of land outside the core (`land`) and the sharp map tiles (`sharp`).
+ * Once the game is saved and the map has been on screen for a while, they arrive by themselves, one file at a
+ * time: the page asks the service worker (public/sw-update.js) for the next missing file and waits for its answer, so a grown-up's switch stops it at the file it is on.
  * Which files there are is part of the code (packList.ts, written by scripts/packs.mjs), never read from the
  * server, and each is asked for by its content, so a picture made for another version is never shown.
  *
  * On the web the map only asks for a tile the worker has; for a tile of land that is not there it cuts the picture
  * map's sheet (HomeScene), so nothing is fetched because a child walks somewhere. Only a page without a worker in
- * charge (a first visit) takes the land's tiles straight from the server. The tablet apps hold every picture inside and run no worker: there the map asks for the plain file.
+ * charge (a first visit) takes the land's tiles straight from the server. The tablet apps hold every picture
+ * inside and run no worker: there the map asks for the plain file.
  *
  * Nothing is sent but the picture's own hash, to our own site, and play never waits. No code here talks to the
  * network itself, and nothing here touches Phaser or the page, so the tests drive it whole.
@@ -206,7 +207,17 @@ export class Packs {
   ask(file: string): string | null {
     if (!this.host.link || (this.land.has(file) && !this.host.link.controller)) return file;
     const f = this.files.find((p) => p.path === file);
-    return f && this.have.has(addressOf(f)) ? addressOf(f) : null;
+    if (!f) return null;
+    // Before the worker has said what it has, land is asked for all the same: by its hash the worker gives it from the
+    // tablet or not at all, never from the server.
+    return this.have.has(addressOf(f)) || (this.land.has(file) && !this.answered) ? addressOf(f) : null;
+  }
+
+  /** Whether a picture is on the tablet for sure. */
+  holds(file: string): boolean {
+    if (!this.host.link) return true;
+    const f = this.files.find((p) => p.path === file);
+    return !!f && this.have.has(addressOf(f));
   }
 
   /** A saved picture did not come: the browser has let it go. It counts as missing, and the next download brings it back. */

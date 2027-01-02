@@ -164,6 +164,7 @@ describe('the map tiles\' packs in the build', () => {
     ['is in the pack but not on the site', { missing: ['c1r2.webp'] }, 'c1r2.webp'],
     ['of the land is in the install and the pack', { alsoNormal: ['c4r1.webp'] }, 'tiles/c4r1.webp'],
     ['of the core is in neither', { notNormal: ['c2r1.webp'] }, 'tiles/c2r1.webp'],
+    ['of the core is not on the site', { notNormal: ['c2r1.webp'], gone: ['c2r1.webp'] }, 'tiles/c2r1.webp'],
     ['of the land is in the pack but not on the site', { gone: ['c6r2.webp'] }, 'tiles/c6r2.webp'],
   ])('fails when a tile %s, and names it', (_, build, name) => {
     const { code, out } = check(build);

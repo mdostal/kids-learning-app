@@ -492,18 +492,34 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /** The map is left: no sheet stays in memory for it, also not one that is still on its way. */
+  private forgetSheets(): void {
+    const coming = new Set([...this.cutsWaiting.values()].map(groundKey));
+    this.cutsWaiting.clear();
+    this.letGoSheets();
+    for (const key of coming) {
+      // By then the map may be open again, and wait for it.
+      this.textures.once(Phaser.Textures.Events.ADD_KEY + key, () => {
+        if (this.cutsWaiting.size === 0) this.textures.remove(key);
+      });
+    }
+  }
+
   /** Every tile whose sheet is in is cut from it and shown. */
   private showCuts(): void {
     for (const tile of this.cutWaiting()) this.tileIn(tile);
     this.letGoSheets();
   }
 
-  /** At the map's start nothing is on screen yet: a tile cut from a sheet whose own file has come since is let go, to be loaded anew. */
+  /**
+   * At the map's start nothing is on screen yet: a tile cut from a sheet whose own file is on the tablet by now is let go,
+   * to be loaded anew. Never for the server's sake: the map does not wait for a slow line over land it can draw.
+   */
   private dropOldCuts(): void {
     this.cutsWaiting.clear();
     for (const id of [...cutTiles]) {
       const tile = TILE_BY_ID.get(id)!;
-      if (this.tileAddress(tile) === null) continue;
+      if (!services(this).packs.holds(tile.file)) continue;
       if (this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
       cutTiles.delete(id);
     }
@@ -938,6 +954,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.previewBar = null;
       this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
       this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onTileError);
+      this.forgetSheets();
       this.dropAllLarge();
       this.tileImages.clear();
       this.loadingTiles.clear();

@@ -101,6 +101,8 @@ function checkPacks(dist, urls) {
   const lines = [];
   const problems = [];
   const open = tilesOf('OPEN_BLOCK');
+  // The village's tile is a picture of its own (worlds/winter-isometric-map.jpg).
+  const core = tilesOf('CORE_BLOCK').filter((t) => t !== 'c0r0').map((t) => `${PACK_ROOT}${PACK_FOLDERS.land}/${t}.webp`);
   for (const { id, files } of readPackList()) {
     const bytes = files.reduce((n, f) => n + f.size, 0);
     lines.push(`budget: the pack "${id}", after the first download: ${files.length} files, ${mb(bytes)}`);
@@ -114,6 +116,7 @@ function checkPacks(dist, urls) {
       if (!inPack.has(f) && !urls.includes(f) && !closed) problems.push(`${f} is in neither the install nor the pack "${id}" (a large tile of land that is not open?)`);
     }
     for (const f of inPack) if (!onSite.includes(f)) problems.push(`${f} is in the pack "${id}" but not in the build`);
+    if (id === 'land') for (const f of core) if (!onSite.includes(f)) problems.push(`${f} is a tile of the core but not in the build`);
   }
   return { lines, problems };
 }

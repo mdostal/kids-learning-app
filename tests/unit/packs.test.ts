@@ -593,11 +593,22 @@ describe('the land pack (ow-25)', () => {
   it('arrives before the sharp tiles, and the map may then ask for it', async () => {
     const { site, tablet, open, at } = withLand();
     const packs = open();
+    await until(() => packs.known, 'the worker said what it has');
     for (const t of FAR) expect(packs.ask(landName(t)), 'not here yet: cut from the sheet').toBeNull();
+    expect(FAR.some((t) => packs.holds(landName(t)))).toBe(false);
     await onTheMap(packs);
     await allSaved(tablet, [...FAR, ...TILES]);
     expect(site.asked.map((a) => a.tile).slice(0, 2)).toEqual(FAR);
     for (const t of FAR) expect(packs.ask(landName(t))).toBe(at(t));
+    expect(FAR.every((t) => packs.holds(landName(t)))).toBe(true);
+  });
+
+  it('before the worker has said what it has, land is asked for by its hash, which never reaches the server; a sharp tile is not', () => {
+    const { open, at } = withLand();
+    const packs = open();
+    expect(packs.known).toBe(false);
+    expect(packs.ask(landName('c3r0'))).toBe(at('c3r0'));
+    expect(packs.ask(fileName('c0r0'))).toBeNull();
   });
 
   it('a device that draws no sharp tiles fetches the land and no more, and its line counts only that', async () => {
@@ -623,6 +634,7 @@ describe('the land pack (ow-25)', () => {
     const { open } = withLand({ link: new Link(null) });
     const packs = open();
     expect(packs.ask(landName('c3r0'))).toBe(landName('c3r0'));
+    expect(packs.holds(landName('c3r0')), 'the server is not the tablet').toBe(false);
     expect(packs.ask(fileName('c0r0'))).toBeNull();
   });
 

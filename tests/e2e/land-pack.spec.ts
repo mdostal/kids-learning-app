@@ -1,6 +1,7 @@
 import { LEMON_TREES } from '../../src/core/lantern/islandThings';
 import { toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { tileAt } from '../../src/core/lantern/worldMap';
+import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { expectScene, holdDesign, tapDesign } from './helpers';
 import { expectGuideAtOrBeside, mapSettled } from './lantern-helpers';
 import { installed, LAND_TILES, landSaved, sharpSaved, watchTiles } from './pack-helpers';
@@ -12,6 +13,8 @@ import { expect, test, waitFor, type Page } from './test';
  * there and everything on it works. The rules about what is fetched and when are in tests/unit/packs.test.ts; the whole
  * open map with a small download is walked in packs.spec.ts.
  */
+/** The normal tiles of the land, at the server. */
+const LAND = /\/worlds\/tiles\/c[3-6]r-?\d\.webp/;
 test.use({ pinLook: null });
 test.setTimeout(waitFor(240_000));
 
@@ -37,6 +40,17 @@ async function open(page: Page, node: TrailNode, land = 4): Promise<void> {
   await mapSettled(page);
   await expect.poll(async () => (await landShown(page)).length, { timeout: waitFor(20_000), message: 'land outside the core is on the map' }).toBeGreaterThanOrEqual(land);
 }
+type Hub = { scene: { restart(): void }; textures: { getTextureKeys(): string[] } };
+const keepGame = (page: Page) => page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+/** The map is made again in the same visit, as after a room. */
+const remake = (page: Page) => page.evaluate(() => (window as unknown as { __klaGame: { scene: { getScene(key: string): Hub } } }).__klaGame.scene.getScene('hub').scene.restart());
+/** The names of the pictures in memory that start with this. */
+const held = (page: Page, start: string) => page.evaluate((s) => (window as unknown as { __klaGame: { scene: { getScene(key: string): Hub } } }).__klaGame.scene.getScene('hub').textures.getTextureKeys().filter((k) => k.startsWith(s)), start);
+const SHEETS = 'lantern.world.ground.';
+/** One step of the trail from the third column of tiles to the fourth, where the tile c4r1 comes near. */
+const STEP = TRAIL_EDGES.map(([a, b]) => (TRAIL_NODES[a].x < TRAIL_NODES[b].x ? [a, b] : [b, a]) as [TrailNode, TrailNode]).find(
+  ([a, b]) => tileAt(TRAIL_NODES[a]).col === 2 && tileAt(TRAIL_NODES[b]).col === 3 && tileAt(TRAIL_NODES[b]).row === 1,
+)!;
 async function onScreen(page: Page, at: Pt): Promise<Pt> {
   const s = toScreen(at);
   return { x: s.x - Number(await game(page).getAttribute('data-cam-x')), y: s.y - Number(await game(page).getAttribute('data-cam-y')) };
@@ -88,23 +102,48 @@ test('a device that draws no sharp tiles fetches the land all the same; what is 
 });
 
 test('the map made again in the same visit, as after a room, shows the real pictures that came meanwhile', async ({ page }) => {
-  await page.addInitScript(() => void ((window as unknown as { __klaTapSweep: boolean }).__klaTapSweep = true));
+  await keepGame(page);
   await page.clock.install();
   await wakeAt(page, FAR);
   await installed(page);
   await open(page, FAR);
   expect((await cut(page)).length).toBeGreaterThan(3);
   await landArrives(page);
-  await page.evaluate(() => (window as unknown as { __klaGame: { scene: { getScene(key: string): { scene: { restart(): void } } } } }).__klaGame.scene.getScene('hub').scene.restart());
+  // A tree that is shaken is cut from the land under it: once the real land is there, it is cut anew.
+  const olive = WORLD_THINGS.find((t) => t.id === 'olive-grove-13')!;
+  const shake = async (): Promise<string[]> => {
+    const at = await onScreen(page, olive.parts[0]!.at);
+    await holdDesign(page, at.x, at.y);
+    await expect(game(page)).toHaveAttribute('data-thing-moved', new RegExp(`^${olive.id}/`), { timeout: waitFor(10_000) });
+    return held(page, `lantern.thing.${olive.id}.`);
+  };
+  const first = await shake();
+  expect(first).toHaveLength(1);
+  await remake(page);
   await expect.poll(() => cut(page), { timeout: waitFor(20_000) }).toEqual([]);
   await expect.poll(async () => (await landShown(page)).length, { timeout: waitFor(20_000) }).toBeGreaterThanOrEqual(4);
+  await mapSettled(page);
+  await page.waitForTimeout(500);
+  await expect.poll(async () => (await shake()).filter((k) => !first.includes(k)).length, { timeout: waitFor(20_000), message: 'the tree is cut from the real land' }).toBe(1);
+});
+
+test('saved land is the real picture also when the worker says late what is on the tablet', async ({ page }) => {
+  await page.clock.install();
+  await wakeAt(page, FAR);
+  await landArrives(page);
+  await page.addInitScript(() => {
+    const post = ServiceWorker.prototype.postMessage as (this: ServiceWorker, ...a: unknown[]) => void;
+    ServiceWorker.prototype.postMessage = function (this: ServiceWorker, ...a: unknown[]) {
+      if ((a[0] as { type?: string })?.type === 'KLA_PACK_HAVE') setTimeout(() => post.apply(this, a), 6_000);
+      else post.apply(this, a);
+    };
+  });
+  await open(page, FAR);
+  expect(await cut(page)).toEqual([]);
 });
 
 test('a saved tile the browser has let go is cut from the picture map as the child walks up to it, and the others are the real ones', async ({ page }) => {
-  // One step of the trail from the third column of tiles to the fourth, where the tile beyond comes near.
-  const [from, to] = TRAIL_EDGES.map(([a, b]) => (TRAIL_NODES[a].x < TRAIL_NODES[b].x ? [a, b] : [b, a]) as [TrailNode, TrailNode]).find(
-    ([a, b]) => tileAt(TRAIL_NODES[a]).col === 2 && tileAt(TRAIL_NODES[b]).col === 3 && tileAt(TRAIL_NODES[b]).row === 1,
-  )!;
+  const [from, to] = STEP;
   await page.clock.install();
   await wakeAt(page, from, 1);
   await landArrives(page);
@@ -154,8 +193,60 @@ test.describe('a page with no worker in charge', () => {
   });
 
   test('cuts it from the picture map when the server does not give it, and the map opens with no "try again"', async ({ page }) => {
-    await page.route(/\/worlds\/tiles\/c[3-6]r-?\d\.webp/, (route) => route.abort());
+    await keepGame(page);
+    await page.route(LAND, (route) => route.abort());
     await wakeAt(page, FAR);
-    expect(await cut(page)).toEqual((await landShown(page)).sort());
+    const soft = (await landShown(page)).sort();
+    expect(await cut(page)).toEqual(soft);
+    expect(await held(page, SHEETS), 'the sheets are let go').toEqual([]);
+
+    // Back on the map with a line that hangs: it does not wait for land it can draw.
+    await page.unroute(LAND);
+    await page.route(LAND, () => undefined);
+    await remake(page);
+    await page.waitForTimeout(500);
+    await expectScene(page, 'home');
+    await expect.poll(() => cut(page), { timeout: waitFor(10_000) }).toEqual(soft);
+  });
+
+  test('a sheet that fails once is asked for again as the child walks on', async ({ page }) => {
+    const [from, to] = STEP;
+    await page.route(LAND, (route) => route.abort());
+    await wakeAt(page, from, 1);
+    let asked = 0;
+    await page.route('**/worlds/map/c*.webp', (route) => (asked++ === 0 ? route.abort() : route.continue()));
+    const at = await onScreen(page, TRAIL_NODES[to]);
+    await holdDesign(page, at.x, at.y);
+    await expect(game(page)).toHaveAttribute('data-tiles-cut', /(^| )c4r1( |$)/, { timeout: waitFor(30_000) });
+    expect(asked).toBeGreaterThan(1);
+  });
+
+  test('a sheet still on its way when the map is left does not stay in memory', async ({ page }) => {
+    const [from, to] = STEP;
+    await keepGame(page);
+    await page.route(LAND, (route) => route.abort());
+    await wakeAt(page, from, 1);
+    let send = (): void => undefined;
+    const sent = new Promise<void>((done) => (send = done));
+    let asked = false;
+    await page.route('**/worlds/map/c*.webp', async (route) => {
+      asked = true;
+      await sent;
+      await route.continue();
+    });
+    const at = await onScreen(page, TRAIL_NODES[to]);
+    await holdDesign(page, at.x, at.y);
+    await expect.poll(() => asked, { timeout: waitFor(30_000) }).toBe(true);
+    const arrived = page.waitForResponse(/\/worlds\/map\/c/);
+    await page.evaluate(() => {
+      const w = window as unknown as { __klaGame: { scene: { stop(key: string): void; getScene(key: string): { textures: { on(e: string, f: (key: string) => void): void } } } }; __came: string[] };
+      w.__came = [];
+      w.__klaGame.scene.getScene('hub').textures.on('addtexture', (key) => w.__came.push(key));
+      w.__klaGame.scene.stop('hub');
+    });
+    send();
+    await arrived;
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __came: string[] }).__came.some((k) => k.startsWith('lantern.world.ground.'))), { message: 'it came all the same' }).toBe(true);
+    expect(await held(page, SHEETS)).toEqual([]);
   });
 });
