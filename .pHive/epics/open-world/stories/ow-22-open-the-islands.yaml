@@ -1,0 +1,101 @@
+id: ow-22-open-the-islands
+epic: open-world
+title: 'The islands open: a ring round the bay and a real Number Pier'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-21-paint-the-islands
+description: OPEN_BLOCK grows to columns -2..6, rows -1..2 (36 tiles). The ring, the orchard trail, blockers, the open-air sign Number Pier with five doors, knocks, boats, lemons. The room Number Pier is no longer entered by a child who can walk to the pier. Every point is measured on the new paint.
+acceptance_criteria:
+- 'AC1 (unit): 36 tiles, each with a reachable junction but 5,2 and 6,2, which are named as looked at only. The ring closes. Blockers keep the guide out of sea, rocks, houses, stage wall and trees. Existing trail, sign and game ids are unchanged.'
+- 'AC2 (browser): each of the five games opens over the map from its round sign and from its painted thing; the reward plays on the map. Round signs are at least 145 painting px apart.'
+- 'AC3 (unit, browser): `livesAtDoor` and `movedOut` are the only rules used. The sign "Shapes" leads to the Shape Shop alone and its label says Shapes; a locked child and the flat look keep the room with its five games. Stars, levels and stickers carry over and count once.'
+- 'AC4 (browser): the day''s path, the sticker book, the Jump list and the picture map''s card each lead to the game at the pier. The critter of the room is found there and is the same find.'
+- 'AC5 (browser): at the sign the guide greets in the recorded voice; no "soon", no "go in?". Any new line is recorded (Leda).'
+- 'AC6 (browser): white houses knock and light a window, boats near a trail make rings on the water, lemons can be picked; each has a still version in Calm.'
+- 'AC7 (unit, browser): the picture map has three stops; the islands are two taps from the village; neighbouring stops share at least one column. The amended decision is in docs/decisions.md.'
+- 'AC8 (unit): over every trail at most 16 normal tiles are held, at most 3 sharp with more than 12.'
+- 'AC9 (unit): far towns keep a free tile from the open land and from each other (Korea 5..6 x 4..6, China 3 x 4..5), anchors and directions with them.'
+- 'AC10 (build, browser): install at most 51 MB and 590 files, the reason in docs/decisions.md, scripts/budget.mjs unchanged; the sharp pack has 36 tiles and an update fetches only new and repainted ones; offline, the guide wakes at the pier and a game plays.'
+- 'AC11: frame time on the slow-tablet setting against dev on the same walk; more than 10% worse blocks the merge. If it cannot be measured the pull request says so.'
+metric:
+  applies: true
+  name: open map tiles
+  direction: up
+  unit: tiles
+  baseline: '24'
+  target: '36'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: src/core/lantern/tileBlocks.ts
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: src/core/lantern/tileBlocks.ts
+  change: the block, and its copies in c3.py, picture.mjs, test_west_joins.py
+- file: src/core/lantern/homeMap.ts
+  change: sign, five doors, trails, zoneIds of Shapes
+- file: src/core/lantern/worldThings.ts
+  change: knocks, boats, lemons
+- file: src/core/lantern/culturalTowns.ts
+  change: Korea, China
+- file: content/lines
+  change: greeting of the sign
+- file: public/assets/lantern/worlds
+  change: sharp tiles, map sheets
+- file: tests/e2e/open-south.spec.ts
+  change: limits
+- file: docs/decisions.md
+  change: limits, the five games, map stops
+references:
+- path: .pHive/epics/open-world/docs/islands-design.md
+  relevant_excerpt: Version 2. Section 9 answers each finding of the grill. The map with the ring is islands-map.jpg beside it.
+- path: .pHive/epics/open-world/docs/grill-record-islands.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-19-more-to-touch-on-the-coast-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null

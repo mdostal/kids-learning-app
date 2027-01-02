@@ -1,0 +1,87 @@
+id: ow-21-paint-the-islands
+epic: open-world
+title: Number Pier, the gap in the rocks, and the streaks of columns 4 to 6
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- ow-20-the-coast-walked
+description: Columns 4..6, rows -1..2 painted at 4K; the 4K paint is the master, the normal tiles are made from it. Repairs in the order of design section 5. One sign (Number Pier) and five round signs. The painting stops at $13. Lessons are in east-paint-record.md and west-paint-record.md.
+acceptance_criteria:
+- 'AC1 (python test): every join of columns 3..6, rows -1..2 has a mean of at most 2.5 and a worst piece under 5 (sharp under 6); joins to closed land hold the same limits, today''s numbers beside them.'
+- 'AC2 (pictures, an independent eye at full size): a wooden pier runs from the sand into the bay with a first post, a buoy, a toy seal on the planks and a toy fish on the sand, each clearly apart from the next; a child can walk from the bay''s sand to the north hamlet''s grass; none of the flaws of design section 5 is left; no new smear, streak or cut thing.'
+- 'AC3 (measured): white houses, stage, stones over the sea, islands and boats are within 20 px of where they were. Every point ow-22 needs is written in the record.'
+- 'AC4 (measured): tiles of columns -2..3 are the same files on dev. The stones in the grass of column 3 wait for ow-22.'
+- 'AC5: twelve sharp tiles and six signs exist on the branch of ow-22; the small tiles are made from the sharp ones.'
+- 'AC6: no writing and no digits in any picture; the signs match the others in size, light and outline.'
+- 'AC7: every picture and its cost is in docs/islands-paint-record.md; at most $13.'
+metric:
+  applies: true
+  name: known flaws in the paint of columns 4 to 6
+  direction: down
+  unit: flaws
+  baseline: '6'
+  target: '0'
+  window: story-integrate
+  source:
+    kind: manual
+    ref: .pHive/epics/open-world/docs/islands-design.md section 5
+  verify_at: integrate
+  owner: tester
+steps:
+- id: research
+  agent: researcher
+  description: Read the named design sections and key files; report any stated fact that no longer holds before work starts.
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write the failing tests from the acceptance criteria.
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make them pass. Change an old test only where this story makes it untrue, and name each one.
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Independent review against the criteria, the design and the standing rules.
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: 'Pull request into dev: types, lint, unit, build and size, named browser tests, preview looked at. The orchestrator merges.'
+files_to_modify:
+- file: public/assets/lantern/worlds/tiles
+  change: columns 4..6
+- file: tools/lantern/world
+  change: join test for the block
+- file: .pHive/epics/open-world/docs/islands-paint-record.md
+  change: new
+references:
+- path: .pHive/epics/open-world/docs/islands-design.md
+  relevant_excerpt: Version 2. Section 9 answers each finding of the grill. The map with the ring is islands-map.jpg beside it.
+- path: .pHive/epics/open-world/docs/grill-record-islands.md
+  relevant_excerpt: Each finding with its file and line, and a table of tested claims.
+context:
+  codebase: /pantheon/code/worktrees/kids-learning-app/<the worktree named in your task>
+  tech_stack:
+    language: TypeScript
+    game: Phaser 3.90
+    build: Vite PWA, Capacitor 8
+    unit: vitest
+    browser: Playwright
+  standing_rules:
+  - Work only in the worktree and on the port named in your task; check the port is free with ss.
+  - Every node, npm or playwright command runs with `. /pantheon/scratch/kids-learning-app/open-world/ow-13/env.sh` and your own free E2E_PORT.
+  - Scratch only under /pantheon/scratch/kids-learning-app/open-world/. Never /home, /tmp or /.
+  - No prettier. Merge, never rebase. Do not raise the 55 MB limit in scripts/budget.mjs.
+  - World, zone, game and critter ids never change. The classic look does not change.
+  - A spoken line needs the recorded voice (Leda, docs/dev.md), never device speech.
+manual_verdict:
+  scenario_ref: .pHive/test-scenarios/ow-19-more-to-touch-on-the-coast-manual.yaml
+  required: true
+  verdict: null
+  timestamp: null
+  agent: null
