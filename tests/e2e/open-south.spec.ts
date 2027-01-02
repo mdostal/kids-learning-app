@@ -75,16 +75,16 @@ test.describe('with reduced motion', () => {
 });
 
 test.describe('a fresh install', () => {
-  test('holds the open tiles, small, no other tile and no sharp one, and is at most 51 MB and 590 files (ow-07 AC1; 48.5 MB and 570 before the islands, ow-22)', () => {
+  test('holds the small tiles of the core, no other tile and no sharp one, and is at most 48 MB and 575 files (ow-07 AC1, ow-25; 51 MB and 590 with the islands in it)', () => {
     // The build the test server is serving (playwright.config.ts builds `dist`).
     const urls = precacheUrls(readFileSync('dist/sw.js', 'utf8'));
     const tiles = (dir: string) => urls.filter((u) => u.includes(`/worlds/${dir}/`)).map((u) => /([^/]+)\.webp$/.exec(u)?.[1]).sort();
-    const open = [-1, 0, 1, 2].flatMap((row) => [-2, -1, 0, 1, 2, 3, 4, 5, 6].map((col) => `c${col}r${row}`));
+    const core = [-1, 0, 1, 2].flatMap((row) => [-2, -1, 0, 1, 2].map((col) => `c${col}r${row}`));
     expect(tiles('tiles2x')).toEqual([]); // they arrive in the background (packs.spec.ts)
-    expect(tiles('tiles')).toEqual(open.filter((id) => id !== 'c0r0').sort()); // the village's small tile is its own picture
+    expect(tiles('tiles')).toEqual(core.filter((id) => id !== 'c0r0').sort()); // the village's small tile is its own picture
     const bytes = urls.reduce((n, u) => n + (existsSync(join('dist', u)) ? statSync(join('dist', u)).size : NaN), 0);
-    expect(bytes, mb(bytes)).toBeLessThanOrEqual(51 * 1024 * 1024);
-    expect(urls.length, 'files').toBeLessThanOrEqual(590);
+    expect(bytes, mb(bytes)).toBeLessThanOrEqual(48 * 1024 * 1024);
+    expect(urls.length, 'files').toBeLessThanOrEqual(575);
   });
 
   test('works offline on the new land: the guide wakes by the pond with the tiles there, and goes into the farm shop', async ({ page, context }) => {

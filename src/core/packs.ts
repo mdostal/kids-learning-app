@@ -1,14 +1,15 @@
 /**
  * Background packs, the page's side (.pHive/epics/open-world/docs/packs-design.md).
  *
- * The sharp map tiles are not in the first download. Once the game is saved and the map has been on screen for
- * a while, they arrive by themselves, one file at a time: the page asks the service worker (public/sw-update.js)
+ * Not in the first download: the map tiles of land outside the core (`land`) and the sharp map tiles (`sharp`). Once the
+ * game is saved and the map has been on screen for a while, they arrive by themselves, one file at a time: the page asks the service worker (public/sw-update.js)
  * for the next missing file and waits for its answer, so a grown-up's switch stops it at the file it is on.
  * Which files there are is part of the code (packList.ts, written by scripts/packs.mjs), never read from the
  * server, and each is asked for by its content, so a picture made for another version is never shown.
  *
- * On the web the map only asks for a sharp tile the worker has, so none ever comes straight from the server.
- * The tablet apps hold every picture inside and run no worker: there the map asks for the plain file.
+ * On the web the map only asks for a tile the worker has; for a tile of land that is not there it cuts the picture
+ * map's sheet (HomeScene), so nothing is fetched because a child walks somewhere. Only a page without a worker in
+ * charge (a first visit) takes the land's tiles straight from the server. The tablet apps hold every picture inside and run no worker: there the map asks for the plain file.
  *
  * Nothing is sent but the picture's own hash, to our own site, and play never waits. No code here talks to the
  * network itself, and nothing here touches Phaser or the page, so the tests drive it whole.
@@ -66,8 +67,10 @@ export interface PackHost {
   /** Null in the tablet apps and on a dev server: every picture is there already. */
   readonly link: PackLink | null;
   readonly store: Pick<Storage, 'getItem' | 'setItem'> | null;
-  /** This device draws sharp tiles now. */
+  /** This device draws sharp tiles now: without that, only the land is fetched. */
   draws(): boolean;
+  /** False: a browser that cannot save the game, so no pack either. */
+  readonly saves?: boolean;
   /** The browser's data saver: where the switch starts. */
   readonly saveData?: boolean;
   /** Bytes free on the tablet; null when the browser does not say. */
@@ -106,8 +109,8 @@ export interface PackDevice {
 /** Whether packs are fetched on this device, and what they wait for: the voice's later clips, room, no update on its way. */
 export function packStart(d: PackDevice): PackHost {
   if (!d.web) return { link: null, store: d.store, draws: d.draws };
-  // A browser that cannot save the game cannot save a pack either: normal tiles, and nothing to say about it.
-  if (!d.worker) return { link: { controller: null, addEventListener: () => undefined }, store: d.store, draws: () => false };
+  // A browser that cannot save the game cannot save a pack either: no sharp tiles, and nothing to say about it.
+  if (!d.worker) return { link: { controller: null, addEventListener: () => undefined }, store: d.store, draws: () => false, saves: false };
   const { estimate } = d;
   return {
     link: d.worker,
@@ -148,10 +151,14 @@ export function askWorker<T>(worker: PackWorker, message: unknown, waitMs: numbe
   });
 }
 
+/** The pack of normal map tiles: every device that can save the game fetches it. */
+const LAND = 'land';
+
 const addressOf = (f: PackFile): string => `${f.path}?h=${f.hash}`;
 
 export class Packs {
   private readonly files: readonly PackFile[];
+  private readonly land: ReadonlySet<string>;
   /** The addresses on the tablet, as the worker last said. */
   private have = new Set<string>();
   private answered: boolean;
@@ -167,7 +174,9 @@ export class Packs {
   private chosen: string | null = null;
 
   constructor(private readonly host: PackHost) {
-    this.files = (host.packs ?? PACKS).flatMap((p) => p.files);
+    const packs = host.packs ?? PACKS;
+    this.files = packs.flatMap((p) => p.files);
+    this.land = new Set(packs.filter((p) => p.id === LAND).flatMap((p) => p.files.map((f) => f.path)));
     this.voiceOver = host.after === undefined;
     // No worker in charge (a first visit): nothing is on the tablet yet.
     this.answered = !host.link?.controller;
@@ -193,11 +202,22 @@ export class Packs {
     return this.answered;
   }
 
-  /** Where the map may ask for a sharp picture (both under assets/lantern/), or null: it is not on this tablet. */
+  /** Where the map may ask for a picture of a pack (both under assets/lantern/), or null: it is not on this tablet. */
   ask(file: string): string | null {
-    if (!this.host.link) return file;
+    if (!this.host.link || (this.land.has(file) && !this.host.link.controller)) return file;
     const f = this.files.find((p) => p.path === file);
     return f && this.have.has(addressOf(f)) ? addressOf(f) : null;
+  }
+
+  /** A saved picture did not come: the browser has let it go. It counts as missing, and the next download brings it back. */
+  lost(file: string): void {
+    const f = this.files.find((p) => p.path === file);
+    if (f) this.have.delete(addressOf(f));
+  }
+
+  /** The files this device has a use for. */
+  private get wanted(): readonly PackFile[] {
+    return this.host.draws() ? this.files : this.files.filter((f) => this.land.has(f.path));
   }
 
   mapShown(): void {
@@ -217,7 +237,7 @@ export class Packs {
   }
 
   setting(): PackSetting | null {
-    if (!this.host.link || !this.host.draws()) return null;
+    if (!this.host.link || this.host.saves === false || this.wanted.length === 0) return null;
     return {
       small: this.small,
       setSmall: (on) => {
@@ -246,10 +266,11 @@ export class Packs {
 
   private async line(): Promise<string | null> {
     if (!(await this.look())) return null;
+    const files = this.wanted;
     return sharpWords({
-      saved: this.files.filter((f) => this.have.has(addressOf(f))).length,
-      total: this.files.length,
-      bytes: this.files.reduce((n, f) => n + f.size, 0),
+      saved: files.filter((f) => this.have.has(addressOf(f))).length,
+      total: files.length,
+      bytes: files.reduce((n, f) => n + f.size, 0),
       small: this.small,
       noRoom: await this.noRoom(),
       updating: this.updating(),
@@ -276,7 +297,7 @@ export class Packs {
 
   /** Starts a download if it is time for one and none is running. */
   private go(): void {
-    if (!this.due || !this.voiceOver || this.running || this.spoilt >= MAX_SPOILT || !this.host.link?.controller || !this.host.draws()) return;
+    if (!this.due || !this.voiceOver || this.running || this.spoilt >= MAX_SPOILT || !this.host.link?.controller || this.wanted.length === 0) return;
     this.running = true;
     void this.run().finally(() => (this.running = false));
   }
@@ -290,7 +311,8 @@ export class Packs {
     let kept = true;
     for (const f of this.files) {
       if (this.have.has(addressOf(f))) continue;
-      if (this.small || !this.host.draws() || (await this.noRoom()) || this.updating()) break;
+      if (!this.wanted.includes(f)) continue;
+      if (this.small || (await this.noRoom()) || this.updating()) break;
       const said = await this.tell<{ ok: boolean; why?: string }>({ type: PACK_MESSAGE.get, address: addressOf(f) });
       if (!said) return;
       if (said.ok) this.have.add(addressOf(f));
@@ -302,7 +324,7 @@ export class Packs {
     }
     if (!kept) this.spoilt++;
     // What this build does not name goes: once its own files are all there, or when they are not going to come.
-    if (this.updating() || !(this.small || this.files.every((f) => this.have.has(addressOf(f))) || (await this.noRoom()))) return;
+    if (this.updating() || !(this.small || this.wanted.every((f) => this.have.has(addressOf(f))) || (await this.noRoom()))) return;
     await this.tell({ type: PACK_MESSAGE.tidy, keep: this.files.map(addressOf) });
   }
 }

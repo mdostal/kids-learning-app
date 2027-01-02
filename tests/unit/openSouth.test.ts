@@ -6,7 +6,7 @@ import { toSegment } from '../../src/core/lantern/devMapOps';
 import { HOME_PLAYS, HOME_SPOTS, HOME_START, SPOT_CRITTERS, spotFor, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { mapToPainting, paintingToMap, SIGN_PINS } from '../../src/core/lantern/mapPins';
 import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../src/core/lantern/paintedGround';
-import { OPEN_BLOCK, tilesOutside } from '../../src/core/lantern/tileBlocks';
+import { CORE_BLOCK, OPEN_BLOCK, tilesOutside } from '../../src/core/lantern/tileBlocks';
 import * as tileBlocks from '../../src/core/lantern/tileBlocks';
 import { blockCells, HOME_TILE_ID, largeTile, PAINTED_BLOCK, SHOWN_BLOCK, tileAt, tileId, tilePlan, WORLD_BOUNDS, WORLD_TILES } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
@@ -78,12 +78,12 @@ describe('one open block (AC1)', () => {
   });
 
   // The files in the built install list are checked in tests/e2e/open-south.spec.ts.
-  it('is what the build installs, small: the build leaves out the small tiles outside this same block', () => {
-    expect(readFileSync('vite.config.ts', 'utf8')).toMatch(/tilesOutside\(\s*OPEN_BLOCK\b/);
+  it('is small in the install for its core, and the rest of it is not in the install (ow-25)', () => {
+    expect(readFileSync('vite.config.ts', 'utf8')).toMatch(/tilesOutside\(\s*CORE_BLOCK\b/);
     const files = readdirSync('public/assets/lantern/worlds/tiles');
-    const out = tilesOutside(OPEN_BLOCK, files);
-    for (const col of [-2, -1, 0, 1, 2, 3]) expect(files.filter((f) => !out.includes(f))).toContain(`c${col}r2.webp`);
-    expect(out.filter((f) => /^c(-2|-1|0|1|2|3)r(-1|0|1|2)\.webp$/.test(f))).toEqual([]);
+    const out = tilesOutside(CORE_BLOCK, files);
+    for (const col of [-2, -1, 0, 1, 2]) expect(files.filter((f) => !out.includes(f))).toContain(`c${col}r2.webp`);
+    expect(out.filter((f) => /^c(-2|-1|0|1|2)r(-1|0|1|2)\.webp$/.test(f))).toEqual([]);
   });
 });
 

@@ -176,7 +176,7 @@ async function ranged(request, path) {
 }
 
 /**
- * Background packs (src/core/packs.ts, .pHive/epics/open-world/docs/packs-design.md): the sharp map tiles.
+ * Background packs (src/core/packs.ts, .pHive/epics/open-world/docs/packs-design.md): the map tiles outside the first download.
  *
  * They are not in the install. The page asks for them one at a time, by content: `<file>.webp?h=<start of its
  * sha256>`. The bytes are checked against that hash before they are kept, so a file that was cut short, or one

@@ -159,4 +159,9 @@ stories:
   complexity: medium
   depends_on:
   - ow-23-more-to-touch-on-the-islands
+- id: ow-25-the-land-pack
+  title: Land outside the core arrives in the background
+  complexity: medium
+  depends_on:
+  - ow-24-the-islands-walked
 release_gate: The west (ow-10 on) goes from dev to main only with ow-11 in it and after the founder has chosen where drawing lives (west-design.md section 9). Chosen 2027-01-01, the orchard only; so ow-14 must be in it as well. The coast (ow-18 on) goes from dev to main only after he has seen the six word games on the beach and the sliding map (east-design.md section 11). The islands (ow-22 on) go from dev to main only after he has seen Number Pier on the beach (islands-design.md section 8).

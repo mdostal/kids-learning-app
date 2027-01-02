@@ -22,6 +22,14 @@ export const picture = (name: string, size = 400): Uint8Array<ArrayBuffer> => {
 
 export const fileName = (tile: string): string => `worlds/tiles2x/${tile}.webp`;
 
+/** A normal tile of the land pack. */
+export const landName = (tile: string): string => `worlds/tiles/${tile}.webp`;
+
+/** The land pack a build made of these pictures would name. */
+export function landOf(pictures: Readonly<Record<string, Uint8Array>>): Pack {
+  return { id: 'land', files: Object.entries(pictures).map(([tile, body]) => ({ path: landName(tile), size: body.length, hash: hashOf(body) })) };
+}
+
 /** The pack a build made of these pictures would name. */
 export function packOf(pictures: Readonly<Record<string, Uint8Array>>): Pack {
   return { id: 'sharp', files: Object.entries(pictures).map(([tile, body]) => ({ path: fileName(tile), size: body.length, hash: hashOf(body) })) };
@@ -187,7 +195,7 @@ export class Tablet {
     return [...this.caches.all]
       .filter(([name]) => name === 'kla-v2-packs')
       .flatMap(([, cache]) => [...cache.held.keys()])
-      .map((url) => url.replace(`${SCOPE}${ART}worlds/tiles2x/`, '').replace('.webp', ''))
+      .map((url) => url.replace(/^.*\/worlds\/tiles(2x)?\//, '').replace('.webp', ''))
       .sort();
   }
   heldTiles(): string[] {

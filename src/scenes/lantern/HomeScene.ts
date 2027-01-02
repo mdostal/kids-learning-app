@@ -30,8 +30,8 @@ import { storyPropArt } from '../storyArt';
 import { watchFirstLoad } from '../firstLoad';
 import { DPR, pointerTravel } from '../hiDpi';
 import { findTile, HOME_TILE_ID, largeTile, MAP_OPENS, MAP_SHEET_TILES, PAINTED_BOUNDS, sharpLimit, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
-import { mapSheets } from '../../core/lantern/mapStops';
-import { inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
+import { MAP_SHEET_PX, mapSheets, type MapSheet } from '../../core/lantern/mapStops';
+import { CORE_BLOCK, inBlock, OPEN_BLOCK } from '../../core/lantern/tileBlocks';
 import { BUILD } from '../../core/update';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
@@ -117,6 +117,13 @@ const TILE_BY_LARGE_TEXTURE = new Map(WORLD_TILES.flatMap((t) => { const large =
 const LARGE_FAR = 120;
 /** A large picture that failed to load is asked for again after this long. */
 const LARGE_RETRY_MS = 30_000;
+/** The map's own copy of a picture map sheet, held only while tiles are cut from it. */
+const groundKey = (sheet: MapSheet): string => `lantern.world.ground.${sheet.id}`;
+const GROUND_KEYS = new Set(MAP_SHEETS.map(groundKey));
+/** Tiles whose picture was cut from a sheet (the pictures outlive a restart of the scene, so this does too). */
+const cutTiles = new Set<string>();
+/** The end of a cut piece's name when the paint under it came from a sheet: once the real tile is there, the piece is cut anew. */
+const softly = (tiles: readonly WorldTile[]): string => (tiles.some((t) => cutTiles.has(t.id)) ? '~' : '');
 /** With motion still the guide holds its pose on the ice this long (ms), while the sparkles come and go. */
 const SPIN_POSE_MS = 1300;
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
@@ -288,6 +295,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
   /** World tiles currently queued in the scene loader, keyed by tile id. */
   private readonly loadingTiles = new Set<string>();
+  /** Tiles to be cut from a sheet that is on its way. */
+  private readonly cutsWaiting = new Map<string, MapSheet>();
   /** The tiles in view, the one that shows most first, when `syncLarge` last looked. */
   private largeNear: string[] = [];
   /** Whether this screen gets the large tiles; which are shown, loading, or failed (not asked for again). */
@@ -411,8 +420,92 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     // The tiles round where the guide will stand come with the scene, so the first frame is whole
     // wherever the guide was left.
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, this.landMissed, this);
+    this.dropOldCuts();
     for (const tile of tilePlan(TRAIL_NODES[this.startNode()], new Set()).load) {
-      if (!this.textures.exists(tile.texture)) this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file);
+      if (!this.textures.exists(tile.texture)) this.loadTile(tile);
+    }
+  }
+
+  /** Where a tile is asked for, or null: its land is not on this tablet yet, and it is cut from the picture map's sheet. */
+  private tileAddress(tile: WorldTile): string | null {
+    if (tile.id === HOME_TILE_ID || inBlock(CORE_BLOCK, tile.col, tile.row)) return tile.file;
+    // Painted land that is not open is on the site only: tagged with the build id to get past any pre-fix 1-year
+    // HTTP cache entries on returning devices.
+    if (!inBlock(OPEN_BLOCK, tile.col, tile.row)) return `${tile.file}?v=${encodeURIComponent(BUILD)}`;
+    return services(this).packs.ask(tile.file);
+  }
+
+  /** Puts a tile's picture in the loader: its own file, or the sheet it is cut from (`cutWaiting`). */
+  private loadTile(tile: WorldTile): void {
+    const address = this.tileAddress(tile);
+    if (address !== null) this.load.image(tile.texture, LANTERN_ASSET_ROOT + address);
+    else this.loadSheet(tile);
+  }
+
+  /** Land whose own file did not come (no connection on a first visit, or the browser let the saved one go) is cut from its sheet. */
+  private landMissed(file: Phaser.Loader.File): boolean {
+    const tile = TILE_BY_TEXTURE.get(file.key);
+    if (!tile || !inBlock(OPEN_BLOCK, tile.col, tile.row) || inBlock(CORE_BLOCK, tile.col, tile.row)) return false;
+    services(this).packs.lost(tile.file);
+    this.loadSheet(tile);
+    return true;
+  }
+
+  private loadSheet(tile: WorldTile): void {
+    const sheet = MAP_SHEETS.find((s) => inBlock(s, tile.col, tile.row));
+    if (!sheet) return;
+    this.cutsWaiting.set(tile.id, sheet);
+    // A key of its own, let go right after the cut: the picture map loads, keeps and weighs the other one.
+    if (!this.textures.exists(groundKey(sheet))) this.load.image(groundKey(sheet), LANTERN_ASSET_ROOT + sheet.file);
+  }
+
+  /**
+   * Tiles waiting for a sheet that is in are cut from it, each under its own tile's key, so all that reads the painting
+   * (things, doors, picked fruit) finds it there, only softer.
+   */
+  private cutWaiting(): WorldTile[] {
+    const cut: WorldTile[] = [];
+    for (const [id, sheet] of [...this.cutsWaiting]) {
+      const tile = TILE_BY_ID.get(id)!;
+      if (!this.textures.exists(groundKey(sheet))) continue;
+      this.cutsWaiting.delete(id);
+      if (this.textures.exists(tile.texture)) continue;
+      const src = this.textures.get(groundKey(sheet)).getSourceImage() as HTMLImageElement;
+      const { width, height } = MAP_SHEET_PX;
+      const tex = createCanvasTexture(this, tile.texture, width, height);
+      if (!tex) continue;
+      tex.getContext().drawImage(src, (tile.col - sheet.cols[0]) * width, (tile.row - sheet.rows[0]) * height, width, height, 0, 0, width, height);
+      tex.refresh();
+      cutTiles.add(id);
+      cut.push(tile);
+    }
+    return cut;
+  }
+
+  /** The sheets no tile waits for any more are let go. */
+  private letGoSheets(): void {
+    const wanted = new Set([...this.cutsWaiting.values()].map(groundKey));
+    for (const sheet of MAP_SHEETS) {
+      const key = groundKey(sheet);
+      if (!wanted.has(key) && this.textures.exists(key)) this.textures.remove(key);
+    }
+  }
+
+  /** Every tile whose sheet is in is cut from it and shown. */
+  private showCuts(): void {
+    for (const tile of this.cutWaiting()) this.tileIn(tile);
+    this.letGoSheets();
+  }
+
+  /** At the map's start nothing is on screen yet: a tile cut from a sheet whose own file has come since is let go, to be loaded anew. */
+  private dropOldCuts(): void {
+    this.cutsWaiting.clear();
+    for (const id of [...cutTiles]) {
+      const tile = TILE_BY_ID.get(id)!;
+      if (this.tileAddress(tile) === null) continue;
+      if (this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
+      cutTiles.delete(id);
     }
   }
 
@@ -428,8 +521,11 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.made = !this.stuck();
+    this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, this.landMissed, this);
+    this.cutWaiting();
+    this.made = !this.stuck(); // it looks for every picture that was asked for, the sheets too
     if (!this.made) return;
+    this.letGoSheets();
     this.svc = services(this);
     paintGuide(this, true);
     this.leaving = false;
@@ -633,22 +729,24 @@ export class LanternHomeScene extends Phaser.Scene {
       const sharp = TILE_BY_LARGE_TEXTURE.get(key);
       if (sharp) return this.showLarge(sharp);
       if (!this.sys.isActive()) return;
-      const tile = TILE_BY_TEXTURE.get(key);
-      if (!tile) return;
-      this.loadingTiles.delete(tile.id);
-      if (this.tileImages.has(tile.id)) return;
-      const anchorPt = this.devEditing ? this.cameraCenterMapPt() : this.guideMapPt();
-      const plan = tilePlan(anchorPt, new Set([...this.tileImages.keys(), tile.id]));
-      if (plan.drop.includes(tile.id) && !this.holds(tile.id)) {
-        if (this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
+      if (GROUND_KEYS.has(key)) {
+        this.showCuts();
         return;
       }
-      this.showTile(tile, !this.calm);
+      const tile = TILE_BY_TEXTURE.get(key);
+      if (tile) this.tileIn(tile);
     };
     const onTileError = (file: Phaser.Loader.File): void => {
       const tile = TILE_BY_TEXTURE.get(file.key);
-      // Leave the backdrop in place; the tile will be requested again the next time the plan wants it.
-      if (tile) this.loadingTiles.delete(tile.id);
+      if (this.landMissed(file)) this.load.start();
+      else if (tile) this.loadingTiles.delete(tile.id); // the backdrop stays; the tile is asked for again the next time the plan wants it
+      if (GROUND_KEYS.has(file.key)) {
+        for (const [id, sheet] of [...this.cutsWaiting]) {
+          if (groundKey(sheet) !== file.key) continue;
+          this.cutsWaiting.delete(id);
+          this.loadingTiles.delete(id);
+        }
+      }
       // A large picture that will not load: the small one stays, and it is not asked for again for a while.
       const sharp = TILE_BY_LARGE_TEXTURE.get(file.key);
       if (sharp) {
@@ -687,7 +785,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.syncTiles();
     // Pictures an earlier run of this scene left decoded, and this one does not show, are let go.
     for (const tile of WORLD_TILES) {
-      if (!this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
+      if (!this.tileImages.has(tile.id)) this.letGoTile(tile);
     }
 
     // The preview bar (replay the fly-in, Rich/Lite, Dev Mode) is a testing tool: never on a child's screen
@@ -1150,6 +1248,16 @@ export class LanternHomeScene extends Phaser.Scene {
     return { width: rect.width * HOME_MAP.scale + 1, height: rect.height * HOME_MAP.scale + 1 };
   }
 
+  /** A tile's picture is in: it is shown, or let go when the guide has gone far off meanwhile. */
+  private tileIn(tile: WorldTile): void {
+    this.loadingTiles.delete(tile.id);
+    if (this.tileImages.has(tile.id)) return;
+    const anchorPt = this.devEditing ? this.cameraCenterMapPt() : this.guideMapPt();
+    const plan = tilePlan(anchorPt, new Set([...this.tileImages.keys(), tile.id]));
+    if (plan.drop.includes(tile.id) && !this.holds(tile.id)) this.letGoTile(tile);
+    else this.showTile(tile, !this.calm);
+  }
+
   /** Draw a loaded tile at its world position and fade it in over the blurred backdrop. */
   private showTile(tile: WorldTile, fade: boolean): void {
     if (this.tileImages.has(tile.id) || !this.textures.exists(tile.texture)) return;
@@ -1308,10 +1416,7 @@ export class LanternHomeScene extends Phaser.Scene {
         this.showTile(tile, false);
       } else if (!this.loadingTiles.has(tile.id)) {
         this.loadingTiles.add(tile.id);
-        // Outer world tiles are outside the precache manifest (see vite.config.ts), so tag them
-        // with the build id to bypass any pre-fix 1-year HTTP cache entries on returning devices.
-        const suffix = inBlock(OPEN_BLOCK, tile.col, tile.row) ? '' : `?v=${encodeURIComponent(BUILD)}`;
-        this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file + suffix);
+        this.loadTile(tile);
         queued = true;
       }
     }
@@ -1328,12 +1433,17 @@ export class LanternHomeScene extends Phaser.Scene {
         dropped = true;
       }
       const tile = TILE_BY_ID.get(id);
-      if (tile && this.textures.exists(tile.texture)) {
-        this.textures.remove(tile.texture);
-      }
+      if (tile) this.letGoTile(tile);
     }
     if (dropped) this.markWorldTiles();
+    // A sheet that came while the picture map lay over the land.
+    this.showCuts();
     if (queued) this.load.start();
+  }
+
+  private letGoTile(tile: WorldTile): void {
+    cutTiles.delete(tile.id);
+    if (this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
   }
 
   private holds(id: string): boolean {
@@ -1350,7 +1460,9 @@ export class LanternHomeScene extends Phaser.Scene {
 
   private markWorldTiles(): void {
     const shown = [...this.tileImages.keys()].sort().join(' ');
-    if (shown !== this.markedWorldTiles) markState('worldTiles', (this.markedWorldTiles = shown));
+    if (shown === this.markedWorldTiles) return;
+    markState('worldTiles', (this.markedWorldTiles = shown));
+    markState('tilesCut', [...this.tileImages.keys()].filter((id) => cutTiles.has(id)).sort().join(' '));
   }
 
   /** Current guide position in painting pixels, for the "you are here" pin on the world map. */
@@ -4296,10 +4408,11 @@ export class LanternHomeScene extends Phaser.Scene {
    * Made once; null while any tile under it is not loaded.
    */
   private cutTexture(key: string, cut: Pt & { width: number; height: number }, outline?: readonly Pt[], px = 1): string | null {
-    if (this.textures.exists(key)) return key;
     const left = cut.x - cut.width / 2;
     const top = cut.y - cut.height / 2;
     const tiles = this.tilesUnder(left, top, cut.width, cut.height);
+    if (tiles) key += softly(tiles);
+    if (this.textures.exists(key)) return key;
     if (!tiles) return null;
     const w = Math.ceil(cut.width * px);
     const h = Math.ceil(cut.height * px);
@@ -4460,11 +4573,11 @@ export class LanternHomeScene extends Phaser.Scene {
    * carries a little soil with it. Made once; null while the tile is not loaded.
    */
   private partTexture(thing: WorldThing, part: ThingPart): string | null {
-    const key = `lantern.thing.${thing.id}.${part.id}`;
-    if (this.textures.exists(key)) return key;
     const size = Math.ceil(part.r * 2.6);
     const [left, top] = [part.at.x - size / 2, part.at.y - size / 2];
     const tiles = this.tilesUnder(left, top, size, size);
+    const key = `lantern.thing.${thing.id}.${part.id}${softly(tiles ?? [])}`;
+    if (this.textures.exists(key)) return key;
     if (!tiles) return null;
     const tex = createCanvasTexture(this, key, size, size);
     if (!tex) return null;

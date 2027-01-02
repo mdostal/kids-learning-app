@@ -7,8 +7,9 @@
  * The list is part of the code, so a game only ever asks for the files it was built with. A file is asked for
  * by its content (the start of its sha256), so a repainted picture is a new address.
  *
- * One pack so far, `sharp`: the large map tiles (worlds/tiles2x) of the open block. A large tile of land that
- * is not open is in no pack, and scripts/budget.mjs then fails the build: it joins the repo when its land opens.
+ * `land`: the normal map tiles (worlds/tiles) of open land outside CORE_BLOCK. `sharp`: the large map tiles
+ * (worlds/tiles2x) of the open block. They arrive in this order. A large tile of land that is not open is in no
+ * pack, and scripts/budget.mjs then fails the build: it joins the repo when its land opens.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,17 +18,17 @@ import { fileURLToPath } from 'node:url';
 
 /** Where the packs' files are on the site (LANTERN_ASSET_ROOT). */
 export const PACK_ROOT = 'assets/lantern/';
-/** The folder each pack is made from, under PACK_ROOT. Every file in it is in the pack (scripts/budget.mjs checks). */
-export const PACK_FOLDERS = { sharp: 'worlds/tiles2x' };
+/** The folder each pack is made from, under PACK_ROOT. Every open tile in it is in the pack or in the install (scripts/budget.mjs checks). */
+export const PACK_FOLDERS = { land: 'worlds/tiles', sharp: 'worlds/tiles2x' };
 
 /** From the repo's folder, where npm runs the scripts. */
 const LIST = 'src/core/packList.ts';
 
-/** The tiles of OPEN_BLOCK, read from the text of src/core/lantern/tileBlocks.ts (plain Node reads no TypeScript). */
-function openTiles() {
+/** The tiles of a block, read from the text of src/core/lantern/tileBlocks.ts (plain Node reads no TypeScript). */
+export function tilesOf(block) {
   const text = readFileSync('src/core/lantern/tileBlocks.ts', 'utf8');
-  const m = /OPEN_BLOCK = \{ cols: \[(-?\d+), (-?\d+)\], rows: \[(-?\d+), (-?\d+)\] \}/.exec(text);
-  if (!m) throw new Error('packs: OPEN_BLOCK not found in src/core/lantern/tileBlocks.ts');
+  const m = new RegExp(`${block} = \\{ cols: \\[(-?\\d+), (-?\\d+)\\], rows: \\[(-?\\d+), (-?\\d+)\\] \\}`).exec(text);
+  if (!m) throw new Error(`packs: ${block} not found in src/core/lantern/tileBlocks.ts`);
   const [c0, c1, r0, r1] = m.slice(1).map(Number);
   const tiles = [];
   for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) tiles.push(`c${col}r${row}`);
@@ -35,12 +36,17 @@ function openTiles() {
 }
 
 function makeList() {
-  const files = openTiles().map((tile) => {
-    const path = `${PACK_FOLDERS.sharp}/${tile}.webp`;
-    const body = readFileSync(join('public', PACK_ROOT, path));
-    return { path, size: body.length, hash: createHash('sha256').update(body).digest('hex').slice(0, 16) };
+  const pack = (id, tiles) => ({
+    id,
+    files: tiles.map((tile) => {
+      const path = `${PACK_FOLDERS[id]}/${tile}.webp`;
+      const body = readFileSync(join('public', PACK_ROOT, path));
+      return { path, size: body.length, hash: createHash('sha256').update(body).digest('hex').slice(0, 16) };
+    }),
   });
-  return [{ id: 'sharp', files }];
+  const open = tilesOf('OPEN_BLOCK');
+  const core = tilesOf('CORE_BLOCK');
+  return [pack('land', open.filter((tile) => !core.includes(tile))), pack('sharp', open)];
 }
 
 const listText = (packs) => `// Written by scripts/packs.mjs before each build: do not edit.

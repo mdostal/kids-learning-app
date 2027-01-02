@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { blockCells, largeTile, OPEN_BLOCK } from '../../src/core/lantern/worldMap';
+import { CORE_BLOCK, inBlock } from '../../src/core/lantern/tileBlocks';
+import { blockCells, largeTile, OPEN_BLOCK, tileId } from '../../src/core/lantern/worldMap';
 import { PACKS } from '../../src/core/packList';
 import { fetchLaterClips } from '../../src/core/voiceDownload';
 import { askWorker, PACK_MESSAGE, packStart, Packs, type Pack, type PackDevice, type PackHost } from '../../src/core/packs';
-import { ART, fileName, hashOf, Link, MB, packOf, picture, SCOPE, Site, startWorker, still, Tablet, until, type Worker } from './packTablet';
+import { ART, fileName, hashOf, landName, landOf, Link, MB, packOf, picture, SCOPE, Site, startWorker, still, Tablet, until, type Worker } from './packTablet';
 
 /*
  * The sharp map tiles arrive in the background (ow-07, .pHive/epics/open-world/docs/packs-design.md).
@@ -13,7 +14,7 @@ import { ART, fileName, hashOf, Link, MB, packOf, picture, SCOPE, Site, startWor
  * The contract these tests are written to:
  *
  *   src/core/packList.ts   written by `node scripts/packs.mjs` before the build, and kept in git
- *     export const PACKS: readonly Pack[]      one pack, id 'sharp'
+ *     export const PACKS: readonly Pack[]      two packs: 'land' (ow-25), then 'sharp'
  *
  *   src/core/packs.ts      no Phaser, no `window`, no JSON import; it never calls `fetch` (privacy.test.ts)
  *     interface PackFile { path: string; size: number; hash: string }
@@ -32,7 +33,7 @@ import { ART, fileName, hashOf, Link, MB, packOf, picture, SCOPE, Site, startWor
  *     }
  *     class Packs {
  *       constructor(host: PackHost)  asks the worker at once what it has (it fetches nothing)
- *       ask(file): string | null     where the map may ask for this sharp picture (under assets/lantern/), or null:
+ *       ask(file): string | null     where the map may ask for this picture (under assets/lantern/), or null:
  *                                    keep the normal tile. With no `link`: the plain file, as in 1.1.6.
  *                                    Null too until the worker's first answer is in: at a launch the map must not take
  *                                    that for "not on this tablet" (packs.spec.ts opens the map offline)
@@ -79,22 +80,34 @@ async function allSaved(tablet: Tablet, names: readonly string[] = TILES): Promi
   await until(() => names.every((n) => tablet.heldTiles().includes(n)), `saved ${names.join(' ')} (have ${tablet.heldTiles().join(' ')})`);
   await still(tablet);
 }
+const SHARP = PACKS.find((p) => p.id === 'sharp')!;
+const LAND = PACKS.find((p) => p.id === 'land')!;
 const line = async (packs: Packs) => packs.setting()!.line();
 
 describe('the list this build knows', () => {
   it('is the thirty-six sharp tiles, each with the size and hash of the picture in the repo', () => {
     const dir = `public/${ART}worlds/tiles2x`;
     const files = readdirSync(dir).sort();
-    expect(PACKS.map((p) => p.id)).toEqual(['sharp']);
-    expect([...PACKS[0]!.files].sort((a, b) => (a.path < b.path ? -1 : 1))).toEqual(
+    expect(PACKS.map((p) => p.id), 'the land comes first').toEqual(['land', 'sharp']);
+    expect([...SHARP.files].sort((a, b) => (a.path < b.path ? -1 : 1))).toEqual(
       files.map((f) => {
         const body = readFileSync(`${dir}/${f}`);
         return { path: `worlds/tiles2x/${f}`, size: body.length, hash: hashOf(body) };
       }).sort((a, b) => (a.path < b.path ? -1 : 1)),
     );
     // And they are the tiles of the open block, by the names the map asks for.
-    expect(PACKS[0]!.files.map((f) => f.path).sort()).toEqual(blockCells(OPEN_BLOCK).map((c) => largeTile(c)!.file).sort());
-    expect(PACKS[0]!.files).toHaveLength(36);
+    expect(SHARP.files.map((f) => f.path).sort()).toEqual(blockCells(OPEN_BLOCK).map((c) => largeTile(c)!.file).sort());
+    expect(SHARP.files).toHaveLength(36);
+  });
+
+  it('is the normal tiles of the open land outside the core, each with the size and hash of the picture in the repo (ow-25)', () => {
+    const outside = blockCells(OPEN_BLOCK).filter((c) => !inBlock(CORE_BLOCK, c.col, c.row)).map((c) => landName(tileId(c.col, c.row)));
+    expect(outside).toHaveLength(16);
+    expect([...LAND.files].map((f) => f.path).sort()).toEqual(outside.sort());
+    for (const f of LAND.files) {
+      const body = readFileSync(`public/${ART}${f.path}`);
+      expect({ size: f.size, hash: f.hash }, f.path).toEqual({ size: body.length, hash: hashOf(body) });
+    }
   });
 
   it('is written before the build that puts it in the code', () => {
@@ -317,7 +330,7 @@ describe('after an update (AC5)', () => {
   });
 
   it('new land opens (ow-18, ow-22): a tablet with the tiles before it fetches the new ones and the repainted one, not all thirty-six', async () => {
-    const now = PACKS[0]!.files.map((f) => /([^/]+)\.webp$/.exec(f.path)![1]!);
+    const now = SHARP.files.map((f) => /([^/]+)\.webp$/.exec(f.path)![1]!);
     const coast = [2, 3].flatMap((c) => [-1, 0, 1, 2].map((r) => `c${c}r${r}`));
     const old = setUp({}, pictures(now.filter((t) => !coast.includes(t))));
     const oldGame = old.open();
@@ -563,6 +576,85 @@ describe('what is asked, and by whom (AC7)', () => {
     await still(tablet);
     expect(site.asked).toEqual([]);
     expect(packs.setting()).toBeNull();
+  });
+});
+
+describe('the land pack (ow-25)', () => {
+  const FAR = ['c3r0', 'c4r1'];
+  function withLand(over: Partial<PackHost> = {}) {
+    const [sharp, far] = [pictures(), pictures(FAR)];
+    const site = new Site({ ...sharp, ...far });
+    const tablet = new Tablet(site);
+    const open = (more: Partial<PackHost> = {}) => new Packs(tablet.host(packOf(sharp), { packs: [landOf(far), packOf(sharp)], ...over, ...more }));
+    const at = (t: string) => `${landName(t)}?h=${hashOf(far[t]!)}`;
+    return { site, tablet, open, at };
+  }
+
+  it('arrives before the sharp tiles, and the map may then ask for it', async () => {
+    const { site, tablet, open, at } = withLand();
+    const packs = open();
+    for (const t of FAR) expect(packs.ask(landName(t)), 'not here yet: cut from the sheet').toBeNull();
+    await onTheMap(packs);
+    await allSaved(tablet, [...FAR, ...TILES]);
+    expect(site.asked.map((a) => a.tile).slice(0, 2)).toEqual(FAR);
+    for (const t of FAR) expect(packs.ask(landName(t))).toBe(at(t));
+  });
+
+  it('a device that draws no sharp tiles fetches the land and no more, and its line counts only that', async () => {
+    const { site, tablet, open } = withLand({ draws: () => false });
+    const packs = open();
+    await onTheMap(packs);
+    await allSaved(tablet, FAR);
+    expect(site.asked.map((a) => a.tile)).toEqual(FAR);
+    expect(await line(packs)).toMatch(/^Sharper pictures: saved on this tablet/);
+  });
+
+  it('with the small download no land is fetched, and the line says so', async () => {
+    const { site, tablet, open } = withLand({ draws: () => false });
+    const packs = open();
+    packs.setting()!.setSmall(true);
+    await onTheMap(packs);
+    await still(tablet);
+    expect(site.asked).toEqual([]);
+    expect(await line(packs)).toBe('Sharper pictures: not downloaded.');
+  });
+
+  it('a page with no worker in charge takes the land straight from the server, and no sharp tile', () => {
+    const { open } = withLand({ link: new Link(null) });
+    const packs = open();
+    expect(packs.ask(landName('c3r0'))).toBe(landName('c3r0'));
+    expect(packs.ask(fileName('c0r0'))).toBeNull();
+  });
+
+  it('a saved picture the browser let go counts as missing, and the next time on the map brings it back', async () => {
+    const { site, tablet, open, at } = withLand({ draws: () => false });
+    const packs = open();
+    await onTheMap(packs);
+    await allSaved(tablet, FAR);
+    packs.mapHidden();
+    for (const [name, cache] of tablet.caches.all) if (name === 'kla-v2-packs') for (const url of [...cache.held.keys()]) if (url.includes('c4r1')) cache.held.delete(url);
+    packs.lost(landName('c4r1'));
+    expect(packs.ask(landName('c4r1'))).toBeNull();
+    expect(packs.ask(landName('c3r0')), 'only that one').toBe(at('c3r0'));
+    site.asked.length = 0;
+    await onTheMap(packs);
+    await allSaved(tablet, FAR);
+    expect(site.asked.map((a) => a.tile)).toEqual(['c4r1']);
+    expect(packs.ask(landName('c4r1'))).toBe(at('c4r1'));
+  });
+
+  it('a land tile repainted for this version is not shown in its old form', async () => {
+    const { site, tablet, open } = withLand({ draws: () => false });
+    const old = open();
+    await onTheMap(old);
+    await allSaved(tablet, FAR);
+    old.mapHidden();
+    const next = { ...pictures(FAR), c4r1: picture('c4r1 repainted') };
+    site.pictures = { ...site.pictures, ...next };
+    const packs = open({ packs: [landOf(next), packOf(pictures())] });
+    await until(() => packs.known, 'the worker said what it has');
+    expect(packs.ask(landName('c3r0'))).not.toBeNull();
+    expect(packs.ask(landName('c4r1'))).toBeNull();
   });
 });
 

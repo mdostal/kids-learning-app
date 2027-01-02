@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { MAP_ARROW_ART } from '../../src/core/lantern/mapArrows';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
-import { tilesOutside } from '../../src/core/lantern/tileBlocks';
+import { CORE_BLOCK, tilesOutside } from '../../src/core/lantern/tileBlocks';
 import { mapSheets } from '../../src/core/lantern/mapStops';
 import { blockTiles, findTile, largeTile, OPEN_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
 import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotFor, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
@@ -385,10 +385,10 @@ describe('painted art (docs/lantern/README.md)', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('the build leaves out every small tile outside the open block, and nothing else of them; no large tile is in the install (ow-07)', () => {
-    expect(tilesOutside(OPEN_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c-2r0.webp', 'c0r3.webp', 'c-3r0.webp', 'readme.txt'])).toEqual(['c0r3.webp', 'c-3r0.webp']);
+  it('the build leaves out every small tile outside the core, and nothing else of them; no large tile is in the install (ow-07)', () => {
+    expect(tilesOutside(CORE_BLOCK, ['c0r1.webp', 'c-1r-1.webp', 'c0r2.webp', 'c-2r0.webp', 'c0r3.webp', 'c-3r0.webp', 'c3r0.webp', 'readme.txt'])).toEqual(['c0r3.webp', 'c-3r0.webp', 'c3r0.webp']);
     const config = readFileSync('vite.config.ts', 'utf8');
-    expect(config).toMatch(/tilesOutside\(\s*OPEN_BLOCK\b/);
+    expect(config).toMatch(/tilesOutside\(\s*CORE_BLOCK\b/);
     // That none is really in the built list is checked in tests/e2e/open-south.spec.ts and by scripts/budget.mjs.
     expect(config).not.toContain("['tiles', 'tiles2x'].flatMap");
   });

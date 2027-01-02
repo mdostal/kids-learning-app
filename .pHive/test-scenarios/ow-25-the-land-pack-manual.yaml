@@ -1,0 +1,23 @@
+id: ow-25-the-land-pack-manual
+title: "A new tablet whose islands have not arrived yet: does the land look right and play?"
+description: "What the browser tests cannot judge: how soft the land looks on a real screen, and a real slow line."
+mode: spec-walk
+story: ow-25-the-land-pack
+epic: open-world
+preconditions:
+  - "A real tablet that never had the game, on the dev site"
+steps:
+  - action: "Open the game, wait until the grown-ups' area says it is saved, and turn the Wi-Fi off before ten seconds on the map have gone by"
+    expected: "The map works"
+    actor: tester
+  - action: "Walk to the coast and over to the islands"
+    expected: "The land is there everywhere, a little softer than the village, and nothing flashes or jumps"
+    actor: tester
+  - action: "Pick a lemon, knock on a white house, and play a game of Number Pier"
+    expected: "All of it works as at home; a picked lemon leaves no odd patch behind"
+    actor: tester
+  - action: "Turn the Wi-Fi on, stay on the map for a minute, close the game and open it again on the islands"
+    expected: "The islands are as sharp as the village. Nothing changed while you were looking at them"
+    actor: tester
+postconditions:
+  - "What was seen is written in the verdict of the story, with the tablet's name"

@@ -13,13 +13,20 @@ export interface TileBlock {
 export const PAINTED_BLOCK = { cols: [-5, 6], rows: [-5, 6] } as const satisfies TileBlock;
 
 /**
- * The block that is open: what a child walks, what the install holds, and what has large tiles. The village and
+ * The block that is open: what a child walks, and what has large tiles. The village and
  * the eight tiles round it (founder, 2026-12-05), the south: the school, the farm shop and the duck pond
  * (ow-04), the west: the frozen lake, the mill and the painting orchard (ow-10), the coast: the beach huts, the
  * sandbar and the oasis (ow-18), and the islands: the white houses, Number Pier and the ring of stones round the bay
  * (ow-22). It ends in the open sea. The rest of the painted world keeps being improved behind it and opens land by land.
  */
 export const OPEN_BLOCK = { cols: [-2, 6], rows: [-1, 2] } as const satisfies TileBlock;
+
+/**
+ * The part of the open block whose tiles are in the first download: the village, the south, the west and the shore.
+ * It stays this size. Every other open tile is in the background pack `land` (scripts/packs.mjs), and until it is on
+ * the device the map draws it from the picture map's sheet (ow-25).
+ */
+export const CORE_BLOCK = { cols: [-2, 2], rows: [-1, 2] } as const satisfies TileBlock;
 
 /** Whether a tile is inside a block. */
 export function inBlock(block: TileBlock, col: number, row: number): boolean {

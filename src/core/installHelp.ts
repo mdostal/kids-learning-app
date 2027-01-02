@@ -104,7 +104,7 @@ export const OFFLINE_WORDS: Record<OfflineState, string> = {
   unavailable: "This browser can't save it for offline play",
 };
 
-/** How the sharp map tiles stand on this device (src/core/packs.ts). */
+/** How the map tiles outside the first download stand on this device (src/core/packs.ts). */
 export interface SharpFacts {
   readonly saved: number;
   readonly total: number;
@@ -118,7 +118,7 @@ export interface SharpFacts {
   readonly updating: boolean;
 }
 
-/** The line about the sharp map tiles. They arrive by themselves, or not, and the game is whole without them. */
+/** The line about the map tiles outside the first download. They arrive by themselves, or not, and the game is whole without them. */
 export function sharpWords(f: SharpFacts): string {
   if (f.saved === f.total) return `Sharper pictures: saved on this tablet (${Math.round(f.bytes / 1048576)} MB).`;
   if (f.small) return f.saved > 0 ? `Sharper pictures: ${f.saved} of ${f.total} saved, no more are downloaded.` : 'Sharper pictures: not downloaded.';
