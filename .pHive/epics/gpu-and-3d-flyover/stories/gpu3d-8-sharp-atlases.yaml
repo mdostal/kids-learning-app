@@ -1,0 +1,76 @@
+id: gpu3d-8
+epic: gpu-and-3d-flyover
+title: 'Sharp art and fewer draws: lazy DPR raster, draw-grouped atlases with mipmaps, MSAA by tier'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gpu3d-4
+- gpu3d-5
+files_to_modify:
+- file: src/scenes/textures.ts
+  change: see description
+- file: tools/atlas/pack.mjs
+  change: see description
+- file: tools/atlas/README.md
+  change: see description
+- file: src/core/lantern/assets.ts
+  change: see description
+- file: src/main.ts
+  change: see description
+- file: tests/unit/atlas.test.ts
+  change: see description
+description: 'Rasterise SVG art at DPR lazily per live cell; tools/atlas/pack.mjs packs by draw grouping into POT pages with
+  4 px extrude, CLAMP wrap and LINEAR_MIPMAP_LINEAR; 2x pages go to the hd pack where a 2x source exists (the tool reports
+  which do not); antialias stays on, antialiasGL tiered.
+
+  Design: docs/design-discussion.md §A6.'
+acceptance_criteria:
+- Given home at DPR 2, then no SVG art is upscaled (texture size = design size x DPR)
+- Given shrunk plush and signs, then a visual test shows no shimmer/bleed at atlas edges
+- Given home on MobilePipeline, then draw calls are lower than the gpu3d-1 baseline by the target set there
+- Given the atlas tool, then it is documented and reruns produce identical files
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: true
+  name: draw calls per frame at home (MobilePipeline)
+  direction: down
+  unit: calls
+  baseline: gpu3d-1 baseline
+  target: baseline −30% (set at gpu3d-1)
+  window: quiet bench after merge
+  source:
+    kind: manual
+    ref: docs/perf/quiet-bench-*.md
+  verify_at: after gpu3d-8 merge
+  owner: tester

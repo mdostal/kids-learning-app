@@ -1,0 +1,85 @@
+id: gpu3d-5
+epic: gpu-and-3d-flyover
+title: 'Packs: a light core plus layered packs that rebuild the game as they land'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gpu3d-4
+files_to_modify:
+- file: tools/packs/
+  change: see description
+- file: scripts/budget.mjs
+  change: see description
+- file: vite.config.ts
+  change: see description
+- file: public/sw-update.js
+  change: see description
+- file: src/core/packs.ts
+  change: see description
+- file: src/scenes/GrownUpsScene.ts
+  change: see description
+- file: CONTRIBUTING.md
+  change: see description
+- file: tests/unit/packs.test.ts
+  change: see description
+- file: tests/e2e/packs.spec.ts
+  change: see description
+description: 'Split the build into a core pack (install, ≤55 MiB, MiB-only reporting) and versioned layered packs (hd, world-ring-N,
+  arrival3d, voices; flythrough and village3d later) with manifests. The service worker downloads them in the background from
+  our own origin, no identifiers, after first launch; packs are picked up at the next scene change or cell turning live; a
+  child never waits; grown-ups see installed packs and a keep-small switch (Wi-Fi only by default). tools/packs/ builds and
+  documents them; every PR carries a byte ledger.
+
+  Design: docs/design-discussion.md §A5.'
+acceptance_criteria:
+- Given a fresh install with no packs, then every learning game and the launch block are playable offline
+- Given the hd pack lands mid-play, then nothing changes on screen until the next scene change or cell turning live, and then
+  2x art is used
+- Given a pack request, then it is same-origin and carries no identifier, cookie or query beyond the version
+- Given the keep-small switch on, then no pack downloads
+- Given the build, then budget.mjs reports the core and each pack in MiB and fails if the core passes 55 MiB
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: true
+  name: core install size
+  direction: down
+  unit: MiB
+  baseline: '51.68'
+  target: ≤ 51
+  window: quiet bench after merge
+  source:
+    kind: manual
+    ref: scripts/budget.mjs output
+  verify_at: gpu3d-5 integrate
+  owner: tester

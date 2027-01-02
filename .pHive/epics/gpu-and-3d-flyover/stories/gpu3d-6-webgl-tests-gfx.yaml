@@ -1,0 +1,73 @@
+id: gpu3d-6
+epic: gpu-and-3d-flyover
+title: Everyday tests on hardware WebGL; gfx.ts replaces the Canvas-parity ban; motion still-path list
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gpu3d-1
+- gpu3d-2
+files_to_modify:
+- file: playwright.config.ts
+  change: see description
+- file: playwright.webgl.config.ts
+  change: see description
+- file: tests/e2e/grounded-walk.spec.ts
+  change: see description
+- file: tests/e2e/twilight-verify.spec.ts
+  change: see description
+- file: tests/unit/art.test.ts
+  change: see description
+- file: src/core/gfx.ts
+  change: see description
+- file: tests/unit/gfx.test.ts
+  change: see description
+- file: docs/perf/motion-still-paths.md
+  change: see description
+description: 'Rewrite the fps specs as regression guards against the last quiet bench (p50 work ≤ 1.3x); move the everyday
+  run to hardware WebGL with E2E_WORKERS=2 and keep a @canvas smoke run; add src/core/gfx.ts (glow, lightPool, duskGrade,
+  softShadow, tint) each with a Canvas/lite branch and test; change art.test to ban direct calls outside gfx.ts; deliver the
+  full list of rich-only motion with a still path for each.
+
+  Design: docs/design-discussion.md §A3, §A7 (motion list).'
+acceptance_criteria:
+- Given the WebGL everyday run, then it passes twice in a row before this story merges
+- Given the @canvas smoke run, then home, a place, a game and the grown-ups area work on Canvas
+- Given a direct setBlendMode/postFX/tint call outside gfx.ts, then art.test fails
+- Given every gfx function, then a unit test covers its WebGL and Canvas/lite branches
+- Given docs/perf/motion-still-paths.md, then every rich-only motion has a still path and a test reference
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: false
+  justification: This story changes how the game is tested and which drawing calls are allowed; it has no player-facing number
+    of its own, and its safety is shown by two clean WebGL suite runs.

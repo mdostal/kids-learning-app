@@ -1,0 +1,74 @@
+id: gpu3d-1
+epic: gpu-and-3d-flyover
+title: Perf probe and the quiet bench (baseline numbers)
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: []
+files_to_modify:
+- file: src/core/perf/probe.ts
+  change: see description
+- file: src/main.ts
+  change: see description
+- file: tools/perf/quiet-bench.mjs
+  change: see description
+- file: tools/perf/README.md
+  change: see description
+- file: tests/unit/perfProbe.test.ts
+  change: see description
+- file: tests/unit/quietBench.test.ts
+  change: see description
+- file: docs/perf/
+  change: see description
+description: 'Add the dev-only perf probe (per-frame CPU work, bench-only GPU time via gl.finish, gl draw calls, uploads,
+  resident texture MiB, long tasks) and ?pipeline=mobile / ?dpr= test modes. Build tools/perf/quiet-bench.mjs: plan ≤12 min,
+  SIGSTOP heavy foreign processes, detached watchdog SIGCONT at 14 min, resume on any exit, verify none left stopped, write
+  docs/perf/quiet-bench-<date>.md. Vsync on, never uncapped (founder: his card can misbehave fully uncapped). Run the first
+  quiet bench and record every "now" number in design §9.
+
+  Design: docs/design-discussion.md §A1.'
+acceptance_criteria:
+- Given ?perf=1, when the home map runs, then data-perf-* holds per-frame work p50/p95/p99/1%-low, draw calls counted from
+  gl.drawArrays/drawElements, uploads and resident texture MiB including mipmaps and backbuffer
+- Given no perf flag and no webdriver, when the game runs, then the probe adds no per-frame work (unit test on the gate)
+- Given a bench plan over 12 minutes, when quiet-bench starts, then it refuses before pausing anything
+- Given the bench main process is killed mid-run, when 14 minutes pass, then the watchdog has resumed every paused process
+  and none is in state T
+- Given a bench run, then Chromium is launched without --disable-gpu-vsync or --disable-frame-rate-limit
+- Given the first quiet bench, then docs/perf/quiet-bench-2026-12-*.md lists the paused processes, pause start/end, and every
+  scenario on rich/lite x Multi/Mobile x DPR 1/2
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: false
+  justification: This story creates the measuring tools and the baseline itself; the later stories carry the numeric targets
+    measured with it.

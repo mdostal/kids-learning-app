@@ -1,0 +1,92 @@
+id: gpu3d-2
+epic: gpu-and-3d-flyover
+title: 'Stop wasted work: pacing, markState, precache, context loss, snow, covers'
+status: pending
+complexity: high
+methodology: tdd
+depends_on:
+- gpu3d-1
+files_to_modify:
+- file: src/main.ts
+  change: see description
+- file: src/core/framePacer.ts
+  change: see description
+- file: src/services.ts
+  change: see description
+- file: src/core/domCover.ts
+  change: see description
+- file: src/scenes/lantern/HomeScene.ts
+  change: see description
+- file: src/scenes/MapScene.ts
+  change: see description
+- file: src/scenes/StickerBookScene.ts
+  change: see description
+- file: src/core/glRestore.ts
+  change: see description
+- file: vite.config.ts
+  change: see description
+- file: tests/unit/framePacer.test.ts
+  change: see description
+- file: tests/e2e/context-loss.spec.ts
+  change: see description
+description: 'In order: no Phaser fps.limit, display-rate on rich and an even every-other-rAF pacer on lite at >90 Hz; gate
+  only the DOM write of markState (watchers keep running); drop manifest.json from the precache; context loss via Phaser restore
+  + a redraw registry + sessionStorage arrival flag + one reload max; snow as one particle emitter with per-cell emit zones
+  (Calm/reduced motion: none); snapshot-under-dim then sleep for map and sticker book, loop.sleep for opaque DOM sheets.
+
+  Design: docs/design-discussion.md §A2.'
+acceptance_criteria:
+- Given simulated rAF at 60/90/120/144 Hz, when the lite pacer runs, then steps are evenly spaced with no 2-frame gaps on
+  60 Hz
+- Given markState is called with no perf flag, then music, update bar, captions and trail lock watchers still fire and no
+  dataset write happens
+- Given a forced WebGL context loss and restore, then the guide portrait, badges, hub windows and jigsaw redraw and the arrival
+  does not replay
+- Given the map or sticker book opens, then the world behind shows a still dimmed snapshot and the home scene does no update
+  or render work
+- Given Calm or reduced motion, then no snow particles are created
+- Given the build, then manifest.json is not in the precache and the byte ledger shows −0.27 MiB
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: true
+  name: home walk frame work p99 (rich, DPR 2, Mobile)
+  direction: down
+  unit: ms
+  baseline: first quiet bench
+  target: ≤ 16
+  window: quiet bench after merge
+  source:
+    kind: manual
+    ref: docs/perf/quiet-bench-*.md
+  verify_at: after gpu3d-2 merge
+  owner: tester

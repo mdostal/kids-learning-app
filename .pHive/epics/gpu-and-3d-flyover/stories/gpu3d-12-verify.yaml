@@ -1,0 +1,67 @@
+id: gpu3d-12
+epic: gpu-and-3d-flyover
+title: v2 verification pass and release check
+status: pending
+complexity: medium
+methodology: tdd
+depends_on:
+- gpu3d-9
+- gpu3d-11
+files_to_modify:
+- file: docs/perf/
+  change: see description
+- file: docs/verify/
+  change: see description
+description: 'Full quiet bench against every §9 target; both full suites; the founder-style verification on the deployed git-dev
+  URL (returning browser, desktop at normal density, every sign, close-ups, the arrival frame by frame, packs: none / landing
+  mid-play / update); his tablet check; then the v2 release PR dev→main.
+
+  Design: docs/design-discussion.md §9, §11 V.'
+acceptance_criteria:
+- Given the quiet bench, then every §9 target is met or the gap is written up with a story
+- Given the deployed git-dev URL, then the verification checklist passes with pictures
+- Given the founder's tablet, then time to first play and smoothness are recorded
+steps:
+- id: research
+  agent: researcher
+  description: Read the design section and the key files; confirm line numbers on current dev
+- id: test-spec
+  agent: tester
+  depends_on:
+  - research
+  description: Write failing unit and e2e tests from the acceptance criteria
+- id: implement
+  agent: developer
+  depends_on:
+  - test-spec
+  description: Make the tests pass without editing them
+- id: review
+  agent: reviewer
+  depends_on:
+  - implement
+  description: Review against the design, kid rules and the byte ledger
+- id: integrate
+  agent: developer
+  depends_on:
+  - review
+  description: PR into dev with the byte ledger (MiB) and before/after evidence
+context:
+  codebase: mdostal/kids-learning-app (worktree from origin/dev under /pantheon/code/worktrees/kids-learning-app/)
+  rules:
+  - All agent files under /pantheon; TMPDIR=/pantheon/scratch/tmp
+  - 'Kid rules (CONTRIBUTING.md); packs: own origin, no identifiers, play never waits'
+  - Never run the game fully uncapped; quiet bench only via tools/perf/quiet-bench.mjs, max 15 min
+  - Byte ledger in MiB in every PR
+metric:
+  applies: true
+  name: home walk frame work p50 (rich, DPR 2, Mobile)
+  direction: down
+  unit: ms
+  baseline: first quiet bench
+  target: ≤ 8.3
+  window: quiet bench after merge
+  source:
+    kind: manual
+    ref: docs/perf/quiet-bench-*.md
+  verify_at: gpu3d-12 verify
+  owner: tester
