@@ -51,7 +51,7 @@ The room Number Pier is painted as outdoors (t-140) and has no studio. Its five 
 | Hungry fish | a toy fish on the sand by the boat | oldest |
 | Skip count | the first stones over the sea, about (7050, 650) | oldest |
 
-Easiest nearest the way in. Skip count stands 400 to 500 px on, with a junction of its own as the last hut has, and leads on to the islands. Round signs at least 145 painting px apart.
+Easiest nearest the way in. Skip count stands 400 to 500 px on, with a junction of its own as the last hut has, and leads on to the islands. Round signs at least 146 painting px apart.
 
 - The rule is unchanged (`livesAtDoor`, `movedOut`): one room, one sign. The sign "Shapes" leads to the Shape Shop alone. A child a grown-up has locked in, and the flat look, keep the room. Ids, stars, levels, stickers stay. The critter comes along as the same find.
 - **Counting stays in as many places as today**: Counting Cove for the first numbers, the pier for number order and bigger numbers. Nothing is split; one room moves outdoors.

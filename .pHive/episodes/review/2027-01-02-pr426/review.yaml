@@ -9,7 +9,7 @@ rounds:
   - severity: improvement
     what: The hiccup test could pass without testing anything if the long pair was answered before the freeze
     outcome: 'fixed: asserts one saved round just before the last pair'
-    test: 'tests/e2e/memory-misses.spec.ts hiccups: 6/6 fail on old code, 9/9 pass on new'
+    test: 'tests/e2e/memory-misses.spec.ts hiccups: 6/6 fail on old code, 9/9 pass on new; with the new assertion 6/6 pass'
   - severity: improvement
     what: ow-22 AC1 asked for a trail on tile 5,1, which is open sea
     outcome: 'fixed: 5,1 named as looked at only'
@@ -34,3 +34,12 @@ rounds:
   - severity: nit
     what: The numbers of the map picture and the design list differed
     outcome: 'fixed: the list follows the picture'
+- commit: 90c89188
+  verdict: passed
+  findings:
+  - severity: nit
+    what: Design section 3 still said 145 painting px
+    outcome: 'fixed: 146'
+  - severity: nit
+    what: The new assertion can go red on a very slow machine although the game is right
+    outcome: 'accepted: better than passing without testing; its message says why'
