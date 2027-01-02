@@ -36,7 +36,7 @@ export const PACKS: readonly Pack[] = [
     {"path":"worlds/tiles2x/c1r2.webp","size":1036726,"hash":"6269dabed104010d"},
     {"path":"worlds/tiles2x/c2r2.webp","size":884356,"hash":"d2715f6972b1d78b"},
     {"path":"worlds/tiles2x/c3r2.webp","size":808866,"hash":"0dff008e560a26f6"},
-    {"path":"worlds/tiles2x/c4r2.webp","size":563036,"hash":"dcdd093a65f2e579"},
+    {"path":"worlds/tiles2x/c4r2.webp","size":787932,"hash":"5939c5b31b0f4030"},
     {"path":"worlds/tiles2x/c5r2.webp","size":527408,"hash":"9a02992f21b1d1c2"},
     {"path":"worlds/tiles2x/c6r2.webp","size":848568,"hash":"886d74829264fddc"}
   ] }

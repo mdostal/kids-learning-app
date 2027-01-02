@@ -1,7 +1,7 @@
 id: ow-23-more-to-touch-on-the-islands
 epic: open-world
 title: Olives, the stage's seats, notes on the stones and finds on the islands
-status: in_review
+status: complete
 complexity: medium
 methodology: tdd
 depends_on:

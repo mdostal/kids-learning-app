@@ -653,8 +653,9 @@ export const HOME_DOORS: readonly HomeDoor[] = [
   { placeId: 'numbers', activityId: 'missing-number', at: { x: 6405, y: 1150 }, stand: { x: 6295, y: 1170 }, thing: atPier('missing-number') },
   // The felt fish on the sand.
   { placeId: 'numbers', activityId: 'hungry-fish', at: { x: 6095, y: 1045 }, stand: { x: 6095, y: 991 }, thing: atPier('hungry-fish') },
-  // The flat stones behind the stage, where the way to the islands begins: a junction of its own.
-  { placeId: 'numbers', activityId: 'skip-count', at: { x: 7002, y: 512 }, stand: { x: 7092, y: 596 }, node: 'skipStones', thing: atPier('skip-count') },
+  // The flat stones behind the stage, where the way to the islands begins: a junction of its own. The sign stands before them on
+  // the sand: behind them it lay under the lock and the sound button for a child at the stage (the walk of ow-24).
+  { placeId: 'numbers', activityId: 'skip-count', at: { x: 7060, y: 766 }, stand: { x: 6962, y: 762 }, node: 'skipStones', thing: atPier('skip-count') },
 ];
 
 /** The second door of a game, if it has one. */

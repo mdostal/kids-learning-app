@@ -182,6 +182,21 @@ describe('the sign and the doors of Number Pier (AC2, AC5)', () => {
   });
 });
 
+describe('a sign of the pier seen from the next junctions (ow-24)', () => {
+  /** The buttons of the top bar, on the screen: the book and the map, the lock and the sound. */
+  const BUTTONS = [{ x: 0, y: 0, width: 275, height: 128 }, { x: 960, y: 0, width: 220, height: 118 }];
+  it('is never under a button of the top bar', () => {
+    for (const node of ['stage', 'pier', 'skipStones'] as const) {
+      const at = toScreen(TRAIL_NODES[node]);
+      for (const d of doors) {
+        const b = disc(d);
+        const box = { x: b.x - b.width / 2 - at.x + GAME_WIDTH / 2, y: b.y - b.height / 2 - at.y + GAME_HEIGHT / 2, width: b.width, height: b.height };
+        for (const k of BUTTONS) expect(box.x < k.x + k.width && box.x + box.width > k.x && box.y < k.y + k.height && box.y + box.height > k.y, `${d.activityId} from ${node}`).toBe(false);
+      }
+    }
+  });
+});
+
 describe('the one rule: the room Number Pier has moved out for a child who walks (AC3)', () => {
   it('for a child who can walk there; not for one locked in, nor in the flat look', () => {
     for (const id of FIVE) {
