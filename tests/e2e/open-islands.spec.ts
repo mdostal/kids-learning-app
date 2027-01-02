@@ -418,3 +418,22 @@ test('offline the guide wakes at the pier and a game there plays (AC10)', async 
   await expect(game(page)).toHaveAttribute('data-stars', '1', { timeout: waitFor(20_000) });
   await context.setOffline(false);
 });
+
+for (const homeAt of ['islandHouses', 'huts'])
+  test(`the opening flight lands on the painted village when the guide was left at ${homeAt}, and lets it go after`, async ({ page }) => {
+    await page.addInitScript((node) => {
+      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: ['numbers/number-line'], homeAt: node }] }));
+      const seen = ((window as unknown as { __village: string[] }).__village = [] as string[]);
+      new MutationObserver(() => {
+        const d = document.getElementById('game')?.dataset;
+        if (d?.flyIn) seen.push(`${d.flyIn}:${(d.worldTiles ?? '').split(' ').includes('home')}`);
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-fly-in', 'data-world-tiles'] });
+    }, homeAt);
+    await page.goto('./?swoop=1');
+    await expect(page.locator('#game')).toHaveAttribute('data-fly-in', 'done', { timeout: waitFor(60_000) });
+    const seen = await page.evaluate(() => (window as unknown as { __village: string[] }).__village);
+    const flying = seen.filter((s) => !s.startsWith('done'));
+    expect(flying.length).toBeGreaterThan(0);
+    expect(flying.filter((s) => s.endsWith('false')), seen.join(' ')).toEqual([]);
+    await expect(page.locator('#game')).not.toHaveAttribute('data-world-tiles', /(^| )home( |$)/);
+  });

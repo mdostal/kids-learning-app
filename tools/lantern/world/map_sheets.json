@@ -28,26 +28,26 @@
       "c5r-1": "39a4ed1978b30fae",
       "c2r0": "beb1a8e8766bfb6d",
       "c3r0": "bfd4e93423248cd9",
-      "c4r0": "aa257b1660c96176",
-      "c5r0": "36cdf8c76049715a",
+      "c4r0": "16d11bf4eff379a0",
+      "c5r0": "00f52d17255ae71c",
       "c2r1": "7f81549d7998590d",
       "c3r1": "3050cd73ad2efda1",
-      "c4r1": "cc3832cb25faf176",
+      "c4r1": "556b101586298a30",
       "c5r1": "f652a364425bbaf3",
       "c2r2": "a161192c18642569",
       "c3r2": "2770d7a1da0e57b6",
       "c4r2": "1523d35729e1f68b",
-      "c5r2": "92c1c41b722c172e"
+      "c5r2": "6ebabceb1058d35f"
     },
-    "sheet": "d081645fe9556e8b"
+    "sheet": "5a7870efb6e1f7e0"
   },
   "worlds/map/c6r-1.webp": {
     "tiles": {
-      "c6r-1": "d3a2b7020018d31b",
-      "c6r0": "66df9befdb11c362",
+      "c6r-1": "d0efb2734e118a59",
+      "c6r0": "e41e50bce2f24dab",
       "c6r1": "5eee993a9e956932",
-      "c6r2": "8b6055936cbaabe9"
+      "c6r2": "d8996721bc410997"
     },
-    "sheet": "5a249849fc17fc6c"
+    "sheet": "b0a91ba62fbb7c99"
   }
 }

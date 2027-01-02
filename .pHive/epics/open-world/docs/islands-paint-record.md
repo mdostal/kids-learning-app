@@ -2,7 +2,7 @@
 
 Columns 4 to 6, rows -1 to 2: twelve tiles, and the edge of column 3. Every picture counted at $0.27. Limit $13.
 
-**39 pictures, $10.53.** Each window was painted at least twice and the better take kept:
+**45 pictures, $12.15** (the limit was $13). Each window was painted at least twice and the better take kept:
 
 | Pictures | Used for | Kept |
 |---|---|---|
@@ -12,6 +12,7 @@ Columns 4 to 6, rows -1 to 2: twelve tiles, and the edge of column 3. Every pict
 | the sign "Number Pier" and five round game signs | ow-22 | six; two were painted a second time |
 | four last spots, after the look by someone who had not painted | whole shadows in the desert, crisp stones on the hill, the blue door and the grass edge in the hamlet, two melted pots between the houses of the first island | one of each |
 | one more spot, seen in the game itself | a heap of melted things beside the dome house at the pier became a clean wall and a flower pot | one |
+| six more, found by a second look by someone who had not painted | melted pots, heaps and a see-through wall foot in the village by the theatre; two broken brown shapes before the theatre; a stepped shadow beside the dome house at the pier; crumpled boxes on the upper island; a bundle and a heap in the red-roof town (now a basket and two barrels); a lump behind an olive tree | one each |
 
 Prompts of the signs are in `tools/lantern/signs/prompts/`. Painters' folder: `/pantheon/scratch/kids-learning-app/paint/islands` (`out/`, `signs/`, `tiles/`, `meter.py`, `moved.py`).
 
@@ -46,7 +47,7 @@ Where each thing is now stands in the code: `islandPaint.ts` (the pier's five th
 
 ## Left as they are
 
-- From before: a smeared foot of a domed house (sharp tile 3880, 3010), a doubled wall edge (3625, 3550), some lemons lying beside their trees, white specks in the olive trees.
+- From before: a doubled wall edge (3625, 3550), some lemons lying beside their trees, white specks in the olive trees, a grey slab in the arch of the dome house on the first island.
 - New and small: scratches in the water under the pier, a chipped post top, a soft change of texture in the sea from x 5504, square pale patches under water (sharp 7320, 5470), marks on a tower a little like letters.
 - The northernmost dome goes past the top of the open land.
 
@@ -58,7 +59,7 @@ Where each thing is now stands in the code: `islandPaint.ts` (the pier's five th
 
 ## Not checked
 
-Not seen on a real tablet, and the founder has not seen it. The four last spots and the one by the pier were looked at by the one who ordered them, not by a fresh eye.
+Not seen on a real tablet, and the founder has not seen it. A second look by a fresh eye found the repaired spots good and named the six more. Those six were then looked at only by the one who ordered them.
 
 ## Frame time
 

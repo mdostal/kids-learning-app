@@ -32,17 +32,32 @@ export const ISLAND_HOUSES: readonly WorldThing[] = [
   house('island-dome', 's64p0', pane('upper-window', outlineOf([8579, 324], [8606, 331], [8602.5, 366.5], [8575, 356])), pane('side-window', outlineOf([8664, 334.5], [8680.5, 323.5], [8674, 354], [8660, 362.5])), pane('lower-window', outlineOf([8562.5, 425.5], [8592, 434.5], [8589.5, 462.5], [8560, 451.5]))),
   house('island-house', 's64p0', pane('window', outlineOf([8806, 377.5], [8823, 387.5], [8820, 415.5], [8803, 404.5]))),
   house('island-house-low', 'islandHouses', pane('left-window', outlineOf([8824.5, 480], [8837.5, 496], [8834, 522.5], [8821, 510])), pane('right-window', outlineOf([8910.5, 501], [8941, 499.5], [8938, 530], [8906, 531]))),
-  house('east-dome', 's65p1', pane('upper-window', outlineOf([9158, -392], [9180, -384.5], [9176, -355], [9155, -365])), pane('side-window', outlineOf([9238.5, -379], [9256.5, -384.5], [9252.5, -357.5], [9234, -349.5])), pane('lower-window', outlineOf([9102, -293], [9124.5, -284], [9122, -258.5], [9099.5, -269.5])), pane('right-window', outlineOf([9168.5, -281], [9190, -288], [9186, -261.5], [9165, -255.5]))),
+  house('east-dome', 's65p3', pane('upper-window', outlineOf([9158, -392], [9180, -384.5], [9176, -355], [9155, -365])), pane('side-window', outlineOf([9238.5, -379], [9256.5, -384.5], [9252.5, -357.5], [9234, -349.5])), pane('lower-window', outlineOf([9102, -293], [9124.5, -284], [9122, -258.5], [9099.5, -269.5])), pane('right-window', outlineOf([9168.5, -281], [9190, -288], [9186, -261.5], [9165, -255.5]))),
   house('east-house', 's65p0', pane('window', outlineOf([9252, -264], [9264.5, -255.5], [9260.5, -230], [9248, -240]))),
   house('east-house-low', 'islandTwo', pane('left-window', outlineOf([9294.5, -164.5], [9307.5, -151.5], [9304, -128], [9290.5, -141])), pane('right-window', outlineOf([9384, -164], [9405.5, -166], [9402.5, -142.5], [9380.5, -139]))),
   house('hamlet-dome', 'hamlet', pane('left-window', outlineOf([7231.5, -559], [7255.5, -554], [7254, -524], [7229.5, -531])), pane('right-window', outlineOf([7361, -555.5], [7377, -568], [7375.5, -541], [7360, -530]))),
   house('hamlet-house', 'hamlet', pane('window', outlineOf([7356.5, -667.5], [7368, -673], [7367, -651.5], [7355.5, -645.5]))),
 ];
 
-/** A rowing boat: the water splashes at its side, near where it is touched. Its box holds that water too; its outline says what can be pressed. */
-const boat = (id: string, node: WorldThing['node'], outline: readonly Pt[], ...water: (readonly [string, number, number])[]): WorldThing => ({
-  id, tap: 'splash', painted: true, node, area: boxRound([...outline, ...water.map(([, x, y]) => ({ x, y }))]), outline, parts: water.map(([part, x, y]) => ({ id: part, at: { x, y }, r: 20 })),
-});
+/** The smallest shape without hollows round some points, in order round it. */
+const hullOf = (points: readonly Pt[]): Pt[] => {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const half = (list: readonly Pt[]): Pt[] => {
+    const out: Pt[] = [];
+    for (const p of list) {
+      for (let a = out.at(-2), b = out.at(-1); a && b && (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) <= 0; a = out.at(-2), b = out.at(-1)) out.pop();
+      out.push(p);
+    }
+    return out.slice(0, -1);
+  };
+  return [...half(sorted), ...half([...sorted].reverse())];
+};
+
+/** A rowing boat: the water splashes at its side, near where it is touched. That water can be pressed too, a little past the splash. */
+const boat = (id: string, node: WorldThing['node'], sides: readonly Pt[], ...water: (readonly [string, number, number])[]): WorldThing => {
+  const outline = hullOf([...sides, ...water.flatMap(([, x, y]) => [{ x: x - 12, y: y + 8 }, { x: x + 12, y: y + 8 }])]);
+  return { id, tap: 'splash', painted: true, node, area: boxRound(outline), outline, parts: water.map(([part, x, y]) => ({ id: part, at: { x, y }, r: 20 })) };
+};
 
 export const ROWING_BOATS: readonly WorldThing[] = [
   // Seen from the path below the pier: only its bow is on the screen there.

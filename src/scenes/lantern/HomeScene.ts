@@ -298,6 +298,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private largeCheckedAt = -Infinity;
   private markedLarge = '';
   private tileCol = Number.NaN;
+  /** The opening flight is coming or on its way: it lands on the village, so that tile stays however far off the guide stands. */
+  private villageHeld = false;
   private tileRow = Number.NaN;
   /** Where the guide stood when the tiles were last planned (painting px). */
   private plannedAt: Pt = { x: 0, y: 0 };
@@ -635,7 +637,7 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.tileImages.has(tile.id)) return;
       const anchorPt = this.devEditing ? this.cameraCenterMapPt() : this.guideMapPt();
       const plan = tilePlan(anchorPt, new Set([...this.tileImages.keys(), tile.id]));
-      if (plan.drop.includes(tile.id)) {
+      if (plan.drop.includes(tile.id) && !this.holds(tile.id)) {
         if (this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
         return;
       }
@@ -666,6 +668,20 @@ export class LanternHomeScene extends Phaser.Scene {
     this.largeOn = this.computeLargeOn();
     markState('tiles', this.largeOn ? 'large' : 'small');
     markState('tilesLarge', (this.markedLarge = ''));
+    const autoDevEdit = shouldAutoOpenDevMap(location.search, this.devAllowed);
+    // Startup-only arrival fly-in: runs ONCE on initial session load (never when exiting a building).
+    const autoArrive =
+      !LANDING_CAPTURE &&
+      shouldAutoArrive({
+        guideStill: GUIDE_STILL,
+        autoDevEdit,
+        arrivedFrom: this.arrivedSpot() !== undefined,
+        sessionArrivalPlayed,
+        asking: opening.asking,
+        swoop: params.get('swoop'),
+        webdriver: navigator.webdriver,
+      });
+    this.villageHeld = autoArrive;
     this.syncTiles();
     // Pictures an earlier run of this scene left decoded, and this one does not show, are let go.
     for (const tile of WORLD_TILES) {
@@ -836,23 +852,10 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('signs', HOME_SPOTS.map((s) => `${s.id}:${Math.round(toScreen(s.sign).x)},${Math.round(toScreen(s.sign).y - SIGN_HEIGHT / 2)}`).join(' '));
     this.svc.nav.arrived();
 
-    const autoDevEdit = shouldAutoOpenDevMap(location.search, this.devAllowed);
     if (autoDevEdit && this.devOverlay) {
       this.time.delayedCall(80, () => this.devOverlay?.setActive(true));
     }
 
-    // Startup-only arrival fly-in: runs ONCE on initial session load (never when exiting a building).
-    const autoArrive =
-      !LANDING_CAPTURE &&
-      shouldAutoArrive({
-        guideStill: GUIDE_STILL,
-        autoDevEdit,
-        arrivedFrom: arrivedFrom !== undefined,
-        sessionArrivalPlayed,
-        asking: opening.asking,
-        swoop: params.get('swoop'),
-        webdriver: navigator.webdriver,
-      });
     if (autoArrive) {
       sessionArrivalPlayed = true;
       opening.flightComes();
@@ -992,7 +995,9 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Run the startup (or preview-bar replay) arrival: the clip, the Lite layers or a fade, then a pan to the guide. */
   private triggerFlyIn(fadeInMs = 0): void {
-    if (this.card || this.leaving || this.playing || this.flyIn || this.devEditing) return;
+    if (this.flyIn) return;
+    if (this.card || this.leaving || this.playing || this.devEditing) return this.holdVillage(false);
+    this.holdVillage(true);
     this.svc.sound.play(Tones.sparkle);
     this.flyIn = startVillageFlyIn(this, {
       tier: this.qualityTier,
@@ -1013,6 +1018,7 @@ export class LanternHomeScene extends Phaser.Scene {
       },
       onDone: () => {
         this.flyIn = null;
+        this.holdVillage(false);
         markState('flyIn', 'done');
         if (this.sys.isActive() && !this.devEditing) this.cameras.main.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
       },
@@ -1291,8 +1297,10 @@ export class LanternHomeScene extends Phaser.Scene {
     if (current !== this.markedWorldTile) markState('worldTile', (this.markedWorldTile = current));
 
     const plan = tilePlan(p, new Set(this.tileImages.keys()));
+    const village = TILE_BY_ID.get(HOME_TILE_ID);
+    const load = this.villageHeld && village && !this.tileImages.has(HOME_TILE_ID) && !plan.load.includes(village) ? [...plan.load, village] : plan.load;
     let queued = false;
-    for (const tile of plan.load) {
+    for (const tile of load) {
       if (this.textures.exists(tile.texture)) {
         this.loadingTiles.delete(tile.id);
         this.showTile(tile, false);
@@ -1307,6 +1315,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     let dropped = false;
     for (const id of plan.drop) {
+      if (this.holds(id)) continue;
       if (this.largeShown.has(id)) this.dropLarge(id);
       if (this.wheel?.liesOn(id)) this.wheel.stop();
       const img = this.tileImages.get(id);
@@ -1323,6 +1332,18 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     if (dropped) this.markWorldTiles();
     if (queued) this.load.start();
+  }
+
+  private holds(id: string): boolean {
+    return this.villageHeld && id === HOME_TILE_ID;
+  }
+
+  /** Hold the village's tile for the flight, or let it go again when it is far off. */
+  private holdVillage(on: boolean): void {
+    if (this.villageHeld === on) return;
+    this.villageHeld = on;
+    this.tileCol = Number.NaN;
+    if (this.sys.isActive()) this.syncTiles();
   }
 
   private markWorldTiles(): void {

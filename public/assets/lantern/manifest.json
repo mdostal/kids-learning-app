@@ -3690,7 +3690,7 @@
     "worlds/map/c6r-1.webp": {
       "provider": "none",
       "model": "none",
-      "made": "2027-01-01",
+      "made": "2027-01-02",
       "prompt": "none: built from the tiles",
       "steps": "up to 4 x 4 open tiles joined and made small, for the picture map (tools/lantern/world/map_sheets.py)",
       "approved_by": null
