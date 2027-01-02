@@ -58,9 +58,9 @@ function drag(id: number, from: { x: number; y: number }, dx: number, end: 'end'
 }
 
 const game = (page: Page) => page.locator('#game');
-const at = async (page: Page, stop: 'west' | 'east'): Promise<void> => {
+const at = async (page: Page, stop: 'west' | 'east' | 'isles'): Promise<void> => {
   await expect(game(page)).toHaveAttribute('data-map-slide', 'still', { timeout: waitFor(5_000) });
-  await expect(game(page)).toHaveAttribute('data-map-stop', stop === 'west' ? 'c-2r-1' : 'c0r-1');
+  await expect(game(page)).toHaveAttribute('data-map-stop', { west: 'c-2r-1', east: 'c0r-1', isles: 'c3r-1' }[stop]);
 };
 const nothingOpened = async (page: Page): Promise<void> => {
   await expect(game(page)).toHaveAttribute('data-map', '1');
@@ -96,7 +96,7 @@ test('the arrow takes a child to the land beside it and back, and a pin there op
   const before = await mapSpot(page, 'christmas');
   await holdDesign(page, ...middle('right'));
   await at(page, 'east');
-  await expect(game(page)).toHaveAttribute('data-map-arrows', /^left\*?:\d+,\d+$/);
+  await expect(game(page)).toHaveAttribute('data-map-arrows', /^left\*?:\d+,\d+ right\*?:\d+,\d+$/);
   expect(await game(page).getAttribute('data-map-pins-shown')).not.toContain('painting');
   const after = await mapSpot(page, 'christmas');
   expect(Math.abs(before.x - 564 - after.x)).toBeLessThan(40);

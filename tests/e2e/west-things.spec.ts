@@ -192,6 +192,19 @@ test('an apple pops out of the grass and leaves grass, on both tiles and in the 
   expect(errors).toEqual([]);
 });
 
+test('a lemon leaves only leaves on its tree, and is back as it was painted (ow-22)', async ({ page }) => {
+  const yellow = (l: Look): number => { const [r, g, b] = mean(l); return Math.min(r, g) - b; };
+  for (const id of ['lemons-north', 'lemon-sunny', 'lemon-path', 'lemon-east']) {
+    const lemon = pickable(id);
+    await wakeAt(page, lemon.thing.node);
+    const { before, gone, move } = await pickIt(page, lemon);
+    expect(yellow(before.itself) - yellow(gone.itself), `${id}: the yellow is gone`).toBeGreaterThan(25);
+    const [r, g] = mean(gone.itself);
+    expect(g, `${id}: green leaves`).toBeGreaterThanOrEqual(r);
+    expect(move.lift, 'px').toBeGreaterThan(30);
+  }
+});
+
 test('the fruit comes out of a basket, the basket stays, and the fruit grows back (AC1)', async ({ page }) => {
   const clay = picksOf('basket', (t) => Math.hypot(t.parts[0]!.at.x - CLAY_BASKET.x, t.parts[0]!.at.y - CLAY_BASKET.y) < 60);
   for (const [basket, foot] of [[clay, CLAY_BASKET], [pickable('pear-basket'), PEAR_RIM]] as const) {

@@ -1,7 +1,7 @@
 id: ow-22-open-the-islands
 epic: open-world
 title: 'The islands open: a ring round the bay and a real Number Pier'
-status: pending
+status: in_review
 complexity: high
 methodology: tdd
 depends_on:

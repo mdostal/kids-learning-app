@@ -68,7 +68,9 @@ describe('the land of the islands can be walked (AC1)', () => {
         TRAIL_EDGES.forEach(([a, b], i) => {
           if (i === shut || (a !== at && b !== at)) return;
           const to = a === at ? b : a;
-          if (!seen.has(to)) todo.push(to), seen.add(to);
+          if (seen.has(to)) return;
+          todo.push(to);
+          seen.add(to);
         });
       }
       return seen;

@@ -654,7 +654,7 @@ export const HOME_DOORS: readonly HomeDoor[] = [
   // The felt fish on the sand.
   { placeId: 'numbers', activityId: 'hungry-fish', at: { x: 6095, y: 1045 }, stand: { x: 6095, y: 991 }, thing: atPier('hungry-fish') },
   // The flat stones behind the stage, where the way to the islands begins: a junction of its own.
-  { placeId: 'numbers', activityId: 'skip-count', at: { x: 7045, y: 548 }, stand: { x: 7125, y: 612 }, node: 'skipStones', thing: atPier('skip-count') },
+  { placeId: 'numbers', activityId: 'skip-count', at: { x: 7002, y: 512 }, stand: { x: 7092, y: 596 }, node: 'skipStones', thing: atPier('skip-count') },
 ];
 
 /** The second door of a game, if it has one. */
@@ -739,7 +739,7 @@ export const SPOT_CRITTERS: readonly SpotCritter[] = [
   // Picture Pond's (ow-18): its games stand at Word Beach, and so does its critter, on the sand below the deck chair.
   { id: 'critter-letters-picture-pond', placeId: 'letters', at: { x: 4850, y: 1455 }, node: 's55p6' },
   // Number Pier's (ow-22): on the sand below the round sign of the fish.
-  { id: 'critter-numbers-number-pier', placeId: 'numbers', at: { x: 6005, y: 1062 }, node: 'pier' },
+  { id: 'critter-numbers-number-pier', placeId: 'numbers', at: { x: 6016, y: 1064 }, node: 'pier' },
 ];
 
 /** The junction the guide walks to to find a place's map critter: that of the sign its own room is behind. */

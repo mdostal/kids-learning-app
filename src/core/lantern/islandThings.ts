@@ -39,17 +39,17 @@ export const ISLAND_HOUSES: readonly WorldThing[] = [
   house('hamlet-house', 'hamlet', pane('window', outlineOf([7356.5, -667.5], [7368, -673], [7367, -651.5], [7355.5, -645.5]))),
 ];
 
-/** A rowing boat: the water splashes at its side, near where it is touched. */
+/** A rowing boat: the water splashes at its side, near where it is touched. Its box holds that water too; its outline says what can be pressed. */
 const boat = (id: string, node: WorldThing['node'], outline: readonly Pt[], ...water: (readonly [string, number, number])[]): WorldThing => ({
-  id, tap: 'splash', painted: true, node, area: boxRound(outline), outline, parts: water.map(([part, x, y]) => ({ id: part, at: { x, y }, r: 20 })),
+  id, tap: 'splash', painted: true, node, area: boxRound([...outline, ...water.map(([, x, y]) => ({ x, y }))]), outline, parts: water.map(([part, x, y]) => ({ id: part, at: { x, y }, r: 20 })),
 });
 
 export const ROWING_BOATS: readonly WorldThing[] = [
   // Seen from the path below the pier: only its bow is on the screen there.
-  boat('boat-pier', 's69p7', outlineOf([6745, 1112], [6756, 1114.5], [6784, 1114.5], [6820, 1117], [6848, 1123], [6872, 1131.5], [6920, 1149], [6963, 1166], [6948, 1200], [6924, 1212], [6880, 1202], [6832, 1188], [6796, 1172], [6770, 1154], [6758, 1136]), ['water-bow', 6773, 1159]),
-  boat('boat-south', 's62p1', outlineOf([8086.5, 736.5], [8100, 726.5], [8131, 710], [8160, 701], [8173.5, 692.5], [8203.5, 686.5], [8249, 683], [8261, 684.5], [8252.5, 715.5], [8232.5, 733.5], [8203.5, 752], [8167.5, 766.5], [8134.5, 772], [8120, 772.5], [8100, 761]), ['water-stern', 8112.5, 769], ['water-bow', 8202, 752.5]),
-  boat('boat-east', 's65p10', outlineOf([8579, -55], [8600, -61], [8640, -68.5], [8668.5, -73.5], [8675, -75], [8710, -80], [8741.5, -78.5], [8759, -73], [8750, -51.5], [8731.5, -36.5], [8701.5, -26.5], [8660, -18.5], [8615, -12.5], [8586.5, -30]), ['water-stern', 8616.5, -13.5], ['water-bow', 8726.5, -35]),
-  boat('boat-north', 's66p16', outlineOf([7505, -290.5], [7521.5, -290], [7548.5, -283], [7581.5, -264.5], [7608.5, -247], [7638.5, -218.5], [7637, -214.5], [7627, -197], [7605.5, -190], [7580, -197], [7551.5, -215.5], [7527, -237], [7507, -255.5], [7503.5, -274.5]), ['water-bow', 7527, -238], ['water-stern', 7605.5, -191]),
+  boat('boat-pier', 's69p7', outlineOf([6745, 1112], [6756, 1114.5], [6784, 1114.5], [6820, 1117], [6848, 1123], [6872, 1131.5], [6920, 1149], [6963, 1166], [6948, 1200], [6924, 1212], [6880, 1202], [6832, 1188], [6796, 1172], [6770, 1154], [6758, 1136]), ['water-bow', 6757, 1170]),
+  boat('boat-south', 's62p1', outlineOf([8086.5, 736.5], [8100, 726.5], [8131, 710], [8160, 701], [8173.5, 692.5], [8203.5, 686.5], [8249, 683], [8261, 684.5], [8252.5, 715.5], [8232.5, 733.5], [8203.5, 752], [8167.5, 766.5], [8134.5, 772], [8120, 772.5], [8100, 761]), ['water-stern', 8103, 784], ['water-bow', 8210, 768]),
+  boat('boat-east', 's65p10', outlineOf([8579, -55], [8600, -61], [8640, -68.5], [8668.5, -73.5], [8675, -75], [8710, -80], [8741.5, -78.5], [8759, -73], [8750, -51.5], [8731.5, -36.5], [8701.5, -26.5], [8660, -18.5], [8615, -12.5], [8586.5, -30]), ['water-stern', 8607, 1], ['water-bow', 8740, -24]),
+  boat('boat-north', 's66p16', outlineOf([7505, -290.5], [7521.5, -290], [7548.5, -283], [7581.5, -264.5], [7608.5, -247], [7638.5, -218.5], [7637, -214.5], [7627, -197], [7605.5, -190], [7580, -197], [7551.5, -215.5], [7527, -237], [7507, -255.5], [7503.5, -274.5]), ['water-bow', 7511, -227], ['water-stern', 7611, -174]),
 ];
 
 const oval = (rx: number, ry: number): Pt[] => Array.from({ length: 16 }, (_, i) => ({ x: rx * Math.cos((i * Math.PI) / 8), y: ry * Math.sin((i * Math.PI) / 8) }));

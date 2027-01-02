@@ -48,7 +48,7 @@ test('with no tap the sharp tiles are saved once the map has been up for 10 s, a
   await expectScene(page, 'home');
   await packArrives(page);
   expect(await sharpSaved(page)).toEqual(ALL);
-  expect(ALL).toHaveLength(24);
+  expect(ALL).toHaveLength(36);
   // The worker fetched each once; the map itself asked the server for none.
   expect(asked.filter((a) => a.worker)).toHaveLength(SHARP_TILES);
 
@@ -128,7 +128,7 @@ test('"Keep the download small": nothing sharp is asked for, the words say so, a
   // A grown-up may want them all the same, and that choice stays.
   await smallSwitch(page, 'off').click();
   await expect(smallSwitch(page, 'off')).toHaveAttribute('aria-pressed', 'true');
-  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 24 saved\. The rest arrive while the game is open\.$/);
+  await expect(line(page)).toHaveText(/^Sharper pictures: \d+ of 36 saved\. The rest arrive while the game is open\.$/);
   await page.goto(MAP);
   await expectScene(page, 'home');
   await packArrives(page);
@@ -148,7 +148,7 @@ test('with a small download from the first launch, the whole open map and a game
   await context.setOffline(true);
 
   // The tiles round the woods in the north, round the farm shop in the south, and round Cloud Meadow and the book house
-  // in the west, and round Word Beach and the oasis on the coast, are the whole open block.
+  // in the west, round Word Beach and the oasis on the coast, and round the pier, the hamlet and the last island, are the whole open block.
   const game = page.locator('#game');
   const seen = new Set<string>();
   await page.goto(MAP);
@@ -166,7 +166,7 @@ test('with a small download from the first launch, the whole open map and a game
     await around(tile, col, row);
   }
   // No sign asks "go in?" on the coast: the child wakes up there.
-  for (const [node, tile, col, row] of [['huts', 'c3r1', 3, 1], ['oasis', 'c2r-1', 2, -1]] as const) {
+  for (const [node, tile, col, row] of [['huts', 'c3r1', 3, 1], ['oasis', 'c2r-1', 2, -1], ['pier', 'c4r1', 4, 1], ['hamlet', 'c5r-1', 5, -1], ['southTip', 'c6r1', 6, 1]] as const) {
     await page.evaluate((at) => {
       const saved = JSON.parse(localStorage.getItem('kla.progress')!);
       for (const c of saved.children) c.homeAt = at;
@@ -176,7 +176,7 @@ test('with a small download from the first launch, the whole open map and a game
     await expectScene(page, 'home');
     await around(tile, col, row);
   }
-  expect(seen.size).toBe(24);
+  expect(seen.size).toBe(36);
   expect(await sharpShown(page)).toEqual([]);
 
   // The first game of every place on the map, by the grown-ups' list, each from a cold start.

@@ -58,12 +58,15 @@ async function onScreen(page: Page, at: Pt): Promise<Pt> {
   return { x: s.x - Number(await game(page).getAttribute('data-cam-x')), y: s.y - Number(await game(page).getAttribute('data-cam-y')) };
 }
 
-/** The picture map's two stops. */
+/** The picture map's first two stops; the islands are the third (open-islands.spec.ts). */
 const WEST = 'c-2r-1';
 const EAST = 'c0r-1';
-/** Press the picture map's arrow and wait until the land rests on that stop. */
-async function otherSide(page: Page, stop: string): Promise<void> {
-  const [x, y] = /:(\d+),(\d+)/.exec((await game(page).getAttribute('data-map-arrows'))!)!.slice(1).map(Number);
+/** The stop of the islands (ow-22). Word Beach lies on both this and the coast's. */
+const ISLES = 'c3r-1';
+/** Press the picture map's arrow towards that stop and wait until the land rests on it. */
+const otherSide = (page: Page, stop: string): Promise<void> => press(page, stop === EAST ? 'right' : 'left', stop);
+async function press(page: Page, side: 'left' | 'right', stop: string): Promise<void> {
+  const [x, y] = new RegExp(`${side}[*@]*:(\\d+),(\\d+)`).exec((await game(page).getAttribute('data-map-arrows'))!)!.slice(1).map(Number);
   await holdDesign(page, x!, y!);
   await expect(game(page)).toHaveAttribute('data-map-stop', stop);
   await expect(game(page)).toHaveAttribute('data-map-slide', 'still', { timeout: waitFor(5_000) });
@@ -141,9 +144,10 @@ test.describe('the sign of Word Beach (AC5, AC7)', () => {
     await expect.poll(() => spoken(page), { timeout: waitFor(20_000) }).toContain(GREETING);
     await expect(game(page)).toHaveAttribute('data-card', 'none');
     quiet(await spoken(page));
-    // And the map opened from here shows this side first, with the child on it.
+    // And the map opened from here shows the stop with the child nearest its middle: the beach with the islands beside it.
     await openMap(page);
-    await expect(game(page)).toHaveAttribute('data-map-stop', EAST);
+    await expect(game(page)).toHaveAttribute('data-map-stop', ISLES);
+    expect(await game(page).getAttribute('data-map-pins-shown')).toContain('huts');
   });
 });
 
@@ -193,7 +197,9 @@ test.describe('the six games (AC2, AC3)', () => {
     expect((await game(page).getAttribute('data-home-earned'))!.split(' ').filter((k) => k.startsWith('letters/')).sort()).toEqual(done.sort());
     await openMap(page);
     await expect(game(page)).toHaveAttribute('data-map-chips', 'huts=6');
-    await otherSide(page, WEST);
+    await expect(game(page)).toHaveAttribute('data-map-stop', ISLES);
+    await press(page, 'left', EAST);
+    await press(page, 'left', WEST);
     await tapSpot(page, await mapSpot(page, 'words'));
     await expect(game(page)).toHaveAttribute('data-map-rooms', /^words:/);
     expect(await game(page).getAttribute('data-map-rooms')).not.toContain('picture-pond');
