@@ -1,7 +1,7 @@
 id: ow-21-paint-the-islands
 epic: open-world
 title: Number Pier, the gap in the rocks, and the streaks of columns 4 to 6
-status: in_review
+status: complete
 complexity: high
 methodology: tdd
 depends_on:

@@ -1,0 +1,39 @@
+pr: 427
+story: ow-21-paint-the-islands, ow-22-open-the-islands
+skill_invoked: skills/review/SKILL.md
+mode: one fresh reviewer, read-only, then a re-check by the same reviewer; the paint seen twice by someone who had not painted
+rounds:
+- commit: 4fa5f285
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: The opening flight landed on a blurred village when the guide was left far off
+    outcome: 'fixed: the tile is held until the flight is over'
+    test: tests/e2e/open-islands.spec.ts "the opening flight lands on the painted village" (fails on the old code)
+  - severity: improvement
+    what: The fix for a press lost on a new map arrow was held only by chance
+    outcome: 'fixed: a test that forces the moment'
+    test: tests/e2e/map-slide.spec.ts "a finger that comes down just as an arrow appears there" (fails on the old code)
+  - severity: improvement
+    what: docs/dev.md gave the old number of large tiles
+    outcome: fixed
+    test: none (words)
+  - severity: nit
+    what: README used another name for "Small to big"
+    outcome: fixed
+    test: none (words)
+  - severity: nit
+    what: LAUNCH_CAMPAIGN.md listed Number Pier as a room
+    outcome: fixed
+    test: none (words)
+  - severity: nit
+    what: 'Not from this change: the "put away" map test failed on a busy machine'
+    outcome: 'fixed: it acts without leaving the page'
+    test: the test itself
+- commit: fe24dbf9
+  verdict: passed
+  findings:
+  - severity: nit
+    what: Two crumpled teal shapes beside the barrels in the red-roof town, where no trail leads
+    outcome: left; named here
+    test: none
