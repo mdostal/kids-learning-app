@@ -21,6 +21,7 @@ import {
   twilightLook,
   type TwilightLook,
 } from '../../core/lantern/twilight';
+import { StoneSteps } from '../../core/lantern/stoneNotes';
 import { ACORN_GAP_MS, ACORN_RUN, ACORN_XYLOPHONE, BEAVER_AT, CHIME_BRIDGE, DIAL_BELL, MAX_ACORNS, plankAt, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import {
   BAND_MEMBERS,
@@ -81,6 +82,8 @@ function restAngle(obj: Phaser.GameObjects.Components.Transform & { getData(key:
 /** How many notes the `toyNotes` test hook keeps. */
 const NOTES_KEPT = 16;
 const BELL_GAP_MS = 180;
+/** The stones over the sea are heard under everything else: half as loud as a toy that is tapped. */
+const STONE_VOL = 0.5;
 /** The beaver's two claps, at half the volume. */
 const BEAVER_CLAP: readonly Tone[] = Tones.clap.map((t: Tone) => ({ ...t, vol: (t.vol ?? 1) * 0.5 }));
 
@@ -119,6 +122,7 @@ export class HomeToys {
   private notes: string[] = [];
   private acorns = 0;
   private plank: ThingPart | undefined;
+  private readonly stones = new StoneSteps();
   /** The footbridge, xylophone (with its band) and bell as groups that move, turn and resize as one. */
   private bridge: PropGroup | null = null;
   private xylo: PropGroup | null = null;
@@ -205,6 +209,7 @@ export class HomeToys {
     if (this.flickerTweens.length && level > 0) this.applyWindows();
     const mapPt = feet ? { x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale } : null;
     this.stepForestBand(now, mapPt);
+    this.stoneUnderfoot(mapPt);
     const plank = mapPt ? plankAt(this.bridge ? this.bridge.toDrawn(mapPt) : mapPt) : undefined;
     if (plank === this.plank) return;
     this.plank = plank;
@@ -212,6 +217,20 @@ export class HomeToys {
     this.playNote(CHIME_BRIDGE, plank, 'marimba');
     this.bounce(CHIME_BRIDGE, plank);
     if (this.crossing.step(plank.note, now)) this.beaverClaps();
+  }
+
+  /**
+   * The stones over the sea sound as the guide walks over them (ow-23): a soft bell, each higher than the last. Only a
+   * sound under the walk: it holds nothing up, and there is none in Calm.
+   */
+  private stoneUnderfoot(feet: Pt | null): void {
+    const stone = this.stones.step(feet);
+    if (!stone || this.host.calm()) return;
+    const key = `stones-${stone.crossing}`;
+    this.budget.setMax(voiceLimit(this.host.tier(), false));
+    if (!this.budget.tryStart(`${key}/${stone.note}`, voiceMs('celesta'))) return;
+    this.host.play(toyNote('celesta', stone.note).body.map((t) => ({ ...t, vol: (t.vol ?? 1) * STONE_VOL })));
+    this.noted(`${key}:${stone.note}`);
   }
 
   /** The level of dusk now, 0 (day) to 1. */
@@ -238,13 +257,18 @@ export class HomeToys {
     if (this.budget.tryStart(`${thing.id}/${part.id}`, voiceMs(voice))) {
       this.host.play(note.body);
       if (note.partial.length) this.host.play(note.partial);
-      this.notes.push(`${thing.id}/${part.id}:${part.note}`);
-      if (this.notes.length > NOTES_KEPT) this.notes.shift();
-      this.host.mark('toyNotes', this.notes.join(' '));
+      this.noted(`${thing.id}/${part.id}:${part.note}`);
     } else {
       this.host.mark('voicesDropped', String(this.budget.dropped));
     }
     this.host.mark('voices', String(this.budget.active));
+  }
+
+  /** Data for the tests: the last notes that sounded. */
+  private noted(note: string): void {
+    this.notes.push(note);
+    if (this.notes.length > NOTES_KEPT) this.notes.shift();
+    this.host.mark('toyNotes', this.notes.join(' '));
   }
 
   /** The struck part dips and springs back. */

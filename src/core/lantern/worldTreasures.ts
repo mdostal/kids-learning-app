@@ -63,6 +63,10 @@ export const WORLD_TREASURES: readonly WorldTreasure[] = ([] as WorldTreasure[])
   { id: 'treasure-ring-north-trail', kind: 'ring', at: { x: 755, y: -185 }, node: 'northTrail' },
   { id: 'treasure-coin-nw-pines', kind: 'coin', at: { x: -420, y: -225 }, node: 'nwClearing' },
   { id: 'treasure-star-ne-coast', kind: 'star', at: { x: 1995, y: -335 }, node: 'neCoast' },
+  // The far shores (ow-23): each island has one, and the hamlet.
+  { id: 'treasure-coin-first-island', kind: 'coin', at: { x: 8745, y: 740 }, node: 'southTip' },
+  { id: 'treasure-star-second-island', kind: 'star', at: { x: 9147, y: -20 }, node: 'islandTwo' },
+  { id: 'treasure-ring-hamlet', kind: 'ring', at: { x: 7618, y: -457 }, node: 's66p19' },
 ]).map((t) => bakedSpot(`treasure-${t.id}`, t));
 
 export const TREASURE_IDS: readonly string[] = WORLD_TREASURES.map((t) => t.id);

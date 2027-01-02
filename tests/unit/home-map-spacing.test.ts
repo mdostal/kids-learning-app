@@ -148,9 +148,9 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
   });
 
   it('keeps outer-ring props, treasures, friends, and plaza landmarks cleanly spaced without overlap', () => {
-    // Treasures cover the nine tiles round the village (none on the south row yet) and stay clear of each other.
+    // Treasures cover the nine tiles round the village (none on the south row yet), the two islands and the hamlet (ow-23), and stay clear of each other.
     const treasureCells = new Set(WORLD_TREASURES.map((t) => `${tileAt(t.at).col},${tileAt(t.at).row}`));
-    expect(treasureCells.size).toBe(9);
+    expect(treasureCells.size).toBe(12);
     for (const [i, a] of WORLD_TREASURES.entries()) {
       for (const b of WORLD_TREASURES.slice(i + 1)) {
         expect(dist(a.at, b.at), `treasures ${a.id} vs ${b.id}`).toBeGreaterThanOrEqual(180);

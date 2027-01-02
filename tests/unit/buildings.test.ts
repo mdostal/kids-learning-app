@@ -85,7 +85,8 @@ describe('a painted building answers like its sign (ow-15)', () => {
 
 describe('what shakes is painted there (ow-15)', () => {
   it('no shaking tree stands on a book, a log or bare ground', () => {
-    const shaking = WORLD_THINGS.filter((t) => t.tap === 'shake').map((t) => t.id).sort();
+    // The olive trees (ow-23) are traced leaf by leaf: tests/unit/islandToys.test.ts.
+    const shaking = WORLD_THINGS.filter((t) => t.tap === 'shake' && t.drops !== 'olives').map((t) => t.id).sort();
     // Looked at on the painting, 2027-01-01. The four others stood where a tree was painted before the land was painted anew.
     expect(shaking).toEqual(['firs-east', 'firs-north', 'firs-nw', 'firs-south', 'firs-west', 'haystacks']);
     for (const t of WORLD_THINGS.filter((w) => w.tap === 'shake')) {

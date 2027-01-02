@@ -1,0 +1,31 @@
+id: ow-23-more-to-touch-on-the-islands-manual
+title: "More to touch on the islands: does a child find these things, and do they sound and look right?"
+description: "What only an eye and an ear can judge. That each answers where it is painted, stands still with Calm and never stays stuck is in the automatic tests."
+mode: spec-walk
+story: ow-23-more-to-touch-on-the-islands
+epic: open-world
+preconditions:
+  - "The production build of the branch is served, and opened with a fresh browser profile at 1180 x 820, in the painted look, with sound on"
+  - "The story's unit tests and the named browser tests pass on the same build"
+steps:
+  - action: "Tap each of the five olive trees"
+    expected: "The crown sways over its own picture with no second tree beside it, and the olives are seen to fall and hop on the grass"
+    actor: tester
+  - action: "From the path to the stones, run a finger's taps up the rows of the round stage"
+    expected: "One row lights up at a time, along its painted edge, and each higher row sounds higher"
+    actor: tester
+  - action: "Walk over the three crossings, there and back, listening"
+    expected: "A soft tune that climbs; it is under the music and the guide's voice, not over them; it does not tire on the way back"
+    actor: tester
+  - action: "Look for the treasure and the shy critter of each island"
+    expected: "Seen without help, and not in the way of the path, a door or a tree"
+    actor: tester
+  - action: "Do the same with Calm on, and again with the sound off"
+    expected: "Trees and seats still answer with light, nothing moves; the stones are silent"
+    actor: tester
+  - action: "Open the game in the first look (?look=classic)"
+    expected: "Nothing has changed"
+    actor: tester
+postconditions:
+  - "Pictures of each answer are kept for the review page"
+  - "What was not judged by an eye or an ear is written in the pull request"

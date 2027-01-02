@@ -1,6 +1,7 @@
 /**
  * The things on the islands that answer a tap (ow-22): a knock on a white house lights a window, the water splashes at a
- * rowing boat, and the lemons near the end of the orchard path can be picked. All of it is part of the painting, traced on
+ * rowing boat, and the lemons near the end of the orchard path can be picked. And (ow-23) an olive tree shakes and lets
+ * olives fall, and each row of seats on the round stage plays its own note. All of it is part of the painting, traced on
  * the large tiles. The two houses behind the white ones and the topmost of the hamlet stay silent: from every path their
  * windows are off the screen or under the top bar. So does the sailing boat, far out.
  *
@@ -85,4 +86,61 @@ export const LEMON_TREES: readonly WorldThing[] = [
   lemonTree('lemon-east', { x: 6414, y: 2147, width: 70, height: 70 }, lemon('lemon', 6414.5, 2147, 8.5, 9, [28, -12])),
 ];
 
-export const ISLAND_THINGS: readonly WorldThing[] = [...ISLAND_HOUSES, ...ROWING_BOATS, ...LEMON_TREES];
+/** An olive tree: its crown, traced along the leaves, sways over the painted one. No olives are painted: they come out of the leaves when it is shaken. */
+const olive = (id: string, node: WorldThing['node'], crown: readonly Pt[]): WorldThing => {
+  const box = boxRound(crown);
+  return { id, tap: 'shake', drops: 'olives', painted: true, node, area: box, outline: crown, parts: [{ id: 'crown', at: { x: box.x, y: box.y }, r: 30, cut: box, outline: crown }] };
+};
+
+export const OLIVE_TREES: readonly WorldThing[] = [
+  // By the pier, beside the path to the lemon trees.
+  olive('olive-pier', 's69p3', outlineOf([6217, 1281], [6222, 1266], [6231, 1255], [6242, 1247], [6253, 1241], [6260, 1236], [6275, 1239], [6292, 1240], [6309, 1240], [6316, 1252], [6330, 1265], [6331, 1280], [6326, 1295], [6331, 1302], [6326, 1312], [6312, 1318], [6300, 1330], [6291, 1327], [6284, 1315], [6276, 1301], [6258, 1300], [6255, 1311], [6246, 1312], [6240, 1302], [6232, 1296], [6220, 1300])),
+  // On the first island: before the low house, and the one on the grass below it.
+  olive('olive-steps', 's63p2', outlineOf([8785, 572], [8791, 561], [8789, 545], [8796, 541], [8802, 551], [8815, 546], [8830, 541], [8846, 538], [8860, 537], [8870, 542], [8872, 553], [8883, 557], [8885, 570], [8885, 580], [8876, 587], [8868, 595], [8855, 601], [8843, 599], [8830, 602], [8815, 601], [8800, 601], [8793, 594], [8789, 582])),
+  olive('olive-grass', 's63p2', outlineOf([8884, 625], [8893, 611], [8896, 597], [8905, 593], [8916, 598], [8928, 598], [8936, 605], [8949, 600], [8956, 606], [8974, 609], [8983, 618], [8986, 632], [8983, 647], [8975, 657], [8962, 654], [8948, 659], [8936, 661], [8925, 659], [8912, 655], [8900, 654], [8894, 640])),
+  // On the second island: behind the house with the dome.
+  olive('olive-dome', 's65p3', outlineOf([9013, -409], [9019, -420], [9019, -429], [9030, -433], [9037, -440], [9050, -442], [9062, -441], [9068, -431], [9079, -428], [9083, -420], [9090, -410], [9089, -398], [9086, -389], [9077, -384], [9062, -379], [9049, -380], [9038, -385], [9028, -391], [9018, -399])),
+  // In the hamlet.
+  olive('olive-hamlet', 's67p4', outlineOf([7112, -606], [7128, -619], [7143, -628], [7160, -635], [7167, -627], [7175, -615], [7175, -605], [7184, -592], [7189, -582], [7185, -572], [7199, -566], [7206, -558], [7199, -553], [7185, -547], [7168, -544], [7158, -553], [7148, -561], [7135, -563], [7125, -571], [7117, -582], [7111, -597])),
+];
+
+/** One stretch of a row of seats: where its note sits, and the seats that light up with it. */
+const seat = (row: number, place: string, note: number, x: number, y: number, seats: readonly Pt[]): ThingPart => ({ id: `row-${row}-${place}`, at: { x, y }, r: 10, note, foley: ['wood'], pane: seats });
+/** A row: its seats behind the floor, touched at three places, and those to the right of the stairs. */
+const row = (n: number, note: number, seats: readonly Pt[], right: readonly Pt[], [left, middle, far, side]: readonly [readonly [number, number], readonly [number, number], readonly [number, number], readonly [number, number]]): ThingPart[] => [
+  seat(n, 'left', note, ...left, seats), seat(n, 'middle', note, ...middle, seats), seat(n, 'far', note, ...far, seats), seat(n, 'side', note, ...side, right),
+];
+
+/**
+ * The round stage: its four rows of seats, the lowest note at the floor and each row behind it higher. A toy and no game.
+ * It is seen whole from the path to the stones; nearer by, its last row is under the top bar.
+ */
+export const STAGE_SEATS: WorldThing = (() => {
+  const outline = outlineOf(
+    [6622, 553], [6640, 537], [6663.5, 524], [6690, 517.5], [6722, 512], [6766, 509.5], [6810.5, 511], [6849, 517], [6884, 527], [6913.5, 540], [6932.5, 550.5], [6940, 563], [6955, 568], [6969, 597.5], [6966.5, 615], [6934, 643], [6899, 658], [6885.5, 659],
+    [6885.5, 645], [6880, 630], [6871, 612], [6862, 609], [6840, 599], [6810.5, 590], [6775, 586.5], [6743, 589], [6713.5, 597.5], [6693.5, 611], [6690, 635], [6670, 632], [6650, 611], [6624, 580],
+  );
+  return {
+    id: 'stage-seats', tap: 'note', painted: true, node: 'skipStones', area: boxRound(outline), outline,
+    parts: [
+      ...row(1, 0,
+        outlineOf([6687, 605], [6707.5, 589], [6731, 580], [6772, 575.5], [6813.5, 578.5], [6849, 589], [6871, 599], [6862, 609], [6840, 599], [6810.5, 590], [6775, 586.5], [6743, 589], [6713.5, 597.5], [6693.5, 611]),
+        outlineOf([6872, 612], [6888.5, 608], [6899, 624], [6902, 647.5], [6899, 658], [6885.5, 659], [6885.5, 645], [6880, 630]),
+        [[6712, 592.5], [6775, 581], [6852, 597], [6891, 630]]),
+      ...row(2, 2,
+        outlineOf([6663, 592], [6681, 575.5], [6705, 562], [6737, 555], [6772, 552.5], [6813.5, 555], [6849, 564], [6875, 574], [6893, 586], [6875, 594.5], [6855, 586], [6825, 573.5], [6796, 567.5], [6766, 565], [6731, 569], [6702, 578.5], [6681, 594.5]),
+        outlineOf([6891.5, 596], [6912, 595], [6922, 609], [6925, 630], [6916.5, 652], [6902, 656.5], [6906, 633], [6902, 612]),
+        [[6692, 578], [6775, 559], [6864, 580], [6914, 618]]),
+      ...row(3, 4,
+        outlineOf([6644, 573.5], [6666.5, 555], [6693, 542], [6728, 534], [6772, 532], [6819, 535], [6855, 543], [6884, 555], [6912, 571], [6896, 581.5], [6869, 570], [6840, 555], [6796, 544], [6766, 542], [6731, 545], [6696, 556], [6669, 571], [6662, 581.5]),
+        outlineOf([6908, 580], [6934, 578.5], [6946, 597.5], [6947, 618], [6928, 647.5], [6918, 650.5], [6925, 627], [6922, 603.5]),
+        [[6675, 560], [6775, 537.5], [6880, 563.5], [6934, 606]]),
+      ...row(4, 6,
+        outlineOf([6622, 553], [6640, 537], [6663.5, 524], [6690, 517.5], [6722, 512], [6766, 509.5], [6810.5, 511], [6849, 517], [6884, 527], [6913.5, 540], [6932.5, 550.5], [6916, 568], [6899, 558], [6869, 542], [6840, 530.5], [6796, 523.5], [6766, 522], [6731, 525], [6693, 534], [6663.5, 545], [6641.5, 567]),
+        outlineOf([6932.5, 564], [6955, 568], [6969, 597.5], [6966.5, 615], [6934, 643], [6949, 618], [6947, 594.5]),
+        [[6653, 540], [6775, 516], [6893, 542.5], [6956, 592]]),
+    ],
+  };
+})();
+
+export const ISLAND_THINGS: readonly WorldThing[] = [...ISLAND_HOUSES, ...ROWING_BOATS, ...LEMON_TREES, ...OLIVE_TREES, STAGE_SEATS];
