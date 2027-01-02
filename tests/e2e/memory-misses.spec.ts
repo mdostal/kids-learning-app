@@ -630,6 +630,56 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
     expect(errors).toEqual([]);
   });
 
+  test('sound memory: the tablet hiccups between the second pair and the last, and all three pairs are in her record (PR 426)', async ({ page }) => {
+    const errors = await start(page);
+    // The same draw every time: with this number the board holds the frog (the shortest sound), the cat and the owl (the longest).
+    await page.evaluate(() => {
+      const scene = (window as unknown as Hooks).__klaGame.scene.getScene('activity') as unknown as { rng: () => number };
+      scene.rng = () => 0.355;
+    });
+    const key = await openGame(page, 'sound-match', 2);
+    await expect(page.locator('#game')).toHaveAttribute('data-cards', '6');
+    const at = await spots(page);
+    await hearOpening(page, 'sound-match', at[0]!);
+    const game = page.locator('#game');
+    // Learn the board by missing: where each pair is, and how long its sound is.
+    const pairs: { a: number; b: number; ms: number }[] = [];
+    for (let i = 0; i < at.length; i++) {
+      if (pairs.some((p) => p.a === i || p.b === i)) continue;
+      await tap(page, at[i]!);
+      await expect(game).toHaveAttribute('data-open', String(i));
+      const b = cardAtTarget(await board(page), at);
+      pairs.push({ a: i, b, ms: Number(await game.getAttribute('data-sound-ms')) });
+      const other = at.findIndex((_, c) => c !== i && c !== b);
+      await tap(page, at[other]!);
+      await expect(game).toHaveAttribute('data-open', `${i},${other}`);
+      await expect(game).toHaveAttribute('data-open', '', { timeout: waitFor(10_000) });
+    }
+    // The longest sound second and the shortest last: the case in which the last pair's wait could end first.
+    pairs.sort((x, y) => y.ms - x.ms);
+    const [long, middle, short] = pairs as [(typeof pairs)[0], (typeof pairs)[0], (typeof pairs)[0]];
+    expect(long.ms - short.ms, 'the sounds of the board differ in length').toBeGreaterThan(300);
+    const find = async (p: { a: number; b: number }, matched: number): Promise<void> => {
+      await tap(page, at[p.a]!);
+      await tap(page, at[p.b]!);
+      await expect(game).toHaveAttribute('data-matched', String(matched));
+    };
+    await find(middle, 2);
+    await expect.poll(() => rounds(page, key), { timeout: waitFor(10_000) }).toHaveLength(1);
+    await find(long, 4);
+    await page.evaluate(() => {
+      const until = performance.now() + 2_500;
+      while (performance.now() < until);
+    });
+    await find(short, 6);
+    await expect(game).toHaveAttribute('data-all-done', 'sound-match', { timeout: waitFor(15_000) });
+    const saved = await rounds(page, key);
+    expect(saved, saved.join(' ')).toHaveLength(3);
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(40_000) });
+    expect((await closedGames(page)).at(-1)!.rounds).toHaveLength(2);
+    expect(errors).toEqual([]);
+  });
+
   test('a child who misses 30 times on the 12 cards: the look-help comes at the 21st miss and not before; the glow only at 21 again', async ({ page }) => {
     const errors = await start(page);
     const key = await openGame(page, 'memory', 1);
