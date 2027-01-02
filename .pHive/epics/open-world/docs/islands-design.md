@@ -23,9 +23,10 @@ Columns 4..6, rows -1..2: 12 tiles, 36 open after it. The land ends in open sea.
 
 1. over the **green hill**: unbroken grass, no rock. New: a few flat stones in the grass, so that it looks like a way;
 2. the white houses and the **round stage**;
-3. and 4. stones over the sea to the **first** and the **second island**, painted today;
-5. stones to the **north hamlet**, painted today;
-6. west through a **gap in the rocks** (new, at about (6830, -510): today boulders stand from the cliff into the water) and along the sand of the bay to the clay ovens.
+3. beside the ring, on the sand south of the stage: **Number Pier** (section 3);
+4. and 5. stones over the sea to the **first** and the **second island**, painted today;
+6. stones to the **north hamlet**, painted today;
+7. west through a **gap in the rocks** (new, at about (6830, -510): today boulders stand from the cliff into the water) and along the sand of the bay to the clay ovens.
 
 **No steps over the rock wall behind the huts.** Version 1 wanted them; they would have started on the back of the green hut. The hill does the job. Column 3 is not repainted but for the stones in the grass.
 
@@ -33,7 +34,7 @@ On foot from the plaza, at least: stage 32 s, Number Pier 34 s, first island 41 
 
 **The lemon orchard** has a trail of its own, a dead end with lemons to pick on the first day.
 
-**The red-roof town stays closed.** From the south tip of the first island the screen ends at y 1191 and the town starts at y 1545. About half of it, and all of the harbor, lies in row 3. It opens with row 3. Tiles 5,2 and 6,2 are open only because the block is a rectangle: they show on the picture map, have no trail, and are named so in the test that asks for a trail on every tile.
+**The red-roof town stays closed.** From the south tip of the first island the screen ends at y 1191 and the town starts at y 1545. About half of it, and all of the harbor, lies in row 3. It opens with row 3. Tiles 5,2 and 6,2 are open only because the block is a rectangle: they show on the picture map and have no trail. Tile 5,1 is open sea and has none either. The three are named so in the test that asks for a trail on every tile.
 
 ## 3. Number Pier becomes a real pier
 
@@ -75,7 +76,7 @@ After it (ow-23): olives (`pick`); the stage's seats, a note for each row (`note
 
 | In this order | Where |
 |---|---|
-| 1. Pier, post, buoy, toy seal, toy fish | tiles 4,0 and 4,1, x 6300..6880, y 800..1200 |
+| 1. Pier, post, buoy, toy seal, toy fish | tile 4,1, x 6230..6880, y 800..1200 |
 | 2. The gap in the rocks | x 6700..7100, y -620..-420 |
 | 3. Combed streaks, stitch line | x 5504..5570: y 1400..1490, y 1540..2270; (5510, 1645) |
 | 4. The cut rock | x 5504, y 615..770 |
@@ -95,7 +96,7 @@ If 2 fails, the ring is open at the hamlet: an arm, as the coast has two. If 1 f
 - **Install**: 47.3 MB now; 12 tiles 2.4 MB, signs 0.2, map sheets 0.3 (the sheet of columns 2..3 grows to 2..5, a third one is new): **about 50.3 MB** of his 55. Our own test numbers go from 570 files and 48.5 MB to **590 files and 51 MB**, the reason in `docs/decisions.md`. `scripts/budget.mjs` is not touched. Under 5 MB are left then, so the land pack (t-146) comes before any land after this.
 - **Memory**: at most 16 tiles held, by the rule; three map sheets instead of two while the map is open.
 - **Picture map**: stops -2..1, 0..3, 3..6, from the code as it is; the islands are two taps from the village. The last two stops share one column, not two; the decision of ow-16 ("half a sheet on") is amended: at least one column stays.
-- **Far towns** (data): Korea to columns 5..6, rows 4..6, China to column 3, rows 4..5, each with its anchor and direction. Japan stays. This fits until row 3 opens; then four towns must move (noted on t-127).
+- **Far towns** (data): Korea to columns 5..6, rows 4..6, China to column 3, rows 4..5, each with its anchor. Their direction words stay as they are: a unit test wants eight different ones and all eight are taken. Japan stays. This fits until row 3 opens; then four towns must move (noted on t-127).
 
 ## 7. Stories
 
@@ -107,6 +108,8 @@ If 2 fails, the ring is open at the hamlet: an arm, as the coast has two. If 1 f
 | ow-24 | The islands walked as a child would, and the review page | |
 
 Serial. Each is fine if the next is late. The stones in the grass of column 3 go out with ow-22, so no path leads nowhere.
+
+*(The paint succeeded on 2027-01-02: pier, toys and gap are there, so neither fallback of section 5 is needed.)*
 
 ## 8. For the founder
 
@@ -122,7 +125,7 @@ Serial. Each is fine if the next is late. The stones in the grass of column 3 go
 | H4 | Real lengths and times in section 2. 32 to 47 s is accepted because pins, day's path and sticker book go there at once; timed again in ow-24 |
 | H5, H6, U5, C1 | One place, one sign, five things painted to match the recorded lines, easiest first |
 | H7 | Sailboat left; rowing boats answer with the water |
-| H8, H9, H10 | Corrected; the gate holds |
+| H8, H9, H10 | Corrected (H9 only in the review of PR 426: tile 5,1 is sea too); the gate holds |
 | U1 | No counting aloud |
 | U2 | Lemons on the first day; houses knock, and no house is a game |
 | U3 | The stage is a toy only |

@@ -8,15 +8,15 @@ depends_on:
 - ow-21-paint-the-islands
 description: OPEN_BLOCK grows to columns -2..6, rows -1..2 (36 tiles). The ring, the orchard trail, blockers, the open-air sign Number Pier with five doors, knocks, boats, lemons. The room Number Pier is no longer entered by a child who can walk to the pier. Every point is measured on the new paint.
 acceptance_criteria:
-- 'AC1 (unit): 36 tiles, each with a reachable junction but 5,2 and 6,2, which are named as looked at only. The ring closes. Blockers keep the guide out of sea, rocks, houses, stage wall and trees. Existing trail, sign and game ids are unchanged.'
-- 'AC2 (browser): each of the five games opens over the map from its round sign and from its painted thing; the reward plays on the map. Round signs are at least 145 painting px apart.'
+- 'AC1 (unit): 36 tiles, each with a reachable junction but 5,1 (open sea), 5,2 and 6,2, which are named as looked at only. The ring closes. Blockers keep the guide out of sea, rocks, houses, stage wall and trees. Existing trail, sign and game ids are unchanged.'
+- 'AC2 (browser): each of the five games opens over the map from its round sign and from its painted thing; the reward plays on the map. Round signs are at least 146 painting px (180 screen px) apart.'
 - 'AC3 (unit, browser): `livesAtDoor` and `movedOut` are the only rules used. The sign "Shapes" leads to the Shape Shop alone and its label says Shapes; a locked child and the flat look keep the room with its five games. Stars, levels and stickers carry over and count once.'
 - 'AC4 (browser): the day''s path, the sticker book, the Jump list and the picture map''s card each lead to the game at the pier. The critter of the room is found there and is the same find.'
 - 'AC5 (browser): at the sign the guide greets in the recorded voice; no "soon", no "go in?". Any new line is recorded (Leda).'
 - 'AC6 (browser): white houses knock and light a window, boats near a trail make rings on the water, lemons can be picked; each has a still version in Calm.'
 - 'AC7 (unit, browser): the picture map has three stops; the islands are two taps from the village; neighbouring stops share at least one column. The amended decision is in docs/decisions.md.'
 - 'AC8 (unit): over every trail at most 16 normal tiles are held, at most 3 sharp with more than 12.'
-- 'AC9 (unit): far towns keep a free tile from the open land and from each other (Korea 5..6 x 4..6, China 3 x 4..5), anchors and directions with them.'
+- 'AC9 (unit): far towns keep a free tile from the open land and from each other (Korea 5..6 x 4..6, China 3 x 4..5), their anchors with them. Their direction words stay: cultural-towns.test.ts wants eight different ones.'
 - 'AC10 (build, browser): install at most 51 MB and 590 files, the reason in docs/decisions.md, scripts/budget.mjs unchanged; the sharp pack has 36 tiles and an update fetches only new and repainted ones; offline, the guide wakes at the pier and a game plays.'
 - 'AC11: frame time on the slow-tablet setting against dev on the same walk; more than 10% worse blocks the merge. If it cannot be measured the pull request says so.'
 metric:
@@ -60,7 +60,7 @@ files_to_modify:
 - file: src/core/lantern/tileBlocks.ts
   change: the block, and its copies in c3.py, picture.mjs, test_west_joins.py
 - file: src/core/lantern/homeMap.ts
-  change: sign, five doors, trails, zoneIds of Shapes
+  change: sign, five doors, trails, the words of the sign Shapes (its zoneIds stay - a locked child's room needs them, and movedOut hides the room as it does for Picture Pond)
 - file: src/core/lantern/worldThings.ts
   change: knocks, boats, lemons
 - file: src/core/lantern/culturalTowns.ts
@@ -68,7 +68,7 @@ files_to_modify:
 - file: content/lines
   change: greeting of the sign
 - file: public/assets/lantern/worlds
-  change: sharp tiles, map sheets
+  change: sharp tiles, map sheets, and the normal and sharp tiles of column 3 with the stones in the grass (ow-21 left them out on purpose)
 - file: tests/e2e/open-south.spec.ts
   change: limits
 - file: docs/decisions.md

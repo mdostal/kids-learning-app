@@ -671,6 +671,7 @@ test.describe('a miss in a memory game is looking, not a wrong answer', () => {
       const until = performance.now() + 2_500;
       while (performance.now() < until);
     });
+    expect(await rounds(page, key), 'the long pair is still being heard out').toHaveLength(1);
     await find(short, 6);
     await expect(game).toHaveAttribute('data-all-done', 'sound-match', { timeout: waitFor(15_000) });
     const saved = await rounds(page, key);

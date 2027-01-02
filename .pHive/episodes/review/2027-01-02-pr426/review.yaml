@@ -1,0 +1,36 @@
+pr: 426
+story: ow-21-the-islands-planned (plan) and two test and game mends
+skill_invoked: skills/review/SKILL.md
+mode: solo
+rounds:
+- commit: 13c6a968
+  verdict: needs_optimization
+  findings:
+  - severity: improvement
+    what: The hiccup test could pass without testing anything if the long pair was answered before the freeze
+    outcome: 'fixed: asserts one saved round just before the last pair'
+    test: 'tests/e2e/memory-misses.spec.ts hiccups: 6/6 fail on old code, 9/9 pass on new'
+  - severity: improvement
+    what: ow-22 AC1 asked for a trail on tile 5,1, which is open sea
+    outcome: 'fixed: 5,1 named as looked at only'
+  - severity: improvement
+    what: New direction words for Korea and China would break cultural-towns.test.ts
+    outcome: 'fixed: the words stay, only the anchors move'
+  - severity: improvement
+    what: Taking number-pier out of the zoneIds of Shapes would break two tests and a locked child's room
+    outcome: 'fixed: only the words of the sign change'
+  - severity: improvement
+    what: ow-22 did not list the repainted tiles of column 3
+    outcome: 'fixed: listed'
+  - severity: improvement
+    what: The design has fallbacks, the story has none
+    outcome: 'answered: the paint succeeded, no fallback is needed; noted in the design'
+  - severity: nit
+    what: 145 painting px is just under 180 screen px
+    outcome: 'fixed: 146'
+  - severity: nit
+    what: The pier lies in tile 4,1 only
+    outcome: fixed
+  - severity: nit
+    what: The numbers of the map picture and the design list differed
+    outcome: 'fixed: the list follows the picture'
