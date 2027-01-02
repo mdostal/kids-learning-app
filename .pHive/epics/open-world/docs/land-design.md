@@ -39,6 +39,10 @@ arrived is drawn from its sheet, and the tiles themselves are one more backgroun
 ## Accepted
 
 - On a first visit by a slow line, or with the switch on, the coast and the islands look a little soft.
+- On a first visit, a tile that comes as something that is no picture (the sign-in page of a hotel's Wi-Fi) is not replaced by its sheet:
+  Phaser tells nobody. The game then offers "try again", as today; such a line spoils every other file of a first visit too. A saved tile
+  cannot be damaged: the worker checks it against its hash.
+- A game of the pier or the beach opens over the map, so the land behind it stays soft until the map is made again or the child comes back to it.
 - Two downloads that meet a repainted tile stop both packs until the game is opened again, as today.
 
 ## Not in this plan

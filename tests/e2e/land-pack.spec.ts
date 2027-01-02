@@ -26,6 +26,10 @@ const words = async (page: Page, state: string): Promise<string[]> => ((await ga
 const cut = (page: Page) => words(page, 'data-tiles-cut');
 const landShown = async (page: Page) => (await words(page, 'data-world-tiles')).filter((id) => LAND_TILES.includes(id));
 
+async function standsAt(page: Page, node: TrailNode): Promise<void> {
+  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[node]), waitFor(40_000));
+  await mapSettled(page);
+}
 /** The app opens with the guide at this junction, and the land round it is there. */
 async function wakeAt(page: Page, node: TrailNode, land = 4): Promise<void> {
   await page.addInitScript((homeAt) => {
@@ -36,8 +40,7 @@ async function wakeAt(page: Page, node: TrailNode, land = 4): Promise<void> {
 async function open(page: Page, node: TrailNode, land = 4): Promise<void> {
   await page.goto(MAP);
   await expectScene(page, 'home');
-  await expectGuideAtOrBeside(page, toScreen(TRAIL_NODES[node]), waitFor(40_000));
-  await mapSettled(page);
+  await standsAt(page, node);
   await expect.poll(async () => (await landShown(page)).length, { timeout: waitFor(20_000), message: 'land outside the core is on the map' }).toBeGreaterThanOrEqual(land);
 }
 type Hub = { scene: { restart(): void }; textures: { getTextureKeys(): string[] } };
@@ -204,8 +207,9 @@ test.describe('a page with no worker in charge', () => {
     await page.unroute(LAND);
     await page.route(LAND, () => undefined);
     await remake(page);
-    await page.waitForTimeout(500);
-    await expectScene(page, 'home');
+    // The words on the page are those of before, so the scene itself is asked whether it runs again.
+    await page.waitForTimeout(300);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __klaGame: { scene: { isActive(key: string): boolean } } }).__klaGame.scene.isActive('hub')), { timeout: waitFor(10_000), message: 'the map is open' }).toBe(true);
     await expect.poll(() => cut(page), { timeout: waitFor(10_000) }).toEqual(soft);
   });
 
@@ -213,12 +217,21 @@ test.describe('a page with no worker in charge', () => {
     const [from, to] = STEP;
     await page.route(LAND, (route) => route.abort());
     await wakeAt(page, from, 1);
-    let asked = 0;
-    await page.route('**/worlds/map/c*.webp', (route) => (asked++ === 0 ? route.abort() : route.continue()));
-    const at = await onScreen(page, TRAIL_NODES[to]);
-    await holdDesign(page, at.x, at.y);
-    await expect(game(page)).toHaveAttribute('data-tiles-cut', /(^| )c4r1( |$)/, { timeout: waitFor(30_000) });
-    expect(asked).toBeGreaterThan(1);
+    let [asked, broken] = [0, true];
+    await page.route('**/worlds/map/c*.webp', (route) => (asked++, broken ? route.abort() : route.continue()));
+    const step = async (node: TrailNode): Promise<void> => {
+      const at = await onScreen(page, TRAIL_NODES[node]);
+      await holdDesign(page, at.x, at.y);
+      await standsAt(page, node);
+      await page.waitForTimeout(500);
+    };
+    await step(to);
+    await expect.poll(() => asked, { timeout: waitFor(10_000) }).toBeGreaterThan(0);
+    expect(await words(page, 'data-world-tiles')).not.toContain('c4r1');
+    broken = false;
+    await step(from);
+    await step(to);
+    await expect(game(page)).toHaveAttribute('data-tiles-cut', /(^| )c4r1( |$)/, { timeout: waitFor(15_000) });
   });
 
   test('a sheet still on its way when the map is left does not stay in memory', async ({ page }) => {
